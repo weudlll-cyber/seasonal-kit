@@ -3,7 +3,8 @@
  * @brief  Fitting a screen to the space it has: its scale `--fit`, and the games' floors.
  *
  * Responsibility: a screen (its root) names its fixed parts (`[data-sk-fit-fixed]`, else all its
- *                 children). The space they have is the nearest box that clips or scrolls, or
+ *                 children); text only for screen readers is no part and hides nothing (since
+ *                 v0.42.0). The space they have is the nearest box that clips or scrolls, or
  *                 the root's own box (`self`). `settle` finds the largest scale ≤ 1 at which the
  *                 fixed parts fit, never below the game's scale floor. It sets it on the root as
  *                 the CSS custom property `--fit`, which the screen's sizes multiply, each with

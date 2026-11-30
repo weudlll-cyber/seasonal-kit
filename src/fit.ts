@@ -3,7 +3,8 @@
  * @brief  Fitting a screen to the space it has: its scale `--fit`, and the games' floors.
  *
  * Responsibility: a screen (its root) names its fixed parts (`[data-sk-fit-fixed]`, else all its
- *                 children). The space they have is the nearest box that clips or scrolls, or
+ *                 children); text only for screen readers is no part and hides nothing (since
+ *                 v0.42.0). The space they have is the nearest box that clips or scrolls, or
  *                 the root's own box (`self`). `settle` finds the largest scale ≤ 1 at which the
  *                 fixed parts fit, never below the game's scale floor. It sets it on the root as
  *                 the CSS custom property `--fit`, which the screen's sizes multiply, each with
@@ -98,14 +99,31 @@ export function boxOf(root: HTMLElement): HTMLElement {
   return document.documentElement;
 }
 
+// Whether a box is there for screen readers only, by the usual pattern (`.sk-visually-hidden`,
+// ../css/shell.css): a clipping box a pixel high and wide, or one its `clip-path` leaves nothing
+// of. It hides its content on purpose.
+function visuallyHidden(e: Element): boolean {
+  const { overflowY, clipPath } = getComputedStyle(e);
+  if (/^inset\((?:50|100)%\)$/.test(clipPath)) return true;
+  return overflowY !== 'visible' && e.clientWidth <= 1 && e.clientHeight <= 1;
+}
+
+// Whether the element, or a box around it up to the part, is such a box.
+function onPurpose(e: Element, part: Element): boolean {
+  for (let a: Element | null = e; a !== null; a = a === part ? null : a.parentElement) {
+    if (visuallyHidden(a)) return true;
+  }
+  return false;
+}
+
 // What a fixed part holds beyond its own box: the most any box in it (itself included) that
-// clips or scrolls has hidden.
+// clips or scrolls has hidden, text for screen readers apart.
 function hidden(part: Element): number {
   let most = 0;
   for (const e of [part, ...part.querySelectorAll('*')]) {
     const over = e.scrollHeight - e.clientHeight;
-    if (over > HIDDEN_OVER_PX && getComputedStyle(e).overflowY !== 'visible')
-      most = Math.max(most, over);
+    if (over <= HIDDEN_OVER_PX || getComputedStyle(e).overflowY === 'visible') continue;
+    if (!onPurpose(e, part)) most = Math.max(most, over);
   }
   return most;
 }
@@ -113,7 +131,9 @@ function hidden(part: Element): number {
 // How far the fixed parts reach in the box's content, from its top edge, and the box's room.
 function measure(root: HTMLElement, box: HTMLElement): { used: number; room: number } {
   const marked = root.querySelectorAll<HTMLElement>('[data-sk-fit-fixed]');
-  const parts = marked.length > 0 ? [...marked] : [...root.children];
+  // A label for screen readers beside the parts takes no room either.
+  const parts =
+    marked.length > 0 ? [...marked] : [...root.children].filter((c) => !visuallyHidden(c));
   const b = box.getBoundingClientRect();
   const top = b.top + box.clientTop - box.scrollTop;
   let low = top;

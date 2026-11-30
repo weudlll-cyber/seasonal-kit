@@ -7,7 +7,8 @@
  * Responsibility: `nextScale` keeps the current scale when nothing is measured (0 used, 0 room);
  *                 half a pixel over still fits; the fit follows the visual viewport (a phone's
  *                 keyboard) and lets go of it; a frame asked for twice is cancelled once, and the
- *                 last one again on stop; the scale is written as the number it is. What needs
+ *                 last one again on stop; the scale is written as the number it is; text for
+ *                 screen readers keeps a screen that fits at 1 (since v0.42.0). What needs
  *                 real boxes (scroll offsets, padding, the clipped-part counting) is measured in a
  *                 browser, in the showcase (showcase/layout.spec.ts), not here.
  * Depends on:     vitest, jsdom
@@ -95,5 +96,48 @@ describe('the watch follows the visual viewport and the frames it asks for', () 
     cancel.mockClear();
     stop();
     expect(cancel).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('text for screen readers', () => {
+  // A screen 300 px high in 400 px of room, with a hidden label of 40 px of text in a 1 px box,
+  // after the content, as the kit's `.sk-visually-hidden` and the usual pattern lay it out.
+  const withLabel = (style: string, size: number, inPart: boolean): number => {
+    const box = document.createElement('div');
+    const root = document.createElement('div');
+    const part = document.createElement('div');
+    const label = document.createElement('span');
+    label.setAttribute('style', style);
+    label.innerHTML = '<span style="overflow: hidden">a long label</span>';
+    for (const el of [label, label.firstElementChild as Element]) {
+      Object.defineProperties(el, {
+        clientWidth: { value: size },
+        clientHeight: { value: size },
+        scrollHeight: { value: 40 },
+      });
+    }
+    // The label's own box lies below the content: as a part of its own it would not fit.
+    label.getBoundingClientRect = () => new DOMRect(0, 400, size, size);
+    part.getBoundingClientRect = () => new DOMRect(0, 0, 100, 400);
+    (inPart ? part : root).append(label);
+    root.prepend(part);
+    box.append(root);
+    document.body.append(box);
+    Object.defineProperty(box, 'clientHeight', { value: 400 });
+    return settle(root, box, MG);
+  };
+  const usual = 'position: absolute; overflow: hidden; clip-path: inset(50%)';
+
+  it.each([true, false])(
+    'keeps the scale 1 with a visually hidden label (in a part: %s)',
+    (in_) => {
+      expect(withLabel(usual, 1, in_)).toBe(1);
+      // The older pattern: a 1 px box that clips.
+      expect(withLabel('overflow: hidden', 1, in_)).toBe(1);
+    },
+  );
+
+  it('still counts what a box of its own size hides', () => {
+    expect(withLabel('overflow: hidden', 20, true)).toBeLessThan(1);
   });
 });

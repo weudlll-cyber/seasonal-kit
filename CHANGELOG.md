@@ -7,6 +7,12 @@ applies it.
 
 ## [Unreleased]
 
+### Fixed
+
+- The fit no longer counts text for screen readers as content that does not fit (a clipping box a
+  pixel high and wide, or one clipped away by `clip-path`, `.sk-visually-hidden` among them): a
+  screen that fitted could shrink to its floor for a hidden label.
+
 ### Changed
 
 - **One set of fit floors for every game** (K14, 2026-11-30): text 14 px, display 24 px, row 22 px,

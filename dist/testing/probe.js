@@ -62,7 +62,7 @@ export function runProbe(targetPx, b = BASE, r = { ...RULES, ...TARGETS, ...TEXT
         hScroll: page.scrollWidth > width + 1,
         outside: [...r.wideBoxes(b, width), ...r.edgeBoxes(b, height)],
         cut,
-        smallTargets: r.smallTargets(b, targetPx),
+        smallTargets: r.smallTargets(b, targetPx, (declared.intendedTargets ?? []).map((part) => part.selector)),
         overlaps: r.overlaps(b, declared.overlaps ?? []),
         clippedFits: clippedFits(b),
         textSizes: r.offScaleText(b, (declared.intendedTextSizes ?? []).map((part) => part.selector)),
@@ -87,12 +87,17 @@ export async function probe(page, targetPx = 44, meant = [], declared = {}) {
     for (const m of meant) {
         needsNumber(`the intended overlap of "${m.control}" over "${m.over}"`, m.decision);
     }
-    const { intendedTextSizes = [] } = declared;
-    for (const part of intendedTextSizes) {
-        needsNumber(`the intended text size of "${part.selector}"`, part.decision);
+    const { intendedTextSizes = [], intendedTargets = [] } = declared;
+    for (const [what, parts] of [
+        ['text size', intendedTextSizes],
+        ['target', intendedTargets],
+    ]) {
+        for (const part of parts) {
+            needsNumber(`the intended ${what} of "${part.selector}"`, part.decision);
+        }
     }
     // Only what the page needs: the sweep hands its options over, functions and all.
-    const all = JSON.stringify({ overlaps: meant, intendedTextSizes });
+    const all = JSON.stringify({ overlaps: meant, intendedTextSizes, intendedTargets });
     return page.evaluate(inPage(`runProbe(${String(targetPx)}, base, rules, ${all})`));
 }
 export async function wholeCount(page, selector, leading = false) {

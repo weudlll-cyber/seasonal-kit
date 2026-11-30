@@ -13,6 +13,8 @@ applies it.
   selector, whose text size follows the component by design, each with its owner decision's
   number; each and what it holds is not judged against the four sizes. Without a number it is
   refused.
+- `intendedTargets`, the same way: controls smaller than 44 px (`targetPx`) by design are no
+  longer reported as small; under 24 px they still are (K33).
 
 ### Fixed
 

@@ -14,7 +14,8 @@
  *                 - `smallTargets`: a control (link, button, field, summary, button role) under
  *                   `targetPx` (44) in either direction. A link inside running text is exempt, as
  *                   WCAG 2.5.8 exempts it; a checkbox or radio in a label is measured by the
- *                   label; a link or button in a `.sk-dense-list` passes at 24 px with room around it
+ *                   label; one a game declares in `intendedTargets`, with its decision's number,
+ *                   passes at 24 px or more (since v0.42.0); a link or button in a `.sk-dense-list` passes at 24 px with room around it
  *                   (since v0.36.0, K112);
  *                 - `overlaps` (since v0.36.0): a control lying over or under a part beside it;
  *                 - `clippedFits`: a fitted root (`[data-sk-fit-scale]`, ../fit.ts) with a part
@@ -74,6 +75,8 @@ export interface ProbeDeclarations {
   // Components whose text size follows the component by design: each, and what it holds, is not
   // judged against the four text sizes.
   readonly intendedTextSizes?: readonly IntendedPart[];
+  // Controls smaller than `targetPx` by design: each passes at 24 px or more, never under it.
+  readonly intendedTargets?: readonly IntendedPart[];
 }
 
 // Everything declared, as the page's measurement takes it.
@@ -146,7 +149,11 @@ export function runProbe(
     hScroll: page.scrollWidth > width + 1,
     outside: [...r.wideBoxes(b, width), ...r.edgeBoxes(b, height)],
     cut,
-    smallTargets: r.smallTargets(b, targetPx),
+    smallTargets: r.smallTargets(
+      b,
+      targetPx,
+      (declared.intendedTargets ?? []).map((part) => part.selector),
+    ),
     overlaps: r.overlaps(b, declared.overlaps ?? []),
     clippedFits: clippedFits(b),
     textSizes: r.offScaleText(
@@ -182,12 +189,17 @@ export async function probe(
   for (const m of meant) {
     needsNumber(`the intended overlap of "${m.control}" over "${m.over}"`, m.decision);
   }
-  const { intendedTextSizes = [] } = declared;
-  for (const part of intendedTextSizes) {
-    needsNumber(`the intended text size of "${part.selector}"`, part.decision);
+  const { intendedTextSizes = [], intendedTargets = [] } = declared;
+  for (const [what, parts] of [
+    ['text size', intendedTextSizes],
+    ['target', intendedTargets],
+  ] as const) {
+    for (const part of parts) {
+      needsNumber(`the intended ${what} of "${part.selector}"`, part.decision);
+    }
   }
   // Only what the page needs: the sweep hands its options over, functions and all.
-  const all = JSON.stringify({ overlaps: meant, intendedTextSizes });
+  const all = JSON.stringify({ overlaps: meant, intendedTextSizes, intendedTargets });
   return page.evaluate(inPage(`runProbe(${String(targetPx)}, base, rules, ${all})`));
 }
 

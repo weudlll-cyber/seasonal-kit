@@ -136,6 +136,8 @@ line.
 - **A text size that follows its component** (a drawn ball's number) is declared once for the
   whole sweep (`intendedTextSizes`: the selector and the decision's number), not allowed screen by
   screen.
+- **A target smaller than 44 px by design** (a card's cells) is declared the same way
+  (`intendedTargets`); it still has to be 24 px or more (K33).
 - **An owner's floor of visible items is declared to the sweep** (`floors` on the screen: the
   selector, the least number, the sizes and the decision's number; `first: true` where the
   decision means the list's first items). A walk without it does not see a list that shrank. A part

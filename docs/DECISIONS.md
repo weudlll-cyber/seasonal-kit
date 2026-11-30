@@ -56,6 +56,10 @@ one is a new dated entry here, in the same commit as the work it governs ([CLAUD
   text 14 px, display 24 px, row 22 px, touch target 44 px (24 px in a dense list, K117), badge
   14 px, scale 0.6. This lowers nothing and raises Seasonal Mini Games' text from 13 to 14 px,
   its touch target from 40 to 44 px and its badge from 12 to 14 px.
+  Decided 2026-11-30 too, for every game: the text and row floors follow the reader's root font (as
+  in v0.42.0); the target floor does not. A target is at least 44 px (24 px inside the dense list,
+  K117; never under 24 px, K33) at every root font, and grows beyond that only as far as its own
+  text needs, so its text always fits whole.
 - **K15 — The unattended chain of 2026-11-21 is approved as written.** That includes merging
   each piece's PR once every required check is green, and cutting its tag. No game repository
   is changed: adopting the kit in a game needs the owner.

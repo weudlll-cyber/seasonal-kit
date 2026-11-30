@@ -37,7 +37,8 @@ export interface FitFloors {
   // The smallest scale; 1 means the game's screens never shrink.
   readonly scale: number;
   // CSS px at a 16 px root font, each the least its kind of size may become. A larger root font
-  // raises each in proportion (../css/fit.css writes it in rem too, since v0.42.0).
+  // raises text, display, row and badge in proportion (../css/fit.css writes them in rem too,
+  // since v0.42.0); the target stays its px at every root font (since v0.42.1).
   readonly text: number;
   readonly display: number;
   readonly row: number;

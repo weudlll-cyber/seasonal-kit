@@ -12,6 +12,8 @@
  *                 `sweep` fails with them; `captureLook` writes its four pictures. On stated pages
  *                 (since v0.42.0): a fitted screen with a visually hidden label stays at scale 1,
  *                 and a first line's ascent above its line box is no clip, while a real one is.
+ *                 A kit button at 16 and 32 px root font is 44 px or more, grows only as far as
+ *                 its words need and cuts none of them (since v0.42.1).
  * Depends on:     @playwright/test, @axe-core/playwright, ../src/testing, ./screens
  * Source:         new in the kit.
  */
@@ -203,6 +205,49 @@ test('a first line’s ascent is no clip of a fitted root, content past it is', 
   await page.setContent(root('position: relative; top: -12px'));
   expect((await probe(page)).clippedFits).toHaveLength(1);
 });
+
+// A kit button and a game's own sized by the floor, in a column too narrow for two words at
+// large text.
+for (const font of [16, 32]) {
+  test(`buttons hold their words at ${String(font)} px, 44 px at least`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setContent(
+      '<div style="display: grid; justify-items: start; gap: 8px; width: 190px">' +
+        '<button type="button" class="sk-btn">Go</button>' +
+        '<button type="button" class="sk-btn">Leave match</button>' +
+        '<button type="button" class="own">OK</button>' +
+        '<button type="button" class="sk-theme-toggle" aria-label="Theme">T</button></div>',
+    );
+    for (const file of ['tokens', 'fit', 'shell', 'components']) {
+      await page.addStyleTag({ content: shipped(`css/${file}.css`) });
+    }
+    await page.addStyleTag({
+      content:
+        `html { font-size: ${String(font)}px; } body { margin: 0; }` +
+        '.own { min-height: var(--sk-floor-target); padding: 0; font: inherit; }',
+    });
+    const heights = await page
+      .locator('button')
+      .evaluateAll((all) => all.map((b) => b.getBoundingClientRect().height));
+    for (const high of heights) expect(high).toBeGreaterThanOrEqual(44);
+    const [short = 0, two = 0, own = 0] = heights;
+    // A short word asks for no more than its line: nothing like twice the target.
+    expect(short).toBeLessThan(60);
+    expect(own).toBeLessThan(60);
+    // The two words stand on two lines at large text, and the button grows to hold them.
+    if (font === 32) expect(two).toBeGreaterThan(short + 20);
+    const cut = await page
+      .locator('button')
+      .evaluateAll(
+        (all) =>
+          all.filter(
+            (b) => b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1,
+          ).length,
+      );
+    expect(cut).toBe(0);
+    expect((await probe(page)).cut).toEqual([]);
+  });
+}
 
 test('captureLook writes both sizes in both themes', async ({ page }) => {
   await screenOf('header').open(page);

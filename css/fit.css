@@ -7,9 +7,12 @@
  *                 and never goes below its floor. Every game has the same floors (the owner,
  *                 2026-11-30, DECISIONS K14): they hold on the page and again on the element
  *                 around a game's screens that names it with `data-sk-game`, so a nested game
- *                 starts from them. Each floor is its px at a 16 px root font and as many sixteenths
- *                 of a larger one, so a reader's larger text is never scaled below what they chose
- *                 (since v0.42.0); a smaller root font keeps the px. The px are `FIT_FLOORS` in
+ *                 starts from them. The text, display, row and badge floors are their px at a 16 px
+ *                 root font and as many sixteenths of a larger one, so a reader's larger text is
+ *                 never scaled below what they chose (since v0.42.0); a smaller root font keeps
+ *                 the px. The target floor is 44 px at every root font (since v0.42.1): a control
+ *                 grows beyond it only as far as its own text needs, so give it as its
+ *                 `min-height`, never as its height. The px are `FIT_FLOORS` in
  *                 src/fit.ts; tests/fit-floors.test.ts keeps both equal. The scale floor, 0.6, is
  *                 src/fit.ts's alone. `--sk-min-target` is the 24 px every pointer target keeps
  *                 (WCAG 2.5.8, K33).
@@ -23,7 +26,7 @@
   --sk-floor-text: max(14px, 0.875rem);
   --sk-floor-display: max(24px, 1.5rem);
   --sk-floor-row: max(22px, 1.375rem);
-  --sk-floor-target: max(44px, 2.75rem);
+  --sk-floor-target: 44px;
   --sk-floor-badge: max(14px, 0.875rem);
   /* Every pointer target in every game: 24 px at least (WCAG 2.5.8, DECISIONS K33). The 44 px
      touch-target floor above stays; this is the least anywhere. */

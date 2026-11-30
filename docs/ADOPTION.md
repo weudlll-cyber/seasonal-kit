@@ -304,6 +304,10 @@ Each step pins the newest tag; a step never mixes two tags.
 
 - **v0.41.0** (CHANGELOG, "Migration, per game"): with its next task, the 100 px strip, the window sizes, the fit rule, the text sizes and the floors. Only on the owner's word.
 
+### Since v0.42.0
+
+- **v0.42.0** (CHANGELOG, "Migration, per game"): now the common floors (13 to 14 px text, 40 to 44 px targets, 12 to 14 px badges); the rest with its next task. Only on the owner's word.
+
 ## Seasonal Bingo Royale
 
 ### The local preview
@@ -520,6 +524,10 @@ scrolling at every desktop size, and the chat bar must stay reachable on every p
 
 - **v0.41.0** (CHANGELOG, "Migration, per game"): all six in one move: the 100 px strip, the 0.6 scale floor, the window sizes with its `edges`, the fit rule, the text sizes, the floors. Only on the owner's word.
 
+### Since v0.42.0
+
+- **v0.42.0** (CHANGELOG, "Migration, per game"): all seven pieces; its own floors, workarounds, per-screen allows and root-font hook go where the kit's cover them. Only on the owner's word.
+
 ## Seasonal Cases (`seasonal-cases`, branch `proto/cases-v1`)
 
 Cases uses the kit since its start (pinned `#v0.8.0`, `cc75504`):
@@ -533,14 +541,14 @@ Cases uses the kit since its start (pinned `#v0.8.0`, `cc75504`):
 Each piece the kit lacked is a stand-in under `packages/ui/src/pending/`, named after its
 BACKLOG row there. v0.11.0 has all of them:
 
-| Stand-in (lines), BACKLOG row                         | Kit, since v0.11.0                                                  |
-| ----------------------------------------------------- | ------------------------------------------------------------------- |
-| `fit-cases.css` (17), 19; `useFitScale('mini-games')` | `data-sk-game="cases"` and `useFitScale('cases')`: 14/24/22/44, 0.6 |
-| `useDockReserve.ts` (33), 20                          | `useDockReserve()`                                                  |
-| `OriginChatFrame.tsx` (53), 23                        | `OriginChatFrame` (loopback origins only)                           |
-| the bar's chat button without its count, 24           | `DockedScreen`'s `onUnread` into the chat action's `badge`          |
-| the lead hidden up to 480 px (`moments.css`), 32      | the bar's facts shrink and its buttons wrap                         |
-| `BarToggle.tsx` (54), 36                              | `GameBar`'s `toggles` (`icon: 'sound'`)                             |
+| Stand-in (lines), BACKLOG row                         | Kit, since v0.11.0                                                         |
+| ----------------------------------------------------- | -------------------------------------------------------------------------- |
+| `fit-cases.css` (17), 19; `useFitScale('mini-games')` | `data-sk-game="cases"` and `useFitScale('cases')`: the common floors (K14) |
+| `useDockReserve.ts` (33), 20                          | `useDockReserve()`                                                         |
+| `OriginChatFrame.tsx` (53), 23                        | `OriginChatFrame` (loopback origins only)                                  |
+| the bar's chat button without its count, 24           | `DockedScreen`'s `onUnread` into the chat action's `badge`                 |
+| the lead hidden up to 480 px (`moments.css`), 32      | the bar's facts shrink and its buttons wrap                                |
+| `BarToggle.tsx` (54), 36                              | `GameBar`'s `toggles` (`icon: 'sound'`)                                    |
 
 Its open rounds (`apps/server/src/openRoundsRoutes.ts`, 54) can take `openRoundsPage`, which
 also checks what its own schema does not: ISO times, an https `joinUrl` on its origin.
@@ -684,6 +692,10 @@ pnpm exec sk-preview --slug cases --app http://127.0.0.1:<port> \
 
 - **v0.41.0** (CHANGELOG, "Migration, per game"): with its next task, the 100 px strip, the window sizes, the fit rule, the text sizes and the floors. Only on the owner's word.
 
+### Since v0.42.0
+
+- **v0.42.0** (CHANGELOG, "Migration, per game"): all seven pieces with its next task. Only on the owner's word.
+
 ## Seasonal Party (`seasonal-spirits`, branch `proto/sumo`)
 
 A canvas game in plain TypeScript, without React. Its client styles are one `<style>` of 586
@@ -768,6 +780,10 @@ adopts it.
 ### Since v0.41.0
 
 - **v0.41.0**: the 100 px strip and the 0.6 scale floor, which it had. Only on the owner's word.
+
+### Since v0.42.0
+
+- **v0.42.0** (CHANGELOG, "Migration, per game"): all seven pieces with its next task. Only on the owner's word.
 
 ## What `.sk-dense-list` needs (every game)
 

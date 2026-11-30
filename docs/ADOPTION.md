@@ -308,6 +308,10 @@ Each step pins the newest tag; a step never mixes two tags.
 
 - **v0.42.0** (CHANGELOG, "Migration, per game"): now the common floors (13 to 14 px text, 40 to 44 px targets, 12 to 14 px badges); the rest with its next task. Only on the owner's word.
 
+### Since v0.42.1
+
+- **v0.42.1** (CHANGELOG, "Migration, per game"): targets sized by `--sk-floor-target` are 44 px at every root font again; check each button's text at 32 px. Only on the owner's word.
+
 ## Seasonal Bingo Royale
 
 ### The local preview
@@ -528,6 +532,10 @@ scrolling at every desktop size, and the chat bar must stay reachable on every p
 
 - **v0.42.0** (CHANGELOG, "Migration, per game"): all seven pieces; its own floors, workarounds, per-screen allows and root-font hook go where the kit's cover them. Only on the owner's word.
 
+### Since v0.42.1
+
+- **v0.42.1** (CHANGELOG, "Migration, per game"): targets sized by `--sk-floor-target` are 44 px at every root font again; check each button's text at 32 px. Only on the owner's word.
+
 ## Seasonal Cases (`seasonal-cases`, branch `proto/cases-v1`)
 
 Cases uses the kit since its start (pinned `#v0.8.0`, `cc75504`):
@@ -696,6 +704,10 @@ pnpm exec sk-preview --slug cases --app http://127.0.0.1:<port> \
 
 - **v0.42.0** (CHANGELOG, "Migration, per game"): all seven pieces with its next task. Only on the owner's word.
 
+### Since v0.42.1
+
+- **v0.42.1** (CHANGELOG, "Migration, per game"): targets sized by `--sk-floor-target` are 44 px at every root font again; check each button's text at 32 px. Only on the owner's word.
+
 ## Seasonal Party (`seasonal-spirits`, branch `proto/sumo`)
 
 A canvas game in plain TypeScript, without React. Its client styles are one `<style>` of 586
@@ -784,6 +796,10 @@ adopts it.
 ### Since v0.42.0
 
 - **v0.42.0** (CHANGELOG, "Migration, per game"): all seven pieces with its next task. Only on the owner's word.
+
+### Since v0.42.1
+
+- **v0.42.1** (CHANGELOG, "Migration, per game"): targets sized by `--sk-floor-target` are 44 px at every root font again; check each button's text at 32 px. Only on the owner's word.
 
 ## What `.sk-dense-list` needs (every game)
 

@@ -314,5 +314,9 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 - **107. A game could only allow its own text sizes and small targets screen by screen, and its
   size logic heard nothing of the sweep's root font** (Bingo, 2026-11-30). Closed in v0.42.0
   (`probe.ts`, `probeText.ts`, `probeTargets.ts`, `sweep.ts`).
+- **108. The target floor grew with the root font** (88 px at 32 px; v0.42.0's sheet, the owner,
+  2026-11-30). Closed in v0.42.1 (`fit.css`, `shell.css`, K14).
+- **109. Renovate proposed Node 26's types** (#101, 2026-11-30). Closed in v0.42.1
+  (`renovate.json`, K38).
 - **49. Shared ops parts for every game** (owner, 2026-11-26). a to e released in v0.29.0 to
   v0.32.0; g, h and j in v0.35.0 (K109, K108, K107); i, k and f decided (K104 to K106).

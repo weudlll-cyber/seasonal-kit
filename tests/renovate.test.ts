@@ -9,7 +9,7 @@
  *                 pnpm's exact version with its sha512 hash (corepack's form), so the toolchain
  *                 is pinned to the bytes. Audit 2026-11-22 "Noted, not changed" (B6 info).
  *                 Since v0.11.1: Renovate never touches Node (engines `>=22` and .nvmrc `22`
- *                 agree, K38); the peers are caret ranges that the kit's own exact
+ *                 agree, K38), and its types stay on that major (since v0.42.1); the peers are caret ranges that the kit's own exact
  *                 devDependencies satisfy, widened on a major and never bumped otherwise (K37).
  * Source:         new in the kit (v0.10.1); the Node and peer rules since v0.11.1.
  */
@@ -32,6 +32,7 @@ interface PackageRule {
   readonly matchDepTypes?: readonly string[];
   readonly matchUpdateTypes?: readonly string[];
   readonly rangeStrategy?: string;
+  readonly allowedVersions?: string;
   readonly enabled?: boolean;
 }
 
@@ -102,6 +103,13 @@ describe('Node, kept by hand (K38)', () => {
     expect(rule?.enabled).toBe(false);
     expect(rule?.matchManagers).toEqual(expect.arrayContaining(['npm', 'nvm']));
     expect(rule?.matchUpdateTypes).toBeUndefined();
+  });
+
+  it('lets @types/node onto no other major than the one in engines', () => {
+    const major = pkg.engines.node.slice(2);
+    const rule = config.packageRules.find((r) => r.matchDepNames?.includes('@types/node'));
+    expect(rule?.allowedVersions).toBe(`^${major}.0.0`);
+    expect(pkg.devDependencies['@types/node']?.split('.')[0]).toBe(major);
   });
 
   it('says the same major in engines and .nvmrc', () => {

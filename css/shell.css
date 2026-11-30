@@ -74,8 +74,10 @@
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: var(--sk-hit-target);
-  height: var(--sk-hit-target);
+  /* At least the target, never a fixed box: what it holds is never cut (since v0.42.1). */
+  align-self: center;
+  min-width: var(--sk-hit-target);
+  min-height: var(--sk-hit-target);
   border: 1px solid var(--sk-color-border);
   border-radius: 50%;
   background: var(--sk-color-glass);

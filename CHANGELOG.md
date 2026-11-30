@@ -7,6 +7,26 @@ applies it.
 
 ## [Unreleased]
 
+## [0.42.1] - 2026-11-30
+
+The target floor is 44 px again at every root font (owner decision of 2026-11-30).
+
+### Changed
+
+- **`--sk-floor-target` is a fixed 44 px**, not `max(44px, 2.75rem)` (K14): at a 32 px root font it
+  was 88 px. A target is at least 44 px (24 px in a dense list) at every root font and grows only as
+  far as its own text needs. The text, display, row and badge floors follow the root font as in
+  v0.42.0.
+- `.sk-theme-toggle` takes the 44 px as its least width and height, not as a fixed box, and centres
+  itself where a row would stretch it.
+- Development only: the weekly minor and patch updates (pnpm 12.23.0, Vite 8.4.0, Vitest 5.1.2,
+  typescript-eslint 8.74.0 and others; PR #100). Renovate keeps `@types/node` on major 22 (K38).
+
+### Migration, per game
+
+- **Every game:** targets sized by `--sk-floor-target` return to 44 px at a large root font; check
+  that each button's own text still fits at 32 px: give the floor as `min-height`, never `height`.
+
 ## [0.42.0] - 2026-11-30
 
 One set of fit floors for every game (owner decision of 2026-11-30), two fit fixes and four
@@ -2173,7 +2193,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.42.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.42.1...HEAD
+[0.42.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.42.0...v0.42.1
 [0.42.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.41.0...v0.42.0
 [0.41.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.40.0...v0.41.0
 [0.40.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.39.1...v0.40.0

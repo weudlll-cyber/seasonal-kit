@@ -68,6 +68,13 @@ describe('the targets', () => {
     expect(button).toMatch(/min-height:\s*var\(--sk-hit-target\)/);
   });
 
+  it('gives the theme toggle the target as its least size, never a fixed one', () => {
+    const toggle = rule(sheet('shell.css'), '.sk-theme-toggle');
+    expect(toggle).toMatch(/min-width:\s*var\(--sk-hit-target\)/);
+    expect(toggle).toMatch(/min-height:\s*var\(--sk-hit-target\)/);
+    expect(toggle).not.toMatch(/(?<!-)\b(width|height):/);
+  });
+
   it('makes the back link 44 px high', () => {
     expect(rule(sheet('shell.css'), '.sk-back-link')).toMatch(
       /min-height:\s*var\(--sk-hit-target\)/,

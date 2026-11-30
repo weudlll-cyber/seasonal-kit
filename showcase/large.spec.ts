@@ -7,7 +7,8 @@
  *                 with a 16 and a 32 px root font:
  *                 - the game bar holds all its controls and facts, whole, above what follows it;
  *                 - the start card hides nothing: what does not fit can be scrolled to, by
- *                   keyboard too;
+ *                   keyboard too, and no text in a fitted root is under 14 px times the root
+ *                   font / 16 (since v0.42.0);
  *                 - a long result headline shows whole where the text is large;
  *                 - with the chat sheet open on a small phone no control lies partly under it;
  *                 - a panel's buttons keep their words inside, and the page does not scroll
@@ -118,6 +119,15 @@ for (const [width, height] of SIZES) {
       expect([seen.above, seen.unreachable]).toEqual([0, 0]);
       // A box that scrolls is a Tab stop; one that does not adds none.
       expect(seen.tabStop).toBe(seen.hidden > 1);
+      // The floor follows the reader's root font.
+      const smallest = await page.evaluate(() =>
+        Math.min(
+          ...[...document.querySelectorAll('[data-sk-fit-scale] *')]
+            .filter((el) => [...el.childNodes].some((n) => n.nodeType === 3))
+            .map((el) => Number.parseFloat(getComputedStyle(el).fontSize)),
+        ),
+      );
+      expect(smallest).toBeGreaterThanOrEqual((14 * font) / 16 - 0.5);
     });
 
     test(`the panel and the headline keep their words: ${at}`, async ({ page }) => {

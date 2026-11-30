@@ -1,68 +1,31 @@
 /**
  * @file   css/fit.css
- * @brief  Each game's readable floors for sizes that follow the screen's scale `--fit`.
+ * @brief  The readable floors for sizes that follow the screen's scale `--fit`.
  *
  * Responsibility: a screen's size is written `max(var(--sk-floor-text), calc(var(--fit, 1) *
  *                 18px))`: it follows the scale (src/fit.ts sets `--fit` on the screen's root)
- *                 and never goes below its floor. The game names itself on an element around its
- *                 screens with `data-sk-game` (`mini-games`, `bingo`, `seasonal-party`, `cases`).
- *                 Without it the strictest floor of all games applies, so no screen gets smaller
- *                 than any game allows.
- *                 The values are `FIT_FLOORS` in src/fit.ts; tests/fit-floors.test.ts keeps both
- *                 equal and never below what each game has today unless the owner says so
- *                 (DECISIONS K14). The scale floor, 0.6 for every game, is src/fit.ts's alone.
- *                 `--sk-min-target` is the 24 px every pointer target keeps (WCAG 2.5.8, K33).
+ *                 and never goes below its floor. Every game has the same floors (the owner,
+ *                 2026-11-30, DECISIONS K14): they hold on the page and again on the element
+ *                 around a game's screens that names it with `data-sk-game`, so a nested game
+ *                 starts from them. Each floor is its px at a 16 px root font and as many sixteenths
+ *                 of a larger one, so a reader's larger text is never scaled below what they chose
+ *                 (since v0.42.0); a smaller root font keeps the px. The px are `FIT_FLOORS` in
+ *                 src/fit.ts; tests/fit-floors.test.ts keeps both equal. The scale floor, 0.6, is
+ *                 src/fit.ts's alone. `--sk-min-target` is the 24 px every pointer target keeps
+ *                 (WCAG 2.5.8, K33).
  * Source:         seasonal-mini-games apps/web/src/round/roundIntro.css, closest.css,
  *                 resultClosest.css at 866df03 (O111's floors); seasonal-bingo-royale
  *                 apps/web/src/minTextSize.test.ts at a43209a (14 px)
  */
 
-/* The strictest of all games: the default where no game names itself. */
-:root {
-  --sk-floor-text: 14px;
-  --sk-floor-display: 24px;
-  --sk-floor-row: 22px;
-  --sk-floor-target: 44px;
-  --sk-floor-badge: 14px;
-  /* Every pointer target in every game: 24 px at least (WCAG 2.5.8, DECISIONS K33). The phone
-     touch-target floors above and below stay; this is the least anywhere. */
+:root,
+[data-sk-game] {
+  --sk-floor-text: max(14px, 0.875rem);
+  --sk-floor-display: max(24px, 1.5rem);
+  --sk-floor-row: max(22px, 1.375rem);
+  --sk-floor-target: max(44px, 2.75rem);
+  --sk-floor-badge: max(14px, 0.875rem);
+  /* Every pointer target in every game: 24 px at least (WCAG 2.5.8, DECISIONS K33). The 44 px
+     touch-target floor above stays; this is the least anywhere. */
   --sk-min-target: 24px;
-}
-
-/* Seasonal Mini Games, O111: 13 px text, 24 px display values, 22 px rows, 40 px targets;
-   its round bar's unread badge is 12 px. */
-[data-sk-game='mini-games'] {
-  --sk-floor-text: 13px;
-  --sk-floor-display: 24px;
-  --sk-floor-row: 22px;
-  --sk-floor-target: 40px;
-  --sk-floor-badge: 12px;
-}
-
-/* Seasonal Bingo Royale: 14 px text (its fit audit), a badge too; targets stay 44 px. */
-[data-sk-game='bingo'] {
-  --sk-floor-text: 14px;
-  --sk-floor-display: 24px;
-  --sk-floor-row: 22px;
-  --sk-floor-target: 44px;
-  --sk-floor-badge: 14px;
-}
-
-/* Seasonal Party (since v0.11.0): 14 px text (owner, 2026-11-21), the strictest set otherwise,
-   as its result frame has today. */
-[data-sk-game='seasonal-party'] {
-  --sk-floor-text: 14px;
-  --sk-floor-display: 24px;
-  --sk-floor-row: 22px;
-  --sk-floor-target: 44px;
-  --sk-floor-badge: 14px;
-}
-
-/* Seasonal Cases (since v0.11.0): its CONCEPT §7, 14/24/22/44 px; the default badge. */
-[data-sk-game='cases'] {
-  --sk-floor-text: 14px;
-  --sk-floor-display: 24px;
-  --sk-floor-row: 22px;
-  --sk-floor-target: 44px;
-  --sk-floor-badge: 14px;
 }

@@ -23,8 +23,8 @@ const TOKENS: Record<string, string> = {
   '--sk-font-size-body': '16',
   '--sk-font-size-lead': '20',
   '--sk-font-size-title': '42.24',
-  '--sk-floor-text': '14px',
-  '--sk-floor-display': '24px',
+  '--sk-floor-text': '14',
+  '--sk-floor-display': '24',
 };
 let tokens = TOKENS;
 
@@ -43,7 +43,10 @@ beforeAll(() => {
   const real = window.getComputedStyle.bind(window);
   window.getComputedStyle = (el: Element) => {
     const asked = /var\((--[\w-]+)\)/.exec((el as HTMLElement).style.fontSize)?.[1];
-    const px = asked === undefined ? (el.getAttribute('data-px') ?? '16') : (tokens[asked] ?? '');
+    // A box around the measuring one may set its own text floor (`data-floor`).
+    const local = asked === '--sk-floor-text' ? el.parentElement?.getAttribute('data-floor') : null;
+    const px =
+      asked === undefined ? (el.getAttribute('data-px') ?? '16') : (local ?? tokens[asked] ?? '');
     const { overflowX, overflowY, textOverflow, position, display } = real(el);
     return {
       overflowX,
@@ -86,6 +89,8 @@ describe('offScaleText', () => {
     expect(read(fitted('0.8', text('12.8') + text('33.8') + text('14')))).toEqual([]);
     expect(read(fitted('0.5', text('24') + text('14')))).toEqual([]);
     expect(read(text('12.8') + text('24'))).toHaveLength(2);
+    // A component's own floor is the one that counts for it.
+    expect(read(fitted('0.5', text('12', 'data-floor="12"')))).toEqual([]);
     // A root that is not scaled gets nothing more.
     expect(read(fitted('1', text('24')))).toEqual(['p "words" 24px']);
   });
@@ -113,5 +118,22 @@ describe('offScaleText', () => {
     } as unknown as Page;
     document.body.innerHTML = '<h2 data-px="24">Standings</h2>';
     expect((await probe(page)).textSizes).toEqual(['h2 "Standings" 24px']);
+  });
+});
+
+describe('a declared text size', () => {
+  it('leaves a declared component and what it holds, and no other', async () => {
+    const page = {
+      evaluate: (code: string) => Promise.resolve((0, eval)(code) as unknown),
+    } as unknown as Page;
+    document.body.innerHTML = `<div class="ball">${text('30')}</div>${text('31')}`;
+    const declared = { intendedTextSizes: [{ selector: '.ball', decision: 'K18' }] };
+    const seen = await probe(page, 44, [], declared);
+    expect(seen.textSizes).toEqual(['p "words" 31px']);
+    expect(TEXT.offScaleText(BASE, ['.ball'])).toEqual(['p "words" 31px']);
+    const bare = { intendedTextSizes: [{ selector: '.ball', decision: 'the ball' }] };
+    await expect(probe(page, 44, [], bare)).rejects.toThrow(
+      'the intended text size of ".ball" names no decision number',
+    );
   });
 });

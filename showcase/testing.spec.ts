@@ -9,11 +9,13 @@
  *                 44 px targets (v0.28.0), which also leaves the header's height alone; on the
  *                 broken screen the probe names
  *                 the wide box, the cut text, the small button and the clipped fitted root, and
- *                 `sweep` fails with them; `captureLook` writes its four pictures.
+ *                 `sweep` fails with them; `captureLook` writes its four pictures. On stated pages
+ *                 (since v0.42.0): a fitted screen with a visually hidden label stays at scale 1,
+ *                 and a first line's ascent above its line box is no clip, while a real one is.
  * Depends on:     @playwright/test, @axe-core/playwright, ../src/testing, ./screens
  * Source:         new in the kit.
  */
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -161,6 +163,45 @@ test('a cover that takes no pointer covers, and a floor may ask for the first ro
   });
   expect(await wholeCount(page, '.sweep-list li')).toBe(4);
   expect(await wholeCount(page, '.sweep-list li', true)).toBe(1);
+});
+
+// The shipped fit and the kit's own class, on a page of their own.
+const shipped = (file: string): string =>
+  readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+
+test('a visually hidden label keeps a fitting screen at scale 1', async ({ page }) => {
+  await page.setContent(
+    '<div id="box" style="height: 200px; overflow: hidden"><div id="root">' +
+      '<div style="height: 160px">content<span class="sk-visually-hidden">' +
+      'a label read aloud, far longer than its pixel of a box</span></div>' +
+      '<span class="sk-visually-hidden">another beside the part</span></div></div>',
+  );
+  await page.addStyleTag({ content: shipped('css/shell.css') });
+  await page.addScriptTag({
+    type: 'module',
+    content: `${shipped('dist/fit.js')}
+window.fitted = settle(root, box, 0.6);`,
+  });
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { fitted?: number }).fitted))
+    .toBe(1);
+});
+
+test('a first line’s ascent is no clip of a fitted root, content past it is', async ({ page }) => {
+  const root = (heading: string): string =>
+    '<section data-sk-fit-scale="1" style="overflow: hidden; width: 300px">' +
+    `<h1 style="margin: 0; font-size: 48px; line-height: 0.8; ${heading}">ÅÉ tall</h1><div style="height: 40px"></div></section>`;
+  await page.setContent(root(''));
+  // The text's own box does stand above the root here.
+  const rise = await page.locator('h1').evaluate((h1) => {
+    const range = document.createRange();
+    range.selectNodeContents(h1);
+    return h1.getBoundingClientRect().top - (range.getClientRects()[0]?.top ?? 0);
+  });
+  expect(rise).toBeGreaterThan(1.5);
+  expect((await probe(page)).clippedFits).toEqual([]);
+  await page.setContent(root('position: relative; top: -12px'));
+  expect((await probe(page)).clippedFits).toHaveLength(1);
 });
 
 test('captureLook writes both sizes in both themes', async ({ page }) => {

@@ -9,7 +9,9 @@
  *                 time, and nowhere else. A control hidden
  *                 or scrolled out of view is no neighbour (since v0.39.0), nor is one past the
  *                 window's edge from it. A small control in a dense list whose stylesheet is not
- *                 loaded says so (`missingStyle`).
+ *                 loaded says so (`missingStyle`). `declared` (since v0.42.0): a control a game
+ *                 names by selector (./probe `intendedTargets`) passes at 24 px, never under
+ *                 (K33).
  *                 Like ./probeBase they are put into the page as source text.
  * Depends on:     ./probeBase
  * Source:         ./probeRules, moved here (v0.39.0); the neighbours' fix from Bingo Royale's
@@ -53,18 +55,31 @@ export function missingStyle(el: Element): string {
   return ' (.sk-dense-list has no style here: load @seasonal/kit/components.css)';
 }
 
-export function smallTargets(b: Base, least: number): string[] {
+// A control a game declared smaller than the least size, still 24 px or more (half a pixel of
+// rounding, K33). The selector may name the control or the label that is its target.
+export function declared(
+  el: Element,
+  target: Element,
+  r: DOMRect,
+  meant: readonly string[],
+): boolean {
+  if (Math.min(r.width, r.height) < 23.5) return false;
+  return meant.some((selector) => el.matches(selector) || target.matches(selector));
+}
+
+export function smallTargets(b: Base, least: number, meant: readonly string[] = []): string[] {
   return b.controls().flatMap((el) => {
     const boxed = el.matches('input[type=checkbox], input[type=radio]');
     const target = (boxed ? el.closest('label') : null) ?? el;
     if (!b.shown(target) || b.inText(el)) return [];
     const r = target.getBoundingClientRect();
     if (Math.min(r.width, r.height) >= least - 0.5 || denseEnough(b, target, r)) return [];
+    if (declared(el, target, r, meant)) return [];
     const size = `${String(Math.round(r.width))}x${String(Math.round(r.height))}`;
     return [b.marked(target, `${b.nameOf(target)} ${size}${missingStyle(target)}`)];
   });
 }
 
 // The rules as one object, in the order the page defines them.
-export const TARGETS = { seenTogether, denseEnough, missingStyle, smallTargets };
+export const TARGETS = { seenTogether, denseEnough, missingStyle, declared, smallTargets };
 export type Targets = typeof TARGETS;

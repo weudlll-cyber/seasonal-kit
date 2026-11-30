@@ -14,14 +14,18 @@
  *                 - `smallTargets`: a control (link, button, field, summary, button role) under
  *                   `targetPx` (44) in either direction. A link inside running text is exempt, as
  *                   WCAG 2.5.8 exempts it; a checkbox or radio in a label is measured by the
- *                   label; a link or button in a `.sk-dense-list` passes at 24 px with room around it
+ *                   label; one a game declares in `intendedTargets`, with its decision's number,
+ *                   passes at 24 px or more (since v0.42.0); a link or button in a `.sk-dense-list` passes at 24 px with room around it
  *                   (since v0.36.0, K112);
  *                 - `overlaps` (since v0.36.0): a control lying over or under a part beside it;
  *                 - `clippedFits`: a fitted root (`[data-sk-fit-scale]`, ../fit.ts) with a part
  *                   outside its padding box, where it is cut: even at its floor it does not fit
- *                   (a root that scrolls hides nothing, since v0.36.0);
+ *                   (a root that scrolls hides nothing, since v0.36.0). The tallest letters of a
+ *                   first line may stand above its line box by the font's ascent there, where the
+ *                   line height is smaller than the font (since v0.42.0);
  *                 - `textSizes` (since v0.41.0): visible text in none of the four `--sk-font-size-`
- *                   tokens (./probeText).
+ *                   tokens (./probeText), apart from the components a game declares in
+ *                   `intendedTextSizes`, each with its decision's number (since v0.42.0).
  *                 Hidden elements and text only for screen readers (a 1 px box) are left out. A
  *                 finding about an element of which nothing is in the window and unclipped ends
  *                 with " (not visible)" (since v0.39.0).
@@ -40,7 +44,7 @@
 import type { Page } from '@playwright/test';
 
 import { needsNumber } from './decision.js';
-import { BASE, type Base } from './probeBase.js';
+import { BASE, type Base, type Rect } from './probeBase.js';
 import { RULES, type Meant, type Rules } from './probeRules.js';
 import { TARGETS, type Targets } from './probeTargets.js';
 import { TEXT, type Text } from './probeText.js';
@@ -60,6 +64,26 @@ export interface IntendedOverlap extends Meant {
   readonly decision: string;
 }
 
+// A part a game's owner decided is of a size of its own, by selector, with the decision's number.
+export interface IntendedPart {
+  readonly selector: string;
+  readonly decision: string;
+}
+
+// What a game declares for every screen alike (since v0.42.0).
+export interface ProbeDeclarations {
+  // Components whose text size follows the component by design: each, and what it holds, is not
+  // judged against the four text sizes.
+  readonly intendedTextSizes?: readonly IntendedPart[];
+  // Controls smaller than `targetPx` by design: each passes at 24 px or more, never under it.
+  readonly intendedTargets?: readonly IntendedPart[];
+}
+
+// Everything declared, as the page's measurement takes it.
+export interface Declared extends ProbeDeclarations {
+  readonly overlaps?: readonly Meant[];
+}
+
 // True when a box between the element and the root, the root included, scrolls: its content is
 // reachable.
 function clipsInside(el: Element, root: Element): boolean {
@@ -71,6 +95,13 @@ function clipsInside(el: Element, root: Element): boolean {
   return false;
 }
 
+// How far the font of a first line stands above its line box: half of what the text's box is
+// taller than the line height. None where the line height is `normal`.
+function ascentRise(el: Element, first: Rect): number {
+  const line = Number.parseFloat(getComputedStyle(el).lineHeight);
+  return line > 0 ? Math.max(0, (first.bottom - first.top - line) / 2) : 0;
+}
+
 // The first part of a fitted root that reaches outside its padding box, where `overflow: hidden`
 // cuts. Content that only runs into the root's own padding is still seen, so it does not count.
 function outsideOf(b: Base, root: Element): string | null {
@@ -79,13 +110,20 @@ function outsideOf(b: Base, root: Element): string | null {
   const top = box.top + root.clientTop;
   for (const el of root.querySelectorAll('*')) {
     if (!b.shown(el)) continue;
-    const over = [el.getBoundingClientRect(), ...b.textBoxes(el)].some(
-      (r) =>
-        r.left < left - 1.5 ||
-        r.top < top - 1.5 ||
-        r.right > left + root.clientWidth + 1.5 ||
-        r.bottom > top + root.clientHeight + 1.5,
-    );
+    const past = (r: Rect, above = 0): boolean =>
+      r.left < left - 1.5 ||
+      r.top < top - 1.5 - above ||
+      r.right > left + root.clientWidth + 1.5 ||
+      r.bottom > top + root.clientHeight + 1.5;
+    const [first, ...rest] = b.textBoxes(el);
+    const own = el.getBoundingClientRect();
+    const rise = first === undefined ? 0 : ascentRise(el, first);
+    // An inline element's own box is as high as its font, like its first line's.
+    const inline = getComputedStyle(el).display === 'inline';
+    const over =
+      past(own, inline ? rise : 0) ||
+      rest.some((r) => past(r)) ||
+      (first !== undefined && past(first, rise));
     if (over && !clipsInside(el, root)) return b.nameOf(el);
   }
   return null;
@@ -103,7 +141,7 @@ export function runProbe(
   targetPx: number,
   b: Base = BASE,
   r: Rules & Targets & Text = { ...RULES, ...TARGETS, ...TEXT },
-  meant: readonly Meant[] = [],
+  declared: Declared = {},
 ): Probe {
   const { clientWidth: width, clientHeight: height } = document.documentElement;
   const page = document.scrollingElement ?? document.documentElement;
@@ -116,16 +154,23 @@ export function runProbe(
     hScroll: page.scrollWidth > width + 1,
     outside: [...r.wideBoxes(b, width), ...r.edgeBoxes(b, height)],
     cut,
-    smallTargets: r.smallTargets(b, targetPx),
-    overlaps: r.overlaps(b, meant),
+    smallTargets: r.smallTargets(
+      b,
+      targetPx,
+      (declared.intendedTargets ?? []).map((part) => part.selector),
+    ),
+    overlaps: r.overlaps(b, declared.overlaps ?? []),
     clippedFits: clippedFits(b),
-    textSizes: r.offScaleText(b),
+    textSizes: r.offScaleText(
+      b,
+      (declared.intendedTextSizes ?? []).map((part) => part.selector),
+    ),
   };
 }
 
 // Every function the page needs, in one place: their source is what is injected, each as a
 // constant of its own name.
-const OWN = [clipsInside, outsideOf, clippedFits, runProbe];
+const OWN = [clipsInside, ascentRise, outsideOf, clippedFits, runProbe];
 
 // One expression: define the parts in the page, then run `call` there.
 function inPage(call: string): string {
@@ -144,13 +189,23 @@ export async function probe(
   page: Page,
   targetPx = 44,
   meant: readonly IntendedOverlap[] = [],
+  declared: ProbeDeclarations = {},
 ): Promise<Probe> {
   for (const m of meant) {
     needsNumber(`the intended overlap of "${m.control}" over "${m.over}"`, m.decision);
   }
-  return page.evaluate(
-    inPage(`runProbe(${String(targetPx)}, base, rules, ${JSON.stringify(meant)})`),
-  );
+  const { intendedTextSizes = [], intendedTargets = [] } = declared;
+  for (const [what, parts] of [
+    ['text size', intendedTextSizes],
+    ['target', intendedTargets],
+  ] as const) {
+    for (const part of parts) {
+      needsNumber(`the intended ${what} of "${part.selector}"`, part.decision);
+    }
+  }
+  // Only what the page needs: the sweep hands its options over, functions and all.
+  const all = JSON.stringify({ overlaps: meant, intendedTextSizes, intendedTargets });
+  return page.evaluate(inPage(`runProbe(${String(targetPx)}, base, rules, ${all})`));
 }
 
 export async function wholeCount(page: Page, selector: string, leading = false): Promise<number> {

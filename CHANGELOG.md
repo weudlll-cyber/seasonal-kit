@@ -7,6 +7,62 @@ applies it.
 
 ## [Unreleased]
 
+## [0.42.0] - 2026-11-30
+
+One set of fit floors for every game (owner decision of 2026-11-30), two fit fixes and four
+additions to the test tools, so a game can drop its own workarounds.
+
+### Added
+
+- After setting a look's root font the sweep dispatches `sk-root-font` on `document`
+  (`detail.fontSize` in px), once for each setting, so a game's own size logic can react
+  (HANDBOOK "What to know").
+- `intendedTextSizes` (the sweep's options, and the probe's fourth argument): components, by
+  selector, whose text size follows the component by design, each with its owner decision's
+  number; each and what it holds is not judged against the four sizes. Without a number it is
+  refused.
+- `intendedTargets`, the same way: controls smaller than 44 px (`targetPx`) by design are no
+  longer reported as small; under 24 px they still are (K33).
+
+### Changed
+
+- **One set of fit floors for every game** (K14, 2026-11-30): text 14 px, display 24 px, row 22 px,
+  touch target 44 px, badge 14 px, scale 0.6. Only Seasonal Mini Games changes: text 13 to 14,
+  target 40 to 44, badge 12 to 14. `FIT_FLOORS` still answers by game, every entry equal;
+  `fit.css` has one rule for the page and `[data-sk-game]`.
+- **The floors follow the root font:** each is `max(14px, 0.875rem)` and so on, so at a 16 px root
+  font nothing changes and at 32 px every floor is twice as high: a reader's larger text is never
+  scaled below what they chose. A smaller root font keeps the px. A script that reads a
+  `--sk-floor-*` property gets the expression, not a number. `--sk-min-target` stays 24 px.
+
+### Fixed
+
+- The fit no longer counts text for screen readers as content that does not fit (a clipping box a
+  pixel high and wide, by its overflow or `clip-path`, `.sk-visually-hidden` among them): a
+  screen that fitted could shrink to its floor for a hidden label.
+- The probe's "clipped fitted root" no longer reports the tallest letters of a first line standing
+  above its line box, where the line height is smaller than the font (an inline element's box
+  likewise); what stands out further, or past any other side, is reported as before.
+
+### Migration, per game
+
+The numbers: 1 one set of floors, 2 floors that follow the root font, 3 text for screen readers,
+4 the first line's ascent, 5 declared text sizes, 6 declared targets, 7 the root font's event.
+
+- **Seasonal Bingo Royale** takes all seven in one move, and drops its own where the kit's now
+  covers it: its `rem` floors (1, 2), its workaround for visually hidden text (3), its fitted
+  roots' padding for tall letters (4), its per-screen `allow`s for text sizes (5, as
+  `intendedTextSizes` with the decision's number) and for small targets (6, `intendedTargets`, the
+  42 px card cells under K18, 2026-11-27), and its own hook for a changed root font where listening
+  to `sk-root-font` or a `ResizeObserver` does it (7).
+- **Seasonal Mini Games** takes 1: its 13 px texts, 40 px targets and 12 px badges rise to 14, 44
+  and 14 px; look at its screens at 1024x600, 390x844 and 320x568. 2 to 7 with its next task.
+- **Seasonal Cases** and **Seasonal Party** take 1 to 7 with their next task. Their floors do not
+  change at a 16 px root font.
+- **Every game, from 2:** at a larger root font every floor is higher (at 32 px: 28 px text, 88 px
+  targets where a game sizes by `--sk-floor-target`): look at its screens at 32 px. A script that
+  parsed a `--sk-floor-*` property measures an element sized by it instead.
+
 ## [0.41.0] - 2026-11-28
 
 Owner decisions of 2026-11-28 for every game (a 100 px docked strip, one scale floor, the sweep's
@@ -2117,7 +2173,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.41.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.42.0...HEAD
+[0.42.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.41.0...v0.42.0
 [0.41.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.40.0...v0.41.0
 [0.40.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.39.1...v0.40.0
 [0.39.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.39.0...v0.39.1

@@ -1,19 +1,17 @@
 /**
  * @file   tests/fit-floors.test.ts
- * @brief  The floor guard: no game's floor below what that game has today or the owner has set,
- *         one scale floor for all, and css/fit.css equal to `FIT_FLOORS` (DECISIONS K14).
+ * @brief  The floor guard: one set of floors for every game, and css/fit.css equal to
+ *         `FIT_FLOORS` (DECISIONS K14).
  *
- * Responsibility: `TODAY` is each game's floor as its own repository has it. Mini Games: O111,
- *                 13 px text, 24 px display values, 22 px rows and 40 px phone touch targets.
- *                 Bingo: 14 px text, 44 px targets. Its 24/22 px have no rule of their own there,
- *                 so they take Mini Games'. Seasonal Party and Seasonal Cases (since v0.11.0):
- *                 14 px text, the strictest set otherwise. The scale floor is 0.6 for every game
- *                 (the owner, 2026-11-28; Bingo's was 1).
- *                 Every target floor and `--sk-min-target` keep WCAG 2.5.8's 24 px (K33). A kit floor lower
- *                 than today, a CSS value differing from `FIT_FLOORS`, or a default (no game
- *                 named) below any game fails here. Every scaled `font-size` of the kit's
- *                 stylesheets must be floored by a floor variable or by no less than the
- *                 strictest text floor.
+ * Responsibility: `OWNER` is the one set the owner decided (2026-11-30): 14 px text, 24 px display
+ *                 values, 22 px rows, 44 px touch targets, 14 px badges and the scale 0.6. Every
+ *                 game's entry equals it, so none can drift. A CSS value differing from
+ *                 `FIT_FLOORS` fails, as does a second rule with values of its own. Each floor in
+ *                 CSS is `max(<px>, <px / 16>rem)`, so at a 32 px root font it is twice the px:
+ *                 no fitted text of the kit drops below 14 px times root / 16. Every target
+ *                 floor and `--sk-min-target` keep WCAG 2.5.8's 24 px (K33). Every scaled
+ *                 `font-size` of the kit's stylesheets must be floored by a floor variable or by
+ *                 no less than the text floor.
  * Depends on:     vitest, node:fs, ../src/fit
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts (FIT_FLOOR) and its CSS at
  *                 866df03; seasonal-bingo-royale apps/web/src/minTextSize.test.ts at a43209a
@@ -24,67 +22,40 @@ import { describe, expect, it } from 'vitest';
 
 import { FIT_FLOORS, MIN_POINTER_TARGET, type FitFloors, type FitGame } from '../src/fit.js';
 
-// Mini Games' badge: its round bar's unread count, 0.75rem (apps/web/src/round/focus.css).
-// The scale floors are the owner's one floor of 2026-11-28, which lowered Bingo's on purpose.
-const TODAY: Readonly<Record<FitGame, FitFloors>> = {
-  'mini-games': { scale: 0.6, text: 13, display: 24, row: 22, target: 40, badge: 12 },
-  bingo: { scale: 0.6, text: 14, display: 24, row: 22, target: 44, badge: 14 },
-  // Seasonal Party: 14 px (owner, 2026-11-21), the strictest set otherwise (spirits
-  // ResultCard.tsx at e907de9).
-  'seasonal-party': { scale: 0.6, text: 14, display: 24, row: 22, target: 44, badge: 14 },
-  // Cases: pending/fit-cases.css 14/24/22/44 (cc75504).
-  cases: { scale: 0.6, text: 14, display: 24, row: 22, target: 44, badge: 14 },
-};
-
+const OWNER: FitFloors = { scale: 0.6, text: 14, display: 24, row: 22, target: 44, badge: 14 };
+const GAMES: readonly FitGame[] = ['mini-games', 'bingo', 'seasonal-party', 'cases'];
 const KINDS = ['text', 'display', 'row', 'target', 'badge'] as const;
 const dir = new URL('../css/', import.meta.url);
 const css = readFileSync(new URL('fit.css', dir), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
-// The floor custom properties of the first rule for `selector`, in px.
-function floorsOf(selector: string): Record<string, number> {
-  const at = css.indexOf(`${selector} {`);
-  const body = css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at));
-  return Object.fromEntries(
-    [...body.matchAll(/--sk-floor-(\w+):\s*([\d.]+)px/g)].map((m): [string, number] => [
-      m[1] ?? '',
-      Number(m[2]),
-    ]),
-  );
-}
+// The floor custom properties of the file, each as often as the file sets it: its px and rem.
+const floorsInCss = (): [string, number, number][] =>
+  [...css.matchAll(/--sk-floor-(\w+):\s*max\(([\d.]+)px,\s*([\d.]+)rem\)/g)].map((m) => [
+    m[1] ?? '',
+    Number(m[2]),
+    Number(m[3]),
+  ]);
+
+// What such a floor is, in px, at a root font.
+const floorAt = (kind: string, root: number): number => {
+  const [, px = 0, rem = 0] = floorsInCss().find(([name]) => name === kind) ?? [];
+  return Math.max(px, rem * root);
+};
 
 describe('the floor guard', () => {
-  it.each(Object.keys(TODAY) as FitGame[])('never lets %s go below today', (game) => {
-    const kit = FIT_FLOORS[game];
-    const today = TODAY[game];
-    expect(kit.scale).toBeGreaterThanOrEqual(today.scale);
-    for (const kind of KINDS) expect(kit[kind]).toBeGreaterThanOrEqual(today[kind]);
+  it('gives every game the owner’s one set, and knows no other game', () => {
+    expect(Object.keys(FIT_FLOORS).sort()).toEqual([...GAMES].sort());
+    for (const game of GAMES) expect(FIT_FLOORS[game]).toEqual(OWNER);
   });
 
-  it('has one scale floor for every game, 0.6', () => {
-    expect(Object.values(FIT_FLOORS).map((f) => f.scale)).toEqual([0.6, 0.6, 0.6, 0.6]);
+  it('writes that set into fit.css once, for the page and each named game', () => {
+    expect(floorsInCss()).toEqual(KINDS.map((kind) => [kind, OWNER[kind], OWNER[kind] / 16]));
+    // No floor is written any other way.
+    expect([...css.matchAll(/--sk-floor-\w+:/g)]).toHaveLength(KINDS.length);
+    expect(css).toMatch(/:root,\s*\[data-sk-game\]\s*\{/);
   });
 
-  it.each(Object.keys(FIT_FLOORS) as FitGame[])('writes the floors of %s into fit.css', (game) => {
-    const floors = FIT_FLOORS[game];
-    expect(floorsOf(`[data-sk-game='${game}']`)).toEqual({
-      text: floors.text,
-      display: floors.display,
-      row: floors.row,
-      target: floors.target,
-      badge: floors.badge,
-    });
-  });
-
-  it('defaults to the strictest floor of all games', () => {
-    const root = floorsOf(':root');
-    for (const kind of KINDS) {
-      const strictest = Math.max(...Object.values(FIT_FLOORS).map((f) => f[kind]));
-      expect(root[kind]).toBe(strictest);
-    }
-  });
-
-  it('floors every scaled text size of the kit with a floor variable or ≥ the strictest', () => {
-    const strictText = Math.max(...Object.values(FIT_FLOORS).map((f) => f.text));
+  it('floors every scaled text size of the kit with a floor variable or ≥ the text floor', () => {
     const sheets = readdirSync(dir).filter((f) => f.endsWith('.css'));
     const low = sheets.flatMap((file) =>
       [
@@ -94,7 +65,7 @@ describe('the floor guard', () => {
       ]
         .map((m) => (m[1] ?? '').trim())
         .filter((first) => !first.startsWith('var(--sk-floor-'))
-        .filter((first) => Number.parseFloat(first) < strictText)
+        .filter((first) => Number.parseFloat(first) < OWNER.text)
         .map((first) => `${file}: ${first}`),
     );
     expect(low).toEqual([]);
@@ -107,5 +78,31 @@ describe('the floor guard', () => {
     for (const floors of Object.values(FIT_FLOORS)) {
       expect(floors.target).toBeGreaterThanOrEqual(MIN_POINTER_TARGET);
     }
+  });
+});
+
+describe('the floors under a larger root font', () => {
+  it.each([16, 32])('lets no floor under what the reader chose at a %i px root font', (root) => {
+    for (const kind of KINDS) expect(floorAt(kind, root)).toBe((OWNER[kind] * root) / 16);
+    // A smaller root font keeps the px.
+    expect(floorAt('text', 12)).toBe(OWNER.text);
+  });
+
+  it.each([16, 32])('never lets a fitted text of the kit under 14 px × %i / 16', (root) => {
+    const sheets = readdirSync(dir).filter((f) => f.endsWith('.css'));
+    const firsts = sheets.flatMap((file) =>
+      [
+        ...readFileSync(new URL(file, dir), 'utf8').matchAll(
+          /font-size:\s*max\(\s*var\(--sk-floor-(\w+)\)[^;]*var\(--fit/g,
+        ),
+      ].map((m) => floorAt(m[1] ?? '', root)),
+    );
+    const scaled = sheets.flatMap((file) => [
+      ...readFileSync(new URL(file, dir), 'utf8').matchAll(/font-size:[^;]*var\(--fit/g),
+    ]);
+    // Every scaled size starts with a floor variable, and each such floor holds.
+    expect(firsts).toHaveLength(scaled.length);
+    expect(scaled.length).toBeGreaterThan(0);
+    for (const floor of firsts) expect(floor).toBeGreaterThanOrEqual((OWNER.text * root) / 16);
   });
 });

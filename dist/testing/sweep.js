@@ -63,8 +63,10 @@ async function findingsOf(page, screen, look, options) {
     catch (error) {
         return [`${where}: did not open: ${firstLine(error)}`];
     }
+    // A page's own size logic hears that the root font changed: nothing else tells it so.
     await page.evaluate((px) => {
         document.documentElement.style.fontSize = `${String(px)}px`;
+        document.dispatchEvent(new CustomEvent('sk-root-font', { detail: { fontSize: px } }));
     }, look.font);
     await applyTheme(page, look.theme);
     // A pixel off the height and back: parts that measure on a resize (the fitted screens) measure
@@ -74,7 +76,7 @@ async function findingsOf(page, screen, look, options) {
     // The wait's quiet moment gives resize observers their frames to run and paint, too.
     const found = [
         ...(await motionLines(page, screen.intendedMotion)),
-        ...linesOf(await probe(page, options.targetPx, screen.intendedOverlaps)),
+        ...linesOf(await probe(page, options.targetPx, screen.intendedOverlaps, options)),
         ...(await floorLines(page, screen.floors ?? [], look)),
         ...(await axeLines(page, options.axe, screen.intendedMotion)),
     ];

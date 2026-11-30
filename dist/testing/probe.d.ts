@@ -14,14 +14,18 @@
  *                 - `smallTargets`: a control (link, button, field, summary, button role) under
  *                   `targetPx` (44) in either direction. A link inside running text is exempt, as
  *                   WCAG 2.5.8 exempts it; a checkbox or radio in a label is measured by the
- *                   label; a link or button in a `.sk-dense-list` passes at 24 px with room around it
+ *                   label; one a game declares in `intendedTargets`, with its decision's number,
+ *                   passes at 24 px or more (since v0.42.0); a link or button in a `.sk-dense-list` passes at 24 px with room around it
  *                   (since v0.36.0, K112);
  *                 - `overlaps` (since v0.36.0): a control lying over or under a part beside it;
  *                 - `clippedFits`: a fitted root (`[data-sk-fit-scale]`, ../fit.ts) with a part
  *                   outside its padding box, where it is cut: even at its floor it does not fit
- *                   (a root that scrolls hides nothing, since v0.36.0);
+ *                   (a root that scrolls hides nothing, since v0.36.0). The tallest letters of a
+ *                   first line may stand above its line box by the font's ascent there, where the
+ *                   line height is smaller than the font (since v0.42.0);
  *                 - `textSizes` (since v0.41.0): visible text in none of the four `--sk-font-size-`
- *                   tokens (./probeText).
+ *                   tokens (./probeText), apart from the components a game declares in
+ *                   `intendedTextSizes`, each with its decision's number (since v0.42.0).
  *                 Hidden elements and text only for screen readers (a 1 px box) are left out. A
  *                 finding about an element of which nothing is in the window and unclipped ends
  *                 with " (not visible)" (since v0.39.0).
@@ -54,6 +58,17 @@ export interface Probe {
 export interface IntendedOverlap extends Meant {
     readonly decision: string;
 }
-export declare function runProbe(targetPx: number, b?: Base, r?: Rules & Targets & Text, meant?: readonly Meant[]): Probe;
-export declare function probe(page: Page, targetPx?: number, meant?: readonly IntendedOverlap[]): Promise<Probe>;
+export interface IntendedPart {
+    readonly selector: string;
+    readonly decision: string;
+}
+export interface ProbeDeclarations {
+    readonly intendedTextSizes?: readonly IntendedPart[];
+    readonly intendedTargets?: readonly IntendedPart[];
+}
+export interface Declared extends ProbeDeclarations {
+    readonly overlaps?: readonly Meant[];
+}
+export declare function runProbe(targetPx: number, b?: Base, r?: Rules & Targets & Text, declared?: Declared): Probe;
+export declare function probe(page: Page, targetPx?: number, meant?: readonly IntendedOverlap[], declared?: ProbeDeclarations): Promise<Probe>;
 export declare function wholeCount(page: Page, selector: string, leading?: boolean): Promise<number>;

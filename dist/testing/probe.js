@@ -15,6 +15,12 @@ function clipsInside(el, root) {
     }
     return false;
 }
+// How far the font of a first line stands above its line box: half of what the text's box is
+// taller than the line height. None where the line height is `normal`.
+function ascentRise(el, first) {
+    const line = Number.parseFloat(getComputedStyle(el).lineHeight);
+    return line > 0 ? Math.max(0, (first.bottom - first.top - line) / 2) : 0;
+}
 // The first part of a fitted root that reaches outside its padding box, where `overflow: hidden`
 // cuts. Content that only runs into the root's own padding is still seen, so it does not count.
 function outsideOf(b, root) {
@@ -24,10 +30,18 @@ function outsideOf(b, root) {
     for (const el of root.querySelectorAll('*')) {
         if (!b.shown(el))
             continue;
-        const over = [el.getBoundingClientRect(), ...b.textBoxes(el)].some((r) => r.left < left - 1.5 ||
-            r.top < top - 1.5 ||
+        const past = (r, above = 0) => r.left < left - 1.5 ||
+            r.top < top - 1.5 - above ||
             r.right > left + root.clientWidth + 1.5 ||
-            r.bottom > top + root.clientHeight + 1.5);
+            r.bottom > top + root.clientHeight + 1.5;
+        const [first, ...rest] = b.textBoxes(el);
+        const own = el.getBoundingClientRect();
+        const rise = first === undefined ? 0 : ascentRise(el, first);
+        // An inline element's own box is as high as its font, like its first line's.
+        const inline = getComputedStyle(el).display === 'inline';
+        const over = past(own, inline ? rise : 0) ||
+            rest.some((r) => past(r)) ||
+            (first !== undefined && past(first, rise));
         if (over && !clipsInside(el, root))
             return b.nameOf(el);
     }
@@ -40,7 +54,7 @@ function clippedFits(b) {
     });
 }
 // The whole measurement, as the page runs it (exported for the unit tests, not from the entry).
-export function runProbe(targetPx, b = BASE, r = { ...RULES, ...TARGETS, ...TEXT }, meant = []) {
+export function runProbe(targetPx, b = BASE, r = { ...RULES, ...TARGETS, ...TEXT }, declared = {}) {
     const { clientWidth: width, clientHeight: height } = document.documentElement;
     const page = document.scrollingElement ?? document.documentElement;
     const cut = [...document.body.querySelectorAll('*')].flatMap((el) => {
@@ -53,15 +67,15 @@ export function runProbe(targetPx, b = BASE, r = { ...RULES, ...TARGETS, ...TEXT
         hScroll: page.scrollWidth > width + 1,
         outside: [...r.wideBoxes(b, width), ...r.edgeBoxes(b, height)],
         cut,
-        smallTargets: r.smallTargets(b, targetPx),
-        overlaps: r.overlaps(b, meant),
+        smallTargets: r.smallTargets(b, targetPx, (declared.intendedTargets ?? []).map((part) => part.selector)),
+        overlaps: r.overlaps(b, declared.overlaps ?? []),
         clippedFits: clippedFits(b),
-        textSizes: r.offScaleText(b),
+        textSizes: r.offScaleText(b, (declared.intendedTextSizes ?? []).map((part) => part.selector)),
     };
 }
 // Every function the page needs, in one place: their source is what is injected, each as a
 // constant of its own name.
-const OWN = [clipsInside, outsideOf, clippedFits, runProbe];
+const OWN = [clipsInside, ascentRise, outsideOf, clippedFits, runProbe];
 // One expression: define the parts in the page, then run `call` there.
 function inPage(call) {
     const rules = { ...RULES, ...TARGETS, ...TEXT };
@@ -74,11 +88,22 @@ function inPage(call) {
     ].join('\n');
     return `(() => {\n${body}\nreturn ${call};\n})()`;
 }
-export async function probe(page, targetPx = 44, meant = []) {
+export async function probe(page, targetPx = 44, meant = [], declared = {}) {
     for (const m of meant) {
         needsNumber(`the intended overlap of "${m.control}" over "${m.over}"`, m.decision);
     }
-    return page.evaluate(inPage(`runProbe(${String(targetPx)}, base, rules, ${JSON.stringify(meant)})`));
+    const { intendedTextSizes = [], intendedTargets = [] } = declared;
+    for (const [what, parts] of [
+        ['text size', intendedTextSizes],
+        ['target', intendedTargets],
+    ]) {
+        for (const part of parts) {
+            needsNumber(`the intended ${what} of "${part.selector}"`, part.decision);
+        }
+    }
+    // Only what the page needs: the sweep hands its options over, functions and all.
+    const all = JSON.stringify({ overlaps: meant, intendedTextSizes, intendedTargets });
+    return page.evaluate(inPage(`runProbe(${String(targetPx)}, base, rules, ${all})`));
 }
 export async function wholeCount(page, selector, leading = false) {
     return page.evaluate(inPage(`wholeItems(base, ${JSON.stringify(selector)}, ${String(leading)})`));

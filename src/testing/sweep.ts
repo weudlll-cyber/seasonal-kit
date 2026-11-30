@@ -8,7 +8,9 @@
  *                 32 px) in light, and once in dark at 1280x720 and 390x844 with 16 px (K128). With
  *                 `sizes` or `themes` of its own, every size and font in every theme (both unless
  *                 named). In each look it sets the window, lets the screen open itself (`open`, which navigates and waits for
- *                 what it needs), sets the root font and the theme, waits for stillness
+ *                 what it needs), sets the root font and says so to the page (the event
+ *                 `sk-root-font` on `document`, `detail.fontSize` in px, once for each setting,
+ *                 since v0.42.0), sets the theme, waits for stillness
  *                 (./sweepMotion), probes (./probe), counts the floors, and waits for stillness
  *                 again (since v0.40.0) before it runs `axe`. It throws one error listing every finding with its
  *                 screen, size, font and theme, and returns how many combinations it saw. `axe` is
@@ -29,7 +31,7 @@
  */
 import type { Page } from '@playwright/test';
 
-import { probe, type IntendedOverlap, type Probe } from './probe.js';
+import { probe, type IntendedOverlap, type Probe, type ProbeDeclarations } from './probe.js';
 import { notVisible } from './probeBase.js';
 import { applyTheme, SWEEP_SIZES, type Size, type Theme } from './screens.js';
 import { floorLines, uncheckedFloor, type VisibleFloor } from './sweepFloors.js';
@@ -55,7 +57,7 @@ export interface SweepScreen {
   readonly allow?: readonly Allowed[];
 }
 
-export interface SweepOptions {
+export interface SweepOptions extends ProbeDeclarations {
   readonly axe: AxeFinder | false;
   // The game's own list instead of `SWEEP_SIZES`; every look is then walked in both themes
   // unless `themes` says otherwise.
@@ -174,8 +176,10 @@ async function findingsOf(
   } catch (error) {
     return [`${where}: did not open: ${firstLine(error)}`];
   }
+  // A page's own size logic hears that the root font changed: nothing else tells it so.
   await page.evaluate((px) => {
     document.documentElement.style.fontSize = `${String(px)}px`;
+    document.dispatchEvent(new CustomEvent('sk-root-font', { detail: { fontSize: px } }));
   }, look.font);
   await applyTheme(page, look.theme);
   // A pixel off the height and back: parts that measure on a resize (the fitted screens) measure
@@ -185,7 +189,7 @@ async function findingsOf(
   // The wait's quiet moment gives resize observers their frames to run and paint, too.
   const found = [
     ...(await motionLines(page, screen.intendedMotion)),
-    ...linesOf(await probe(page, options.targetPx, screen.intendedOverlaps)),
+    ...linesOf(await probe(page, options.targetPx, screen.intendedOverlaps, options)),
     ...(await floorLines(page, screen.floors ?? [], look)),
     ...(await axeLines(page, options.axe, screen.intendedMotion)),
   ];

@@ -8,7 +8,9 @@
  *                 32 px) in light, and once in dark at 1280x720 and 390x844 with 16 px (K128). With
  *                 `sizes` or `themes` of its own, every size and font in every theme (both unless
  *                 named). In each look it sets the window, lets the screen open itself (`open`, which navigates and waits for
- *                 what it needs), sets the root font and the theme, waits for stillness
+ *                 what it needs), sets the root font and says so to the page (the event
+ *                 `sk-root-font` on `document`, `detail.fontSize` in px, once for each setting,
+ *                 since v0.42.0), sets the theme, waits for stillness
  *                 (./sweepMotion), probes (./probe), counts the floors, and waits for stillness
  *                 again (since v0.40.0) before it runs `axe`. It throws one error listing every finding with its
  *                 screen, size, font and theme, and returns how many combinations it saw. `axe` is
@@ -28,7 +30,7 @@
  *                 seasonal-mini-games e2e/access.spec.ts at 9e3c6f3 (the axe tags).
  */
 import type { Page } from '@playwright/test';
-import { type IntendedOverlap } from './probe.js';
+import { type IntendedOverlap, type ProbeDeclarations } from './probe.js';
 import { type Size, type Theme } from './screens.js';
 import { type VisibleFloor } from './sweepFloors.js';
 import { type IntendedMotion } from './sweepMotion.js';
@@ -46,7 +48,7 @@ export interface SweepScreen {
     readonly intendedMotion?: readonly IntendedMotion[];
     readonly allow?: readonly Allowed[];
 }
-export interface SweepOptions {
+export interface SweepOptions extends ProbeDeclarations {
     readonly axe: AxeFinder | false;
     readonly sizes?: readonly Size[];
     readonly edges?: readonly Size[];

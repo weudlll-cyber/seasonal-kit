@@ -32,7 +32,14 @@ export function missingStyle(el) {
     }
     return ' (.sk-dense-list has no style here: load @seasonal/kit/components.css)';
 }
-export function smallTargets(b, least) {
+// A control a game declared smaller than the least size, still 24 px or more (half a pixel of
+// rounding, K33). The selector may name the control or the label that is its target.
+export function declared(el, target, r, meant) {
+    if (Math.min(r.width, r.height) < 23.5)
+        return false;
+    return meant.some((selector) => el.matches(selector) || target.matches(selector));
+}
+export function smallTargets(b, least, meant = []) {
     return b.controls().flatMap((el) => {
         const boxed = el.matches('input[type=checkbox], input[type=radio]');
         const target = (boxed ? el.closest('label') : null) ?? el;
@@ -41,9 +48,11 @@ export function smallTargets(b, least) {
         const r = target.getBoundingClientRect();
         if (Math.min(r.width, r.height) >= least - 0.5 || denseEnough(b, target, r))
             return [];
+        if (declared(el, target, r, meant))
+            return [];
         const size = `${String(Math.round(r.width))}x${String(Math.round(r.height))}`;
         return [b.marked(target, `${b.nameOf(target)} ${size}${missingStyle(target)}`)];
     });
 }
 // The rules as one object, in the order the page defines them.
-export const TARGETS = { seenTogether, denseEnough, missingStyle, smallTargets };
+export const TARGETS = { seenTogether, denseEnough, missingStyle, declared, smallTargets };

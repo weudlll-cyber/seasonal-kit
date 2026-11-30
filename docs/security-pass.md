@@ -63,6 +63,24 @@ fails if it breaks:
 
 ## Passes
 
+### 2026-11-30 — before v0.42.0 (branch `feat/v0.42`)
+
+| Scan                         | Tool and command                                | Result                                     |
+| ---------------------------- | ----------------------------------------------- | ------------------------------------------ |
+| Secrets in the whole history | gitleaks in the pre-commit hook and CI          | No leaks.                                  |
+| Dependencies                 | osv-scanner (CI)                                | No dependency was added.                   |
+| Code                         | CodeQL (javascript-typescript)                  | Read on the pull request before the merge. |
+| The changes                  | a fresh, independent reviewer, reading the diff | No security finding.                       |
+
+**Read by an independent reviewer** (`git diff 1516907..HEAD` of `src`, `css`, `showcase` and
+`tests`; no test or browser run). What a game declares reaches the injected source only as JSON
+literals and is used only as selectors; its decision numbers are checked before anything is
+injected; `sk-root-font` carries a number alone. Three defects, fixed before the merge: any box
+clipped away by `clip-path` counted as text for screen readers, whatever its size (`fit.ts`); an
+inline element's own box in a tight first line was still reported (`probe.ts`); a floor a component
+sets for itself was not read (`probeText.ts`). Left as decided: below a line height of 1, letters a
+box really cuts within the ascent's allowance are not reported.
+
 ### 2026-11-28 — before v0.41.0 (branch `feat/v0.41`)
 
 | Scan                         | Tool and command                                | Result                                     |

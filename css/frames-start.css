@@ -95,7 +95,7 @@
 
 .sk-start-special h2 {
   margin: 0;
-  font-size: max(16px, calc(var(--fit, 1) * var(--sk-font-size-title)));
+  font-size: max(var(--sk-floor-text), 16px, calc(var(--fit, 1) * var(--sk-font-size-title)));
 }
 
 .sk-start-special p {

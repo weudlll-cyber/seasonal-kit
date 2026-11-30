@@ -104,7 +104,8 @@ describe('overlapping controls', () => {
       '<div class="stage" data-box="0 0 90 90"><button class="log" data-box="0 0 50 50">log</button>' +
       '<p class="board" data-box="0 0 90 90"></p><p class="note" data-box="0 40 90 40"></p></div>';
     document.body.innerHTML = grid;
-    const meant = (over: string) => runProbe(44, undefined, undefined, [{ control: '.log', over }]);
+    const meant = (over: string) =>
+      runProbe(44, undefined, undefined, { overlaps: [{ control: '.log', over }] });
     expect(meant('.board').overlaps).toEqual(['button.log "log" over p.note']);
     expect(meant('.elsewhere').overlaps).toEqual(['button.log "log" over p.board']);
     expect(meant('.stage').overlaps).toEqual([]);
@@ -212,5 +213,38 @@ describe('a dense list', () => {
     ['a field', '<input data-box="0 0 80 24">'],
   ])('does not pass %s', (_what, rows) => {
     expect(small(`<ol class="sk-dense-list">${rows}</ol>`)).toBeGreaterThan(0);
+  });
+});
+
+describe('declared smaller targets', () => {
+  const page = {
+    evaluate: (code: string) => Promise.resolve((0, eval)(code) as unknown),
+  } as unknown as Page;
+  const cell = (size: number, extra = 'class="cell"'): string =>
+    `<button ${extra} data-box="0 0 ${String(size)} ${String(size)}">c</button>`;
+  const small = async (html: string, selector: string, decision = 'K18') => {
+    document.body.innerHTML = html;
+    const intendedTargets = [{ selector, decision }];
+    return (await probe(page, 44, [], { intendedTargets })).smallTargets;
+  };
+
+  it('passes a declared control of 24 px or more, and no other', async () => {
+    await expect(small(cell(42) + cell(24), '.cell')).resolves.toEqual([]);
+    await expect(small(cell(42, 'class="other"'), '.cell')).resolves.toEqual([
+      'button.other "c" 42x42',
+    ]);
+    // A checkbox is measured by its label, which the selector may name.
+    const box = '<label class="cell" data-box="0 0 42 42"><input type="checkbox">x</label>';
+    await expect(small(box, '.cell')).resolves.toEqual([]);
+  });
+
+  it('never passes a control under 24 px', async () => {
+    await expect(small(cell(23), '.cell')).resolves.toEqual(['button.cell "c" 23x23']);
+  });
+
+  it('refuses a declaration without a decision number', async () => {
+    await expect(small(cell(42), '.cell', 'small cells')).rejects.toThrow(
+      'the intended target of ".cell" names no decision number',
+    );
   });
 });

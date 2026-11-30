@@ -57,10 +57,13 @@ The sizes of `SWEEP_SIZES` are windows, the inside of the browser, not screens:
 By default each screen is seen at all five with a 16 and a 32 px root font in light, and in dark at
 1280x720 and 390x844 with 16 px, for contrast: 12 looks.
 
-- **A game's own switches.** Add the two sizes either side of each width or height where the game's
-  own layout switches, with `edges`: a layout that turns at 900 px wide gets
-  `edges: [{ width: 899, height: 700 }, { width: 900, height: 700 }]`. The dock turns at 760 px
-  high and the desktop view at 900 px wide (`useDockView`).
+- **A game's own switches.** Add one size just below each width or height where the game's own
+  layout switches, the tighter side (K129), with `edges`: a layout that turns at 900 px wide gets
+  `edges: [{ width: 899, height: 700 }]`. The dock turns at 760 px high and the desktop view at
+  900 px wide (`useDockView`), so their edges are 759 high and 899 wide.
+- **The sweep's workflow** (K130): copy [templates/sweep.yml](templates/sweep.yml) to
+  `.github/workflows/sweep.yml`, give it the game's sweep command, and take the sweep out of the
+  push and pull-request runs.
 - **Every theme at every size**, as before v0.41.0: `themes: ['light', 'dark']`.
 - **A re-check** (HANDBOOK "A screen meant to fit"): `sizes`, `themes: ['light']` and
   `axe: false`.
@@ -71,11 +74,12 @@ The primary source of most of the kit, so most of it replaces code that came fro
 
 ### The local preview
 
-The game in website mode, on a database of its own: `SMG_AUTH_MODE=website`, `SMG_BASE_PATH=/games/mini-games/`, `SMG_PUBLIC_URL=http://127.0.0.1:4400/games/mini-games/`, `SMG_TRUSTED_PROXIES=127.0.0.1`, `SMG_WEBSITE_LOCAL_URL` and `SMG_WEBSITE_SYNC_TOKEN` as its `e2e/websiteStack.ts` sets them (the stand-in serves no account feed), `SMG_WEBSITE_PROXY_SECRET` set to a preview secret. Then, with the same variable:
+The game in website mode, on a database of its own: `SMG_AUTH_MODE=website`, `SMG_BASE_PATH=/games/mini-games/`, `SMG_PUBLIC_URL=http://127.0.0.1:4410/games/mini-games/`, `SMG_TRUSTED_PROXIES=127.0.0.1`, `SMG_WEBSITE_LOCAL_URL` and `SMG_WEBSITE_SYNC_TOKEN` as its `e2e/websiteStack.ts` sets them (the stand-in serves no account feed), `SMG_WEBSITE_PROXY_SECRET` set to a preview secret. Then, with the same variable:
 
 ```sh
 pnpm exec sk-preview --slug mini-games --app http://127.0.0.1:<port> \
-  --secret-header X-Smg-Proxy-Secret --secret-env SMG_WEBSITE_PROXY_SECRET
+  --secret-header X-Smg-Proxy-Secret --secret-env SMG_WEBSITE_PROXY_SECRET \
+  --port 4410
 ```
 
 [OPERATIONS.md](OPERATIONS.md) "The local website-mode preview".
@@ -312,15 +316,20 @@ Each step pins the newest tag; a step never mixes two tags.
 
 - **v0.42.1** (CHANGELOG, "Migration, per game"): targets sized by `--sk-floor-target` are 44 px at every root font again; check each button's text at 32 px. Only on the owner's word.
 
+### Since v0.43.0
+
+- **v0.43.0** (CHANGELOG, "Migration, per game"): first its field in the bar at 200 % on 320x568; then `setupPerSize` instead of its per-size sign-in, no allowance for a target under the open sheet or for a narrowed walk's floors, the sweep's own workflow, one edge per switch and its preview port. Only on the owner's word.
+
 ## Seasonal Bingo Royale
 
 ### The local preview
 
-The game in website mode, on a database of its own: `SBR_AUTH_MODE=website`, `SBR_BASE_PATH=/games/bingo/`, `SBR_PUBLIC_URL=http://127.0.0.1:4400/games/bingo/`, `SBR_TRUSTED_PROXIES=127.0.0.1`, a `SBR_DATA_DIR` of its own, `SBR_WEBSITE_PROXY_SECRET` set to a preview secret. Then, with the same variable:
+The game in website mode, on a database of its own: `SBR_AUTH_MODE=website`, `SBR_BASE_PATH=/games/bingo/`, `SBR_PUBLIC_URL=http://127.0.0.1:4490/games/bingo/`, `SBR_TRUSTED_PROXIES=127.0.0.1`, a `SBR_DATA_DIR` of its own, `SBR_WEBSITE_PROXY_SECRET` set to a preview secret. Then, with the same variable:
 
 ```sh
 pnpm exec sk-preview --slug bingo --app http://127.0.0.1:<port> \
-  --secret-header X-Sbr-Proxy-Secret --secret-env SBR_WEBSITE_PROXY_SECRET
+  --secret-header X-Sbr-Proxy-Secret --secret-env SBR_WEBSITE_PROXY_SECRET \
+  --port 4490
 ```
 
 [OPERATIONS.md](OPERATIONS.md) "The local website-mode preview".
@@ -536,6 +545,10 @@ scrolling at every desktop size, and the chat bar must stay reachable on every p
 
 - **v0.42.1** (CHANGELOG, "Migration, per game"): targets sized by `--sk-floor-target` are 44 px at every root font again; check each button's text at 32 px. Only on the owner's word.
 
+### Since v0.43.0
+
+- **v0.43.0** (CHANGELOG, "Migration, per game"): with its next task: the open sheet on a small phone, the sweep's own workflow, one edge per switch and its preview port. Only on the owner's word.
+
 ## Seasonal Cases (`seasonal-cases`, branch `proto/cases-v1`)
 
 Cases uses the kit since its start (pinned `#v0.8.0`, `cc75504`):
@@ -572,11 +585,12 @@ also checks what its own schema does not: ISO times, an https `joinUrl` on its o
 
 ### The local preview
 
-The game in website mode, on a database of its own: `SC_MODE=website` (server and web), `SC_WEBSITE_ORIGIN=http://127.0.0.1:4400`, `SC_TRUSTED_PROXIES=127.0.0.1`, `SC_PROXY_SECRET` set to a preview secret. Then, with the same variable:
+The game in website mode, on a database of its own: `SC_MODE=website` (server and web), `SC_WEBSITE_ORIGIN=http://127.0.0.1:4420`, `SC_TRUSTED_PROXIES=127.0.0.1`, `SC_PROXY_SECRET` set to a preview secret. Then, with the same variable:
 
 ```sh
 pnpm exec sk-preview --slug cases --app http://127.0.0.1:<port> \
-  --secret-header X-Sc-Proxy-Secret --secret-env SC_PROXY_SECRET
+  --secret-header X-Sc-Proxy-Secret --secret-env SC_PROXY_SECRET \
+  --port 4420
 ```
 
 [OPERATIONS.md](OPERATIONS.md) "The local website-mode preview".
@@ -708,12 +722,29 @@ pnpm exec sk-preview --slug cases --app http://127.0.0.1:<port> \
 
 - **v0.42.1** (CHANGELOG, "Migration, per game"): targets sized by `--sk-floor-target` are 44 px at every root font again; check each button's text at 32 px. Only on the owner's word.
 
+### Since v0.43.0
+
+- **v0.43.0** (CHANGELOG, "Migration, per game"): with its next task: the open sheet on a small phone, the sweep's own workflow, one edge per switch and its preview port. Only on the owner's word.
+
 ## Seasonal Party (`seasonal-spirits`, branch `proto/sumo`)
 
 A canvas game in plain TypeScript, without React. Its client styles are one `<style>` of 586
 lines in `apps/client/index.html`, in Fredoka (`@fontsource/fredoka`) and colours of its own.
 DECISIONS K4: the island look and the round font stay inside the play field; the frame around it
 comes from the kit.
+
+### The local preview
+
+Seasonal Party has no website mode yet. Once it has one, its preview uses port 4430, with the
+proxy header and the secret's variable the game names then:
+
+```sh
+pnpm exec sk-preview --slug party --app http://127.0.0.1:<port> \
+  --secret-header <the game's proxy header> --secret-env <that variable> \
+  --port 4430
+```
+
+[OPERATIONS.md](OPERATIONS.md) "The local website-mode preview".
 
 ### What each export replaces
 
@@ -800,6 +831,10 @@ adopts it.
 ### Since v0.42.1
 
 - **v0.42.1** (CHANGELOG, "Migration, per game"): targets sized by `--sk-floor-target` are 44 px at every root font again; check each button's text at 32 px. Only on the owner's word.
+
+### Since v0.43.0
+
+- **v0.43.0** (CHANGELOG, "Migration, per game"): with its next task: the open sheet on a small phone, the sweep's own workflow, one edge per switch and its preview port. Only on the owner's word.
 
 ## What `.sk-dense-list` needs (every game)
 

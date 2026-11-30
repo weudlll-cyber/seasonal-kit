@@ -569,6 +569,15 @@ extra })` gives 200 `{ status: 'ready' }` or 503 `{ status: 'unavailable', reaso
 - **K123 — A covered row is not a visible one** (decided 2026-11-27, Bingo Royale's report). An
   item counts towards a floor (K116) only where nothing is painted over it, a scrolling box's
   sticky sign included.
+- **K129 — One edge per layout switch, on the tighter side** (decided 2026-11-30, for every game;
+  amends K128). A game's `edges` have one size just below each width or height where its layout
+  switches, not the two either side: above the switch the layout has the room it asks for. Mini
+  Games measured the cost: 9 switches, 17 extra sizes before, 9 after.
+- **K130 — The one sweep runs in a workflow of its own** (decided 2026-11-30; Mini Games' decision
+  of that day, now for every game). Started by hand on a branch at the end of a big move and
+  nightly on `master`, never in a push's or a pull request's run. Every game copies
+  [templates/sweep.yml](templates/sweep.yml). The kit's own browser specs stay on every pull request
+  (K113).
 - **K128 — The sweep's sizes are windows, and 1024x600 is the tightest desktop corner** (decided
   2026-11-28, for every game, no game-specific exceptions). `SWEEP_SIZES` is 1920x950, 1280x720,
   1024x600, 390x844 and 320x568. The default walk looks at the layout in light and, for contrast,

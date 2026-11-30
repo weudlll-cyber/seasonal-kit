@@ -1,6 +1,7 @@
 import { wholeCount } from './probe.js';
+const sameSize = (one, other) => one.width === other.width && one.height === other.height;
 const holds = (floor, at) => (floor.fonts ?? [16]).includes(at.font) &&
-    (floor.sizes ?? [at.size]).some((s) => s.width === at.size.width && s.height === at.size.height);
+    (floor.sizes ?? [at.size]).some((s) => sameSize(s, at.size));
 // What this look shows too few of.
 export async function floorLines(page, floors, at) {
     const lines = [];
@@ -13,7 +14,14 @@ export async function floorLines(page, floors, at) {
     }
     return lines;
 }
-// The first floor that none of these looks would check, else undefined.
-export function uncheckedFloor(floors, looks) {
-    return floors.find((floor) => !looks.some((at) => holds(floor, at)));
+// The floors that none of these looks would check.
+export function uncheckedFloors(floors, looks) {
+    return floors.filter((floor) => !looks.some((at) => holds(floor, at)));
+}
+// True where the floor names sizes and none of these looks has one of them.
+export function leftOut(floor, looks) {
+    const named = floor.sizes;
+    if (named === undefined || named.length === 0)
+        return false;
+    return !looks.some((at) => named.some((size) => sameSize(size, at.size)));
 }

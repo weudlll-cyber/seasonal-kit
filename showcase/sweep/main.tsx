@@ -5,7 +5,9 @@
  *
  * Responsibility: `?screen=header` is an app header over a page of text and buttons, `?screen=bar`
  *                 a game bar over a start card that fills the rest and fits itself, `?screen=list`
- *                 a list of forty 40 px rows in a box 200 px high (the floors' proof), and
+ *                 a list of forty 40 px rows in a box 200 px high (the floors' proof),
+ *                 `?screen=dock` a docked screen with a field in the chat bar, under a part
+ *                 8 rem high, and one button to lay under the open sheet, and
  *                 `?screen=broken` breaks each rule of the probe once: a box wider than the window,
  *                 text cut by its box, a 20 px button, and a fitted root too small for its
  *                 content. Never shipped.
@@ -19,12 +21,15 @@ import '../../css/fit.css';
 import '../../css/frames.css';
 import '../../css/bar.css';
 import '../../css/header.css';
+import '../../css/components.css';
+import '../../css/dock.css';
+import '../../css/call.css';
 import './sweep.css';
 
 import type { ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { AppHeader, GameBar, StartCard, usePanels } from '../../src/react/index.js';
+import { AppHeader, DockedScreen, GameBar, StartCard, usePanels } from '../../src/react/index.js';
 
 function HeaderScreen(): ReactElement {
   return (
@@ -107,7 +112,41 @@ function ListScreen(): ReactElement {
   );
 }
 
-const SCREENS = { header: HeaderScreen, bar: BarScreen, list: ListScreen, broken: BrokenScreen };
+// A game with its own part above the docked screen, as a game's bar is, and a field in the chat
+// bar.
+function DockScreen(): ReactElement {
+  return (
+    <div className="sweep-docked">
+      <header className="sweep-above">
+        <p>Match</p>
+      </header>
+      <DockedScreen
+        chat={
+          <ol>
+            <li>Ana: good game</li>
+          </ol>
+        }
+        bar="field"
+        field={<input className="sweep-field" aria-label="Write a message" />}
+        callId={null}
+      >
+        <main>
+          <button type="button" className="sweep-button" data-testid="covered">
+            Go
+          </button>
+        </main>
+      </DockedScreen>
+    </div>
+  );
+}
+
+const SCREENS = {
+  header: HeaderScreen,
+  bar: BarScreen,
+  list: ListScreen,
+  dock: DockScreen,
+  broken: BrokenScreen,
+};
 
 const asked = new URLSearchParams(window.location.search).get('screen') ?? '';
 const Screen = Object.hasOwn(SCREENS, asked)

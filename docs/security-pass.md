@@ -63,6 +63,25 @@ fails if it breaks:
 
 ## Passes
 
+### 2026-11-30 — before v0.43.0 (branch `feat/v0.43`)
+
+| Scan                         | Tool and command                                | Result                                     |
+| ---------------------------- | ----------------------------------------------- | ------------------------------------------ |
+| Secrets in the whole history | gitleaks in the pre-commit hook and CI          | No leaks.                                  |
+| Dependencies                 | osv-scanner (CI)                                | No dependency was added.                   |
+| Code                         | CodeQL (javascript-typescript)                  | Read on the pull request before the merge. |
+| The changes                  | a fresh, independent reviewer, reading the diff | One low security finding, fixed.           |
+
+**Read by an independent reviewer** (`git diff 7c6c990..HEAD` of `src`, `css`, `showcase`, `tests`,
+`docs/templates` and `renovate.json`; no test or browser run). The selectors `axeFinder` asks the
+page about go in as an argument, never as source. Fixed before the merge, all in the sweep's
+workflow template or the floors: a run started on a branch swept `master` when its input was left
+as filled; a branch's code could write the package cache that `master`'s runs restore (the template
+now keeps none); its report could stay empty without the HTML reporter; a floor with an empty list
+of sizes was left out of a narrowed walk instead of stopping it. Left as decided: a walk with
+`sizes` of its own leaves a floor of other sizes out also where a game uses its own list for its
+full walk.
+
 ### 2026-11-30 — before v0.42.0 (branch `feat/v0.42`)
 
 | Scan                         | Tool and command                                | Result                                     |

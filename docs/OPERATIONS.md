@@ -492,6 +492,10 @@ Website-mode parts (the back link, the step badges, the header, the shared call'
 behind the website. `sk-preview` puts the kit's stand-in website in front of a game's running dev
 server, on this computer only, with one test member signed in, so the owner can look before a merge.
 
+Each game uses a port of its own (`--port`, in its [ADOPTION.md](ADOPTION.md) section: Mini Games
+4410, Cases 4420, Seasonal Party 4430, Bingo 4490), so two previews run side by side and a browser
+keeps each game's sign-in apart. The game's public address names the same port.
+
 1. Choose a secret for the preview (any 32 letters or more, never the server's) and set it in the
    shell's variable the game reads it from.
 2. Start the game in website mode with that secret and the preview's address as its public address
@@ -500,7 +504,8 @@ server, on this computer only, with one test member signed in, so the owner can 
 
    ```sh
    pnpm exec sk-preview --slug <game> --app http://127.0.0.1:<the game's port> \
-     --secret-header <the game's proxy header> --secret-env <that variable>
+     --secret-header <the game's proxy header> --secret-env <that variable> \
+     --port <the game's preview port>
    ```
 
 4. It prints one address; open it. It signs the test member in and opens the game.

@@ -7,6 +7,51 @@ applies it.
 
 ## [Unreleased]
 
+## [0.43.0] - 2026-11-30
+
+The open chat sheet on small phones, a false target finding, leaner sweeps for every game (owner
+decisions of 2026-11-30) and three fixes of the test tools.
+
+### Added
+
+- A sweep screen's `setupPerSize`: its `setup` runs once before each window size's looks, which the
+  fonts and themes of that size share, instead of once for the screen. Off by default (Mini Games:
+  many looks pass a server's request limit after one sign-in).
+- The sweep's `note`: where it says what it left out (default: a line on the error stream).
+- [docs/templates/sweep.yml](docs/templates/sweep.yml): the sweep's own workflow, started by hand
+  on a branch and nightly on `master`, never for a push or a pull request (K130).
+
+### Changed
+
+- **One edge per layout switch** (K129, amends K128): `edges` name one size just below each switch,
+  not the two either side. The option itself is unchanged.
+- Each game has its own `sk-preview` port: Mini Games 4410, Cases 4420, Seasonal Party 4430, Bingo
+  4490 (ADOPTION, OPERATIONS).
+- A walk with `sizes` of its own no longer stops at a floor whose `sizes` are all missing from it:
+  the floor is left out and said (`note`). Every other floor that no look checks still stops the
+  sweep, in the full walk too (Mini Games).
+- `axeFinder` leaves out a `target-size` finding on a control that the open phone chat sheet is
+  painted over in part; the same control is judged with the sheet shut, and the probe's size rule
+  is unchanged (Mini Games).
+
+### Fixed
+
+- On a phone of 640 px and less the open chat sheet gives up height before the chat bar does: the
+  bar and its field stay whole on the screen, and the sheet shrinks, its messages scrolling inside,
+  down to its head and one message (Mini Games: a field in the bar at 200 % on 320x568 reached past
+  the screen).
+
+### Migration, per game
+
+- **Every game:** copy `docs/templates/sweep.yml` to `.github/workflows/sweep.yml` with the game's
+  sweep command, take the sweep out of the push and pull-request runs, and keep one edge per layout
+  switch, just below it. Use the game's preview port, in the public address too.
+- **Mini Games:** `setupPerSize: true` replaces its per-size sign-in (`e2e/sweepMatches.ts`); its
+  allowances for `target-size` under the open sheet can go, as can its own handling of a floor in a
+  narrowed walk; check its field in the bar at 200 % on 320x568.
+- **Bingo Royale, Seasonal Cases, Seasonal Party:** with their next task: the open sheet on a small
+  phone, and no allowance for a target under the open sheet.
+
 ## [0.42.1] - 2026-11-30
 
 The target floor is 44 px again at every root font (owner decision of 2026-11-30).
@@ -2193,7 +2238,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.42.1...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.43.0...HEAD
+[0.43.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.42.1...v0.43.0
 [0.42.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.42.0...v0.42.1
 [0.42.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.41.0...v0.42.0
 [0.41.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.40.0...v0.41.0

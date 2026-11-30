@@ -12,32 +12,32 @@
  *                 `sk-root-font` on `document`, `detail.fontSize` in px, once for each setting,
  *                 since v0.42.0), sets the theme, waits for stillness
  *                 (./sweepMotion), probes (./probe), counts the floors, and waits for stillness
- *                 again (since v0.40.0) before it runs `axe`. It throws one error listing every finding with its
- *                 screen, size, font and theme, and returns how many combinations it saw. `axe` is
- *                 the game's own (so the kit depends on nothing): `axeFinder(AxeBuilder)` from
- *                 `@axe-core/playwright` runs the WCAG 2 A and AA rules and the landmark rules; `false` turns it off, by
- *                 name. A screen may exempt a finding it knows with `allow` (a text that is part of
+ *                 again (since v0.40.0) before it runs `axe`. It throws one error listing every
+ *                 finding with its screen, size, font and theme, and returns how many combinations
+ *                 it saw. `axe` is the game's own (so the kit depends on nothing; ./sweepAxe
+ *                 `axeFinder`); `false` turns it off, by name. A screen may exempt a finding it knows with `allow` (a text that is part of
  *                 the finding), which the report then leaves out. Since v0.36.0 a screen whose
- *                 `open` fails is reported as a finding and the walk goes on, finite animations
- *                 and transitions end before the screen is probed (./sweepMotion; what still
- *                 moves at its limit is a finding), and `axeFinder` takes
- *                 selectors to leave out. Since v0.38.0 a screen may have a `setup`, run once
- *                 before its looks (a fresh sign-in, say, where many looks would pass a server's
- *                 request limit), and `floors`: at least so many items wholly in sight.
- * Depends on:     ./probe, ./screens, ./sweepFloors, ./sweepMotion; @playwright/test (types)
+ *                 `open` fails is reported as a finding and the walk goes on, and finite
+ *                 animations and transitions end before the screen is probed (./sweepMotion; what
+ *                 still moves at its limit is a finding). Since v0.38.0 a screen may have a
+ *                 `setup`, run once before its looks (a fresh sign-in, say, where many looks would
+ *                 pass a server's request limit), or since v0.43.0 once per window size
+ *                 (`setupPerSize`), and `floors`: at least so many items wholly in sight. Since
+ *                 v0.43.0 a walk with `sizes` of its own leaves out a floor whose sizes it does
+ *                 not look at, and says so (`note`).
+ * Depends on:     ./probe, ./screens, ./sweepAxe, ./sweepFloors, ./sweepMotion;
+ *                 @playwright/test (types)
  * Source:         seasonal-bingo-royale e2e/acceptance/websiteSweep.ts and the size x font loop
- *                 pasted into its e2e specs, at 8d20904 (e.g. adminAccounts.spec.ts `expectFits`);
- *                 seasonal-mini-games e2e/access.spec.ts at 9e3c6f3 (the axe tags).
+ *                 pasted into its e2e specs, at 8d20904 (e.g. adminAccounts.spec.ts `expectFits`).
  */
 import type { Page } from '@playwright/test';
 
 import { probe, type IntendedOverlap, type Probe, type ProbeDeclarations } from './probe.js';
 import { notVisible } from './probeBase.js';
 import { applyTheme, SWEEP_SIZES, type Size, type Theme } from './screens.js';
-import { floorLines, uncheckedFloor, type VisibleFloor } from './sweepFloors.js';
+import type { AxeFinder } from './sweepAxe.js';
+import { floorLines, leftOut, uncheckedFloors, type VisibleFloor } from './sweepFloors.js';
 import { motionEnded, stillMoving, type IntendedMotion } from './sweepMotion.js';
-
-export type AxeFinder = (page: Page) => Promise<readonly string[]>;
 
 // A finding a screen accepts: a part of its text, or such a part only where nothing of the
 // element can be seen (since v0.39.0): the same finding on a visible one is still reported.
@@ -48,6 +48,9 @@ export interface SweepScreen {
   readonly open: (page: Page) => Promise<void>;
   // Runs once before the screen's first look. Where it fails, the screen is not looked at.
   readonly setup?: (page: Page) => Promise<void>;
+  // `setup` runs before each window size's looks instead, which its fonts and themes share; where
+  // it fails, that size is not looked at.
+  readonly setupPerSize?: boolean;
   readonly floors?: readonly VisibleFloor[];
   // Overlaps an owner decided on, each with its decision's number.
   readonly intendedOverlaps?: readonly IntendedOverlap[];
@@ -62,55 +65,16 @@ export interface SweepOptions extends ProbeDeclarations {
   // The game's own list instead of `SWEEP_SIZES`; every look is then walked in both themes
   // unless `themes` says otherwise.
   readonly sizes?: readonly Size[];
-  // Sizes walked besides the list: the two either side of each width or height where the game's
-  // own layout switches.
+  // Sizes walked besides the list: one just below each width or height where the game's own
+  // layout switches, the tighter side (K129).
   readonly edges?: readonly Size[];
   readonly fonts?: readonly number[];
   // `['light', 'dark']` with nothing else set is the walk through every theme at every size.
   readonly themes?: readonly Theme[];
   // The least width and height of a control, in px. Default 44.
   readonly targetPx?: number;
-}
-
-// What axe checks in a sweep: the WCAG 2.0 to 2.2 A and AA rules, and the two rules about
-// landmarks that the docked screen is held to in the kit's own browser check (since v0.39.0).
-export const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
-export const AXE_LANDMARK_RULES = ['region', 'landmark-main-is-top-level'];
-
-// The shape of `@axe-core/playwright`'s builder that is used here.
-interface AxeLike {
-  // A method, so a builder whose options are typed more narrowly fits.
-  options(run: {
-    runOnly: { type: 'tag'; values: string[] };
-    rules: Record<string, { enabled: boolean }>;
-  }): AxeLike;
-  exclude: (selector: string) => AxeLike;
-  analyze: () => Promise<{
-    violations: { id: string; nodes: { target: unknown[] }[] }[];
-  }>;
-}
-
-export interface AxeFinderOptions {
-  // Selectors axe does not look into, e.g. the website's chat frame (since v0.36.0).
-  readonly exclude?: readonly string[];
-}
-
-export function axeFinder(
-  builder: new (input: { page: Page }) => AxeLike,
-  options: AxeFinderOptions = {},
-): AxeFinder {
-  return async (page) => {
-    const tagged = new builder({ page }).options({
-      runOnly: { type: 'tag', values: AXE_TAGS },
-      rules: Object.fromEntries(AXE_LANDMARK_RULES.map((id) => [id, { enabled: true }])),
-    });
-    const result = await (options.exclude ?? [])
-      .reduce((axe, selector) => axe.exclude(selector), tagged)
-      .analyze();
-    return result.violations.map(
-      (v) => `${v.id}: ${v.nodes.map((n) => n.target.map(String).join(' ')).join(', ')}`,
-    );
-  };
+  // Where the sweep says what it left out. Default: a line on the error stream.
+  readonly note?: (line: string) => void;
 }
 
 // The probe's answer as report lines.
@@ -133,6 +97,8 @@ interface Look {
   readonly font: number;
   readonly theme: Theme;
 }
+
+const sizeName = (size: Size): string => `${String(size.width)}x${String(size.height)}`;
 
 // An error's first line: the rest is a call log or a stack.
 const firstLine = (error: unknown): string =>
@@ -169,7 +135,7 @@ async function findingsOf(
   options: SweepOptions,
 ): Promise<string[]> {
   await page.setViewportSize(look.size);
-  const where = `${screen.name} ${String(look.size.width)}x${String(look.size.height)} ${String(look.font)}px ${look.theme}`;
+  const where = `${screen.name} ${sizeName(look.size)} ${String(look.font)}px ${look.theme}`;
   // A screen that does not open is a finding of its own; the others are still seen.
   try {
     await screen.open(page);
@@ -217,31 +183,55 @@ function looksOf(options: SweepOptions): Look[] {
   return own ? walked : [...walked, ...DARK_LOOKS.filter((dark) => fonts.includes(dark.font))];
 }
 
-// Every look of one screen, after its setup.
+// The looks one run of a screen's setup serves: all of them, or each window size's.
+function setupGroups(screen: SweepScreen, looks: readonly Look[]): (readonly Look[])[] {
+  if (screen.setupPerSize !== true) return [looks];
+  const bySize = new Map<string, Look[]>();
+  for (const look of looks) {
+    const size = sizeName(look.size);
+    bySize.set(size, [...(bySize.get(size) ?? []), look]);
+  }
+  return [...bySize.values()];
+}
+
+// Every look of one screen, each group after its setup.
 async function screenFindings(
   page: Page,
   screen: SweepScreen,
   looks: readonly Look[],
   options: SweepOptions,
 ): Promise<string[]> {
-  try {
-    await screen.setup?.(page);
-  } catch (error) {
-    return [`${screen.name}: its setup failed: ${firstLine(error)}`];
-  }
   const findings: string[] = [];
-  for (const look of looks) findings.push(...(await findingsOf(page, screen, look, options)));
+  for (const group of setupGroups(screen, looks)) {
+    try {
+      await screen.setup?.(page);
+    } catch (error) {
+      const at =
+        screen.setupPerSize === true ? ` ${group.map((l) => sizeName(l.size))[0] ?? ''}` : '';
+      findings.push(`${screen.name}${at}: its setup failed: ${firstLine(error)}`);
+      continue;
+    }
+    for (const look of group) findings.push(...(await findingsOf(page, screen, look, options)));
+  }
   return findings;
 }
 
-// A floor that no look checks would pass for ever, like a sweep with nothing to see.
-function refuseUnchecked(screens: readonly SweepScreen[], looks: readonly Look[]): void {
+// A floor that no look checks would pass for ever, like a sweep with nothing to see. A walk with
+// sizes of its own is narrowed on purpose: there a floor of other sizes is left out, and said.
+function refuseUnchecked(
+  screens: readonly SweepScreen[],
+  looks: readonly Look[],
+  options: SweepOptions,
+): void {
+  const note = options.note ?? ((line: string) => void process.stderr.write(`${line}\n`));
   for (const screen of screens) {
-    const floor = uncheckedFloor(screen.floors ?? [], looks);
-    if (floor === undefined) continue;
-    throw new Error(
-      `${screen.name}’s floor "${floor.selector}" (${floor.decision}) is checked at no look`,
-    );
+    for (const floor of uncheckedFloors(screen.floors ?? [], looks)) {
+      const what = `${screen.name}’s floor "${floor.selector}" (${floor.decision})`;
+      if (options.sizes === undefined || !leftOut(floor, looks)) {
+        throw new Error(`${what} is checked at no look`);
+      }
+      note(`sweep: ${what} is left out: none of its sizes is in this walk`);
+    }
   }
 }
 
@@ -253,7 +243,7 @@ export async function sweep(
   const looks = looksOf(options);
   // Nothing to look at would pass every time.
   if (screens.length === 0 || looks.length === 0) throw new Error('the sweep has nothing to see');
-  refuseUnchecked(screens, looks);
+  refuseUnchecked(screens, looks, options);
   const findings: string[] = [];
   for (const screen of screens) {
     findings.push(...(await screenFindings(page, screen, looks, options)));

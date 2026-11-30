@@ -1,24 +1,8 @@
 import { probe } from './probe.js';
 import { notVisible } from './probeBase.js';
 import { applyTheme, SWEEP_SIZES } from './screens.js';
-import { floorLines, uncheckedFloor } from './sweepFloors.js';
+import { floorLines, leftOut, uncheckedFloors } from './sweepFloors.js';
 import { motionEnded, stillMoving } from './sweepMotion.js';
-// What axe checks in a sweep: the WCAG 2.0 to 2.2 A and AA rules, and the two rules about
-// landmarks that the docked screen is held to in the kit's own browser check (since v0.39.0).
-export const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
-export const AXE_LANDMARK_RULES = ['region', 'landmark-main-is-top-level'];
-export function axeFinder(builder, options = {}) {
-    return async (page) => {
-        const tagged = new builder({ page }).options({
-            runOnly: { type: 'tag', values: AXE_TAGS },
-            rules: Object.fromEntries(AXE_LANDMARK_RULES.map((id) => [id, { enabled: true }])),
-        });
-        const result = await (options.exclude ?? [])
-            .reduce((axe, selector) => axe.exclude(selector), tagged)
-            .analyze();
-        return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.map(String).join(' ')).join(', ')}`);
-    };
-}
 // The probe's answer as report lines.
 function linesOf(seen) {
     const named = (label, list) => list.map((item) => `${label}: ${item}`);
@@ -32,6 +16,7 @@ function linesOf(seen) {
         ...named('text size outside the tokens', seen.textSizes),
     ];
 }
+const sizeName = (size) => `${String(size.width)}x${String(size.height)}`;
 // An error's first line: the rest is a call log or a stack.
 const firstLine = (error) => (error instanceof Error ? error.message : String(error)).split('\n')[0] ?? '';
 function allows(known, line) {
@@ -55,7 +40,7 @@ async function axeLines(page, axe, meant = []) {
 // One screen in one look: opened afresh, so a layout that measures on load sees the real size.
 async function findingsOf(page, screen, look, options) {
     await page.setViewportSize(look.size);
-    const where = `${screen.name} ${String(look.size.width)}x${String(look.size.height)} ${String(look.font)}px ${look.theme}`;
+    const where = `${screen.name} ${sizeName(look.size)} ${String(look.font)}px ${look.theme}`;
     // A screen that does not open is a finding of its own; the others are still seen.
     try {
         await screen.open(page);
@@ -99,26 +84,46 @@ function looksOf(options) {
     const walked = sizes.flatMap((size) => fonts.flatMap((font) => themes.map((theme) => ({ size, font, theme }))));
     return own ? walked : [...walked, ...DARK_LOOKS.filter((dark) => fonts.includes(dark.font))];
 }
-// Every look of one screen, after its setup.
+// The looks one run of a screen's setup serves: all of them, or each window size's.
+function setupGroups(screen, looks) {
+    if (screen.setupPerSize !== true)
+        return [looks];
+    const bySize = new Map();
+    for (const look of looks) {
+        const size = sizeName(look.size);
+        bySize.set(size, [...(bySize.get(size) ?? []), look]);
+    }
+    return [...bySize.values()];
+}
+// Every look of one screen, each group after its setup.
 async function screenFindings(page, screen, looks, options) {
-    try {
-        await screen.setup?.(page);
-    }
-    catch (error) {
-        return [`${screen.name}: its setup failed: ${firstLine(error)}`];
-    }
     const findings = [];
-    for (const look of looks)
-        findings.push(...(await findingsOf(page, screen, look, options)));
+    for (const group of setupGroups(screen, looks)) {
+        try {
+            await screen.setup?.(page);
+        }
+        catch (error) {
+            const at = screen.setupPerSize === true ? ` ${group.map((l) => sizeName(l.size))[0] ?? ''}` : '';
+            findings.push(`${screen.name}${at}: its setup failed: ${firstLine(error)}`);
+            continue;
+        }
+        for (const look of group)
+            findings.push(...(await findingsOf(page, screen, look, options)));
+    }
     return findings;
 }
-// A floor that no look checks would pass for ever, like a sweep with nothing to see.
-function refuseUnchecked(screens, looks) {
+// A floor that no look checks would pass for ever, like a sweep with nothing to see. A walk with
+// sizes of its own is narrowed on purpose: there a floor of other sizes is left out, and said.
+function refuseUnchecked(screens, looks, options) {
+    const note = options.note ?? ((line) => void process.stderr.write(`${line}\n`));
     for (const screen of screens) {
-        const floor = uncheckedFloor(screen.floors ?? [], looks);
-        if (floor === undefined)
-            continue;
-        throw new Error(`${screen.name}’s floor "${floor.selector}" (${floor.decision}) is checked at no look`);
+        for (const floor of uncheckedFloors(screen.floors ?? [], looks)) {
+            const what = `${screen.name}’s floor "${floor.selector}" (${floor.decision})`;
+            if (options.sizes === undefined || !leftOut(floor, looks)) {
+                throw new Error(`${what} is checked at no look`);
+            }
+            note(`sweep: ${what} is left out: none of its sizes is in this walk`);
+        }
     }
 }
 export async function sweep(page, screens, options) {
@@ -126,7 +131,7 @@ export async function sweep(page, screens, options) {
     // Nothing to look at would pass every time.
     if (screens.length === 0 || looks.length === 0)
         throw new Error('the sweep has nothing to see');
-    refuseUnchecked(screens, looks);
+    refuseUnchecked(screens, looks, options);
     const findings = [];
     for (const screen of screens) {
         findings.push(...(await screenFindings(page, screen, looks, options)));

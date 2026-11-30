@@ -43,13 +43,7 @@ export {
 export type { OpenRoundsRead, StandInMember } from './standInContract.js';
 export type { StandInGame } from './standInProxy.js';
 export { startWebsiteStandIn, type StandInOptions, type WebsiteStandIn } from './websiteStandIn.js';
-export {
-  axeFinder,
-  sweep,
-  type Allowed,
-  type AxeFinder,
-  type SweepOptions,
-  type SweepScreen,
-} from './sweep.js';
+export { sweep, type Allowed, type SweepOptions, type SweepScreen } from './sweep.js';
+export { axeFinder, type AxeFinder } from './sweepAxe.js';
 export type { VisibleFloor } from './sweepFloors.js';
 export type { IntendedMotion } from './sweepMotion.js';

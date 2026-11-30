@@ -34,6 +34,9 @@
       "enabled": false
     }
   ],
+  "github-actions": {
+    "managerFilePatterns": ["/^docs/templates/[\\w-]+\\.yml$/"]
+  },
   "customManagers": [
     {
       "customType": "regex",

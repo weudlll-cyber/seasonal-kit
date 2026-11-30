@@ -13,9 +13,15 @@ applies it.
   fonts and themes of that size share, instead of once for the screen. Off by default (Mini Games:
   many looks pass a server's request limit after one sign-in).
 - The sweep's `note`: where it says what it left out (default: a line on the error stream).
+- [docs/templates/sweep.yml](docs/templates/sweep.yml): the sweep's own workflow, started by hand
+  on a branch and nightly on `master`, never for a push or a pull request (K130).
 
 ### Changed
 
+- **One edge per layout switch** (K129, amends K128): `edges` name one size just below each switch,
+  not the two either side. The option itself is unchanged.
+- Each game has its own `sk-preview` port: Mini Games 4410, Cases 4420, Seasonal Party 4430, Bingo
+  4490 (ADOPTION, OPERATIONS).
 - A walk with `sizes` of its own no longer stops at a floor whose `sizes` are all missing from it:
   the floor is left out and said (`note`). Every other floor that no look checks still stops the
   sweep, in the full walk too (Mini Games).
@@ -29,6 +35,17 @@ applies it.
   bar and its field stay whole on the screen, and the sheet shrinks, its messages scrolling inside,
   down to its head and one message (Mini Games: a field in the bar at 200 % on 320x568 reached past
   the screen).
+
+### Migration, per game
+
+- **Every game:** copy `docs/templates/sweep.yml` to `.github/workflows/sweep.yml` with the game's
+  sweep command, take the sweep out of the push and pull-request runs, and keep one edge per layout
+  switch, just below it. Use the game's preview port, in the public address too.
+- **Mini Games:** `setupPerSize: true` replaces its per-size sign-in (`e2e/sweepMatches.ts`); its
+  allowances for `target-size` under the open sheet can go, as can its own handling of a floor in a
+  narrowed walk; check its field in the bar at 200 % on 320x568.
+- **Bingo Royale, Seasonal Cases, Seasonal Party:** with their next task: the open sheet on a small
+  phone, and no allowance for a target under the open sheet.
 
 ## [0.42.1] - 2026-11-30
 

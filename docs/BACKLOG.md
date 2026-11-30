@@ -320,3 +320,17 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   (`renovate.json`, K38).
 - **49. Shared ops parts for every game** (owner, 2026-11-26). a to e released in v0.29.0 to
   v0.32.0; g, h and j in v0.35.0 (K109, K108, K107); i, k and f decided (K104 to K106).
+- **110. The open chat sheet pushed the bar off a small phone** (Mini Games, v0.42.1). Closed by
+  v0.43.0: the sheet shrinks before the bar does, down to its head and a message
+  (`showcase/dock-sheet.spec.ts`).
+- **111. A control under the open sheet was judged too small** (Mini Games). Closed by v0.43.0:
+  `axeFinder` leaves that `target-size` finding out while the sheet lies over the control.
+- **112. A screen's setup ran once for all its looks** (Mini Games). Closed by v0.43.0:
+  `setupPerSize`.
+- **113. A narrowed walk stopped at a floor of another size** (Mini Games). Closed by v0.43.0: the
+  floor is left out and said.
+- **114. Two edges for each layout switch** (K129). Closed by v0.43.0: one, just below the switch.
+- **115. The sweep ran in the games' pull requests** (K130). Closed on the kit's side by v0.43.0:
+  `docs/templates/sweep.yml` and the handbook; each game takes it with its move.
+- **116. Games' previews shared one port.** Closed by v0.43.0: a port for each game (ADOPTION,
+  OPERATIONS).

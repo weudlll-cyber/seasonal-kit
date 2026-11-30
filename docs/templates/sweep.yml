@@ -1,0 +1,67 @@
+# @file   .github/workflows/sweep.yml
+# @brief  The sweep's own workflow: by hand on a branch at the end of a big move, and nightly on
+#         master (kit K130). Copied from the kit's docs/templates/sweep.yml.
+#
+# Responsibility: check out the branch asked for (master on a schedule), install, run the game's
+#                 sweep and keep its report. It has no `push` and no `pull_request` trigger: the
+#                 sweep is never part of a push's or a pull request's run, and is no required
+#                 check. A red nightly run is fixed before the next merge (kit HANDBOOK).
+# A game changes: the cron minute (its own, so the games do not start together), what its sweep
+#                 needs before it runs (a database service, secrets of a test environment only),
+#                 the command in "The sweep" and the report's folder.
+# Source:         seasonal-kit docs/templates/sweep.yml
+name: Sweep
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: The branch to sweep
+        type: string
+        required: true
+        default: master
+  schedule:
+    # Nightly, on master: a schedule runs from the default branch.
+    - cron: '23 2 * * *'
+
+# Read-only: the sweep writes nothing to the repository.
+permissions:
+  contents: read
+
+concurrency:
+  # A newer run of the same branch replaces an older one.
+  group: sweep-${{ inputs.branch || 'master' }}
+  cancel-in-progress: true
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    # Several times what the sweep takes: a hung step must not hold a runner for hours.
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.branch || 'master' }}
+          # The job token stays off the disk: no step pushes.
+          persist-credentials: false
+      # pnpm's version from package.json "packageManager", Node's from .nvmrc.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Playwright browser (Chromium)
+        run: pnpm exec playwright install --with-deps chromium
+      # The game's sweep command: one script that runs its sweep spec alone.
+      - name: The sweep
+        run: pnpm sweep
+      # Kept also where the sweep failed: its findings are in the report. A report holds only
+      # what the test environment showed.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: sweep-report
+          path: playwright-report/
+          retention-days: 14
+          if-no-files-found: ignore

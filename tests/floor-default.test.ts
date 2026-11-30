@@ -2,8 +2,8 @@
  * @file   tests/floor-default.test.ts
  * @brief  `--sk-floor-text` has a default outside fit.css, and fit.css still wins (K41, v0.13.0).
  *
- * Responsibility: css/tokens.css gives the text floor a default of the strictest floor of all
- *                 games, in a rule of zero specificity (`:where(:root)`), so a game that loads no
+ * Responsibility: css/tokens.css gives the text floor a default of the games' text floor, in a
+ *                 rule of zero specificity (`:where(:root)`), so a game that loads no
  *                 fit.css has a floor under the header, the bar and the dock, and one that loads
  *                 it gets its own values whatever the order of the two files. It is not one of the
  *                 49 shared tokens and not read as one.
@@ -24,9 +24,9 @@ const tokens = readFileSync(new URL('../css/tokens.css', import.meta.url), 'utf8
 );
 
 describe('the text floor default (K41)', () => {
-  it('is the strictest text floor of all games, in a rule of zero specificity', () => {
-    const strictest = Math.max(...Object.values(FIT_FLOORS).map((f) => f.text));
-    const rule = String.raw`:where\(:root\)\s*\{\s*--sk-floor-text:\s*${String(strictest)}px;\s*\}`;
+  it('is the games’ text floor, in a rule of zero specificity', () => {
+    const floor = String(FIT_FLOORS.cases.text);
+    const rule = String.raw`:where\(:root\)\s*\{\s*--sk-floor-text:\s*${floor}px;\s*\}`;
     expect(tokens).toMatch(new RegExp(rule));
   });
 

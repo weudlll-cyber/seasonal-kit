@@ -52,6 +52,10 @@ one is a new dated entry here, in the same commit as the work it governs ([CLAUD
   game-specific exceptions: one scale floor for all games, 0.6. The owner lowers Seasonal Bingo
   Royale's scale floor on purpose, from 1, so "never below what the game has today" does not refuse
   it. Only the scale changes: each game's text, display, row, target and badge floors stay.
+  Decided 2026-11-30, for every game: one set of floors for all games, no game-specific values:
+  text 14 px, display 24 px, row 22 px, touch target 44 px (24 px in a dense list, K117), badge
+  14 px, scale 0.6. This lowers nothing and raises Seasonal Mini Games' text from 13 to 14 px,
+  its touch target from 40 to 44 px and its badge from 12 to 14 px.
 - **K15 — The unattended chain of 2026-11-21 is approved as written.** That includes merging
   each piece's PR once every required check is green, and cutting its tag. No game repository
   is changed: adopting the kit in a game needs the owner.

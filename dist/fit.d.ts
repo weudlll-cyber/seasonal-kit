@@ -1,6 +1,6 @@
 /**
  * @file   src/fit.ts
- * @brief  Fitting a screen to the space it has: its scale `--fit`, and each game's floors.
+ * @brief  Fitting a screen to the space it has: its scale `--fit`, and the games' floors.
  *
  * Responsibility: a screen (its root) names its fixed parts (`[data-sk-fit-fixed]`, else all its
  *                 children). The space they have is the nearest box that clips or scrolls, or
@@ -12,14 +12,15 @@
  *                 `watchFit` fits again when the box's size or the visual viewport changes, and,
  *                 when asked (`afterFonts`, since v0.12.0), once web fonts have loaded, in the
  *                 next frame, never inside the observer's own delivery, so nothing loops.
- *                 `FIT_FLOORS` holds each game's floors: one scale floor, 0.6, for all (the
- *                 owner, 2026-11-28), and each game's own sizes. They never go below what the
- *                 game has today unless the owner says so (DECISIONS K14), and
- *                 tests/fit-floors.test.ts enforces that and keeps ../css/fit.css equal to them. `MIN_POINTER_TARGET` is the 24 px every pointer
+ *                 `FIT_FLOORS` holds each game's floors: one set for every game, with no value of a
+ *                 game's own (the owner, 2026-11-30, DECISIONS K14); the lookup by game stays, so
+ *                 callers need no change. tests/fit-floors.test.ts keeps the entries equal and
+ *                 ../css/fit.css equal to them. `MIN_POINTER_TARGET` is the 24 px every pointer
  *                 target keeps in every game (WCAG 2.5.8, K33).
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (O111: `nextScale`,
- *                 `settle`, the measuring, the effect's watching, without React); the Bingo
- *                 floors from seasonal-bingo-royale apps/web/src/minTextSize.test.ts at a43209a.
+ *                 `settle`, the measuring, the effect's watching, without React; its scale floor
+ *                 and 24/22 px); the 14 px and 44 px from seasonal-bingo-royale
+ *                 apps/web/src/minTextSize.test.ts at a43209a.
  * Spec:           Mini Games DECISIONS O111; Bingo docs/concepts/fit-audit.md; kit DECISIONS K14
  */
 export type FitGame = 'mini-games' | 'bingo' | 'seasonal-party' | 'cases';

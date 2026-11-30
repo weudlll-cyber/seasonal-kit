@@ -1,6 +1,6 @@
 /**
  * @file   src/fit.ts
- * @brief  Fitting a screen to the space it has: its scale `--fit`, and each game's floors.
+ * @brief  Fitting a screen to the space it has: its scale `--fit`, and the games' floors.
  *
  * Responsibility: a screen (its root) names its fixed parts (`[data-sk-fit-fixed]`, else all its
  *                 children). The space they have is the nearest box that clips or scrolls, or
@@ -12,23 +12,24 @@
  *                 `watchFit` fits again when the box's size or the visual viewport changes, and,
  *                 when asked (`afterFonts`, since v0.12.0), once web fonts have loaded, in the
  *                 next frame, never inside the observer's own delivery, so nothing loops.
- *                 `FIT_FLOORS` holds each game's floors: one scale floor, 0.6, for all (the
- *                 owner, 2026-11-28), and each game's own sizes. They never go below what the
- *                 game has today unless the owner says so (DECISIONS K14), and
- *                 tests/fit-floors.test.ts enforces that and keeps ../css/fit.css equal to them. `MIN_POINTER_TARGET` is the 24 px every pointer
+ *                 `FIT_FLOORS` holds each game's floors: one set for every game, with no value of a
+ *                 game's own (the owner, 2026-11-30, DECISIONS K14); the lookup by game stays, so
+ *                 callers need no change. tests/fit-floors.test.ts keeps the entries equal and
+ *                 ../css/fit.css equal to them. `MIN_POINTER_TARGET` is the 24 px every pointer
  *                 target keeps in every game (WCAG 2.5.8, K33).
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (O111: `nextScale`,
- *                 `settle`, the measuring, the effect's watching, without React); the Bingo
- *                 floors from seasonal-bingo-royale apps/web/src/minTextSize.test.ts at a43209a.
+ *                 `settle`, the measuring, the effect's watching, without React; its scale floor
+ *                 and 24/22 px); the 14 px and 44 px from seasonal-bingo-royale
+ *                 apps/web/src/minTextSize.test.ts at a43209a.
  * Spec:           Mini Games DECISIONS O111; Bingo docs/concepts/fit-audit.md; kit DECISIONS K14
  */
 
 export type FitGame = 'mini-games' | 'bingo' | 'seasonal-party' | 'cases';
 
 // WCAG 2.5.8 (AA): every pointer target in every game is at least 24 × 24 CSS px, or has that
-// much room around it (DECISIONS K33, since v0.11.0). The phone touch-target floors below (40
-// and 44 px) stay; this is the least any target anywhere may be. ../css/fit.css has it as
-// `--sk-min-target`; the showcase's axe run checks it (`target-size`).
+// much room around it (DECISIONS K33, since v0.11.0). The 44 px touch-target floor below stays;
+// this is the least any target anywhere may be. ../css/fit.css has it as `--sk-min-target`; the
+// showcase's axe run checks it (`target-size`).
 export const MIN_POINTER_TARGET = 24;
 
 export interface FitFloors {
@@ -44,20 +45,15 @@ export interface FitFloors {
   readonly badge: number;
 }
 
+// The one set (the owner, 2026-11-30, K14): 14 px text, 24 px display values, 22 px rows, 44 px
+// touch targets (24 px in a dense list, K117), 14 px badges, and the scale 0.6 (2026-11-28).
+const FLOORS: FitFloors = { scale: 0.6, text: 14, display: 24, row: 22, target: 44, badge: 14 };
+
 export const FIT_FLOORS: Readonly<Record<FitGame, FitFloors>> = {
-  // O111: 13 px body text, 24 px display values, 22 px rows, 40 px phone touch targets; its
-  // round bar's unread badge is 12 px (focus.css).
-  'mini-games': { scale: 0.6, text: 13, display: 24, row: 22, target: 40, badge: 12 },
-  // 14 px text (its fit audit), 44 px targets. Its screens fit by layout; where that is not
-  // enough, they take the one scale floor since v0.41.0 (K14, 2026-11-28; 1 before).
-  bingo: { scale: 0.6, text: 14, display: 24, row: 22, target: 44, badge: 14 },
-  // Seasonal Party (since v0.11.0) has today: 14 px text (the owner, 2026-11-21) and Mini
-  // Games' 0.6 scale on its result frame, which names no game, so the strictest set holds
-  // for the rest (seasonal-spirits apps/client/src/frame/ResultCard.tsx at e907de9).
-  'seasonal-party': { scale: 0.6, text: 14, display: 24, row: 22, target: 44, badge: 14 },
-  // Seasonal Cases (since v0.11.0): 14/24/22/44 px (its CONCEPT §7, pending/fit-cases.css),
-  // the default 14 px badge (seasonal-cases proto/cases-v1 at cc75504).
-  cases: { scale: 0.6, text: 14, display: 24, row: 22, target: 44, badge: 14 },
+  'mini-games': FLOORS,
+  bingo: FLOORS,
+  'seasonal-party': FLOORS,
+  cases: FLOORS,
 };
 
 // The passes of one fitting after the first measurement: each halves the gap left.

@@ -23,8 +23,8 @@ const TOKENS: Record<string, string> = {
   '--sk-font-size-body': '16',
   '--sk-font-size-lead': '20',
   '--sk-font-size-title': '42.24',
-  '--sk-floor-text': '14px',
-  '--sk-floor-display': '24px',
+  '--sk-floor-text': '14',
+  '--sk-floor-display': '24',
 };
 let tokens = TOKENS;
 

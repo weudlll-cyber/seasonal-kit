@@ -13,6 +13,10 @@ applies it.
   touch target 44 px, badge 14 px, scale 0.6. Only Seasonal Mini Games changes: text 13 to 14,
   target 40 to 44, badge 12 to 14. `FIT_FLOORS` still answers by game, every entry equal;
   `fit.css` has one rule for the page and `[data-sk-game]`.
+- **The floors follow the root font:** each is `max(14px, 0.875rem)` and so on, so at a 16 px root
+  font nothing changes and at 32 px every floor is twice as high: a reader's larger text is never
+  scaled below what they chose. A smaller root font keeps the px. A script that reads a
+  `--sk-floor-*` property gets the expression, not a number. `--sk-min-target` stays 24 px.
 
 ## [0.41.0] - 2026-11-28
 

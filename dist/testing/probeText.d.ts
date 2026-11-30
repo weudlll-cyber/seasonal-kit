@@ -17,11 +17,13 @@
  */
 import type { Base } from './probeBase.js';
 export declare function kitSizes(): string;
+export declare function sizeIn(parent: Element, name: string): number;
 export declare function textTokens(): number[];
 export declare function allowedSizes(el: Element, tokens: readonly number[]): number[];
 export declare function offScaleText(b: Base): string[];
 export declare const TEXT: {
     kitSizes: typeof kitSizes;
+    sizeIn: typeof sizeIn;
     textTokens: typeof textTokens;
     allowedSizes: typeof allowedSizes;
     offScaleText: typeof offScaleText;

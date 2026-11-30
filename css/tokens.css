@@ -150,5 +150,5 @@
    order, and a game's own value on any element above wins by inheritance. Not one of the 49
    shared tokens (tests/tokens.test.ts): it is a floor, not a look. */
 :where(:root) {
-  --sk-floor-text: 14px;
+  --sk-floor-text: max(14px, 0.875rem);
 }

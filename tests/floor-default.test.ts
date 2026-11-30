@@ -26,7 +26,8 @@ const tokens = readFileSync(new URL('../css/tokens.css', import.meta.url), 'utf8
 describe('the text floor default (K41)', () => {
   it('is the games’ text floor, in a rule of zero specificity', () => {
     const floor = String(FIT_FLOORS.cases.text);
-    const rule = String.raw`:where\(:root\)\s*\{\s*--sk-floor-text:\s*${floor}px;\s*\}`;
+    const value = String.raw`max\(${floor}px,\s*0\.875rem\)`;
+    const rule = String.raw`:where\(:root\)\s*\{\s*--sk-floor-text:\s*${value};\s*\}`;
     expect(tokens).toMatch(new RegExp(rule));
   });
 

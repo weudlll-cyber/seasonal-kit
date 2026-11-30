@@ -6,7 +6,9 @@
  * Responsibility: `OWNER` is the one set the owner decided (2026-11-30): 14 px text, 24 px display
  *                 values, 22 px rows, 44 px touch targets, 14 px badges and the scale 0.6. Every
  *                 game's entry equals it, so none can drift. A CSS value differing from
- *                 `FIT_FLOORS` fails, as does a second rule with values of its own. Every target
+ *                 `FIT_FLOORS` fails, as does a second rule with values of its own. Each floor in
+ *                 CSS is `max(<px>, <px / 16>rem)`, so at a 32 px root font it is twice the px:
+ *                 no fitted text of the kit drops below 14 px times root / 16. Every target
  *                 floor and `--sk-min-target` keep WCAG 2.5.8's 24 px (K33). Every scaled
  *                 `font-size` of the kit's stylesheets must be floored by a floor variable or by
  *                 no less than the text floor.
@@ -26,9 +28,19 @@ const KINDS = ['text', 'display', 'row', 'target', 'badge'] as const;
 const dir = new URL('../css/', import.meta.url);
 const css = readFileSync(new URL('fit.css', dir), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
-// The floor custom properties of the file, in px, each as often as the file sets it.
-const floorsInCss = (): [string, number][] =>
-  [...css.matchAll(/--sk-floor-(\w+):\s*([\d.]+)px/g)].map((m) => [m[1] ?? '', Number(m[2])]);
+// The floor custom properties of the file, each as often as the file sets it: its px and rem.
+const floorsInCss = (): [string, number, number][] =>
+  [...css.matchAll(/--sk-floor-(\w+):\s*max\(([\d.]+)px,\s*([\d.]+)rem\)/g)].map((m) => [
+    m[1] ?? '',
+    Number(m[2]),
+    Number(m[3]),
+  ]);
+
+// What such a floor is, in px, at a root font.
+const floorAt = (kind: string, root: number): number => {
+  const [, px = 0, rem = 0] = floorsInCss().find(([name]) => name === kind) ?? [];
+  return Math.max(px, rem * root);
+};
 
 describe('the floor guard', () => {
   it('gives every game the owner’s one set, and knows no other game', () => {
@@ -37,7 +49,9 @@ describe('the floor guard', () => {
   });
 
   it('writes that set into fit.css once, for the page and each named game', () => {
-    expect(floorsInCss()).toEqual(KINDS.map((kind) => [kind, OWNER[kind]]));
+    expect(floorsInCss()).toEqual(KINDS.map((kind) => [kind, OWNER[kind], OWNER[kind] / 16]));
+    // No floor is written any other way.
+    expect([...css.matchAll(/--sk-floor-\w+:/g)]).toHaveLength(KINDS.length);
     expect(css).toMatch(/:root,\s*\[data-sk-game\]\s*\{/);
   });
 
@@ -64,5 +78,31 @@ describe('the floor guard', () => {
     for (const floors of Object.values(FIT_FLOORS)) {
       expect(floors.target).toBeGreaterThanOrEqual(MIN_POINTER_TARGET);
     }
+  });
+});
+
+describe('the floors under a larger root font', () => {
+  it.each([16, 32])('lets no floor under what the reader chose at a %i px root font', (root) => {
+    for (const kind of KINDS) expect(floorAt(kind, root)).toBe((OWNER[kind] * root) / 16);
+    // A smaller root font keeps the px.
+    expect(floorAt('text', 12)).toBe(OWNER.text);
+  });
+
+  it.each([16, 32])('never lets a fitted text of the kit under 14 px × %i / 16', (root) => {
+    const sheets = readdirSync(dir).filter((f) => f.endsWith('.css'));
+    const firsts = sheets.flatMap((file) =>
+      [
+        ...readFileSync(new URL(file, dir), 'utf8').matchAll(
+          /font-size:\s*max\(\s*var\(--sk-floor-(\w+)\)[^;]*var\(--fit/g,
+        ),
+      ].map((m) => floorAt(m[1] ?? '', root)),
+    );
+    const scaled = sheets.flatMap((file) => [
+      ...readFileSync(new URL(file, dir), 'utf8').matchAll(/font-size:[^;]*var\(--fit/g),
+    ]);
+    // Every scaled size starts with a floor variable, and each such floor holds.
+    expect(firsts).toHaveLength(scaled.length);
+    expect(scaled.length).toBeGreaterThan(0);
+    for (const floor of firsts) expect(floor).toBeGreaterThanOrEqual((OWNER.text * root) / 16);
   });
 });

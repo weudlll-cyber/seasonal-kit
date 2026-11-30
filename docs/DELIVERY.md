@@ -796,6 +796,14 @@ the installed files: the 100 px call slot and strip, the four scale floors of 0.
 sizes with `edges` and `first`, and the shipped probe code. Both passed (on Windows). The scratch
 folders are left in the session's scratch directory.
 
+## v0.42.0, with pnpm and with npm (2026-11-30, the tag itself)
+
+Two scratch consumers outside every repository, one with pnpm and one with npm, with
+`ignore-scripts=true`, installed `#v0.42.0` (merge `7fcf838`), typechecked and ran three tests on
+the installed files: the one set of floors in px and rem, a declaration refused without a decision
+number, and the shipped fit, probe and sweep code. Both passed (on Windows). The scratch folders are
+left in the session's scratch directory.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

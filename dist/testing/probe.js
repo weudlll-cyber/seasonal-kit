@@ -15,6 +15,12 @@ function clipsInside(el, root) {
     }
     return false;
 }
+// How far the font of a first line stands above its line box: half of what the text's box is
+// taller than the line height. None where the line height is `normal`.
+function ascentRise(el, first) {
+    const line = Number.parseFloat(getComputedStyle(el).lineHeight);
+    return line > 0 ? Math.max(0, (first.bottom - first.top - line) / 2) : 0;
+}
 // The first part of a fitted root that reaches outside its padding box, where `overflow: hidden`
 // cuts. Content that only runs into the root's own padding is still seen, so it does not count.
 function outsideOf(b, root) {
@@ -24,10 +30,13 @@ function outsideOf(b, root) {
     for (const el of root.querySelectorAll('*')) {
         if (!b.shown(el))
             continue;
-        const over = [el.getBoundingClientRect(), ...b.textBoxes(el)].some((r) => r.left < left - 1.5 ||
-            r.top < top - 1.5 ||
+        const past = (r, above = 0) => r.left < left - 1.5 ||
+            r.top < top - 1.5 - above ||
             r.right > left + root.clientWidth + 1.5 ||
-            r.bottom > top + root.clientHeight + 1.5);
+            r.bottom > top + root.clientHeight + 1.5;
+        const [first, ...rest] = b.textBoxes(el);
+        const over = [el.getBoundingClientRect(), ...rest].some((r) => past(r)) ||
+            (first !== undefined && past(first, ascentRise(el, first)));
         if (over && !clipsInside(el, root))
             return b.nameOf(el);
     }
@@ -61,7 +70,7 @@ export function runProbe(targetPx, b = BASE, r = { ...RULES, ...TARGETS, ...TEXT
 }
 // Every function the page needs, in one place: their source is what is injected, each as a
 // constant of its own name.
-const OWN = [clipsInside, outsideOf, clippedFits, runProbe];
+const OWN = [clipsInside, ascentRise, outsideOf, clippedFits, runProbe];
 // One expression: define the parts in the page, then run `call` there.
 function inPage(call) {
     const rules = { ...RULES, ...TARGETS, ...TEXT };

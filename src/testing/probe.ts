@@ -19,7 +19,9 @@
  *                 - `overlaps` (since v0.36.0): a control lying over or under a part beside it;
  *                 - `clippedFits`: a fitted root (`[data-sk-fit-scale]`, ../fit.ts) with a part
  *                   outside its padding box, where it is cut: even at its floor it does not fit
- *                   (a root that scrolls hides nothing, since v0.36.0);
+ *                   (a root that scrolls hides nothing, since v0.36.0). The tallest letters of a
+ *                   first line may stand above its line box by the font's ascent there, where the
+ *                   line height is smaller than the font (since v0.42.0);
  *                 - `textSizes` (since v0.41.0): visible text in none of the four `--sk-font-size-`
  *                   tokens (./probeText).
  *                 Hidden elements and text only for screen readers (a 1 px box) are left out. A
@@ -40,7 +42,7 @@
 import type { Page } from '@playwright/test';
 
 import { needsNumber } from './decision.js';
-import { BASE, type Base } from './probeBase.js';
+import { BASE, type Base, type Rect } from './probeBase.js';
 import { RULES, type Meant, type Rules } from './probeRules.js';
 import { TARGETS, type Targets } from './probeTargets.js';
 import { TEXT, type Text } from './probeText.js';
@@ -71,6 +73,13 @@ function clipsInside(el: Element, root: Element): boolean {
   return false;
 }
 
+// How far the font of a first line stands above its line box: half of what the text's box is
+// taller than the line height. None where the line height is `normal`.
+function ascentRise(el: Element, first: Rect): number {
+  const line = Number.parseFloat(getComputedStyle(el).lineHeight);
+  return line > 0 ? Math.max(0, (first.bottom - first.top - line) / 2) : 0;
+}
+
 // The first part of a fitted root that reaches outside its padding box, where `overflow: hidden`
 // cuts. Content that only runs into the root's own padding is still seen, so it does not count.
 function outsideOf(b: Base, root: Element): string | null {
@@ -79,13 +88,15 @@ function outsideOf(b: Base, root: Element): string | null {
   const top = box.top + root.clientTop;
   for (const el of root.querySelectorAll('*')) {
     if (!b.shown(el)) continue;
-    const over = [el.getBoundingClientRect(), ...b.textBoxes(el)].some(
-      (r) =>
-        r.left < left - 1.5 ||
-        r.top < top - 1.5 ||
-        r.right > left + root.clientWidth + 1.5 ||
-        r.bottom > top + root.clientHeight + 1.5,
-    );
+    const past = (r: Rect, above = 0): boolean =>
+      r.left < left - 1.5 ||
+      r.top < top - 1.5 - above ||
+      r.right > left + root.clientWidth + 1.5 ||
+      r.bottom > top + root.clientHeight + 1.5;
+    const [first, ...rest] = b.textBoxes(el);
+    const over =
+      [el.getBoundingClientRect(), ...rest].some((r) => past(r)) ||
+      (first !== undefined && past(first, ascentRise(el, first)));
     if (over && !clipsInside(el, root)) return b.nameOf(el);
   }
   return null;
@@ -125,7 +136,7 @@ export function runProbe(
 
 // Every function the page needs, in one place: their source is what is injected, each as a
 // constant of its own name.
-const OWN = [clipsInside, outsideOf, clippedFits, runProbe];
+const OWN = [clipsInside, ascentRise, outsideOf, clippedFits, runProbe];
 
 // One expression: define the parts in the page, then run `call` there.
 function inPage(call: string): string {

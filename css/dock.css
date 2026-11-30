@@ -14,8 +14,9 @@
  *                 the bar, opaque. The call's 48 px strip sits directly above the bar. Colours
  *                 come only from ./tokens.css; the sheet is never taller than the space left above
  *                 the bar (`--sk-visible-height`, v0.17.0); on a phone of 640 px and less it takes
- *                 its own room above the bar instead (v0.36.0); "3 unread" is read out by ./shell.css
- *                 `sk-visually-hidden`, which a game imports with this file.
+ *                 its own room above the bar instead (v0.36.0), and since v0.43.0 gives that room
+ *                 up before the bar does, down to its head and one message; "3 unread" is read
+ *                 out by ./shell.css `sk-visually-hidden`, which a game imports with this file.
  * Source:         seasonal-mini-games apps/web/src/match/chatDock.css and docked.css at 866df03
  *                 (the 190 px strip, 150 px then in a low window, the bar, the sheet; the 760 px
  *                 query without its 900 px width, which `data-sk-view` carries here)
@@ -213,13 +214,27 @@
 
 /* A short phone (640 px and less, since v0.36.0): the open sheet takes its own room above the
    bar instead of lying over the screen, which gets shorter and scrolls, so no control is left
-   partly under the sheet and every one stays reachable. */
+   partly under the sheet and every one stays reachable. Where that room is not there (a field in
+   the bar at large text, parts above the docked screen), the sheet shrinks and its messages
+   scroll inside; the bar and its field stay whole (since v0.43.0). */
 @media (max-height: 640px) {
+  .sk-chat-dock[data-sk-view='phone'][data-sk-open='true'],
+  .sk-chat-dock[data-sk-view='phone'][data-sk-open='true'] .sk-chat-dock-row {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+
+  .sk-chat-dock[data-sk-view='phone'] .sk-chat-dock-row > :not(.sk-chat-dock-body) {
+    flex: none;
+  }
+
   .sk-chat-dock[data-sk-view='phone'] .sk-chat-dock-body {
     position: static;
     order: -1;
-    flex: none;
+    flex: 0 1 auto;
     height: min(40dvh, 20rem);
+    /* The least it keeps: its head (Close is a target high), the gap and one line of a message. */
+    min-height: calc(max(var(--sk-hit-target), 1.5rem) + var(--sk-space-1) + 1.5rem);
     max-height: calc(var(--sk-visible-height, 100dvh) * 0.5);
   }
 }

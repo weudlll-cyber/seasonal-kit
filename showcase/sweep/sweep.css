@@ -1,6 +1,6 @@
 /**
  * @file   showcase/sweep/sweep.css
- * @brief  The layout of the sweep's screens (./main.tsx): three that fit, one broken on purpose.
+ * @brief  The layout of the sweep's screens (./main.tsx): four that fit, one broken on purpose.
  * Source: new in the kit (K66).
  */
 body {
@@ -54,6 +54,30 @@ body {
 
 .sweep-tall {
   height: 200px;
+}
+
+/* The docked screen under a part of the game's own, the window high. */
+.sweep-docked {
+  display: flex;
+  flex-direction: column;
+  height: var(--sk-visible-height, 100dvh);
+}
+
+.sweep-above {
+  flex: none;
+  height: 8rem;
+  overflow: hidden;
+}
+
+.sweep-docked > .sk-docked {
+  flex: 1;
+}
+
+.sweep-field {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: var(--sk-hit-target);
+  font: inherit;
 }
 
 /* Five rows of forty are whole in the box, at every size. */

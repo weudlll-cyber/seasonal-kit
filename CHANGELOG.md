@@ -7,6 +7,13 @@ applies it.
 
 ## [Unreleased]
 
+### Fixed
+
+- On a phone of 640 px and less the open chat sheet gives up height before the chat bar does: the
+  bar and its field stay whole on the screen, and the sheet shrinks, its messages scrolling inside,
+  down to its head and one message (Mini Games: a field in the bar at 200 % on 320x568 reached past
+  the screen).
+
 ## [0.42.1] - 2026-11-30
 
 The target floor is 44 px again at every root font (owner decision of 2026-11-30).

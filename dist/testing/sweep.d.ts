@@ -12,29 +12,30 @@
  *                 `sk-root-font` on `document`, `detail.fontSize` in px, once for each setting,
  *                 since v0.42.0), sets the theme, waits for stillness
  *                 (./sweepMotion), probes (./probe), counts the floors, and waits for stillness
- *                 again (since v0.40.0) before it runs `axe`. It throws one error listing every finding with its
- *                 screen, size, font and theme, and returns how many combinations it saw. `axe` is
- *                 the game's own (so the kit depends on nothing): `axeFinder(AxeBuilder)` from
- *                 `@axe-core/playwright` runs the WCAG 2 A and AA rules and the landmark rules; `false` turns it off, by
- *                 name. A screen may exempt a finding it knows with `allow` (a text that is part of
+ *                 again (since v0.40.0) before it runs `axe`. It throws one error listing every
+ *                 finding with its screen, size, font and theme, and returns how many combinations
+ *                 it saw. `axe` is the game's own (so the kit depends on nothing; ./sweepAxe
+ *                 `axeFinder`); `false` turns it off, by name. A screen may exempt a finding it knows with `allow` (a text that is part of
  *                 the finding), which the report then leaves out. Since v0.36.0 a screen whose
- *                 `open` fails is reported as a finding and the walk goes on, finite animations
- *                 and transitions end before the screen is probed (./sweepMotion; what still
- *                 moves at its limit is a finding), and `axeFinder` takes
- *                 selectors to leave out. Since v0.38.0 a screen may have a `setup`, run once
- *                 before its looks (a fresh sign-in, say, where many looks would pass a server's
- *                 request limit), and `floors`: at least so many items wholly in sight.
- * Depends on:     ./probe, ./screens, ./sweepFloors, ./sweepMotion; @playwright/test (types)
+ *                 `open` fails is reported as a finding and the walk goes on, and finite
+ *                 animations and transitions end before the screen is probed (./sweepMotion; what
+ *                 still moves at its limit is a finding). Since v0.38.0 a screen may have a
+ *                 `setup`, run once before its looks (a fresh sign-in, say, where many looks would
+ *                 pass a server's request limit), or since v0.43.0 once per window size
+ *                 (`setupPerSize`), and `floors`: at least so many items wholly in sight. Since
+ *                 v0.43.0 a walk with `sizes` of its own leaves out a floor whose sizes it does
+ *                 not look at, and says so (`note`).
+ * Depends on:     ./probe, ./screens, ./sweepAxe, ./sweepFloors, ./sweepMotion;
+ *                 @playwright/test (types)
  * Source:         seasonal-bingo-royale e2e/acceptance/websiteSweep.ts and the size x font loop
- *                 pasted into its e2e specs, at 8d20904 (e.g. adminAccounts.spec.ts `expectFits`);
- *                 seasonal-mini-games e2e/access.spec.ts at 9e3c6f3 (the axe tags).
+ *                 pasted into its e2e specs, at 8d20904 (e.g. adminAccounts.spec.ts `expectFits`).
  */
 import type { Page } from '@playwright/test';
 import { type IntendedOverlap, type ProbeDeclarations } from './probe.js';
 import { type Size, type Theme } from './screens.js';
+import type { AxeFinder } from './sweepAxe.js';
 import { type VisibleFloor } from './sweepFloors.js';
 import { type IntendedMotion } from './sweepMotion.js';
-export type AxeFinder = (page: Page) => Promise<readonly string[]>;
 export type Allowed = string | {
     readonly finding: string;
     readonly onlyNotVisible: true;
@@ -43,6 +44,7 @@ export interface SweepScreen {
     readonly name: string;
     readonly open: (page: Page) => Promise<void>;
     readonly setup?: (page: Page) => Promise<void>;
+    readonly setupPerSize?: boolean;
     readonly floors?: readonly VisibleFloor[];
     readonly intendedOverlaps?: readonly IntendedOverlap[];
     readonly intendedMotion?: readonly IntendedMotion[];
@@ -55,34 +57,6 @@ export interface SweepOptions extends ProbeDeclarations {
     readonly fonts?: readonly number[];
     readonly themes?: readonly Theme[];
     readonly targetPx?: number;
+    readonly note?: (line: string) => void;
 }
-export declare const AXE_TAGS: string[];
-export declare const AXE_LANDMARK_RULES: string[];
-interface AxeLike {
-    options(run: {
-        runOnly: {
-            type: 'tag';
-            values: string[];
-        };
-        rules: Record<string, {
-            enabled: boolean;
-        }>;
-    }): AxeLike;
-    exclude: (selector: string) => AxeLike;
-    analyze: () => Promise<{
-        violations: {
-            id: string;
-            nodes: {
-                target: unknown[];
-            }[];
-        }[];
-    }>;
-}
-export interface AxeFinderOptions {
-    readonly exclude?: readonly string[];
-}
-export declare function axeFinder(builder: new (input: {
-    page: Page;
-}) => AxeLike, options?: AxeFinderOptions): AxeFinder;
 export declare function sweep(page: Page, screens: readonly SweepScreen[], options: SweepOptions): Promise<number>;
-export {};

@@ -9,8 +9,9 @@
  *                 (16 px without them: such a decision speaks of normal text). With `first` (since
  *                 v0.41.0) the floor asks for the list's first items, not any: a top three, say,
  *                 that a list scrolled past its start does not show. `floorLines` is
- *                 one look's findings; `uncheckedFloor` names a floor no look of the sweep would
- *                 ever check, which would pass for ever.
+ *                 one look's findings; `uncheckedFloors` names the floors no look of the sweep
+ *                 would ever check, which would pass for ever; `leftOut` says that a floor's sizes
+ *                 are all missing from the looks, which a narrowed walk may do (since v0.43.0).
  * Depends on:     ./probe (`wholeCount`), ./screens (types); @playwright/test (types)
  * Source:         new in the kit (K116), from Mini Games' guess list of 26 rows, which a
  *                 large-text rule cut to 8 unseen by the sweep (its CI run 45913237237), and
@@ -31,5 +32,6 @@ interface At {
     readonly font: number;
 }
 export declare function floorLines(page: Page, floors: readonly VisibleFloor[], at: At): Promise<string[]>;
-export declare function uncheckedFloor(floors: readonly VisibleFloor[], looks: readonly At[]): VisibleFloor | undefined;
+export declare function uncheckedFloors(floors: readonly VisibleFloor[], looks: readonly At[]): VisibleFloor[];
+export declare function leftOut(floor: VisibleFloor, looks: readonly At[]): boolean;
 export {};

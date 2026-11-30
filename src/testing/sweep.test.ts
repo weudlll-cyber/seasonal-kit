@@ -7,7 +7,7 @@
  * Responsibility: `sweep` opens each screen once per size, font and theme with that window, font
  *                 and theme set, reports probe and axe findings with their place, leaves out what
  *                 a screen allows, throws when there is nothing to see and counts the looks it
- *                 saw; `axeFinder` runs the WCAG tags and names rule and targets; and each rule of
+ *                 saw; and each rule of
  *                 `probe` on a jsdom page whose boxes are given by attributes (jsdom lays nothing
  *                 out): sideways scroll, a box past the window, cut and ellipsed text, a small
  *                 control with its two exceptions, a clipped fitted root, and nothing for hidden
@@ -19,7 +19,7 @@ import type { Page } from '@playwright/test';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { probe, runProbe, type Probe } from './probe.js';
-import { axeFinder, sweep, type SweepOptions } from './sweep.js';
+import { sweep, type SweepOptions } from './sweep.js';
 
 // `data-box="left top width height"` is an element's layout; without it, 100x50 at the origin.
 const boxOf = (el: Element): DOMRect => {
@@ -365,35 +365,5 @@ describe('sweep with declared motion', () => {
       themes: ['light'],
     });
     Reflect.deleteProperty(document, 'getAnimations');
-  });
-});
-
-describe('axeFinder', () => {
-  it('runs the WCAG tags and the landmark rules, and names each rule with its targets', async () => {
-    let run: unknown;
-    const excluded: string[] = [];
-    class Builder {
-      options(given: unknown): this {
-        run = given;
-        return this;
-      }
-      exclude(selector: string): this {
-        excluded.push(selector);
-        return this;
-      }
-      analyze() {
-        return Promise.resolve({
-          violations: [{ id: 'label', nodes: [{ target: ['input'] }, { target: ['#a', 'b'] }] }],
-        });
-      }
-    }
-    expect(await axeFinder(Builder)({} as Page)).toEqual(['label: input, #a b']);
-    expect(excluded).toEqual([]);
-    await axeFinder(Builder, { exclude: ['iframe.chat', '#ad'] })({} as Page);
-    expect(excluded).toEqual(['iframe.chat', '#ad']);
-    expect(run).toEqual({
-      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] },
-      rules: { region: { enabled: true }, 'landmark-main-is-top-level': { enabled: true } },
-    });
   });
 });

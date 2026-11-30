@@ -9,8 +9,9 @@
  *                 (16 px without them: such a decision speaks of normal text). With `first` (since
  *                 v0.41.0) the floor asks for the list's first items, not any: a top three, say,
  *                 that a list scrolled past its start does not show. `floorLines` is
- *                 one look's findings; `uncheckedFloor` names a floor no look of the sweep would
- *                 ever check, which would pass for ever.
+ *                 one look's findings; `uncheckedFloors` names the floors no look of the sweep
+ *                 would ever check, which would pass for ever; `leftOut` says that a floor's sizes
+ *                 are all missing from the looks, which a narrowed walk may do (since v0.43.0).
  * Depends on:     ./probe (`wholeCount`), ./screens (types); @playwright/test (types)
  * Source:         new in the kit (K116), from Mini Games' guess list of 26 rows, which a
  *                 large-text rule cut to 8 unseen by the sweep (its CI run 45913237237), and
@@ -38,9 +39,12 @@ interface At {
   readonly font: number;
 }
 
+const sameSize = (one: Size, other: Size): boolean =>
+  one.width === other.width && one.height === other.height;
+
 const holds = (floor: VisibleFloor, at: At): boolean =>
   (floor.fonts ?? [16]).includes(at.font) &&
-  (floor.sizes ?? [at.size]).some((s) => s.width === at.size.width && s.height === at.size.height);
+  (floor.sizes ?? [at.size]).some((s) => sameSize(s, at.size));
 
 // What this look shows too few of.
 export async function floorLines(
@@ -61,10 +65,17 @@ export async function floorLines(
   return lines;
 }
 
-// The first floor that none of these looks would check, else undefined.
-export function uncheckedFloor(
+// The floors that none of these looks would check.
+export function uncheckedFloors(
   floors: readonly VisibleFloor[],
   looks: readonly At[],
-): VisibleFloor | undefined {
-  return floors.find((floor) => !looks.some((at) => holds(floor, at)));
+): VisibleFloor[] {
+  return floors.filter((floor) => !looks.some((at) => holds(floor, at)));
+}
+
+// True where the floor names sizes and none of these looks has one of them.
+export function leftOut(floor: VisibleFloor, looks: readonly At[]): boolean {
+  const named = floor.sizes;
+  if (named === undefined) return false;
+  return !looks.some((at) => named.some((size) => sameSize(size, at.size)));
 }

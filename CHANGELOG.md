@@ -7,6 +7,22 @@ applies it.
 
 ## [Unreleased]
 
+### Added
+
+- A sweep screen's `setupPerSize`: its `setup` runs once before each window size's looks, which the
+  fonts and themes of that size share, instead of once for the screen. Off by default (Mini Games:
+  many looks pass a server's request limit after one sign-in).
+- The sweep's `note`: where it says what it left out (default: a line on the error stream).
+
+### Changed
+
+- A walk with `sizes` of its own no longer stops at a floor whose `sizes` are all missing from it:
+  the floor is left out and said (`note`). Every other floor that no look checks still stops the
+  sweep, in the full walk too (Mini Games).
+- `axeFinder` leaves out a `target-size` finding on a control that the open phone chat sheet is
+  painted over in part; the same control is judged with the sheet shut, and the probe's size rule
+  is unchanged (Mini Games).
+
 ### Fixed
 
 - On a phone of 640 px and less the open chat sheet gives up height before the chat bar does: the

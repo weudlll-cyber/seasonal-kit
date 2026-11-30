@@ -18,6 +18,11 @@
       "enabled": false
     },
     {
+      "description": "@types/node stays on the Node major the kit supports (engines >=22, .nvmrc 22, DECISIONS K38); #101 proposed 26.",
+      "matchDepNames": ["@types/node"],
+      "allowedVersions": "^22.0.0"
+    },
+    {
       "description": "A peer range is widened, never pinned or replaced: a new major becomes \"^19.3.1 || ^20.0.0\", so games on the old major keep working (DECISIONS K37).",
       "matchDepTypes": ["peerDependencies"],
       "rangeStrategy": "widen"

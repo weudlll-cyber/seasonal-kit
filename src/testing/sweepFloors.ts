@@ -76,6 +76,6 @@ export function uncheckedFloors(
 // True where the floor names sizes and none of these looks has one of them.
 export function leftOut(floor: VisibleFloor, looks: readonly At[]): boolean {
   const named = floor.sizes;
-  if (named === undefined) return false;
+  if (named === undefined || named.length === 0) return false;
   return !looks.some((at) => named.some((size) => sameSize(size, at.size)));
 }

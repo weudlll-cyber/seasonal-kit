@@ -177,5 +177,8 @@ describe('a floor in a narrowed walk', () => {
     // Its size is walked, but not its font: nothing was narrowed away by the sizes.
     const large = sweep(walker().page, [guesses({ fonts: [48] })], both);
     await expect(large).rejects.toThrow(`${absent} is checked at no look`);
+    // A floor that names no size at all is a mistake in any walk.
+    const none = sweep(walker().page, [guesses({ sizes: [] })], both);
+    await expect(none).rejects.toThrow(`${absent} is checked at no look`);
   });
 });

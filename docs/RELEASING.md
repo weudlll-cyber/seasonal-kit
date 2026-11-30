@@ -71,7 +71,8 @@ GitHub app, which the owner installed on 2026-11-23; its first PRs were #25 and 
 
 ## What Renovate updates (since v0.10.1)
 
-- **Dependencies and actions:** the built-in managers, pinned versions and action digests.
+- **Dependencies and actions:** the built-in managers, pinned versions and action digests, those
+  of the workflow templates in `docs/templates/` included (since v0.43.0).
 - **The scanner images:** `OSV_SCANNER_IMAGE`, `GITLEAKS_IMAGE` and `LYCHEE_IMAGE` sit in
   `ci.yml`'s `env:` as `<image>:<tag>@sha256:<digest>`. No built-in manager reads them, so a
   regex manager in `renovate.json` does, on the docker datasource. It updates tag and digest

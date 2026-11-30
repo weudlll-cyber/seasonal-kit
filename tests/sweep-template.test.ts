@@ -5,8 +5,8 @@
  *
  * Responsibility: docs/templates/sweep.yml starts only by hand (with a branch) or on its nightly
  *                 schedule, never on a push or a pull request, reads only, pins every action by
- *                 commit and keeps its report; Renovate updates its pins; ADOPTION gives each
- *                 game's `sk-preview` command its own port.
+ *                 commit, keeps no cache and keeps its report; Renovate updates its pins; ADOPTION
+ *                 gives each game's `sk-preview` command its own port.
  * Source:         new in the kit (v0.43.0).
  */
 import { readFileSync } from 'node:fs';
@@ -25,7 +25,9 @@ describe('the sweep’s workflow template', () => {
     expect(named).toEqual(['workflow_dispatch', 'schedule']);
     expect(triggers).toMatch(/inputs:\n\s+branch:/);
     expect(triggers).toMatch(/- cron: '\d+ \d+ \* \* \*'/);
-    expect(template).toContain("ref: ${{ inputs.branch || 'master' }}");
+    // Without a branch named, the one the run was started on, never another.
+    expect(template).toContain('ref: ${{ inputs.branch || github.ref }}');
+    expect(triggers).toContain("default: ''");
   });
 
   it('reads only, pins every action by commit, and keeps the report', () => {
@@ -35,6 +37,10 @@ describe('the sweep’s workflow template', () => {
     expect(used.length).toBeGreaterThanOrEqual(4);
     for (const action of used) expect(action).toMatch(/@[a-f0-9]{40}$/);
     expect(used.some((action) => action.startsWith('actions/upload-artifact@'))).toBe(true);
+    expect(template).toContain('--reporter=list,html');
+    // Nothing a branch's run leaves behind reaches master's runs.
+    expect(template).toContain('package-manager-cache: false');
+    expect(template).not.toMatch(/^\s+cache:/m);
   });
 
   it('has its pins updated by Renovate', () => {

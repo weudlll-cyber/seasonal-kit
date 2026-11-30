@@ -7,6 +7,11 @@ applies it.
 
 ## [Unreleased]
 
+## [0.43.0] - 2026-11-30
+
+The open chat sheet on small phones, a false target finding, leaner sweeps for every game (owner
+decisions of 2026-11-30) and three fixes of the test tools.
+
 ### Added
 
 - A sweep screen's `setupPerSize`: its `setup` runs once before each window size's looks, which the
@@ -2233,7 +2238,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.42.1...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.43.0...HEAD
+[0.43.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.42.1...v0.43.0
 [0.42.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.42.0...v0.42.1
 [0.42.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.41.0...v0.42.0
 [0.41.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.40.0...v0.41.0

@@ -55,3 +55,4 @@ message. A release adds its line ([RELEASING.md](RELEASING.md)); what a version 
 | v0.40.0 | 2026-11-27 | `23f10b9` | the games' findings on v0.39.1, a local preview, four rules                                      |
 | v0.41.0 | 2026-11-28 | `a360957` | a 100 px docked strip, one scale floor, the window sizes, the fit rule                           |
 | v0.42.0 | 2026-11-30 | `7fcf838` | one set of fit floors that follow the root font, two fit fixes, four test-tool additions         |
+| v0.42.1 | 2026-11-30 | `ada705c` | the target floor is 44 px at every root font; @types/node stays on 22                            |

@@ -804,6 +804,14 @@ the installed files: the one set of floors in px and rem, a declaration refused 
 number, and the shipped fit, probe and sweep code. Both passed (on Windows). The scratch folders are
 left in the session's scratch directory.
 
+## v0.42.1, with pnpm and with npm (2026-11-30, the tag itself)
+
+Two scratch consumers outside every repository, one with pnpm and one with npm, with
+`ignore-scripts=true`, installed `#v0.42.1` (merge `ada705c`), typechecked and ran three tests on
+the installed files: the fixed 44 px target floor beside the floors that follow the root font, the
+theme toggle's least size, and the version. Both passed (on Windows). The scratch folders are left
+in the session's scratch directory.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

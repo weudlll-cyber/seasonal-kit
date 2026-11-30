@@ -28,7 +28,7 @@
  *                 seasonal-mini-games e2e/access.spec.ts at 9e3c6f3 (the axe tags).
  */
 import type { Page } from '@playwright/test';
-import { type IntendedOverlap } from './probe.js';
+import { type IntendedOverlap, type ProbeDeclarations } from './probe.js';
 import { type Size, type Theme } from './screens.js';
 import { type VisibleFloor } from './sweepFloors.js';
 import { type IntendedMotion } from './sweepMotion.js';
@@ -46,7 +46,7 @@ export interface SweepScreen {
     readonly intendedMotion?: readonly IntendedMotion[];
     readonly allow?: readonly Allowed[];
 }
-export interface SweepOptions {
+export interface SweepOptions extends ProbeDeclarations {
     readonly axe: AxeFinder | false;
     readonly sizes?: readonly Size[];
     readonly edges?: readonly Size[];

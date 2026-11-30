@@ -38,12 +38,14 @@ export function allowedSizes(el, tokens) {
         Math.max(scaled.at(-1) ?? 0, sizeIn(root, '--sk-floor-display')),
     ];
 }
-export function offScaleText(b) {
+export function offScaleText(b, meant = []) {
     const tokens = textTokens();
     if (tokens.length === 0)
         return [];
+    // The kit's own parts and a game's declared ones, with what they hold.
+    const own = [kitSizes(), ...meant].join(', ');
     return [...document.body.querySelectorAll('*')].flatMap((el) => {
-        if (el.namespaceURI !== 'http://www.w3.org/1999/xhtml' || el.closest(kitSizes()) !== null) {
+        if (el.namespaceURI !== 'http://www.w3.org/1999/xhtml' || el.closest(own) !== null) {
             return [];
         }
         if (!b.shown(el) || b.textBoxes(el).length === 0)

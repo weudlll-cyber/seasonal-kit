@@ -7,6 +7,13 @@ applies it.
 
 ## [Unreleased]
 
+### Added
+
+- `intendedTextSizes` (the sweep's options, and the probe's fourth argument): components, by
+  selector, whose text size follows the component by design, each with its owner decision's
+  number; each and what it holds is not judged against the four sizes. Without a number it is
+  refused.
+
 ### Fixed
 
 - The fit no longer counts text for screen readers as content that does not fit (a clipping box a

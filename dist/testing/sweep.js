@@ -74,7 +74,7 @@ async function findingsOf(page, screen, look, options) {
     // The wait's quiet moment gives resize observers their frames to run and paint, too.
     const found = [
         ...(await motionLines(page, screen.intendedMotion)),
-        ...linesOf(await probe(page, options.targetPx, screen.intendedOverlaps)),
+        ...linesOf(await probe(page, options.targetPx, screen.intendedOverlaps, options)),
         ...(await floorLines(page, screen.floors ?? [], look)),
         ...(await axeLines(page, options.axe, screen.intendedMotion)),
     ];

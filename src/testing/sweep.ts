@@ -29,7 +29,7 @@
  */
 import type { Page } from '@playwright/test';
 
-import { probe, type IntendedOverlap, type Probe } from './probe.js';
+import { probe, type IntendedOverlap, type Probe, type ProbeDeclarations } from './probe.js';
 import { notVisible } from './probeBase.js';
 import { applyTheme, SWEEP_SIZES, type Size, type Theme } from './screens.js';
 import { floorLines, uncheckedFloor, type VisibleFloor } from './sweepFloors.js';
@@ -55,7 +55,7 @@ export interface SweepScreen {
   readonly allow?: readonly Allowed[];
 }
 
-export interface SweepOptions {
+export interface SweepOptions extends ProbeDeclarations {
   readonly axe: AxeFinder | false;
   // The game's own list instead of `SWEEP_SIZES`; every look is then walked in both themes
   // unless `themes` says otherwise.
@@ -185,7 +185,7 @@ async function findingsOf(
   // The wait's quiet moment gives resize observers their frames to run and paint, too.
   const found = [
     ...(await motionLines(page, screen.intendedMotion)),
-    ...linesOf(await probe(page, options.targetPx, screen.intendedOverlaps)),
+    ...linesOf(await probe(page, options.targetPx, screen.intendedOverlaps, options)),
     ...(await floorLines(page, screen.floors ?? [], look)),
     ...(await axeLines(page, options.axe, screen.intendedMotion)),
   ];

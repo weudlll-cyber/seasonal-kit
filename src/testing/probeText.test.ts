@@ -115,3 +115,20 @@ describe('offScaleText', () => {
     expect((await probe(page)).textSizes).toEqual(['h2 "Standings" 24px']);
   });
 });
+
+describe('a declared text size', () => {
+  it('leaves a declared component and what it holds, and no other', async () => {
+    const page = {
+      evaluate: (code: string) => Promise.resolve((0, eval)(code) as unknown),
+    } as unknown as Page;
+    document.body.innerHTML = `<div class="ball">${text('30')}</div>${text('31')}`;
+    const declared = { intendedTextSizes: [{ selector: '.ball', decision: 'K18' }] };
+    const seen = await probe(page, 44, [], declared);
+    expect(seen.textSizes).toEqual(['p "words" 31px']);
+    expect(TEXT.offScaleText(BASE, ['.ball'])).toEqual(['p "words" 31px']);
+    const bare = { intendedTextSizes: [{ selector: '.ball', decision: 'the ball' }] };
+    await expect(probe(page, 44, [], bare)).rejects.toThrow(
+      'the intended text size of ".ball" names no decision number',
+    );
+  });
+});

@@ -23,7 +23,8 @@
  *                   first line may stand above its line box by the font's ascent there, where the
  *                   line height is smaller than the font (since v0.42.0);
  *                 - `textSizes` (since v0.41.0): visible text in none of the four `--sk-font-size-`
- *                   tokens (./probeText).
+ *                   tokens (./probeText), apart from the components a game declares in
+ *                   `intendedTextSizes`, each with its decision's number (since v0.42.0).
  *                 Hidden elements and text only for screen readers (a 1 px box) are left out. A
  *                 finding about an element of which nothing is in the window and unclipped ends
  *                 with " (not visible)" (since v0.39.0).
@@ -60,6 +61,24 @@ export interface Probe {
 // An overlap a game's owner decided on, with the decision's number.
 export interface IntendedOverlap extends Meant {
   readonly decision: string;
+}
+
+// A part a game's owner decided is of a size of its own, by selector, with the decision's number.
+export interface IntendedPart {
+  readonly selector: string;
+  readonly decision: string;
+}
+
+// What a game declares for every screen alike (since v0.42.0).
+export interface ProbeDeclarations {
+  // Components whose text size follows the component by design: each, and what it holds, is not
+  // judged against the four text sizes.
+  readonly intendedTextSizes?: readonly IntendedPart[];
+}
+
+// Everything declared, as the page's measurement takes it.
+export interface Declared extends ProbeDeclarations {
+  readonly overlaps?: readonly Meant[];
 }
 
 // True when a box between the element and the root, the root included, scrolls: its content is
@@ -114,7 +133,7 @@ export function runProbe(
   targetPx: number,
   b: Base = BASE,
   r: Rules & Targets & Text = { ...RULES, ...TARGETS, ...TEXT },
-  meant: readonly Meant[] = [],
+  declared: Declared = {},
 ): Probe {
   const { clientWidth: width, clientHeight: height } = document.documentElement;
   const page = document.scrollingElement ?? document.documentElement;
@@ -128,9 +147,12 @@ export function runProbe(
     outside: [...r.wideBoxes(b, width), ...r.edgeBoxes(b, height)],
     cut,
     smallTargets: r.smallTargets(b, targetPx),
-    overlaps: r.overlaps(b, meant),
+    overlaps: r.overlaps(b, declared.overlaps ?? []),
     clippedFits: clippedFits(b),
-    textSizes: r.offScaleText(b),
+    textSizes: r.offScaleText(
+      b,
+      (declared.intendedTextSizes ?? []).map((part) => part.selector),
+    ),
   };
 }
 
@@ -155,13 +177,18 @@ export async function probe(
   page: Page,
   targetPx = 44,
   meant: readonly IntendedOverlap[] = [],
+  declared: ProbeDeclarations = {},
 ): Promise<Probe> {
   for (const m of meant) {
     needsNumber(`the intended overlap of "${m.control}" over "${m.over}"`, m.decision);
   }
-  return page.evaluate(
-    inPage(`runProbe(${String(targetPx)}, base, rules, ${JSON.stringify(meant)})`),
-  );
+  const { intendedTextSizes = [] } = declared;
+  for (const part of intendedTextSizes) {
+    needsNumber(`the intended text size of "${part.selector}"`, part.decision);
+  }
+  // Only what the page needs: the sweep hands its options over, functions and all.
+  const all = JSON.stringify({ overlaps: meant, intendedTextSizes });
+  return page.evaluate(inPage(`runProbe(${String(targetPx)}, base, rules, ${all})`));
 }
 
 export async function wholeCount(page: Page, selector: string, leading = false): Promise<number> {

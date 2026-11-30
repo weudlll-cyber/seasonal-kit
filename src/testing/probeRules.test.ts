@@ -104,7 +104,8 @@ describe('overlapping controls', () => {
       '<div class="stage" data-box="0 0 90 90"><button class="log" data-box="0 0 50 50">log</button>' +
       '<p class="board" data-box="0 0 90 90"></p><p class="note" data-box="0 40 90 40"></p></div>';
     document.body.innerHTML = grid;
-    const meant = (over: string) => runProbe(44, undefined, undefined, [{ control: '.log', over }]);
+    const meant = (over: string) =>
+      runProbe(44, undefined, undefined, { overlaps: [{ control: '.log', over }] });
     expect(meant('.board').overlaps).toEqual(['button.log "log" over p.note']);
     expect(meant('.elsewhere').overlaps).toEqual(['button.log "log" over p.board']);
     expect(meant('.stage').overlaps).toEqual([]);

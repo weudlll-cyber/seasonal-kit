@@ -63,8 +63,10 @@ async function findingsOf(page, screen, look, options) {
     catch (error) {
         return [`${where}: did not open: ${firstLine(error)}`];
     }
+    // A page's own size logic hears that the root font changed: nothing else tells it so.
     await page.evaluate((px) => {
         document.documentElement.style.fontSize = `${String(px)}px`;
+        document.dispatchEvent(new CustomEvent('sk-root-font', { detail: { fontSize: px } }));
     }, look.font);
     await applyTheme(page, look.theme);
     // A pixel off the height and back: parts that measure on a resize (the fitted screens) measure

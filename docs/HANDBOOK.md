@@ -133,6 +133,12 @@ line.
   `setTheme`'s last argument, with the decision's number; K122).
 - **An overlap that is meant is declared to the sweep** (`intendedOverlaps` on the screen, with
   the decision's number; K118), not exempted by its text.
+- **A page's own size logic hears the root font.** The sweep sets it on a page that is already
+  open and then dispatches `sk-root-font` on `document` (`detail.fontSize` in px). Size logic of a
+  game's own (anything computed in script from the font) listens for that event, or watches a box
+  sized in `rem` with a `ResizeObserver` (the root element's own box need not change with the
+  font), which also hears a reader's change that no script announces. The kit's fit needs
+  neither.
 - **A text size that follows its component** (a drawn ball's number) is declared once for the
   whole sweep (`intendedTextSizes`: the selector and the decision's number), not allowed screen by
   screen.

@@ -9,6 +9,9 @@ applies it.
 
 ### Added
 
+- After setting a look's root font the sweep dispatches `sk-root-font` on `document`
+  (`detail.fontSize` in px), once for each setting, so a game's own size logic can react
+  (HANDBOOK "What to know").
 - `intendedTextSizes` (the sweep's options, and the probe's fourth argument): components, by
   selector, whose text size follows the component by design, each with its owner decision's
   number; each and what it holds is not judged against the four sizes. Without a number it is

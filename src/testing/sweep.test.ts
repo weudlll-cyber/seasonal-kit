@@ -194,10 +194,20 @@ const sizes = [
 ];
 
 describe('sweep', () => {
-  it('sees every size, font and theme of every screen', async () => {
+  it('sees every size, font and theme of every screen, and says each font once', async () => {
     const w = walker();
+    // The page hears `sk-root-font` after the font is set: its px and what the root then has.
+    const heard: string[] = [];
+    const hear = (event: Event): void => {
+      const { fontSize } = (event as CustomEvent<{ fontSize: number }>).detail;
+      heard.push(`${String(fontSize)} ${document.documentElement.style.fontSize}`);
+    };
+    document.addEventListener('sk-root-font', hear);
     const count = await sweep(w.page, [screen, { ...screen, name: 'game' }], { axe: false, sizes });
+    document.removeEventListener('sk-root-font', hear);
     expect(count).toBe(16);
+    expect(heard).toHaveLength(16);
+    expect(heard.slice(0, 3)).toEqual(['16 16px', '16 16px', '32 32px']);
     expect(w.log.slice(0, 4)).toEqual(['390 16', '390 16', '390 32', '390 32']);
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
   });

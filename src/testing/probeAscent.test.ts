@@ -53,6 +53,13 @@ describe('the first line’s ascent in a fitted root', () => {
     expect(cuts(heading('0 -6 80 52'))).toEqual([]);
   });
 
+  it('lets an inline element’s box rise with its text', () => {
+    const span =
+      '<h1 data-box="0 0 90 40"><span style="display: inline; line-height: 40px" ' +
+      'data-box="0 -6 80 52" data-text="0 -6 80 52">Tall</span></h1>';
+    expect(cuts(span)).toEqual([]);
+  });
+
   it.each([
     ['more than the font’s own rise', heading('0 -9 80 52')],
     ['a later line above the root', heading('0 0 80 52,0 -6 80 52')],

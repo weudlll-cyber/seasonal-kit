@@ -56,8 +56,9 @@ export function allowedSizes(el: Element, tokens: readonly number[]): number[] {
   return [
     ...tokens,
     ...scaled,
-    ...scaled.map((size) => Math.max(size, sizeIn(root, '--sk-floor-text'))),
-    Math.max(scaled.at(-1) ?? 0, sizeIn(root, '--sk-floor-display')),
+    // The floors as the element has them: a component may set its own.
+    ...scaled.map((size) => Math.max(size, sizeIn(el, '--sk-floor-text'))),
+    Math.max(scaled.at(-1) ?? 0, sizeIn(el, '--sk-floor-display')),
   ];
 }
 

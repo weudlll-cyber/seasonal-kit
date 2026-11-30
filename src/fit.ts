@@ -100,12 +100,13 @@ export function boxOf(root: HTMLElement): HTMLElement {
 }
 
 // Whether a box is there for screen readers only, by the usual pattern (`.sk-visually-hidden`,
-// ../css/shell.css): a clipping box a pixel high and wide, or one its `clip-path` leaves nothing
-// of. It hides its content on purpose.
+// ../css/shell.css): a box a pixel high and wide that clips, by its overflow or its `clip-path`.
+// It hides its content on purpose. A larger box that is clipped away, an entrance about to wipe in,
+// say, still takes its room.
 function visuallyHidden(e: Element): boolean {
+  if (e.clientWidth > 1 || e.clientHeight > 1) return false;
   const { overflowY, clipPath } = getComputedStyle(e);
-  if (/^inset\((?:50|100)%\)$/.test(clipPath)) return true;
-  return overflowY !== 'visible' && e.clientWidth <= 1 && e.clientHeight <= 1;
+  return overflowY !== 'visible' || clipPath.startsWith('inset(');
 }
 
 // Whether the element, or a box around it up to the part, is such a box.

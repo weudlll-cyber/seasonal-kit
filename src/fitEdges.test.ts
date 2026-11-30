@@ -137,7 +137,8 @@ describe('text for screen readers', () => {
     },
   );
 
-  it('still counts what a box of its own size hides', () => {
+  it('still counts what a box of its own size hides, clipped away or not', () => {
     expect(withLabel('overflow: hidden', 20, true)).toBeLessThan(1);
+    expect(withLabel('overflow: hidden; clip-path: inset(100%)', 20, true)).toBeLessThan(1);
   });
 });

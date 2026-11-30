@@ -43,7 +43,10 @@ beforeAll(() => {
   const real = window.getComputedStyle.bind(window);
   window.getComputedStyle = (el: Element) => {
     const asked = /var\((--[\w-]+)\)/.exec((el as HTMLElement).style.fontSize)?.[1];
-    const px = asked === undefined ? (el.getAttribute('data-px') ?? '16') : (tokens[asked] ?? '');
+    // A box around the measuring one may set its own text floor (`data-floor`).
+    const local = asked === '--sk-floor-text' ? el.parentElement?.getAttribute('data-floor') : null;
+    const px =
+      asked === undefined ? (el.getAttribute('data-px') ?? '16') : (local ?? tokens[asked] ?? '');
     const { overflowX, overflowY, textOverflow, position, display } = real(el);
     return {
       overflowX,
@@ -86,6 +89,8 @@ describe('offScaleText', () => {
     expect(read(fitted('0.8', text('12.8') + text('33.8') + text('14')))).toEqual([]);
     expect(read(fitted('0.5', text('24') + text('14')))).toEqual([]);
     expect(read(text('12.8') + text('24'))).toHaveLength(2);
+    // A component's own floor is the one that counts for it.
+    expect(read(fitted('0.5', text('12', 'data-floor="12"')))).toEqual([]);
     // A root that is not scaled gets nothing more.
     expect(read(fitted('1', text('24')))).toEqual(['p "words" 24px']);
   });

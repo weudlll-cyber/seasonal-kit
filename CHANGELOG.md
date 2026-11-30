@@ -22,7 +22,7 @@ applies it.
 ### Fixed
 
 - The fit no longer counts text for screen readers as content that does not fit (a clipping box a
-  pixel high and wide, or one clipped away by `clip-path`, `.sk-visually-hidden` among them): a
+  pixel high and wide, by its overflow or `clip-path`, `.sk-visually-hidden` among them): a
   screen that fitted could shrink to its floor for a hidden label.
 - The probe's "clipped fitted root" no longer reports the tallest letters of a first line standing
   above its line box, where the line height is smaller than the font; content that is really cut is

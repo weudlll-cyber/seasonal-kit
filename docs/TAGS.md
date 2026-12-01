@@ -58,3 +58,4 @@ message. A release adds its line ([RELEASING.md](RELEASING.md)); what a version 
 | v0.42.1 | 2026-11-30 | `ada705c` | the target floor is 44 px at every root font; @types/node stays on 22                                    |
 | v0.43.0 | 2026-11-30 | `cee15b6` | the open sheet on small phones; setup per size, floors of a narrowed walk; the sweep's workflow template |
 | v0.44.0 | 2026-12-01 | `0280ee0` | a compact header brand below 360 px; the big button 64 px; a control judged for size only where whole    |
+| v0.44.1 | 2026-12-01 | `3925e31` | a local audit before the first push, one handbook rule for every game                                    |

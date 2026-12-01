@@ -1,4 +1,4 @@
-# Operations: backups, restore and the drill
+# Operations: backups, restore, the drill and the move into the website
 
 How a game wires the kit's `ops/backup.sh` (since v0.21.0, DECISIONS K61). The script is shipped in
 the package (`node_modules/@seasonal/kit/ops/backup.sh`), changes nothing on install, and runs only
@@ -75,9 +75,85 @@ Every setting is an environment variable; put them in one env file, mode 0600, r
 The files stay encrypted. On Linux or macOS:
 `ops/pull-backups.sh <user@server> <remote folder> <prefix> [target]` (rsync over SSH; a cut-off
 copy never counts). On Windows:
-`powershell -ExecutionPolicy Bypass -File ops\pull-backups.ps1 -Server <user@server> -RemoteDir <remote folder> -Prefix <prefix>`
+`powershell -ExecutionPolicy Bypass -File ops\pull-backups.ps1 -Server <user@server> -RemoteDir <remote folder> -Prefix <prefix> -LocalDir <folder>`
 (scp; a file counts only when its size equals the server's). The SSH user needs only the backup
-group, no root.
+group, no root. On the owner's Windows PC every product is pulled by the standard below.
+
+## Backups on the owner's PC (since v0.45.0, K133)
+
+Owner decision of 2026-12-01, for every game and the website. Every command here is typed in a
+**PC window** (PowerShell on the owner's own computer), never on a server.
+
+**The standard**
+
+| What                          | Rule                                                                                                                                                                                                                                                           |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Folders                       | One folder `C:\Users\<owner>\SeasonalBackups\`, one subfolder per product: `website\`, `bingo\`, later `mini-games\`, `cases\`, `party\`. A staging environment gets `<name>-staging\`.                                                                        |
+| Each pull                     | Keeps the 30 newest backups of its product and deletes only older ones **on the PC**, never on the server. Writes its own log, `download.log` in its subfolder. Lets a file arrive under a temporary name and renames it only when complete; sweeps leftovers. |
+| Exit code                     | 0 when every file was fetched, 1 when any failed (a failed run deletes nothing).                                                                                                                                                                               |
+| Scheduled tasks               | One daily Windows task per product, staggered, with `StartWhenAvailable` so a PC that was off catches up (table below).                                                                                                                                        |
+| Scripts                       | In `C:\Users\<owner>\SeasonalBackupTools\`.                                                                                                                                                                                                                    |
+| Who pulls                     | The website with its own read-only user. A game with its backup user (Bingo Royale: `backup-pull` in the group `sbr-backup`).                                                                                                                                  |
+| A key that is not the default | Through an SSH host alias in `C:\Users\<owner>\.ssh\config`, and `-Server backup-pull@<alias>`. With the address instead, the pull fails with `Permission denied (publickey)` (seen on 2026-12-01).                                                            |
+
+| Product           | Task name          | Time                        | Subfolder  |
+| ----------------- | ------------------ | --------------------------- | ---------- |
+| Website           | `Seasonal backups` | 09:00                       | `website\` |
+| Bingo             | `Bingo backups`    | 09:05                       | `bingo\`   |
+| The next game     | `<Game> backups`   | 09:10                       | `<game>\`  |
+| Each further game | `<Game> backups`   | five minutes after the last | `<game>\`  |
+
+**The website's task line today** (the website's own script, `deploy/pc/Get-SeasonalBackups.ps1` in
+the website's repository), to point at its folder of the standard:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$HOME\SeasonalBackupTools\Get-SeasonalBackups.ps1" -Server <website address> -KeyFile "$HOME\.ssh\seasonal-backup" -LocalDir "$HOME\SeasonalBackups\website"
+```
+
+**A game's pull, once by hand** (PC window), with the kit's script copied from
+`node_modules\@seasonal\kit\ops\pull-backups.ps1` into `SeasonalBackupTools`:
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\SeasonalBackupTools" | Out-Null
+Copy-Item .\node_modules\@seasonal\kit\ops\pull-backups.ps1 "$HOME\SeasonalBackupTools\"
+powershell -ExecutionPolicy Bypass -File "$HOME\SeasonalBackupTools\pull-backups.ps1" `
+  -Server backup-pull@<alias> -RemoteDir /var/backups/<prefix>/prod -Prefix <prefix> `
+  -LocalDir "$HOME\SeasonalBackups\<game>"
+```
+
+The alias, where the key is not the default one (`C:\Users\<owner>\.ssh\config`):
+
+```
+Host <alias>
+    HostName <server address>
+    User backup-pull
+    IdentityFile C:\Users\<owner>\.ssh\<key file>
+    IdentitiesOnly yes
+```
+
+**The daily task of a game** (PC window; the same block with the game's name, time and folder):
+
+```powershell
+$script = "$HOME\SeasonalBackupTools\pull-backups.ps1"
+$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument (
+  "-NoProfile -ExecutionPolicy Bypass -File `"$script`" -Server backup-pull@<alias> " +
+  "-RemoteDir /var/backups/<prefix>/prod -Prefix <prefix> -LocalDir `"$HOME\SeasonalBackups\<game>`"")
+$trigger = New-ScheduledTaskTrigger -Daily -At 09:05
+$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable
+Register-ScheduledTask -TaskName '<Game> backups' -Action $action -Trigger $trigger -Settings $settings
+```
+
+Check: `Get-ScheduledTaskInfo -TaskName '<Game> backups'` (`LastTaskResult` 0 is fine, 1 means a file
+failed) and `Get-Content "$HOME\SeasonalBackups\<game>\download.log" -Tail 10`.
+
+**`ops/pull-backups.ps1`'s parameters:** `-Server` (`user@host` or `user@alias`), `-RemoteDir`,
+`-Prefix`, `-LocalDir` (the old name `-Target` still works), `-KeyFile` (optional; passed to
+ssh and scp, never written to the log), `-Keep` (default 30), `-LogFile` (default `download.log`
+in `-LocalDir`), and `-SshCommand` and `-ScpCommand` (the programs to run; the tests give them
+fakes). A run that fetched everything keeps the newest `-Keep` by name (the names carry the UTC
+time) and deletes the older ones on the PC; a run that missed a file deletes nothing, because the
+older copies may be all there is. Its tests, with a fake server and Pester, are
+`ops/test/pull-backups.Tests.ps1` (CI job `ops`).
 
 ## The drill: does the last backup restore?
 
@@ -134,6 +210,41 @@ then compares). `--force-env` is the expected step, after checking that the back
    keys take the place of the new server's. A game whose app reads its keys from its env file takes
    them over in its start command (above).
 5. Check `<command> status`, sign in, and take a backup on the new server.
+
+## Moving a game into the website (since v0.45.0)
+
+For a game that comes to live inside the Seasonal Entertainment website, on the server where the
+website already runs. Every game's go-live guide points here; the worked example is Bingo Royale's
+[docs/GO-LIVE.md](https://github.com/weudlll-cyber/seasonal-bingo-royale/blob/829864a/docs/GO-LIVE.md)
+(rehearsed on 2026-12-01 and then done for real). Each step names where it is typed: **server
+window** (SSH on the VPS), **PC window** (PowerShell on the owner's computer) or **browser**.
+
+1. **Server window: the website first.** Update the website with its installer and the game's flag
+   (Bingo: `sudo /opt/seasonal-entertainment/deploy/install.sh --update --bingo`) and answer
+   **yes** to its question about embedding the game. Then
+   `sudo /opt/seasonal-entertainment/deploy/install.sh --status`: containers healthy, the new
+   commit. The game's installer checks that the website knows the game and **stops before any
+   change** if not, so a "no" or a forgotten flag costs nothing except this step.
+2. **Server window: a clone left from a stopped first try.** Check it before the next try. Look at:
+   - the folder (Bingo: `sbr` in the login's home): `git -C <folder> describe --tags` and
+     `git -C <folder> status` say which version it is and whether anything in it was edited;
+   - whether anything was installed from it: the game's folder (`ls /opt/<prefix>`), its settings
+     (`ls /etc/<prefix>`), its command (`command -v <command>`), its containers
+     (`docker ps -a`), its route file (`ls /etc/seasonal/routes`).
+     Removing the clone (`rm -rf <folder>`) is safe **only if nothing was installed from it**. If
+     something was, run the game's own `<command> status`, and if that install is to go,
+     `sudo <command> uninstall`, before cloning again.
+3. **Server window: install the game** with its one command (the clone of the release tag and the
+   installer, `--type website`). Read the line "checked through the website's proxy: …".
+4. **Server window: check the game.** `sudo <command> status`: sign-in is the website's, the
+   authorize endpoint answers 204, the feed follows the website's account changes.
+5. **Browser, the website's admin:** the game's card in Admin → Games (`coming_soon` while you test),
+   and "May host" per member in Admin → Users.
+6. **Browser: first checks.** Signed out, signed in, a short match with a second browser.
+7. **Server window, then PC window: the first backup.** `sudo <command> backup` on the server, then
+   the game's pull on the PC as in "Backups on the owner's PC", and its daily task.
+8. **If a step fails:** the installer names the check that failed; `sudo <command> uninstall`
+   removes only the game and the website keeps running.
 
 ## What is never done
 

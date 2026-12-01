@@ -28,6 +28,12 @@ Bingo Royale.
   list's link half scrolled out was judged against the control just past the edge). One of which
   nothing is seen is judged as before.
 
+### Security
+
+- Development only: `cross-spawn` (through ESLint) 7.0.6 to 7.1.2 in the lockfile, for
+  GHSA-ghv9-86vm-4v8m (command injection on Windows, published 2026-12-01). It never reaches a
+  game; a game whose own lockfile holds an older one updates it there.
+
 ### Migration, per game
 
 - **Every game** takes these three with its next task: look at the header's brand on a 320x568

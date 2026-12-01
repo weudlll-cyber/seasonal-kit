@@ -517,9 +517,10 @@ Every project calls the kit's reusable workflow instead of its own scan jobs. It
 from the caller's checkout, runs Trivy over the image and the lockfile (HIGH and CRITICAL with a
 fix available), starts the app and runs a ZAP baseline against it. It reports into a job summary
 and one artifact and never fails the run. It blocks before a game's first production, on high and
-critical findings only (K113; the baseline scan still fails on its warnings, BACKLOG).
-`blocking: true` makes findings and a
-scan that could not run fail it.
+critical findings only (K113). `blocking: true` (since v0.47.0) fails the run on a high or
+critical finding of Trivy, on a high-risk alert of ZAP (its `riskcode` 3) and on a scan that could
+not run. ZAP's other alerts, which its exit codes 1 and 2 count too, are `warnings`: they are
+reported as warnings and in the summary and never fail the run.
 
 ```yaml
 jobs:

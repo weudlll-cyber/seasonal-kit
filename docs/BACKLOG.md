@@ -29,10 +29,6 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   `OriginChatFrame` is local development only (K32). Done when: the owner takes it up, and the
   kit has it with a test and a security pass.
 
-- **72. A blocking scan would fail on any ZAP warning** (K113, 2026-11-27). `scan.yml` counts
-  ZAP's exit 1 and 2 alike as findings; the decision blocks on high and critical only (Trivy
-  already scans those two). Done when: with `blocking`, only a high or critical finding fails the
-  run, with a test, before the first game's production turns it on.
 - **73. The result's first part keeps its height in a narrow place at large text** (seen
   2026-11-27 in Mini Games' `round/largeText.css`, which sets it to `auto`; `css/frames.css`
   `.sk-result-first`, board layout). Not among the findings of this release. Done when: the part
@@ -358,3 +354,6 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 - **74. The call's view loaded anew when the layout or the theme changed** (2026-11-27). Closed by
   v0.47.0: one frame, the theme sent as a message, the slot moved by style (`useViewTheme.ts`,
   `ChatDock.tsx`, `dock.css`, K135).
+- **72. A blocking scan would fail on any ZAP warning** (K113, 2026-11-27). Closed by v0.47.0: with
+  `blocking`, only a high or critical finding fails the run, ZAP's warnings are reported
+  (`scan.yml`, `tests/workflows.test.ts`).

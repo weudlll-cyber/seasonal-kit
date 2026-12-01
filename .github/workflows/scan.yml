@@ -1,6 +1,7 @@
 # @file   .github/workflows/scan.yml
 # @brief  The security scan every Seasonal project calls: Trivy over the built image and the
-#         lockfile, an OWASP ZAP baseline against the started app; it reports and does not block.
+#         lockfile, an OWASP ZAP baseline against the started app; it reports and, unless the
+#         caller says `blocking`, does not block; and then only a high or critical finding does.
 #
 # Responsibility: a reusable workflow (`on: workflow_call`). In the caller's checkout it builds the
 #                 image (or pulls it, `build: false`), scans the image and the lockfile with Trivy
@@ -8,7 +9,11 @@
 #                 image on the runner's network) and runs ZAP's passive baseline against `url`.
 #                 Every report goes into one artifact and a job summary. With `blocking: false`,
 #                 the default, the run never fails: a finding, or a scan that could not run, is a
-#                 warning and a line of the summary (K108). With `blocking: true` either fails it.
+#                 warning and a line of the summary (K108). With `blocking: true` a high or
+#                 critical finding, or a scan that could not run, fails it (K113, since v0.47.0):
+#                 Trivy reports only those two severities; of ZAP's alerts only a high-risk one
+#                 (its `riskcode` 3) is a finding, and the rest, which its exit codes 1 and 2 also
+#                 count, are `warnings`: reported as warnings and in the summary, never failing.
 #                 It needs no secret and writes nothing but the artifact. Call it with
 #                 `uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@<tag>`
 #                 (docs/OPERATIONS.md "Security scans").
@@ -140,13 +145,32 @@ jobs:
             sleep 2
           done
           echo "::warning::the app did not answer at the scan's address"
-      # ZAP: 0 clean, 1 or 2 findings (failures or warnings), anything else did not run.
+      # ZAP's exit code is kept for the next step: 0 clean, 1 or 2 alerts (its failures and its
+      # warnings alike, whatever their risk), anything else did not run.
       - name: ZAP baseline
         run: |
           status=0
           docker run --rm --network host -v "$REPORT/zap:/zap/wrk:rw" "$ZAP_IMAGE" \
             zap-baseline.py -t "$URL" -r zap.html -J zap.json -w zap.md || status=$?
-          case $status in 0) result=clean ;; 1 | 2) result=findings ;; *) result=failed ;; esac
+          echo "$status" >"$REPORT/zap-exit"
+      # What the exit code says is judged by the risk of the alerts: only a high one (riskcode 3)
+      # is a finding; the others are warnings, which the verdict reports and lets pass.
+      - name: ZAP result
+        run: |
+          status=$(cat "$REPORT/zap-exit" 2>/dev/null || echo 99)
+          case $status in
+            0) result=clean ;;
+            1 | 2)
+              if grep -Eq '"riskcode" *: *"3"' "$REPORT/zap/zap.json" 2>/dev/null; then
+                result=findings
+              elif [ -s "$REPORT/zap/zap.json" ]; then
+                result=warnings
+              else
+                result=failed
+              fi
+              ;;
+            *) result=failed ;;
+          esac
           echo "zap $result" >>"$REPORT/results"
       - name: Summary
         run: |
@@ -167,9 +191,14 @@ jobs:
         with:
           name: ${{ inputs.report-name }}
           path: ${{ env.REPORT }}
+      # `warnings` are reported and never fail; a finding or a scan that did not run fails only
+      # where the caller asked for `blocking`.
       - name: Verdict
         run: |
-          bad=$(grep -Ev ' (ok|clean)$' "$REPORT/results" || true)
+          grep -E ' warnings$' "$REPORT/results" | while read -r scan result; do
+            echo "::warning::security scan: $scan $result, not blocking (see the job summary)"
+          done || true
+          bad=$(grep -Ev ' (ok|clean|warnings)$' "$REPORT/results" || true)
           [ -n "$bad" ] || exit 0
           printf '%s\n' "$bad" | while read -r scan result; do
             echo "::warning::security scan: $scan $result (see the job summary)"

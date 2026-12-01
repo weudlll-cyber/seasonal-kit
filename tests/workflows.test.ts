@@ -12,7 +12,9 @@
  *                 - `timeout-minutes` on every job that runs steps, so a hung step cannot hold a
  *                   runner for the default six hours;
  *                 - the reusable scan (./scan.yml) blocks nothing unless its caller says so
- *                   (K108);
+ *                   (K108), and then fails only on a high or critical finding or a scan that
+ *                   did not run, never on ZAP's warnings (K113): its judging steps are run on a
+ *                   fixture for each case;
  *                 - every `uses:` is a local action or `owner/name@<40 hex>`;
  *                 - no `${{ … }}` expression of the event, a branch name, or a title inside a
  *                   `run:` block (an injection route); `concurrency` may use them.
@@ -20,7 +22,10 @@
  * Depends on:     vitest, node:fs
  * Source:         new in the kit (night audit 2026-11-25, piece 4e).
  */
-import { readFileSync, readdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
@@ -102,6 +107,81 @@ describe('the reusable scan (K108)', () => {
     expect(scan).toContain('if [ "$BLOCKING" = true ]; then exit 1; fi');
     // Only the verdict may fail the run: every scan notes its result instead.
     expect(scan.match(/\bexit 1\b/g)).toHaveLength(1);
+  });
+});
+
+// A step's `run:` script from the reusable scan, by the step's name.
+function stepScript(name: string): string {
+  const scan = read('workflows/scan.yml');
+  const at = scan.indexOf(`- name: ${name}\n`);
+  const body = /^ {8}run: \|\n((?: {10}.*\n|\n)+)/m.exec(scan.slice(at));
+  if (at < 0 || body === null) throw new Error(`no step ${name} in scan.yml`);
+  return body[1]?.replace(/^ {10}/gm, '') ?? '';
+}
+
+// Runs the two judging steps on a report folder: ZAP's exit code and alerts, and the lines the
+// other scans noted; returns the results and whether the verdict failed.
+function judged(options: {
+  zapExit: number;
+  alerts?: readonly string[];
+  noted?: readonly string[];
+  blocking: boolean;
+}) {
+  const report = mkdtempSync(join(tmpdir(), 'sk-scan-'));
+  try {
+    mkdirSync(join(report, 'zap'));
+    writeFileSync(join(report, 'zap-exit'), `${String(options.zapExit)}\n`);
+    if (options.alerts !== undefined) {
+      const alerts = options.alerts.map((code) => ({ riskcode: code }));
+      writeFileSync(join(report, 'zap', 'zap.json'), JSON.stringify({ site: [{ alerts }] }));
+    }
+    writeFileSync(join(report, 'results'), (options.noted ?? ['image ok']).join('\n') + '\n');
+    const env = { ...process.env, REPORT: report, BLOCKING: String(options.blocking) };
+    spawnSync('bash', ['-c', stepScript('ZAP result')], { env });
+    const verdict = spawnSync('bash', ['-c', stepScript('Verdict')], { env, encoding: 'utf8' });
+    const results = readFileSync(join(report, 'results'), 'utf8').trim().split('\n');
+    return { results, failed: verdict.status !== 0, said: verdict.stdout };
+  } finally {
+    rmSync(report, { recursive: true, force: true });
+  }
+}
+
+describe('what the blocking scan fails on (K113, v0.47.0)', () => {
+  it('does not fail on ZAP’s warnings, with or without blocking, and says so', () => {
+    for (const exit of [1, 2]) {
+      const run = judged({ zapExit: exit, alerts: ['2', '1', '0'], blocking: true });
+      expect(run.results).toContain('zap warnings');
+      expect(run.failed).toBe(false);
+      expect(run.said).toContain('zap warnings, not blocking');
+    }
+  });
+
+  it('fails on a high-risk ZAP alert only where blocking is asked for', () => {
+    const run = judged({ zapExit: 2, alerts: ['1', '3'], blocking: true });
+    expect(run.results).toContain('zap findings');
+    expect(run.failed).toBe(true);
+    expect(judged({ zapExit: 2, alerts: ['3'], blocking: false }).failed).toBe(false);
+  });
+
+  it('fails on a finding of Trivy only where blocking is asked for, a clean ZAP run alongside', () => {
+    const noted = ['image ok', 'trivy-image findings'];
+    expect(judged({ zapExit: 0, noted, blocking: true }).failed).toBe(true);
+    expect(judged({ zapExit: 0, noted, blocking: false }).failed).toBe(false);
+    expect(judged({ zapExit: 0, blocking: true }).results).toContain('zap clean');
+  });
+
+  it('counts a ZAP run that did not run, or left no report, as a scan that failed', () => {
+    expect(judged({ zapExit: 3, blocking: true })).toMatchObject({ failed: true });
+    expect(judged({ zapExit: 3, blocking: true }).results).toContain('zap failed');
+    // Exit 2 without its alerts' report is not "only warnings".
+    expect(judged({ zapExit: 2, blocking: true }).results).toContain('zap failed');
+    expect(judged({ zapExit: 2, blocking: false }).failed).toBe(false);
+  });
+
+  it('passes a run in which every scan is clean or ok', () => {
+    const run = judged({ zapExit: 0, noted: ['image ok', 'trivy-image clean'], blocking: true });
+    expect(run.failed).toBe(false);
+    expect(run.said).toBe('');
   });
 });
 

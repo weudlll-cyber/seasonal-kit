@@ -23,8 +23,16 @@ below" sign, and smaller fixes.
   Listen keeps the sound, and the view keeps what it knows of the call. The stand-in's call frame
   takes the message and shows it as `data-sk-theme`.
 
+- **The blocking scan fails on high and critical findings only** (BACKLOG 72, K113): with
+  `blocking: true`, `scan.yml` fails on a high or critical finding of Trivy, a high-risk alert of
+  ZAP (its `riskcode` 3) and a scan that could not run; ZAP's other alerts, which its exit codes 1
+  and 2 counted alike, are `warnings`: reported, never failing. Without `blocking` the run still
+  never fails. `tests/workflows.test.ts` runs the two judging steps on a fixture for each case.
+
 ### Migration, per game
 
+- **A game that calls the scan with `blocking: true`** (none yet: before the first production) is
+  no longer failed by ZAP's low and medium alerts; its triage of them stays its own.
 - **Every game with the call slot** (`ChatDock`, `DockedScreen`): nothing to change. A game that
   styles `.sk-chat-dock-row` or places `.sk-call-slot` by selectors of its own looks at both
   layouts: the slot is now the dock's last child, not a child of the row, and its right edge is the

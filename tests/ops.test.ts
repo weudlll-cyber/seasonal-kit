@@ -66,6 +66,31 @@ describe('the shipped ops scripts', () => {
   });
 });
 
+describe('the Windows pull script (K133)', () => {
+  const pull = read('ops/pull-backups.ps1');
+  // The names in its `param(...)` block, as a game types them.
+  const block = /\nparam\(([\s\S]*?)\n\)/.exec(pull)?.[1] ?? '';
+  const params = [...block.matchAll(/\$([A-Z][A-Za-z]+)\s*(?:=|,|$)/gm)].map((m) => m[1] ?? '');
+
+  it('has the parameters of the standard', () => {
+    for (const name of ['Server', 'KeyFile', 'RemoteDir', 'LocalDir', 'Keep', 'LogFile']) {
+      expect(params, name).toContain(name);
+    }
+  });
+
+  it('is described by docs/OPERATIONS.md, parameter by parameter', () => {
+    for (const name of params) expect(docs, name).toContain(`\`-${name}\``);
+  });
+
+  it('is tested in CI by its Pester file', () => {
+    expect(read('.github/workflows/ci.yml')).toContain('ops/test/pull-backups.Tests.ps1');
+  });
+
+  it('never writes a key to the log', () => {
+    expect(pull).not.toMatch(/Write-Log[^\n]*\$KeyFile/);
+  });
+});
+
 describe('the settings', () => {
   const inScript = new Set(script.match(/SK_BACKUP_[A-Z_]+/g));
   const inDocs = new Set([...docs.matchAll(/^\| `(SK_BACKUP_[A-Z_]+)`/gm)].map((m) => m[1]));

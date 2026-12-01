@@ -68,6 +68,9 @@ Owner decision of 2026-11-25 (DECISIONS K82), for every Seasonal project:
 
 And:
 
+- Before a task's first push, and after every red security job, run `pnpm audit --audit-level high`
+  (development dependencies included) and fix what it reports in the same push (DECISIONS K132);
+  it is not a hook.
 - Long logs (an install, a delivery proof, CI job logs) go to a file under `logs/` (git-ignored);
   read only the failing part (grep or tail), never the whole log.
 - Screenshots are taken for the owner, not for checking: check with assertions, and open an image

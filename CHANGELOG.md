@@ -7,6 +7,35 @@ applies it.
 
 ## [Unreleased]
 
+## [0.45.0] - 2026-12-01
+
+The PC backup standard for every game and the website (owner decision of 2026-12-01), the shared
+Windows pull script that follows it, and the lessons of Bingo Royale's real move into the website.
+
+### Added
+
+- **`ops/pull-backups.ps1` follows the PC backup standard** (K133): `-LocalDir` (the old `-Target`
+  still works), `-KeyFile`, `-Keep` (default 30: the newest stay, older ones go on the PC only,
+  none after a run that missed a file), `-LogFile` (default `download.log` in `-LocalDir`, never
+  holding a key or its path), a sweep of `.part` leftovers, one failed file does not stop the
+  others, exit code 0 or 1, and `-SshCommand` and `-ScpCommand` for the tests. Its tests,
+  `ops/test/pull-backups.Tests.ps1` (Pester, a fake server), run in CI job `ops`.
+- docs/OPERATIONS.md: "Backups on the owner's PC" (the folders, the 30 kept, the daily staggered
+  task as a PowerShell block, the SSH host alias, the website's task line) and "Moving a game into
+  the website" (the website first, a clone left from a stopped try, where each step is typed).
+- HANDBOOK "Every task": the standard in one line; the kit's own CLAUDE.md "Working cheaply": the
+  local audit (K132), open since v0.44.1.
+
+### Migration, per game
+
+- **Every game** takes the standard and the shared pull script on its way to the server: its pull
+  into `C:\Users\<owner>\SeasonalBackups\<game>`, a daily task at its time, its go-live guide
+  pointing to OPERATIONS.md "Moving a game into the website".
+- **Bingo Royale** may replace its own `ops/pull-backups.ps1` with the kit's in its next task (the
+  kit's takes `-RemoteDir` and `-Prefix` where Bingo's takes `-Environment`).
+- **The website** is handled by its own task (its `Get-SeasonalBackups.ps1` stays; only its
+  `-LocalDir` moves to `SeasonalBackups\website`).
+
 ## [0.44.1] - 2026-12-01
 
 One rule in the handbook for every game; no code changes.
@@ -2291,7 +2320,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.44.1...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.45.0...HEAD
+[0.45.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.44.1...v0.45.0
 [0.44.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.44.0...v0.44.1
 [0.44.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.43.0...v0.44.0
 [0.43.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.42.1...v0.43.0

@@ -116,7 +116,8 @@ jobs:
   ops:
     # The ops scripts (ops/, docs/OPERATIONS.md): shellcheck; back up a real PostgreSQL, restore
     # into a fresh one and compare (ops/test/backup.test.sh); and the website route file in the
-    # real nginx and Caddy (ops/test/website-route.test.sh). Not a required check.
+    # real nginx and Caddy (ops/test/website-route.test.sh); the Windows pull script on a fake
+    # server (ops/test/pull-backups.Tests.ps1, Pester under pwsh). Not a required check.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -140,6 +141,8 @@ jobs:
         run: sudo bash ops/test/host-baseline.test.sh
       - name: An installer takes only the project's signed release image
         run: bash ops/test/image.test.sh
+      - name: The PC backup pull on a fake server (Pester)
+        run: pwsh -NoProfile -Command "Import-Module Pester -MinimumVersion 5.0; Invoke-Pester -Path ops/test/pull-backups.Tests.ps1 -CI"
       - name: Back up, drill and restore on a real PostgreSQL
         run: bash ops/test/backup.test.sh
       - name: The route file in the real nginx and Caddy

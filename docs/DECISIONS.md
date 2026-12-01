@@ -569,6 +569,20 @@ extra })` gives 200 `{ status: 'ready' }` or 503 `{ status: 'unavailable', reaso
 - **K123 — A covered row is not a visible one** (decided 2026-11-27, Bingo Royale's report). An
   item counts towards a floor (K116) only where nothing is painted over it, a scrolling box's
   sticky sign included.
+- **K133 — Backups on the owner's PC follow one standard** (decided 2026-12-01, for every game and
+  the website). One folder `C:\Users\<owner>\SeasonalBackups\` with one subfolder per product
+  (`website\`, `bingo\`, later `mini-games\`, `cases\`, `party\`; a staging environment
+  `<name>-staging\`). Each pull keeps the 30 newest backups of its product and deletes only older
+  ones on the PC, never on the server; writes its own `download.log`; lets a download arrive under
+  a temporary name and renames it only when complete; sweeps leftovers; exits 0 when every file
+  was fetched and 1 when any failed. Each product has its own daily Windows scheduled task,
+  staggered ("Seasonal backups" for the website 09:00, "Bingo backups" 09:05, the next game 09:10
+  and so on) with `StartWhenAvailable`. The scripts live in
+  `C:\Users\<owner>\SeasonalBackupTools\`. The website pulls with its own read-only user, a game
+  with its backup user (Bingo: `backup-pull` in the group `sbr-backup`), through an SSH host alias
+  where the owner's key is not the default one (`-Server backup-pull@<alias>`). In
+  [OPERATIONS.md](OPERATIONS.md#backups-on-the-owners-pc-since-v0450-k133). The kit ships the
+  script (`ops/pull-backups.ps1`, v0.45.0).
 - **K132 — A local audit before the first push** (decided 2026-12-01, for every game and the
   website; Seasonal Mini Games decided it for itself the same day). Before a task's first push, and
   after every red security job, the package manager's audit for high and critical advisories runs

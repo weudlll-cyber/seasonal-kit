@@ -828,6 +828,13 @@ the installed files: the compact brand's rule, the big button's 64 px and the ve
 `partlySeen`; and that the probe puts it into the page. Both passed (on Windows). The scratch
 folders were deleted.
 
+## v0.44.1, with pnpm and with npm (2026-12-01, the tag itself)
+
+Two scratch consumers outside every repository, one with pnpm and one with npm, with
+`ignore-scripts=true`, installed `#v0.44.1` (merge `3925e31`), typechecked and ran two tests on
+the installed files: the version, and that the testing entry loads (the release changes documents
+only, which the package does not ship). Both passed (on Windows). The scratch folders were deleted.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

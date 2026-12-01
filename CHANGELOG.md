@@ -7,6 +7,13 @@ applies it.
 
 ## [Unreleased]
 
+### Changed
+
+- **A compact header brand on very narrow windows** (K131): below 360 px the game's name is one
+  size step smaller (14 px at a 16 px root font, never under the text floor), so it stands in at
+  most two lines beside the emblem; the brand stays a 44 px target and nothing is cut (Bingo
+  Royale: "Seasonal Bingo Royale" took three lines at 320x568, the header 92 px high).
+
 ## [0.43.0] - 2026-11-30
 
 The open chat sheet on small phones, a false target finding, leaner sweeps for every game (owner

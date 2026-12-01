@@ -334,3 +334,5 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   `docs/templates/sweep.yml` and the handbook; each game takes it with its move.
 - **116. Games' previews shared one port.** Closed by v0.43.0: a port for each game (ADOPTION,
   OPERATIONS).
+- **117. The header brand took three lines on a very narrow window** (Bingo, v0.42.1). Closed by
+  v0.44.0: below 360 px the name one size step smaller (`header.css`, K131).

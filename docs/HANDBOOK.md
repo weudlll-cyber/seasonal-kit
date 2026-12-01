@@ -383,6 +383,8 @@ running Vite keeps serving the old pre-bundled kit.
 - **Phone layouts** (K65): the folded header's brand keeps its longest word, the back link's words wrap,
   the game bar's facts wrap and its buttons keep a row, with the gutter tokens' padding;
   `StartCard` without `opensIn` has no countdown. Measured in `showcase/cases.spec.ts`.
+- **A compact brand below 360 px** (K131, v0.44.0): the header brand's name one size step smaller,
+  in at most two lines beside the emblem. Measured in `showcase/brand.spec.ts`.
 - **Session cookie, CSRF, headers:** `sessionCookie` (lifetime = the session's absolute length), `writeCheck`
   (a write names where it came from; the forwarded host only from the proxy) and `securityHeaderSet` (K60,
   K63); the game keeps its token, its session store and the admin path test.

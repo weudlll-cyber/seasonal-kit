@@ -3,7 +3,8 @@
  * @brief  The screens the testing entry's sweep is proved on (../testing.spec.ts): the kit's own
  *         parts as whole screens, and one screen broken on purpose.
  *
- * Responsibility: `?screen=header` is an app header over a page of text and buttons, `?screen=bar`
+ * Responsibility: `?screen=header` is an app header over a page of text and buttons (`&name=` a
+ *                 game's name, with an emblem: ../brand.spec.ts), `?screen=bar`
  *                 a game bar over a start card that fills the rest and fits itself, `?screen=list`
  *                 a list of forty 40 px rows in a box 200 px high (the floors' proof),
  *                 `?screen=dock` a docked screen with a field in the chat bar, under a part
@@ -31,12 +32,24 @@ import { createRoot } from 'react-dom/client';
 
 import { AppHeader, DockedScreen, GameBar, StartCard, usePanels } from '../../src/react/index.js';
 
+const query = new URLSearchParams(window.location.search);
+
+// An emblem as wide as a game's own (42 px, ../../css/header.css), drawn in the page.
+const EMBLEM =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='37'%3E%3Crect width='42' height='37'/%3E%3C/svg%3E";
+
+// With `&name=` the header of the game of that name, its emblem included (../brand.spec.ts).
 function HeaderScreen(): ReactElement {
+  const name = query.get('name');
   return (
     <>
       <AppHeader
         websiteMode
-        brand={{ href: '#/', emblem: <span />, name: 'Seasonal Cases' }}
+        brand={{
+          href: '#/',
+          emblem: name === null ? <span /> : <img src={EMBLEM} alt="" />,
+          name: name ?? 'Seasonal Cases',
+        }}
         links={[{ href: '#/', label: 'Start', active: true }]}
         account={null}
         signIn={{ href: '#/sign-in' }}
@@ -148,7 +161,7 @@ const SCREENS = {
   broken: BrokenScreen,
 };
 
-const asked = new URLSearchParams(window.location.search).get('screen') ?? '';
+const asked = query.get('screen') ?? '';
 const Screen = Object.hasOwn(SCREENS, asked)
   ? SCREENS[asked as keyof typeof SCREENS]
   : SCREENS.header;

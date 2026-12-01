@@ -324,6 +324,10 @@ Each step pins the newest tag; a step never mixes two tags.
 
 - **v0.44.0** (CHANGELOG, "Migration, per game"): with its next task: the header's brand on a 320x568 window, the big buttons at a 32 px root font, no allowance for a small link at a scroll edge. Only on the owner's word.
 
+### Since v0.44.1
+
+- **v0.44.1** (CHANGELOG, "Migration, per game"): the local audit before the first push (K132) is its own rule already.
+
 ## Seasonal Bingo Royale
 
 ### The local preview
@@ -557,6 +561,10 @@ scrolling at every desktop size, and the chat bar must stay reachable on every p
 
 - **v0.44.0** (CHANGELOG, "Migration, per game"): with its next task: the header's brand on a 320x568 window, the big buttons at a 32 px root font, no allowance for a small link at a scroll edge. Only on the owner's word.
 
+### Since v0.44.1
+
+- **v0.44.1** (CHANGELOG, "Migration, per game"): with its next task: the local audit before the first push (K132), through the handbook's "How we check" in its `CLAUDE.md`. Only on the owner's word.
+
 ## Seasonal Cases (`seasonal-cases`, branch `proto/cases-v1`)
 
 Cases uses the kit since its start (pinned `#v0.8.0`, `cc75504`):
@@ -738,6 +746,10 @@ pnpm exec sk-preview --slug cases --app http://127.0.0.1:<port> \
 
 - **v0.44.0** (CHANGELOG, "Migration, per game"): with its next task: the header's brand on a 320x568 window, the big buttons at a 32 px root font, no allowance for a small link at a scroll edge. Only on the owner's word.
 
+### Since v0.44.1
+
+- **v0.44.1** (CHANGELOG, "Migration, per game"): with its next task: the local audit before the first push (K132), through the handbook's "How we check" in its `CLAUDE.md`. Only on the owner's word.
+
 ## Seasonal Party (`seasonal-spirits`, branch `proto/sumo`)
 
 A canvas game in plain TypeScript, without React. Its client styles are one `<style>` of 586
@@ -851,6 +863,10 @@ adopts it.
 ### Since v0.44.0
 
 - **v0.44.0** (CHANGELOG, "Migration, per game"): with its next task: the header's brand on a 320x568 window, the big buttons at a 32 px root font, no allowance for a small link at a scroll edge. Only on the owner's word.
+
+### Since v0.44.1
+
+- **v0.44.1** (CHANGELOG, "Migration, per game"): with its next task: the local audit before the first push (K132), through the handbook's "How we check" in its `CLAUDE.md`. Only on the owner's word.
 
 ## What `.sk-dense-list` needs (every game)
 

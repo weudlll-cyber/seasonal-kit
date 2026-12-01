@@ -7,6 +7,24 @@ applies it.
 
 ## [Unreleased]
 
+## [0.44.1] - 2026-12-01
+
+One rule in the handbook for every game; no code changes.
+
+### Changed
+
+- **A local audit before the first push** (K132): the handbook's "Every task" (in "How we check")
+  asks for the package manager's audit for high and critical advisories over all dependencies,
+  before a task's first push and after every red security job, fixed in the same push; the kit's
+  own steps say so too (RELEASING.md).
+
+### Migration, per game
+
+- **Bingo Royale, Seasonal Cases and Seasonal Party** take the rule with their next task: the
+  handbook's "How we check" into their `CLAUDE.md`, `pnpm audit --audit-level high`
+  (`npm audit --audit-level=high` in an npm project). No hook.
+- **Mini Games** has it already.
+
 ## [0.44.0] - 2026-12-01
 
 A compact header brand on very narrow windows (owner decision of 2026-12-01) and three fixes from
@@ -2273,7 +2291,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.44.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.44.1...HEAD
+[0.44.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.44.0...v0.44.1
 [0.44.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.43.0...v0.44.0
 [0.43.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.42.1...v0.43.0
 [0.42.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.42.0...v0.42.1

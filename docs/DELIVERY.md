@@ -820,6 +820,14 @@ the installed files: the open sheet's least height, the sweep's axe leaving out 
 the sheet, and the new fields with the version. Both passed (on Windows). The scratch folders are
 left in the session's scratch directory.
 
+## v0.44.0, with pnpm and with npm (2026-12-01, the tag itself)
+
+Two scratch consumers outside every repository, one with pnpm and one with npm, with
+`ignore-scripts=true`, installed `#v0.44.0` (merge `0280ee0`), typechecked and ran three tests on
+the installed files: the compact brand's rule, the big button's 64 px and the version; the probe's
+`partlySeen`; and that the probe puts it into the page. Both passed (on Windows). The scratch
+folders were deleted.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

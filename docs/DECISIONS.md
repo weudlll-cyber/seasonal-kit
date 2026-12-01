@@ -569,6 +569,12 @@ extra })` gives 200 `{ status: 'ready' }` or 503 `{ status: 'unavailable', reaso
 - **K123 — A covered row is not a visible one** (decided 2026-11-27, Bingo Royale's report). An
   item counts towards a floor (K116) only where nothing is painted over it, a scrolling box's
   sticky sign included.
+- **K132 — A local audit before the first push** (decided 2026-12-01, for every game and the
+  website; Seasonal Mini Games decided it for itself the same day). Before a task's first push, and
+  after every red security job, the package manager's audit for high and critical advisories runs
+  over all dependencies, development ones included, and what it reports is fixed in the same push.
+  It is not a hook; gitleaks, the licence check and the image scan stay on GitHub. In
+  [HANDBOOK.md](HANDBOOK.md#every-task).
 - **K131 — A compact header brand on very narrow windows** (decided 2026-12-01, for every game).
   On very narrow windows (below 360 px) the header brand shows the emblem and the game's name in at
   most two lines, the name one size step smaller; never under the text floor, never cut.

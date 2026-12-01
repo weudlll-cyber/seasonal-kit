@@ -16,6 +16,10 @@ Before 1.0.0, minor versions may break. Each break is still named in the CHANGEL
 
 ## Cutting a version
 
+**Before a task's first push, and after every red security job** (K132, as every Seasonal project):
+run `pnpm audit --audit-level high`, over all dependencies, development ones included, and fix what
+it reports in the same push. It is not a hook: the pre-commit hook stays fast and offline.
+
 1. On the branch that finishes the version:
    - set `package.json` `"version"` to `X.Y.Z`;
    - turn the CHANGELOG's "Unreleased" into `## [X.Y.Z] - YYYY-MM-DD`, with its compare link;

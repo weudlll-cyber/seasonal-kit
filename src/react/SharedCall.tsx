@@ -15,7 +15,11 @@
  *                 inside the view (a note, not the picture, when they are in the call elsewhere)
  *                 is the website's. A ./ChatDock given `onSharedCall` puts this slot in its
  *                 place (since v0.37.0); in standalone mode a game gives none.
- * Depends on:     react, ../callSlot, ../callView, ./CallFrame (the sandbox), ./theme
+ *                 The frame is made once: a change of the page's theme is sent to the view as a
+ *                 message (./useViewTheme, since v0.47.0) and the address stays, so a listener
+ *                 keeps the sound. ./ChatDock keeps the slot at one place in its tree, so a change
+ *                 between the desktop and the phone layout does not remount it either.
+ * Depends on:     react, ../callSlot, ../callView, ./CallFrame (the sandbox), ./useViewTheme
  * Source:         new in the kit (K77), built on ./CallSlotBox and ./CallFrame.
  * Spec:           Seasonal Entertainment docs/GAME-INTEGRATION.md §9 "The shared call" and
  *                 client/src/embed/EmbedSharedCallPage.jsx at f8f2cdf (merged 2026-11-27);
@@ -27,7 +31,7 @@ import { callSlot } from '../callSlot.js';
 import { connectSharedCall, sharedCallEmbedUrl, type ToCall } from '../callView.js';
 import type { FrameLink } from '../frameMessages.js';
 import { SANDBOX } from './CallFrame.js';
-import { useShownTheme } from './theme.js';
+import { useViewTheme } from './useViewTheme.js';
 
 export interface SharedCallSlotProps {
   // The game's phone layout (its own breakpoint): it starts in the 48 px strip.
@@ -39,14 +43,17 @@ export interface SharedCallSlotProps {
 }
 
 // The link to the view: the live call it reports, and the form it asks for.
-function useSharedView(onCollapsed: (collapsed: boolean) => void, src: string) {
+function useSharedView(onCollapsed: (collapsed: boolean) => void, callPath: string | undefined) {
   const frame = useRef<HTMLIFrameElement>(null);
   const link = useRef<FrameLink<ToCall> | null>(null);
   const [live, setLive] = useState<number | null>(null);
+  // The address names the theme once; a change goes to the view as a message (v0.47.0), so the
+  // view is not loaded anew and keeps the live call it knows of.
+  const src = sharedCallEmbedUrl(useViewTheme(link, callPath ?? ''), callPath);
   useEffect(() => {
     const element = frame.current;
     if (element === null) return undefined;
-    // A new frame address (the theme) loads the view anew: it knows of no call until it says so.
+    // A new frame address loads the view anew: it knows of no call until it says so.
     setLive(null);
     const open = connectSharedCall({
       frame: element,
@@ -64,13 +71,12 @@ function useSharedView(onCollapsed: (collapsed: boolean) => void, src: string) {
   useEffect(() => {
     link.current?.post({ type: 'visible', visible: live !== null });
   }, [live]);
-  return { frame, live };
+  return { frame, live, src };
 }
 
 export function SharedCallSlot(p: SharedCallSlotProps): ReactElement {
   const [collapsed, setCollapsed] = useState(p.phone);
-  const src = sharedCallEmbedUrl(useShownTheme(), p.callPath);
-  const { frame, live } = useSharedView(setCollapsed, src);
+  const { frame, live, src } = useSharedView(setCollapsed, p.callPath);
   const { onCall, phone } = p;
   useEffect(() => {
     setCollapsed(phone);

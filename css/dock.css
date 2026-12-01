@@ -11,7 +11,9 @@
  *                 content scrolls alone, and the bar (52 px with its padding) is the bottom part,
  *                 in the layout, never over the page. Its line "Chat · <newest message>" gives
  *                 way with an ellipsis, beside the unread count. The open chat is a sheet above
- *                 the bar, opaque. The call's 48 px strip sits directly above the bar. Colours
+ *                 the bar, opaque. The call's 48 px strip sits directly above the bar; the slot is
+ *                 the dock's last child in both layouts and a phone moves it up with `order`
+ *                 (since v0.47.0), so the call view is not remounted by a change of layout. Colours
  *                 come only from ./tokens.css; the sheet is never taller than the space left above
  *                 the bar (`--sk-visible-height`, v0.17.0); on a phone of 640 px and less it takes
  *                 its own room above the bar instead (v0.36.0), and since v0.43.0 gives that room
@@ -50,10 +52,18 @@
   min-width: 0;
 }
 
-/* Desktop: the strip, chat on the left and the call slot at the right end. */
-.sk-chat-dock[data-sk-view='desktop'] .sk-chat-dock-row {
+/* Desktop: the strip, chat on the left and the call slot at the right end. The slot is the
+   dock's last child in both layouts (since v0.47.0), so the call view is never remounted when the
+   window changes between them; a phone moves it above the bar with `order` below. */
+.sk-chat-dock[data-sk-view='desktop'] {
   display: flex;
   gap: 12px;
+}
+
+.sk-chat-dock[data-sk-view='desktop'] .sk-chat-dock-row {
+  display: flex;
+  flex: 1;
+  min-width: 0;
   height: var(--sk-dock-height);
 }
 
@@ -140,6 +150,11 @@
   border-radius: 16px;
   background: var(--sk-color-surface);
   box-shadow: 0 -8px 24px rgb(0 0 0 / 18%);
+}
+
+/* The call slot, directly above the bar (it comes last in the markup, for both layouts). */
+.sk-chat-dock[data-sk-view='phone'] > .sk-call-slot {
+  order: -1;
 }
 
 /* "Chat · <newest message>" and the unread count: one row; the message gives way. */

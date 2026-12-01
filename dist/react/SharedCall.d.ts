@@ -15,7 +15,11 @@
  *                 inside the view (a note, not the picture, when they are in the call elsewhere)
  *                 is the website's. A ./ChatDock given `onSharedCall` puts this slot in its
  *                 place (since v0.37.0); in standalone mode a game gives none.
- * Depends on:     react, ../callSlot, ../callView, ./CallFrame (the sandbox), ./theme
+ *                 The frame is made once: a change of the page's theme is sent to the view as a
+ *                 message (./useViewTheme, since v0.47.0) and the address stays, so a listener
+ *                 keeps the sound. ./ChatDock keeps the slot at one place in its tree, so a change
+ *                 between the desktop and the phone layout does not remount it either.
+ * Depends on:     react, ../callSlot, ../callView, ./CallFrame (the sandbox), ./useViewTheme
  * Source:         new in the kit (K77), built on ./CallSlotBox and ./CallFrame.
  * Spec:           Seasonal Entertainment docs/GAME-INTEGRATION.md §9 "The shared call" and
  *                 client/src/embed/EmbedSharedCallPage.jsx at f8f2cdf (merged 2026-11-27);

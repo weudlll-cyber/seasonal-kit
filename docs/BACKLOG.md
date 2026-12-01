@@ -37,9 +37,6 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   2026-11-27 in Mini Games' `round/largeText.css`, which sets it to `auto`; `css/frames.css`
   `.sk-result-first`, board layout). Not among the findings of this release. Done when: the part
   grows with its content there, measured at 200 %, and the game's rule can go.
-- **74. The call's view loads anew when the layout or the theme changes** (2026-11-27). The dock
-  renders its slot in another place on a phone, and a new theme is a new frame address, so a
-  listener must press **Listen** again. Done when: one frame stays, and the view is sent `theme`.
 
 - **89. The cosign pin is bumped by hand** (v0.39.0, 2026-11-27). Renovate does not read the
   version and checksums in `ops/lib/image.sh`. Done when: a rule or Renovate keeps the pin. (Its
@@ -358,3 +355,6 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   v0.46.0 (ADOPTION.md, "The local preview" of each game).
 - **126. Two things a held clock stops were not written down** (Cases, 2026-11-27: `watchFit` and
   axe). Closed by v0.46.0 (HANDBOOK.md, "A held clock").
+- **74. The call's view loaded anew when the layout or the theme changed** (2026-11-27). Closed by
+  v0.47.0: one frame, the theme sent as a message, the slot moved by style (`useViewTheme.ts`,
+  `ChatDock.tsx`, `dock.css`, K135).

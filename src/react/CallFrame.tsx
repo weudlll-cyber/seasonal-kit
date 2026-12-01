@@ -4,7 +4,8 @@
  *         checked `seasonal-call` link (since v0.13.0, BACKLOG 8).
  *
  * Responsibility: frames `/embed/call/<id>?theme=` (../callView `callEmbedUrl`) with the theme
- *                 the page shows (a change of theme loads it anew, as the chat's does), and
+ *                 the page shows; a later change of theme is sent to the view as a message
+ *                 (./useViewTheme, since v0.47.0) and does not load it anew, and
  *                 only for a valid call id: the slot (./CallSlotBox) renders it only then. The
  *                 frame allows `autoplay; fullscreen` and nothing more (no microphone, camera or
  *                 display capture: the view listens only, GAME-INTEGRATION §9). It is sandboxed
@@ -15,13 +16,14 @@
  *                 other form are handed on, so the slot can follow; every other message is
  *                 heard and dropped, because the game needs nothing of it today.
  * Source:         new for the kit; built on ../callView (reused: callEmbedUrl, connectCall) and
- *                 ./theme (useShownTheme), the frame as ./WebsiteChatFrame has it.
+ *                 ./useViewTheme, the frame as ./WebsiteChatFrame has it.
  * Spec:           Seasonal Entertainment docs/GAME-INTEGRATION.md §9 "Framing"
  */
 import { useEffect, useRef, type ReactElement } from 'react';
 
-import { callEmbedUrl, connectCall } from '../callView.js';
-import { useShownTheme } from './theme.js';
+import { callEmbedUrl, connectCall, type ToCall } from '../callView.js';
+import type { FrameLink } from '../frameMessages.js';
+import { useViewTheme } from './useViewTheme.js';
 
 // The chat's sandbox (scripts, the site's own cookie, forms, popups), and popups that leave it:
 // the call page must work as a page of its own (K44).
@@ -39,13 +41,15 @@ export interface CallFrameProps {
 }
 
 export function CallFrame(p: CallFrameProps): ReactElement {
-  const theme = useShownTheme();
   const frame = useRef<HTMLIFrameElement>(null);
+  const link = useRef<FrameLink<ToCall> | null>(null);
+  // The address names the theme once; a change goes to the view as a message (v0.47.0).
   const { callId, onCollapsed, onEnded } = p;
+  const theme = useViewTheme(link, `${String(callId)} ${p.path ?? ''}`);
   useEffect(() => {
     const element = frame.current;
     if (element === null) return undefined;
-    const link = connectCall({
+    const open = connectCall({
       frame: element,
       callId,
       onMessage: (message) => {
@@ -53,7 +57,8 @@ export function CallFrame(p: CallFrameProps): ReactElement {
         if (message.type === 'ended') onEnded();
       },
     });
-    return link.close;
+    link.current = open;
+    return open.close;
   }, [callId, onCollapsed, onEnded]);
   return (
     <iframe

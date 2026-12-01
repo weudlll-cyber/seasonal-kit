@@ -7,7 +7,7 @@
  *                 shows the box and gives its id; a scheduled one stays hidden; `ended` hides it
  *                 (also with the reason `unshared`) and a later share shows it again; `resize` changes the form; the view is told
  *                 whether it is in sight; messages from another window or origin are ignored; a
- *                 theme change loads the view anew; and "Back to the call" links to the live call
+ *                 theme change is sent to it, with no new load (./callKept.test); and "Back to the call" links to the live call
  *                 only; a dock given `onSharedCall` holds this slot, in both layouts, and the
  *                 linked call's otherwise. The view is a stub: the messages are the contract's.
  * Depends on:     vitest, @testing-library/react

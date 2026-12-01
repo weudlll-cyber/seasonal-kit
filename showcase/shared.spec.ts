@@ -87,9 +87,10 @@ for (const { width, height, slot } of SIZES) {
     if (width >= 900) {
       // At the strip's right end, the chat beside it.
       const chat = await box(page, '.sk-chat-dock-body');
-      const row = await box(page, '.sk-chat-dock-row');
+      // The slot is the dock's last part (v0.47.0): its right edge is the dock's.
+      const dock = await box(page, '[data-testid="chat-dock"]');
       expect(chat.x + chat.width).toBeLessThanOrEqual(drawn.x);
-      expect(drawn.x + drawn.width).toBeCloseTo(row.x + row.width, 0);
+      expect(drawn.x + drawn.width).toBeCloseTo(dock.x + dock.width, 0);
     } else {
       const bar = await box(page, '[data-testid="chat-bar"]');
       expect(drawn.y + drawn.height).toBeLessThanOrEqual(bar.y + 0.5);

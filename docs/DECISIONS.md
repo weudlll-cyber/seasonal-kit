@@ -569,6 +569,13 @@ extra })` gives 200 `{ status: 'ready' }` or 503 `{ status: 'unavailable', reaso
 - **K123 — A covered row is not a visible one** (decided 2026-11-27, Bingo Royale's report). An
   item counts towards a floor (K116) only where nothing is painted over it, a scrolling box's
   sticky sign included.
+- **K135 — The call view is kept, and the kit owns one "More below" sign** (decided 2026-11-27
+  for the call view, 2026-12-01 for the sign; both for every game, in v0.47.0). The listener
+  losing the sound on a theme or phone-breakpoint change is fixed before any game shows the shared
+  call: one frame, a theme sent as a message, the slot moved by style. The kit owns one shared
+  "More below" sign for scrolling boxes, which the probe and the floors know; Bingo's
+  (`apps/web/src/scrollHint.css`, `ScrollBox`, `useScrollHint`; its owner decision of 2026-11-24: it
+  covers no text or mark and takes no room) is the reference.
 - **K134 — The local preview signs in several test members** (decided 2026-12-01, the owner's
   task of v0.46.0, from Cases and Mini Games, whose games need a host and a player, or two
   players). `sk-preview` signs in a list of members, default a host and a player; a switch in the

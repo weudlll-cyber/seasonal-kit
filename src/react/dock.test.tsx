@@ -124,7 +124,7 @@ describe('the phone sheet and the focus (audit B7, DECISIONS K29)', () => {
     expect(document.activeElement).toBe(elsewhere);
   });
 
-  it('shows the game’s field only in the form field, and the call strip above the bar', () => {
+  it('shows the game’s field only in the form field, and the call strip as the dock’s last part', () => {
     const field = <input aria-label="Write" />;
     const { rerender } = render(
       <ChatDock chat={<p>chat</p>} phone bar="field" field={field} callId={3} />,
@@ -132,7 +132,9 @@ describe('the phone sheet and the focus (audit B7, DECISIONS K29)', () => {
     expect(screen.getByLabelText('Write')).not.toBeNull();
     const slot = screen.getByTestId('call-slot');
     expect(slot.dataset['skForm']).toBe('strip');
-    expect(slot.nextElementSibling?.contains(screen.getByTestId('chat-bar'))).toBe(true);
+    // Last in the markup in both layouts (the style puts it above the bar: showcase/dock-call.spec).
+    expect(slot.previousElementSibling?.contains(screen.getByTestId('chat-bar'))).toBe(true);
+    expect(slot.nextElementSibling).toBeNull();
     rerender(<ChatDock chat={<p>chat</p>} phone bar="line" field={field} callId={3} />);
     expect(screen.queryByLabelText('Write')).toBeNull();
     rerender(<ChatDock chat={<p>chat</p>} phone bar="field" callId={3} />);

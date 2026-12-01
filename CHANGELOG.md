@@ -7,6 +7,29 @@ applies it.
 
 ## [Unreleased]
 
+## [0.47.0] - 2026-12-02
+
+The open items that matter before Mini Games' and Cases' production: the call view kept across a
+change of layout and theme, the blocking scan on high and critical findings only, one shared "More
+below" sign, and smaller fixes.
+
+### Fixed
+
+- **The call view is kept** (BACKLOG 74, K135): the dock keeps the call slot at one place in its
+  markup in both layouts and the style moves it (a desktop: at the strip's right end; a phone:
+  directly above the bar, `order: -1`), so a change between them no longer remounts the frame. A
+  change of the page's theme no longer changes the frame's address: the view is sent the `theme`
+  message (`useViewTheme`), for the shared view and for a linked call's. A listener who pressed
+  Listen keeps the sound, and the view keeps what it knows of the call. The stand-in's call frame
+  takes the message and shows it as `data-sk-theme`.
+
+### Migration, per game
+
+- **Every game with the call slot** (`ChatDock`, `DockedScreen`): nothing to change. A game that
+  styles `.sk-chat-dock-row` or places `.sk-call-slot` by selectors of its own looks at both
+  layouts: the slot is now the dock's last child, not a child of the row, and its right edge is the
+  dock's.
+
 ## [0.46.0] - 2026-12-01
 
 The local website-mode preview for games with several roles and players, and the findings Cases,

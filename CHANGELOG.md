@@ -42,6 +42,11 @@ below" sign, and smaller fixes.
   ZAP (its `riskcode` 3) and a scan that could not run; ZAP's other alerts, which its exit codes 1
   and 2 counted alike, are `warnings`: reported, never failing. Without `blocking` the run still
   never fails. `tests/workflows.test.ts` runs the two judging steps on a fixture for each case.
+- **axe is not judged mid-fade** (Bingo Royale): when a `color-contrast` finding of the sweep's axe
+  sits on an element on which an animation or a transition began during the run (a fade that a
+  timer started while axe read the page), the sweep waits for stillness and runs axe once more for
+  that look, and only what the second run finds is reported. A finding of another rule, or on an
+  element that did not move, is taken as it is. `axeFinder` does it; nothing to declare.
 
 ### Migration, per game
 
@@ -49,6 +54,8 @@ below" sign, and smaller fixes.
   kit's in its next task: the class `sk-scroll-box`, the attribute `data-sk-more`, and
   `--sk-scroll-gap` where its rows have a gap. Its allowance for a sign over the last row, if it
   has one, can go.
+- **Bingo Royale**: its look with animations switched off, which it ran to get a still page for
+  axe, can go; the sweep's axe now looks again where a fade was running.
 - **A game that calls the scan with `blocking: true`** (none yet: before the first production) is
   no longer failed by ZAP's low and medium alerts; its triage of them stays its own.
 - **Every game with the call slot** (`ChatDock`, `DockedScreen`): nothing to change. A game that

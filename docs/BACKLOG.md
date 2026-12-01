@@ -360,3 +360,6 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 - **127. Each game had its own "More below" sign** (Bingo Royale, owner, 2026-12-01). Closed by
   v0.47.0: one `ScrollBox` and `scroll-box.css`, known to the probe and the floors
   (`ScrollBox.tsx`, `useScrollHint.ts`, `scroll-box.css`, `probeRules.ts`, K135).
+- **128. A fade begun during the axe run was judged mid-fade** (Bingo Royale, 2026-11-27, BACKLOG
+  95 left it open for a timer that starts after the stillness wait). Closed by v0.47.0: a contrast
+  finding on motion is looked at again when still (`sweepAxe.ts`).

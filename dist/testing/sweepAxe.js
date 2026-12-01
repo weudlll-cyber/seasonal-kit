@@ -1,3 +1,4 @@
+import { motionEnded } from './sweepMotion.js';
 // What axe checks in a sweep: the WCAG 2.0 to 2.2 A and AA rules, and the two rules about
 // landmarks that the docked screen is held to in the kit's own browser check (since v0.39.0).
 export const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
@@ -38,20 +39,70 @@ async function withoutCovered(page, found) {
         nodes: found.nodes.filter((node) => !covered.has(plain(node.target) ?? '')),
     };
 }
+// In the page: from now on, note each element on which an animation or a transition begins.
+// Self-contained: it goes into the page as source text.
+export function trackMotion() {
+    const moved = [];
+    const note = (event) => {
+        if (event.target instanceof Element)
+            moved.push(event.target);
+    };
+    for (const type of ['animationstart', 'transitionrun']) {
+        document.addEventListener(type, note, true);
+    }
+    window['__skMotion'] = { moved, note };
+}
+// In the page: those of the selectors whose element is, or lies inside, one on which motion began
+// since `trackMotion`, or has an animation running now; and stops the tracking.
+export function movedAmong(selectors) {
+    const state = window['__skMotion'];
+    if (state === undefined)
+        return [];
+    for (const type of ['animationstart', 'transitionrun']) {
+        document.removeEventListener(type, state.note, true);
+    }
+    delete window['__skMotion'];
+    const running = typeof document.getAnimations === 'function'
+        ? document
+            .getAnimations()
+            .map((a) => a.effect?.target)
+            .filter((t) => t !== null && t !== undefined)
+        : [];
+    return selectors.filter((selector) => {
+        const el = document.querySelector(selector);
+        return el !== null && [...state.moved, ...running].some((part) => part.contains(el));
+    });
+}
+// One axe run on this page, its findings worded, and whether its contrast findings sat on motion.
+async function runOnce(page, builder, options) {
+    const tagged = new builder({ page }).options({
+        runOnly: { type: 'tag', values: AXE_TAGS },
+        rules: Object.fromEntries(AXE_LANDMARK_RULES.map((id) => [id, { enabled: true }])),
+    });
+    await page.evaluate(trackMotion);
+    const result = await (options.exclude ?? [])
+        .reduce((axe, selector) => axe.exclude(selector), tagged)
+        .analyze();
+    const contrast = result.violations
+        .filter((v) => v.id === 'color-contrast')
+        .flatMap((v) => v.nodes.flatMap((node) => plain(node.target) ?? []));
+    const moved = await page.evaluate(movedAmong, contrast);
+    const judged = [];
+    for (const found of result.violations)
+        judged.push(await withoutCovered(page, found));
+    const lines = judged
+        .filter((v) => v.nodes.length > 0)
+        .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.map(String).join(' ')).join(', ')}`);
+    return { lines, movedContrast: moved.length > 0 };
+}
 export function axeFinder(builder, options = {}) {
     return async (page) => {
-        const tagged = new builder({ page }).options({
-            runOnly: { type: 'tag', values: AXE_TAGS },
-            rules: Object.fromEntries(AXE_LANDMARK_RULES.map((id) => [id, { enabled: true }])),
-        });
-        const result = await (options.exclude ?? [])
-            .reduce((axe, selector) => axe.exclude(selector), tagged)
-            .analyze();
-        const judged = [];
-        for (const found of result.violations)
-            judged.push(await withoutCovered(page, found));
-        return judged
-            .filter((v) => v.nodes.length > 0)
-            .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.map(String).join(' ')).join(', ')}`);
+        const first = await runOnce(page, builder, options);
+        if (!first.movedContrast)
+            return first.lines;
+        // A colour read mid-fade is no colour of the screen: once it is still, look again, and take
+        // only what the second look finds.
+        await motionEnded(page);
+        return (await runOnce(page, builder, options)).lines;
     };
 }

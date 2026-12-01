@@ -6,7 +6,11 @@
  *
  * Responsibility: `axeFinder` runs the WCAG tags and landmark rules and names rule and targets;
  *                 a `target-size` finding loses the controls the open phone sheet is painted over
- *                 in part, and no others, and goes where none is left; every other rule stays.
+ *                 in part, and no others, and goes where none is left; every other rule stays; a
+ *                 `color-contrast` finding on an element that was moving during the run (an
+ *                 animation or a transition began on it or around it) is looked at again once the
+ *                 screen is still, and only the second run's findings are reported, while a
+ *                 finding of another rule, or on an element that did not move, runs axe once.
  *                 On real layout: showcase/dock-sheet.spec.ts.
  * Depends on:     vitest, jsdom
  * Source:         the first test moved from ./sweep.test.ts (v0.43.0).
@@ -45,9 +49,9 @@ describe('axeFinder', () => {
     const { Builder, told } = builderOf([
       { id: 'label', nodes: [{ target: ['input'] }, { target: ['#a', 'b'] }] },
     ]);
-    expect(await axeFinder(Builder)({} as Page)).toEqual(['label: input, #a b']);
+    expect(await axeFinder(Builder)(here)).toEqual(['label: input, #a b']);
     expect(told.excluded).toEqual([]);
-    await axeFinder(Builder, { exclude: ['iframe.chat', '#ad'] })({} as Page);
+    await axeFinder(Builder, { exclude: ['iframe.chat', '#ad'] })(here);
     expect(told.excluded).toEqual(['iframe.chat', '#ad']);
     expect(told.run).toEqual({
       runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] },
@@ -114,5 +118,82 @@ describe('target size under the open chat sheet', () => {
     ]);
     const only = builderOf([{ id: 'target-size', nodes: [{ target: ['#half'] }] }]);
     expect(await axeFinder(only.Builder)(here)).toEqual([]);
+  });
+});
+
+// A builder whose answers come one run after another; `during` happens inside a run.
+function runs(answers: { id: string; nodes: { target: unknown[] }[] }[][], during: () => void) {
+  let count = 0;
+  class Builder {
+    options(): this {
+      return this;
+    }
+    exclude(): this {
+      return this;
+    }
+    analyze() {
+      during();
+      return Promise.resolve({
+        violations: answers[Math.min(count++, answers.length - 1)] ?? [],
+      });
+    }
+  }
+  return { Builder, runs: () => count };
+}
+const fade =
+  (target: string, type = 'animationstart'): (() => void) =>
+  () => {
+    document.querySelector(target)?.dispatchEvent(new Event(type, { bubbles: true }));
+  };
+const contrast = (target: string) => [{ id: 'color-contrast', nodes: [{ target: [target] }] }];
+
+describe('a contrast finding on an element that was moving during the run (v0.47.0)', () => {
+  it('looks again once the screen is still, and reports only the second run', async () => {
+    document.body.innerHTML = '<div id="card"><p id="fade">a card fading in</p></div>';
+    const two = runs(
+      [contrast('#fade'), [{ id: 'label', nodes: [{ target: ['input'] }] }]],
+      fade('#fade'),
+    );
+    expect(await axeFinder(two.Builder)(here)).toEqual(['label: input']);
+    expect(two.runs()).toBe(2);
+    // Nothing is left of the first run's finding when the second finds none.
+    document.body.innerHTML = '<div id="card"><p id="fade">fading</p></div>';
+    const clean = runs([contrast('#fade'), []], fade('#fade', 'transitionrun'));
+    expect(await axeFinder(clean.Builder)(here)).toEqual([]);
+  });
+
+  it('counts motion on an element around the finding, and one begun in the run only', async () => {
+    document.body.innerHTML = '<div id="card"><p id="fade">fading</p></div>';
+    const around = runs([contrast('#fade'), []], fade('#card'));
+    expect(await axeFinder(around.Builder)(here)).toEqual([]);
+    expect(around.runs()).toBe(2);
+    // The listeners are gone after the run: motion between two looks is no motion of the next.
+    document.querySelector('#card')?.dispatchEvent(new Event('animationstart', { bubbles: true }));
+    const still = runs([contrast('#fade')], () => undefined);
+    expect(await axeFinder(still.Builder)(here)).toEqual(['color-contrast: #fade']);
+    expect(still.runs()).toBe(1);
+  });
+
+  it('runs axe once for a contrast finding that did not move, or a finding of another rule', async () => {
+    document.body.innerHTML = '<p id="still">text</p><p id="fade">fading</p>';
+    const other = runs([contrast('#still')], fade('#fade'));
+    expect(await axeFinder(other.Builder)(here)).toEqual(['color-contrast: #still']);
+    expect(other.runs()).toBe(1);
+    const label = runs([[{ id: 'label', nodes: [{ target: ['#fade'] }] }]], fade('#fade'));
+    expect(await axeFinder(label.Builder)(here)).toEqual(['label: #fade']);
+    expect(label.runs()).toBe(1);
+  });
+
+  it('knows a running animation by its target, where the browser can list them', async () => {
+    document.body.innerHTML = '<div id="card"><p id="fade">fading</p></div>';
+    const card = document.querySelector('#card');
+    document.getAnimations = () => [{ effect: { target: card } } as unknown as Animation];
+    try {
+      const run = runs([contrast('#fade'), []], () => undefined);
+      expect(await axeFinder(run.Builder)(here)).toEqual([]);
+      expect(run.runs()).toBe(2);
+    } finally {
+      Reflect.deleteProperty(document, 'getAnimations');
+    }
   });
 });

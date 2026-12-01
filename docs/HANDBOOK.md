@@ -130,6 +130,9 @@ line.
   where one run does not carry them all. The limit is not loosened for tests.
 - **A control under the open chat sheet** is not judged for `target-size` by `axeFinder` while the
   sheet lies over part of it; a screen with the sheet shut judges it.
+- **axe looks again where a fade was running** (v0.47.0): a contrast finding on an element on
+  which motion began during the run is judged once more when the screen is still, and only the
+  second run is reported; a game needs no look with animations off for it.
 - **A held clock** (`page.clock.pauseAt`) stops a script's motion, not the browser's: CSS
   animations and transitions run on and the kit's wait still waits them out (v0.40.0). Two more
   things it stops (v0.46.0): **a fit re-fits in an animation frame** (`watchFit`, `src/fit.ts`),

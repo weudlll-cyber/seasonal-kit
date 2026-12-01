@@ -141,7 +141,9 @@ The numbers: 1 one set of floors, 2 floors that follow the root font, 3 text for
   roots' padding for tall letters (4), its per-screen `allow`s for text sizes (5, as
   `intendedTextSizes` with the decision's number) and for small targets (6, `intendedTargets`, the
   42 px card cells under K18, 2026-11-27), and its own hook for a changed root font where listening
-  to `sk-root-font` or a `ResizeObserver` does it (7).
+  to `sk-root-font` or a `ResizeObserver` does it (7). A game that already watches the root font
+  with a `ResizeObserver` needs no change for 7 and must not add a second listener (added in
+  v0.44.0).
 - **Seasonal Mini Games** takes 1: its 13 px texts, 40 px targets and 12 px badges rise to 14, 44
   and 14 px; look at its screens at 1024x600, 390x844 and 320x568. 2 to 7 with its next task.
 - **Seasonal Cases** and **Seasonal Party** take 1 to 7 with their next task. Their floors do not

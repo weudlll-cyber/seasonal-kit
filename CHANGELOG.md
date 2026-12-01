@@ -13,6 +13,8 @@ applies it.
   size step smaller (14 px at a 16 px root font, never under the text floor), so it stands in at
   most two lines beside the emblem; the brand stays a 44 px target and nothing is cut (Bingo
   Royale: "Seasonal Bingo Royale" took three lines at 320x568, the header 92 px high).
+- **`.sk-btn--big` is 64 px at least** at every root font, not `4rem` (128 px at 32 px): it grows
+  only as far as its own words and padding need, like every target since v0.42.1 (K14).
 
 ## [0.43.0] - 2026-11-30
 

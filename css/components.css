@@ -6,7 +6,7 @@
  *                 chooses (nothing here styles a bare element, so a game that imports it changes
  *                 nothing until it uses a class):
  *                 - `.sk-btn`, a pill of at least 44 px, with `--primary` (the solid pill),
- *                   `--danger` and `--big`; disabled is muted text on the second surface, which
+ *                   `--danger` and `--big` (64 px at least); disabled is muted text on the second surface, which
  *                   keeps its contrast where fading the button would not;
  *                 - `.sk-panel` (and `--inset`), a translucent card with the card radius; on a
  *                   narrow screen with large text its padding and the buttons' sides give way
@@ -76,8 +76,10 @@
   color: var(--sk-color-danger);
 }
 
+/* 64 px at least at every root font (since v0.44.0): past that it grows only as far as its own
+   words and padding need, like every target (K14). */
 .sk-btn--big {
-  min-height: 4rem;
+  min-height: 64px;
   padding: 0 min(2rem, 10vw);
   font-size: var(--sk-font-size-lead);
 }

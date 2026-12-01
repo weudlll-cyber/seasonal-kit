@@ -216,6 +216,42 @@ describe('a dense list', () => {
   });
 });
 
+describe('a control at a scroll edge', () => {
+  // A list 40 px high with a button just under it; the window is 100 px high.
+  const list = (rows: string): string =>
+    `<div style="overflow: auto" data-box="0 0 90 40"><ol class="sk-dense-list">${rows}</ol></div>` +
+    '<button data-box="0 40 80 44">dock</button>';
+  const link = (y: number, height: number): string =>
+    `<li><a href="#p" style="display: block" data-box="0 ${String(y)} 80 ${String(height)}">p</a></li>`;
+
+  it('is not judged while half scrolled out, whatever lies past the edge', () => {
+    expect(look(list(link(28, 24))).smallTargets).toEqual([]);
+    expect(look(list(link(18, 44))).smallTargets).toEqual([]);
+    expect(look(`<ul>${list(link(25, 30))}</ul>`).smallTargets).toEqual([]);
+  });
+
+  it('is judged where it is whole', () => {
+    expect(look(list(link(0, 20))).smallTargets).toHaveLength(1);
+    expect(look(list(link(16, 24))).smallTargets).toEqual([
+      'a "p" 80x24 (.sk-dense-list has no style here: load @seasonal/kit/components.css)',
+    ]);
+  });
+
+  it.each([
+    ['the window’s lower edge', '0 90 80 20'],
+    ['the window’s right edge', '390 0 20 20'],
+  ])('is not judged across %s', (_edge, box) => {
+    expect(look(`<button data-box="${box}">b</button>`).smallTargets).toEqual([]);
+  });
+
+  it('is judged as before where nothing of it is seen', () => {
+    expect(look(list(link(60, 20))).smallTargets).toHaveLength(1);
+    expect(look('<button data-box="0 200 80 20">b</button>').smallTargets).toEqual([
+      'button "b" 80x20 (not visible)',
+    ]);
+  });
+});
+
 describe('declared smaller targets', () => {
   const page = {
     evaluate: (code: string) => Promise.resolve((0, eval)(code) as unknown),

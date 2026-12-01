@@ -147,6 +147,9 @@ line.
   screen.
 - **A target smaller than 44 px by design** (a card's cells) is declared the same way
   (`intendedTargets`); it still has to be 24 px or more (K33).
+- **A control at a scroll edge is judged where it is whole** (v0.44.0). One only partly seen, at the
+  edge of its scrolling box or of the window, is left out of the size rule in that look. One of
+  which nothing is seen is judged as before. axe's own `target-size` is unchanged.
 - **An owner's floor of visible items is declared to the sweep** (`floors` on the screen: the
   selector, the least number, the sizes and the decision's number; `first: true` where the
   decision means the list's first items). A walk without it does not see a list that shrank. A part

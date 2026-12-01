@@ -16,6 +16,19 @@ applies it.
 - **`.sk-btn--big` is 64 px at least** at every root font, not `4rem` (128 px at 32 px): it grows
   only as far as its own words and padding need, like every target since v0.42.1 (K14).
 
+### Fixed
+
+- The probe judges a control's size only where the control is whole: one partly scrolled out of its
+  box, or partly past the window's edge, is no longer reported in that look (Bingo Royale: a dense
+  list's link half scrolled out was judged against the control just past the edge). One of which
+  nothing is seen is judged as before.
+
+### Migration, per game
+
+- **Every game** takes these three with its next task: look at the header's brand on a 320x568
+  window and at the big buttons at a 32 px root font; an allowance for a small link at a scroll
+  edge can go.
+
 ## [0.43.0] - 2026-11-30
 
 The open chat sheet on small phones, a false target finding, leaner sweeps for every game (owner

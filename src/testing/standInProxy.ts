@@ -9,6 +9,10 @@
  *                 reaches the app; only `<base>/auth/website` asks the website's authorize first,
  *                 passes its identity headers on and then adds the game's secret, and a refusal
  *                 goes to `<base>/auth/website/login` with the same query; `<base>/metrics` is 404.
+ *                 A game that does not answer: a browser's request for a page gets a short page
+ *                 that reloads itself every few seconds until the game answers (since v0.46.0, so
+ *                 a preview opened before the game has started needs no reload by hand); any
+ *                 other request gets 502 and the plain sentence.
  * Depends on:     node:http, ./standInContract
  * Source:         seasonal-mini-games ops/lib/website-route.sh at 9e3c6f3 and its
  *                 e2e/websiteStub.ts; seasonal-bingo-royale e2e/websiteStack.ts at 8d20904 (K74).
@@ -81,6 +85,22 @@ function toApp(request: IncomingMessage, app: string, headers: IncomingHttpHeade
   return { hostname, port, path: `${pathname}${search}`, method: request.method ?? 'GET', headers };
 }
 
+// How often the wait page asks again, in seconds.
+export const RETRY_SECONDS = 3;
+
+// A browser's request for a page: a GET that accepts HTML.
+const isPageRequest = (request: IncomingMessage): boolean =>
+  request.method === 'GET' && (request.headers.accept ?? '').includes('text/html');
+
+// Shown while the game does not answer: the page loads itself again until the game does.
+export const waitPage = (): string => `<!doctype html><meta charset="utf-8">
+<meta http-equiv="refresh" content="${String(RETRY_SECONDS)}">
+<title>The game is starting</title>
+<main role="status" style="font: 18px system-ui, sans-serif; max-width: 32em; margin: 4em auto; padding: 0 1em">
+  <h1 style="font-size: 1.4em">The game is starting</h1>
+  <p>This page tries again by itself every ${String(RETRY_SECONDS)} seconds and shows the game as soon as it answers.</p>
+</main>`;
+
 export function forward(
   request: IncomingMessage,
   response: ServerResponse,
@@ -92,7 +112,19 @@ export function forward(
     answer.pipe(response);
   });
   upstream.on('error', () => {
-    response.writeHead(502).end('the game does not answer');
+    // A page asked for by a browser gets the wait page, which asks again by itself (since
+    // v0.46.0); anything else (a script's request, a form post) is told plainly.
+    if (isPageRequest(request)) {
+      response
+        .writeHead(503, {
+          'content-type': 'text/html; charset=utf-8',
+          'cache-control': 'no-store',
+          'retry-after': String(RETRY_SECONDS),
+        })
+        .end(waitPage());
+    } else {
+      response.writeHead(502).end('the game does not answer');
+    }
   });
   request.pipe(upstream);
 }

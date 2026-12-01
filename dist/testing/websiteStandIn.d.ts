@@ -6,6 +6,7 @@ export interface StandInOptions {
     readonly keepAliveMs?: number;
     readonly port?: number;
     readonly sharedCall?: number;
+    readonly framed?: string;
 }
 export interface WebsiteStandIn {
     readonly origin: string;

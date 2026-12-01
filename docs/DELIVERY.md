@@ -843,6 +843,14 @@ the installed files: the version; `ops/pull-backups.ps1` is shipped with `-KeyFi
 `-Keep` and `-LogFile`, and its Pester file is not; and the testing entry loads. Both passed (on
 Windows). The scratch folders were deleted.
 
+## v0.46.0, with pnpm and with npm (2026-12-01, the tag itself)
+
+Two scratch consumers outside every repository, one with pnpm and one with npm, with
+`ignore-scripts=true`, installed `#v0.46.0` (merge `e67075f`), typechecked and ran two tests on
+the installed files: the version; and `startPreview` from `@seasonal/kit/testing` with two
+members: the switch page names both, each has an address, the account feed answers empty. Both
+passed (on Windows). The scratch folders were deleted.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

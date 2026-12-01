@@ -13,6 +13,20 @@ The open items that matter before Mini Games' and Cases' production: the call vi
 change of layout and theme, the blocking scan on high and critical findings only, one shared "More
 below" sign, and smaller fixes.
 
+### Added
+
+- **One shared "More below" sign** (K135): `ScrollBox` (React) and `scroll-box.css`
+  (`@seasonal/kit/scroll-box.css`), with `useScrollHint`. A scrolling box with the class
+  `sk-scroll-box` that the hook marks `data-sk-more="true"` shows a strip at its bottom edge while
+  more lies below: sticky, an opaque ground of its own, covering no text or mark, taking no room
+  (the box scrolls as far with it as without it), letting clicks through, empty for a screen reader
+  (the box is described instead, "More below: scroll to read on"). Bingo Royale's
+  (`scrollHint.css`, `ScrollBox`, `useScrollHint`) is the reference. The probe's cover rule and the
+  sweep's floors know it: a row under it still counts, so a floor does not fall and the probe
+  reports nothing for it; a game's own sticky sign still is a cover (v0.40.0). Tests: a long list
+  shows the sign and a short one does not (`scrollBox.test.tsx`), and the probe and the floors give
+  the same counts with and without it (`showcase/scroll-box.spec.ts`, `wholeCount.test.ts`).
+
 ### Fixed
 
 - **The call view is kept** (BACKLOG 74, K135): the dock keeps the call slot at one place in its
@@ -31,6 +45,10 @@ below" sign, and smaller fixes.
 
 ### Migration, per game
 
+- **Bingo Royale** may replace its own `scrollHint.css`, `ScrollBox` and `useScrollHint` with the
+  kit's in its next task: the class `sk-scroll-box`, the attribute `data-sk-more`, and
+  `--sk-scroll-gap` where its rows have a gap. Its allowance for a sign over the last row, if it
+  has one, can go.
 - **A game that calls the scan with `blocking: true`** (none yet: before the first production) is
   no longer failed by ZAP's low and medium alerts; its triage of them stays its own.
 - **Every game with the call slot** (`ChatDock`, `DockedScreen`): nothing to change. A game that

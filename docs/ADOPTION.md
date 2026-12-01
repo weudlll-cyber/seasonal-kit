@@ -340,6 +340,10 @@ Each step pins the newest tag; a step never mixes two tags.
 
 - **v0.46.0** (CHANGELOG, "Migration, per game"): with its next task, `sk-preview` signs in two players, `--member` twice; the wait page and the empty account feed need nothing; its account-feed workaround, if it has one, goes; `startPreview` is in `@seasonal/kit/testing` for a script of its own. Only on the owner's word.
 
+### Since v0.47.0
+
+- **v0.47.0** (CHANGELOG, "Migration, per game"): with its next task: the call slot needs no change (the view is kept), and `ScrollBox` is there for a box of its own that scrolls. Only on the owner's word.
+
 ## Seasonal Bingo Royale
 
 ### The local preview
@@ -588,6 +592,10 @@ scrolling at every desktop size, and the chat bar must stay reachable on every p
 
 - **v0.46.0** (CHANGELOG, "Migration, per game"): with its next task, `sk-preview` signs in one organiser and one player, `--member` twice; the wait page and the empty account feed need nothing; `startPreview` is in `@seasonal/kit/testing` for a script of its own. Only on the owner's word.
 
+### Since v0.47.0
+
+- **v0.47.0** (CHANGELOG, "Migration, per game"): with its next task: its `scrollHint.css`, `ScrollBox` and `useScrollHint` are replaced by the kit's (`@seasonal/kit/scroll-box.css`, `ScrollBox`, `useScrollHint`; the class `sk-scroll-box`, the attribute `data-sk-more`); every game with the call slot: nothing to change for the call view kept across a layout and theme change. Only on the owner's word.
+
 ## Seasonal Cases (`seasonal-cases`, branch `proto/cases-v1`)
 
 Cases uses the kit since its start (pinned `#v0.8.0`, `cc75504`):
@@ -783,6 +791,10 @@ A show that has reached its result: website mode has no "Fill with bots" and no 
 
 - **v0.46.0** (CHANGELOG, "Migration, per game"): with its next task, `sk-preview` signs in a host and a player, the default pair; the wait page and the empty account feed need nothing; `startPreview` is in `@seasonal/kit/testing` for a script of its own. Only on the owner's word.
 
+### Since v0.47.0
+
+- **v0.47.0** (CHANGELOG, "Migration, per game"): with its next task: the call slot needs no change (the view is kept), and `ScrollBox` is there for a box of its own that scrolls. Only on the owner's word.
+
 ## Seasonal Party (`seasonal-spirits`, branch `proto/sumo`)
 
 A canvas game in plain TypeScript, without React. Its client styles are one `<style>` of 586
@@ -909,6 +921,10 @@ adopts it.
 ### Since v0.46.0
 
 - **v0.46.0** (CHANGELOG, "Migration, per game"): with its next task, `sk-preview` signs in the members it needs once it has a website mode; the wait page and the empty account feed need nothing; `startPreview` is in `@seasonal/kit/testing` for a script of its own. Only on the owner's word.
+
+### Since v0.47.0
+
+- **v0.47.0** (CHANGELOG, "Migration, per game"): the call slot and `ScrollBox` when it has a website mode. Only on the owner's word.
 
 ## What `.sk-dense-list` needs (every game)
 

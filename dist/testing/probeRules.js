@@ -124,12 +124,16 @@ export function stickyStrip(b, box, pseudo) {
     const strip = { top: from, bottom: from + high, left: outer.left, right: outer.right };
     return b.isEmpty(strip) ? null : strip;
 }
-// True where a sticky sign of a scrolling box around the element lies over part of it.
+// True where a sticky sign of a scrolling box around the element lies over part of it. The kit's
+// own "More below" (a `.sk-scroll-box`'s `::after`, ../../css/scroll-box.css) is no cover: it is
+// a band that covers no text or mark by decision (K135), so a row under it still counts and the
+// probe reports nothing for it. A game's own sign, and any `::before`, still is one.
 export function underSign(b, el, seen) {
     for (let a = el.parentElement; a !== null && a !== document.body; a = a.parentElement) {
         if (!/auto|scroll/.test(getComputedStyle(a).overflowY))
             continue;
-        const strips = [stickyStrip(b, a, '::before'), stickyStrip(b, a, '::after')];
+        const kit = a.classList.contains('sk-scroll-box');
+        const strips = [stickyStrip(b, a, '::before'), kit ? null : stickyStrip(b, a, '::after')];
         if (strips.some((strip) => strip !== null && crosses(b, seen, strip)))
             return true;
     }

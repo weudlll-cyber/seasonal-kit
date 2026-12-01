@@ -154,6 +154,9 @@ line.
 - **A control at a scroll edge is judged where it is whole** (v0.44.0). One only partly seen, at the
   edge of its scrolling box or of the window, is left out of the size rule in that look. One of
   which nothing is seen is judged as before. axe's own `target-size` is unchanged.
+- **"More below" is the kit's** (v0.47.0, K135): a box of a game that scrolls and should say so is a
+  `ScrollBox` with `@seasonal/kit/scroll-box.css`. The probe and the floors know that sign and do
+  not count it as a cover; a game's own sticky `::before` or `::after` still is one.
 - **An owner's floor of visible items is declared to the sweep** (`floors` on the screen: the
   selector, the least number, the sizes and the decision's number; `first: true` where the
   decision means the list's first items). A walk without it does not see a list that shrank. A part

@@ -132,4 +132,14 @@ describe('wholeCount', () => {
     await expect(count(list('data-sign="12 bottom"'))).resolves.toBe(2);
     await expect(count(list('data-sign="30 top"'))).resolves.toBe(1);
   });
+
+  it('takes none off for the kit’s own "More below", which covers no row (v0.47.0, K135)', async () => {
+    // The same sign on a box of the kit's class: the count is the one without a sign.
+    const kit = (sign: string) => list(`class="sk-scroll-box" ${sign}`);
+    await expect(count(kit('data-sign="12 bottom"'))).resolves.toBe(3);
+    await expect(count(kit('data-sign="24 bottom"'))).resolves.toBe(3);
+    await expect(count(list())).resolves.toBe(3);
+    // The same sign on a box without the class is a game's own: it covers.
+    await expect(count(list('data-sign="12 bottom"'))).resolves.toBe(2);
+  });
 });

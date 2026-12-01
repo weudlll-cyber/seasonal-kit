@@ -357,3 +357,6 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 - **72. A blocking scan would fail on any ZAP warning** (K113, 2026-11-27). Closed by v0.47.0: with
   `blocking`, only a high or critical finding fails the run, ZAP's warnings are reported
   (`scan.yml`, `tests/workflows.test.ts`).
+- **127. Each game had its own "More below" sign** (Bingo Royale, owner, 2026-12-01). Closed by
+  v0.47.0: one `ScrollBox` and `scroll-box.css`, known to the probe and the floors
+  (`ScrollBox.tsx`, `useScrollHint.ts`, `scroll-box.css`, `probeRules.ts`, K135).

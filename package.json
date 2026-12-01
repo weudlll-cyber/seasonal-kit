@@ -51,6 +51,7 @@
     "./header.css": "./css/header.css",
     "./steps.css": "./css/steps.css",
     "./components.css": "./css/components.css",
+    "./scroll-box.css": "./css/scroll-box.css",
     "./seasons.css": "./css/seasons.css",
     "./seasons/*.svg": "./seasons/*.svg"
   },

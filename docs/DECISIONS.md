@@ -569,6 +569,13 @@ extra })` gives 200 `{ status: 'ready' }` or 503 `{ status: 'unavailable', reaso
 - **K123 — A covered row is not a visible one** (decided 2026-11-27, Bingo Royale's report). An
   item counts towards a floor (K116) only where nothing is painted over it, a scrolling box's
   sticky sign included.
+- **K134 — The local preview signs in several test members** (decided 2026-12-01, the owner's
+  task of v0.46.0, from Cases and Mini Games, whose games need a host and a player, or two
+  players). `sk-preview` signs in a list of members, default a host and a player; a switch in the
+  preview's own frame, outside the game's, changes the member the game sees without a restart; each
+  browser window keeps its own member. A game that has not started shows a wait page instead of a
+  bare 502; the stand-in serves an empty, valid account-changes feed. In
+  [OPERATIONS.md](OPERATIONS.md#the-local-website-mode-preview-since-v0400-k124).
 - **K133 — Backups on the owner's PC follow one standard** (decided 2026-12-01, for every game and
   the website). One folder `C:\Users\<owner>\SeasonalBackups\` with one subfolder per product
   (`website\`, `bingo\`, later `mini-games\`, `cases\`, `party\`; a staging environment
@@ -580,7 +587,10 @@ extra })` gives 200 `{ status: 'ready' }` or 503 `{ status: 'unavailable', reaso
   and so on) with `StartWhenAvailable`. The scripts live in
   `C:\Users\<owner>\SeasonalBackupTools\`. The website pulls with its own read-only user, a game
   with its backup user (Bingo: `backup-pull` in the group `sbr-backup`), through an SSH host alias
-  where the owner's key is not the default one (`-Server backup-pull@<alias>`). In
+  where the owner's key is not the default one (`-Server backup-pull@<alias>`). Added the same
+  day: CC sets up and changes the owner's PC backup tasks and folders (the scheduled tasks,
+  `SeasonalBackups\` and `SeasonalBackupTools\`); the owner never types such changes. The
+  guides still carry the full copyable commands, so the same setup can be repeated on a new PC. In
   [OPERATIONS.md](OPERATIONS.md#backups-on-the-owners-pc-since-v0450-k133). The kit ships the
   script (`ops/pull-backups.ps1`, v0.45.0).
 - **K132 — A local audit before the first push** (decided 2026-12-01, for every game and the

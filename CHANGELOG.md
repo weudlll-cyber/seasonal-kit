@@ -7,6 +7,47 @@ applies it.
 
 ## [Unreleased]
 
+## [0.46.0] - 2026-12-01
+
+The local website-mode preview for games with several roles and players, and the findings Cases,
+Mini Games and Bingo Royale made of it (2026-11-27 to 2026-12-01).
+
+### Added
+
+- **`sk-preview` signs in several test members** (K134): by default two, "Preview Host" (may host)
+  and "Preview Player"; named with `--member "<name>:<role>[:host]"`, repeated. With more than one,
+  the address is `/preview/`: a bar of the preview's own above the game, with a link for each
+  member (reachable by keyboard, 44 px high), changes the member the game sees without a restart.
+  Each browser window keeps its own member; the command prints a second address for each member
+  (`/login?...&as=<id>`) for a second window. `--role` and `--can-host` alone still give the one
+  plain member of before. `/login?as=<id>` is in the stand-in too.
+- **A wait page:** a browser's request for a page, made before the game answers, gets a short page
+  that asks again every 3 seconds and shows the game once it answers (the plain 502 stays for any
+  other request).
+- **An empty account feed:** the stand-in answers `/api/games/<slug>/account-changes` with the
+  website's shape, `{ changes: [], next }`, so a game that follows it logs no failure.
+- **`startPreview`** and its types (`Preview`, `PreviewMember`, `PreviewSettings`) in the testing
+  entry, for a game's own script.
+- Docs: ADOPTION "The local preview" names each game's variables and how it reaches a finished
+  match; OPERATIONS "The local website-mode preview" the members, the wait page, the feed and
+  `startPreview`; HANDBOOK "A held clock" two things it stops (`watchFit`, axe); OPERATIONS "Backups
+  on the owner's PC": who sets the tasks up (K133), and Bingo's own script as merged on 2026-12-01.
+
+### Changed
+
+- **`PreviewSettings` has `members`** where it had `role` and `canHost`; the command-line options
+  are as before, and the default is now two members and the address `/preview/`.
+- `src/testing/websiteStandIn.ts` keeps the server; its routes are in `standInSite.ts` (a move, no
+  change of what they answer).
+
+### Migration, per game
+
+- **Every embedded game** may pass its members (`--member`, or `members` of `startPreview`) and use
+  the wait page with its next task; Mini Games drops its account-feed noise workaround, if it had
+  one. **Cases** and **Bingo Royale** read their ADOPTION section ("The local preview"): the
+  variables, the members and how a finished match is made. Nothing breaks: a game that passes
+  `--role` or `--can-host` gets the one member as before.
+
 ## [0.45.0] - 2026-12-01
 
 The PC backup standard for every game and the website (owner decision of 2026-12-01), the shared
@@ -2320,7 +2361,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.45.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.46.0...HEAD
+[0.46.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.45.0...v0.46.0
 [0.45.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.44.1...v0.45.0
 [0.44.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.44.0...v0.44.1
 [0.44.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.43.0...v0.44.0

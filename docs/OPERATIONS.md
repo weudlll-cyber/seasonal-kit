@@ -84,6 +84,16 @@ group, no root. On the owner's Windows PC every product is pulled by the standar
 Owner decision of 2026-12-01, for every game and the website. Every command here is typed in a
 **PC window** (PowerShell on the owner's own computer), never on a server.
 
+**Who does it.** CC sets up and changes the owner's PC backup tasks and folders (the scheduled
+tasks, `SeasonalBackups\` and `SeasonalBackupTools\`), in a task on the owner's PC, in a PC window;
+the owner never types such changes. The commands below stay in full so that the same setup
+can be repeated on a new PC. A game's task that registers its scheduled task reports the task
+name, the time and the folder in its sheet.
+
+**Bingo.** Bingo Royale's own `ops/pull-backups.ps1` (merged 2026-12-01, PR #85, `bbd2973`)
+already has `-Keep` and `-LogFile` and pulls into `SeasonalBackups\bingo`; Bingo moves to the kit's
+`ops/pull-backups.ps1` with its next task.
+
 **The standard**
 
 | What                          | Rule                                                                                                                                                                                                                                                           |
@@ -601,7 +611,7 @@ sentence.
 
 Website-mode parts (the back link, the step badges, the header, the shared call's slot) show only
 behind the website. `sk-preview` puts the kit's stand-in website in front of a game's running dev
-server, on this computer only, with one test member signed in, so the owner can look before a merge.
+server, on this computer only, with test members signed in, so the owner can look before a merge.
 
 Each game uses a port of its own (`--port`, in its [ADOPTION.md](ADOPTION.md) section: Mini Games
 4410, Cases 4420, Seasonal Party 4430, Bingo 4490), so two previews run side by side and a browser
@@ -619,8 +629,55 @@ keeps each game's sign-in apart. The game's public address names the same port.
      --port <the game's preview port>
    ```
 
-4. It prints one address; open it. It signs the test member in and opens the game.
-   `--role organiser` or `admin`, and `--can-host`, look as another member. Ctrl+C stops it.
+4. It prints the address to open. Ctrl+C stops it.
+
+**Several members** (since v0.46.0, K134). A game that needs more than one person (a host and a
+player; two players) is looked at as each of them. The preview signs in a list of test members: by
+default two, "Preview Host" (may host) and "Preview Player", or name them, one `--member
+"<name>:<role>[:host]"` each (roles member, organiser, admin; `host` where the member may host; no
+e-mail address):
+
+```sh
+pnpm exec sk-preview ... --member "Preview Organiser:organiser:host" --member "Preview Player:member"
+```
+
+With more than one member the address is `/preview/`: a bar above the game with a link for each
+member (reachable by keyboard, 44 px high) and the game below, opened at its website sign-in. A
+press on a link makes the game see that member, with no restart. **A browser has one set of
+cookies, so it is one member at a time:** a second member at the same time is a second window of
+its own, a private window or another browser profile, opened at that member's own address, which
+the command also prints (`/login?...&as=<id>`: it signs only that member in, with no bar around
+the game). If a game's headers forbid showing it in a frame, use those addresses. One member, or
+`--role` and `--can-host` alone (as before v0.46.0), is one plain sign-in without the bar.
+
+**A game that has not started yet.** A page opened before the game answers shows a short page,
+"The game is starting", which asks again every 3 seconds and shows the game as soon as it
+answers. Anything else the game does not answer (a script's request, a post) still gets 502.
+
+**The website's account feed** (`/api/games/<slug>/account-changes`) answers an empty, valid
+`{ "changes": [], "next": "<the cursor asked with>" }` for a game switched on, so a game that
+follows it logs no failure, and a real failure stands out. The sync token is not checked: the
+preview is on this computer only.
+
+**From a game's own script** (since v0.46.0): `startPreview` is in the testing entry, typed:
+
+```ts
+import { startPreview } from '@seasonal/kit/testing';
+
+const preview = await startPreview({
+  slug: 'cases',
+  app: 'http://127.0.0.1:5486',
+  secretHeader: 'X-Sc-Proxy-Secret',
+  secret: process.env.SC_PROXY_SECRET ?? '',
+  port: 4420,
+  members: [
+    { name: 'Preview Host', role: 'member', canHost: true },
+    { name: 'Preview Player', role: 'member', canHost: false },
+  ],
+});
+console.log(preview.address, preview.memberAddresses);
+// ... later: await preview.stop();
+```
 
 The preview writes nothing: the game's database changes only as it does for any signed-in member,
 so run the game against a database of its own, not the owner's development one (HANDBOOK, K125).

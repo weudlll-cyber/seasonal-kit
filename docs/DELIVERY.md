@@ -835,6 +835,14 @@ Two scratch consumers outside every repository, one with pnpm and one with npm, 
 the installed files: the version, and that the testing entry loads (the release changes documents
 only, which the package does not ship). Both passed (on Windows). The scratch folders were deleted.
 
+## v0.45.0, with pnpm and with npm (2026-12-01, the tag itself)
+
+Two scratch consumers outside every repository, one with pnpm and one with npm, with
+`ignore-scripts=true`, installed `#v0.45.0` (merge `7e2bca9`), typechecked and ran three tests on
+the installed files: the version; `ops/pull-backups.ps1` is shipped with `-KeyFile`, `-LocalDir`,
+`-Keep` and `-LogFile`, and its Pester file is not; and the testing entry loads. Both passed (on
+Windows). The scratch folders were deleted.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

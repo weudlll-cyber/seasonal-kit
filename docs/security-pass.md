@@ -63,6 +63,22 @@ fails if it breaks:
 
 ## Passes
 
+### 2026-12-01 — before v0.44.0 (branch `feat/v0.44`)
+
+| Scan                         | Tool and command                       | Result                                     |
+| ---------------------------- | -------------------------------------- | ------------------------------------------ |
+| Secrets in the whole history | gitleaks in the pre-commit hook and CI | No leaks.                                  |
+| Dependencies                 | osv-scanner (CI)                       | One new advisory, fixed (below).           |
+| Code                         | CodeQL (javascript-typescript)         | Read on the pull request before the merge. |
+
+**The advisory.** osv-scanner stopped the pull request at GHSA-ghv9-86vm-4v8m (`cross-spawn`
+7.0.6, 9.2, published that day). Development only, through ESLint, whose range allows the fix:
+the lockfile now names 7.1.2. No dependency was added.
+
+**Read by the session that wrote it.** Two style rules and one rule of the probe: no input is read
+and nothing new runs. The new in-page function takes no argument from a game and uses nothing
+imported.
+
 ### 2026-11-30 — before v0.43.0 (branch `feat/v0.43`)
 
 | Scan                         | Tool and command                                | Result                                     |

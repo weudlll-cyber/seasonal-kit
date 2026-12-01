@@ -43,6 +43,10 @@ describe('the base components', () => {
     expect(bodiesOf(selector)).toMatch(/min-height:\s*var\(--sk-hit-target\)/);
   });
 
+  it('gives the big button a least height in px, which no root font doubles', () => {
+    expect(bodiesOf('.sk-btn--big')).toMatch(/min-height:\s*64px/);
+  });
+
   it.each(['.sk-field > span', '.sk-chip', '.sk-badge-live'])(
     'keeps the small text of %s at the floor or above',
     (selector) => {

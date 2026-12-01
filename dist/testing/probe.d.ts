@@ -16,7 +16,8 @@
  *                   WCAG 2.5.8 exempts it; a checkbox or radio in a label is measured by the
  *                   label; one a game declares in `intendedTargets`, with its decision's number,
  *                   passes at 24 px or more (since v0.42.0); a link or button in a `.sk-dense-list` passes at 24 px with room around it
- *                   (since v0.36.0, K112);
+ *                   (since v0.36.0, K112); one only partly seen at the edge of its scrolling box or
+ *                   the window is judged in a look where it is whole (since v0.44.0);
  *                 - `overlaps` (since v0.36.0): a control lying over or under a part beside it;
  *                 - `clippedFits`: a fitted root (`[data-sk-fit-scale]`, ../fit.ts) with a part
  *                   outside its padding box, where it is cut: even at its floor it does not fit

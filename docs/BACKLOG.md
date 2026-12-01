@@ -334,3 +334,11 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   `docs/templates/sweep.yml` and the handbook; each game takes it with its move.
 - **116. Games' previews shared one port.** Closed by v0.43.0: a port for each game (ADOPTION,
   OPERATIONS).
+- **117. The header brand took three lines on a very narrow window** (Bingo, v0.42.1). Closed by
+  v0.44.0: below 360 px the name one size step smaller (`header.css`, K131).
+- **118. The big button was 128 px high at a 32 px root font** (Bingo, v0.42.1). Closed by
+  v0.44.0: 64 px at least (`components.css`, K14).
+- **119. A link half scrolled out was reported as a small target** (Bingo, v0.42.1). Closed by
+  v0.44.0: its size is judged where it is whole (`probeTargets.ts`).
+- **120. The 0.42.0 migration did not say a game with a `ResizeObserver` has nothing to change**
+  (Bingo, v0.42.1). Closed by v0.44.0 (CHANGELOG 0.42.0, point 7).

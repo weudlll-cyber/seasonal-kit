@@ -11,6 +11,8 @@
  *                 - sticky from 640 px, with the focus kept below it;
  *                 - before it folds, the account's step badges give way (`data-sk-steps` all,
  *                   one, none; since v0.33.0), still read out;
+ *                 - below 360 px window width the brand's name one size step smaller, in at most
+ *                   two lines (since v0.44.0, K131);
  *                 - folded (`data-sk-folded`, set before the paint when the items would take a
  *                   second row, src/react/useHeaderFold.ts; since v0.11.0, before it below
  *                   960 px) one row (brand, Menu, toggle), the navigation and the account in an
@@ -83,6 +85,15 @@
   text-decoration: none;
   font-weight: var(--sk-font-weight-heading);
   letter-spacing: 0.02em;
+}
+
+/* A very narrow window (below 360 px): the name one size step smaller, never under the text floor,
+   so a long game name takes two lines beside Menu and toggle, not three (since v0.44.0, K131). The
+   emblem and the 44 px target stay; nothing is cut or ellipsed. */
+@media (max-width: 359.98px) {
+  .sk-header-brand {
+    font-size: max(var(--sk-floor-text), var(--sk-font-size-small));
+  }
 }
 
 .sk-header-emblem {

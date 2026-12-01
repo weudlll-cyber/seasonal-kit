@@ -147,6 +147,9 @@ line.
   screen.
 - **A target smaller than 44 px by design** (a card's cells) is declared the same way
   (`intendedTargets`); it still has to be 24 px or more (K33).
+- **A control at a scroll edge is judged where it is whole** (v0.44.0). One only partly seen, at the
+  edge of its scrolling box or of the window, is left out of the size rule in that look. One of
+  which nothing is seen is judged as before. axe's own `target-size` is unchanged.
 - **An owner's floor of visible items is declared to the sweep** (`floors` on the screen: the
   selector, the least number, the sizes and the decision's number; `first: true` where the
   decision means the list's first items). A walk without it does not see a list that shrank. A part
@@ -383,6 +386,8 @@ running Vite keeps serving the old pre-bundled kit.
 - **Phone layouts** (K65): the folded header's brand keeps its longest word, the back link's words wrap,
   the game bar's facts wrap and its buttons keep a row, with the gutter tokens' padding;
   `StartCard` without `opensIn` has no countdown. Measured in `showcase/cases.spec.ts`.
+- **A compact brand below 360 px** (K131, v0.44.0): the header brand's name one size step smaller,
+  in at most two lines beside the emblem. Measured in `showcase/brand.spec.ts`.
 - **Session cookie, CSRF, headers:** `sessionCookie` (lifetime = the session's absolute length), `writeCheck`
   (a write names where it came from; the forwarded host only from the proxy) and `securityHeaderSet` (K60,
   K63); the game keeps its token, its session store and the admin path test.

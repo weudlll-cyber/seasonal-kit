@@ -39,6 +39,19 @@ export function declared(el, target, r, meant) {
         return false;
     return meant.some((selector) => el.matches(selector) || target.matches(selector));
 }
+// True when only part of a control can be seen: its scrolling box or the window's edge runs
+// through it. Its size is judged where it is whole, not against what lies past that edge (since
+// v0.44.0). One of which nothing is seen is no such case and is judged as it is.
+export function partlySeen(b, el, r) {
+    const seen = b.meet(b.meet(r, b.clipsOf(el).scroll), b.windowBox());
+    if (b.isEmpty(seen))
+        return false;
+    // Half a pixel of rounding, as for the sizes.
+    return (seen.top - r.top > 0.5 ||
+        seen.left - r.left > 0.5 ||
+        r.bottom - seen.bottom > 0.5 ||
+        r.right - seen.right > 0.5);
+}
 export function smallTargets(b, least, meant = []) {
     return b.controls().flatMap((el) => {
         const boxed = el.matches('input[type=checkbox], input[type=radio]');
@@ -46,6 +59,8 @@ export function smallTargets(b, least, meant = []) {
         if (!b.shown(target) || b.inText(el))
             return [];
         const r = target.getBoundingClientRect();
+        if (partlySeen(b, target, r))
+            return [];
         if (Math.min(r.width, r.height) >= least - 0.5 || denseEnough(b, target, r))
             return [];
         if (declared(el, target, r, meant))
@@ -55,4 +70,11 @@ export function smallTargets(b, least, meant = []) {
     });
 }
 // The rules as one object, in the order the page defines them.
-export const TARGETS = { seenTogether, denseEnough, missingStyle, declared, smallTargets };
+export const TARGETS = {
+    seenTogether,
+    denseEnough,
+    missingStyle,
+    declared,
+    partlySeen,
+    smallTargets,
+};

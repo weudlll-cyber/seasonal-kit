@@ -7,6 +7,39 @@ applies it.
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-12-01
+
+A compact header brand on very narrow windows (owner decision of 2026-12-01) and three fixes from
+Bingo Royale.
+
+### Changed
+
+- **A compact header brand on very narrow windows** (K131): below 360 px the game's name is one
+  size step smaller (14 px at a 16 px root font, never under the text floor), so it stands in at
+  most two lines beside the emblem; the brand stays a 44 px target and nothing is cut (Bingo
+  Royale: "Seasonal Bingo Royale" took three lines at 320x568, the header 92 px high).
+- **`.sk-btn--big` is 64 px at least** at every root font, not `4rem` (128 px at 32 px): it grows
+  only as far as its own words and padding need, like every target since v0.42.1 (K14).
+
+### Fixed
+
+- The probe judges a control's size only where the control is whole: one partly scrolled out of its
+  box, or partly past the window's edge, is no longer reported in that look (Bingo Royale: a dense
+  list's link half scrolled out was judged against the control just past the edge). One of which
+  nothing is seen is judged as before.
+
+### Security
+
+- Development only: `cross-spawn` (through ESLint) 7.0.6 to 7.1.2 in the lockfile, for
+  GHSA-ghv9-86vm-4v8m (command injection on Windows, published 2026-12-01). It never reaches a
+  game; a game whose own lockfile holds an older one updates it there.
+
+### Migration, per game
+
+- **Every game** takes these three with its next task: look at the header's brand on a 320x568
+  window and at the big buttons at a 32 px root font; an allowance for a small link at a scroll
+  edge can go.
+
 ## [0.43.0] - 2026-11-30
 
 The open chat sheet on small phones, a false target finding, leaner sweeps for every game (owner
@@ -119,7 +152,9 @@ The numbers: 1 one set of floors, 2 floors that follow the root font, 3 text for
   roots' padding for tall letters (4), its per-screen `allow`s for text sizes (5, as
   `intendedTextSizes` with the decision's number) and for small targets (6, `intendedTargets`, the
   42 px card cells under K18, 2026-11-27), and its own hook for a changed root font where listening
-  to `sk-root-font` or a `ResizeObserver` does it (7).
+  to `sk-root-font` or a `ResizeObserver` does it (7). A game that already watches the root font
+  with a `ResizeObserver` needs no change for 7 and must not add a second listener (added in
+  v0.44.0).
 - **Seasonal Mini Games** takes 1: its 13 px texts, 40 px targets and 12 px badges rise to 14, 44
   and 14 px; look at its screens at 1024x600, 390x844 and 320x568. 2 to 7 with its next task.
 - **Seasonal Cases** and **Seasonal Party** take 1 to 7 with their next task. Their floors do not
@@ -2238,7 +2273,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.43.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.44.0...HEAD
+[0.44.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.43.0...v0.44.0
 [0.43.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.42.1...v0.43.0
 [0.42.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.42.0...v0.42.1
 [0.42.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.41.0...v0.42.0

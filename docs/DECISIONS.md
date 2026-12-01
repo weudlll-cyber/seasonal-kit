@@ -569,6 +569,9 @@ extra })` gives 200 `{ status: 'ready' }` or 503 `{ status: 'unavailable', reaso
 - **K123 — A covered row is not a visible one** (decided 2026-11-27, Bingo Royale's report). An
   item counts towards a floor (K116) only where nothing is painted over it, a scrolling box's
   sticky sign included.
+- **K131 — A compact header brand on very narrow windows** (decided 2026-12-01, for every game).
+  On very narrow windows (below 360 px) the header brand shows the emblem and the game's name in at
+  most two lines, the name one size step smaller; never under the text floor, never cut.
 - **K129 — One edge per layout switch, on the tighter side** (decided 2026-11-30, for every game;
   amends K128). A game's `edges` have one size just below each width or height where its layout
   switches, not the two either side: above the switch the layout has the room it asks for. Mini

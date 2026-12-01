@@ -13,7 +13,8 @@
  *                 (since v0.42.0): a fitted screen with a visually hidden label stays at scale 1,
  *                 and a first line's ascent above its line box is no clip, while a real one is.
  *                 A kit button at 16 and 32 px root font is 44 px or more, grows only as far as
- *                 its words need and cuts none of them (since v0.42.1).
+ *                 its words need and cuts none of them (since v0.42.1); the big button is 64 px or
+ *                 more at both, never doubled by the root font (since v0.44.0).
  * Depends on:     @playwright/test, @axe-core/playwright, ../src/testing, ./screens
  * Source:         new in the kit.
  */
@@ -216,7 +217,8 @@ for (const font of [16, 32]) {
         '<button type="button" class="sk-btn">Go</button>' +
         '<button type="button" class="sk-btn">Leave match</button>' +
         '<button type="button" class="own">OK</button>' +
-        '<button type="button" class="sk-theme-toggle" aria-label="Theme">T</button></div>',
+        '<button type="button" class="sk-theme-toggle" aria-label="Theme">T</button>' +
+        '<button type="button" class="sk-btn sk-btn--big">Go</button></div>',
     );
     for (const file of ['tokens', 'fit', 'shell', 'components']) {
       await page.addStyleTag({ content: shipped(`css/${file}.css`) });
@@ -230,7 +232,10 @@ for (const font of [16, 32]) {
       .locator('button')
       .evaluateAll((all) => all.map((b) => b.getBoundingClientRect().height));
     for (const high of heights) expect(high).toBeGreaterThanOrEqual(44);
-    const [short = 0, two = 0, own = 0] = heights;
+    const [short = 0, two = 0, own = 0, , big = 0] = heights;
+    // The big button: 64 px at least, and a short label does not double it with the root font.
+    expect(big).toBeGreaterThanOrEqual(64);
+    expect(big).toBeLessThan(80);
     // A short word asks for no more than its line: nothing like twice the target.
     expect(short).toBeLessThan(60);
     expect(own).toBeLessThan(60);

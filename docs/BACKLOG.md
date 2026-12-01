@@ -363,3 +363,6 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 - **128. A fade begun during the axe run was judged mid-fade** (Bingo Royale, 2026-11-27, BACKLOG
   95 left it open for a timer that starts after the stillness wait). Closed by v0.47.0: a contrast
   finding on motion is looked at again when still (`sweepAxe.ts`).
+- **129. A re-check could not choose its checks, and a match was played again for each screen**
+  (the owner, 2026-11-27). Closed by v0.47.0: `checks` and `sharedSetup` (`sweepChecks.ts`,
+  `sweepShare.ts`, `sweep.ts`).

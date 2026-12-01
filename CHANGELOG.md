@@ -27,6 +27,16 @@ below" sign, and smaller fixes.
   shows the sign and a short one does not (`scrollBox.test.tsx`), and the probe and the floors give
   the same counts with and without it (`showcase/scroll-box.spec.ts`, `wholeCount.test.ts`).
 
+- **Narrowed re-checks** (the owner's request of 2026-11-27): `checks` on a sweep chooses what a
+  run makes: `probe`, `floors`, `axe` (all its rules) and `contrast` (its colour-contrast rule
+  alone: the kit's `axeFinder` runs only that rule, and a finder of the game's own is filtered to
+  it); unset it is the full run as before. An unknown name or a choice that leaves nothing to check
+  is refused. A run without `floors` does not refuse a floor no look checks.
+- **One setup for several screens** (`sharedSetup`): screens that carry the same handle in
+  `shared` are looked at one after another from one run of it (once per window size with
+  `perSize`), at the place of the first of them: one match played, its screens looked at from it.
+  Both are exported from the testing entry.
+
 ### Fixed
 
 - **The call view is kept** (BACKLOG 74, K135): the dock keeps the call slot at one place in its
@@ -54,6 +64,9 @@ below" sign, and smaller fixes.
   kit's in its next task: the class `sk-scroll-box`, the attribute `data-sk-more`, and
   `--sk-scroll-gap` where its rows have a gap. Its allowance for a sign over the last row, if it
   has one, can go.
+- **Mini Games, Bingo Royale and Cases** may use `checks` for their re-checks and `sharedSetup`
+  where several screens are looked at from one match; ADOPTION shows both. The full run is
+  unchanged.
 - **Bingo Royale**: its look with animations switched off, which it ran to get a still page for
   axe, can go; the sweep's axe now looks again where a fade was running.
 - **A game that calls the scan with `blocking: true`** (none yet: before the first production) is

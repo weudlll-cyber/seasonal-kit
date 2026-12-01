@@ -13,22 +13,27 @@
  *                 transition began on it or around it, `trackMotion` and `movedAmong` in the page)
  *                 is not taken as it is: the sweep waits for stillness (./sweepMotion) and axe runs
  *                 once more for that look, and only what the second run finds is reported (axe
- *                 judged a colour mid-fade, which is no colour of the screen).
+ *                 judged a colour mid-fade, which is no colour of the screen). The finder may be
+ *                 asked for the contrast rule alone (`contrastOnly`, since v0.47.0), for a
+ *                 narrowed re-check (./sweepChecks).
  * Depends on:     ./sweepMotion; @playwright/test (types)
  * Source:         `axeFinder` moved from ./sweep (v0.43.0); seasonal-mini-games e2e/access.spec.ts
  *                 at 9e3c6f3 (the axe tags); the sheet's rule from Mini Games' report on v0.42.1.
  */
 import type { Page } from '@playwright/test';
-export type AxeFinder = (page: Page) => Promise<readonly string[]>;
+export interface AxeRun {
+    readonly contrastOnly?: boolean;
+}
+export type AxeFinder = (page: Page, run?: AxeRun) => Promise<readonly string[]>;
 export declare const AXE_TAGS: string[];
 export declare const AXE_LANDMARK_RULES: string[];
 interface AxeLike {
     options(run: {
         runOnly: {
-            type: 'tag';
+            type: 'tag' | 'rule';
             values: string[];
         };
-        rules: Record<string, {
+        rules?: Record<string, {
             enabled: boolean;
         }>;
     }): AxeLike;

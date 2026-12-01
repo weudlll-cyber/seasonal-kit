@@ -13,7 +13,9 @@
  *                 transition began on it or around it, `trackMotion` and `movedAmong` in the page)
  *                 is not taken as it is: the sweep waits for stillness (./sweepMotion) and axe runs
  *                 once more for that look, and only what the second run finds is reported (axe
- *                 judged a colour mid-fade, which is no colour of the screen).
+ *                 judged a colour mid-fade, which is no colour of the screen). The finder may be
+ *                 asked for the contrast rule alone (`contrastOnly`, since v0.47.0), for a
+ *                 narrowed re-check (./sweepChecks).
  * Depends on:     ./sweepMotion; @playwright/test (types)
  * Source:         `axeFinder` moved from ./sweep (v0.43.0); seasonal-mini-games e2e/access.spec.ts
  *                 at 9e3c6f3 (the axe tags); the sheet's rule from Mini Games' report on v0.42.1.
@@ -22,7 +24,12 @@ import type { Page } from '@playwright/test';
 
 import { motionEnded } from './sweepMotion.js';
 
-export type AxeFinder = (page: Page) => Promise<readonly string[]>;
+// What a run asks of the finder (since v0.47.0): all of axe's rules, or the contrast rule alone.
+export interface AxeRun {
+  readonly contrastOnly?: boolean;
+}
+
+export type AxeFinder = (page: Page, run?: AxeRun) => Promise<readonly string[]>;
 
 // What axe checks in a sweep: the WCAG 2.0 to 2.2 A and AA rules, and the two rules about
 // landmarks that the docked screen is held to in the kit's own browser check (since v0.39.0).
@@ -33,8 +40,8 @@ export const AXE_LANDMARK_RULES = ['region', 'landmark-main-is-top-level'];
 interface AxeLike {
   // A method, so a builder whose options are typed more narrowly fits.
   options(run: {
-    runOnly: { type: 'tag'; values: string[] };
-    rules: Record<string, { enabled: boolean }>;
+    runOnly: { type: 'tag' | 'rule'; values: string[] };
+    rules?: Record<string, { enabled: boolean }>;
   }): AxeLike;
   exclude: (selector: string) => AxeLike;
   analyze: () => Promise<{
@@ -134,11 +141,14 @@ async function runOnce(
   page: Page,
   builder: new (input: { page: Page }) => AxeLike,
   options: AxeFinderOptions,
+  run: AxeRun,
 ): Promise<Run> {
-  const tagged = new builder({ page }).options({
-    runOnly: { type: 'tag', values: AXE_TAGS },
-    rules: Object.fromEntries(AXE_LANDMARK_RULES.map((id) => [id, { enabled: true }])),
-  });
+  const rules = Object.fromEntries(AXE_LANDMARK_RULES.map((id) => [id, { enabled: true }]));
+  const tagged = new builder({ page }).options(
+    run.contrastOnly === true
+      ? { runOnly: { type: 'rule', values: ['color-contrast'] } }
+      : { runOnly: { type: 'tag', values: AXE_TAGS }, rules },
+  );
   await page.evaluate(trackMotion);
   const result = await (options.exclude ?? [])
     .reduce((axe, selector) => axe.exclude(selector), tagged)
@@ -159,12 +169,12 @@ export function axeFinder(
   builder: new (input: { page: Page }) => AxeLike,
   options: AxeFinderOptions = {},
 ): AxeFinder {
-  return async (page) => {
-    const first = await runOnce(page, builder, options);
+  return async (page, run = {}) => {
+    const first = await runOnce(page, builder, options, run);
     if (!first.movedContrast) return first.lines;
     // A colour read mid-fade is no colour of the screen: once it is still, look again, and take
     // only what the second look finds.
     await motionEnded(page);
-    return (await runOnce(page, builder, options)).lines;
+    return (await runOnce(page, builder, options, run)).lines;
   };
 }

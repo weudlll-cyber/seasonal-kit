@@ -74,11 +74,11 @@ export function movedAmong(selectors) {
     });
 }
 // One axe run on this page, its findings worded, and whether its contrast findings sat on motion.
-async function runOnce(page, builder, options) {
-    const tagged = new builder({ page }).options({
-        runOnly: { type: 'tag', values: AXE_TAGS },
-        rules: Object.fromEntries(AXE_LANDMARK_RULES.map((id) => [id, { enabled: true }])),
-    });
+async function runOnce(page, builder, options, run) {
+    const rules = Object.fromEntries(AXE_LANDMARK_RULES.map((id) => [id, { enabled: true }]));
+    const tagged = new builder({ page }).options(run.contrastOnly === true
+        ? { runOnly: { type: 'rule', values: ['color-contrast'] } }
+        : { runOnly: { type: 'tag', values: AXE_TAGS }, rules });
     await page.evaluate(trackMotion);
     const result = await (options.exclude ?? [])
         .reduce((axe, selector) => axe.exclude(selector), tagged)
@@ -96,13 +96,13 @@ async function runOnce(page, builder, options) {
     return { lines, movedContrast: moved.length > 0 };
 }
 export function axeFinder(builder, options = {}) {
-    return async (page) => {
-        const first = await runOnce(page, builder, options);
+    return async (page, run = {}) => {
+        const first = await runOnce(page, builder, options, run);
         if (!first.movedContrast)
             return first.lines;
         // A colour read mid-fade is no colour of the screen: once it is still, look again, and take
         // only what the second look finds.
         await motionEnded(page);
-        return (await runOnce(page, builder, options)).lines;
+        return (await runOnce(page, builder, options, run)).lines;
     };
 }

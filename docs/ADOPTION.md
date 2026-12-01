@@ -65,8 +65,37 @@ By default each screen is seen at all five with a 16 and a 32 px root font in li
   `.github/workflows/sweep.yml`, give it the game's sweep command, and take the sweep out of the
   push and pull-request runs.
 - **Every theme at every size**, as before v0.41.0: `themes: ['light', 'dark']`.
-- **A re-check** (HANDBOOK "A screen meant to fit"): `sizes`, `themes: ['light']` and
-  `axe: false`.
+- **A re-check** (HANDBOOK "A screen meant to fit"): `sizes`, `themes: ['light']` and `checks`
+  (since v0.47.0). `checks` names what the run makes: `probe`, `floors`, `axe` (all of its rules) and
+  `contrast` (its colour-contrast rule alone); unset, it is the full run. A size or spacing fix is
+  re-checked with `checks: ['probe', 'floors']`, a colour with `checks: ['contrast']`:
+
+  ```ts
+  await sweep(page, screens, {
+    axe: axeFinder(AxeBuilder),
+    sizes: [{ width: 320, height: 568 }, ...where the finding appeared],
+    themes: ['light'],
+    checks: ['probe', 'floors'],
+  });
+  ```
+
+  A floor of a size the narrowed walk does not look at is left out and said, as before; a run
+  without `floors` does not look at floors at all.
+
+- **One setup for several screens** (since v0.47.0): a match played once, its result, its recap and
+  its history looked at from it. Make the setup with `sharedSetup` and give the same handle to
+  each screen; the sweep runs it once, looks at those screens one after another, and puts them
+  where the first of them stands. `{ perSize: true }` runs it before each window size's looks, as
+  `setupPerSize` does. A screen has its own `setup` or a shared one, not both.
+
+  ```ts
+  const played = sharedSetup(async (page) => playOneMatch(page), { perSize: true });
+  const screens = [
+    { name: 'result', open: openResult, shared: played },
+    { name: 'recap', open: openRecap, shared: played },
+    { name: 'history', open: openHistory, shared: played },
+  ];
+  ```
 
 ## Seasonal Mini Games
 

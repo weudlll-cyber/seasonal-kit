@@ -1,8 +1,10 @@
 import { probe } from './probe.js';
 import { notVisible } from './probeBase.js';
 import { applyTheme, SWEEP_SIZES } from './screens.js';
+import { checksOf } from './sweepChecks.js';
 import { floorLines, leftOut, uncheckedFloors } from './sweepFloors.js';
 import { motionEnded, stillMoving } from './sweepMotion.js';
+import { setupGroups, unitsOf } from './sweepShare.js';
 // The probe's answer as report lines.
 function linesOf(seen) {
     const named = (label, list) => list.map((item) => `${label}: ${item}`);
@@ -30,15 +32,23 @@ async function motionLines(page, meant = []) {
     return typeof moving === 'string' ? [stillMoving(moving)] : [];
 }
 // axe's findings, on a screen that came to rest again: the probe takes its time, and a fade a
-// game's timer starts meanwhile would be judged as poor contrast.
-async function axeLines(page, axe, meant = []) {
-    if (axe === false)
+// game's timer starts meanwhile would be judged as poor contrast. `contrast` asks for that rule
+// alone (the kit's finder runs only it; a finder of the game's own is filtered to it).
+async function axeLines(page, axe, mode, meant = []) {
+    if (axe === false || mode === false)
         return [];
     const moving = await motionLines(page, meant);
-    return [...moving, ...(await axe(page)).map((v) => `axe: ${v}`)];
+    if (mode === 'full')
+        return [...moving, ...(await axe(page)).map((v) => `axe: ${v}`)];
+    const seen = await axe(page, { contrastOnly: true });
+    return [
+        ...moving,
+        ...seen.filter((v) => v.startsWith('color-contrast:')).map((v) => `axe: ${v}`),
+    ];
 }
 // One screen in one look: opened afresh, so a layout that measures on load sees the real size.
-async function findingsOf(page, screen, look, options) {
+async function findingsOf(page, screen, look, run) {
+    const { options, checks } = run;
     await page.setViewportSize(look.size);
     const where = `${screen.name} ${sizeName(look.size)} ${String(look.font)}px ${look.theme}`;
     // A screen that does not open is a finding of its own; the others are still seen.
@@ -61,9 +71,11 @@ async function findingsOf(page, screen, look, options) {
     // The wait's quiet moment gives resize observers their frames to run and paint, too.
     const found = [
         ...(await motionLines(page, screen.intendedMotion)),
-        ...linesOf(await probe(page, options.targetPx, screen.intendedOverlaps, options)),
-        ...(await floorLines(page, screen.floors ?? [], look)),
-        ...(await axeLines(page, options.axe, screen.intendedMotion)),
+        ...(checks.probe
+            ? linesOf(await probe(page, options.targetPx, screen.intendedOverlaps, options))
+            : []),
+        ...(checks.floors ? await floorLines(page, screen.floors ?? [], look) : []),
+        ...(await axeLines(page, options.axe, checks.axe, screen.intendedMotion)),
     ];
     // The same part may still move at both waits: said once.
     return [...new Set(found)]
@@ -84,31 +96,33 @@ function looksOf(options) {
     const walked = sizes.flatMap((size) => fonts.flatMap((font) => themes.map((theme) => ({ size, font, theme }))));
     return own ? walked : [...walked, ...DARK_LOOKS.filter((dark) => fonts.includes(dark.font))];
 }
-// The looks one run of a screen's setup serves: all of them, or each window size's.
-function setupGroups(screen, looks) {
-    if (screen.setupPerSize !== true)
-        return [looks];
-    const bySize = new Map();
-    for (const look of looks) {
-        const size = sizeName(look.size);
-        bySize.set(size, [...(bySize.get(size) ?? []), look]);
+// The setup of a unit of screens: a shared one, or the one screen's own.
+function setupOf(unit) {
+    const first = unit[0];
+    if (first?.shared !== undefined) {
+        return { ...first.shared, what: unit.map((s) => s.name).join(', ') };
     }
-    return [...bySize.values()];
+    return { run: first?.setup, perSize: first?.setupPerSize === true, what: first?.name ?? '' };
 }
-// Every look of one screen, each group after its setup.
-async function screenFindings(page, screen, looks, options) {
+// Every look of the screens of one unit (one screen, or those of one shared setup), each group of
+// looks after one run of the setup.
+async function unitFindings(page, unit, looks, run) {
     const findings = [];
-    for (const group of setupGroups(screen, looks)) {
+    const setup = setupOf(unit);
+    const kind = unit[0]?.shared === undefined ? 'its setup' : 'its shared setup';
+    for (const group of setupGroups(setup.perSize, looks)) {
         try {
-            await screen.setup?.(page);
+            await setup.run?.(page);
         }
         catch (error) {
-            const at = screen.setupPerSize === true ? ` ${group.map((l) => sizeName(l.size))[0] ?? ''}` : '';
-            findings.push(`${screen.name}${at}: its setup failed: ${firstLine(error)}`);
+            const at = setup.perSize ? ` ${group.map((l) => sizeName(l.size))[0] ?? ''}` : '';
+            findings.push(`${setup.what}${at}: ${kind} failed: ${firstLine(error)}`);
             continue;
         }
-        for (const look of group)
-            findings.push(...(await findingsOf(page, screen, look, options)));
+        for (const screen of unit) {
+            for (const look of group)
+                findings.push(...(await findingsOf(page, screen, look, run)));
+        }
     }
     return findings;
 }
@@ -131,10 +145,13 @@ export async function sweep(page, screens, options) {
     // Nothing to look at would pass every time.
     if (screens.length === 0 || looks.length === 0)
         throw new Error('the sweep has nothing to see');
-    refuseUnchecked(screens, looks, options);
+    const checks = checksOf(options.checks, options.axe !== false);
+    // A floor no look checks would pass for ever; a run that leaves the floors out checks none.
+    if (checks.floors)
+        refuseUnchecked(screens, looks, options);
     const findings = [];
-    for (const screen of screens) {
-        findings.push(...(await screenFindings(page, screen, looks, options)));
+    for (const unit of unitsOf(screens)) {
+        findings.push(...(await unitFindings(page, unit, looks, { options, checks })));
     }
     if (findings.length > 0) {
         throw new Error(`the sweep found ${String(findings.length)}:\n${findings.join('\n')}`);

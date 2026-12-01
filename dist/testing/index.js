@@ -22,3 +22,4 @@ export { startPreview } from './preview.js';
 export { startWebsiteStandIn } from './websiteStandIn.js';
 export { sweep } from './sweep.js';
 export { axeFinder } from './sweepAxe.js';
+export { sharedSetup } from './sweepShare.js';

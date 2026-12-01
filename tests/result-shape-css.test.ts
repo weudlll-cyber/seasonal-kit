@@ -1,13 +1,17 @@
 /**
  * @file   tests/result-shape-css.test.ts
- * @brief  css/frames.css lays the result out without a reveal in one column, and styles the
- *         middle card as the "more" card (v0.15.0).
+ * @brief  css/frames.css lays the result out without a reveal in one column, styles the
+ *         middle card as the "more" card (v0.15.0), and lets the first part grow where the text is
+ *         large for the place (v0.47.0).
  *
  * Responsibility: the rule for `data-sk-reveal='none'` has one column and the head and places
  *                 areas only, and comes after the desktop media block, so on a wide screen it
  *                 wins over the two-column rule (equal specificity, the later one). The middle
  *                 card shares the "more" card's rule, so both look alike. The two-column rule
- *                 for a result with a reveal is unchanged.
+ *                 for a result with a reveal is unchanged. The result is a size container and, last
+ *                 in the file, a container query in rem (with a px minimum, so it never applies at
+ *                 100 %) gives its first part `height: auto`; the browser measures it at 200 %
+ *                 (showcase/large.spec.ts).
  * Depends on:     vitest, node:fs
  * Source:         docs/concepts/result-frame.md (points 1 and 2).
  */
@@ -51,5 +55,24 @@ describe('the middle card', () => {
     // The card's chrome is written once: no other rule of the three repeats it.
     const result = css.slice(css.indexOf('.sk-result {'));
     expect(result.match(/border-radius:\s*var\(--sk-radius-card\)/g)).toHaveLength(1);
+  });
+});
+
+describe('the first part at large text in a narrow place (BACKLOG 73)', () => {
+  const query =
+    /@container sk-result \(([^{]*)\)\s*\{\s*\.sk-result-first\s*\{\s*height:\s*auto;/.exec(css);
+
+  it('asks the result, in rem with a px minimum so it never applies at 100 %', () => {
+    expect(css).toMatch(/\.sk-result\s*\{[^}]*container:\s*sk-result \/ inline-size;/);
+    const text = query?.[1] ?? '';
+    expect(text).toContain('max-width: 16rem');
+    expect(text).toMatch(/max-width: 21rem\) and \(min-width: 340px/);
+    expect(text).toMatch(/max-width: 50rem\) and \(min-width: 801px/);
+  });
+
+  it('comes after the fixed height, so it wins at equal specificity', () => {
+    expect(css.indexOf('@container sk-result')).toBeGreaterThan(
+      css.indexOf('height: calc(100dvh - var(--sk-result-top))'),
+    );
   });
 });

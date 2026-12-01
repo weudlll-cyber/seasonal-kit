@@ -57,6 +57,13 @@ below" sign, and smaller fixes.
   timer started while axe read the page), the sweep waits for stillness and runs axe once more for
   that look, and only what the second run finds is reported. A finding of another rule, or on an
   element that did not move, is taken as it is. `axeFinder` does it; nothing to declare.
+- **The result's first part grows with its content at large text in a narrow place** (BACKLOG 73):
+  `.sk-result-first` was one screen high (`100dvh` less the bar) wherever the layout is a board's,
+  which cut its content at 200 % text. `.sk-result` is now a size container, and a container query
+  in rem (under 16 rem wide; under 21 rem and yet over 340 px; under 50 rem and yet over 801 px; the
+  px minimums keep it from ever applying at 100 %) gives the part `height: auto`. Measured at 200 %
+  at the five sweep sizes (`showcase/large.spec.ts`, a board result with a reveal and eight long
+  placings): nothing is cut; at 100 % the part is as high as before.
 
 ### Migration, per game
 
@@ -67,6 +74,11 @@ below" sign, and smaller fixes.
 - **Mini Games, Bingo Royale and Cases** may use `checks` for their re-checks and `sharedSetup`
   where several screens are looked at from one match; ADOPTION shows both. The full run is
   unchanged.
+- **Mini Games**: its rule `.match-result-page .sk-result .sk-result-first.sk-result-first {
+height: auto }` in `round/largeText.css` and `largeTextResult.css` (the container queries around
+  it) can go; check the result at 320x568 and 1280x720 with a 32 px root font. A game that lays out
+  `.sk-result` as an item whose width came from its content gives it a width: the frame is a
+  container of its inline size now.
 - **Bingo Royale**: its look with animations switched off, which it ran to get a still page for
   axe, can go; the sweep's axe now looks again where a fade was running.
 - **A game that calls the scan with `blocking: true`** (none yet: before the first production) is

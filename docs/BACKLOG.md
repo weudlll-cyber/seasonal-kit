@@ -29,11 +29,6 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   `OriginChatFrame` is local development only (K32). Done when: the owner takes it up, and the
   kit has it with a test and a security pass.
 
-- **73. The result's first part keeps its height in a narrow place at large text** (seen
-  2026-11-27 in Mini Games' `round/largeText.css`, which sets it to `auto`; `css/frames.css`
-  `.sk-result-first`, board layout). Not among the findings of this release. Done when: the part
-  grows with its content there, measured at 200 %, and the game's rule can go.
-
 - **89. The cosign pin is bumped by hand** (v0.39.0, 2026-11-27). Renovate does not read the
   version and checksums in `ops/lib/image.sh`. Done when: a rule or Renovate keeps the pin. (Its
   other half, a real run of the commit check, passed with v0.39.1, item 93.)
@@ -366,3 +361,6 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 - **129. A re-check could not choose its checks, and a match was played again for each screen**
   (the owner, 2026-11-27). Closed by v0.47.0: `checks` and `sharedSetup` (`sweepChecks.ts`,
   `sweepShare.ts`, `sweep.ts`).
+- **73. The result's first part kept its height in a narrow place at large text** (seen
+  2026-11-27 in Mini Games' `round/largeText.css`). Closed by v0.47.0: a container query gives it
+  `height: auto` there (`frames.css`, `showcase/large.spec.ts`, measured at 200 %).

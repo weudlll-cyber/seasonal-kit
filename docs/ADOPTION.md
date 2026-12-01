@@ -371,7 +371,7 @@ Each step pins the newest tag; a step never mixes two tags.
 
 ### Since v0.47.0
 
-- **v0.47.0** (CHANGELOG, "Migration, per game"): with its next task: the call slot needs no change (the view is kept), and `ScrollBox` is there for a box of its own that scrolls. Only on the owner's word.
+- **v0.47.0** (CHANGELOG, "Migration, per game"): with its next task: its rule for `.sk-result-first` at large text (`round/largeText.css`, `largeTextResult.css`: `height: auto` in a narrow place) goes, the frame does it itself (look at the result at 320x568 and at 1280x720 with a 32 px root font); the call slot needs no change (the view is kept), and `ScrollBox` is there for a box of its own that scrolls. Only on the owner's word.
 
 ## Seasonal Bingo Royale
 

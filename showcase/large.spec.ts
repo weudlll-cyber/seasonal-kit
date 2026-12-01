@@ -114,6 +114,19 @@ for (const [width, height] of SIZES) {
 
     test(`the start card hides nothing: ${at}`, async ({ page }) => {
       await open(page, 'card', [width, height], font);
+      // The box makes itself a Tab stop in a ResizeObserver callback (`useScrollTabStop`), which
+      // comes with a frame after the layout: two frames, then measure (it failed once in CI when
+      // the measure came first).
+      await page.evaluate(
+        () =>
+          new Promise<void>((done) => {
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                done();
+              });
+            });
+          }),
+      );
       const seen = await card(page);
       report(`card ${at}`, seen);
       expect([seen.above, seen.unreachable]).toEqual([0, 0]);

@@ -12,7 +12,10 @@
  *                   v0.34.0: the secret never reaches the website);
  *                 - `/login?next=` sets that cookie for the member the test chose (`signInAs`) and
  *                   returns to a local `next` under `/games/`;
- *                 - `/api/public/season`, `/media/step-icons/<32 hex>.webp`;
+ *                 - `/api/public/season`, `/media/step-icons/<32 hex>.webp`; the account-changes
+ *                   feed with nothing in it (since v0.46.0); `/login?as=<id>` signs in the member
+ *                   named, for that browser alone; with the option `framed`, `/preview/` shows the
+ *                   game under a switch between the members (./standInSwitch, since v0.46.0);
  *                 - `/embed/chat?room=`, `/embed/call/<id>` and `/embed/call/shared`
  *                   (./standInFrames);
  *                 - every other path under a game's base goes to its app, WebSockets too.
@@ -23,7 +26,8 @@
  *                 connection is kept. A login page of its own is the game's to test.
  *                 ./preview (since v0.40.0) puts it before a game's dev server.
  *                 Test code only; it holds no real session and signs in whoever the test names.
- * Depends on:     node:http, ./standInContract, ./standInFrames, ./standInProxy
+ *                 The website's own routes are in ./standInSite (moved there in v0.46.0).
+ * Depends on:     node:http, ./standInContract, ./standInProxy, ./standInSite
  * Source:         new in the kit (K74), the contract half of seasonal-mini-games
  *                 e2e/websiteStub.ts at 9e3c6f3, seasonal-cases e2e/websiteStub.ts at 073f9ad and
  *                 seasonal-bingo-royale e2e/websiteStack.ts at 8d20904. Their databases, nginx
@@ -34,22 +38,9 @@ import http, { type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { Duplex } from 'node:stream';
 
-import { safeNext } from '../server/returnPath.js';
-import {
-  authorize,
-  checkOpenRounds,
-  seasonFeed,
-  type OpenRoundsRead,
-  type StandInMember,
-} from './standInContract.js';
-import { framePage, FRAME_MESSAGES } from './standInFrames.js';
-import {
-  appHeaders,
-  forward,
-  forwardUpgrade,
-  type ProxyTarget,
-  type StandInGame,
-} from './standInProxy.js';
+import { checkOpenRounds, type OpenRoundsRead, type StandInMember } from './standInContract.js';
+import { appHeaders, forward, forwardUpgrade, type StandInGame } from './standInProxy.js';
+import { asked, send, targetOf, website, type StandInState } from './standInSite.js';
 
 export interface StandInOptions {
   // By slug: the games switched on at the stand-in.
@@ -61,6 +52,8 @@ export interface StandInOptions {
   readonly port?: number;
   // A call the shared view says is live as it loads (since v0.40.0). Default: it says nothing.
   readonly sharedCall?: number;
+  // The slug of a game to show under a switch between the members, at `/preview/` (since v0.46.0).
+  readonly framed?: string;
 }
 
 export interface WebsiteStandIn {
@@ -75,145 +68,7 @@ export interface WebsiteStandIn {
   readonly close: () => Promise<void>;
 }
 
-// Every step icon: the stand-in's own plain shape, a blue-grey diamond on 64 x 64 (the website's
-// size), so a header and a board show something. No Seasonal Tokens drawing.
-const ICON = Buffer.from(
-  'UklGRsAAAABXRUJQVlA4TLMAAAAvP8APEA8wiqM3qvMf8HBU27bT0Bki4UtBGkhDChIYpt+Uc7KQENF/Rm7bONKctsopr6jOnLUmW0v2kRwTuRTymMlrIQmlSQ1p0kKajJAmE6RJgTSZIU0WShNKkxpSBN9/jJAi+OVHgRTBXz8WShNKk3oj7U7Gg0wXUh5kNr7wK/6R87se1ed6Xb/74f64X+6f+6n+ut/uv+fh+Xhenp/nqfl63p6/98H74X3x/vzZpxOnAgA=',
-  'base64',
-);
-
-// The one folder a login may return to.
-const GAMES = '/games/';
-
-interface State {
-  readonly options: StandInOptions;
-  origin: string;
-  chosen: number | null;
-}
-
-const targetOf = (state: State, path: string): ProxyTarget | null => {
-  const slug = /^\/games\/([a-z0-9-]+)(?:\/|$)/.exec(path)?.[1] ?? '';
-  const game = Object.hasOwn(state.options.games, slug) ? state.options.games[slug] : undefined;
-  return game === undefined ? null : { game, base: `/games/${slug}` };
-};
-
-// The member the browser's website cookie names.
-function memberOf(state: State, request: IncomingMessage): StandInMember | null {
-  const id = /(?:^|;\s*)(?:__Host-)?se\.sid=(\d+)/.exec(request.headers.cookie ?? '')?.[1];
-  return state.options.members?.find((m) => String(m.id) === id) ?? null;
-}
-
-const asked = (state: State, request: IncomingMessage, original: string | undefined) =>
-  authorize(
-    {
-      method: 'GET',
-      originalMethod: original,
-      origin: request.headers.origin,
-      siteOrigin: state.origin,
-    },
-    memberOf(state, request),
-  );
-
-function send(response: ServerResponse, status: number, type: string, body: string | Buffer): void {
-  response.writeHead(status, { 'content-type': type });
-  response.end(body);
-}
-
-function login(state: State, url: URL, response: ServerResponse): void {
-  // The kit's own return-path rule, under the games' folder; anything else goes to its start.
-  const next = safeNext(url.searchParams.get('next'), GAMES);
-  const cookie =
-    state.chosen === null ? [] : [`se.sid=${String(state.chosen)}; Path=/; SameSite=Lax`];
-  response.writeHead(302, {
-    location: `${GAMES}${next.slice(GAMES.length)}`,
-    'set-cookie': cookie,
-  });
-  response.end();
-}
-
-// `GET /api/games/<slug>/authorize`: a game switched off answers 404.
-function authorizeRoute(
-  state: State,
-  request: IncomingMessage,
-  slug: string,
-  response: ServerResponse,
-): void {
-  const target = targetOf(state, `/games/${slug}`);
-  if (target === null) {
-    response.writeHead(404, { 'cache-control': 'no-store' }).end();
-    return;
-  }
-  // The proxy's secret must never reach the website: a request that carries it is refused.
-  if (request.headers[target.game.secretHeader.toLowerCase()] !== undefined) {
-    response.writeHead(500, { 'cache-control': 'no-store' }).end();
-    return;
-  }
-  const original = request.headers['x-original-method'];
-  const answer = authorize(
-    {
-      method: request.method ?? 'GET',
-      originalMethod: typeof original === 'string' ? original : undefined,
-      origin: request.headers.origin,
-      siteOrigin: state.origin,
-    },
-    memberOf(state, request),
-  );
-  response.writeHead(answer.status, answer.headers).end();
-}
-
-// The chat's and the call's frames; false for any other path.
-function frames(
-  state: State,
-  request: IncomingMessage,
-  url: URL,
-  response: ServerResponse,
-): boolean {
-  const signedIn = memberOf(state, request) !== null;
-  const call = /^\/embed\/call\/([1-9]\d{0,9}|shared)$/.exec(url.pathname)?.[1];
-  let page: string;
-  if (url.pathname === '/embed/chat') {
-    const room = url.searchParams.get('room');
-    page = framePage('chat', { ...FRAME_MESSAGES.chat.ready, room, signedIn });
-  } else if (call === 'shared') {
-    const live = state.options.sharedCall;
-    page = framePage(
-      'call',
-      live === undefined ? null : { ...FRAME_MESSAGES.call.ready, call: live, signedIn },
-    );
-  } else if (call !== undefined) {
-    page = framePage('call', { ...FRAME_MESSAGES.call.ready, call: Number(call), signedIn });
-  } else {
-    return false;
-  }
-  send(response, 200, 'text/html; charset=utf-8', page);
-  return true;
-}
-
-// The website's own routes; false when the path is not one of them.
-function website(
-  state: State,
-  request: IncomingMessage,
-  url: URL,
-  response: ServerResponse,
-): boolean {
-  const path = url.pathname;
-  const slug = /^\/api\/games\/([a-z0-9-]+)\/authorize$/.exec(path)?.[1];
-  if (slug !== undefined) {
-    authorizeRoute(state, request, slug, response);
-  } else if (path === '/login') {
-    login(state, url, response);
-  } else if (path === '/api/public/season') {
-    response.setHeader('cache-control', 'public, max-age=60');
-    send(response, 200, 'application/json', JSON.stringify(seasonFeed(Date.now())));
-  } else if (/^\/media\/step-icons\/[0-9a-f]{32}\.webp$/.test(path)) {
-    send(response, 200, 'image/webp', ICON);
-  } else {
-    return frames(state, request, url, response);
-  }
-  return true;
-}
-
-function handle(state: State, request: IncomingMessage, response: ServerResponse): void {
+function handle(state: StandInState, request: IncomingMessage, response: ServerResponse): void {
   const url = new URL(request.url ?? '/', 'http://stand-in');
   if (website(state, request, url, response)) return;
   const target = targetOf(state, url.pathname);
@@ -229,7 +84,7 @@ function handle(state: State, request: IncomingMessage, response: ServerResponse
   forward(request, response, target.game.app, headers);
 }
 
-function upgrade(state: State, request: IncomingMessage, socket: Duplex): void {
+function upgrade(state: StandInState, request: IncomingMessage, socket: Duplex): void {
   const target = targetOf(state, new URL(request.url ?? '/', 'http://stand-in').pathname);
   if (target === null) {
     socket.destroy();
@@ -241,7 +96,7 @@ function upgrade(state: State, request: IncomingMessage, socket: Duplex): void {
 }
 
 async function readOpenRounds(
-  state: State,
+  state: StandInState,
   slug: string,
   publicOrigin = state.origin.replace(/^http:/, 'https:'),
 ): Promise<OpenRoundsRead> {
@@ -254,7 +109,7 @@ async function readOpenRounds(
 }
 
 export async function startWebsiteStandIn(options: StandInOptions): Promise<WebsiteStandIn> {
-  const state: State = { options, origin: '', chosen: null };
+  const state: StandInState = { options, origin: '', chosen: null };
   const server = http.createServer((request, response) => {
     handle(state, request, response);
   });

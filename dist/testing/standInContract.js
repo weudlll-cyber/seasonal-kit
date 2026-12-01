@@ -27,6 +27,30 @@ export function authorize(request, member) {
         },
     };
 }
+// The id in the website's session cookie (`se.sid`) of a request, or undefined (since v0.46.0).
+export function sessionMemberId(cookie) {
+    return /(?:^|;\s*)(?:__Host-)?se\.sid=(\d+)/.exec(cookie ?? '')?.[1];
+}
+// `GET /api/games/<slug>/account-changes?since=<cursor>` with nothing to report (since v0.46.0):
+// the website's shape, `{ changes, next }`, where `next` is the cursor to ask with next time, here
+// the one asked with. A cursor that is no number of at most 15 digits is refused as the website
+// refuses it. The sync token is the game's proof at the real website; the stand-in is reachable
+// from this computer only and takes any.
+export function accountFeed(since) {
+    const cursor = since ?? '0';
+    if (!/^\d{1,15}$/.test(cursor)) {
+        return {
+            status: 400,
+            body: {
+                error: {
+                    code: 'invalid_cursor',
+                    message: 'since must be a cursor from an earlier answer.',
+                },
+            },
+        };
+    }
+    return { status: 200, body: { changes: [], next: String(Number(cursor)) } };
+}
 const DAY_MS = 86_400_000;
 const day = (at) => new Date(at).toISOString().slice(0, 10);
 export function seasonFeed(now) {

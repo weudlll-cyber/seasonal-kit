@@ -342,3 +342,19 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   v0.44.0: its size is judged where it is whole (`probeTargets.ts`).
 - **120. The 0.42.0 migration did not say a game with a `ResizeObserver` has nothing to change**
   (Bingo, v0.42.1). Closed by v0.44.0 (CHANGELOG 0.42.0, point 7).
+- **121. The preview signed in one member** (Cases: a host cannot pick a case, so the players' side
+  never showed; Mini Games: a round needs two players; 2026-11-27 to 2026-12-01). Closed by v0.46.0:
+  a list of members, a switch in the preview's own frame, a window of its own for each
+  (`preview.ts`, `standInSwitch.ts`, K134).
+- **122. A preview opened before the game answered showed a bare "the game does not answer"**
+  (Cases, Mini Games). Closed by v0.46.0: a wait page that asks again by itself
+  (`standInProxy.ts`).
+- **123. The stand-in served no account feed, so Mini Games logged a failure again and again**
+  (Mini Games). Closed by v0.46.0: an empty, valid feed (`standInContract.ts`, `standInSite.ts`).
+- **124. A game could start the preview only by wrapping the command line** (Cases). Closed by
+  v0.46.0: `startPreview` and its types in the testing entry (`index.ts`).
+- **125. ADOPTION did not name the variables of Cases' and Bingo's previews or how each seeds a
+  finished match; its "Where Bingo stands" was two releases old** (Cases, Bingo). Closed by
+  v0.46.0 (ADOPTION.md, "The local preview" of each game).
+- **126. Two things a held clock stops were not written down** (Cases, 2026-11-27: `watchFit` and
+  axe). Closed by v0.46.0 (HANDBOOK.md, "A held clock").

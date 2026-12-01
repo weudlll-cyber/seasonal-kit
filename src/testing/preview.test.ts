@@ -4,9 +4,12 @@
  *         the game, the call's stand-in, and a clean stop (K124).
  *
  * Responsibility: wrong or missing options are refused with a sentence and nothing starts, the
- *                 secret never printed; the address signs the test member in and leads to the
- *                 game's website sign-in, which receives the member's identity and the secret and
- *                 no e-mail address; the shared view says a live call; the command says what to
+ *                 secret never printed; the members are the two defaults, the ones named, or the
+ *                 one `--role` and `--can-host` describe; a single member's address signs them in
+ *                 and leads to the game's website sign-in, which receives the member's identity
+ *                 and the secret and no e-mail address; with several the address is the switch
+ *                 page and each member has an address of their own (the switch itself:
+ *                 ./standInSwitch.test); the shared view says a live call; the command says what to
  *                 open, refuses a taken port and closes when stopped. The game is a tiny local
  *                 server.
  * Depends on:     vitest, node:http
@@ -17,7 +20,7 @@ import type { AddressInfo } from 'node:net';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { previewSettings, runPreview, startPreview } from './preview.js';
+import { DEFAULT_MEMBERS, previewSettings, runPreview, startPreview } from './preview.js';
 
 let app: http.Server;
 let appAddress = '';
@@ -58,17 +61,33 @@ const args = (more: Record<string, string> = {}): string[] =>
   }).flatMap(([name, value]) => [`--${name}`, value]);
 
 describe('previewSettings', () => {
-  it('reads the options, with port 4400 and a plain member by default', () => {
+  it('reads the options, with port 4400 and a host and a player by default', () => {
     expect(previewSettings(args(), env)).toMatchObject({
       slug: 'mini-games',
       app: appAddress,
       secret: SECRET,
       port: 4400,
-      role: 'member',
-      canHost: false,
+      members: DEFAULT_MEMBERS,
     });
+    expect(DEFAULT_MEMBERS.map((m) => m.canHost)).toEqual([true, false]);
+  });
+
+  it('keeps the one member of --role and --can-host, as before v0.46.0', () => {
     const host = [...args({ role: 'organiser' }), '--can-host'];
-    expect(previewSettings(host, env)).toMatchObject({ role: 'organiser', canHost: true });
+    expect(previewSettings(host, env).members).toEqual([
+      { name: 'Preview Member', role: 'organiser', canHost: true },
+    ]);
+    expect(previewSettings(args({ role: 'member' }), env).members).toEqual([
+      { name: 'Preview Member', role: 'member', canHost: false },
+    ]);
+  });
+
+  it('reads --member, as many as are named', () => {
+    const named = [...args({ member: 'Ann:organiser:host' }), '--member', 'Bo Two:member'];
+    expect(previewSettings(named, env).members).toEqual([
+      { name: 'Ann', role: 'organiser', canHost: true },
+      { name: 'Bo Two', role: 'member', canHost: false },
+    ]);
   });
 
   it.each([
@@ -78,15 +97,23 @@ describe('previewSettings', () => {
     [{ 'secret-env': 'NOT_SET' }, /--secret-env names a variable that is set: NOT_SET/],
     [{ port: '99999' }, /--port/],
     [{ role: 'owner' }, /--role/],
+    [{ member: 'Ann' }, /--member is <name>:<role>/],
+    [{ member: 'Ann:owner' }, /--member is <name>:<role>/],
+    [{ member: 'ann@example.org:member' }, /--member is <name>:<role>/],
+    [{ member: 'Ann:member:guest' }, /third part is host/],
+    [{ member: 'Ann:member:host:more' }, /--member is <name>:<role>/],
+    [{ member: 'Ann:member', role: 'admin' }, /do not go with --member/],
   ])('refuses %o', (wrong, sentence) => {
     expect(() => previewSettings(args(wrong), env)).toThrow(sentence);
   });
 });
 
 describe('startPreview', () => {
-  it('signs the test member in at the game through its one address, and stops', async () => {
+  it('signs one test member in at the game through its one address, and stops', async () => {
     const port = await freePort();
-    const preview = await startPreview(previewSettings(args({ port: String(port) }), env));
+    const preview = await startPreview(
+      previewSettings(args({ port: String(port), role: 'member' }), env),
+    );
     expect(preview.address).toBe(
       `http://127.0.0.1:${String(port)}/login?next=%2Fgames%2Fmini-games%2Fauth%2Fwebsite`,
     );
@@ -97,12 +124,33 @@ describe('startPreview', () => {
     await fetch(`${preview.origin}/games/mini-games/auth/website`, { headers: { cookie } });
     const got = seen.at(-1)?.headers ?? {};
     expect(got['x-acting-user']).toBe('Preview Member');
+    expect(preview.memberAddresses).toHaveLength(1);
     expect(got['x-smg-proxy-secret']).toBe(SECRET);
     expect(JSON.stringify(got)).not.toContain('@');
     const call = await (await fetch(`${preview.origin}/embed/call/shared?theme=dark`)).text();
     expect(call).toContain('"call":7,"status":"live"');
     await preview.stop();
     await expect(fetch(preview.origin)).rejects.toThrow();
+  });
+});
+
+describe('startPreview with several members', () => {
+  it('opens the switch page and gives each member an address that signs only them in', async () => {
+    const port = await freePort();
+    const preview = await startPreview(previewSettings(args({ port: String(port) }), env));
+    expect(preview.address).toBe(`http://127.0.0.1:${String(port)}/preview/`);
+    expect(preview.memberAddresses.map((m) => m.name)).toEqual(['Preview Host', 'Preview Player']);
+    for (const [index, member] of preview.memberAddresses.entries()) {
+      const login = await fetch(member.address, { redirect: 'manual' });
+      const cookie = (login.headers.get('set-cookie') ?? '').split(';')[0] ?? '';
+      expect(cookie).toBe(`se.sid=${String(1001 + index)}`);
+      seen = [];
+      await fetch(`${preview.origin}/games/mini-games/auth/website`, { headers: { cookie } });
+      const got = seen.at(-1)?.headers ?? {};
+      expect(got['x-acting-user']).toBe(member.name);
+      expect(got['x-acting-user-can-host']).toBe(String(index === 0));
+    }
+    await preview.stop();
   });
 });
 
@@ -123,7 +171,8 @@ describe('runPreview', () => {
     const port = String(await freePort());
     const first = await run(args({ port }));
     expect(first.status).toBe(0);
-    expect(first.said[0]).toContain(`Open: http://127.0.0.1:${port}/login`);
+    expect(first.said[0]).toBe(`Open: http://127.0.0.1:${port}/preview/`);
+    expect(first.said.join('\n')).toContain('  Preview Player: http://127.0.0.1');
     expect(first.said.join('\n')).not.toContain(SECRET);
     // The port is taken: the second start says so and starts nothing.
     const second = await run(args({ port }));

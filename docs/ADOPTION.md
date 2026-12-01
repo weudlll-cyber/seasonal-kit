@@ -74,13 +74,17 @@ The primary source of most of the kit, so most of it replaces code that came fro
 
 ### The local preview
 
-The game in website mode, on a database of its own: `SMG_AUTH_MODE=website`, `SMG_BASE_PATH=/games/mini-games/`, `SMG_PUBLIC_URL=http://127.0.0.1:4410/games/mini-games/`, `SMG_TRUSTED_PROXIES=127.0.0.1`, `SMG_WEBSITE_LOCAL_URL` and `SMG_WEBSITE_SYNC_TOKEN` as its `e2e/websiteStack.ts` sets them (the stand-in serves no account feed), `SMG_WEBSITE_PROXY_SECRET` set to a preview secret. Then, with the same variable:
+The game in website mode, on a database of its own: `SMG_AUTH_MODE=website`, `SMG_BASE_PATH=/games/mini-games/`, `SMG_PUBLIC_URL=http://127.0.0.1:4410/games/mini-games/`, `SMG_TRUSTED_PROXIES=127.0.0.1`, `SMG_WEBSITE_LOCAL_URL` and `SMG_WEBSITE_SYNC_TOKEN` as its `e2e/websiteStack.ts` sets them, `SMG_WEBSITE_PROXY_SECRET` set to a preview secret. Since v0.46.0 the stand-in serves the account feed (empty, valid; any sync token), so `SMG_WEBSITE_LOCAL_URL` can be the preview's own address, `http://127.0.0.1:4410`, and the game's log holds no "website account feed failed"; a workaround for that noise can go. A round needs two players, so the preview signs in two (the default pair, a host and a player, also works; two plain players are named here):
 
 ```sh
 pnpm exec sk-preview --slug mini-games --app http://127.0.0.1:<port> \
   --secret-header X-Smg-Proxy-Secret --secret-env SMG_WEBSITE_PROXY_SECRET \
-  --port 4410
+  --port 4410 --member "Player One:member" --member "Player Two:member"
 ```
+
+With two members the address is `http://127.0.0.1:4410/preview/` (a switch above the game); the second player at the same time is a second window with the other address the command prints. To look at a round's result, play a round with the two members. Its development build (`SMG_DEV=1`, `apps/server/dev.env`) has a "Dev sign-in" and the Quick Test (CONTRIBUTING.md); the preview is website mode, so a result made there is made first, on the same database, and then looked at in the preview (not rehearsed here).
+
+From a script of its own: `startPreview` of `@seasonal/kit/testing` (OPERATIONS.md, "The local website-mode preview").
 
 [OPERATIONS.md](OPERATIONS.md) "The local website-mode preview".
 
@@ -332,25 +336,32 @@ Each step pins the newest tag; a step never mixes two tags.
 
 - **v0.45.0** (CHANGELOG, "Migration, per game"): on its way to the server: the PC backup standard (K133, OPERATIONS.md "Backups on the owner's PC") and the kit's `ops/pull-backups.ps1` (`-LocalDir`, `-Keep`, `-LogFile`, `-KeyFile`) on its way to the server; its go-live guide points to OPERATIONS.md "Moving a game into the website". Only on the owner's word.
 
+### Since v0.46.0
+
+- **v0.46.0** (CHANGELOG, "Migration, per game"): with its next task, `sk-preview` signs in two players, `--member` twice; the wait page and the empty account feed need nothing; its account-feed workaround, if it has one, goes; `startPreview` is in `@seasonal/kit/testing` for a script of its own. Only on the owner's word.
+
 ## Seasonal Bingo Royale
 
 ### The local preview
 
-The game in website mode, on a database of its own: `SBR_AUTH_MODE=website`, `SBR_BASE_PATH=/games/bingo/`, `SBR_PUBLIC_URL=http://127.0.0.1:4490/games/bingo/`, `SBR_TRUSTED_PROXIES=127.0.0.1`, a `SBR_DATA_DIR` of its own, `SBR_WEBSITE_PROXY_SECRET` set to a preview secret. Then, with the same variable:
+The game in website mode, on a database of its own (Bingo's CONTRIBUTING.md, "Look at website mode locally", read 2026-12-01 at `829864a`): `SBR_DEV=1` (its development routes; it refuses a public address), the built client `SBR_WEB_DIR=../web/dist` (`pnpm --filter @sbr/web build`: the Vite dev server cannot be the app), `DATABASE_URL` on a second database `sbr_preview` in the development PostgreSQL (`createdb`, dropped afterwards), `SBR_PORT=3902`, `SBR_AUTH_MODE=website`, `SBR_BASE_PATH=/games/bingo/`, `SBR_PUBLIC_URL=http://127.0.0.1:4490/games/bingo/`, `SBR_TRUSTED_PROXIES=127.0.0.1`, a `SBR_DATA_DIR` of its own, `SBR_WEBSITE_PROXY_SECRET` set to a preview secret. Then, with the same variable, as one organiser and one player (its `--can-host` becomes `--member`):
 
 ```sh
-pnpm exec sk-preview --slug bingo --app http://127.0.0.1:<port> \
+pnpm exec sk-preview --slug bingo --app http://127.0.0.1:3902 \
   --secret-header X-Sbr-Proxy-Secret --secret-env SBR_WEBSITE_PROXY_SECRET \
-  --port 4490
+  --port 4490 --member "Preview Organiser:organiser:host" --member "Preview Player:member"
 ```
+
+A match that has reached its result: `pnpm preview-matches` (Bingo's operator guide §8b) makes two test matches with 19 bots, held between rounds, and prints their addresses; the host console's "Draw next" and "Start next round" play them on to the podium. Another is made through the API with `devTools: true`, then `/bots` and `/start` (its sheet, 2026-12-01: a finished match of 20 players). From a script of its own: `startPreview` (OPERATIONS.md, "The local website-mode preview").
 
 [OPERATIONS.md](OPERATIONS.md) "The local website-mode preview".
 
-### Where Bingo stands (master `d7d841e`, read 2026-11-26)
+### Where Bingo stands (master `829864a`, read 2026-12-01; the bullets below were read at `d7d841e` on 2026-11-26)
 
-- **It pins `#v0.11.1`**: `apps/web` as a dependency, `apps/server` as a dev dependency (bundled
-  by `build.mjs`). Its branch `feat/kit-0.22` (`712080c`, not merged) moves further; this section
-  describes master.
+- **It pins `#v0.42.1`** in the root, `apps/web` and `apps/server` (the server bundled by
+  `build.mjs`). Its branch `feat/kit-0.22` was merged on 2026-11-30 (PR #76), so the bullets below
+  that say a step is "not merged" or name `#v0.11.1` are older than master; the parts they list
+  are on the kit.
 - **On the kit since v0.10.1:** the CSS of fonts, tokens, shell and motion, `themeInit`,
   `ThemeToggle`, `WebsiteChatFrame`, `DevSignIn`, and on the server the website sign-in checks,
   `mappedRoles`, TOTP, `'hex'` recovery codes under `SBR_RECOVERY_KEY`, `SessionEnds` and the dev
@@ -573,6 +584,10 @@ scrolling at every desktop size, and the chat bar must stay reachable on every p
 
 - **v0.45.0** (CHANGELOG, "Migration, per game"): with its next task, the kit's `ops/pull-backups.ps1` in place of its own (its `-Target` still works): the PC backup standard (K133, OPERATIONS.md "Backups on the owner's PC") and the kit's `ops/pull-backups.ps1` (`-LocalDir`, `-Keep`, `-LogFile`, `-KeyFile`) on its way to the server; its go-live guide points to OPERATIONS.md "Moving a game into the website". Only on the owner's word.
 
+### Since v0.46.0
+
+- **v0.46.0** (CHANGELOG, "Migration, per game"): with its next task, `sk-preview` signs in one organiser and one player, `--member` twice; the wait page and the empty account feed need nothing; `startPreview` is in `@seasonal/kit/testing` for a script of its own. Only on the owner's word.
+
 ## Seasonal Cases (`seasonal-cases`, branch `proto/cases-v1`)
 
 Cases uses the kit since its start (pinned `#v0.8.0`, `cc75504`):
@@ -609,13 +624,15 @@ also checks what its own schema does not: ISO times, an https `joinUrl` on its o
 
 ### The local preview
 
-The game in website mode, on a database of its own: `SC_MODE=website` (server and web), `SC_WEBSITE_ORIGIN=http://127.0.0.1:4420`, `SC_TRUSTED_PROXIES=127.0.0.1`, `SC_PROXY_SECRET` set to a preview secret. Then, with the same variable:
+The game in website mode, on a database of its own (Cases' README, "The local website-mode preview", on its branch `kit/v0.17-adoption`, read 2026-12-01; master has no such section yet). For the server, over the development settings (`apps/server/dev.env`): `DATABASE_URL` on a second database `sc_preview` (`docker exec sc-dev-postgres-1 createdb -U sc sc_preview`, dropped afterwards), `SC_MODE=website`, `SC_PORT=3991`, `SC_DEV=0`, `SC_CHAT_ORIGIN` empty, `SC_WEBSITE_ORIGIN=http://127.0.0.1:4420`, `SC_TRUSTED_PROXIES=127.0.0.1`, `SC_PROXY_SECRET` set to a preview secret. For the client: `SC_MODE=website`, `SC_WEB_PORT=5486` and `SC_SERVER=http://127.0.0.1:3991`. Then, with the same variable, as a host and a player (the default pair; a host cannot pick a case, only a player can, so one member never showed the players' side):
 
 ```sh
-pnpm exec sk-preview --slug cases --app http://127.0.0.1:<port> \
+pnpm exec sk-preview --slug cases --app http://127.0.0.1:5486 \
   --secret-header X-Sc-Proxy-Secret --secret-env SC_PROXY_SECRET \
   --port 4420
 ```
+
+A show that has reached its result: website mode has no "Fill with bots" and no Quick Test, so either play it in the preview with the host (Admin: Create show, Open registration; then Close, Seal, Start show, Stage, Begin; open the cases; End show, End now) and a player in a window of their own, or make one first in the development mode on the same database, where the admin area's Quick Test (seed `sc-n1-01`, bots) plays a show to its result (its sheet NIGHT-2026-11-27-kit-0.40). From a script of its own: `startPreview` (OPERATIONS.md, "The local website-mode preview").
 
 [OPERATIONS.md](OPERATIONS.md) "The local website-mode preview".
 
@@ -762,6 +779,10 @@ pnpm exec sk-preview --slug cases --app http://127.0.0.1:<port> \
 
 - **v0.45.0** (CHANGELOG, "Migration, per game"): on its way to the server: the PC backup standard (K133, OPERATIONS.md "Backups on the owner's PC") and the kit's `ops/pull-backups.ps1` (`-LocalDir`, `-Keep`, `-LogFile`, `-KeyFile`) on its way to the server; its go-live guide points to OPERATIONS.md "Moving a game into the website". Only on the owner's word.
 
+### Since v0.46.0
+
+- **v0.46.0** (CHANGELOG, "Migration, per game"): with its next task, `sk-preview` signs in a host and a player, the default pair; the wait page and the empty account feed need nothing; `startPreview` is in `@seasonal/kit/testing` for a script of its own. Only on the owner's word.
+
 ## Seasonal Party (`seasonal-spirits`, branch `proto/sumo`)
 
 A canvas game in plain TypeScript, without React. Its client styles are one `<style>` of 586
@@ -772,7 +793,8 @@ comes from the kit.
 ### The local preview
 
 Seasonal Party has no website mode yet. Once it has one, its preview uses port 4430, with the
-proxy header and the secret's variable the game names then:
+proxy header and the secret's variable the game names then, and the members it needs
+(`--member`; the default is a host and a player):
 
 ```sh
 pnpm exec sk-preview --slug party --app http://127.0.0.1:<port> \
@@ -883,6 +905,10 @@ adopts it.
 ### Since v0.45.0
 
 - **v0.45.0** (CHANGELOG, "Migration, per game"): on its way to the server: the PC backup standard (K133, OPERATIONS.md "Backups on the owner's PC") and the kit's `ops/pull-backups.ps1` (`-LocalDir`, `-Keep`, `-LogFile`, `-KeyFile`) on its way to the server; its go-live guide points to OPERATIONS.md "Moving a game into the website". Only on the owner's word.
+
+### Since v0.46.0
+
+- **v0.46.0** (CHANGELOG, "Migration, per game"): with its next task, `sk-preview` signs in the members it needs once it has a website mode; the wait page and the empty account feed need nothing; `startPreview` is in `@seasonal/kit/testing` for a script of its own. Only on the owner's word.
 
 ## What `.sk-dense-list` needs (every game)
 

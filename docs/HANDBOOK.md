@@ -131,7 +131,11 @@ line.
 - **A control under the open chat sheet** is not judged for `target-size` by `axeFinder` while the
   sheet lies over part of it; a screen with the sheet shut judges it.
 - **A held clock** (`page.clock.pauseAt`) stops a script's motion, not the browser's: CSS
-  animations and transitions run on and the kit's wait still waits them out (v0.40.0).
+  animations and transitions run on and the kit's wait still waits them out (v0.40.0). Two more
+  things it stops (v0.46.0): **a fit re-fits in an animation frame** (`watchFit`, `src/fit.ts`),
+  which a held clock never gives, so a screen resized while the clock is held keeps its old fit:
+  resume the clock before a resize, as Seasonal Cases does; and **an axe run under `pauseAt` may
+  never return**, because axe uses timers of its own: release the clock for axe.
 - **Motion that is meant is declared** (`intendedMotion` on the screen, or `settle`'s and
   `setTheme`'s last argument, with the decision's number; K122).
 - **An overlap that is meant is declared to the sweep** (`intendedOverlaps` on the screen, with

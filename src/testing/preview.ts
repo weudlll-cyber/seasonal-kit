@@ -1,15 +1,19 @@
 /**
  * @file   src/testing/preview.ts
  * @brief  The local website-mode preview: the stand-in website in front of a game's running dev
- *         server, with one test member signed in, for the owner to look at before a merge (K124).
+ *         server, with test members signed in, for the owner to look at before a merge (K124).
  *
  * Responsibility: `previewSettings(argv, env)` reads the command's options (`previewUsage`);
- *                 `startPreview(settings)` starts ./websiteStandIn on 127.0.0.1 with the game's
- *                 app behind it, one test member signed in and a live shared call to show the
- *                 slot, and answers the one address to open: it signs the member in and goes to
- *                 the game's website sign-in. `runPreview` is the command (./previewCli): it says
- *                 what to open and stops when told. The app must be on this computer. The proxy
- *                 secret is read from the environment and never printed. The preview writes
+ *                 `startPreview(settings)` (exported from the testing entry since v0.46.0, so a game
+ *                 can start it from its own script) starts ./websiteStandIn on 127.0.0.1 with the
+ *                 game's app behind it, the test members and a live shared call to show the slot,
+ *                 and answers the address to open. A list of members, default a host and a player
+ *                 (since v0.46.0): with more than one the address is a page with a switch between
+ *                 them above the game (./standInSwitch), and each member also has an address of
+ *                 their own that signs in only them, for a second window; with one it is the
+ *                 game's website sign-in, as before. `runPreview` is the command (./previewCli): it
+ *                 says what to open and stops when told. The app must be on this computer. The
+ *                 proxy secret is read from the environment and never printed. The preview writes
  *                 nothing: what changes in the game's database is what the game does for a
  *                 signed-in member. The call is the stand-in's page, not a real call.
  * Depends on:     node:util, ./websiteStandIn
@@ -21,15 +25,27 @@ import type { StandInMember } from './standInContract.js';
 import { startWebsiteStandIn } from './websiteStandIn.js';
 
 export const previewUsage = `usage: sk-preview --slug <game> --app <http://127.0.0.1:port> --secret-header <name>
-                  --secret-env <VARIABLE> [--port 4400] [--role member|organiser|admin]
-                  [--can-host]
+                  --secret-env <VARIABLE> [--port 4400] [--member <name>:<role>[:host]]...
+                  [--role member|organiser|admin] [--can-host]
   --slug           the game's name under /games/<slug>/
   --app            where the game, running in website mode, answers on this computer
   --secret-header  the header the game trusts the website's proxy by
   --secret-env     the environment variable holding that header's value, as the game reads it
   --port           where the preview listens (default 4400)
-  --role           the test member's role (default member); --can-host lets the member host
+  --member         a test member (repeat it): a name of letters, digits, spaces, - and _, the role
+                   (member, organiser or admin) and, after a second colon, the word host where the
+                   member may host. Default: two, "Preview Host" (may host) and "Preview Player".
+                   With more than one, the preview shows a switch between them at /preview/.
+  --role           one plain member, as before v0.46.0: that role (default member); --can-host
+                   lets that member host. Not together with --member.
 Stop it with Ctrl+C.`;
+
+// A test member of the preview: a name (no e-mail address), what the website would say about them.
+export interface PreviewMember {
+  readonly name: string;
+  readonly role: StandInMember['role'];
+  readonly canHost: boolean;
+}
 
 export interface PreviewSettings {
   readonly slug: string;
@@ -37,9 +53,16 @@ export interface PreviewSettings {
   readonly secretHeader: string;
   readonly secret: string;
   readonly port: number;
-  readonly role: StandInMember['role'];
-  readonly canHost: boolean;
+  // At least one; the first is signed in first.
+  readonly members: readonly PreviewMember[];
 }
+
+// The two members of a preview that names none: one who may host and one who may not, so a game
+// that needs a host and a player, or two players, shows both sides.
+export const DEFAULT_MEMBERS: readonly PreviewMember[] = [
+  { name: 'Preview Host', role: 'member', canHost: true },
+  { name: 'Preview Player', role: 'member', canHost: false },
+];
 
 const OPTIONS = {
   slug: { type: 'string' },
@@ -47,8 +70,9 @@ const OPTIONS = {
   'secret-header': { type: 'string' },
   'secret-env': { type: 'string' },
   port: { type: 'string', default: '4400' },
-  role: { type: 'string', default: 'member' },
-  'can-host': { type: 'boolean', default: false },
+  member: { type: 'string', multiple: true },
+  role: { type: 'string' },
+  'can-host': { type: 'boolean' },
 } as const;
 
 const LOCAL_APP = /^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\]):\d{1,5}\/?$/;
@@ -56,6 +80,38 @@ const ROLES = ['member', 'organiser', 'admin'] as const;
 
 function need(ok: boolean, sentence: string): void {
   if (!ok) throw new Error(sentence);
+}
+
+// `<name>:<role>[:host]`.
+function parseMember(text: string): PreviewMember {
+  const [name = '', role = '', host, ...more] = text.split(':');
+  const known = ROLES.find((r) => r === role);
+  need(
+    /^[A-Za-z0-9 _-]{1,40}$/.test(name) && known !== undefined && more.length === 0,
+    `--member is <name>:<role>[:host], like "Player Two:member", not "${text}".`,
+  );
+  need(
+    host === undefined || host === 'host',
+    `--member's third part is host, not "${host ?? ''}".`,
+  );
+  return { name, role: known ?? 'member', canHost: host === 'host' };
+}
+
+// The members: those named, or the one --role and --can-host describe (as before v0.46.0), or the
+// two defaults.
+function membersOf(values: {
+  member?: string[];
+  role?: string;
+  'can-host'?: boolean;
+}): readonly PreviewMember[] {
+  const named = values.member ?? [];
+  const single = values.role !== undefined || values['can-host'] === true;
+  need(!(single && named.length > 0), '--role and --can-host do not go with --member.');
+  if (named.length > 0) return named.map(parseMember);
+  if (!single) return DEFAULT_MEMBERS;
+  const role = ROLES.find((r) => r === (values.role ?? 'member'));
+  need(role !== undefined, '--role is member, organiser or admin.');
+  return [{ name: 'Preview Member', role: role ?? 'member', canHost: values['can-host'] === true }];
 }
 
 export function previewSettings(
@@ -67,32 +123,30 @@ export function previewSettings(
   const variable = values['secret-env'] ?? '';
   const secret = env[variable] ?? '';
   const port = Number(values.port);
-  const role = ROLES.find((r) => r === values.role);
   need(/^[a-z0-9-]+$/.test(slug), '--slug is the game’s name, as in /games/<slug>/.');
   need(LOCAL_APP.test(app), '--app is the game on this computer, like http://127.0.0.1:5400.');
   need(/^[A-Za-z0-9-]+$/.test(secretHeader), '--secret-header is the proxy’s header name.');
   need(variable !== '' && secret !== '', `--secret-env names a variable that is set: ${variable}`);
   need(Number.isInteger(port) && port > 0 && port < 65536, '--port is a port number.');
-  need(role !== undefined, '--role is member, organiser or admin.');
   return {
     slug,
     app: app.replace(/\/$/, ''),
     secretHeader,
     secret,
     port,
-    role: role ?? 'member',
-    canHost: values['can-host'],
+    members: membersOf(values),
   };
 }
 
-// The one test member: no e-mail address, and three steps so the header shows its badges.
-function testMember(settings: PreviewSettings): StandInMember {
+// A test member for the stand-in: no e-mail address, and three steps so the header shows its
+// badges. Ids count up from 1001.
+function testMember(member: PreviewMember, index: number): StandInMember {
   const icon = (n: number): string => `/media/step-icons/${String(n).padStart(32, '0')}.webp`;
   return {
-    id: 1001,
-    name: 'Preview Member',
-    role: settings.role,
-    canHost: settings.canHost,
+    id: 1001 + index,
+    name: member.name,
+    role: member.role,
+    canHost: member.canHost,
     steps: [
       { ladder: 'holder', name: 'Diamond holder', icon: icon(1) },
       { ladder: 'farmer', name: 'Golden farmer', icon: icon(2) },
@@ -102,8 +156,12 @@ function testMember(settings: PreviewSettings): StandInMember {
 }
 
 export interface Preview {
-  // The one address to open.
+  // The one address to open: with more than one member the page with the switch, else the
+  // sign-in of the one.
   readonly address: string;
+  // Each member's own address, which signs only that member in, with no frame around the game:
+  // for a second window as another member.
+  readonly memberAddresses: readonly { readonly name: string; readonly address: string }[];
   readonly origin: string;
   readonly stop: () => Promise<void>;
 }
@@ -113,16 +171,24 @@ const SHARED_CALL = 7;
 
 export async function startPreview(settings: PreviewSettings): Promise<Preview> {
   const { slug, app, secretHeader, secret, port } = settings;
-  const member = testMember(settings);
+  const members = settings.members.map(testMember);
+  const several = members.length > 1;
   const site = await startWebsiteStandIn({
     games: { [slug]: { app, secretHeader, secret } },
-    members: [member],
+    members,
     port,
     sharedCall: SHARED_CALL,
+    ...(several ? { framed: slug } : {}),
   });
-  site.signInAs(member.id);
+  site.signInAs(members[0]?.id ?? null);
   const signIn = encodeURIComponent(`/games/${slug}/auth/website`);
-  return { address: `${site.origin}/login?next=${signIn}`, origin: site.origin, stop: site.close };
+  const login = `${site.origin}/login?next=${signIn}`;
+  return {
+    address: several ? `${site.origin}/preview/` : login,
+    memberAddresses: members.map((m) => ({ name: m.name, address: `${login}&as=${String(m.id)}` })),
+    origin: site.origin,
+    stop: site.close,
+  };
 }
 
 // The command: 0 once it listens (it then runs until stopped), 1 where it cannot start.
@@ -140,8 +206,12 @@ export async function runPreview(
     const settings = previewSettings(argv, env);
     const preview = await startPreview(settings);
     say(`Open: ${preview.address}`);
+    if (settings.members.length > 1) {
+      say('A window of its own for each member (a private window, or another browser profile):');
+      for (const { name, address } of preview.memberAddresses) say(`  ${name}: ${address}`);
+    }
     say(
-      `It signs the test member in and opens ${settings.slug} in website mode. The game must run ` +
+      `It signs a test member in and opens ${settings.slug} in website mode. The game must run ` +
         `in website mode at ${settings.app}, with ${preview.origin}/games/${settings.slug}/ as its ` +
         'public address and the same secret. The shared call is a stand-in: the real one is only ' +
         'on the website. Stop with Ctrl+C.',

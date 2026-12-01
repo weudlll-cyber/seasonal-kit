@@ -1,17 +1,26 @@
 import type { StandInMember } from './standInContract.js';
-export declare const previewUsage = "usage: sk-preview --slug <game> --app <http://127.0.0.1:port> --secret-header <name>\n                  --secret-env <VARIABLE> [--port 4400] [--role member|organiser|admin]\n                  [--can-host]\n  --slug           the game's name under /games/<slug>/\n  --app            where the game, running in website mode, answers on this computer\n  --secret-header  the header the game trusts the website's proxy by\n  --secret-env     the environment variable holding that header's value, as the game reads it\n  --port           where the preview listens (default 4400)\n  --role           the test member's role (default member); --can-host lets the member host\nStop it with Ctrl+C.";
+export declare const previewUsage = "usage: sk-preview --slug <game> --app <http://127.0.0.1:port> --secret-header <name>\n                  --secret-env <VARIABLE> [--port 4400] [--member <name>:<role>[:host]]...\n                  [--role member|organiser|admin] [--can-host]\n  --slug           the game's name under /games/<slug>/\n  --app            where the game, running in website mode, answers on this computer\n  --secret-header  the header the game trusts the website's proxy by\n  --secret-env     the environment variable holding that header's value, as the game reads it\n  --port           where the preview listens (default 4400)\n  --member         a test member (repeat it): a name of letters, digits, spaces, - and _, the role\n                   (member, organiser or admin) and, after a second colon, the word host where the\n                   member may host. Default: two, \"Preview Host\" (may host) and \"Preview Player\".\n                   With more than one, the preview shows a switch between them at /preview/.\n  --role           one plain member, as before v0.46.0: that role (default member); --can-host\n                   lets that member host. Not together with --member.\nStop it with Ctrl+C.";
+export interface PreviewMember {
+    readonly name: string;
+    readonly role: StandInMember['role'];
+    readonly canHost: boolean;
+}
 export interface PreviewSettings {
     readonly slug: string;
     readonly app: string;
     readonly secretHeader: string;
     readonly secret: string;
     readonly port: number;
-    readonly role: StandInMember['role'];
-    readonly canHost: boolean;
+    readonly members: readonly PreviewMember[];
 }
+export declare const DEFAULT_MEMBERS: readonly PreviewMember[];
 export declare function previewSettings(argv: readonly string[], env: Readonly<Record<string, string | undefined>>): PreviewSettings;
 export interface Preview {
     readonly address: string;
+    readonly memberAddresses: readonly {
+        readonly name: string;
+        readonly address: string;
+    }[];
     readonly origin: string;
     readonly stop: () => Promise<void>;
 }

@@ -9,6 +9,10 @@
  *                 reaches the app; only `<base>/auth/website` asks the website's authorize first,
  *                 passes its identity headers on and then adds the game's secret, and a refusal
  *                 goes to `<base>/auth/website/login` with the same query; `<base>/metrics` is 404.
+ *                 A game that does not answer: a browser's request for a page gets a short page
+ *                 that reloads itself every few seconds until the game answers (since v0.46.0, so
+ *                 a preview opened before the game has started needs no reload by hand); any
+ *                 other request gets 502 and the plain sentence.
  * Depends on:     node:http, ./standInContract
  * Source:         seasonal-mini-games ops/lib/website-route.sh at 9e3c6f3 and its
  *                 e2e/websiteStub.ts; seasonal-bingo-royale e2e/websiteStack.ts at 8d20904 (K74).
@@ -29,5 +33,7 @@ export interface ProxyTarget {
 export declare function appHeaders(request: IncomingMessage, target: ProxyTarget, ask: () => AuthorizeAnswer): IncomingHttpHeaders | {
     readonly redirect: string;
 };
+export declare const RETRY_SECONDS = 3;
+export declare const waitPage: () => string;
 export declare function forward(request: IncomingMessage, response: ServerResponse, app: string, headers: IncomingHttpHeaders): void;
 export declare function forwardUpgrade(request: IncomingMessage, socket: Duplex, app: string, headers: IncomingHttpHeaders): void;

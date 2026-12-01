@@ -10,6 +10,9 @@
  *                   website's; else 204, never 401: a member's six `X-Acting-User*` headers
  *                   (steps as base64url of compact JSON) or `X-Acting-Guest: true` alone;
  *                 - `seasonFeed(now)`: the public season feed, version 1;
+ *                 - `accountFeed(since)` (since v0.46.0): the account-changes feed with nothing in
+ *                   it, in the website's shape, so a game that follows it logs no failure;
+ *                   `sessionMemberId(cookie)`: whose website session a cookie carries;
  *                 - `checkOpenRounds(page, origin, now)`: reads a game's open-rounds page as the
  *                   website does: a page that is not the contract's throws; each round that breaks a
  *                   rule is dropped with the rule it broke, and only the first 20 are read.
@@ -77,6 +80,37 @@ export function authorize(
       'x-acting-user-steps': Buffer.from(JSON.stringify(member.steps ?? [])).toString('base64url'),
     },
   };
+}
+
+// The id in the website's session cookie (`se.sid`) of a request, or undefined (since v0.46.0).
+export function sessionMemberId(cookie: string | undefined): string | undefined {
+  return /(?:^|;\s*)(?:__Host-)?se\.sid=(\d+)/.exec(cookie ?? '')?.[1];
+}
+
+export interface AccountFeedAnswer {
+  readonly status: 200 | 400;
+  readonly body: Readonly<Record<string, unknown>>;
+}
+
+// `GET /api/games/<slug>/account-changes?since=<cursor>` with nothing to report (since v0.46.0):
+// the website's shape, `{ changes, next }`, where `next` is the cursor to ask with next time, here
+// the one asked with. A cursor that is no number of at most 15 digits is refused as the website
+// refuses it. The sync token is the game's proof at the real website; the stand-in is reachable
+// from this computer only and takes any.
+export function accountFeed(since: string | null): AccountFeedAnswer {
+  const cursor = since ?? '0';
+  if (!/^\d{1,15}$/.test(cursor)) {
+    return {
+      status: 400,
+      body: {
+        error: {
+          code: 'invalid_cursor',
+          message: 'since must be a cursor from an earlier answer.',
+        },
+      },
+    };
+  }
+  return { status: 200, body: { changes: [], next: String(Number(cursor)) } };
 }
 
 const DAY_MS = 86_400_000;

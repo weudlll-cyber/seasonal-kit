@@ -10,6 +10,9 @@
  *                   website's; else 204, never 401: a member's six `X-Acting-User*` headers
  *                   (steps as base64url of compact JSON) or `X-Acting-Guest: true` alone;
  *                 - `seasonFeed(now)`: the public season feed, version 1;
+ *                 - `accountFeed(since)` (since v0.46.0): the account-changes feed with nothing in
+ *                   it, in the website's shape, so a game that follows it logs no failure;
+ *                   `sessionMemberId(cookie)`: whose website session a cookie carries;
  *                 - `checkOpenRounds(page, origin, now)`: reads a game's open-rounds page as the
  *                   website does: a page that is not the contract's throws; each round that breaks a
  *                   rule is dropped with the rule it broke, and only the first 20 are read.
@@ -41,6 +44,12 @@ export interface AuthorizeAnswer {
     readonly headers: Readonly<Record<string, string>>;
 }
 export declare function authorize(request: AuthorizeRequest, member: StandInMember | null): AuthorizeAnswer;
+export declare function sessionMemberId(cookie: string | undefined): string | undefined;
+export interface AccountFeedAnswer {
+    readonly status: 200 | 400;
+    readonly body: Readonly<Record<string, unknown>>;
+}
+export declare function accountFeed(since: string | null): AccountFeedAnswer;
 export declare function seasonFeed(now: number): Readonly<Record<string, unknown>>;
 export interface OpenRoundsRead {
     readonly rounds: readonly Readonly<Record<string, unknown>>[];

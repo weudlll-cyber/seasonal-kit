@@ -851,6 +851,14 @@ the installed files: the version; and `startPreview` from `@seasonal/kit/testing
 members: the switch page names both, each has an address, the account feed answers empty. Both
 passed (on Windows). The scratch folders were deleted.
 
+## v0.47.0, with pnpm and with npm (2026-12-02, the tag itself)
+
+Two scratch consumers outside every repository, one with pnpm and one with npm, with
+`ignore-scripts=true`, installed `#v0.47.0` (merge `a0ac542`), typechecked and ran three tests on
+the installed files: the version, `@seasonal/kit/scroll-box.css` and the result's container query;
+`ScrollBox`, `useScrollHint` and `sharedSetup` from the entries; and that `renovate.json` is not in
+the package. Both passed (on Windows). The scratch folders were deleted.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

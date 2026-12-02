@@ -121,6 +121,24 @@ describe('offScaleText', () => {
   });
 });
 
+describe('the scaled text tokens (v0.49.0, K136)', () => {
+  const fitted = (scale: string, inside: string): string =>
+    `<main data-sk-fit-scale="${scale}"><div>${inside}</div></main>`;
+
+  it('passes them on a fitted root, whatever the game', () => {
+    // At 0.8: body is 12.8, under the 14 px floor, so 14; title is 33.8; small is 14 (floored).
+    expect(read(fitted('0.8', text('14') + text('33.8')))).toEqual([]);
+  });
+
+  it('still names an arbitrary size on a fitted root', () => {
+    expect(read(fitted('0.8', text('17')))).toEqual(['p "words" 17px']);
+  });
+
+  it('names a scaled size outside a fitted root: it is no token by itself', () => {
+    expect(read(text('16.8') + text('12.8'))).toHaveLength(2);
+  });
+});
+
 describe('a declared text size', () => {
   it('leaves a declared component and what it holds, and no other', async () => {
     const page = {

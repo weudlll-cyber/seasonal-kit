@@ -8,7 +8,9 @@
  *                 at its window width and root font (half a pixel apart is the same). Inside a
  *                 fitted root scaled below 1 (../fit.ts, `data-sk-fit-scale`) a size also passes
  *                 scaled, or at the text floor where the scaled one would be under it, and the
- *                 title's also at the display floor. Left out: the kit's own parts with a size of
+ *                 title's also at the display floor: these are the scaled text tokens of
+ *                 ../../css/fit.css (`--sk-fit-font-size-*`, since v0.49.0, K136), accepted for
+ *                 every game, so none lists its scaled sizes. Left out: the kit's own parts with a size of
  *                 their own (`kitSizes`), what a game declares (./probe `intendedTextSizes`) and
  *                 what that holds, text drawn in SVG (its size is in the drawing's units),
  *                 and a page that sets no such token. Like ./probeBase they are put into the page

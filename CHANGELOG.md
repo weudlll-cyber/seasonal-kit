@@ -7,6 +7,39 @@ applies it.
 
 ## [Unreleased]
 
+## [0.49.0] - 2026-12-02
+
+Scaled text tokens for fitted screens, so the probe's text-size rule and `css/fit.css` agree for
+every game without a per-game list (Seasonal Cases SC-N17, checked at v0.48.0; DECISIONS K136).
+
+### Added
+
+- **`--sk-fit-font-size-small`, `-body`, `-lead` and `-title`** in `css/fit.css`: the four text
+  tokens times the screen's `--fit`, never under the text floor (the title: the display floor, as
+  `.sk-start-card`'s). They are declared on the fitted root (`[data-sk-fit-scale]`), the only place
+  where `--fit` has the screen's value, and inherited by its text. Showcase check:
+  `showcase/fitTokens.spec.ts`.
+
+### Changed
+
+- The probe's `textSizes` rule already accepted the four tokens scaled, floored, inside a fitted
+  root; it now says so as the rule for every game (`probeText.ts`, HANDBOOK "Text sizes come from the
+  four tokens"), with tests: a fitted body text at 0.8 passes, an arbitrary 17 px on a fitted root
+  and a scaled size outside one are reported. `intendedTextSizes` stays for text whose size follows
+  its component by an owner decision (Bingo's ball number, K18). `css/fit.css`'s example uses a
+  token instead of `18px`.
+
+### Migration, per game
+
+- **Seasonal Cases:** replace the scaled `Npx` bases (`board.css:31`, `scoreboard.css:21`,
+  `case.css:188` and the like) by the scaled tokens and drop `OWN_SIZES` from
+  `e2e/screens.spec.ts`.
+- **Bingo Royale:** move its scaled texts to the tokens; keep `intendedTextSizes` only for what an
+  owner decision names (K18).
+- **Mini Games:** check its fitted screens; a text already in `calc(var(--fit, 1) * <token>)` may
+  use the scaled token.
+- **Seasonal Party:** nothing until it takes the kit.
+
 ## [0.48.1] - 2026-12-02
 
 The result's reveal box is reachable by keyboard where it scrolls (Seasonal Cases SC-N17, found on
@@ -2555,7 +2588,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.48.1...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.49.0...HEAD
+[0.49.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.48.1...v0.49.0
 [0.48.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.48.0...v0.48.1
 [0.48.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.47.0...v0.48.0
 [0.47.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.46.0...v0.47.0

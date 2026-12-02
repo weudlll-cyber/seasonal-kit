@@ -3,8 +3,15 @@
  * @brief  The readable floors for sizes that follow the screen's scale `--fit`.
  *
  * Responsibility: a screen's size is written `max(var(--sk-floor-text), calc(var(--fit, 1) *
- *                 18px))`: it follows the scale (src/fit.ts sets `--fit` on the screen's root)
- *                 and never goes below its floor. Every game has the same floors (the owner,
+ *                 var(--sk-font-size-body)))`: it follows the scale (src/fit.ts sets `--fit` on
+ *                 the screen's root) and never goes below its floor. Since v0.49.0 the four text
+ *                 sizes come in that form ready made, on every fitted root (`data-sk-fit-scale`):
+ *                 `--sk-fit-font-size-small`, `-body`, `-lead` and `-title` (the title's floor is
+ *                 the display floor, as in ./frames-start.css). A fitted screen's text uses them
+ *                 (`font-size: var(--sk-fit-font-size-body)`), and the sweep's probe accepts
+ *                 them for every game (src/testing/probeText.ts). They are set on the fitted
+ *                 root itself, not on `:root`: a custom property is resolved where it is declared,
+ *                 and only there does `--fit` have the screen's value. Every game has the same floors (the owner,
  *                 2026-11-30, DECISIONS K14): they hold on the page and again on the element
  *                 around a game's screens that names it with `data-sk-game`, so a nested game
  *                 starts from them. The text, display, row and badge floors are their px at a 16 px
@@ -31,4 +38,25 @@
   /* Every pointer target in every game: 24 px at least (WCAG 2.5.8, DECISIONS K33). The 44 px
      touch-target floor above stays; this is the least anywhere. */
   --sk-min-target: 24px;
+}
+
+/* The four text sizes at the screen's scale (since v0.49.0). Declared on the fitted root so that
+   `--fit` is the one it has set; the screen's text inherits the resolved sizes. */
+[data-sk-fit-scale] {
+  --sk-fit-font-size-small: max(
+    var(--sk-floor-text),
+    calc(var(--fit, 1) * var(--sk-font-size-small))
+  );
+  --sk-fit-font-size-body: max(
+    var(--sk-floor-text),
+    calc(var(--fit, 1) * var(--sk-font-size-body))
+  );
+  --sk-fit-font-size-lead: max(
+    var(--sk-floor-text),
+    calc(var(--fit, 1) * var(--sk-font-size-lead))
+  );
+  --sk-fit-font-size-title: max(
+    var(--sk-floor-display),
+    calc(var(--fit, 1) * var(--sk-font-size-title))
+  );
 }

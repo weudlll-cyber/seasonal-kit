@@ -19,7 +19,8 @@
  *                 - `wholeItems` (since v0.38.0): how many of a selector's elements are wholly in
  *                   sight, in the window and in every box around them, and (since v0.40.0)
  *                   covered by nothing: no part painted over a corner or the middle, and no
- *                   sticky `::before` or `::after` of a scrolling box over them. A part that
+ *                   sticky `::before` or `::after` of a scrolling box over them (the kit's own "More
+ *                   below", a `.sk-scroll-box`'s `::after`, is none, since v0.47.0). A part that
  *                   takes no pointer (`pointer-events: none`) covers like any other (since
  *                   v0.41.0): it takes one while the count is made (`takeAllPointers`). With
  *                   `leading` (since v0.41.0) the answer is how many of the first items are
@@ -172,11 +173,15 @@ export function stickyStrip(b: Base, box: Element, pseudo: string): Rect | null 
   return b.isEmpty(strip) ? null : strip;
 }
 
-// True where a sticky sign of a scrolling box around the element lies over part of it.
+// True where a sticky sign of a scrolling box around the element lies over part of it. The kit's
+// own "More below" (a `.sk-scroll-box`'s `::after`, ../../css/scroll-box.css) is no cover: it is
+// a band that covers no text or mark by decision (K135), so a row under it still counts and the
+// probe reports nothing for it. A game's own sign, and any `::before`, still is one.
 export function underSign(b: Base, el: Element, seen: Rect): boolean {
   for (let a = el.parentElement; a !== null && a !== document.body; a = a.parentElement) {
     if (!/auto|scroll/.test(getComputedStyle(a).overflowY)) continue;
-    const strips = [stickyStrip(b, a, '::before'), stickyStrip(b, a, '::after')];
+    const kit = a.classList.contains('sk-scroll-box');
+    const strips = [stickyStrip(b, a, '::before'), kit ? null : stickyStrip(b, a, '::after')];
     if (strips.some((strip) => strip !== null && crosses(b, seen, strip))) return true;
   }
   return false;

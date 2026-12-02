@@ -4,7 +4,8 @@
  *         checked `seasonal-call` link (since v0.13.0, BACKLOG 8).
  *
  * Responsibility: frames `/embed/call/<id>?theme=` (../callView `callEmbedUrl`) with the theme
- *                 the page shows (a change of theme loads it anew, as the chat's does), and
+ *                 the page shows; a later change of theme is sent to the view as a message
+ *                 (./useViewTheme, since v0.47.0) and does not load it anew, and
  *                 only for a valid call id: the slot (./CallSlotBox) renders it only then. The
  *                 frame allows `autoplay; fullscreen` and nothing more (no microphone, camera or
  *                 display capture: the view listens only, GAME-INTEGRATION §9). It is sandboxed
@@ -15,7 +16,7 @@
  *                 other form are handed on, so the slot can follow; every other message is
  *                 heard and dropped, because the game needs nothing of it today.
  * Source:         new for the kit; built on ../callView (reused: callEmbedUrl, connectCall) and
- *                 ./theme (useShownTheme), the frame as ./WebsiteChatFrame has it.
+ *                 ./useViewTheme, the frame as ./WebsiteChatFrame has it.
  * Spec:           Seasonal Entertainment docs/GAME-INTEGRATION.md §9 "Framing"
  */
 import { type ReactElement } from 'react';

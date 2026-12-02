@@ -1,0 +1,47 @@
+/**
+ * @file   css/scroll-box.css
+ * @brief  "More below": the one sign of the kit that a scrolling box's content continues.
+ *
+ * Responsibility: a box with the class `sk-scroll-box` (./react ScrollBox) that ./react
+ *                 useScrollHint marks `data-sk-more="true"` gets a strip across its bottom edge,
+ *                 for as long as more lies below the visible part. The strip has an opaque ground
+ *                 of its own, so it is a band of its own: nothing shows behind it or beside the
+ *                 words and it never covers text or a mark (owner decision of 2026-11-24, Bingo
+ *                 Royale; recorded for every game on 2026-12-01, K135). It sticks to the visible
+ *                 bottom edge and takes no room: its height and the box's row gap
+ *                 (`--sk-scroll-gap`, set on the box, 0 by default) are taken back by a negative margin, so showing
+ *                 it never makes the box scroll further. It lets clicks through and is empty for a
+ *                 screen reader (the text after the slash is the empty alternative; the box says
+ *                 it, ./react ScrollBox). Colours and sizes are the kit's tokens. The probe and
+ *                 the sweep's floors know this sign and do not count it as a cover
+ *                 (src/testing/probeRules.ts `underSign`); a game's own sticky sign still is one.
+ * Source:         seasonal-bingo-royale apps/web/src/scrollHint.css at 829864a (the same strip, the
+ *                 class and the attribute carrying the kit's prefix, and not limited to the
+ *                 docked screen).
+ * Spec:           Seasonal Bingo Royale docs/concepts/fit-audit.md §8
+ */
+
+:where(.sk-scroll-box) {
+  /* The gap between the box's rows, set on the box by a game that has one (0 by default); the
+     sign takes it back so that it takes no room. Where specificity is 0, a game's rule wins. */
+  --sk-scroll-gap: 0px;
+}
+
+.sk-scroll-box[data-sk-more='true']::after {
+  content: '↓ More below' / '';
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: var(--sk-space-3);
+  margin: calc(-1 * var(--sk-space-3) - var(--sk-scroll-gap)) 0 0;
+  border-top: 1px solid var(--sk-color-border-strong);
+  background: var(--sk-color-surface);
+  color: var(--sk-color-text-muted);
+  font-size: var(--sk-font-size-small);
+  line-height: 1;
+  pointer-events: none;
+}

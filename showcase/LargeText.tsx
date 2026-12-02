@@ -10,7 +10,9 @@
  *                 - `?screen=card`: the start card over the docked chat;
  *                 - `?screen=round`: sixteen buttons over the docked chat, for the open sheet and
  *                   for the last row above the chat bar;
- *                 - `?screen=panel`: a panel with buttons holding long words, and a long headline.
+ *                 - `?screen=panel`: a panel with buttons holding long words, and a long headline;
+ *                 - `?screen=board-result`: a board game's result with a reveal and eight long
+ *                   placings.
  *                 Never shipped.
  * Source:         new in the kit.
  */
@@ -128,9 +130,49 @@ function PanelScreen(): ReactElement {
   );
 }
 
+// A board game's result as a page of its own: a reveal and eight placings with long names, whose
+// first part is one screen high where the text is not large (v0.47.0, BACKLOG 73).
+function BoardResult(): ReactElement {
+  const names = [
+    'Maximilian Alexander',
+    'Ana-Sofia Lindqvist',
+    'Walter',
+    'Kai',
+    'Olga',
+    'Ben',
+    'Eve',
+    'Tom',
+  ];
+  return (
+    <main className="showcase-panel" data-sk-game="cases">
+      <ResultFrame
+        game="cases"
+        layout="board"
+        headline="Maximilian found the main prize first, after nine opened cases"
+        reveal={
+          <ul className="showcase-board">
+            {names.map((name) => (
+              <li key={name}>{name}</li>
+            ))}
+          </ul>
+        }
+        placings={
+          <ol>
+            {names.map((name) => (
+              <li key={name}>{name} with a long note of words beside the name</li>
+            ))}
+          </ol>
+        }
+        signature="board"
+      />
+    </main>
+  );
+}
+
 export const LARGE_SCREENS: Readonly<Record<string, () => ReactElement>> = {
   bar: BarScreen,
   card: Card,
   round: Round,
   panel: PanelScreen,
+  'board-result': BoardResult,
 };

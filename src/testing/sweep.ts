@@ -24,8 +24,12 @@
  *                 pass a server's request limit), or since v0.43.0 once per window size
  *                 (`setupPerSize`), and `floors`: at least so many items wholly in sight. Since
  *                 v0.43.0 a walk with `sizes` of its own leaves out a floor whose sizes it does
- *                 not look at, and says so (`note`).
- * Depends on:     ./probe, ./screens, ./sweepAxe, ./sweepFloors, ./sweepMotion;
+ *                 not look at, and says so (`note`). Since v0.47.0 `checks` chooses what a run
+ *                 checks (./sweepChecks: `probe`, `floors`, `axe`, `contrast`; the full run when
+ *                 unset), and screens that carry one `shared` setup (./sweepShare `sharedSetup`) are
+ *                 looked at from one run of it.
+ * Depends on:     ./probe, ./screens, ./sweepAxe, ./sweepChecks, ./sweepFloors, ./sweepMotion,
+ *                 ./sweepShare;
  *                 @playwright/test (types)
  * Source:         seasonal-bingo-royale e2e/acceptance/websiteSweep.ts and the size x font loop
  *                 pasted into its e2e specs, at 8d20904 (e.g. adminAccounts.spec.ts `expectFits`).
@@ -36,8 +40,10 @@ import { probe, type IntendedOverlap, type Probe, type ProbeDeclarations } from 
 import { notVisible } from './probeBase.js';
 import { applyTheme, SWEEP_SIZES, type Size, type Theme } from './screens.js';
 import type { AxeFinder } from './sweepAxe.js';
+import { checksOf, type Check, type Checks } from './sweepChecks.js';
 import { floorLines, leftOut, uncheckedFloors, type VisibleFloor } from './sweepFloors.js';
 import { motionEnded, stillMoving, type IntendedMotion } from './sweepMotion.js';
+import { setupGroups, unitsOf, type SharedSetup } from './sweepShare.js';
 
 // A finding a screen accepts: a part of its text, or such a part only where nothing of the
 // element can be seen (since v0.39.0): the same finding on a visible one is still reported.
@@ -51,6 +57,9 @@ export interface SweepScreen {
   // `setup` runs before each window size's looks instead, which its fonts and themes share; where
   // it fails, that size is not looked at.
   readonly setupPerSize?: boolean;
+  // One setup for several screens (./sweepShare `sharedSetup`, since v0.47.0): these screens are
+  // looked at one after another from one run of it. Not together with `setup`.
+  readonly shared?: SharedSetup;
   readonly floors?: readonly VisibleFloor[];
   // Overlaps an owner decided on, each with its decision's number.
   readonly intendedOverlaps?: readonly IntendedOverlap[];
@@ -75,6 +84,16 @@ export interface SweepOptions extends ProbeDeclarations {
   readonly targetPx?: number;
   // Where the sweep says what it left out. Default: a line on the error stream.
   readonly note?: (line: string) => void;
+  // What a run checks (since v0.47.0): any of `probe`, `floors`, `axe` (all its rules) and
+  // `contrast` (its colour-contrast rule alone). Unset, the full run. A narrowed re-check names
+  // only what a fix can have changed.
+  readonly checks?: readonly Check[];
+}
+
+// One run of the sweep: its options and the checks they come to.
+interface Run {
+  readonly options: SweepOptions;
+  readonly checks: Checks;
 }
 
 // The probe's answer as report lines.
@@ -116,15 +135,22 @@ async function motionLines(page: Page, meant: readonly IntendedMotion[] = []): P
 }
 
 // axe's findings, on a screen that came to rest again: the probe takes its time, and a fade a
-// game's timer starts meanwhile would be judged as poor contrast.
+// game's timer starts meanwhile would be judged as poor contrast. `contrast` asks for that rule
+// alone (the kit's finder runs only it; a finder of the game's own is filtered to it).
 async function axeLines(
   page: Page,
   axe: AxeFinder | false,
+  mode: Checks['axe'],
   meant: readonly IntendedMotion[] = [],
 ): Promise<string[]> {
-  if (axe === false) return [];
+  if (axe === false || mode === false) return [];
   const moving = await motionLines(page, meant);
-  return [...moving, ...(await axe(page)).map((v) => `axe: ${v}`)];
+  if (mode === 'full') return [...moving, ...(await axe(page)).map((v) => `axe: ${v}`)];
+  const seen = await axe(page, { contrastOnly: true });
+  return [
+    ...moving,
+    ...seen.filter((v) => v.startsWith('color-contrast:')).map((v) => `axe: ${v}`),
+  ];
 }
 
 // One screen in one look: opened afresh, so a layout that measures on load sees the real size.
@@ -132,8 +158,9 @@ async function findingsOf(
   page: Page,
   screen: SweepScreen,
   look: Look,
-  options: SweepOptions,
+  run: Run,
 ): Promise<string[]> {
+  const { options, checks } = run;
   await page.setViewportSize(look.size);
   const where = `${screen.name} ${sizeName(look.size)} ${String(look.font)}px ${look.theme}`;
   // A screen that does not open is a finding of its own; the others are still seen.
@@ -155,9 +182,11 @@ async function findingsOf(
   // The wait's quiet moment gives resize observers their frames to run and paint, too.
   const found = [
     ...(await motionLines(page, screen.intendedMotion)),
-    ...linesOf(await probe(page, options.targetPx, screen.intendedOverlaps, options)),
-    ...(await floorLines(page, screen.floors ?? [], look)),
-    ...(await axeLines(page, options.axe, screen.intendedMotion)),
+    ...(checks.probe
+      ? linesOf(await probe(page, options.targetPx, screen.intendedOverlaps, options))
+      : []),
+    ...(checks.floors ? await floorLines(page, screen.floors ?? [], look) : []),
+    ...(await axeLines(page, options.axe, checks.axe, screen.intendedMotion)),
   ];
   // The same part may still move at both waits: said once.
   return [...new Set(found)]
@@ -183,35 +212,41 @@ function looksOf(options: SweepOptions): Look[] {
   return own ? walked : [...walked, ...DARK_LOOKS.filter((dark) => fonts.includes(dark.font))];
 }
 
-// The looks one run of a screen's setup serves: all of them, or each window size's.
-function setupGroups(screen: SweepScreen, looks: readonly Look[]): (readonly Look[])[] {
-  if (screen.setupPerSize !== true) return [looks];
-  const bySize = new Map<string, Look[]>();
-  for (const look of looks) {
-    const size = sizeName(look.size);
-    bySize.set(size, [...(bySize.get(size) ?? []), look]);
+// The setup of a unit of screens: a shared one, or the one screen's own.
+function setupOf(unit: readonly SweepScreen[]): {
+  readonly run: ((page: Page) => Promise<void>) | undefined;
+  readonly perSize: boolean;
+  readonly what: string;
+} {
+  const first = unit[0];
+  if (first?.shared !== undefined) {
+    return { ...first.shared, what: unit.map((s) => s.name).join(', ') };
   }
-  return [...bySize.values()];
+  return { run: first?.setup, perSize: first?.setupPerSize === true, what: first?.name ?? '' };
 }
 
-// Every look of one screen, each group after its setup.
-async function screenFindings(
+// Every look of the screens of one unit (one screen, or those of one shared setup), each group of
+// looks after one run of the setup.
+async function unitFindings(
   page: Page,
-  screen: SweepScreen,
+  unit: readonly SweepScreen[],
   looks: readonly Look[],
-  options: SweepOptions,
+  run: Run,
 ): Promise<string[]> {
   const findings: string[] = [];
-  for (const group of setupGroups(screen, looks)) {
+  const setup = setupOf(unit);
+  const kind = unit[0]?.shared === undefined ? 'its setup' : 'its shared setup';
+  for (const group of setupGroups(setup.perSize, looks)) {
     try {
-      await screen.setup?.(page);
+      await setup.run?.(page);
     } catch (error) {
-      const at =
-        screen.setupPerSize === true ? ` ${group.map((l) => sizeName(l.size))[0] ?? ''}` : '';
-      findings.push(`${screen.name}${at}: its setup failed: ${firstLine(error)}`);
+      const at = setup.perSize ? ` ${group.map((l) => sizeName(l.size))[0] ?? ''}` : '';
+      findings.push(`${setup.what}${at}: ${kind} failed: ${firstLine(error)}`);
       continue;
     }
-    for (const look of group) findings.push(...(await findingsOf(page, screen, look, options)));
+    for (const screen of unit) {
+      for (const look of group) findings.push(...(await findingsOf(page, screen, look, run)));
+    }
   }
   return findings;
 }
@@ -243,10 +278,12 @@ export async function sweep(
   const looks = looksOf(options);
   // Nothing to look at would pass every time.
   if (screens.length === 0 || looks.length === 0) throw new Error('the sweep has nothing to see');
-  refuseUnchecked(screens, looks, options);
+  const checks = checksOf(options.checks, options.axe !== false);
+  // A floor no look checks would pass for ever; a run that leaves the floors out checks none.
+  if (checks.floors) refuseUnchecked(screens, looks, options);
   const findings: string[] = [];
-  for (const screen of screens) {
-    findings.push(...(await screenFindings(page, screen, looks, options)));
+  for (const unit of unitsOf(screens)) {
+    findings.push(...(await unitFindings(page, unit, looks, { options, checks })));
   }
   if (findings.length > 0) {
     throw new Error(`the sweep found ${String(findings.length)}:\n${findings.join('\n')}`);

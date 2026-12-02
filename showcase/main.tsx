@@ -6,8 +6,8 @@
  *                 <html> before the first render (without it the early script's rule applies,
  *                 through the toggle), and renders ./Showcase, the result instead of the start
  *                 card with `?screen=result`, or one of ./Fixtures' whole screens
- *                 (`places`, `full-header`, `strip`), ./LargeText's (`bar`, `card`, `round`, `panel`) or
- *                 ./SharedScreen (`shared`, `standalone=1`).
+ *                 (`places`, `full-header`, `strip`), ./LargeText's (`bar`, `card`, `round`, `panel`),
+ *                 ./SharedScreen (`shared`, `standalone=1`) or ./ScrollScreen (`scroll-box`).
  * Source:         new in the kit.
  */
 import '../css/tokens.css';
@@ -22,6 +22,7 @@ import '../css/call.css';
 import '../css/header.css';
 import '../css/steps.css';
 import '../css/components.css';
+import '../css/scroll-box.css';
 import '../css/seasons.css';
 import './showcase.css';
 
@@ -31,6 +32,7 @@ import { createRoot } from 'react-dom/client';
 import { storeTheme } from '../src/theme.js';
 import { CasesRoleHeader, FullHeader, LowStrip, Places } from './Fixtures.js';
 import { LARGE_SCREENS } from './LargeText.js';
+import { ScrollScreen } from './ScrollScreen.js';
 import { SharedScreen } from './SharedScreen.js';
 import { Showcase } from './Showcase.js';
 
@@ -45,6 +47,7 @@ function page(screen: string | null): ReactElement {
   if (screen === 'full-header') return <FullHeader />;
   if (screen === 'strip') return <LowStrip />;
   if (screen === 'cases-header') return <CasesRoleHeader role={params.get('role') ?? 'player'} />;
+  if (screen === 'scroll-box') return <ScrollScreen />;
   if (screen === 'shared') return <SharedScreen website={params.get('standalone') !== '1'} />;
   const Large = screen === null ? undefined : LARGE_SCREENS[screen];
   if (Large !== undefined) return <Large />;

@@ -7,6 +7,93 @@ applies it.
 
 ## [Unreleased]
 
+## [0.47.0] - 2026-12-02
+
+The open items that matter before Mini Games' and Cases' production: the call view kept across a
+change of layout and theme, the blocking scan on high and critical findings only, one shared "More
+below" sign, and smaller fixes.
+
+### Added
+
+- **One shared "More below" sign** (K135): `ScrollBox` (React) and `scroll-box.css`
+  (`@seasonal/kit/scroll-box.css`), with `useScrollHint`. A scrolling box with the class
+  `sk-scroll-box` that the hook marks `data-sk-more="true"` shows a strip at its bottom edge while
+  more lies below: sticky, an opaque ground of its own, covering no text or mark, taking no room
+  (the box scrolls as far with it as without it), letting clicks through, empty for a screen reader
+  (the box is described instead, "More below: scroll to read on"). Bingo Royale's
+  (`scrollHint.css`, `ScrollBox`, `useScrollHint`) is the reference. The probe's cover rule and the
+  sweep's floors know it: a row under it still counts, so a floor does not fall and the probe
+  reports nothing for it; a game's own sticky sign still is a cover (v0.40.0). Tests: a long list
+  shows the sign and a short one does not (`scrollBox.test.tsx`), and the probe and the floors give
+  the same counts with and without it (`showcase/scroll-box.spec.ts`, `wholeCount.test.ts`).
+
+- **Narrowed re-checks** (the owner's request of 2026-11-27): `checks` on a sweep chooses what a
+  run makes: `probe`, `floors`, `axe` (all its rules) and `contrast` (its colour-contrast rule
+  alone: the kit's `axeFinder` runs only that rule, and a finder of the game's own is filtered to
+  it); unset it is the full run as before. An unknown name or a choice that leaves nothing to check
+  is refused. A run without `floors` does not refuse a floor no look checks.
+- **One setup for several screens** (`sharedSetup`): screens that carry the same handle in
+  `shared` are looked at one after another from one run of it (once per window size with
+  `perSize`), at the place of the first of them: one match played, its screens looked at from it.
+  Both are exported from the testing entry.
+
+### Fixed
+
+- **The call view is kept** (BACKLOG 74, K135): the dock keeps the call slot at one place in its
+  markup in both layouts and the style moves it (a desktop: at the strip's right end; a phone:
+  directly above the bar, `order: -1`), so a change between them no longer remounts the frame. A
+  change of the page's theme no longer changes the frame's address: the view is sent the `theme`
+  message (`useViewTheme`), for the shared view and for a linked call's. A listener who pressed
+  Listen keeps the sound, and the view keeps what it knows of the call. The stand-in's call frame
+  takes the message and shows it as `data-sk-theme`.
+
+- **The blocking scan fails on high and critical findings only** (BACKLOG 72, K113): with
+  `blocking: true`, `scan.yml` fails on a high or critical finding of Trivy, a high-risk alert of
+  ZAP (its `riskcode` 3) and a scan that could not run; ZAP's other alerts, which its exit codes 1
+  and 2 counted alike, are `warnings`: reported, never failing. Without `blocking` the run still
+  never fails. `tests/workflows.test.ts` runs the two judging steps on a fixture for each case.
+- **axe is not judged mid-fade** (Bingo Royale): when a `color-contrast` finding of the sweep's axe
+  sits on an element on which an animation or a transition began during the run (a fade that a
+  timer started while axe read the page), the sweep waits for stillness and runs axe once more for
+  that look, and only what the second run finds is reported. A finding of another rule, or on an
+  element that did not move, is taken as it is. `axeFinder` does it; nothing to declare.
+- **The result's first part grows with its content at large text in a narrow place** (BACKLOG 73):
+  `.sk-result-first` was one screen high (`100dvh` less the bar) wherever the layout is a board's,
+  which cut its content at 200 % text. `.sk-result` is now a size container, and a container query
+  in rem (under 16 rem wide; under 21 rem and yet over 340 px; under 50 rem and yet over 801 px; the
+  px minimums keep it from ever applying at 100 %) gives the part `height: auto`. Measured at 200 %
+  at the five sweep sizes (`showcase/large.spec.ts`, a board result with a reveal and eight long
+  placings): nothing is cut; at 100 % the part is as high as before.
+- **Renovate keeps the cosign pin** (BACKLOG 89): a regex manager in `renovate.json` reads
+  `SK_COSIGN_VERSION` of `ops/lib/image.sh` from cosign's GitHub releases, in a PR of its own
+  ("cosign pin") whose text says that `SK_COSIGN_SHA256_AMD64` and `SK_COSIGN_SHA256_ARM64` are
+  updated by hand from the release's `cosign_checksums.txt` (as the website's PR says for LiveKit).
+  `tests/renovate.test.ts` checks the manager against the real line and the note against the
+  script's own variables; the config passes Renovate's `renovate-config-validator --strict`.
+
+### Migration, per game
+
+- **Bingo Royale** may replace its own `scrollHint.css`, `ScrollBox` and `useScrollHint` with the
+  kit's in its next task: the class `sk-scroll-box`, the attribute `data-sk-more`, and
+  `--sk-scroll-gap` where its rows have a gap. Its allowance for a sign over the last row, if it
+  has one, can go.
+- **Mini Games, Bingo Royale and Cases** may use `checks` for their re-checks and `sharedSetup`
+  where several screens are looked at from one match; ADOPTION shows both. The full run is
+  unchanged.
+- **Mini Games**: its rule `.match-result-page .sk-result .sk-result-first.sk-result-first {
+height: auto }` in `round/largeText.css` and `largeTextResult.css` (the container queries around
+  it) can go; check the result at 320x568 and 1280x720 with a 32 px root font. A game that lays out
+  `.sk-result` as an item whose width came from its content gives it a width: the frame is a
+  container of its inline size now.
+- **Bingo Royale**: its look with animations switched off, which it ran to get a still page for
+  axe, can go; the sweep's axe now looks again where a fade was running.
+- **A game that calls the scan with `blocking: true`** (none yet: before the first production) is
+  no longer failed by ZAP's low and medium alerts; its triage of them stays its own.
+- **Every game with the call slot** (`ChatDock`, `DockedScreen`): nothing to change. A game that
+  styles `.sk-chat-dock-row` or places `.sk-call-slot` by selectors of its own looks at both
+  layouts: the slot is now the dock's last child, not a child of the row, and its right edge is the
+  dock's.
+
 ## [0.46.0] - 2026-12-01
 
 The local website-mode preview for games with several roles and players, and the findings Cases,
@@ -2361,7 +2448,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.46.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.47.0...HEAD
+[0.47.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.46.0...v0.47.0
 [0.46.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.45.0...v0.46.0
 [0.45.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.44.1...v0.45.0
 [0.44.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.44.0...v0.44.1

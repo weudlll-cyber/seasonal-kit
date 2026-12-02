@@ -24,8 +24,12 @@
  *                 pass a server's request limit), or since v0.43.0 once per window size
  *                 (`setupPerSize`), and `floors`: at least so many items wholly in sight. Since
  *                 v0.43.0 a walk with `sizes` of its own leaves out a floor whose sizes it does
- *                 not look at, and says so (`note`).
- * Depends on:     ./probe, ./screens, ./sweepAxe, ./sweepFloors, ./sweepMotion;
+ *                 not look at, and says so (`note`). Since v0.47.0 `checks` chooses what a run
+ *                 checks (./sweepChecks: `probe`, `floors`, `axe`, `contrast`; the full run when
+ *                 unset), and screens that carry one `shared` setup (./sweepShare `sharedSetup`) are
+ *                 looked at from one run of it.
+ * Depends on:     ./probe, ./screens, ./sweepAxe, ./sweepChecks, ./sweepFloors, ./sweepMotion,
+ *                 ./sweepShare;
  *                 @playwright/test (types)
  * Source:         seasonal-bingo-royale e2e/acceptance/websiteSweep.ts and the size x font loop
  *                 pasted into its e2e specs, at 8d20904 (e.g. adminAccounts.spec.ts `expectFits`).
@@ -34,8 +38,10 @@ import type { Page } from '@playwright/test';
 import { type IntendedOverlap, type ProbeDeclarations } from './probe.js';
 import { type Size, type Theme } from './screens.js';
 import type { AxeFinder } from './sweepAxe.js';
+import { type Check } from './sweepChecks.js';
 import { type VisibleFloor } from './sweepFloors.js';
 import { type IntendedMotion } from './sweepMotion.js';
+import { type SharedSetup } from './sweepShare.js';
 export type Allowed = string | {
     readonly finding: string;
     readonly onlyNotVisible: true;
@@ -45,6 +51,7 @@ export interface SweepScreen {
     readonly open: (page: Page) => Promise<void>;
     readonly setup?: (page: Page) => Promise<void>;
     readonly setupPerSize?: boolean;
+    readonly shared?: SharedSetup;
     readonly floors?: readonly VisibleFloor[];
     readonly intendedOverlaps?: readonly IntendedOverlap[];
     readonly intendedMotion?: readonly IntendedMotion[];
@@ -58,5 +65,6 @@ export interface SweepOptions extends ProbeDeclarations {
     readonly themes?: readonly Theme[];
     readonly targetPx?: number;
     readonly note?: (line: string) => void;
+    readonly checks?: readonly Check[];
 }
 export declare function sweep(page: Page, screens: readonly SweepScreen[], options: SweepOptions): Promise<number>;

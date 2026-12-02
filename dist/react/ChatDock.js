@@ -15,7 +15,9 @@ import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-run
  *                 above the bar. The slot is hidden while no call id is set (../callSlot); with one
  *                 it frames the website's call view (./CallSlotBox, since v0.13.0). With
  *                 `onSharedCall` the slot holds the view of the one call shared with the games
- *                 instead (./SharedCall, since v0.37.0), in the same places.
+ *                 instead (./SharedCall, since v0.37.0), in the same places. The slot is the dock's
+ *                 last child in both layouts, placed by ../../css/dock.css, so a change of layout
+ *                 does not remount the call view (since v0.47.0).
  *                 Unread counts only while the chat is out of sight (../chatArrivals); the dock
  *                 provides its arrivals to the chat inside (./dockSight). A changed count is
  *                 announced in a polite live region (role status, since v0.10.1), never on the
@@ -123,5 +125,5 @@ export function ChatDock(p) {
         onUnread?.(unread);
     }, [onUnread, unread]);
     const value = useMemo(() => ({ visible: sight.visible, arrivals: sight.arrivals }), [sight.visible, sight.arrivals]);
-    return (_jsx(DockSight.Provider, { value: value, children: _jsxs("section", { className: "sk-chat-dock", "aria-label": "Chat", "data-sk-view": p.phone ? 'phone' : 'desktop', "data-sk-bar": p.bar, "data-sk-open": sheet.open, "data-testid": "chat-dock", onKeyDown: sheet.onKeyDown, children: [_jsx("p", { className: "sk-visually-hidden", role: "status", "aria-live": "polite", "data-testid": "chat-announce", children: announced }), p.phone ? _jsx(DockCall, { phone: true, dock: p }) : null, _jsxs("div", { className: "sk-chat-dock-row", children: [p.phone ? (_jsx(PhoneBar, { sheet: sheet, state: sight.state, field: p.bar === 'field' ? (p.field ?? null) : null })) : null, _jsx(Body, { sheet: sheet, phone: p.phone, element: body, children: p.chat }), p.phone ? null : _jsx(DockCall, { phone: false, dock: p })] })] }) }));
+    return (_jsx(DockSight.Provider, { value: value, children: _jsxs("section", { className: "sk-chat-dock", "aria-label": "Chat", "data-sk-view": p.phone ? 'phone' : 'desktop', "data-sk-bar": p.bar, "data-sk-open": sheet.open, "data-testid": "chat-dock", onKeyDown: sheet.onKeyDown, children: [_jsx("p", { className: "sk-visually-hidden", role: "status", "aria-live": "polite", "data-testid": "chat-announce", children: announced }), _jsxs("div", { className: "sk-chat-dock-row", children: [p.phone ? (_jsx(PhoneBar, { sheet: sheet, state: sight.state, field: p.bar === 'field' ? (p.field ?? null) : null })) : null, _jsx(Body, { sheet: sheet, phone: p.phone, element: body, children: p.chat })] }), _jsx(DockCall, { phone: p.phone, dock: p })] }) }));
 }

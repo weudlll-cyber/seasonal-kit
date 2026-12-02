@@ -167,6 +167,47 @@ for (const [width, height] of SIZES) {
   }
 }
 
+// The result's first part: one screen high at normal text, as its content needs at large text in a
+// narrow place (BACKLOG 73), where Mini Games had a rule of its own.
+const firstPart = (page: Page) =>
+  page.getByTestId('result-first').evaluate((el) => ({
+    cut: Math.max(0, el.scrollHeight - el.clientHeight),
+    // The CSS height (the content box's: the part has padding and a border).
+    height: Number.parseFloat(getComputedStyle(el).height),
+    window: window.innerHeight,
+    // What `--sk-result-top` comes to (the game's own value, 4.5 rem by default), measured on a box.
+    top: (() => {
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:absolute;visibility:hidden;height:var(--sk-result-top)';
+      document.body.append(probe);
+      const high = probe.getBoundingClientRect().height;
+      probe.remove();
+      return high;
+    })(),
+  }));
+
+for (const [width, height] of SIZES) {
+  test(`a board result's first part keeps one screen at 100 %: ${String(width)}x${String(height)}`, async ({
+    page,
+  }) => {
+    await open(page, 'board-result', [width, height], 16);
+    const seen = await firstPart(page);
+    report(`board16 ${String(width)}x${String(height)}`, seen);
+    // Nothing changed where the text is not large: the part is the window less the bar (`--sk-result-top`).
+    expect(Math.abs(seen.height - (seen.window - seen.top))).toBeLessThanOrEqual(1);
+  });
+
+  test(`a board result's first part grows with its content at 200 %: ${String(width)}x${String(height)}`, async ({
+    page,
+  }) => {
+    await open(page, 'board-result', [width, height], 32);
+    const seen = await firstPart(page);
+    report(`board32 ${String(width)}x${String(height)}`, seen);
+    // Where the window is wide even for 200 % text (1920 px), the part keeps its screen as before.
+    if (width <= 1600) expect(seen.cut).toBe(0);
+  });
+}
+
 for (const [width, height] of SIZES.filter(([w]) => w < 600)) {
   for (const font of FONTS) {
     const at = `${String(width)}x${String(height)} ${String(font)}px`;

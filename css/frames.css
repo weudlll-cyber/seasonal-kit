@@ -8,7 +8,9 @@
  *                 high under the game's bar (`--sk-result-top`, the bar's height and gaps, the
  *                 game's), the headline at most two lines, the reveal taking the free height,
  *                 the placings beside it on a desktop and under it on a phone; a list game's
- *                 first part as tall as its content. A panel result (`data-sk-variant` panel,
+ *                 first part as tall as its content, and since v0.47.0 a board game's too where the
+ *                 place is narrow for the text's size (200 % text on a phone or a desktop window).
+ *                 A panel result (`data-sk-variant` panel,
  *                 since v0.11.0) sits inside a screen: no one-screen part, names never broken
  *                 inside. Without a reveal (`data-sk-reveal` none, since v0.15.0) the first part is
  *                 one column at every width; `.sk-result-middle` (since v0.15.0) is a card of its
@@ -33,12 +35,14 @@
   --sk-result-top: 4.5rem;
 }
 
-/* The result. */
+/* The result. It is a size container (since v0.47.0, BACKLOG 73), so its first part can ask how
+   many of the text's own widths the place has: see the last rule of this file. */
 .sk-result {
   display: grid;
   gap: var(--sk-space-2);
   min-width: 0;
   overflow-wrap: anywhere;
+  container: sk-result / inline-size;
 }
 
 /* Every card of the result looks alike: the first part, the middle card and "more". */
@@ -202,4 +206,18 @@
 
 .sk-docked-main > .sk-result > .sk-result-first {
   height: auto;
+}
+
+/* Large text in a narrow place (since v0.47.0, BACKLOG 73; Mini Games' own rule of 2026-11-26, now
+   the frame's): the first part is not held to one screen's height, it grows with its content,
+   as a list game's does, so nothing in it is cut at 200 %. The widths are in rem, so they follow
+   the root font, and the px minimums keep them from ever applying at 100 %: under 16 rem wide (a
+   320 px phone is 20 rem at 100 %, 10 rem at 200 %); under 21 rem and yet over 340 px (a wide
+   phone at 200 %); under 50 rem and yet over 801 px (a desktop window at 200 %). Last in the
+   file, so it wins over the fixed height above. */
+@container sk-result (max-width: 16rem) or ((max-width: 21rem) and (min-width: 340px)) or
+  ((max-width: 50rem) and (min-width: 801px)) {
+  .sk-result-first {
+    height: auto;
+  }
 }

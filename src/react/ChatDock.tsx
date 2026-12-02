@@ -14,7 +14,9 @@
  *                 above the bar. The slot is hidden while no call id is set (../callSlot); with one
  *                 it frames the website's call view (./CallSlotBox, since v0.13.0). With
  *                 `onSharedCall` the slot holds the view of the one call shared with the games
- *                 instead (./SharedCall, since v0.37.0), in the same places.
+ *                 instead (./SharedCall, since v0.37.0), in the same places. The slot is the dock's
+ *                 last child in both layouts, placed by ../../css/dock.css, so a change of layout
+ *                 does not remount the call view (since v0.47.0).
  *                 Unread counts only while the chat is out of sight (../chatArrivals); the dock
  *                 provides its arrivals to the chat inside (./dockSight). A changed count is
  *                 announced in a polite live region (role status, since v0.10.1), never on the
@@ -247,7 +249,6 @@ export function ChatDock(p: ChatDockProps): ReactElement {
         >
           {announced}
         </p>
-        {p.phone ? <DockCall phone dock={p} /> : null}
         <div className="sk-chat-dock-row">
           {p.phone ? (
             <PhoneBar
@@ -259,8 +260,10 @@ export function ChatDock(p: ChatDockProps): ReactElement {
           <Body sheet={sheet} phone={p.phone} element={body}>
             {p.chat}
           </Body>
-          {p.phone ? null : <DockCall phone={false} dock={p} />}
         </div>
+        {/* One place in both layouts, so the call view is never remounted; the style puts it at the
+            strip's right end on a desktop and above the bar on a phone (v0.47.0). */}
+        <DockCall phone={p.phone} dock={p} />
       </section>
     </DockSight.Provider>
   );

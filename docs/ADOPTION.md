@@ -65,8 +65,37 @@ By default each screen is seen at all five with a 16 and a 32 px root font in li
   `.github/workflows/sweep.yml`, give it the game's sweep command, and take the sweep out of the
   push and pull-request runs.
 - **Every theme at every size**, as before v0.41.0: `themes: ['light', 'dark']`.
-- **A re-check** (HANDBOOK "A screen meant to fit"): `sizes`, `themes: ['light']` and
-  `axe: false`.
+- **A re-check** (HANDBOOK "A screen meant to fit"): `sizes`, `themes: ['light']` and `checks`
+  (since v0.47.0). `checks` names what the run makes: `probe`, `floors`, `axe` (all of its rules) and
+  `contrast` (its colour-contrast rule alone); unset, it is the full run. A size or spacing fix is
+  re-checked with `checks: ['probe', 'floors']`, a colour with `checks: ['contrast']`:
+
+  ```ts
+  await sweep(page, screens, {
+    axe: axeFinder(AxeBuilder),
+    sizes: [{ width: 320, height: 568 }, ...where the finding appeared],
+    themes: ['light'],
+    checks: ['probe', 'floors'],
+  });
+  ```
+
+  A floor of a size the narrowed walk does not look at is left out and said, as before; a run
+  without `floors` does not look at floors at all.
+
+- **One setup for several screens** (since v0.47.0): a match played once, its result, its recap and
+  its history looked at from it. Make the setup with `sharedSetup` and give the same handle to
+  each screen; the sweep runs it once, looks at those screens one after another, and puts them
+  where the first of them stands. `{ perSize: true }` runs it before each window size's looks, as
+  `setupPerSize` does. A screen has its own `setup` or a shared one, not both.
+
+  ```ts
+  const played = sharedSetup(async (page) => playOneMatch(page), { perSize: true });
+  const screens = [
+    { name: 'result', open: openResult, shared: played },
+    { name: 'recap', open: openRecap, shared: played },
+    { name: 'history', open: openHistory, shared: played },
+  ];
+  ```
 
 ## Seasonal Mini Games
 
@@ -340,6 +369,10 @@ Each step pins the newest tag; a step never mixes two tags.
 
 - **v0.46.0** (CHANGELOG, "Migration, per game"): with its next task, `sk-preview` signs in two players, `--member` twice; the wait page and the empty account feed need nothing; its account-feed workaround, if it has one, goes; `startPreview` is in `@seasonal/kit/testing` for a script of its own. Only on the owner's word.
 
+### Since v0.47.0
+
+- **v0.47.0** (CHANGELOG, "Migration, per game"): with its next task: its rule for `.sk-result-first` at large text (`round/largeText.css`, `largeTextResult.css`: `height: auto` in a narrow place) goes, the frame does it itself (look at the result at 320x568 and at 1280x720 with a 32 px root font); the call slot needs no change (the view is kept), and `ScrollBox` is there for a box of its own that scrolls. Only on the owner's word.
+
 ## Seasonal Bingo Royale
 
 ### The local preview
@@ -588,6 +621,10 @@ scrolling at every desktop size, and the chat bar must stay reachable on every p
 
 - **v0.46.0** (CHANGELOG, "Migration, per game"): with its next task, `sk-preview` signs in one organiser and one player, `--member` twice; the wait page and the empty account feed need nothing; `startPreview` is in `@seasonal/kit/testing` for a script of its own. Only on the owner's word.
 
+### Since v0.47.0
+
+- **v0.47.0** (CHANGELOG, "Migration, per game"): with its next task: its `scrollHint.css`, `ScrollBox` and `useScrollHint` are replaced by the kit's (`@seasonal/kit/scroll-box.css`, `ScrollBox`, `useScrollHint`; the class `sk-scroll-box`, the attribute `data-sk-more`); every game with the call slot: nothing to change for the call view kept across a layout and theme change. Only on the owner's word.
+
 ## Seasonal Cases (`seasonal-cases`, branch `proto/cases-v1`)
 
 Cases uses the kit since its start (pinned `#v0.8.0`, `cc75504`):
@@ -783,6 +820,10 @@ A show that has reached its result: website mode has no "Fill with bots" and no 
 
 - **v0.46.0** (CHANGELOG, "Migration, per game"): with its next task, `sk-preview` signs in a host and a player, the default pair; the wait page and the empty account feed need nothing; `startPreview` is in `@seasonal/kit/testing` for a script of its own. Only on the owner's word.
 
+### Since v0.47.0
+
+- **v0.47.0** (CHANGELOG, "Migration, per game"): with its next task: the call slot needs no change (the view is kept), and `ScrollBox` is there for a box of its own that scrolls. Only on the owner's word.
+
 ## Seasonal Party (`seasonal-spirits`, branch `proto/sumo`)
 
 A canvas game in plain TypeScript, without React. Its client styles are one `<style>` of 586
@@ -909,6 +950,10 @@ adopts it.
 ### Since v0.46.0
 
 - **v0.46.0** (CHANGELOG, "Migration, per game"): with its next task, `sk-preview` signs in the members it needs once it has a website mode; the wait page and the empty account feed need nothing; `startPreview` is in `@seasonal/kit/testing` for a script of its own. Only on the owner's word.
+
+### Since v0.47.0
+
+- **v0.47.0** (CHANGELOG, "Migration, per game"): the call slot and `ScrollBox` when it has a website mode. Only on the owner's word.
 
 ## What `.sk-dense-list` needs (every game)
 

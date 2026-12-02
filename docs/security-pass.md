@@ -63,6 +63,28 @@ fails if it breaks:
 
 ## Passes
 
+### 2026-12-02 — before v0.47.0 (branch `feat/v0.47`)
+
+| Scan                         | Tool and command                                | Result                                            |
+| ---------------------------- | ----------------------------------------------- | ------------------------------------------------- |
+| Secrets in the whole history | gitleaks in the pre-commit hook and CI          | No leaks.                                         |
+| Dependencies                 | osv-scanner (CI)                                | No dependency was added.                          |
+| Code                         | CodeQL (javascript-typescript)                  | Read on the pull request before the merge.        |
+| The changes                  | a fresh, independent reviewer, reading the diff | No high or medium finding; two small ones, fixed. |
+
+**Read by an independent reviewer** (`git diff origin/master...HEAD` of `src`, `css`, `showcase`,
+`tests`, `.github` and `renovate.json`; no test or browser run). Checked and fine: the `theme`
+message goes through the same checked link as before (origin, window and `source` checked, never
+`'*'`, only its two fields), and the frame's sandbox, `allow` and address building did not change;
+`scan.yml` has no event expression in a `run` block, fails closed where a ZAP report is missing or
+the exit code is unknown, and lets a warning of ZAP hide no finding of Trivy; the tests start a
+shell only on scripts taken from the repository's own workflow; the cosign manager reads only the
+version, the two checksums stay pinned by hand and the PR text says so; the selectors that
+`axeFinder` asks the page about go in as data, never as source; `ScrollBox` has no `innerHTML`.
+**Fixed before the merge:** the stand-in's call frame took any value of a `theme` message into
+`data-sk-theme` (it now takes `light`, `dark` or `auto`), and a frame's link stayed in its ref after
+its effect had closed it (it is set to null then).
+
 ### 2026-12-01 — before v0.44.0 (branch `feat/v0.44`)
 
 | Scan                         | Tool and command                       | Result                                     |

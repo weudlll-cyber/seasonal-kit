@@ -13,9 +13,12 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   each in its own PR with the owner's approval, following the CHANGELOG's migration notes. Done
   when: each game pins a kit tag and has removed its own copies of the moved parts. The plan per
   game, with paths, order, risks and tests, is [ADOPTION.md](ADOPTION.md) (2026-11-21). State
-  (checked 2026-11-25 on each `master`): Mini Games `1988346` pins v0.18.0 (PRs #53 to #55) and is
-  adopted; Bingo Royale `2380ea7` and Seasonal Cases `073f9ad` pin v0.11.1; Seasonal Party
-  `a09f803` pins none.
+  (checked 2026-12-02 on each `master` and each branch that moves further): Bingo Royale `1874f10`
+  pins v0.42.1 (its branch `feat/kit-0.22` merged on 2026-11-30, PR #76) and has been in
+  production since 2026-12-01; Mini Games `master` `5d3088e` still pins v0.18.0, its branches
+  `feat/kit-0.22` (`548717c`) pins v0.44.0 and `feat/production` (`fb7c8e6`) v0.42.1; Seasonal
+  Cases `master` `022e47a` still pins v0.11.1, its branch `kit/v0.17-adoption` (`11b3019`) v0.40.0;
+  Seasonal Party `a09f803` (and its branch `proto/sumo`) pins none.
 - **9. React wrappers.** What is left of it: `ChatDock` and the call slot, the shared call's
   included (`onSharedCall`, v0.37.0: no game uses it yet). In the kit since v0.4.0
   with tests. Done when: a game uses them. Checked 2026-11-25: Mini Games `1988346` uses
@@ -28,22 +31,6 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   2026-11-23): not built, and not planned for a release until the owner takes it up. Today
   `OriginChatFrame` is local development only (K32). Done when: the owner takes it up, and the
   kit has it with a test and a security pass.
-
-- **72. A blocking scan would fail on any ZAP warning** (K113, 2026-11-27). `scan.yml` counts
-  ZAP's exit 1 and 2 alike as findings; the decision blocks on high and critical only (Trivy
-  already scans those two). Done when: with `blocking`, only a high or critical finding fails the
-  run, with a test, before the first game's production turns it on.
-- **73. The result's first part keeps its height in a narrow place at large text** (seen
-  2026-11-27 in Mini Games' `round/largeText.css`, which sets it to `auto`; `css/frames.css`
-  `.sk-result-first`, board layout). Not among the findings of this release. Done when: the part
-  grows with its content there, measured at 200 %, and the game's rule can go.
-- **74. The call's view loads anew when the layout or the theme changes** (2026-11-27). The dock
-  renders its slot in another place on a phone, and a new theme is a new frame address, so a
-  listener must press **Listen** again. Done when: one frame stays, and the view is sent `theme`.
-
-- **89. The cosign pin is bumped by hand** (v0.39.0, 2026-11-27). Renovate does not read the
-  version and checksums in `ops/lib/image.sh`. Done when: a rule or Renovate keeps the pin. (Its
-  other half, a real run of the commit check, passed with v0.39.1, item 93.)
 
 ## Part two — closed
 
@@ -358,3 +345,25 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   v0.46.0 (ADOPTION.md, "The local preview" of each game).
 - **126. Two things a held clock stops were not written down** (Cases, 2026-11-27: `watchFit` and
   axe). Closed by v0.46.0 (HANDBOOK.md, "A held clock").
+- **74. The call's view loaded anew when the layout or the theme changed** (2026-11-27). Closed by
+  v0.47.0: one frame, the theme sent as a message, the slot moved by style (`useViewTheme.ts`,
+  `ChatDock.tsx`, `dock.css`, K135).
+- **72. A blocking scan would fail on any ZAP warning** (K113, 2026-11-27). Closed by v0.47.0: with
+  `blocking`, only a high or critical finding fails the run, ZAP's warnings are reported
+  (`scan.yml`, `tests/workflows.test.ts`).
+- **127. Each game had its own "More below" sign** (Bingo Royale, owner, 2026-12-01). Closed by
+  v0.47.0: one `ScrollBox` and `scroll-box.css`, known to the probe and the floors
+  (`ScrollBox.tsx`, `useScrollHint.ts`, `scroll-box.css`, `probeRules.ts`, K135).
+- **128. A fade begun during the axe run was judged mid-fade** (Bingo Royale, 2026-11-27, BACKLOG
+  95 left it open for a timer that starts after the stillness wait). Closed by v0.47.0: a contrast
+  finding on motion is looked at again when still (`sweepAxe.ts`).
+- **129. A re-check could not choose its checks, and a match was played again for each screen**
+  (the owner, 2026-11-27). Closed by v0.47.0: `checks` and `sharedSetup` (`sweepChecks.ts`,
+  `sweepShare.ts`, `sweep.ts`).
+- **73. The result's first part kept its height in a narrow place at large text** (seen
+  2026-11-27 in Mini Games' `round/largeText.css`). Closed by v0.47.0: a container query gives it
+  `height: auto` there (`frames.css`, `showcase/large.spec.ts`, measured at 200 %).
+- **89. The cosign pin was bumped by hand** (v0.39.0, 2026-11-27). Closed by v0.47.0: a Renovate
+  regex manager reads `SK_COSIGN_VERSION` of `ops/lib/image.sh`, and its PR says that the two
+  checksums are updated by hand (`renovate.json`, `tests/renovate.test.ts`; the config passes
+  `renovate-config-validator --strict`).

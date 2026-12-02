@@ -25,6 +25,16 @@ applies it.
   file server, with a wrong checksum, a changed archive, a missing tag and a plain-http address.
   Keyless: nothing is signed, the installer pins the checksum.
 
+- **The back link in any bar** (Mini Games' result band in website mode, O173; BACKLOG 133): the
+  link's place (`position: relative`, `flex: none`) and its phone shape (the arrow alone in a 44 px
+  target, the words read out and not shown, under 900 px or upright) are now rules of
+  `css/shell.css` for `.sk-back-link-bar`, and `<BackLink inBar />` gives the class; a game's own
+  anchor takes the class itself. The game bar's link and the header's look as before: the game
+  bar's two rules moved from `bar.css` to `shell.css` under the same selector, and the header's
+  phone rules are unchanged. Test: the link in a plain flex bar is as wide and high, in the same
+  place and with the same words shown or read out as the one in `.sk-game-bar`, at 390x844 and
+  1280x720 (`showcase/backLink.spec.ts`).
+
 ### Changed
 
 - **The scan's order of switch** is written down (docs/OPERATIONS.md "Security scans"; BACKLOG

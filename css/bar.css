@@ -100,13 +100,9 @@
   flex: none;
 }
 
-/* The way back, at the start of the row (since v0.12.0). It is the shell's back link
-   (./shell.css), which on a phone takes a row of its own; in the bar it stays beside the lead
-   part, never shrinking. */
-.sk-game-bar > .sk-back-link {
-  position: relative;
-  flex: none;
-}
+/* The way back, at the start of the row (since v0.12.0), is the shell's back link: its place in a
+   bar (beside the lead part, never shrinking) and its arrow alone on a phone are ./shell.css's
+   rules for a link in this bar and, since v0.48.0, in any bar. */
 
 /* The unread count on the button's corner: a dark pill, never the only sign. */
 .sk-bar-badge {
@@ -133,20 +129,13 @@
   }
 
   .sk-bar-desktop,
-  .sk-bar-label,
-  .sk-game-bar .sk-back-words {
+  .sk-bar-label {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
-
-  /* The arrow alone, a 44 px target; the words above are still the link's name. */
-  .sk-game-bar > .sk-back-link {
-    justify-content: center;
-    min-width: var(--sk-hit-target);
   }
 
   .sk-bar-actions {

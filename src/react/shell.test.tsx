@@ -141,6 +141,11 @@ describe('the back link', () => {
     rerender(<BackLink websiteMode={false} />);
     expect(screen.queryByTestId('back-link')).toBeNull();
   });
+
+  it('takes the class for a bar of a game’s own with inBar (v0.48.0), and no more', () => {
+    render(<BackLink websiteMode inBar />);
+    expect(screen.getByTestId('back-link').className).toBe('sk-back-link sk-back-link-bar');
+  });
 });
 
 describe('the fit hook', () => {

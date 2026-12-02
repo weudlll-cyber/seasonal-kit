@@ -115,6 +115,14 @@ function Bar(): ReactElement {
           panels={panels}
         />
       </div>
+      {/* A game's own band, not the kit's bar: a plain flex row whose link takes `inBar` (v0.48.0). */}
+      <div
+        data-testid="plain-bar"
+        style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', minWidth: 0 }}
+      >
+        <BackLink websiteMode inBar />
+        <span className="showcase-pill">Winter</span>
+      </div>
       <PhaseStrip
         parts={PARTS}
         at={45_000}

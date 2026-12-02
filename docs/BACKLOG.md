@@ -367,3 +367,23 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   regex manager reads `SK_COSIGN_VERSION` of `ops/lib/image.sh`, and its PR says that the two
   checksums are updated by hand (`renovate.json`, `tests/renovate.test.ts`; the config passes
   `renovate-config-validator --strict`).
+- **130. The release image could not be tried without a tag** (Mini Games, 2026-12-02). Closed by
+  v0.48.0: `dry_run` of `release-image.yml`, proven on pull requests by
+  `release-image-dry-test.yml` (`tests/workflows.test.ts`).
+- **131. A server that builds nothing had no `image.sh` before it had an image** (Mini Games,
+  2026-12-02: a copy and a test holding it equal). Closed by v0.48.0: an ops bundle with its
+  SHA-256 on each release, and installer lines that fetch it by tag and refuse any other checksum
+  (`scripts/ops-bundle.sh`, `ops/test/ops-bundle.test.sh`, OPERATIONS.md "The ops bundle").
+- **132. Nothing said that a game on a report-only scan keeps its own blocking check** (Mini
+  Games, 2026-12-02). Closed by v0.48.0: OPERATIONS.md "Security scans" has the order of the
+  switch, and ADOPTION's "Blocking scans" no longer carries a ZAP rule that v0.47.0 removed.
+- **133. The back link had its place and its phone arrow only inside `.sk-game-bar` and
+  `.sk-header`** (Mini Games' result band, O173, 2026-12-02). Closed by v0.48.0: `.sk-back-link-bar`
+  in `shell.css` and `BackLink`'s `inBar` (`backLink.spec.ts`, `shell.test.tsx`).
+- **134. Renovate could put the kit into a game's weekly group** (Mini Games' PR #59, v0.18.0 to
+  v0.41.0 beside unrelated updates, 2026-12-02). Closed by v0.48.0: ADOPTION.md "Renovate and the
+  kit" has a rule that leaves it out of every group and out of automerge, held by
+  `tests/renovate.test.ts` and checked with `renovate-config-validator --strict`.
+- **135. Nothing said how a game with phases in real time keeps its browser specs short** (Mini
+  Games' serial jobs of 12.9 and 12.7 minutes, 2026-12-02). Closed by v0.48.0: HANDBOOK "A game
+  with phases in real time"; and the CHANGELOG of v0.43.0 names Mini Games' `e2e/sweep.spec.ts`.

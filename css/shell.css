@@ -6,9 +6,12 @@
  *                 (since v0.10.0). `.sk-back-link` is "← Seasonal Entertainment": small and
  *                 muted text in a 44 px target, a gap between arrow and words (since v0.11.0),
  *                 underlined on hover and focus, and on its own
- *                 first row at phone width. `.sk-theme-toggle` is the round glass button with a
- *                 hairline, a 44 px target. Where each sits in a game's bar (`order`, rows) stays
- *                 the game's. `.sk-visually-hidden` is read out, not shown, for every kit part
+ *                 first row at phone width. In a bar of one row, the game bar's (./bar.css) or any other flex
+ *                 bar that gives its link the class `sk-back-link-bar` (since v0.48.0), it keeps
+ *                 its place and never shrinks, and on a phone shows the arrow alone in a 44 px
+ *                 target, the words still its name. `.sk-theme-toggle` is the round glass button
+ *                 with a hairline, a 44 px target. Where each sits in a game's bar (`order`, rows)
+ *                 stays the game's. `.sk-visually-hidden` is read out, not shown, for every kit part
  *                 that says more than it shows. Colours come only from ./tokens.css, so both work
  *                 in light and dark.
  * Source:         seasonal-bingo-royale apps/web/src/shell/shell.css (`.shell-back`,
@@ -67,6 +70,36 @@
   .sk-back-link {
     flex-basis: 100%;
     white-space: normal;
+  }
+}
+
+/* The link in a bar of one row (since v0.12.0 in the game bar, since v0.48.0 in any: a game's own
+   band gives its link `sk-back-link-bar`, ../src/react/BackLink `inBar`). It stays beside the
+   lead part, never shrinking, and so is not the phone's own full row above. After that rule, so
+   that `flex: none` wins at the same weight. */
+.sk-game-bar > .sk-back-link,
+.sk-back-link-bar {
+  position: relative;
+  flex: none;
+}
+
+/* The kit's phone layout (as ./bar.css): the arrow alone, a 44 px target; the words are still the
+   link's name, read out and not shown. */
+@media (max-width: 899px), (orientation: portrait) {
+  .sk-game-bar > .sk-back-link,
+  .sk-back-link-bar {
+    justify-content: center;
+    min-width: var(--sk-hit-target);
+  }
+
+  .sk-game-bar .sk-back-words,
+  .sk-back-link-bar .sk-back-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

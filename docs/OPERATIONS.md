@@ -552,6 +552,20 @@ The default `start` runs the image on the runner's network with no settings; an 
 settings or a database passes `start`. Settings in that command are made up for the run: no real
 secret goes into a scan.
 
+**A game that takes the scan report-only keeps its own blocking image check** (its Trivy step, for
+example) until it turns the kit's scan to blocking. Report-only blocks nothing, so removing the
+game's own check first would leave the image unchecked. The order of the switch, one step per
+pull request, so there is never a moment without a blocking check:
+
+1. Take `scan.yml` with `blocking: false`. The game's own check stays, and stays required.
+2. Read the kit scan's summary on a few runs against the game's own check: it must report what the
+   game's check reports (high and critical, a fix available), and a scan that could not run must
+   show as failed in the summary, not as clean.
+3. Set `blocking: true`, and add the scan's job (as GitHub names it, `scan / scan` when the game's
+   job is called `scan`) to the branch's required checks once that run is green on the branch.
+4. Only then remove the game's own image check and take its name off the required checks (a
+   required check that no longer runs waits for ever).
+
 ## Signed release images (since v0.35.0, K109)
 
 Before a game goes to production its server pulls a signed release image instead of building. Two
@@ -578,8 +592,39 @@ jobs:
 
 Inputs, all optional: `image` (default `ghcr.io/<owner>/<repository>`), `dockerfile`, `context`,
 `build-args` (one `NAME=value` a line, never a secret), `platforms` (default amd64 and arm64; the
-SBOM describes the amd64 one) and `version` (default the
-tag without its `v`). Output: `reference`, the image as `name@sha256:…`.
+SBOM describes the amd64 one), `version` (default the
+tag without its `v`; a dry run's is `dry-run`) and `dry_run` (since v0.48.0, below). Output:
+`reference`, the image as `name@sha256:…`, empty for a dry run.
+
+**A dry run (since v0.48.0)** tries the release before there is a tag. With `dry_run: true` the
+workflow runs on any ref, builds the same image from the caller's Dockerfile and build arguments,
+writes the same CycloneDX SBOM and checks that it lists components, and then stops: it does not log
+in to the registry, push, sign or attest, and it writes no tag or release. The linux/amd64 image is
+built and loaded into the runner for the SBOM; with more platforms, the others are built too, to
+prove they build, and thrown away. `reference` is empty, and the job summary says it was a dry run.
+Give it the same `permissions` as a release (the called job asks for them). A game calls it from a
+manual workflow, so a Dockerfile or build-argument mistake shows before a tag exists:
+
+```yaml
+name: Release dry run
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dry:
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@v0.48.0
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    with:
+      dry_run: true
+```
+
+Run it from the Actions tab, on a branch or on master. The kit proves the dry run on its own
+pull requests with the test image (`release-image-dry-test.yml`): it fails if a package of the dry
+image exists afterwards. (A tag cannot be written: the workflows hold `contents: read`.)
 
 **Public or private** is one setting, the package's visibility in the registry (the package's
 settings page). A private image needs a `docker login ghcr.io` on the server with a token that may
@@ -607,6 +652,69 @@ It prints the image by digest only when that digest carries a signature of the k
 workflow, at a version tag or a full commit, run in that repository. So a project calls the
 workflow at a tag (`@v0.35.0`) or a commit, not at a branch. Anything else stops with one
 sentence.
+
+## The ops bundle: `image.sh` on a server that builds nothing (since v0.48.0)
+
+A game's installer needs `sk_cosign_install` and `sk_image_verify` on the server **before** it has
+an image, and a server that only pulls has no `node_modules`. Each kit release (from v0.48.0)
+therefore carries two files as release assets:
+
+- `seasonal-kit-ops-vX.Y.Z.tar.gz`: `ops/lib/image.sh` and every file it sources (none today),
+  under the same relative paths as in the package;
+- `seasonal-kit-ops-vX.Y.Z.tar.gz.sha256`: its SHA-256, in `sha256sum -c` form.
+
+The archive is reproducible (`scripts/ops-bundle.sh`: sorted names, fixed times and owner, no time
+in the gzip header), so a game can compute the checksum itself from a checkout of the tag instead
+of trusting the asset, and the checksum stays the same across the tags where `image.sh` does not
+change. Nothing is signed and no key exists (K109): **the installer pins the checksum**. The pin is
+a line in the game's own repository, changed in the same reviewed PR that moves the kit's version,
+so a changed bundle is a change someone read. A download is only as trusted as that pin. The lines also refuse a pin that is not one
+64-digit checksum, give up after two minutes and take no more than a megabyte.
+
+The installer's lines (fetch by tag over https, check, refuse on a mismatch), tested by
+`ops/test/ops-bundle.test.sh` with a local file server, a wrong checksum, an archive that changed
+after the pin and a plain-http address, exactly as they stand here:
+
+<!-- sk-fetch-ops:start -->
+
+```sh
+# Set by the game, as part of its kit move: SK_OPS_TAG=v0.48.0, SK_OPS_SHA256=<64 hex digits>.
+base=${SK_OPS_BASE:-https://github.com/weudlll-cyber/seasonal-kit/releases/download}
+proto='=https'
+# The kit's own test serves the bundle from this machine; nothing else may use plain http.
+[[ $base =~ ^http://127\.0\.0\.1:[0-9]+$ ]] && proto='=http,https'
+# The pin is one checksum and nothing more: sha256sum would skip a malformed line.
+[[ $SK_OPS_SHA256 =~ ^[0-9a-f]{64}$ ]] || {
+  echo 'ops bundle: the pinned checksum is not 64 hex digits.' >&2
+  exit 1
+}
+archive=$(mktemp) || exit 1
+curl -fsSL --proto "$proto" --proto-redir '=https' --tlsv1.2 --max-time 120 --max-filesize 1048576 \
+  -o "$archive" "$base/$SK_OPS_TAG/seasonal-kit-ops-$SK_OPS_TAG.tar.gz" 2>/dev/null || {
+  rm -f "$archive"
+  echo 'ops bundle: it could not be downloaded.' >&2
+  exit 1
+}
+# Checked before anything is unpacked, let alone sourced.
+if ! printf '%s  %s
+' "$SK_OPS_SHA256" "$archive" | sha256sum -c --status 2>/dev/null; then
+  rm -f "$archive"
+  echo 'ops bundle: its checksum is not the pinned one, so it is not used.' >&2
+  exit 1
+fi
+KIT=$(mktemp -d) || { rm -f "$archive"; exit 1; }
+tar -xzf "$archive" -C "$KIT" --no-same-owner || { rm -rf "$KIT" "$archive"; exit 1; }
+rm -f "$archive"
+source "$KIT/ops/lib/image.sh"
+```
+
+<!-- sk-fetch-ops:end -->
+
+After them the installer goes on as in "Signed release images": `sk_cosign_install`, then
+`sk_image_verify`. The repository is public, so no token is needed; the redirect GitHub answers
+with stays on https (`--proto-redir`). To read the checksum of a version without the asset, on a
+checkout of its tag: `bash scripts/ops-bundle.sh vX.Y.Z "$(mktemp -d)"` and read the `.sha256` it
+writes. Cutting a release attaches the two files (docs/RELEASING.md).
 
 ## The local website-mode preview (since v0.40.0, K124)
 

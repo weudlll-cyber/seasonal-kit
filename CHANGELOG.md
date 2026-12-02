@@ -7,6 +7,83 @@ applies it.
 
 ## [Unreleased]
 
+## [0.48.0] - 2026-12-02
+
+What Seasonal Mini Games needs on its way to production, from its findings of 2026-12-02 on
+v0.44.0: a dry run of the release image, the ops bundle for a server that builds nothing, the
+order of the scan's switch, the back link in any bar, the kit out of a game's Renovate groups, and
+phased specs with shortened settings.
+
+### Added
+
+- **A dry run of the release image** (Mini Games, 2026-12-02; BACKLOG 130): `release-image.yml`
+  takes `dry_run` (boolean, default false). With it the workflow runs on any ref, no tag needed,
+  builds the same image from the caller's Dockerfile and build arguments (every platform, the
+  amd64 one loaded), writes and checks the CycloneDX SBOM, and neither logs in, pushes, signs nor
+  tags; `reference` is empty. A game calls it from a `workflow_dispatch` workflow
+  (docs/OPERATIONS.md "Signed release images" has it). The kit proves it on its own pull requests
+  with the test image (`release-image-dry-test.yml`: no reference, no package left in the registry).
+- **The ops bundle** (Mini Games, 2026-12-02; BACKLOG 131): each release (from v0.48.0) carries
+  `seasonal-kit-ops-vX.Y.Z.tar.gz`, which holds `ops/lib/image.sh` (and what it sources: nothing
+  today), and its SHA-256, so an installer on a server that builds nothing has `sk_cosign_install`
+  and `sk_image_verify` before it has an image. `scripts/ops-bundle.sh` builds it reproducibly.
+  The installer's lines (fetch by tag over https, pin the checksum, refuse a mismatch) are in
+  docs/OPERATIONS.md "The ops bundle" and run by `ops/test/ops-bundle.test.sh` against a local
+  file server, with a wrong checksum, a changed archive, a missing tag and a plain-http address.
+  Keyless: nothing is signed, the installer pins the checksum.
+
+- **The back link in any bar** (Mini Games' result band in website mode, O173; BACKLOG 133): the
+  link's place (`position: relative`, `flex: none`) and its phone shape (the arrow alone in a 44 px
+  target, the words read out and not shown, under 900 px or upright) are now rules of
+  `css/shell.css` for `.sk-back-link-bar`, and `<BackLink inBar />` gives the class; a game's own
+  anchor takes the class itself. The game bar's link and the header's look as before: the game
+  bar's two rules moved from `bar.css` to `shell.css` under the same selector, and the header's
+  phone rules are unchanged. Test: the link in a plain flex bar is as wide and high, in the same
+  place and with the same words shown or read out as the one in `.sk-game-bar`, at 390x844 and
+  1280x720 (`showcase/backLink.spec.ts`).
+
+### Changed
+
+- **The scan's order of switch** is written down (docs/OPERATIONS.md "Security scans"; BACKLOG
+  132): a game that takes `scan.yml` report-only keeps its own blocking image check, its Trivy
+  step for example, until it turns the kit's scan to blocking, in four steps in four pull
+  requests. ADOPTION's "Blocking scans" no longer says that the scan fails on ZAP's warnings (it
+  stopped to in v0.47.0).
+- **The kit stays out of a game's Renovate groups** (Mini Games' PR #59 proposed v0.18.0 to
+  v0.41.0 beside unrelated updates; BACKLOG 134): docs/ADOPTION.md "Renovate and the kit" has the
+  rule for a game's `renovate.json` (`@seasonal/kit` in no group, `automerge: false`, after the
+  group rule). The kit ships no Renovate template, so it is a document; `tests/renovate.test.ts`
+  reads the rule from it, and it passes `renovate-config-validator --strict`.
+- **HANDBOOK: a game with phases in real time** (Mini Games' serial browser jobs of 12.9 and 12.7
+  minutes; BACKLOG 135): its browser specs run with shortened settings (countdown, round length,
+  hold, pause between rounds, any other timer that changes a state), one spec plays the real
+  timings end to end, and the section says how to pick the lowest value that still tests the rule.
+
+### Migration, per game
+
+- **Mini Games**, on its way to production:
+  - its `image.sh` copy, and the test that holds it equal to the kit's, go: its installer takes the
+    ops bundle of the kit's tag with the pinned checksum (docs/OPERATIONS.md "The ops bundle");
+  - its release workflow gets a `workflow_dispatch` caller of `release-image.yml` with
+    `dry_run: true` (docs/OPERATIONS.md "Signed release images"), to try the image without a tag;
+  - its rebuilt back link in the result band (website mode, O173) goes: the band gives the kit's
+    link `inBar` (or the class `sk-back-link-bar`) and the band's own rules for its place and its
+    phone arrow go;
+  - its own Renovate rule for the kit may stay or go: the rule in ADOPTION.md "Renovate and the
+    kit" does the same (no group, no automerge); it needs the rule after its group rule;
+  - its trivy step stays until the kit's scan is blocking, in the order OPERATIONS.md "Security
+    scans" gives; its browser specs for phases in real time take the shortened settings of the
+    HANDBOOK, with one spec at the real timings.
+- **Bingo Royale, Seasonal Cases, Seasonal Party:** with their next kit move: the Renovate rule
+  (ADOPTION.md), `release-image.yml`'s `dry_run` and, for a game with a server that builds
+  nothing, the ops bundle, when each needs them. A game with its own bar for the back link uses
+  `inBar`. Nothing else changes for them.
+
+### Fixed
+
+- **The CHANGELOG of v0.43.0 named the wrong file:** Mini Games' per-size sign-in, which
+  `setupPerSize` replaces, is in `e2e/sweep.spec.ts`, not in `e2e/sweepMatches.ts`.
+
 ## [0.47.0] - 2026-12-02
 
 The open items that matter before Mini Games' and Cases' production: the call view kept across a
@@ -254,7 +331,7 @@ decisions of 2026-11-30) and three fixes of the test tools.
 - **Every game:** copy `docs/templates/sweep.yml` to `.github/workflows/sweep.yml` with the game's
   sweep command, take the sweep out of the push and pull-request runs, and keep one edge per layout
   switch, just below it. Use the game's preview port, in the public address too.
-- **Mini Games:** `setupPerSize: true` replaces its per-size sign-in (`e2e/sweepMatches.ts`); its
+- **Mini Games:** `setupPerSize: true` replaces its per-size sign-in (`e2e/sweep.spec.ts`); its
   allowances for `target-size` under the open sheet can go, as can its own handling of a floor in a
   narrowed walk; check its field in the bar at 200 % on 320x568.
 - **Bingo Royale, Seasonal Cases, Seasonal Party:** with their next task: the open sheet on a small
@@ -2448,7 +2525,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.47.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.48.0...HEAD
+[0.48.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.47.0...v0.48.0
 [0.47.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.46.0...v0.47.0
 [0.46.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.45.0...v0.46.0
 [0.45.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.44.1...v0.45.0

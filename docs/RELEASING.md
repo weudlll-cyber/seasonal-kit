@@ -42,6 +42,15 @@ it reports in the same push. It is not a hook: the pre-commit hook stays fast an
 
    Then add the tag's line to [TAGS.md](TAGS.md), with the delivery record.
 
+   Attach the ops bundle to the tag's GitHub release (since v0.48.0, docs/OPERATIONS.md "The ops
+   bundle"): build it on the tag, check that the checksum is the one the PR's tests used, and
+   create the release with both files. Read the checksum back from the published asset.
+
+   ```sh
+   bash scripts/ops-bundle.sh vX.Y.Z "$(mktemp -d)"   # note the folder it was given
+   gh release create vX.Y.Z --verify-tag --title "vX.Y.Z" --notes "<one line>"      <folder>/seasonal-kit-ops-vX.Y.Z.tar.gz <folder>/seasonal-kit-ops-vX.Y.Z.tar.gz.sha256
+   ```
+
 6. Check CI and CodeQL on the merge commit (`gh run list -R weudlll-cyber/seasonal-kit --branch
 master`). Check that `git ls-remote origin` lists only `master` and the tags (and, during an
    unattended night, its sheet branch until the sheet's PR merges).

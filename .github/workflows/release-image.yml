@@ -1,13 +1,19 @@
 # @file   .github/workflows/release-image.yml
 # @brief  A project's release image: built on a tag, pushed to GitHub's container registry with an
-#         SBOM, and signed without any key (K109).
+#         SBOM, and signed without any key (K109); or, with `dry_run`, only tried.
 #
 # Responsibility: a reusable workflow (`on: workflow_call`), run only for a tag. It builds the
 #                 caller's image, pushes it to `image` (default ghcr.io/<owner>/<repository>) as
 #                 the tag's version, writes a CycloneDX SBOM of it, and signs the image and
 #                 attests the SBOM with cosign keyless: GitHub's OIDC token proves the run, so no
 #                 key exists or is stored. The signing identity is this workflow, with the
-#                 caller's repository in the certificate; ops/lib/image.sh checks both. The
+#                 caller's repository in the certificate; ops/lib/image.sh checks both. With
+#                 `dry_run: true` (since v0.48.0) it runs on any ref, tag or not, builds the same
+#                 image and writes the same SBOM, and checks the SBOM, but neither logs in, pushes,
+#                 signs nor writes a tag or a release: a game tries its Dockerfile and build
+#                 arguments before it cuts a tag. A dry run builds linux/amd64 only for the SBOM,
+#                 and builds the other platforms too, to prove they build, without keeping them.
+#                 Its `reference` is empty. The caller grants the same permissions as for a release.
 #                 package's visibility is the registry package's own setting (public or private,
 #                 one setting, not set here). The job summary says how to verify. Signatures are
 #                 recorded in Sigstore's public transparency log, repository name included. The
@@ -40,12 +46,16 @@ on:
         default: linux/amd64,linux/arm64
         type: string
       version:
-        description: The image's tag; empty is the git tag without its "v".
+        description: The image's tag; empty is the git tag without its "v" (a dry run's is "dry-run").
         default: ''
         type: string
+      dry_run:
+        description: Build and check the image, push and sign nothing, and run on any ref (no tag).
+        default: false
+        type: boolean
     outputs:
       reference:
-        description: The signed image, as name@digest.
+        description: The signed image, as name@digest; empty for a dry run.
         value: ${{ jobs.release.outputs.reference }}
 
 permissions:
@@ -64,8 +74,10 @@ jobs:
     env:
       GIVEN_IMAGE: ${{ inputs.image }}
       GIVEN_VERSION: ${{ inputs.version }}
+      DRY_RUN: ${{ inputs.dry_run }}
     steps:
       - name: Only a tag releases
+        if: ${{ !inputs.dry_run }}
         run: |
           if [ "$GITHUB_REF_TYPE" != tag ]; then
             echo "::error::a release image is built on a tag, not on $GITHUB_REF_TYPE"
@@ -78,27 +90,47 @@ jobs:
         run: |
           # The registry takes lower case only.
           name=${GIVEN_IMAGE:-ghcr.io/$GITHUB_REPOSITORY}
-          version=${GIVEN_VERSION:-${GITHUB_REF_NAME#v}}
+          if [ "$DRY_RUN" = true ]; then
+            version=${GIVEN_VERSION:-dry-run}
+          else
+            version=${GIVEN_VERSION:-${GITHUB_REF_NAME#v}}
+          fi
           [[ $version =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]] ||
             { echo "::error::$version is no image tag"; exit 1; }
-          echo "IMAGE=${name,,}" >>"$GITHUB_ENV"
+          name=${name,,}
+          # One line of registry characters: nothing else may reach $GITHUB_ENV.
+          [[ $name =~ ^[a-z0-9._/:-]+$ ]] || { echo "::error::$name is no image name"; exit 1; }
+          echo "IMAGE=$name" >>"$GITHUB_ENV"
           echo "VERSION=$version" >>"$GITHUB_ENV"
       # QEMU lets the amd64 runner build the other architectures.
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+      - if: ${{ !inputs.dry_run }}
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
-      - id: build
+      # A dry run proves every platform builds, and keeps none of them.
+      - name: Dry run, every platform (nothing kept)
+        if: ${{ inputs.dry_run && inputs.platforms != 'linux/amd64' }}
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: ${{ inputs.context }}
           file: ${{ inputs.dockerfile }}
           build-args: ${{ inputs.build-args }}
           platforms: ${{ inputs.platforms }}
-          push: true
+          push: false
+      # The real build, or, in a dry run, the amd64 image loaded into the runner for its SBOM.
+      - id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ inputs.context }}
+          file: ${{ inputs.dockerfile }}
+          build-args: ${{ inputs.build-args }}
+          platforms: ${{ inputs.dry_run && 'linux/amd64' || inputs.platforms }}
+          push: ${{ !inputs.dry_run }}
+          load: ${{ inputs.dry_run }}
           tags: ${{ env.IMAGE }}:${{ env.VERSION }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
@@ -107,13 +139,20 @@ jobs:
       - name: CycloneDX SBOM of the pushed image
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
-          image: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+          image: ${{ inputs.dry_run && format('{0}:{1}', env.IMAGE, env.VERSION) || format('{0}@{1}', env.IMAGE, steps.build.outputs.digest) }}
           format: cyclonedx-json
           output-file: sbom.cdx.json
           upload-artifact: false
           upload-release-assets: false
-      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: The SBOM names components
+        run: |
+          # An empty SBOM would be a release without its inventory.
+          count=$(jq '.components | length' sbom.cdx.json)
+          [ "$count" -gt 0 ] || { echo "::error::the SBOM lists no component"; exit 1; }
+      - if: ${{ !inputs.dry_run }}
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - id: done
+        if: ${{ !inputs.dry_run }}
         name: Sign the image and its SBOM (keyless)
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
@@ -125,7 +164,17 @@ jobs:
         with:
           name: sbom
           path: sbom.cdx.json
+      - name: Dry run summary
+        if: ${{ inputs.dry_run }}
+        run: |
+          {
+            echo "## Release image, dry run"
+            echo
+            echo "\`$IMAGE\` built and its SBOM written; nothing was pushed or signed, and no tag was"
+            echo "written. A release does the same, on a tag, and then pushes and signs."
+          } >>"$GITHUB_STEP_SUMMARY"
       - name: How to verify
+        if: ${{ !inputs.dry_run }}
         env:
           REFERENCE: ${{ steps.done.outputs.reference }}
         run: |

@@ -59,7 +59,9 @@ export function framePage(frame, ready) {
     if (!event.data || event.data.source !== ${literal(host)}) return;
     window.received.push(event.data);
     // A theme sent by the page, as the website's views take it (since v0.47.0).
-    if (event.data.type === 'theme') document.documentElement.setAttribute('data-sk-theme', event.data.theme);
+    if (event.data.type === 'theme' && ['light', 'dark', 'auto'].indexOf(event.data.theme) >= 0) {
+      document.documentElement.setAttribute('data-sk-theme', event.data.theme);
+    }
   });
   // What the game asked the frame for, shown where a test (and a person) reads it.
   var asked = new URLSearchParams(location.search);

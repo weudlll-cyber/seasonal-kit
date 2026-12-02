@@ -66,7 +66,10 @@ function useSharedView(onCollapsed: (collapsed: boolean) => void, callPath: stri
       },
     });
     link.current = open;
-    return open.close;
+    return () => {
+      open.close();
+      link.current = null;
+    };
   }, [onCollapsed, src]);
   useEffect(() => {
     link.current?.post({ type: 'visible', visible: live !== null });

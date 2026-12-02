@@ -2448,7 +2448,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.46.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.47.0...HEAD
+[0.47.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.46.0...v0.47.0
 [0.46.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.45.0...v0.46.0
 [0.45.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.44.1...v0.45.0
 [0.44.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.44.0...v0.44.1

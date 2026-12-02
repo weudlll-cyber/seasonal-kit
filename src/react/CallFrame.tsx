@@ -58,7 +58,10 @@ export function CallFrame(p: CallFrameProps): ReactElement {
       },
     });
     link.current = open;
-    return open.close;
+    return () => {
+      open.close();
+      link.current = null;
+    };
   }, [callId, onCollapsed, onEnded]);
   return (
     <iframe

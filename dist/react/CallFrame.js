@@ -47,7 +47,10 @@ export function CallFrame(p) {
             },
         });
         link.current = open;
-        return open.close;
+        return () => {
+            open.close();
+            link.current = null;
+        };
     }, [callId, onCollapsed, onEnded]);
     return (_jsx("iframe", { ref: frame, className: "sk-call-frame", title: "Call", src: callEmbedUrl(callId, theme, p.path), sandbox: SANDBOX, allow: "autoplay; fullscreen", 
         // As the chat frame: the site learns the origin, not the path of the game's page (v0.20.0).

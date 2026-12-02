@@ -14,7 +14,7 @@
  * Depends on:     vitest, jsdom, @testing-library/react
  */
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ResultFrame } from './ResultFrame.js';
 
@@ -55,6 +55,47 @@ describe('the reveal', () => {
   it('the frame fits without a reveal when asked', () => {
     render(<ResultFrame game="bingo" headline="H" placings="p" fitted signature="a" />);
     expect(screen.getByTestId('result').dataset['skFitScale']).toBe('1');
+  });
+});
+
+describe('the reveal box that scrolls (v0.48.1, SC-N17)', () => {
+  // jsdom lays nothing out: the box is 100 px high, its content 300, and `overflow-y` is auto.
+  beforeEach(() => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe(): void {}
+        disconnect(): void {}
+      },
+    );
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(100);
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(300);
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+      overflowY: 'auto',
+    } as CSSStyleDeclaration);
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    ['by default', undefined, 'The reveal'],
+    ['by the game', 'The prizes', 'The prizes'],
+  ])('is a Tab stop and a region named %s', (_who, revealLabel, name) => {
+    render(
+      <ResultFrame
+        game="cases"
+        headline="H"
+        reveal="r"
+        {...(revealLabel === undefined ? {} : { revealLabel })}
+        placings="p"
+        signature="a"
+      />,
+    );
+    const box = screen.getByTestId('result').querySelector('.sk-result-reveal');
+    expect([box?.getAttribute('tabindex'), box?.getAttribute('role')]).toEqual(['0', 'region']);
+    expect(box?.getAttribute('aria-label')).toBe(name);
   });
 });
 

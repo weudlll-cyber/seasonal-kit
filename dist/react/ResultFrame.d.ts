@@ -14,6 +14,8 @@
  *                 height (standings, team result). A game whose web fonts load late passes
  *                 `fit={{ afterFonts: true }}` (v0.18.0, as StartCard's, K48) to fit again once
  *                 they have loaded; it matters where the frame is `fitted`.
+ *                 The reveal box scrolls where the screen is low; since v0.48.1 it is then a Tab
+ *                 stop and a `role="region"` named by `revealLabel` (./useScrollTabStop).
  *                 Inside a docked screen (./DockedScreen) the frame fills the height above the
  *                 chat. `fitted` shrinks the first part with the screen's scale (`--fit`) where
  *                 it has not the room; off by default, so a result that does not fit scrolls as
@@ -40,6 +42,7 @@ export interface ResultFrameProps {
     readonly lines?: ReactNode;
     readonly proof?: ReactNode;
     readonly reveal?: ReactNode;
+    readonly revealLabel?: string;
     readonly placings: ReactNode;
     readonly middle?: ReactNode;
     readonly more?: ReactNode;

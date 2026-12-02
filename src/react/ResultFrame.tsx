@@ -14,6 +14,8 @@
  *                 height (standings, team result). A game whose web fonts load late passes
  *                 `fit={{ afterFonts: true }}` (v0.18.0, as StartCard's, K48) to fit again once
  *                 they have loaded; it matters where the frame is `fitted`.
+ *                 The reveal box scrolls where the screen is low; since v0.48.1 it is then a Tab
+ *                 stop and a `role="region"` named by `revealLabel` (./useScrollTabStop).
  *                 Inside a docked screen (./DockedScreen) the frame fills the height above the
  *                 chat. `fitted` shrinks the first part with the screen's scale (`--fit`) where
  *                 it has not the room; off by default, so a result that does not fit scrolls as
@@ -36,6 +38,7 @@ import type { ReactElement, ReactNode } from 'react';
 
 import type { FitGame, FitOptions } from '../fit.js';
 import { useFitScale } from './useFitScale.js';
+import { useScrollTabStop } from './useScrollTabStop.js';
 
 export interface ResultFrameProps {
   readonly game: FitGame;
@@ -47,6 +50,8 @@ export interface ResultFrameProps {
   // The game's reveal: the secret, a board's grid. Left out or null (since v0.15.0): no reveal
   // box is rendered, and the first part is one column (`data-sk-reveal="none"`).
   readonly reveal?: ReactNode;
+  // The reveal box's name while it scrolls and is a Tab stop (since v0.48.1); default "The reveal".
+  readonly revealLabel?: string;
   // The game's top places: a table, a podium.
   readonly placings: ReactNode;
   // Between the first part and `more`, a card of its own (since v0.15.0), e.g. Mini Games'
@@ -73,6 +78,20 @@ export interface ResultFrameProps {
 
 const HEADINGS = { 2: 'h2', 3: 'h3', 4: 'h4', 5: 'h5', 6: 'h6' } as const;
 
+// The reveal box scrolls where it is low (css/frames.css): then it is a Tab stop and a named
+// region, and is neither where its content fits (since v0.48.1, SC-N17).
+function RevealBox(p: {
+  readonly label: string | undefined;
+  readonly children: ReactNode;
+}): ReactElement {
+  const stop = useScrollTabStop(undefined, p.label ?? 'The reveal');
+  return (
+    <div className="sk-result-reveal" ref={stop}>
+      {p.children}
+    </div>
+  );
+}
+
 export function ResultFrame(p: ResultFrameProps): ReactElement {
   // `self` stays false as before; only the game's options are added (T423, as StartCard).
   const fit = useFitScale<HTMLElement>(p.game, p.signature, false, p.fit);
@@ -96,7 +115,7 @@ export function ResultFrame(p: ResultFrameProps): ReactElement {
           {p.lines}
           {p.proof === undefined ? null : <div className="sk-result-proof">{p.proof}</div>}
         </header>
-        {hasReveal ? <div className="sk-result-reveal">{p.reveal}</div> : null}
+        {hasReveal ? <RevealBox label={p.revealLabel}>{p.reveal}</RevealBox> : null}
         <div className="sk-result-places">{p.placings}</div>
       </div>
       {p.middle === undefined ? null : (

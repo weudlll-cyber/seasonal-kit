@@ -13,14 +13,16 @@
  *                 caller's instead, it watches the box that ref holds when the component mounts.
  *                 Without a ResizeObserver (a test's DOM) it does nothing. The box names itself
  *                 and draws its focus ring.
- *                 Exported for games since v0.39.0.
+ *                 Exported for games since v0.39.0. A second argument, a name (since v0.48.1,
+ *                 ResultFrame's reveal), makes the box a `role="region"` with that
+ *                 `aria-label` while it scrolls and neither otherwise.
  * Source:         seasonal-mini-games apps/web/src/components/scrollTabStop.ts (feat/kit-0.22),
  *                 as a hook; the style and the class are watched too.
  */
-import { useCallback, useEffect, type RefCallback, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, type RefCallback, type RefObject } from 'react';
 
 // Watches one box until the returned function is called.
-function watch(el: HTMLElement): (() => void) | undefined {
+function watch(el: HTMLElement, name: () => string | undefined): (() => void) | undefined {
   if (typeof ResizeObserver === 'undefined') return undefined;
   const update = (): void => {
     // A pixel of rounding is no scrolling; nor is content a box cuts or lets show.
@@ -28,6 +30,17 @@ function watch(el: HTMLElement): (() => void) | undefined {
       el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY);
     if (scrolls) el.tabIndex = 0;
     else el.removeAttribute('tabindex');
+    // A box given a name is a named region only while it is a stop (a stop with no role and no
+    // name is read as nothing); the attributes are not in the watched filter, so no loop.
+    const label = name();
+    if (label === undefined) return;
+    if (scrolls) {
+      el.setAttribute('role', 'region');
+      el.setAttribute('aria-label', label);
+    } else {
+      el.removeAttribute('role');
+      el.removeAttribute('aria-label');
+    }
   };
   const sizes = new ResizeObserver(update);
   sizes.observe(el);
@@ -46,11 +59,22 @@ function watch(el: HTMLElement): (() => void) | undefined {
   };
 }
 
-export function useScrollTabStop(box?: RefObject<HTMLElement | null>): RefCallback<HTMLElement> {
+export function useScrollTabStop(
+  box?: RefObject<HTMLElement | null>,
+  // Since v0.48.1: a name; while the box scrolls it is also `role="region"` with this
+  // `aria-label` (read when it is looked at, so a new name is taken at the next look).
+  label?: string,
+): RefCallback<HTMLElement> {
+  const named = useRef(label);
+  named.current = label;
+  const name = useCallback(() => named.current, []);
   useEffect(() => {
     const el = box?.current;
-    return el === null || el === undefined ? undefined : watch(el);
-  }, [box]);
+    return el === null || el === undefined ? undefined : watch(el, name);
+  }, [box, name]);
   // React calls what this returns when the box leaves.
-  return useCallback((el: HTMLElement | null) => (el === null ? undefined : watch(el)), []);
+  return useCallback(
+    (el: HTMLElement | null) => (el === null ? undefined : watch(el, name)),
+    [name],
+  );
 }

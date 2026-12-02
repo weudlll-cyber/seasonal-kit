@@ -104,6 +104,15 @@ refused 'a tag the server does not have' 'ops bundle: it could not be downloaded
 install "$tag" "$sum" http://example.org
 refused 'plain http beyond this machine' 'ops bundle: it could not be downloaded.'
 
+# A host smuggled behind the loopback's look is not the loopback.
+install "$tag" "$sum" http://127.0.0.1:1@example.org
+refused 'a loopback look-alike address' 'ops bundle: it could not be downloaded.'
+
+# A pin that sha256sum would half skip (a second line of its own) is no pin.
+empty=$(sha256sum </dev/null | cut -d' ' -f1)
+install "$tag" "$(printf '%s  /dev/null\nx' "$empty")" "$local_base"
+refused 'a pin that is not one checksum' 'ops bundle: the pinned checksum is not 64 hex digits.'
+
 if ((failures > 0)); then
   printf '\n%d check(s) failed\n' "$failures"
   exit 1

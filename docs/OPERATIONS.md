@@ -624,7 +624,7 @@ jobs:
 
 Run it from the Actions tab, on a branch or on master. The kit proves the dry run on its own
 pull requests with the test image (`release-image-dry-test.yml`): it fails if a package of the dry
-image exists afterwards, or a `dry-run` tag.
+image exists afterwards. (A tag cannot be written: the workflows hold `contents: read`.)
 
 **Public or private** is one setting, the package's visibility in the registry (the package's
 settings page). A private image needs a `docker login ghcr.io` on the server with a token that may
@@ -668,7 +668,8 @@ in the gzip header), so a game can compute the checksum itself from a checkout o
 of trusting the asset, and the checksum stays the same across the tags where `image.sh` does not
 change. Nothing is signed and no key exists (K109): **the installer pins the checksum**. The pin is
 a line in the game's own repository, changed in the same reviewed PR that moves the kit's version,
-so a changed bundle is a change someone read. A download is only as trusted as that pin.
+so a changed bundle is a change someone read. A download is only as trusted as that pin. The lines also refuse a pin that is not one
+64-digit checksum, give up after two minutes and take no more than a megabyte.
 
 The installer's lines (fetch by tag over https, check, refuse on a mismatch), tested by
 `ops/test/ops-bundle.test.sh` with a local file server, a wrong checksum, an archive that changed
@@ -681,9 +682,15 @@ after the pin and a plain-http address, exactly as they stand here:
 base=${SK_OPS_BASE:-https://github.com/weudlll-cyber/seasonal-kit/releases/download}
 proto='=https'
 # The kit's own test serves the bundle from this machine; nothing else may use plain http.
-[[ $base == http://127.0.0.1:* ]] && proto='=http,https'
+[[ $base =~ ^http://127\.0\.0\.1:[0-9]+$ ]] && proto='=http,https'
+# The pin is one checksum and nothing more: sha256sum would skip a malformed line.
+[[ $SK_OPS_SHA256 =~ ^[0-9a-f]{64}$ ]] || {
+  echo 'ops bundle: the pinned checksum is not 64 hex digits.' >&2
+  exit 1
+}
 archive=$(mktemp) || exit 1
-curl -fsSL --proto "$proto" --proto-redir '=https' --tlsv1.2 -o "$archive"   "$base/$SK_OPS_TAG/seasonal-kit-ops-$SK_OPS_TAG.tar.gz" 2>/dev/null || {
+curl -fsSL --proto "$proto" --proto-redir '=https' --tlsv1.2 --max-time 120 --max-filesize 1048576 \
+  -o "$archive" "$base/$SK_OPS_TAG/seasonal-kit-ops-$SK_OPS_TAG.tar.gz" 2>/dev/null || {
   rm -f "$archive"
   echo 'ops bundle: it could not be downloaded.' >&2
   exit 1
@@ -695,7 +702,7 @@ if ! printf '%s  %s
   echo 'ops bundle: its checksum is not the pinned one, so it is not used.' >&2
   exit 1
 fi
-KIT=$(mktemp -d) || exit 1
+KIT=$(mktemp -d) || { rm -f "$archive"; exit 1; }
 tar -xzf "$archive" -C "$KIT" --no-same-owner || { rm -rf "$KIT" "$archive"; exit 1; }
 rm -f "$archive"
 source "$KIT/ops/lib/image.sh"

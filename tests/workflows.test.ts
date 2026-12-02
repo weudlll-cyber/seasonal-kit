@@ -226,7 +226,8 @@ describe('the release image (K109)', () => {
     expect(dry).toContain('dry_run: true');
     expect(dry).toMatch(/^on:\n {2}pull_request:/m);
     expect(dry).toContain("'HTTP 404'");
-    expect(dry).toContain('matching-refs/tags/dry-run');
+    expect(dry).toContain('seasonal-kit-dry-image');
+    expect(dry).not.toMatch(/contents: write/);
   });
 
   it('is proven on a throw-away tag that removes its image whatever happens', () => {

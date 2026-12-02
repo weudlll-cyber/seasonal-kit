@@ -63,6 +63,34 @@ fails if it breaks:
 
 ## Passes
 
+### 2026-12-02 — before v0.48.0 (branch `feat/v0.48`)
+
+| Scan                         | Tool and command                                  | Result                                                    |
+| ---------------------------- | ------------------------------------------------- | --------------------------------------------------------- |
+| Secrets in the whole history | gitleaks in the pre-commit hook and CI            | No leaks.                                                 |
+| Dependencies                 | osv-scanner (CI), `pnpm audit --audit-level high` | No dependency was added; no known vulnerabilities.        |
+| Code                         | CodeQL (javascript-typescript)                    | Read on the pull request before the merge.                |
+| The changes                  | a fresh, independent reviewer, reading the diff   | No high finding; one medium and several low, fixed below. |
+
+**Read by an independent reviewer** (workflows, the installer lines of the ops bundle, the rest).
+Checked and fine: a dry run has no path to log in, push, sign or tag (each such step is off by
+`inputs.dry_run`, `push` is false, the expression appears only in `if:` and `with:`, never in a
+`run:` block); the archive is checked against the pin before it is unpacked, from a mode-0600
+temporary file; `--proto`, `--proto-redir` and `--tlsv1.2` are right; the Renovate rule, the CSS and
+`BackLink` have no security reach. **Fixed before the merge:** the dry run's proof could pass
+without looking (a refused read of a private package answers 404): it now also lists the owner's
+container packages, and that listing must answer; its tag check could not detect anything (the
+workflows hold `contents: read`), so it is gone and the claim is the permission test's; its
+concurrency group no longer uses the pull request's branch name; the image name is validated as one
+line before it reaches `$GITHUB_ENV`; the installer lines accept the loopback only as
+`http://127.0.0.1:<port>` (a glob had let `127.0.0.1:1@host` through), refuse a pin that is not one
+64-digit checksum (`sha256sum -c` skips a malformed line), give up after two minutes and a
+megabyte, and remove the download if the unpack folder cannot be made.
+**Left as it is:** the dry run's caller still grants `packages: write` and `id-token: write`,
+because the called job asks for them (a caller cannot give less than the job needs, and a game's
+dry run must not need a different block than its release); a same-repository pull request can edit
+the workflow, as any author with write access can.
+
 ### 2026-12-02 — before v0.47.0 (branch `feat/v0.47`)
 
 | Scan                         | Tool and command                                | Result                                            |

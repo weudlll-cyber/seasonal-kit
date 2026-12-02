@@ -97,7 +97,10 @@ jobs:
           fi
           [[ $version =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]] ||
             { echo "::error::$version is no image tag"; exit 1; }
-          echo "IMAGE=${name,,}" >>"$GITHUB_ENV"
+          name=${name,,}
+          # One line of registry characters: nothing else may reach $GITHUB_ENV.
+          [[ $name =~ ^[a-z0-9._/:-]+$ ]] || { echo "::error::$name is no image name"; exit 1; }
+          echo "IMAGE=$name" >>"$GITHUB_ENV"
           echo "VERSION=$version" >>"$GITHUB_ENV"
       # QEMU lets the amd64 runner build the other architectures.
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0

@@ -7,6 +7,13 @@ applies it.
 
 ## [Unreleased]
 
+## [0.48.0] - 2026-12-02
+
+What Seasonal Mini Games needs on its way to production, from its findings of 2026-12-02 on
+v0.44.0: a dry run of the release image, the ops bundle for a server that builds nothing, the
+order of the scan's switch, the back link in any bar, the kit out of a game's Renovate groups, and
+phased specs with shortened settings.
+
 ### Added
 
 - **A dry run of the release image** (Mini Games, 2026-12-02; BACKLOG 130): `release-image.yml`
@@ -15,7 +22,7 @@ applies it.
   amd64 one loaded), writes and checks the CycloneDX SBOM, and neither logs in, pushes, signs nor
   tags; `reference` is empty. A game calls it from a `workflow_dispatch` workflow
   (docs/OPERATIONS.md "Signed release images" has it). The kit proves it on its own pull requests
-  with the test image (`release-image-dry-test.yml`: no reference, no package, no tag).
+  with the test image (`release-image-dry-test.yml`: no reference, no package left in the registry).
 - **The ops bundle** (Mini Games, 2026-12-02; BACKLOG 131): each release (from v0.48.0) carries
   `seasonal-kit-ops-vX.Y.Z.tar.gz`, which holds `ops/lib/image.sh` (and what it sources: nothing
   today), and its SHA-256, so an installer on a server that builds nothing has `sk_cosign_install`
@@ -2518,7 +2525,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.47.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.48.0...HEAD
+[0.48.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.47.0...v0.48.0
 [0.47.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.46.0...v0.47.0
 [0.46.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.45.0...v0.46.0
 [0.45.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.44.1...v0.45.0

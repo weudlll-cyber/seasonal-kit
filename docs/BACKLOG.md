@@ -370,3 +370,7 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 - **130. The release image could not be tried without a tag** (Mini Games, 2026-12-02). Closed by
   v0.48.0: `dry_run` of `release-image.yml`, proven on pull requests by
   `release-image-dry-test.yml` (`tests/workflows.test.ts`).
+- **131. A server that builds nothing had no `image.sh` before it had an image** (Mini Games,
+  2026-12-02: a copy and a test holding it equal). Closed by v0.48.0: an ops bundle with its
+  SHA-256 on each release, and installer lines that fetch it by tag and refuse any other checksum
+  (`scripts/ops-bundle.sh`, `ops/test/ops-bundle.test.sh`, OPERATIONS.md "The ops bundle").

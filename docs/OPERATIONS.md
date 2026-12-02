@@ -639,6 +639,62 @@ workflow, at a version tag or a full commit, run in that repository. So a projec
 workflow at a tag (`@v0.35.0`) or a commit, not at a branch. Anything else stops with one
 sentence.
 
+## The ops bundle: `image.sh` on a server that builds nothing (since v0.48.0)
+
+A game's installer needs `sk_cosign_install` and `sk_image_verify` on the server **before** it has
+an image, and a server that only pulls has no `node_modules`. Each kit release (from v0.48.0)
+therefore carries two files as release assets:
+
+- `seasonal-kit-ops-vX.Y.Z.tar.gz`: `ops/lib/image.sh` and every file it sources (none today),
+  under the same relative paths as in the package;
+- `seasonal-kit-ops-vX.Y.Z.tar.gz.sha256`: its SHA-256, in `sha256sum -c` form.
+
+The archive is reproducible (`scripts/ops-bundle.sh`: sorted names, fixed times and owner, no time
+in the gzip header), so a game can compute the checksum itself from a checkout of the tag instead
+of trusting the asset, and the checksum stays the same across the tags where `image.sh` does not
+change. Nothing is signed and no key exists (K109): **the installer pins the checksum**. The pin is
+a line in the game's own repository, changed in the same reviewed PR that moves the kit's version,
+so a changed bundle is a change someone read. A download is only as trusted as that pin.
+
+The installer's lines (fetch by tag over https, check, refuse on a mismatch), tested by
+`ops/test/ops-bundle.test.sh` with a local file server, a wrong checksum, an archive that changed
+after the pin and a plain-http address, exactly as they stand here:
+
+<!-- sk-fetch-ops:start -->
+
+```sh
+# Set by the game, as part of its kit move: SK_OPS_TAG=v0.48.0, SK_OPS_SHA256=<64 hex digits>.
+base=${SK_OPS_BASE:-https://github.com/weudlll-cyber/seasonal-kit/releases/download}
+proto='=https'
+# The kit's own test serves the bundle from this machine; nothing else may use plain http.
+[[ $base == http://127.0.0.1:* ]] && proto='=http,https'
+archive=$(mktemp) || exit 1
+curl -fsSL --proto "$proto" --proto-redir '=https' --tlsv1.2 -o "$archive"   "$base/$SK_OPS_TAG/seasonal-kit-ops-$SK_OPS_TAG.tar.gz" 2>/dev/null || {
+  rm -f "$archive"
+  echo 'ops bundle: it could not be downloaded.' >&2
+  exit 1
+}
+# Checked before anything is unpacked, let alone sourced.
+if ! printf '%s  %s
+' "$SK_OPS_SHA256" "$archive" | sha256sum -c --status 2>/dev/null; then
+  rm -f "$archive"
+  echo 'ops bundle: its checksum is not the pinned one, so it is not used.' >&2
+  exit 1
+fi
+KIT=$(mktemp -d) || exit 1
+tar -xzf "$archive" -C "$KIT" --no-same-owner || { rm -rf "$KIT" "$archive"; exit 1; }
+rm -f "$archive"
+source "$KIT/ops/lib/image.sh"
+```
+
+<!-- sk-fetch-ops:end -->
+
+After them the installer goes on as in "Signed release images": `sk_cosign_install`, then
+`sk_image_verify`. The repository is public, so no token is needed; the redirect GitHub answers
+with stays on https (`--proto-redir`). To read the checksum of a version without the asset, on a
+checkout of its tag: `bash scripts/ops-bundle.sh vX.Y.Z "$(mktemp -d)"` and read the `.sha256` it
+writes. Cutting a release attaches the two files (docs/RELEASING.md).
+
 ## The local website-mode preview (since v0.40.0, K124)
 
 Website-mode parts (the back link, the step badges, the header, the shared call's slot) show only

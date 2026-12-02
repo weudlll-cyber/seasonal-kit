@@ -126,7 +126,7 @@ jobs:
           # The job token stays off the disk: no step pushes (audit 2026-11-22).
           persist-credentials: false
       - name: shellcheck
-        run: docker run --rm -v "$PWD:/mnt" -w /mnt "$SHELLCHECK_IMAGE" -x ops/backup.sh ops/lib/backup-core.sh ops/lib/backup-restore.sh ops/lib/website-route.sh ops/lib/operator.sh ops/lib/admin.sh ops/lib/admin-update.sh ops/lib/admin-uninstall.sh ops/lib/host-baseline.sh ops/lib/db-roles.sh ops/lib/image.sh ops/pull-backups.sh ops/test/backup.test.sh ops/test/backup-url.test.sh ops/test/backup-units.test.sh ops/test/website-route.test.sh ops/test/operator.test.sh ops/test/admin.test.sh ops/test/host-baseline.test.sh ops/test/image.test.sh
+        run: docker run --rm -v "$PWD:/mnt" -w /mnt "$SHELLCHECK_IMAGE" -x ops/backup.sh ops/lib/backup-core.sh ops/lib/backup-restore.sh ops/lib/website-route.sh ops/lib/operator.sh ops/lib/admin.sh ops/lib/admin-update.sh ops/lib/admin-uninstall.sh ops/lib/host-baseline.sh ops/lib/db-roles.sh ops/lib/image.sh ops/pull-backups.sh scripts/ops-bundle.sh ops/test/backup.test.sh ops/test/backup-url.test.sh ops/test/backup-units.test.sh ops/test/website-route.test.sh ops/test/operator.test.sh ops/test/admin.test.sh ops/test/host-baseline.test.sh ops/test/image.test.sh ops/test/ops-bundle.test.sh
       - name: age
         run: sudo apt-get install -y -q age
       - name: A database URL's password stays off the command lines
@@ -141,6 +141,8 @@ jobs:
         run: sudo bash ops/test/host-baseline.test.sh
       - name: An installer takes only the project's signed release image
         run: bash ops/test/image.test.sh
+      - name: The ops bundle is reproducible, and its installer lines take only the pinned checksum
+        run: bash ops/test/ops-bundle.test.sh
       - name: The PC backup pull on a fake server (Pester)
         run: pwsh -NoProfile -Command "Import-Module Pester -MinimumVersion 5.0; Invoke-Pester -Path ops/test/pull-backups.Tests.ps1 -CI"
       - name: Back up, drill and restore on a real PostgreSQL

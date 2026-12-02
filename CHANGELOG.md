@@ -16,6 +16,14 @@ applies it.
   tags; `reference` is empty. A game calls it from a `workflow_dispatch` workflow
   (docs/OPERATIONS.md "Signed release images" has it). The kit proves it on its own pull requests
   with the test image (`release-image-dry-test.yml`: no reference, no package, no tag).
+- **The ops bundle** (Mini Games, 2026-12-02; BACKLOG 131): each release (from v0.48.0) carries
+  `seasonal-kit-ops-vX.Y.Z.tar.gz`, which holds `ops/lib/image.sh` (and what it sources: nothing
+  today), and its SHA-256, so an installer on a server that builds nothing has `sk_cosign_install`
+  and `sk_image_verify` before it has an image. `scripts/ops-bundle.sh` builds it reproducibly.
+  The installer's lines (fetch by tag over https, pin the checksum, refuse a mismatch) are in
+  docs/OPERATIONS.md "The ops bundle" and run by `ops/test/ops-bundle.test.sh` against a local
+  file server, with a wrong checksum, a changed archive, a missing tag and a plain-http address.
+  Keyless: nothing is signed, the installer pins the checksum.
 
 ## [0.47.0] - 2026-12-02
 

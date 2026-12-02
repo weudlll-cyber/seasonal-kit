@@ -973,8 +973,10 @@ it for ever.
 ## Blocking scans (every game)
 
 The kit's `scan.yml` has the input `blocking`; `blocking: true` turns blocking on, and the run then
-fails on a finding or a scan that could not run. Off, the default, it reports. Before a game turns it
-on: it also fails on ZAP's warnings today (BACKLOG 72).
+fails on a high or critical finding or a scan that could not run, and never on ZAP's warnings
+(since v0.47.0, BACKLOG 72). Off, the default, it reports. A game that takes it report-only keeps
+its own blocking image check until it has switched, in the order docs/OPERATIONS.md "Security
+scans" gives (since v0.48.0).
 
 ## A game that lists frame paths one by one
 

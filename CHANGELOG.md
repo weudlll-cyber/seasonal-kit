@@ -25,6 +25,14 @@ applies it.
   file server, with a wrong checksum, a changed archive, a missing tag and a plain-http address.
   Keyless: nothing is signed, the installer pins the checksum.
 
+### Changed
+
+- **The scan's order of switch** is written down (docs/OPERATIONS.md "Security scans"; BACKLOG
+  132): a game that takes `scan.yml` report-only keeps its own blocking image check, its Trivy
+  step for example, until it turns the kit's scan to blocking, in four steps in four pull
+  requests. ADOPTION's "Blocking scans" no longer says that the scan fails on ZAP's warnings (it
+  stopped to in v0.47.0).
+
 ## [0.47.0] - 2026-12-02
 
 The open items that matter before Mini Games' and Cases' production: the call view kept across a

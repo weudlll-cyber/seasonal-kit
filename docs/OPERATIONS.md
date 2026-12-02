@@ -552,6 +552,20 @@ The default `start` runs the image on the runner's network with no settings; an 
 settings or a database passes `start`. Settings in that command are made up for the run: no real
 secret goes into a scan.
 
+**A game that takes the scan report-only keeps its own blocking image check** (its Trivy step, for
+example) until it turns the kit's scan to blocking. Report-only blocks nothing, so removing the
+game's own check first would leave the image unchecked. The order of the switch, one step per
+pull request, so there is never a moment without a blocking check:
+
+1. Take `scan.yml` with `blocking: false`. The game's own check stays, and stays required.
+2. Read the kit scan's summary on a few runs against the game's own check: it must report what the
+   game's check reports (high and critical, a fix available), and a scan that could not run must
+   show as failed in the summary, not as clean.
+3. Set `blocking: true`, and add the scan's job (as GitHub names it, `scan / scan` when the game's
+   job is called `scan`) to the branch's required checks once that run is green on the branch.
+4. Only then remove the game's own image check and take its name off the required checks (a
+   required check that no longer runs waits for ever).
+
 ## Signed release images (since v0.35.0, K109)
 
 Before a game goes to production its server pulls a signed release image instead of building. Two

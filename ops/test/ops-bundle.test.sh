@@ -73,7 +73,7 @@ install() {
     'set -euo pipefail; source "$1"; declare -F sk_image_verify >/dev/null && echo SOURCED' _ \
     "$work/lines.sh" 2>"$work/err") || status=$?
   said=$(<"$work/err")
-  left=$(ls -A "$work/tmp" | wc -l | tr -d ' ')
+  left=$(find "$work/tmp" -mindepth 1 -maxdepth 1 | wc -l | tr -d ' ')
 }
 # refused <what> <sentence>: the last install stopped with exactly that and left nothing behind.
 refused() {

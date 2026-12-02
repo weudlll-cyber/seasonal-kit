@@ -57,7 +57,7 @@ jobs:
         run: |
           [ -z "$REFERENCE" ] || { echo "::error::a dry run returned a reference"; exit 1; }
           # The listing must answer: a refused read is an error here, not an empty list.
-          names=$(gh api "/users/weudlll-cyber/packages?package_type=container" --jq '.[].name')
+          names=$(gh api -X GET /users/weudlll-cyber/packages -f package_type=container --jq '.[].name')
           case " $(echo $names) " in
             *' seasonal-kit-dry-image '*) echo "::error::the dry run left a package"; exit 1 ;;
           esac

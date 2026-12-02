@@ -380,3 +380,10 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 - **133. The back link had its place and its phone arrow only inside `.sk-game-bar` and
   `.sk-header`** (Mini Games' result band, O173, 2026-12-02). Closed by v0.48.0: `.sk-back-link-bar`
   in `shell.css` and `BackLink`'s `inBar` (`backLink.spec.ts`, `shell.test.tsx`).
+- **134. Renovate could put the kit into a game's weekly group** (Mini Games' PR #59, v0.18.0 to
+  v0.41.0 beside unrelated updates, 2026-12-02). Closed by v0.48.0: ADOPTION.md "Renovate and the
+  kit" has a rule that leaves it out of every group and out of automerge, held by
+  `tests/renovate.test.ts` and checked with `renovate-config-validator --strict`.
+- **135. Nothing said how a game with phases in real time keeps its browser specs short** (Mini
+  Games' serial jobs of 12.9 and 12.7 minutes, 2026-12-02). Closed by v0.48.0: HANDBOOK "A game
+  with phases in real time"; and the CHANGELOG of v0.43.0 names Mini Games' `e2e/sweep.spec.ts`.

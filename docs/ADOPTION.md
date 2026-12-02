@@ -373,6 +373,10 @@ Each step pins the newest tag; a step never mixes two tags.
 
 - **v0.47.0** (CHANGELOG, "Migration, per game"): with its next task: its rule for `.sk-result-first` at large text (`round/largeText.css`, `largeTextResult.css`: `height: auto` in a narrow place) goes, the frame does it itself (look at the result at 320x568 and at 1280x720 with a 32 px root font); the call slot needs no change (the view is kept), and `ScrollBox` is there for a box of its own that scrolls. Only on the owner's word.
 
+### Since v0.48.0
+
+- **v0.48.0** (CHANGELOG, "Migration, per game"): on its way to production: its `image.sh` copy and its equality test go (the installer takes the ops bundle with the pinned checksum); `dry_run` for a release dry run from a `workflow_dispatch`; the kit's `inBar` back link in its result band (its rebuilt one goes); the Renovate rule for the kit, which may replace its own; its trivy step stays until it switches the scan to blocking, in the order OPERATIONS.md gives; and its phased specs with shortened settings (HANDBOOK). Only on the owner's word.
+
 ## Seasonal Bingo Royale
 
 ### The local preview
@@ -625,6 +629,10 @@ scrolling at every desktop size, and the chat bar must stay reachable on every p
 
 - **v0.47.0** (CHANGELOG, "Migration, per game"): with its next task: its `scrollHint.css`, `ScrollBox` and `useScrollHint` are replaced by the kit's (`@seasonal/kit/scroll-box.css`, `ScrollBox`, `useScrollHint`; the class `sk-scroll-box`, the attribute `data-sk-more`); every game with the call slot: nothing to change for the call view kept across a layout and theme change. Only on the owner's word.
 
+### Since v0.48.0
+
+- **v0.48.0** (CHANGELOG, "Migration, per game"): with its next kit move: the Renovate rule for the kit ("Renovate and the kit" below), and `release-image.yml`'s `dry_run` to try its release without a tag. Only on the owner's word.
+
 ## Seasonal Cases (`seasonal-cases`, branch `proto/cases-v1`)
 
 Cases uses the kit since its start (pinned `#v0.8.0`, `cc75504`):
@@ -824,6 +832,10 @@ A show that has reached its result: website mode has no "Fill with bots" and no 
 
 - **v0.47.0** (CHANGELOG, "Migration, per game"): with its next task: the call slot needs no change (the view is kept), and `ScrollBox` is there for a box of its own that scrolls. Only on the owner's word.
 
+### Since v0.48.0
+
+- **v0.48.0** (CHANGELOG, "Migration, per game"): with its next kit move: the Renovate rule for the kit ("Renovate and the kit" below); `inBar` if it has a bar of its own with the back link; `dry_run` and the ops bundle when it takes a release image. Only on the owner's word.
+
 ## Seasonal Party (`seasonal-spirits`, branch `proto/sumo`)
 
 A canvas game in plain TypeScript, without React. Its client styles are one `<style>` of 586
@@ -955,6 +967,10 @@ adopts it.
 
 - **v0.47.0** (CHANGELOG, "Migration, per game"): the call slot and `ScrollBox` when it has a website mode. Only on the owner's word.
 
+### Since v0.48.0
+
+- **v0.48.0** (CHANGELOG, "Migration, per game"): nothing until it takes the kit; then the Renovate rule for the kit ("Renovate and the kit" below). Only on the owner's word.
+
 ## What `.sk-dense-list` needs (every game)
 
 The class does nothing on its own: load `@seasonal/kit/components.css` (after `tokens.css`,
@@ -977,6 +993,40 @@ fails on a high or critical finding or a scan that could not run, and never on Z
 (since v0.47.0, BACKLOG 72). Off, the default, it reports. A game that takes it report-only keeps
 its own blocking image check until it has switched, in the order docs/OPERATIONS.md "Security
 scans" gives (since v0.48.0).
+
+## Renovate and the kit (every game, since v0.48.0)
+
+The kit ships no Renovate template for a game: `renovate.json` of this repository is the kit's own.
+A game that takes the kit as `github:weudlll-cyber/seasonal-kit#vX.Y.Z` and groups its minor and
+patch updates (a "minor and patch" group, the weekly PR of the policy the kit copied from Mini
+Games) would otherwise put the kit into that group: Mini Games' PR #59 proposed v0.18.0 to v0.41.0
+beside unrelated updates. Before 1.0.0 every kit minor may break something, and a kit move is its
+own task with its migration lines (the CHANGELOG's "Migration, per game", this file's "Since
+vX.Y.Z"), decided by the owner (K1): it must not ride in a group or merge by itself.
+
+Put this rule in the game's `renovate.json`, **after** the group rule (a later rule overrides an
+earlier one):
+
+<!-- sk-renovate-kit:start -->
+
+```json
+{
+  "description": "The kit is never grouped and never automerged: a kit move is its own task with migration lines (kit ADOPTION.md, K1).",
+  "matchPackageNames": ["@seasonal/kit", "weudlll-cyber/seasonal-kit"],
+  "groupName": null,
+  "automerge": false
+}
+```
+
+<!-- sk-renovate-kit:end -->
+
+`matchPackageNames` names the dependency both ways Renovate can see it (the key in `package.json`
+and the repository a `github:` dependency comes from). The kit's PR then is one PR of its own, for
+the one version Renovate proposes; the game may close it and move by hand, which is the usual way.
+A rule of the game's own that already does this may stay: nothing here replaces it, and nothing
+conflicts with it. `tests/renovate.test.ts` holds the rule above to those three settings, and it
+passes `renovate-config-validator --strict` (Renovate 44.257.9, in a game's `packageRules` beside a
+group rule, checked on 2026-12-02).
 
 ## A game that lists frame paths one by one
 

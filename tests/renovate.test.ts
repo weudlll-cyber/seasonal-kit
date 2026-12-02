@@ -15,6 +15,10 @@
  *                 reads `SK_COSIGN_VERSION` from cosign's releases, and a rule of its own puts a
  *                 note into the PR that the two checksums are updated by hand (as the website
  *                 does for LiveKit); the note names variables the script really has.
+ *                 Since v0.48.0 the rule docs/ADOPTION.md gives a game (BACKLOG 134): the kit is
+ *                 in no group and never automerged, and the rule is the last thing a game's
+ *                 group rule is followed by; the test reads the JSON block between the doc's
+ *                 sk-renovate-kit markers, so the doc cannot drift from what is checked.
  * Source:         new in the kit (v0.10.1); the Node and peer rules since v0.11.1.
  */
 import { readdirSync, readFileSync } from 'node:fs';
@@ -181,5 +185,30 @@ describe('the cosign pin of ops/lib/image.sh (BACKLOG 89)', () => {
     expect(new RegExp(manager?.matchStrings[0] ?? 'missing').test('SK_COSIGN_VERSION=latest')).toBe(
       false,
     );
+  });
+});
+
+describe('the rule that keeps the kit out of a game’s groups (ADOPTION.md, v0.48.0)', () => {
+  const doc = read('docs/ADOPTION.md');
+  const block =
+    /<!-- sk-renovate-kit:start -->\s*```json\n([\s\S]*?)\n```\s*<!-- sk-renovate-kit:end -->/.exec(
+      doc,
+    )?.[1];
+  const rule = JSON.parse(block ?? '{}') as {
+    matchPackageNames?: string[];
+    groupName?: string | null;
+    automerge?: boolean;
+  };
+
+  it('names the kit by its dependency key and by its repository, and leaves every group', () => {
+    expect(block, 'the markers and the json block').toBeDefined();
+    expect(rule.matchPackageNames).toEqual(['@seasonal/kit', 'weudlll-cyber/seasonal-kit']);
+    // `null` ends a group an earlier rule set; an absent key would leave it in.
+    expect(rule.groupName).toBeNull();
+    expect(rule.automerge).toBe(false);
+  });
+
+  it('says that it goes after the group rule', () => {
+    expect(doc).toContain('**after** the group rule');
   });
 });

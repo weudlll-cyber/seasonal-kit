@@ -42,6 +42,40 @@ applies it.
   step for example, until it turns the kit's scan to blocking, in four steps in four pull
   requests. ADOPTION's "Blocking scans" no longer says that the scan fails on ZAP's warnings (it
   stopped to in v0.47.0).
+- **The kit stays out of a game's Renovate groups** (Mini Games' PR #59 proposed v0.18.0 to
+  v0.41.0 beside unrelated updates; BACKLOG 134): docs/ADOPTION.md "Renovate and the kit" has the
+  rule for a game's `renovate.json` (`@seasonal/kit` in no group, `automerge: false`, after the
+  group rule). The kit ships no Renovate template, so it is a document; `tests/renovate.test.ts`
+  reads the rule from it, and it passes `renovate-config-validator --strict`.
+- **HANDBOOK: a game with phases in real time** (Mini Games' serial browser jobs of 12.9 and 12.7
+  minutes; BACKLOG 135): its browser specs run with shortened settings (countdown, round length,
+  hold, pause between rounds, any other timer that changes a state), one spec plays the real
+  timings end to end, and the section says how to pick the lowest value that still tests the rule.
+
+### Migration, per game
+
+- **Mini Games**, on its way to production:
+  - its `image.sh` copy, and the test that holds it equal to the kit's, go: its installer takes the
+    ops bundle of the kit's tag with the pinned checksum (docs/OPERATIONS.md "The ops bundle");
+  - its release workflow gets a `workflow_dispatch` caller of `release-image.yml` with
+    `dry_run: true` (docs/OPERATIONS.md "Signed release images"), to try the image without a tag;
+  - its rebuilt back link in the result band (website mode, O173) goes: the band gives the kit's
+    link `inBar` (or the class `sk-back-link-bar`) and the band's own rules for its place and its
+    phone arrow go;
+  - its own Renovate rule for the kit may stay or go: the rule in ADOPTION.md "Renovate and the
+    kit" does the same (no group, no automerge); it needs the rule after its group rule;
+  - its trivy step stays until the kit's scan is blocking, in the order OPERATIONS.md "Security
+    scans" gives; its browser specs for phases in real time take the shortened settings of the
+    HANDBOOK, with one spec at the real timings.
+- **Bingo Royale, Seasonal Cases, Seasonal Party:** with their next kit move: the Renovate rule
+  (ADOPTION.md), `release-image.yml`'s `dry_run` and, for a game with a server that builds
+  nothing, the ops bundle, when each needs them. A game with its own bar for the back link uses
+  `inBar`. Nothing else changes for them.
+
+### Fixed
+
+- **The CHANGELOG of v0.43.0 named the wrong file:** Mini Games' per-size sign-in, which
+  `setupPerSize` replaces, is in `e2e/sweep.spec.ts`, not in `e2e/sweepMatches.ts`.
 
 ## [0.47.0] - 2026-12-02
 
@@ -290,7 +324,7 @@ decisions of 2026-11-30) and three fixes of the test tools.
 - **Every game:** copy `docs/templates/sweep.yml` to `.github/workflows/sweep.yml` with the game's
   sweep command, take the sweep out of the push and pull-request runs, and keep one edge per layout
   switch, just below it. Use the game's preview port, in the public address too.
-- **Mini Games:** `setupPerSize: true` replaces its per-size sign-in (`e2e/sweepMatches.ts`); its
+- **Mini Games:** `setupPerSize: true` replaces its per-size sign-in (`e2e/sweep.spec.ts`); its
   allowances for `target-size` under the open sheet can go, as can its own handling of a floor in a
   narrowed walk; check its field in the bar at 200 % on 320x568.
 - **Bingo Royale, Seasonal Cases, Seasonal Party:** with their next task: the open sheet on a small

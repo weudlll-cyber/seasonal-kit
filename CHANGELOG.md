@@ -7,6 +7,36 @@ applies it.
 
 ## [Unreleased]
 
+## [0.48.1] - 2026-12-02
+
+The result's reveal box is reachable by keyboard where it scrolls (Seasonal Cases SC-N17, found on
+v0.44.1).
+
+### Fixed
+
+- **`ResultFrame`'s reveal box is a Tab stop and a named region while it scrolls.** `.sk-result-reveal`
+  has `overflow-y: auto` and had no tab stop, so axe reported `scrollable-region-focusable` on the
+  result screen at 900x800 and 1024x600 with a 32 px root font, and a keyboard user could not reach
+  the hidden part. The box now takes `useScrollTabStop` (the ref-callback form): while its content
+  is taller than it, it has `tabindex="0"`, `role="region"` and an `aria-label`; where it fits it has
+  none of the three, so nothing changes. The name is the new optional prop `revealLabel` (default
+  "The reveal"); `useScrollTabStop` takes the name as an optional second argument for this, and
+  without it behaves as before. Showcase: `?screen=tall-reveal` and `?screen=short-result`;
+  `showcase/resultReveal.spec.ts` checks Tab, the name and axe at 1024x600 / 32 px, and no stop at
+  1280x720 / 16 px.
+
+### Migration
+
+- Every game with the result frame takes the fix with its next task: update `@seasonal/kit`, nothing
+  else to change. A game that set its own `tabIndex` on the reveal can drop it; one that passes its
+  own `revealLabel` (for example the heading of its reveal) gets a better name than the default.
+
+### Housekeeping
+
+- BACKLOG: SC-N17 was not listed, so no item moved. The two scratch folders of the v0.48.0 run
+  (`/tmp/skp`, `/tmp/tmp.FVwHBn7qcK`) hold only that run's consumer installs and its fetched
+  bundle; the sandbox refused their removal again, so they are left for the owner.
+
 ## [0.48.0] - 2026-12-02
 
 What Seasonal Mini Games needs on its way to production, from its findings of 2026-12-02 on
@@ -2525,7 +2555,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.48.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.48.1...HEAD
+[0.48.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.48.0...v0.48.1
 [0.48.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.47.0...v0.48.0
 [0.47.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.46.0...v0.47.0
 [0.46.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.45.0...v0.46.0

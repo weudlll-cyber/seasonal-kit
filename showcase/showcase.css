@@ -75,6 +75,11 @@ main {
   padding: var(--sk-space-1);
 }
 
+/* A game that bounds the result's first part (a docked screen does): its reveal box scrolls. */
+.showcase-panel[data-sk-tall] .sk-result-first {
+  height: 16rem;
+}
+
 .showcase-panel-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));

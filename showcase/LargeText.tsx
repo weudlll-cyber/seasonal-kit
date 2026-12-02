@@ -169,7 +169,55 @@ function BoardResult(): ReactElement {
   );
 }
 
+// A result with a short reveal: it fits where the text is not large, so it is no Tab stop
+// (v0.48.1, SC-N17).
+function ShortResult(): ReactElement {
+  return (
+    <main className="showcase-panel" data-sk-game="cases">
+      <ResultFrame
+        game="cases"
+        headline="Maximilian found the main prize"
+        reveal={<p>The number was 42.</p>}
+        placings={
+          <ol>
+            <li>Maximilian</li>
+          </ol>
+        }
+        signature="short"
+      />
+    </main>
+  );
+}
+
+// A result whose reveal is long: its box scrolls where the screen is low (v0.48.1, SC-N17).
+function TallReveal(): ReactElement {
+  return (
+    <main className="showcase-panel" data-sk-game="cases" data-sk-tall="">
+      <ResultFrame
+        game="cases"
+        layout="board"
+        headline="Maximilian found the main prize first"
+        reveal={
+          <div>
+            {Array.from({ length: 30 }, (_, i) => (
+              <p key={String(i)}>Case {i + 1} held a prize that was shown after the round.</p>
+            ))}
+          </div>
+        }
+        placings={
+          <ol>
+            <li>Maximilian</li>
+          </ol>
+        }
+        signature="tall"
+      />
+    </main>
+  );
+}
+
 export const LARGE_SCREENS: Readonly<Record<string, () => ReactElement>> = {
+  'tall-reveal': TallReveal,
+  'short-result': ShortResult,
   bar: BarScreen,
   card: Card,
   round: Round,

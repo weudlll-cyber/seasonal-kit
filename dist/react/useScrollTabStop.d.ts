@@ -13,9 +13,11 @@
  *                 caller's instead, it watches the box that ref holds when the component mounts.
  *                 Without a ResizeObserver (a test's DOM) it does nothing. The box names itself
  *                 and draws its focus ring.
- *                 Exported for games since v0.39.0.
+ *                 Exported for games since v0.39.0. A second argument, a name (since v0.48.1,
+ *                 ResultFrame's reveal), makes the box a `role="region"` with that
+ *                 `aria-label` while it scrolls and neither otherwise.
  * Source:         seasonal-mini-games apps/web/src/components/scrollTabStop.ts (feat/kit-0.22),
  *                 as a hook; the style and the class are watched too.
  */
 import { type RefCallback, type RefObject } from 'react';
-export declare function useScrollTabStop(box?: RefObject<HTMLElement | null>): RefCallback<HTMLElement>;
+export declare function useScrollTabStop(box?: RefObject<HTMLElement | null>, label?: string): RefCallback<HTMLElement>;

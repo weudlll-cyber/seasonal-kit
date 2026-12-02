@@ -95,6 +95,32 @@ describe('useScrollTabStop as a ref callback', () => {
   });
 });
 
+// A box with a name: a region while it scrolls (since v0.48.1).
+function Named(p: { readonly content: number; readonly label?: string }): ReactElement {
+  const box = useScrollTabStop(undefined, p.label);
+  return <div ref={box} data-testid="box" data-content={p.content} style={{ overflowY: 'auto' }} />;
+}
+
+describe('useScrollTabStop with a name', () => {
+  const attrs = (): (string | null)[] => {
+    const box = screen.getByTestId('box');
+    return [box.getAttribute('role'), box.getAttribute('aria-label')];
+  };
+
+  it('is a named region while it scrolls and neither when it fits', () => {
+    const view = render(<Named content={300} label="Reveal" />);
+    expect(attrs()).toEqual(['region', 'Reveal']);
+    view.unmount();
+    render(<Named content={100} label="Reveal" />);
+    expect(attrs()).toEqual([null, null]);
+  });
+
+  it('sets no role and no name without one', () => {
+    render(<Named content={300} />);
+    expect([stop(), ...attrs()]).toEqual(['0', null, null]);
+  });
+});
+
 describe('useScrollTabStop', () => {
   it.each(['auto', 'scroll'])('is a Tab stop for a tall box with overflow %s', (overflowY) => {
     render(<Box overflowY={overflowY} content={300} />);

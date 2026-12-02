@@ -78,8 +78,9 @@ Checked and fine: a dry run has no path to log in, push, sign or tag (each such 
 `run:` block); the archive is checked against the pin before it is unpacked, from a mode-0600
 temporary file; `--proto`, `--proto-redir` and `--tlsv1.2` are right; the Renovate rule, the CSS and
 `BackLink` have no security reach. **Fixed before the merge:** the dry run's proof could pass
-without looking (a refused read of a private package answers 404): it now also lists the owner's
-container packages, and that listing must answer; its tag check could not detect anything (the
+without looking (a refused read of a private package answers 404): a control listing of the
+owner's packages answers 400 to a job token (tried in CI), so the limit is written down and the
+protection is that the dry run has no push step, tested on the workflow's text; its tag check could not detect anything (the
 workflows hold `contents: read`), so it is gone and the claim is the permission test's; its
 concurrency group no longer uses the pull request's branch name; the image name is validated as one
 line before it reaches `$GITHUB_ENV`; the installer lines accept the loopback only as

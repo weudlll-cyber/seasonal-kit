@@ -4,11 +4,11 @@
 #
 # Responsibility: on a pull request that touches the release workflow, this file or the test image,
 #                 calls the release workflow with `dry_run: true` on the pull request's own ref (no
-#                 tag), then checks that the call gave no reference and that the dry image is in
-#                 no list of the owner's container packages and answers 404. The listing must
-#                 itself answer, so a refused read cannot pass for "nothing there". (Tags: the
-#                 workflows hold `contents: read` only, which tests/workflows.test.ts enforces, so
-#                 none can be written.)
+#                 tag), then checks that the call gave no reference and that the dry image's package
+#                 answers 404. That is all a job token can say: a package it cannot read answers
+#                 404 too, so the protection is also that the dry run has no push step
+#                 (tests/workflows.test.ts). (Tags: the workflows hold `contents: read` only,
+#                 which that test enforces, so none can be written.)
 # Depends on:     .github/workflows/release-image.yml, .github/test-image/
 # Source:         new in the kit (v0.48.0, BACKLOG 130).
 name: Release image dry test
@@ -56,12 +56,8 @@ jobs:
       - name: No reference and no package
         run: |
           [ -z "$REFERENCE" ] || { echo "::error::a dry run returned a reference"; exit 1; }
-          # The listing must answer: a refused read is an error here, not an empty list.
-          names=$(gh api -X GET /users/weudlll-cyber/packages -f package_type=container --jq '.[].name')
-          case " $(echo $names) " in
-            *' seasonal-kit-dry-image '*) echo "::error::the dry run left a package"; exit 1 ;;
-          esac
-          # And the package itself is not found; only "not found" proves absence.
+          # Only "not found" proves absence, which is all this token can say (the owner's
+          # package listing answers 400 to a job token, tried).
           answer=$(gh api "$PACKAGE" 2>&1 || true)
           case $answer in
             *'HTTP 404'*) ;;

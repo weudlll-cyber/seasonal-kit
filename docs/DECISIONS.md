@@ -639,3 +639,5 @@ extra })` gives 200 `{ status: 'ready' }` or 503 `{ status: 'unavailable', reaso
 - **K124 — A local website-mode preview** (decided 2026-11-27). The kit builds one command,
   `sk-preview`, that puts its stand-in website before a game's dev server with one test member, so
   the owner can look at website-mode parts before a merge.
+
+- **K136 — A fitted screen's text uses the kit's scaled text tokens** (decided 2026-12-02, for every game, in v0.49.0; Seasonal Cases SC-N17). On a fitted screen text is set in `--sk-fit-font-size-small`, `-body`, `-lead` or `-title` ([css/fit.css](../css/fit.css)): the four text tokens times the screen's scale `--fit`, never under the text floor (the title: the display floor). The probe's `textSizes` rule accepts them inside a fitted root for every game, so no game keeps a list of its scaled text sizes. `intendedTextSizes` stays only for text whose size follows its component by an owner decision (Bingo's ball number, K18).

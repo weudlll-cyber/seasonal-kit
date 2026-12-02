@@ -377,6 +377,8 @@ Each step pins the newest tag; a step never mixes two tags.
 
 - **v0.48.0** (CHANGELOG, "Migration, per game"): on its way to production: its `image.sh` copy and its equality test go (the installer takes the ops bundle with the pinned checksum); `dry_run` for a release dry run from a `workflow_dispatch`; the kit's `inBar` back link in its result band (its rebuilt one goes); the Renovate rule for the kit, which may replace its own; its trivy step stays until it switches the scan to blocking, in the order OPERATIONS.md gives; and its phased specs with shortened settings (HANDBOOK). Only on the owner's word.
 
+- **v0.49.0** (CHANGELOG, "Migration, per game"; K136): check its fitted screens: where a text is set in `max(var(--sk-floor-text), calc(var(--fit, 1) * Npx))` with an N that is one of the four sizes, the scaled token says the same and the probe accepts it. Only on the owner's word.
+
 ## Seasonal Bingo Royale
 
 ### The local preview
@@ -633,6 +635,8 @@ scrolling at every desktop size, and the chat bar must stay reachable on every p
 
 - **v0.48.0** (CHANGELOG, "Migration, per game"): with its next kit move: the Renovate rule for the kit ("Renovate and the kit" below), and `release-image.yml`'s `dry_run` to try its release without a tag. Only on the owner's word.
 
+- **v0.49.0** (CHANGELOG, "Migration, per game"; K136): move its scaled texts to the scaled tokens, and keep `intendedTextSizes` only for what an owner decision names (the ball number, K18). Only on the owner's word.
+
 ## Seasonal Cases (`seasonal-cases`, branch `proto/cases-v1`)
 
 Cases uses the kit since its start (pinned `#v0.8.0`, `cc75504`):
@@ -836,6 +840,8 @@ A show that has reached its result: website mode has no "Fill with bots" and no 
 
 - **v0.48.0** (CHANGELOG, "Migration, per game"): with its next kit move: the Renovate rule for the kit ("Renovate and the kit" below); `inBar` if it has a bar of its own with the back link; `dry_run` and the ops bundle when it takes a release image. Only on the owner's word.
 
+- **v0.49.0** (CHANGELOG, "Migration, per game"; K136): replace the scaled `Npx` bases of the fitted screens (`board.css:31`, `scoreboard.css:21`, `case.css:188` and the like) by `--sk-fit-font-size-small`, `-body`, `-lead` or `-title`, and drop the `OWN_SIZES` list of `e2e/screens.spec.ts` (the 28 elements the probe reported). A size that is none of the four tokens at the screen's scale is reported, as it should be. Only on the owner's word.
+
 ## Seasonal Party (`seasonal-spirits`, branch `proto/sumo`)
 
 A canvas game in plain TypeScript, without React. Its client styles are one `<style>` of 586
@@ -970,6 +976,8 @@ adopts it.
 ### Since v0.48.0
 
 - **v0.48.0** (CHANGELOG, "Migration, per game"): nothing until it takes the kit; then the Renovate rule for the kit ("Renovate and the kit" below). Only on the owner's word.
+
+- **v0.49.0** (CHANGELOG, "Migration, per game"): nothing until it takes the kit; then a fitted screen's text uses the scaled tokens (K136), and a list of its own scaled sizes goes.
 
 ## What `.sk-dense-list` needs (every game)
 

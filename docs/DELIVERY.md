@@ -859,6 +859,18 @@ the installed files: the version, `@seasonal/kit/scroll-box.css` and the result'
 `ScrollBox`, `useScrollHint` and `sharedSetup` from the entries; and that `renovate.json` is not in
 the package. Both passed (on Windows). The scratch folders were deleted.
 
+## v0.48.0, with pnpm and with npm (2026-12-02, the tag itself)
+
+Two scratch consumers outside every repository, one with pnpm and one with npm, with
+`ignore-scripts`, installed `#v0.48.0` (merge `3fc948c`) and read the installed files: the version,
+`.sk-back-link-bar` in `css/shell.css` and not the game bar's link rule in `css/bar.css`, the
+modifier in `dist/react/BackLink.js`, `ops/lib/image.sh` present, and neither `scripts/` nor
+`.github/` in the package. Both passed (on Windows). The release's ops bundle was downloaded over
+https from its asset URL and has the checksum of the one built on the tag
+(`69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`). The scratch folders under
+`/tmp` (`skp`, `tmp.FVwHBn7qcK`) could not be deleted by the session (the delete was refused) and
+are left for the owner.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

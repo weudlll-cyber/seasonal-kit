@@ -11,6 +11,10 @@
  *                 Since v0.11.1: Renovate never touches Node (engines `>=22` and .nvmrc `22`
  *                 agree, K38), and its types stay on that major (since v0.42.1); the peers are caret ranges that the kit's own exact
  *                 devDependencies satisfy, widened on a major and never bumped otherwise (K37).
+ *                 Since v0.47.0 the cosign pin of ops/lib/image.sh (BACKLOG 89): a regex manager
+ *                 reads `SK_COSIGN_VERSION` from cosign's releases, and a rule of its own puts a
+ *                 note into the PR that the two checksums are updated by hand (as the website
+ *                 does for LiveKit); the note names variables the script really has.
  * Source:         new in the kit (v0.10.1); the Node and peer rules since v0.11.1.
  */
 import { readdirSync, readFileSync } from 'node:fs';
@@ -21,6 +25,8 @@ const read = (path: string): string => readFileSync(new URL(`../${path}`, import
 
 interface CustomManager {
   readonly customType: string;
+  readonly depNameTemplate?: string;
+  readonly extractVersionTemplate?: string;
   readonly managerFilePatterns: readonly string[];
   readonly matchStrings: readonly string[];
   readonly datasourceTemplate: string;
@@ -28,6 +34,8 @@ interface CustomManager {
 
 interface PackageRule {
   readonly matchDepNames?: readonly string[];
+  readonly groupName?: string;
+  readonly prBodyNotes?: readonly string[];
   readonly matchManagers?: readonly string[];
   readonly matchDepTypes?: readonly string[];
   readonly matchUpdateTypes?: readonly string[];
@@ -139,5 +147,39 @@ describe('the peer ranges (K37)', () => {
     const off = peerRules.find((r) => r.enabled === false);
     expect(off?.matchUpdateTypes).toEqual(expect.arrayContaining(['minor', 'patch', 'pin']));
     expect(off?.matchUpdateTypes).not.toContain('major');
+  });
+});
+
+describe('the cosign pin of ops/lib/image.sh (BACKLOG 89)', () => {
+  const image = read('ops/lib/image.sh');
+  const manager = config.customManagers.find((m) => m.depNameTemplate === 'sigstore/cosign');
+  const rule = config.packageRules.find((r) => r.matchDepNames?.includes('sigstore/cosign'));
+
+  it('is read from cosign’s releases by a regex manager that finds the version in the file', () => {
+    expect(manager?.customType).toBe('regex');
+    expect(manager?.datasourceTemplate).toBe('github-releases');
+    expect(manager?.extractVersionTemplate).toBe('^v(?<version>.+)$');
+    const patterns = (manager?.managerFilePatterns ?? []).map(filePattern);
+    expect(patterns.some((p) => p.test('ops/lib/image.sh'))).toBe(true);
+    expect(patterns.some((p) => p.test('ops/lib/backup-core.sh'))).toBe(false);
+    const found = new RegExp(manager?.matchStrings[0] ?? 'missing').exec(image)?.groups;
+    expect(found?.['currentValue']).toBe(/^SK_COSIGN_VERSION=(.+)$/m.exec(image)?.[1]);
+  });
+
+  it('says in the PR that the checksums are changed by hand, naming the script’s own variables', () => {
+    const note = (rule?.prBodyNotes ?? []).join(' ');
+    for (const name of ['SK_COSIGN_SHA256_AMD64', 'SK_COSIGN_SHA256_ARM64']) {
+      expect(image, name).toMatch(new RegExp(`^${name}=[a-f0-9]{64}$`, 'm'));
+      expect(note, name).toContain(name);
+    }
+    expect(note).toContain('cosign_checksums.txt');
+    // Its own PR: the checksums decide what a server installs.
+    expect(rule?.groupName).toBe('cosign pin');
+  });
+
+  it('refuses a version that is not x.y.z', () => {
+    expect(new RegExp(manager?.matchStrings[0] ?? 'missing').test('SK_COSIGN_VERSION=latest')).toBe(
+      false,
+    );
   });
 });

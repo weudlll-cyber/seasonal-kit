@@ -23,6 +23,14 @@
       "allowedVersions": "^22.0.0"
     },
     {
+      "description": "The cosign of ops/lib/image.sh (SK_COSIGN_VERSION): Renovate changes only the version, so its PR says what to do by hand, as the website's does for LiveKit (decided 2026-12-02, BACKLOG 89). Its own PR, not the weekly group: the two checksums decide what a server installs.",
+      "matchDepNames": ["sigstore/cosign"],
+      "groupName": "cosign pin",
+      "prBodyNotes": [
+        "Update SK_COSIGN_SHA256_AMD64 and SK_COSIGN_SHA256_ARM64 in ops/lib/image.sh from this release's cosign_checksums.txt (the lines for cosign-linux-amd64 and cosign-linux-arm64) before merging: Renovate changed the version only, and the installer refuses a download whose checksum is not the pinned one. Then run `bash ops/test/image.test.sh`."
+      ]
+    },
+    {
       "description": "A peer range is widened, never pinned or replaced: a new major becomes \"^19.3.1 || ^20.0.0\", so games on the old major keep working (DECISIONS K37).",
       "matchDepTypes": ["peerDependencies"],
       "rangeStrategy": "widen"
@@ -46,6 +54,15 @@
         "[A-Z_]+_IMAGE: (?<depName>[^\\s:@]+):(?<currentValue>[^\\s@]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
       ],
       "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "The cosign version the server installs for the signature check of a release image (ops/lib/image.sh, SK_COSIGN_VERSION), from cosign's GitHub releases (BACKLOG 89, K109).",
+      "managerFilePatterns": ["/^ops/lib/image\\.sh$/"],
+      "matchStrings": ["SK_COSIGN_VERSION=(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)"],
+      "depNameTemplate": "sigstore/cosign",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
     }
   ],
   "osvVulnerabilityAlerts": true,

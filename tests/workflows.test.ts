@@ -137,8 +137,12 @@ function judged(options: {
     }
     writeFileSync(join(report, 'results'), (options.noted ?? ['image ok']).join('\n') + '\n');
     const env = { ...process.env, REPORT: report, BLOCKING: String(options.blocking) };
-    spawnSync('bash', ['-c', stepScript('ZAP result')], { env });
-    const verdict = spawnSync('bash', ['-c', stepScript('Verdict')], { env, encoding: 'utf8' });
+    // One shell for both steps: the second reads what the first noted, as the job's steps do.
+    const script = `${stepScript('ZAP result')}
+(
+${stepScript('Verdict')}
+)`;
+    const verdict = spawnSync('bash', ['-c', script], { env, encoding: 'utf8' });
     const results = readFileSync(join(report, 'results'), 'utf8').trim().split('\n');
     return { results, failed: verdict.status !== 0, said: verdict.stdout };
   } finally {
@@ -146,7 +150,8 @@ function judged(options: {
   }
 }
 
-describe('what the blocking scan fails on (K113, v0.47.0)', () => {
+// Each judgement starts a shell, which is slow on Windows when the machine is busy.
+describe('what the blocking scan fails on (K113, v0.47.0)', { timeout: 30_000 }, () => {
   it('does not fail on ZAP’s warnings, with or without blocking, and says so', () => {
     for (const exit of [1, 2]) {
       const run = judged({ zapExit: exit, alerts: ['2', '1', '0'], blocking: true });

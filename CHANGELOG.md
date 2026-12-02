@@ -64,6 +64,12 @@ below" sign, and smaller fixes.
   px minimums keep it from ever applying at 100 %) gives the part `height: auto`. Measured at 200 %
   at the five sweep sizes (`showcase/large.spec.ts`, a board result with a reveal and eight long
   placings): nothing is cut; at 100 % the part is as high as before.
+- **Renovate keeps the cosign pin** (BACKLOG 89): a regex manager in `renovate.json` reads
+  `SK_COSIGN_VERSION` of `ops/lib/image.sh` from cosign's GitHub releases, in a PR of its own
+  ("cosign pin") whose text says that `SK_COSIGN_SHA256_AMD64` and `SK_COSIGN_SHA256_ARM64` are
+  updated by hand from the release's `cosign_checksums.txt` (as the website's PR says for LiveKit).
+  `tests/renovate.test.ts` checks the manager against the real line and the note against the
+  script's own variables; the config passes Renovate's `renovate-config-validator --strict`.
 
 ### Migration, per game
 

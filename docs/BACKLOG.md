@@ -367,3 +367,6 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   regex manager reads `SK_COSIGN_VERSION` of `ops/lib/image.sh`, and its PR says that the two
   checksums are updated by hand (`renovate.json`, `tests/renovate.test.ts`; the config passes
   `renovate-config-validator --strict`).
+- **130. The release image could not be tried without a tag** (Mini Games, 2026-12-02). Closed by
+  v0.48.0: `dry_run` of `release-image.yml`, proven on pull requests by
+  `release-image-dry-test.yml` (`tests/workflows.test.ts`).

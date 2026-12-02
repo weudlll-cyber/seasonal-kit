@@ -7,6 +7,16 @@ applies it.
 
 ## [Unreleased]
 
+### Added
+
+- **A dry run of the release image** (Mini Games, 2026-12-02; BACKLOG 130): `release-image.yml`
+  takes `dry_run` (boolean, default false). With it the workflow runs on any ref, no tag needed,
+  builds the same image from the caller's Dockerfile and build arguments (every platform, the
+  amd64 one loaded), writes and checks the CycloneDX SBOM, and neither logs in, pushes, signs nor
+  tags; `reference` is empty. A game calls it from a `workflow_dispatch` workflow
+  (docs/OPERATIONS.md "Signed release images" has it). The kit proves it on its own pull requests
+  with the test image (`release-image-dry-test.yml`: no reference, no package, no tag).
+
 ## [0.47.0] - 2026-12-02
 
 The open items that matter before Mini Games' and Cases' production: the call view kept across a

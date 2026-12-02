@@ -578,8 +578,39 @@ jobs:
 
 Inputs, all optional: `image` (default `ghcr.io/<owner>/<repository>`), `dockerfile`, `context`,
 `build-args` (one `NAME=value` a line, never a secret), `platforms` (default amd64 and arm64; the
-SBOM describes the amd64 one) and `version` (default the
-tag without its `v`). Output: `reference`, the image as `name@sha256:…`.
+SBOM describes the amd64 one), `version` (default the
+tag without its `v`; a dry run's is `dry-run`) and `dry_run` (since v0.48.0, below). Output:
+`reference`, the image as `name@sha256:…`, empty for a dry run.
+
+**A dry run (since v0.48.0)** tries the release before there is a tag. With `dry_run: true` the
+workflow runs on any ref, builds the same image from the caller's Dockerfile and build arguments,
+writes the same CycloneDX SBOM and checks that it lists components, and then stops: it does not log
+in to the registry, push, sign or attest, and it writes no tag or release. The linux/amd64 image is
+built and loaded into the runner for the SBOM; with more platforms, the others are built too, to
+prove they build, and thrown away. `reference` is empty, and the job summary says it was a dry run.
+Give it the same `permissions` as a release (the called job asks for them). A game calls it from a
+manual workflow, so a Dockerfile or build-argument mistake shows before a tag exists:
+
+```yaml
+name: Release dry run
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dry:
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@v0.48.0
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    with:
+      dry_run: true
+```
+
+Run it from the Actions tab, on a branch or on master. The kit proves the dry run on its own
+pull requests with the test image (`release-image-dry-test.yml`): it fails if a package of the dry
+image exists afterwards, or a `dry-run` tag.
 
 **Public or private** is one setting, the package's visibility in the registry (the package's
 settings page). A private image needs a `docker login ghcr.io` on the server with a token that may

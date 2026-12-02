@@ -1,0 +1,64 @@
+# @file   .github/workflows/release-image-dry-test.yml
+# @brief  Proves the dry run of ./release-image.yml on a pull request, with the kit's test image:
+#         it builds and writes the SBOM, and pushes, signs and tags nothing.
+#
+# Responsibility: on a pull request that touches the release workflow, this file or the test image,
+#                 calls the release workflow with `dry_run: true` on the pull request's own ref (no
+#                 tag), then checks that the call gave no reference, that no package of the dry
+#                 image exists in the registry, and that the repository holds no tag it could have
+#                 written. A dry run that pushed would leave a package this job finds.
+# Depends on:     .github/workflows/release-image.yml, .github/test-image/
+# Source:         new in the kit (v0.48.0, BACKLOG 130).
+name: Release image dry test
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/release-image.yml
+      - .github/workflows/release-image-dry-test.yml
+      - .github/test-image/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-image-dry-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  dry:
+    uses: ./.github/workflows/release-image.yml
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    with:
+      image: ghcr.io/weudlll-cyber/seasonal-kit-dry-image
+      dockerfile: .github/test-image/Dockerfile
+      context: .github/test-image
+      platforms: linux/amd64,linux/arm64
+      dry_run: true
+
+  nothing-kept:
+    needs: dry
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PACKAGE: /users/weudlll-cyber/packages/container/seasonal-kit-dry-image
+      REFERENCE: ${{ needs.dry.outputs.reference }}
+    steps:
+      - name: No reference, no package, no tag
+        run: |
+          [ -z "$REFERENCE" ] || { echo "::error::a dry run returned a reference"; exit 1; }
+          # Only "not found" proves absence: a refused read must not pass for it.
+          answer=$(gh api "$PACKAGE" 2>&1 || true)
+          case $answer in
+            *'HTTP 404'*) ;;
+            *) echo "::error::the registry did not answer 404 for the dry image"; exit 1 ;;
+          esac
+          tags=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/dry-run" --jq length)
+          [ "$tags" = 0 ] || { echo "::error::the dry run wrote a tag"; exit 1; }

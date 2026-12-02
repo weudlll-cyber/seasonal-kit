@@ -35,7 +35,7 @@ const workflows = readdirSync(new URL('workflows/', root)).filter((f) => f.endsW
 const actions = readdirSync(new URL('actions/', root)).map((d) => `actions/${d}/action.yml`);
 
 // The release image's workflow and its proof push and sign, and delete the test image (K109).
-const RELEASES = ['release-image.yml', 'release-image-test.yml'];
+const RELEASES = ['release-image.yml', 'release-image-test.yml', 'release-image-dry-test.yml'];
 const RELEASE_WRITES = ['packages', 'id-token'];
 
 // The text of each job under `jobs:`, by name.
@@ -200,6 +200,33 @@ describe('the release image (K109)', () => {
     // Keyless: no key file, no secret of its own.
     expect(release).not.toMatch(/--key\b|\bsecrets\.|COSIGN_(PASSWORD|PRIVATE)/);
     expect(release).toMatch(/^ {6}id-token: write/m);
+  });
+
+  it('takes a dry run that needs no tag and pushes, logs in and signs nothing (v0.48.0)', () => {
+    expect(release).toMatch(/^ {6}dry_run:\n(?: {8}.+\n)*? {8}default: false\n {8}type: boolean/m);
+    // Each step that touches the registry or the signing identity is off in a dry run.
+    for (const step of [
+      'Only a tag releases',
+      'uses: docker/login-action',
+      'uses: sigstore/cosign-installer',
+      'Sign the image and its SBOM',
+      'How to verify',
+    ]) {
+      const at = release.indexOf(step);
+      expect(at, step).toBeGreaterThan(0);
+      // The `if:` sits in the step's first lines, before its `run` or `with`.
+      expect(release.slice(Math.max(0, at - 90), at + 120), step).toContain('!inputs.dry_run');
+    }
+    expect(release).toContain('push: ${{ !inputs.dry_run }}');
+    expect(release).toContain('load: ${{ inputs.dry_run }}');
+  });
+
+  it('proves its dry run on a pull request: no reference, no package, no tag', () => {
+    const dry = read('workflows/release-image-dry-test.yml');
+    expect(dry).toContain('dry_run: true');
+    expect(dry).toMatch(/^on:\n {2}pull_request:/m);
+    expect(dry).toContain("'HTTP 404'");
+    expect(dry).toContain('matching-refs/tags/dry-run');
   });
 
   it('is proven on a throw-away tag that removes its image whatever happens', () => {

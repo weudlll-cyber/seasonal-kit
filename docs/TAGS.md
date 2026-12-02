@@ -62,3 +62,4 @@ message. A release adds its line ([RELEASING.md](RELEASING.md)); what a version 
 | v0.45.0 | 2026-12-01 | `7e2bca9` | the PC backup standard (K133), one shared Windows pull script, the move into the website                     |
 | v0.46.0 | 2026-12-01 | `e67075f` | the preview with several members, a wait page, an empty account feed, `startPreview` exported                |
 | v0.47.0 | 2026-12-02 | `a0ac542` | the call view kept, one More below sign, narrowed re-checks, the blocking scan on high and critical findings |
+| v0.48.0 | 2026-12-02 | `3fc948c` | a release dry run, the ops bundle on each release, the back link in any bar, the kit out of Renovate groups  |

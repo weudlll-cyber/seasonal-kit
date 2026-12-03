@@ -68,3 +68,4 @@ message. A release adds its line ([RELEASING.md](RELEASING.md)); what a version 
 | v0.49.1 | 2026-12-03 | `f4c459d` | the result headline never cut, a reproducible ops bundle in the package, Mini Games' findings                |
 | v0.49.2 | 2026-12-03 | `f4ece42` | the result's reveal never gets 0 px: one column where the wide layout has no room                            |
 | v0.49.3 | 2026-12-03 | `88ce8bc` | the result's first three placings wholly in view at every sweep size; a sideways scroll is a Tab stop        |
+| v0.50.0 | 2026-12-03 | `1f714a0` | test rounds, the kit's part: two website headers, the testers-only rule, TEST badge, notice and switch       |

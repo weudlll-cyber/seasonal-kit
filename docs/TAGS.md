@@ -71,3 +71,4 @@ message. A release adds its line ([RELEASING.md](RELEASING.md)); what a version 
 | v0.50.0 | 2026-12-03 | `1f714a0` | test rounds, the kit's part: two website headers, the testers-only rule, TEST badge, notice and switch       |
 | v0.50.1 | 2026-12-03 | `5bfe10c` | the placings' floor is the real height of the first three rows; the sweep measures it with no size list      |
 | v0.51.0 | 2026-12-03 | `ee0121d` | before/after images on every kit adoption, deleted after the merge: sk-compare and captureScreens            |
+| v0.52.0 | 2026-12-04 | `495c5be` | the testers-only flag at the sign-in and in the season feed, as the website delivers it: testersOnlyWatcher  |

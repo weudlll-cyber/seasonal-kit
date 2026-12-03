@@ -929,6 +929,16 @@ small repository of the session's own (a plain clone, two captures, one changed 
 cleaned by `sk-compare --clean`, which deleted the folder and `SeasonalCompare` itself. The release
 asset's checksum is again `69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`.
 
+## v0.52.0, with pnpm and npm (2026-12-04, the tag itself)
+
+Two scratch consumers in the session's scratch folder, one with pnpm and one with npm, both with
+`--ignore-scripts`, installed `#v0.52.0` (merge `495c5be`) and ran a script against the installed
+`dist/`: `parseSeasonFeed` keeps the feed's `testersOnly`, `testersOnlyFromSeason` says `true` for
+`race`, `false` for `bingo` and for no feed, `testersOnlyWatcher` and `startWebsiteStandIn` are
+exported. Both passed (on Windows) and were deleted afterwards. The release asset's checksum is
+again `69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`: the ops bundle did not
+change.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

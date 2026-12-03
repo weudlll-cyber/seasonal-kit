@@ -1,0 +1,240 @@
+/**
+ * @file   src/testing/compareCommand.test.ts
+ * @brief  The command `sk-compare`: a comparison, its complete removal, and what it starts (K140).
+ *
+ * Responsibility: a run makes a plain clone at the base ref (no worktree), builds and captures in
+ *                 the clone and in the working tree, compares, says the folder and the changed
+ *                 screens, and deletes the clone; a second run deletes the first, so one comparison
+ *                 exists per game; a failed run deletes what it made; `--clean` deletes the folder
+ *                 and the temporary clone, says each, and ends non-zero naming what it could not
+ *                 delete; bad arguments get a sentence and the usage. The real command's shell and
+ *                 git are tried on harmless commands, and a stop ends the processes it started. The
+ *                 game's capture is a fake that writes two small pictures.
+ * Depends on:     vitest, node:fs, node:os, node:path
+ * Source:         new in the kit.
+ */
+import { existsSync, mkdirSync, mkdtempSync, rmSync as realRm, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  compareUsage,
+  kitVersionOf,
+  realDeps,
+  runCompare,
+  stopStarted,
+  type Deps,
+} from './compareCommand.js';
+import type { Places } from './compareFolder.js';
+import { encodePng } from './png.js';
+
+// A deletion that fails for a folder called `stuck`.
+vi.mock('node:fs', async (original) => {
+  const fs = await original<typeof import('node:fs')>();
+  return {
+    ...fs,
+    rmSync: (path: string, options: Parameters<typeof fs.rmSync>[1]) => {
+      if (path.includes('stuck')) throw new Error('EBUSY: in use');
+      fs.rmSync(path, options);
+    },
+  };
+});
+
+let base = '';
+let places: Places;
+let repo = '';
+let said: string[] = [];
+let calls: string[] = [];
+
+const shot = (left: number): Buffer => {
+  const data = new Uint8Array(100 * 60 * 4).fill(255);
+  for (let y = 10; y < 30; y += 1) {
+    for (let x = left; x < left + 30; x += 1) data.set([10, 30, 50, 255], (y * 100 + x) * 4);
+  }
+  return encodePng({ width: 100, height: 60, data });
+};
+
+// The fakes: git that makes the clone's folder, and a capture that writes two pictures, one of which
+// moves between the sides.
+function deps(over: Partial<Deps> = {}): Deps {
+  return {
+    places,
+    say: (line) => said.push(line),
+    git: (args, cwd) => {
+      calls.push(`git ${args.join(' ')} @ ${cwd === repo ? 'repo' : 'clone'}`);
+      if (args[0] === 'clone') mkdirSync(args.at(-1) ?? '', { recursive: true });
+      return args[0] === 'rev-parse' ? 'abc123\n' : '';
+    },
+    exec: (command, cwd, env) => {
+      calls.push(`${command} @ ${cwd === repo ? 'repo' : 'clone'}`);
+      const out = env['SK_COMPARE_OUT'] ?? '';
+      if (command.startsWith('capture')) {
+        mkdirSync(out, { recursive: true });
+        writeFileSync(join(out, 'a__1920x950.png'), shot(10));
+        writeFileSync(
+          join(out, 'b__1920x950.png'),
+          shot(env['SK_COMPARE_SIDE'] === 'old' ? 10 : 50),
+        );
+        const entry = (s: string) => ({ screen: s, size: '1920x950', file: `${s}__1920x950.png` });
+        writeFileSync(join(out, 'captures.json'), JSON.stringify([entry('a'), entry('b')]));
+      }
+      return Promise.resolve(
+        command === 'capture fails' && env['SK_COMPARE_SIDE'] === 'new' ? 1 : 0,
+      );
+    },
+    ...over,
+  };
+}
+
+const kit = (version: string): void => {
+  const dir = join(repo, 'node_modules', '@seasonal', 'kit');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'package.json'), JSON.stringify({ version }));
+};
+
+beforeEach(() => {
+  base = mkdtempSync(join(tmpdir(), 'sk-compare-cmd-'));
+  places = { root: join(base, 'SeasonalCompare'), cloneRoot: join(base, 'Clone') };
+  repo = join(base, 'game');
+  mkdirSync(repo);
+  kit('0.51.0');
+  said = [];
+  calls = [];
+});
+
+afterEach(() => {
+  realRm(base, { recursive: true, force: true });
+});
+
+const args = (run: string, more: string[] = []): string[] => [
+  '--game',
+  'cases',
+  '--run',
+  run,
+  '--repo',
+  repo,
+  ...more,
+];
+
+describe('a comparison', () => {
+  it('clones the base without a worktree, builds and captures old then new, and says the folder and the changed screens', async () => {
+    const code = await runCompare(args('capture ok', ['--build', 'build it']), deps());
+    expect(code).toBe(0);
+    const folder = join(places.root, 'cases', '0.51.0');
+    expect(said).toContain(`Comparison folder: ${folder}`);
+    expect(said).toContain('Changed screens: 1 (not comparable: 0, unchanged: 1)');
+    expect(said).toContain('  b @ 1920x950');
+    expect(said.join('\n')).toContain('Do not release before the owner has looked');
+    expect(said).toContain('After the merge: sk-compare --clean cases');
+    expect(calls).toEqual([
+      'git rev-parse --verify origin/master^{commit} @ repo',
+      `git clone --no-checkout --no-hardlinks ${repo} ${join(places.cloneRoot, 'cases')} @ repo`,
+      'git fetch ' + repo + ' +refs/remotes/*:refs/remotes/source/* @ clone',
+      'git checkout --detach abc123 @ clone',
+      'build it @ clone',
+      'capture ok @ clone',
+      'build it @ repo',
+      'capture ok @ repo',
+    ]);
+    expect(calls.join(' ')).not.toContain('worktree');
+    expect(existsSync(join(folder, 'index.md'))).toBe(true);
+    expect(existsSync(join(folder, 'changed', 'b__1920x950.png'))).toBe(true);
+    // The clone is gone; the images stay until --clean.
+    expect(existsSync(join(places.cloneRoot, 'cases'))).toBe(false);
+  });
+
+  it('takes --base for the old state, and runs without a build command', async () => {
+    await runCompare(args('capture ok', ['--base', 'v0.50.1']), deps());
+    expect(calls[0]).toBe('git rev-parse --verify v0.50.1^{commit} @ repo');
+    expect(calls.filter((c) => c.startsWith('build'))).toEqual([]);
+  });
+
+  it('deletes the previous comparison of the game: one exists at a time', async () => {
+    await runCompare(args('capture ok'), deps());
+    kit('0.52.0');
+    await runCompare(args('capture ok'), deps());
+    expect(existsSync(join(places.root, 'cases', '0.51.0'))).toBe(false);
+    expect(existsSync(join(places.root, 'cases', '0.52.0', 'index.md'))).toBe(true);
+  });
+
+  it('deletes what a failed run made, and says why', async () => {
+    const code = await runCompare(args('capture fails'), deps());
+    expect(code).toBe(1);
+    expect(said.join('\n')).toContain('compare: capture (new) ended with 1');
+    expect(existsSync(places.root)).toBe(false);
+    expect(existsSync(places.cloneRoot)).toBe(false);
+  });
+});
+
+describe('--clean', () => {
+  it('deletes the folder and the temporary clone and says each', async () => {
+    await runCompare(args('capture ok'), deps());
+    mkdirSync(join(places.cloneRoot, 'cases'), { recursive: true });
+    said = [];
+    expect(await runCompare(['--clean', 'cases'], deps())).toBe(0);
+    expect(said).toEqual([
+      `deleted ${join(places.root, 'cases')}`,
+      `deleted ${places.root}`,
+      `deleted ${join(places.cloneRoot, 'cases')}`,
+      `deleted ${places.cloneRoot}`,
+    ]);
+    expect([existsSync(places.root), existsSync(places.cloneRoot)]).toEqual([false, false]);
+  });
+
+  it('says there is nothing to delete, and names a leftover and ends non-zero', async () => {
+    expect(await runCompare(['--clean', 'cases'], deps())).toBe(0);
+    expect(said).toEqual(['nothing to delete']);
+    mkdirSync(join(places.root, 'stuck', '0.51.0'), { recursive: true });
+    said = [];
+    expect(await runCompare(['--clean', 'stuck'], deps())).toBe(1);
+    expect(said[0]).toContain(`NOT deleted ${join(places.root, 'stuck')}: EBUSY`);
+  });
+});
+
+describe('arguments', () => {
+  it('say the usage for --help, and a sentence and the usage for a mistake', async () => {
+    expect(await runCompare(['--help'], deps())).toBe(0);
+    expect(said).toEqual([compareUsage]);
+    said = [];
+    expect(await runCompare(['--game', 'cases'], deps())).toBe(1);
+    expect(said[0]).toContain('--run is the game');
+    expect(said[1]).toBe(compareUsage);
+    said = [];
+    expect(await runCompare(['--game', '../x', '--run', 'x'], deps())).toBe(1);
+    expect(said[0]).toContain('letters, digits');
+    expect(await runCompare(['--nonsense'], deps())).toBe(1);
+  });
+
+  it('read the kit version of the working tree, or say it is unknown', () => {
+    expect(kitVersionOf(repo)).toBe('0.51.0');
+    writeFileSync(join(repo, 'node_modules', '@seasonal', 'kit', 'package.json'), '{}');
+    expect(kitVersionOf(repo)).toBe('unknown');
+    expect(kitVersionOf(base)).toBe('unknown');
+  });
+});
+
+describe('the real shell and git', () => {
+  it('give the exit code of a command, the output of git, and an error for a git that fails', async () => {
+    const real = realDeps(() => undefined);
+    expect(await real.exec('node -e "process.exit(3)"', base, {})).toBe(3);
+    expect(
+      await real.exec('node -e "process.exit(Number(process.env.SK_TEST_CODE))"', base, {
+        SK_TEST_CODE: '0',
+      }),
+    ).toBe(0);
+    expect(real.git(['--version'], base)).toContain('git version');
+    expect(() => real.git(['no-such-command'], base)).toThrow('git no-such-command failed');
+  });
+
+  it('stop only what it started', async () => {
+    const real = realDeps(() => undefined);
+    const waiting = real.exec('node -e "setTimeout(() => {}, 60000)"', base, {});
+    // Give the process a moment to exist, then stop it: it ends, and nothing else does.
+    await new Promise((done) => setTimeout(done, 300));
+    stopStarted();
+    expect(await waiting).not.toBe(0);
+    stopStarted();
+  });
+});

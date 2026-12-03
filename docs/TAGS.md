@@ -65,3 +65,4 @@ message. A release adds its line ([RELEASING.md](RELEASING.md)); what a version 
 | v0.48.0 | 2026-12-02 | `3fc948c` | a release dry run, the ops bundle on each release, the back link in any bar, the kit out of Renovate groups  |
 | v0.48.1 | 2026-12-02 | `dda172e` | the result's reveal box is a Tab stop and a named region while it scrolls                                    |
 | v0.49.0 | 2026-12-03 | `be50166` | scaled text tokens for fitted screens, accepted by the probe for every game                                  |
+| v0.49.1 | 2026-12-03 | `f4c459d` | the result headline never cut, a reproducible ops bundle in the package, Mini Games' findings                |

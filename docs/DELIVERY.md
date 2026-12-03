@@ -871,6 +871,17 @@ https from its asset URL and has the checksum of the one built on the tag
 `/tmp` (`skp`, `tmp.FVwHBn7qcK`) could not be deleted by the session (the delete was refused) and
 are left for the owner.
 
+## v0.49.1, with pnpm and with npm (2026-12-03, the tag itself)
+
+Two scratch consumers, one with pnpm and one with npm, with `ignore-scripts`, installed `#v0.49.1`
+(merge `f4c459d`) and read the installed files: the version, the proof rule in `css/frames.css`,
+the scaled tokens in `css/fit.css`, `scripts/ops-bundle.sh` and `ops/lib/image.sh` present,
+`DEFAULT_MEMBERS` in `dist/testing/index.js`, and no `.github/` in the package. Both passed (on
+Windows). The installed script, run from each consumer, built the bundle with the checksum of the
+release asset (`69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`), which is also
+the value of the v0.48.0 to v0.49.0 assets. The scratch consumers were made in the session's own
+scratch folder this time, not under `/tmp`.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

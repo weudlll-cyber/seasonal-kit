@@ -685,8 +685,10 @@ no time in the gzip header), so a game can compute the checksum itself from a ch
 instead of trusting the asset, and the checksum stays the same across the tags where `image.sh`
 does not change. Since v0.49.1 the modes are the bundle's own (scripts `rwxr-xr-x`, other files
 `rw-r--r--`), not the checkout's: before it, git's 644 on a Windows or Linux checkout and the
-755 of the asset gave two checksums for one content (the v0.48.0 and v0.48.1 assets; **the v0.49.1
-asset's checksum is a new one: re-pin once**). `ops/test/ops-bundle.test.sh` builds it from two
+755 of the asset gave two checksums for one content. **The value is `69701f77…`, the one the
+v0.48.0, v0.48.1 and v0.49.0 assets carry** (they were built with 755): a game that pinned an
+asset's checksum keeps its pin; only a game that pinned a value computed from a Linux checkout
+(644) changes it to this one, once. `ops/test/ops-bundle.test.sh` builds it from two
 checkouts with different modes and compares.
 
 **The script ships in the package (since v0.49.1).** A game that checks its pin in its own

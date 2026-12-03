@@ -30,8 +30,11 @@ The result headline is never cut (Seasonal Cases SC-N18), and Seasonal Mini Game
   are now staged and given their modes by name (scripts `u=rwx,go=rx`, other files `u=rw,go=r`),
   with owner and group 0, one mtime, sorted names and no name or time in the gzip header.
   `ops/test/ops-bundle.test.sh` builds it from two checkouts with other modes: one checksum.
-  **The checksum of the v0.49.1 asset is a new one (once): every game that pins the bundle
-  re-pins.**
+  **Correction, found when the tag was proved:** the value is the one the earlier assets
+  (v0.48.0 to v0.49.0, built with 755) already carry, `69701f77…`: a game that pinned an asset's
+  checksum keeps its pin, and only one that pinned a value computed from a Linux checkout (644)
+  re-pins, once, to this value. (The text first written here, "a new checksum, every game
+  re-pins", was wrong.)
 
 ### Added
 
@@ -66,7 +69,8 @@ The result headline is never cut (Seasonal Cases SC-N18), and Seasonal Mini Game
   unnamed `@container` rules inside it now ask the result instead of the page; name the page
   container in such rules. Mini Games' large-text rules stopped applying between 900 and
   1050 px until it did. Every game with such a rule checks it.
-- Every game that pins the ops bundle re-pins to the v0.49.1 checksum (one time); Mini Games lets
+- A game that pinned a bundle checksum it computed on a Linux checkout re-pins to `69701f77…`
+  (once); one that pinned an asset's keeps its pin. Mini Games lets
   its own `tar` line go and calls the kit's script, and lets its own preview wording go (the
   kit's output says it).
 - Every game with a sweep workflow may take the `checks` input from the template (ADOPTION).

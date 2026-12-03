@@ -97,6 +97,13 @@ describe('the reveal box that scrolls (v0.48.1, SC-N17)', () => {
     expect([box?.getAttribute('tabindex'), box?.getAttribute('role')]).toEqual(['0', 'region']);
     expect(box?.getAttribute('aria-label')).toBe(name);
   });
+
+  it('the placings box is a Tab stop and a region named "The placings" while it scrolls (v0.49.2)', () => {
+    render(<ResultFrame game="cases" headline="H" reveal="r" placings="p" signature="a" />);
+    const box = screen.getByTestId('result').querySelector('.sk-result-places');
+    expect([box?.getAttribute('tabindex'), box?.getAttribute('role')]).toEqual(['0', 'region']);
+    expect(box?.getAttribute('aria-label')).toBe('The placings');
+  });
 });
 
 describe('the middle card', () => {

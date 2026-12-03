@@ -15,7 +15,10 @@
  *                 `fit={{ afterFonts: true }}` (v0.18.0, as StartCard's, K48) to fit again once
  *                 they have loaded; it matters where the frame is `fitted`.
  *                 The reveal box scrolls where the screen is low; since v0.48.1 it is then a Tab
- *                 stop and a `role="region"` named by `revealLabel` (./useScrollTabStop).
+ *                 stop and a `role="region"` named by `revealLabel` (./useScrollTabStop). Where
+ *                 the result is narrower than 42 rem on a desktop window (large text), head,
+ *                 reveal and placings stand in one column and the placings box scrolls too, as
+ *                 a Tab stop named "The placings" (since v0.49.2).
  *                 Inside a docked screen (./DockedScreen) the frame fills the height above the
  *                 chat. `fitted` shrinks the first part with the screen's scale (`--fit`) where
  *                 it has not the room; off by default, so a result that does not fit scrolls as
@@ -92,6 +95,17 @@ function RevealBox(p: {
   );
 }
 
+// The placings box scrolls where the result is one column on a low screen (css/frames.css): then
+// it is a Tab stop and a named region too (since v0.49.2).
+function PlacingsBox(p: { readonly children: ReactNode }): ReactElement {
+  const stop = useScrollTabStop(undefined, 'The placings');
+  return (
+    <div className="sk-result-places" ref={stop}>
+      {p.children}
+    </div>
+  );
+}
+
 export function ResultFrame(p: ResultFrameProps): ReactElement {
   // `self` stays false as before; only the game's options are added (T423, as StartCard).
   const fit = useFitScale<HTMLElement>(p.game, p.signature, false, p.fit);
@@ -116,7 +130,7 @@ export function ResultFrame(p: ResultFrameProps): ReactElement {
           {p.proof === undefined ? null : <div className="sk-result-proof">{p.proof}</div>}
         </header>
         {hasReveal ? <RevealBox label={p.revealLabel}>{p.reveal}</RevealBox> : null}
-        <div className="sk-result-places">{p.placings}</div>
+        <PlacingsBox>{p.placings}</PlacingsBox>
       </div>
       {p.middle === undefined ? null : (
         <div className="sk-result-middle" data-sk-fit-fixed="" data-testid="result-middle">

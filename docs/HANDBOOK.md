@@ -379,7 +379,9 @@ running Vite keeps serving the old pre-bundled kit.
   (`frames.css`). With no `reveal` the frame has no reveal box and one column; an optional
   `middle` card sits between the first part and "more" (K42). `dense` makes it one card with the
   headline on one row, for a low screen (K93); a game still overrides none of the frame's
-  classes.
+  classes. Where the result is narrower than 42 rem on a desktop window (large text; 1024 px at a
+  32 px root font) head, reveal and placings stand in one column and the reveal and the placings
+  each scroll in their own box (K137).
 - **Sign-in:** the website sign-in in the client (`websiteSignInHref`, `signInAgain`) and on the
   server (`websiteSignInCheck`, `safeNext`, TOTP, recovery codes, `SessionEnds`).
 - **Failure brake:** `FailureBrake` for the failed tries of a sign-in, in every game (K46); a

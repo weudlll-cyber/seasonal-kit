@@ -15,7 +15,10 @@
  *                 `fit={{ afterFonts: true }}` (v0.18.0, as StartCard's, K48) to fit again once
  *                 they have loaded; it matters where the frame is `fitted`.
  *                 The reveal box scrolls where the screen is low; since v0.48.1 it is then a Tab
- *                 stop and a `role="region"` named by `revealLabel` (./useScrollTabStop).
+ *                 stop and a `role="region"` named by `revealLabel` (./useScrollTabStop). Where
+ *                 the result is narrower than 42 rem on a desktop window (large text), head,
+ *                 reveal and placings stand in one column and the placings box scrolls too, as
+ *                 a Tab stop named "The placings" (since v0.49.2).
  *                 Inside a docked screen (./DockedScreen) the frame fills the height above the
  *                 chat. `fitted` shrinks the first part with the screen's scale (`--fit`) where
  *                 it has not the room; off by default, so a result that does not fit scrolls as

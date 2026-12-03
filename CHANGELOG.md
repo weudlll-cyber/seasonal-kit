@@ -7,6 +7,34 @@ applies it.
 
 ## [Unreleased]
 
+## [0.49.2] - 2026-12-03
+
+The result's reveal never gets 0 px (owner decision 2026-12-03, K137).
+
+### Fixed
+
+- **Below 42 rem the result is one column** (K137). At 1024 px with a 32 px root font the wide
+  layout's placings column asks for 20 rem (640 px) and the reveal column got 0 px. Now, where the
+  result is narrower than 42 rem (the width the head already names, v0.49.1) on a desktop window
+  (from 900 px), head, reveal and placings stand in one column in that order. A page's first part is
+  one screen high again there (the large-text rule of v0.47.0 had let it grow), and the reveal and
+  the placings share the height 3 to 2 with floors of 4 rem and 3 rem, each scrolling inside its
+  own box, so the page does not scroll. A panel keeps the height of its content; inside the docked
+  screen the first part fills the height above the chat. At 16 px on the wide sizes nothing
+  changes. The dense variant shares these columns and is changed the same way (it had the same
+  0 px case). Board and list layouts alike. `showcase/resultColumn.spec.ts`: 1024x600 and 1024x768
+  at 32 px (the reveal at its floor and the result's width, nothing on the page scrolls, both boxes
+  scroll and are Tab stops), 1280x720 and 1920x950 at 16 px (side by side), axe clean on the whole
+  screen at all four; `resultHead.spec.ts` judges the whole screen again.
+- **The placings box is a Tab stop and a named region while it scrolls** (`"The placings"`, as the
+  reveal's since v0.48.1), where the one column makes it scroll.
+
+### Migration, per game
+
+Every game with the result frame takes it with its next kit move and looks at its result at
+1024x600 with a 32 px root font: the reveal and the placings each scroll inside their own box, and
+nothing in the page does.
+
 ## [0.49.1] - 2026-12-03
 
 The result headline is never cut (Seasonal Cases SC-N18), and Seasonal Mini Games' findings of

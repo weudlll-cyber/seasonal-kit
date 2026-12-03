@@ -398,3 +398,11 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   too little** (Mini Games, 2026-12-03). Closed by v0.49.1: OPERATIONS "A dry run" names the first
   run's way in; `startPreview` prints its addresses and members and `DEFAULT_MEMBERS` is exported;
   the sweep template takes `checks`; HANDBOOK names the round length as the first setting to shorten.
+- **139. The reveal had 0 px at 1024 px and 200 % text** (v0.49.1's finding, owner decision
+  2026-12-03). Closed by v0.49.2: below 42 rem head, reveal and placings stand in one column
+  (K137, `frames.css`, `showcase/resultColumn.spec.ts`).
+- **140. The result's placings box showed only its header with the docked chat** (Mini Games' PR
+  #62 on v0.49.2, 2026-12-03). Closed by v0.49.3: the placings' floor is a header and three rows,
+  the reveal gives up height first, the one-column form holds at every width; K138,
+  `showcase/resultColumn.spec.ts`. A box that scrolls only sideways is a Tab stop too
+  (`useScrollTabStop`).

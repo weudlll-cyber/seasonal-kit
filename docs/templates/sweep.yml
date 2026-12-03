@@ -11,7 +11,10 @@
 #                 needs before it runs (a database service, secrets of a test environment only),
 #                 the script `sweep` (the sweep's spec alone, under Playwright, so the reporter
 #                 arguments reach it) and the report's folder if its config moves it. Since
-#                 v0.49.1 it also passes `SK_SWEEP_CHECKS` (the input `checks`) to its spec.
+#                 v0.49.1 it also passes `SK_SWEEP_CHECKS` (the input `checks`) to its spec. A copy
+#                 made before v0.49.1 may have the input `checks` without the step that hands it
+#                 on: search the copy for `SK_SWEEP_CHECKS`; with no match, add the step's `env`
+#                 and its check of the value from this template.
 # Source:         seasonal-kit docs/templates/sweep.yml
 name: Sweep
 

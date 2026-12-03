@@ -245,40 +245,45 @@
 }
 
 /* One column where the wide layout has no room for the reveal (since v0.49.2, owner decision
-   2026-12-03): the placings column asks for 20 rem, so the reveal column was what a result
-   narrower than about 21 rem plus the reveal's own width left it, down to 0 px at 1024 px and a
-   32 px root font. Below 42 rem (the width the head already names, above; at 100 % the wide
-   layout, from 900 px, is never this narrow) head, reveal and placings stand in one column, in
-   that order, the dense variant's first part too (it shares these columns). The result is a
-   screen meant to fit, so where it is a page of its own (not a panel) the first part is one
+   2026-12-03, K137), and the first three placings always in view (since v0.49.3, K138). Below
+   42 rem (the width the head already names, above; at 100 % the wide layout, from 900 px, is
+   never this narrow, and every phone is) head, reveal and placings stand in one column, in that
+   order, the dense variant's first part too (it shares these columns). A result with a reveal
+   that is a page of its own (not a panel) is a screen meant to fit: its first part is one
    screen high again, which the large-text rule above lifted, and the reveal and the placings
-   share what the head leaves, 3 to 2, each with a floor and each scrolling inside its own box
-   (the reveal's tab stop since v0.48.1, the placings' since v0.49.2). A panel keeps the height
-   of its content. Without a reveal the first part is one column already. Inside the docked
-   screen the first part keeps filling the height above the chat. After every rule it
+   share what the head leaves, 3 to 2, each scrolling inside its own box (the reveal's tab stop
+   since v0.48.1, the placings' since v0.49.2). The placings' floor is a header and the first
+   three rows: 4 rows of the larger of the target floor and 1.5 rem, and the gap between header and rows; the reveal's is 4 rem. So
+   the reveal gives up height first, and at least three placings are wholly in view. Where
+   head, the reveal's floor and the placings' do not fit the screen the part grows to them
+   (min-height: min-content) and the result scrolls, at that size only. A panel keeps the
+   height of its content; without a reveal the first part is one column already. Inside the
+   docked screen the first part keeps filling the height above the chat. After every rule it
    overrides, with at least their specificity. */
-@media (min-width: 900px) {
-  @container sk-result (max-width: 42rem) {
-    .sk-result:not([data-sk-reveal='none']) .sk-result-first {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto auto auto;
-      grid-template-areas: 'head' 'reveal' 'places';
-    }
+@container sk-result (max-width: 42rem) {
+  .sk-result:not([data-sk-reveal='none']) .sk-result-first {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    grid-template-areas: 'head' 'reveal' 'places';
+  }
 
-    .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none']) .sk-result-first {
-      height: calc(100dvh - var(--sk-result-top));
-      grid-template-rows: auto minmax(4rem, 3fr) minmax(3rem, 2fr);
-    }
+  .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none']) .sk-result-first {
+    height: calc(100dvh - var(--sk-result-top));
+    min-height: min-content;
+    grid-template-rows: auto minmax(4rem, 3fr) minmax(
+        calc(4 * max(var(--sk-floor-target), 1.5rem) + var(--sk-space-1)),
+        2fr
+      );
+  }
 
-    .sk-docked-main
-      > .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none'])
-      > .sk-result-first {
-      height: auto;
-    }
+  .sk-docked-main
+    > .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none'])
+    > .sk-result-first {
+    height: auto;
+  }
 
-    .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none']) .sk-result-places {
-      min-height: 0;
-      overflow-y: auto;
-    }
+  .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none']) .sk-result-places {
+    min-height: 0;
+    overflow-y: auto;
   }
 }

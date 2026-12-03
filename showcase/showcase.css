@@ -139,3 +139,16 @@ main {
   align-items: center;
   min-width: 0;
 }
+
+/* A table's rows as a game sets them: a header and rows of the target's height (v0.49.3). */
+.showcase-rows-head,
+.showcase-rows li {
+  min-height: var(--sk-floor-target);
+  margin: 0;
+}
+
+.showcase-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

@@ -4,19 +4,25 @@
  *         placings stand in one column (v0.49.2, owner decision 2026-12-03).
  *
  * Responsibility: on ./LargeText's `long-board` and `long-list` screens (a long reveal, twenty
- *                 placings): at 1024x600 and 1024x768 with a 32 px root font the reveal is as high
- *                 as its floor (4 rem) at least and as wide as the result, the placings are under it
- *                 with theirs (3 rem), nothing on the page scrolls, both boxes scroll inside
- *                 themselves and are Tab stops; at 1280x720 and 1920x950 with 16 px the reveal is
- *                 beside the placings, as before; axe finds nothing on the whole screen at all four.
- *                 Without the rule at the end of css/frames.css the first fails (the reveal is 0 px
- *                 wide).
+ *                 placings) and their `-docked` forms over the docked chat: at 1024x600 and 1024x768
+ *                 with a 32 px root font the reveal is as high as its floor (4 rem) at least and as
+ *                 wide as the result, the placings are under it, nothing on the page scrolls, both
+ *                 boxes scroll inside themselves and are Tab stops; at 1280x720 and 1920x950 with
+ *                 16 px the reveal is beside the placings, as before; axe finds nothing on the whole
+ *                 screen. Since v0.49.3 (K138) the first three placings are whole at every sweep
+ *                 size, 16 px and 32 px, with and without the docked chat, counted with the sweep's
+ *                 own floor (`floorLines`, `first: true`), except at the three sizes the fork rule
+ *                 names, where they are whole once the result has scrolled to them. Without the
+ *                 rules at the end of css/frames.css the first fails (the reveal is 0 px wide) and
+ *                 so do the docked ones.
  * Depends on:     @playwright/test, @axe-core/playwright, ./LargeText.tsx
  * Source:         new in the kit.
  */
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
+import { SWEEP_SIZES } from '../src/testing/screens.js';
+import { floorLines } from '../src/testing/sweepFloors.js';
 import { settled } from './screens.js';
 
 async function open(
@@ -97,4 +103,39 @@ for (const size of [
     const found = await new AxeBuilder({ page }).analyze();
     expect(found.violations).toEqual([]);
   });
+}
+
+// The first three placings are wholly in view at every sweep size, at 16 px and 32 px, with and
+// without the docked chat (K138, v0.49.3): the sweep's own count of the leading items that are whole.
+for (const screen of ['long-board', 'long-list', 'long-board-docked', 'long-list-docked']) {
+  for (const size of SWEEP_SIZES) {
+    for (const font of [16, 32]) {
+      test(`the top three placings are whole: ${screen} ${String(size.width)}x${String(size.height)} at ${String(font)} px`, async ({
+        page,
+      }) => {
+        await open(page, screen, [size.width, size.height], font);
+        // The three sizes where head, the reveal's 4 rem and three rows do not fit the screen
+        // (K138's fork rule; the third row ends 94 px below the window at 320x568, 142 px below
+        // the docked part's end at 320x568 and 32 px at the docked 1024x600, all at 32 px): the
+        // rows are kept and the result scrolls, so they are whole once it has scrolled to them.
+        // Everywhere else they are whole as it opens.
+        const fork =
+          font === 32 && (size.width === 320 || (screen.endsWith('docked') && size.width === 1024));
+        if (fork) {
+          await page.locator('.sk-result-places li').nth(2).scrollIntoViewIfNeeded();
+        }
+        const floor = {
+          selector: '.sk-result-places li',
+          least: 3,
+          first: true,
+          decision: 'K138',
+          fonts: [16, 32],
+        };
+        expect(await floorLines(page, [floor], { size, font })).toEqual([]);
+        // The stand-in chat's own <main> is the website's, not this screen's.
+        const found = await new AxeBuilder({ page }).disableRules(['landmark-unique']).analyze();
+        expect(found.violations).toEqual([]);
+      });
+    }
+  }
 }

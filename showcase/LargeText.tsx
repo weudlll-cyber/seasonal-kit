@@ -14,7 +14,9 @@
  *                 - `?screen=board-result`: a board game's result with a reveal and eight long
  *                   placings;
  *                 - `?screen=long-board` and `long-list`: a result with a long reveal and twenty
- *                   placings (v0.49.2).
+ *                   placings (v0.49.2); `long-board-docked` and `long-list-docked` the same over
+ *                   the docked chat (v0.49.3), with a header and rows of the target's height;
+ *                 - `short-result`, `tall-reveal` and `winners` are in ./ResultScreens.
  *                 Never shipped.
  * Source:         new in the kit.
  */
@@ -28,6 +30,7 @@ import {
   usePanels,
   WebsiteChatFrame,
 } from '../src/react/index.js';
+import { RESULT_SCREENS } from './ResultScreens.js';
 
 function Docked(p: { readonly children: ReactNode }): ReactElement {
   return (
@@ -171,79 +174,13 @@ function BoardResult(): ReactElement {
   );
 }
 
-// A result with a short reveal: it fits where the text is not large, so it is no Tab stop
-// (v0.48.1, SC-N17).
-function ShortResult(): ReactElement {
-  return (
-    <main className="showcase-panel" data-sk-game="cases">
-      <ResultFrame
-        game="cases"
-        headline="Maximilian found the main prize"
-        reveal={<p>The number was 42.</p>}
-        placings={
-          <ol>
-            <li>Maximilian</li>
-          </ol>
-        }
-        signature="short"
-      />
-    </main>
-  );
-}
-
-// A result whose reveal is long: its box scrolls where the screen is low (v0.48.1, SC-N17).
-function TallReveal(): ReactElement {
-  return (
-    <main className="showcase-panel" data-sk-game="cases" data-sk-tall="">
-      <ResultFrame
-        game="cases"
-        layout="board"
-        headline="Maximilian found the main prize first"
-        reveal={
-          <div>
-            {Array.from({ length: 30 }, (_, i) => (
-              <p key={String(i)}>Case {i + 1} held a prize that was shown after the round.</p>
-            ))}
-          </div>
-        }
-        placings={
-          <ol>
-            <li>Maximilian</li>
-          </ol>
-        }
-        signature="tall"
-      />
-    </main>
-  );
-}
-
-// A short headline beside a proof: the headline is whole at every size, and the proof is beside
-// it where the result is wide and under it where it is not (v0.49.1, SC-N18).
-function Winners(): ReactElement {
-  return (
-    <main className="showcase-panel" data-sk-game="cases">
-      <ResultFrame
-        game="cases"
-        headline="The winners"
-        proof={<p data-testid="proof">Seed 7f3a9c, hash 5e1d, checked by every player.</p>}
-        reveal={<p>The number was 42.</p>}
-        placings={
-          <ol>
-            <li>Maximilian</li>
-          </ol>
-        }
-        signature="winners"
-      />
-    </main>
-  );
-}
-
 // A result whose reveal and placings are both long, as a page of its own: where the wide layout
 // has no room for the reveal it is one column, and both boxes scroll (v0.49.2).
-function longResult(layout: 'list' | 'board'): () => ReactElement {
+function longResult(layout: 'list' | 'board', docked = false): () => ReactElement {
   return function LongResult(): ReactElement {
+    const Wrap = docked ? DockedMain : Plain;
     return (
-      <main className="showcase-panel" data-sk-game="cases">
+      <Wrap>
         <ResultFrame
           game="cases"
           layout={layout}
@@ -257,25 +194,47 @@ function longResult(layout: 'list' | 'board'): () => ReactElement {
             </div>
           }
           placings={
-            <ol>
-              {Array.from({ length: 20 }, (_, i) => (
-                <li key={String(i)}>Player {i + 1}</li>
-              ))}
-            </ol>
+            <>
+              <p className="showcase-rows-head">Place and player</p>
+              <ol className="showcase-rows">
+                {Array.from({ length: 20 }, (_, i) => (
+                  <li key={String(i)}>Player {i + 1}</li>
+                ))}
+              </ol>
+            </>
           }
-          signature={`long-${layout}`}
+          signature={`long-${layout}${docked ? '-docked' : ''}`}
         />
-      </main>
+      </Wrap>
     );
   };
+}
+
+// The result over the docked chat, as a direct child of the docked screen (css/frames.css styles it
+// there), under the game's landmark.
+function DockedMain(p: { readonly children: ReactNode }): ReactElement {
+  return (
+    <main>
+      <Docked>{p.children}</Docked>
+    </main>
+  );
+}
+
+// The result's own page without the chat: the showcase's panel, as every other screen here.
+function Plain(p: { readonly children: ReactNode }): ReactElement {
+  return (
+    <main className="showcase-panel" data-sk-game="cases">
+      {p.children}
+    </main>
+  );
 }
 
 export const LARGE_SCREENS: Readonly<Record<string, () => ReactElement>> = {
   'long-board': longResult('board'),
   'long-list': longResult('list'),
-  winners: Winners,
-  'tall-reveal': TallReveal,
-  'short-result': ShortResult,
+  'long-board-docked': longResult('board', true),
+  'long-list-docked': longResult('list', true),
+  ...RESULT_SCREENS,
   bar: BarScreen,
   card: Card,
   round: Round,

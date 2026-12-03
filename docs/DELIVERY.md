@@ -890,6 +890,15 @@ One scratch consumer in the session's scratch folder, with npm and `--ignore-scr
 npm this time: the change is CSS and one component, with no new file in the package. The release
 asset's checksum is again `69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`.
 
+## v0.49.3, with npm (2026-12-03, the tag itself)
+
+One scratch consumer in the session's scratch folder, with npm and `--ignore-scripts`, installed
+`#v0.49.3` (merge `88ce8bc`) and read the installed files: version 0.49.3, the placings' floor and
+`min-height: min-content` in `css/frames.css`, and the sideways check in
+`dist/react/useScrollTabStop.js`. It passed (on Windows). Only npm: CSS and one hook, no new file in
+the package. The release asset's checksum is again
+`69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

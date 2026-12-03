@@ -918,6 +918,17 @@ in `dist/react/usePlacingsFloor.js`, and `rowsFloor` in `dist/testing/sweepResul
 The release asset's checksum is again
 `69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`.
 
+## v0.51.0, with npm (2026-12-03, the tag itself)
+
+One scratch consumer in the session's scratch folder, with npm and `--ignore-scripts`, installed
+`#v0.51.0` (merge `ee0121d`) and read the installed files: the `sk-compare` bin in `package.json`,
+`captureScreens` in `dist/testing/index.js`, and ran the installed `dist/testing/compareCli.js
+--clean` on a game that has no comparison ("nothing to delete"). It passed (on Windows). Only npm:
+the new files are in `dist/`, which the package already ships. A real run of `sk-compare` on a
+small repository of the session's own (a plain clone, two captures, one changed screen of two) was
+cleaned by `sk-compare --clean`, which deleted the folder and `SeasonalCompare` itself. The release
+asset's checksum is again `69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

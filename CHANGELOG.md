@@ -7,6 +7,10 @@ applies it.
 
 ## [Unreleased]
 
+### Changed
+
+- **A command guard for Claude Code sessions in this repository** (owner decision 2026-12-03): a PreToolUse hook, `.claude/hooks/command-guard.mjs`, blocks chained commands, `git worktree`, force-push and history rewrites, and agents with `isolation: worktree`. Repository tooling only: nothing in the package changes. CLAUDE.md "Command guard".
+
 ### Fixed
 
 - **The ops bundle test waits up to a minute for its file server** (and not at all for one that has died): on a loaded runner node took over ten seconds to start once (master CI run 47210229477) and the test said "the file server did not start". Test only; no release.

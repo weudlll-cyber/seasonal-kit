@@ -89,9 +89,31 @@ And:
   morning-sheet branch (`night/<date>…`) stays on origin until its PR merges.
 - Never force-push, reset published history or amend a pushed commit.
 - Releases only as docs/RELEASING.md says (annotated tag on the merge commit).
-- Run commands one at a time; no chains with `&&`, `;` or `|` unless a single tool needs a pipe.
+- Run commands one at a time: one command per tool call, no chains with `&&`, `||`, `;` or `|`
+  (the command guard below enforces it).
 - `.claude/settings.json` is edited only when a task names the change; `.claude/settings.local.json`
   never.
+
+## Command guard
+
+A Claude Code PreToolUse hook, `.claude/hooks/command-guard.mjs` (registered in
+`.claude/settings.json`, owner decision of 2026-12-03), enforces the command rules technically, for
+every session in this repository, not only as instructions. It runs before the Bash, PowerShell,
+Agent and Task tools and blocks (exit code 2, one line telling the agent what to do instead):
+
+- a command with `&&`, `||`, `;`, a pipe `|` or a second line outside quotes (a heredoc is one
+  command only when it is the only command); a `|`, `;` or `&&` inside quotes passes;
+- `git worktree` (any subcommand), also behind `git -C`, a path, a variable, `sudo` or a
+  `bash -c "…"` string;
+- `git push` with `--force`, `-f` (also in `-fu`), `--force-with-lease` or a `+refspec`, and
+  `git filter-branch`, `git filter-repo` and `git replace`;
+- the Agent and Task tools with `isolation: "worktree"`;
+- a command it cannot read reliably (an unbalanced quote, a heredoc that does not end), and hook
+  input that is not JSON: it fails closed.
+
+Everything else passes. Its tests are `tests/command-guard.test.ts`, run with the other unit tests.
+**A session loads the hook when it starts: restart the Claude Code chat once after it is merged**,
+and after any change to the hook or its registration.
 
 ## Before reporting
 

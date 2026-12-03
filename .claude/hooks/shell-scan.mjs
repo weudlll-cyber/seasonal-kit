@@ -1,0 +1,200 @@
+/**
+ * @file   .claude/hooks/shell-scan.mjs
+ * @brief  Splits one shell command into its words and finds what is outside quotes that makes it
+ *         more than one command (for ./command-guard.mjs).
+ *
+ * Responsibility: `scan(text, powershell)` walks the text once. Single quotes hold everything,
+ *                 double quotes everything but their escape; the escape is a backslash for Bash and
+ *                 a backtick for PowerShell, and at the end of a line it continues the command. It
+ *                 answers the words (quotes taken off), the separators found outside quotes (`&&`,
+ *                 `||`, `;`, a pipe, a second line, a command after a heredoc) and a problem where
+ *                 the text cannot be read reliably (an unbalanced quote, a heredoc that does not
+ *                 end). A heredoc (Bash only) has its body skipped and is one command when it is
+ *                 the only one; a `#` at the start of a word is a comment to the end of the line.
+ * Depends on:     nothing
+ * Source:         new (owner decision 2026-12-03).
+ */
+
+const NEWLINE = String.fromCharCode(10);
+const BACKSLASH = String.fromCharCode(92);
+
+/**
+ * @typedef {{ words: string[], separators: string[], problem: string | null }} Scanned
+ * @typedef {{
+ *   text: string, i: number, word: string | null, quote: string | null, powershell: boolean,
+ *   pending: string[], out: Scanned
+ * }} State
+ */
+
+/**
+ * A heredoc operator at `at` (`<<`, `<<-`, not `<<<`): its delimiter and where it ends, or null.
+ * @param {string} text
+ * @param {number} at
+ * @returns {{ delimiter: string, end: number } | null}
+ */
+function heredocAt(text, at) {
+  if (text.slice(at, at + 2) !== '<<' || text[at + 2] === '<') return null;
+  const found = /^<<-?[ \t]*(["']?)([A-Za-z0-9_.-]+)\1/.exec(text.slice(at));
+  return found?.[2] === undefined ? null : { delimiter: found[2], end: at + found[0].length };
+}
+
+/**
+ * Where the heredoc bodies that start after the newline at `at` end: just past the last
+ * terminator line, or -1 where one does not end.
+ * @param {string} text
+ * @param {number} at
+ * @param {string[]} delimiters
+ * @returns {number}
+ */
+function bodiesEnd(text, at, delimiters) {
+  let cursor = at + 1;
+  for (const delimiter of delimiters) {
+    for (;;) {
+      if (cursor > text.length) return -1;
+      const newline = text.indexOf(NEWLINE, cursor);
+      const line = text.slice(cursor, newline === -1 ? text.length : newline);
+      cursor = newline === -1 ? text.length + 1 : newline + 1;
+      if (line.trim() === delimiter) break;
+    }
+  }
+  return Math.min(cursor, text.length);
+}
+
+/** @param {State} s */
+function finish(s) {
+  if (s.word !== null) s.out.words.push(s.word);
+  s.word = null;
+}
+
+/**
+ * @param {State} s
+ * @param {string} more
+ */
+function append(s, more) {
+  s.word = (s.word ?? '') + more;
+}
+
+/** @param {State} s */
+const escapeOf = (s) => (s.powershell ? '`' : BACKSLASH);
+
+// Inside quotes: single quotes hold everything, double quotes everything but their escape.
+/** @param {State} s */
+function quoted(s) {
+  const c = s.text[s.i] ?? '';
+  if (s.quote === '"' && c === escapeOf(s) && s.i + 1 < s.text.length) {
+    append(s, s.text[s.i + 1] ?? '');
+    s.i += 2;
+    return;
+  }
+  if (c === s.quote) s.quote = null;
+  else append(s, c);
+  s.i += 1;
+}
+
+// A newline outside quotes: the start of a heredoc's bodies, or a second line.
+/** @param {State} s */
+function newline(s) {
+  finish(s);
+  if (s.pending.length === 0) {
+    if (s.text.slice(s.i).trim() !== '') s.out.separators.push('a second line');
+    s.i += 1;
+    return;
+  }
+  const end = bodiesEnd(s.text, s.i, s.pending);
+  s.pending.length = 0;
+  if (end === -1) s.out.problem = 'a heredoc that does not end';
+  else if (s.text.slice(end).trim() !== '') s.out.separators.push('a command after the heredoc');
+  s.i = end === -1 ? s.text.length : end;
+}
+
+// `&&`, `||`, a pipe or a semicolon: true where it was one.
+/** @param {State} s */
+function operator(s) {
+  const c = s.text[s.i] ?? '';
+  const double = (c === '&' || c === '|') && s.text[s.i + 1] === c;
+  if (!double && c !== '|' && c !== ';') return false;
+  finish(s);
+  s.out.separators.push(double ? c + c : c);
+  s.i += double ? 2 : 1;
+  return true;
+}
+
+// A heredoc operator (Bash only): true where there was one.
+/** @param {State} s */
+function heredoc(s) {
+  const found = s.powershell ? null : heredocAt(s.text, s.i);
+  if (found === null) return false;
+  finish(s);
+  s.pending.push(found.delimiter);
+  s.i = found.end;
+  return true;
+}
+
+// A quote opens, or an escape takes the next character: true where one did.
+/** @param {State} s */
+function quoteOrEscape(s) {
+  const c = s.text[s.i] ?? '';
+  if (c === "'" || c === '"') {
+    s.quote = c;
+    s.word ??= '';
+    s.i += 1;
+    return true;
+  }
+  if (c !== escapeOf(s) || s.i + 1 >= s.text.length) return false;
+  // A backslash or backtick at the end of a line continues the command.
+  if (s.text[s.i + 1] !== NEWLINE) append(s, s.text[s.i + 1] ?? '');
+  s.i += 2;
+  return true;
+}
+
+// A comment runs to the end of its line; it starts where a word could.
+/** @param {State} s */
+function comment(s) {
+  const starts =
+    s.text[s.i] === '#' && s.word === null && (s.i === 0 || /\s/.test(s.text[s.i - 1] ?? ''));
+  if (!starts) return false;
+  while (s.i < s.text.length && s.text[s.i] !== NEWLINE) s.i += 1;
+  return true;
+}
+
+// One step outside quotes.
+/** @param {State} s */
+function outside(s) {
+  const c = s.text[s.i] ?? '';
+  if (quoteOrEscape(s) || comment(s) || heredoc(s) || operator(s)) return;
+  if (c === NEWLINE) {
+    newline(s);
+  } else if (/[ \t\r]/.test(c)) {
+    finish(s);
+    s.i += 1;
+  } else {
+    append(s, c);
+    s.i += 1;
+  }
+}
+
+/**
+ * @param {string} text
+ * @param {boolean} powershell
+ * @returns {Scanned}
+ */
+export function scan(text, powershell) {
+  /** @type {State} */
+  const s = {
+    text,
+    i: 0,
+    word: null,
+    quote: null,
+    powershell,
+    pending: [],
+    out: { words: [], separators: [], problem: null },
+  };
+  while (s.i < text.length) {
+    if (s.quote === null) outside(s);
+    else quoted(s);
+  }
+  finish(s);
+  if (s.quote !== null) s.out.problem = 'an unbalanced quote';
+  if (s.pending.length > 0) s.out.problem = 'a heredoc that does not end';
+  return s.out;
+}

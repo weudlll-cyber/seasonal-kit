@@ -899,6 +899,16 @@ One scratch consumer in the session's scratch folder, with npm and `--ignore-scr
 the package. The release asset's checksum is again
 `69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`.
 
+## v0.50.0, with npm (2026-12-03, the tag itself)
+
+One scratch consumer in the session's scratch folder, with npm and `--ignore-scripts`, installed
+`#v0.50.0` (merge `1f714a0`) and read the installed files: `mayJoinTestRound` in
+`dist/server/index.js`, `TestBadge` in `dist/react/index.js`, `sk-test-badge` in
+`css/components.css` and "Preview Tester" in `dist/testing/preview.js`. It passed (on Windows).
+Only npm: the change is additive, with no new file outside the folders the package already ships.
+The release asset's checksum is again
+`69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

@@ -909,6 +909,15 @@ Only npm: the change is additive, with no new file outside the folders the packa
 The release asset's checksum is again
 `69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`.
 
+## v0.50.1, with npm (2026-12-03, the tag itself)
+
+One scratch consumer in the session's scratch folder, with npm and `--ignore-scripts`, installed
+`#v0.50.1` (merge `5bfe10c`) and read the installed files: `--sk-places-min` in `css/frames.css` and
+in `dist/react/usePlacingsFloor.js`, and `rowsFloor` in `dist/testing/sweepResult.js`. It passed
+(on Windows). Only npm: CSS, one hook and the sweep's code, in folders the package already ships.
+The release asset's checksum is again
+`69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

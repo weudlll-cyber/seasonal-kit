@@ -10,7 +10,8 @@
 # A game changes: the cron minute (its own, so the games do not start together), what its sweep
 #                 needs before it runs (a database service, secrets of a test environment only),
 #                 the script `sweep` (the sweep's spec alone, under Playwright, so the reporter
-#                 arguments reach it) and the report's folder if its config moves it.
+#                 arguments reach it) and the report's folder if its config moves it. Since
+#                 v0.49.1 it also passes `SK_SWEEP_CHECKS` (the input `checks`) to its spec.
 # Source:         seasonal-kit docs/templates/sweep.yml
 name: Sweep
 
@@ -19,6 +20,12 @@ on:
     inputs:
       branch:
         description: The branch to sweep (empty, the branch chosen above)
+        type: string
+        default: ''
+      checks:
+        description: >-
+          What the run checks, a comma list of probe, floors, axe, contrast (empty, the full run).
+          A narrowed re-check after a fix is one command: gh workflow run sweep.yml -f checks=probe
         type: string
         default: ''
   schedule:
@@ -56,8 +63,18 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       # The game's sweep command: one script that runs its sweep spec alone. The HTML reporter
       # writes the report that is kept.
+      # `checks` reaches the game's spec as SK_SWEEP_CHECKS (through env, never into the command
+      # line); a scheduled run has no input, so the nightly run is always the full one. The game's
+      # spec passes it on, see docs/ADOPTION.md "The sweep's checks".
       - name: The sweep
-        run: pnpm sweep --reporter=list,html
+        env:
+          SK_SWEEP_CHECKS: ${{ inputs.checks }}
+        run: |
+          if [[ -n $SK_SWEEP_CHECKS && ! $SK_SWEEP_CHECKS =~ ^(probe|floors|axe|contrast)(,(probe|floors|axe|contrast))*$ ]]; then
+            echo 'checks is a comma list of probe, floors, axe, contrast.' >&2
+            exit 1
+          fi
+          pnpm sweep --reporter=list,html
       # Kept also where the sweep failed: its findings are in the report. A report holds only
       # what the test environment showed.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

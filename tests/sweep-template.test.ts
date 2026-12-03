@@ -30,6 +30,15 @@ describe('the sweep’s workflow template', () => {
     expect(triggers).toContain("default: ''");
   });
 
+  it('takes the checks as an input and hands them to the sweep through env, only checked names', () => {
+    expect(triggers).toMatch(/inputs:\n(?:.*\n)*\s+checks:/);
+    // Through env, never expanded into the command line; the nightly run has no input at all.
+    expect(template).toContain('SK_SWEEP_CHECKS: ${{ inputs.checks }}');
+    expect(template).not.toMatch(/run:.*\$\{\{ *inputs\./);
+    expect(template).toContain('(probe|floors|axe|contrast)');
+    expect(triggers).not.toMatch(/schedule:\n(?:.*\n)*\s+inputs:/);
+  });
+
   it('reads only, pins every action by commit, and keeps the report', () => {
     expect(template).toContain('permissions:\n  contents: read\n');
     expect(template).toContain('persist-credentials: false');

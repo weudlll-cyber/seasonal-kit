@@ -18,7 +18,7 @@
 import http, { type IncomingHttpHeaders } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_MEMBERS, previewSettings, runPreview, startPreview } from './preview.js';
 
@@ -113,6 +113,7 @@ describe('startPreview', () => {
     const port = await freePort();
     const preview = await startPreview(
       previewSettings(args({ port: String(port), role: 'member' }), env),
+      () => undefined,
     );
     expect(preview.address).toBe(
       `http://127.0.0.1:${String(port)}/login?next=%2Fgames%2Fmini-games%2Fauth%2Fwebsite`,
@@ -137,7 +138,10 @@ describe('startPreview', () => {
 describe('startPreview with several members', () => {
   it('opens the switch page and gives each member an address that signs only them in', async () => {
     const port = await freePort();
-    const preview = await startPreview(previewSettings(args({ port: String(port) }), env));
+    const preview = await startPreview(
+      previewSettings(args({ port: String(port) }), env),
+      () => undefined,
+    );
     expect(preview.address).toBe(`http://127.0.0.1:${String(port)}/preview/`);
     expect(preview.memberAddresses.map((m) => m.name)).toEqual(['Preview Host', 'Preview Player']);
     for (const [index, member] of preview.memberAddresses.entries()) {
@@ -151,6 +155,43 @@ describe('startPreview with several members', () => {
       expect(got['x-acting-user-can-host']).toBe(String(index === 0));
     }
     await preview.stop();
+  });
+});
+
+describe('what startPreview says (v0.49.1)', () => {
+  it('names the address, each member with role and host flag, and the second window', async () => {
+    const said: string[] = [];
+    const port = await freePort();
+    const preview = await startPreview(previewSettings(args({ port: String(port) }), env), (line) =>
+      said.push(line),
+    );
+    const base = `http://127.0.0.1:${String(port)}`;
+    expect(said[0]).toBe(`Open: ${base}/preview/`);
+    expect(said[1]).toMatch(/^ {2}Preview Host \(member, may host\): http:\/\/127\.0\.0\.1:/);
+    expect(said[2]).toMatch(/^ {2}Preview Player \(member\): http:\/\/127\.0\.0\.1:/);
+    expect(said[3]).toContain('second window');
+    expect(said.join('\n')).not.toContain(SECRET);
+    await preview.stop();
+  });
+
+  it('says one member without the second-window line, and to stdout by default', async () => {
+    const written: string[] = [];
+    const write = vi.spyOn(process.stdout, 'write').mockImplementation((chunk) => {
+      written.push(String(chunk));
+      return true;
+    });
+    const port = await freePort();
+    const preview = await startPreview(
+      previewSettings(args({ port: String(port), role: 'admin' }), env),
+    );
+    write.mockRestore();
+    expect(written).toHaveLength(2);
+    expect(written[1]).toMatch(/^ {2}Preview Member \(admin\): /);
+    await preview.stop();
+  });
+
+  it('exports the default members', () => {
+    expect(DEFAULT_MEMBERS.map((m) => m.name)).toEqual(['Preview Host', 'Preview Player']);
   });
 });
 
@@ -172,7 +213,7 @@ describe('runPreview', () => {
     const first = await run(args({ port }));
     expect(first.status).toBe(0);
     expect(first.said[0]).toBe(`Open: http://127.0.0.1:${port}/preview/`);
-    expect(first.said.join('\n')).toContain('  Preview Player: http://127.0.0.1');
+    expect(first.said.join('\n')).toContain('  Preview Player (member): http://127.0.0.1');
     expect(first.said.join('\n')).not.toContain(SECRET);
     // The port is taken: the second start says so and starts nothing.
     const second = await run(args({ port }));

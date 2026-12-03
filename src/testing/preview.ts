@@ -11,7 +11,11 @@
  *                 (since v0.46.0): with more than one the address is a page with a switch between
  *                 them above the game (./standInSwitch), and each member also has an address of
  *                 their own that signs in only them, for a second window; with one it is the
- *                 game's website sign-in, as before. `runPreview` is the command (./previewCli): it
+ *                 game's website sign-in, as before. Since v0.49.1 `startPreview` says, as it starts
+ *                 (to stdout, or to the `say` it is given), the address to open and one line per
+ *                 member (name, role, whether they may host, the address that signs only them in)
+ *                 and that a second member needs a second window or a private one
+ *                 (`previewLines`); `DEFAULT_MEMBERS` is exported from the testing entry. `runPreview` is the command (./previewCli): it
  *                 says what to open and stops when told. The app must be on this computer. The
  *                 proxy secret is read from the environment and never printed. The preview writes
  *                 nothing: what changes in the game's database is what the game does for a
@@ -169,7 +173,34 @@ export interface Preview {
 // The call the stand-in's shared view says is live, so the dock's slot shows.
 const SHARED_CALL = 7;
 
-export async function startPreview(settings: PreviewSettings): Promise<Preview> {
+// What the preview says when it starts (since v0.49.1): the one address to open, then one line per
+// member, "name (role, may host): the address that signs only them in", and, with several, that a
+// second member needs a second window or a private one (the browser holds one sign-in).
+export function previewLines(
+  preview: Pick<Preview, 'address' | 'memberAddresses'>,
+  members: readonly PreviewMember[],
+): string[] {
+  const lines = [`Open: ${preview.address}`];
+  for (const [index, { name, address }] of preview.memberAddresses.entries()) {
+    const flags = members[index]?.canHost === true ? ', may host' : '';
+    lines.push(`  ${name} (${members[index]?.role ?? 'member'}${flags}): ${address}`);
+  }
+  if (members.length > 1) {
+    lines.push('A second member needs a second window, a private one or another browser profile.');
+  }
+  return lines;
+}
+
+// Prints to the terminal the game's own script runs in; a test or the command gives its own.
+const toStdout = (line: string): void => {
+  process.stdout.write(`${line}
+`);
+};
+
+export async function startPreview(
+  settings: PreviewSettings,
+  say: (line: string) => void = toStdout,
+): Promise<Preview> {
   const { slug, app, secretHeader, secret, port } = settings;
   const members = settings.members.map(testMember);
   const several = members.length > 1;
@@ -183,12 +214,14 @@ export async function startPreview(settings: PreviewSettings): Promise<Preview> 
   site.signInAs(members[0]?.id ?? null);
   const signIn = encodeURIComponent(`/games/${slug}/auth/website`);
   const login = `${site.origin}/login?next=${signIn}`;
-  return {
+  const preview = {
     address: several ? `${site.origin}/preview/` : login,
     memberAddresses: members.map((m) => ({ name: m.name, address: `${login}&as=${String(m.id)}` })),
     origin: site.origin,
     stop: site.close,
   };
+  for (const line of previewLines(preview, settings.members)) say(line);
+  return preview;
 }
 
 // The command: 0 once it listens (it then runs until stopped), 1 where it cannot start.
@@ -204,12 +237,8 @@ export async function runPreview(
   }
   try {
     const settings = previewSettings(argv, env);
-    const preview = await startPreview(settings);
-    say(`Open: ${preview.address}`);
-    if (settings.members.length > 1) {
-      say('A window of its own for each member (a private window, or another browser profile):');
-      for (const { name, address } of preview.memberAddresses) say(`  ${name}: ${address}`);
-    }
+    // startPreview says the addresses and the members as it starts.
+    const preview = await startPreview(settings, say);
     say(
       `It signs a test member in and opens ${settings.slug} in website mode. The game must run ` +
         `in website mode at ${settings.app}, with ${preview.origin}/games/${settings.slug}/ as its ` +

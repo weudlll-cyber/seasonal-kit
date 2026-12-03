@@ -764,7 +764,7 @@ keeps each game's sign-in apart. The game's public address names the same port.
      --port <the game's preview port>
    ```
 
-4. It prints the address to open. Ctrl+C stops it.
+4. It prints the address to open and the members (below). Ctrl+C stops it.
 
 **Several members** (since v0.46.0, K134). A game that needs more than one person (a host and a
 player; two players) is looked at as each of them. The preview signs in a list of test members: by
@@ -784,6 +784,21 @@ its own, a private window or another browser profile, opened at that member's ow
 the command also prints (`/login?...&as=<id>`: it signs only that member in, with no bar around
 the game). If a game's headers forbid showing it in a frame, use those addresses. One member, or
 `--role` and `--can-host` alone (as before v0.46.0), is one plain sign-in without the bar.
+
+**What it prints** (since v0.49.1; `startPreview` says it too, to stdout or to the `say` it is
+given, so a game's own script shows the same): the address to open, one line per member (name,
+role, `may host`, the address that signs only that member in) and the second-window sentence. An
+example with the two default members (the port is the one given; no secret is ever printed):
+
+```text
+Open: http://127.0.0.1:4400/preview/
+  Preview Host (member, may host): http://127.0.0.1:4400/login?next=%2Fgames%2Fgame%2Fauth%2Fwebsite&as=1001
+  Preview Player (member): http://127.0.0.1:4400/login?next=%2Fgames%2Fgame%2Fauth%2Fwebsite&as=1002
+A second member needs a second window, a private one or another browser profile.
+```
+
+`DEFAULT_MEMBERS` (the two above) is exported from `@seasonal/kit/testing` for a game's own script
+that wants to start from them.
 
 **A game that has not started yet.** A page opened before the game answers shows a short page,
 "The game is starting", which asks again every 3 seconds and shows the game as soon as it

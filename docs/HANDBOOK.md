@@ -184,6 +184,13 @@ query a player could send, and refused when the server runs in production):
 | hold                 | a result or a reveal kept on screen before the game moves on |
 | pause between rounds | the wait in the lobby or the break before the next round     |
 
+**Shorten the round length first** (since v0.49.1): it is the longest of the four and the one a
+spec cannot play through any faster, so it pays most; then the countdown, the hold and the
+pause. Mini Games' measurement is the why: nine Mind Games journeys took 11.9 minutes in real
+time; shortening the settings brought journeys 43 and 44 from 52 seconds and 2.2 minutes to 38
+seconds and 1.4 minutes. Where only the hold shrank, the gain was seconds, so a game that shortens
+the hold alone has changed little.
+
 A join window, a reconnect grace or any other timer that decides when a state changes is one more
 of them: shorten it the same way.
 

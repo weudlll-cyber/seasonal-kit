@@ -24,5 +24,6 @@ export interface Preview {
     readonly origin: string;
     readonly stop: () => Promise<void>;
 }
-export declare function startPreview(settings: PreviewSettings): Promise<Preview>;
+export declare function previewLines(preview: Pick<Preview, 'address' | 'memberAddresses'>, members: readonly PreviewMember[]): string[];
+export declare function startPreview(settings: PreviewSettings, say?: (line: string) => void): Promise<Preview>;
 export declare function runPreview(argv: readonly string[], env: Readonly<Record<string, string | undefined>>, say: (line: string) => void, onStop: (stop: () => Promise<void>) => void): Promise<number>;

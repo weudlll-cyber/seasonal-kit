@@ -1002,6 +1002,20 @@ fails on a high or critical finding or a scan that could not run, and never on Z
 its own blocking image check until it has switched, in the order docs/OPERATIONS.md "Security
 scans" gives (since v0.48.0).
 
+## The sweep's checks (every game, since v0.49.1)
+
+`docs/templates/sweep.yml` has a `workflow_dispatch` input `checks`: a comma list of `probe`,
+`floors`, `axe` and `contrast` (the sweep's `checks` option, v0.47.0), empty for the full run. The
+workflow hands it to the game's sweep spec as `SK_SWEEP_CHECKS` and refuses anything else; a
+scheduled (nightly) run has no input, so it is always the full run. A narrowed re-check after a
+fix is one command: `gh workflow run sweep.yml -f checks=probe`. The game's spec passes it on:
+
+```ts
+const named = process.env['SK_SWEEP_CHECKS'];
+// … in the sweep's options:
+checks: named === undefined || named === '' ? undefined : (named.split(',') as Check[]),
+```
+
 ## Checking the ops bundle's pin (every game that pins it, since v0.49.1)
 
 A game that pins the ops bundle's checksum (`SK_OPS_SHA256`, OPERATIONS "The ops bundle") checks

@@ -77,7 +77,13 @@ http.createServer((q, r) => {
 }).listen(0, "127.0.0.1", function () { fs.writeFileSync(process.argv[2], String(this.address().port)); });
 ' "$work/serve" "$work/port" &
 server=$!
-for _ in $(seq 1 100); do [[ -s $work/port ]] && break; sleep 0.1; done
+# Up to a minute (node on a loaded runner took over ten seconds once, master CI 47210229477), and
+# no wait at all for a server that has already died.
+for _ in $(seq 1 600); do
+  [[ -s $work/port ]] && break
+  kill -0 "$server" 2>/dev/null || break
+  sleep 0.1
+done
 [[ -s $work/port ]] || { echo 'the file server did not start'; exit 1; }
 local_base=http://127.0.0.1:$(<"$work/port")
 

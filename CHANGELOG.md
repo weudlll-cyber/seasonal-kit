@@ -7,6 +7,10 @@ applies it.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The ops bundle test waits up to a minute for its file server** (and not at all for one that has died): on a loaded runner node took over ten seconds to start once (master CI run 47210229477) and the test said "the file server did not start". Test only; no release.
+
 ## [0.51.0] - 2026-12-03
 
 Before/after images on every kit adoption, deleted again after the merge (owner decision

@@ -6,7 +6,8 @@
  * Responsibility: `GET https://<site>/api/public/season` (public, `max-age=60`) answers version 1
  *                 `{ v: 1, inSeason: { season, token, since }, halvingDays: [{ day, token }] }`.
  *                 `parseSeasonFeed` checks an answer strictly and keeps only the fields it knows
- *                 (a field added within version 1 is ignored; another `v` is no answer): real
+ *                 (a field added within version 1 is ignored, except `testersOnly` since v0.52.0:
+ *                 slug to boolean, see ./testersOnly; another `v` is no answer): real
  *                 dates and instants in UTC, at most 64 halving days, oldest first. The reader
  *                 never throws and keeps the last good answer when a read fails, saying why
  *                 (`lastError`) and whether that answer is older than `staleAfterMs` (`stale`).
@@ -74,7 +75,23 @@ export function parseSeasonFeed(value) {
         return null;
     const inSeason = inSeasonOf(value['inSeason']);
     const halvingDays = halvingsOf(value['halvingDays']);
-    return inSeason === null || halvingDays === null ? null : { v: 1, inSeason, halvingDays };
+    if (inSeason === null || halvingDays === null)
+        return null;
+    const testersOnly = testersOnlyOf(value['testersOnly']);
+    return testersOnly === null
+        ? { v: 1, inSeason, halvingDays }
+        : { v: 1, inSeason, halvingDays, testersOnly };
+}
+// The `testersOnly` object, kept as booleans only; a missing or malformed one is no field, never
+// a reason to refuse the season (a game needs the season more than the flag).
+function testersOnlyOf(v) {
+    if (!isRecord(v))
+        return null;
+    const flags = Object.create(null);
+    for (const [slug, on] of Object.entries(v))
+        if (typeof on === 'boolean')
+            flags[slug] = on;
+    return flags;
 }
 const MAX_BYTES = 64 * 1024;
 // A failure the reader names: its message is `lastError`.

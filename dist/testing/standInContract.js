@@ -2,6 +2,8 @@ const SAFE = ['GET', 'HEAD', 'OPTIONS'];
 const CHANGING = ['POST', 'PUT', 'PATCH', 'DELETE'];
 export function authorize(request, member) {
     const headers = { 'cache-control': 'no-store' };
+    // On both 204 answers, member and guest alike; a refusal carries no flag.
+    const soon = { 'x-game-testers-only': String(request.testersOnly === true) };
     if (request.method !== 'GET')
         return { status: 405, headers };
     const original = (request.originalMethod ?? '').toUpperCase();
@@ -12,12 +14,13 @@ export function authorize(request, member) {
     if (changing && request.origin !== request.siteOrigin)
         return { status: 403, headers };
     if (member === null) {
-        return { status: 204, headers: { ...headers, 'x-acting-guest': 'true' } };
+        return { status: 204, headers: { ...headers, ...soon, 'x-acting-guest': 'true' } };
     }
     return {
         status: 204,
         headers: {
             ...headers,
+            ...soon,
             'x-acting-user-id': String(member.id),
             'x-acting-user': member.name,
             'x-acting-user-roles': member.role,
@@ -54,7 +57,7 @@ export function accountFeed(since) {
 }
 const DAY_MS = 86_400_000;
 const day = (at) => new Date(at).toISOString().slice(0, 10);
-export function seasonFeed(now) {
+export function seasonFeed(now, testersOnly = {}) {
     return {
         v: 1,
         inSeason: {
@@ -67,6 +70,7 @@ export function seasonFeed(now) {
             { day: day(now - 30 * DAY_MS), token: 'SUMMER' },
             { day: day(now + 100 * DAY_MS), token: 'AUTUMN' },
         ],
+        testersOnly,
     };
 }
 // The website's checks (server/src/games/openRoundsContract.js).

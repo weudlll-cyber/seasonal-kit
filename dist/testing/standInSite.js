@@ -17,11 +17,14 @@ export function memberOf(state, request) {
     const id = sessionMemberId(request.headers.cookie);
     return state.options.members?.find((m) => String(m.id) === id) ?? null;
 }
-export const asked = (state, request, original) => authorize({
+// Whether this game's card says "Coming soon" (since v0.50.0; said at the sign-in only since v0.52.0).
+export const soon = (state, target) => state.testersOnly.has(target.base.slice(GAMES.length));
+export const asked = (state, request, target) => authorize({
     method: 'GET',
-    originalMethod: original,
+    originalMethod: request.method,
     origin: request.headers.origin,
     siteOrigin: state.origin,
+    testersOnly: soon(state, target),
 }, memberOf(state, request));
 export function send(response, status, type, body) {
     response.writeHead(status, { 'content-type': type });
@@ -64,6 +67,7 @@ function gameRoute(state, request, route, response) {
         originalMethod: typeof original === 'string' ? original : undefined,
         origin: request.headers.origin,
         siteOrigin: state.origin,
+        testersOnly: soon(state, target),
     }, memberOf(state, request));
     response.writeHead(answer.status, answer.headers).end();
 }
@@ -102,7 +106,9 @@ export function website(state, request, url, response) {
     }
     else if (path === '/api/public/season') {
         response.setHeader('cache-control', 'public, max-age=60');
-        send(response, 200, 'application/json', JSON.stringify(seasonFeed(Date.now())));
+        // Every game slug the stand-in serves, with its card's state (since v0.52.0).
+        const flags = Object.fromEntries(Object.keys(state.options.games).map((slug) => [slug, state.testersOnly.has(slug)]));
+        send(response, 200, 'application/json', JSON.stringify(seasonFeed(Date.now(), flags)));
     }
     else if (/^\/media\/step-icons\/[0-9a-f]{32}\.webp$/.test(path)) {
         send(response, 200, 'image/webp', ICON);

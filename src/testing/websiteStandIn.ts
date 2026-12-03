@@ -39,13 +39,7 @@ import type { AddressInfo } from 'node:net';
 import type { Duplex } from 'node:stream';
 
 import { checkOpenRounds, type OpenRoundsRead, type StandInMember } from './standInContract.js';
-import {
-  appHeaders,
-  forward,
-  forwardUpgrade,
-  type ProxyTarget,
-  type StandInGame,
-} from './standInProxy.js';
+import { appHeaders, forward, forwardUpgrade, type StandInGame } from './standInProxy.js';
 import { asked, send, targetOf, website, type StandInState } from './standInSite.js';
 
 export interface StandInOptions {
@@ -60,8 +54,9 @@ export interface StandInOptions {
   readonly sharedCall?: number;
   // The slug of a game to show under a switch between the members, at `/preview/` (since v0.46.0).
   readonly framed?: string;
-  // Slugs of games whose card is "Coming soon": the stand-in tells them so (`x-game-testers-only`),
-  // since v0.50.0 (K139). Default: none.
+  // Slugs of games whose card is "Coming soon": the stand-in tells them so at the sign-in
+  // (`x-game-testers-only`, since v0.52.0 only there) and in the season feed's `testersOnly`
+  // (K139). Default: none.
   readonly testersOnly?: readonly string[];
 }
 
@@ -70,7 +65,8 @@ export interface WebsiteStandIn {
   // Who `/login` signs in next: a member's id, or null for nobody.
   readonly signInAs: (memberId: number | null) => void;
   // The website's session cookie for a member, for a browser context that is signed in already.
-  // Switches a game's "Coming soon" on or off, for the requests that follow (since v0.50.0).
+  // Switches a game's "Coming soon" on or off, at the sign-ins and in the season feed that follow
+  // (since v0.50.0).
   readonly setTestersOnly: (slug: string, on: boolean) => void;
   readonly sessionCookie: (memberId: number) => { name: string; value: string; url: string };
   // `publicOrigin`: the website's https origin the game builds its join links on; default the
@@ -78,10 +74,6 @@ export interface WebsiteStandIn {
   readonly openRounds: (slug: string, publicOrigin?: string) => Promise<OpenRoundsRead>;
   readonly close: () => Promise<void>;
 }
-
-// Whether this game's card says "Coming soon" (since v0.50.0).
-const soon = (state: StandInState, target: ProxyTarget): boolean =>
-  state.testersOnly.has(target.base.slice('/games/'.length));
 
 function handle(state: StandInState, request: IncomingMessage, response: ServerResponse): void {
   const url = new URL(request.url ?? '/', 'http://stand-in');
@@ -91,12 +83,7 @@ function handle(state: StandInState, request: IncomingMessage, response: ServerR
     send(response, 404, 'text/plain', 'not found');
     return;
   }
-  const headers = appHeaders(
-    request,
-    target,
-    () => asked(state, request, request.method),
-    soon(state, target),
-  );
+  const headers = appHeaders(request, target, () => asked(state, request, target));
   if ('redirect' in headers && typeof headers.redirect === 'string') {
     response.writeHead(302, { location: headers.redirect }).end();
     return;
@@ -110,12 +97,7 @@ function upgrade(state: StandInState, request: IncomingMessage, socket: Duplex):
     socket.destroy();
     return;
   }
-  const headers = appHeaders(
-    request,
-    target,
-    () => asked(state, request, request.method),
-    soon(state, target),
-  );
+  const headers = appHeaders(request, target, () => asked(state, request, target));
   if ('redirect' in headers && typeof headers.redirect === 'string') socket.destroy();
   else forwardUpgrade(request, socket, target.game.app, headers);
 }

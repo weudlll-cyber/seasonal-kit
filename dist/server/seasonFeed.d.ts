@@ -11,6 +11,7 @@ export interface SeasonFeed {
         readonly day: string;
         readonly token: SeasonToken;
     }[];
+    readonly testersOnly?: Readonly<Record<string, boolean>>;
 }
 export declare function parseSeasonFeed(value: unknown): SeasonFeed | null;
 export interface SeasonFeedState {

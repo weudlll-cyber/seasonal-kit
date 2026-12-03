@@ -38,6 +38,22 @@ equals 'the checksum file names the archive, as sha256sum -c reads it' \
   "$(cd "$work/serve" && sha256sum -c --status "seasonal-kit-ops-$tag.tar.gz.sha256" && echo yes)" yes
 equals 'built twice: the same bytes' "$(sha256sum <"$work/again/seasonal-kit-ops-$tag.tar.gz")" \
   "$(sha256sum <"$archive")"
+# Two checkouts of the same content with other file modes (git holds 644; Linux may show 755; a
+# Windows checkout has none): one checksum, and the scripts' modes in the archive are fixed.
+for mode in 644 755; do
+  mkdir -p "$work/co$mode/scripts" "$work/co$mode/ops/lib" "$work/out$mode"
+  cp "$kit/scripts/ops-bundle.sh" "$work/co$mode/scripts/ops-bundle.sh"
+  cp "$kit/ops/lib/image.sh" "$work/co$mode/ops/lib/image.sh"
+  chmod "$mode" "$work/co$mode/ops/lib/image.sh"
+  bash "$work/co$mode/scripts/ops-bundle.sh" "$tag" "$work/out$mode"
+done
+equals 'checkouts with other file modes: the same bytes' \
+  "$(sha256sum <"$work/out644/seasonal-kit-ops-$tag.tar.gz")" \
+  "$(sha256sum <"$work/out755/seasonal-kit-ops-$tag.tar.gz")"
+equals 'and the same as the kit checkout: the modes are the bundle'"'"'s own' \
+  "$(sha256sum <"$work/out755/seasonal-kit-ops-$tag.tar.gz")" "$(sha256sum <"$archive")"
+equals 'a script is rwxr-xr-x, owner 0' \
+  "$(tar -tvzf "$archive" --numeric-owner | cut -d' ' -f1,2)" '-rwxr-xr-x 0/0'
 equals 'it holds image.sh under its package path, and nothing else' \
   "$(tar -tzf "$archive")" 'ops/lib/image.sh'
 # What image.sh sources must be in the bundle: today it sources nothing.

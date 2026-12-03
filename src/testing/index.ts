@@ -40,7 +40,13 @@ export {
   type Probe,
   type ProbeDeclarations,
 } from './probe.js';
-export { startPreview, type Preview, type PreviewMember, type PreviewSettings } from './preview.js';
+export {
+  DEFAULT_MEMBERS,
+  startPreview,
+  type Preview,
+  type PreviewMember,
+  type PreviewSettings,
+} from './preview.js';
 export type { OpenRoundsRead, StandInMember } from './standInContract.js';
 export type { StandInGame } from './standInProxy.js';
 export { startWebsiteStandIn, type StandInOptions, type WebsiteStandIn } from './websiteStandIn.js';

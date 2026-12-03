@@ -10,6 +10,8 @@
  *                 the placings beside it on a desktop and under it on a phone; a list game's
  *                 first part as tall as its content, and since v0.47.0 a board game's too where the
  *                 place is narrow for the text's size (200 % text on a phone or a desktop window).
+ *                 The headline is never cut (since v0.49.1): where the result is narrower than
+ *                 42 rem the proof goes under it instead of beside it (last rule of this file).
  *                 A panel result (`data-sk-variant` panel,
  *                 since v0.11.0) sits inside a screen: no one-screen part, names never broken
  *                 inside. Without a reveal (`data-sk-reveal` none, since v0.15.0) the first part is
@@ -219,5 +221,25 @@
   ((max-width: 50rem) and (min-width: 801px)) {
   .sk-result-first {
     height: auto;
+  }
+}
+
+/* The headline is never cut (since v0.49.1, Seasonal Cases SC-N18). Beside the proof the headline's
+   column is what the head has left of the proof's up to 24 rem: at 200 % text on a desktop window that
+   was 77 px, and the two-line clamp cut "The winners" to "The w...". Where the result is narrower
+   than 42 rem (a 24 rem proof and 18 rem for the headline, in the text's own rem, so the root font
+   counts: 672 px at 100 %, where the wide layout, from 900 px, never gets this narrow) the proof
+   goes under the headline in one column instead of narrowing it. After the media block that
+   places it, with the same specificity, so it wins. The dense variant has its own head
+   (./frames-dense.css) and is not touched. */
+@container sk-result (max-width: 42rem) {
+  .sk-result-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sk-result-head > .sk-result-proof {
+    grid-column: 1;
+    grid-row: auto;
+    max-width: none;
   }
 }

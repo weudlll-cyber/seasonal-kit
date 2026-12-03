@@ -18,7 +18,7 @@ export { findFixedColours, findSmallText } from './guards.js';
 export { captureLook, DESKTOP, PHONE, setTheme, settle, SWEEP_SIZES, } from './screens.js';
 export { findPrivacyGaps } from './privacyData.js';
 export { probe, } from './probe.js';
-export { startPreview } from './preview.js';
+export { DEFAULT_MEMBERS, startPreview, } from './preview.js';
 export { startWebsiteStandIn } from './websiteStandIn.js';
 export { sweep } from './sweep.js';
 export { axeFinder } from './sweepAxe.js';

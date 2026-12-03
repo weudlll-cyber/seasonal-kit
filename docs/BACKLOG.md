@@ -387,3 +387,14 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 - **135. Nothing said how a game with phases in real time keeps its browser specs short** (Mini
   Games' serial jobs of 12.9 and 12.7 minutes, 2026-12-02). Closed by v0.48.0: HANDBOOK "A game
   with phases in real time"; and the CHANGELOG of v0.43.0 names Mini Games' `e2e/sweep.spec.ts`.
+- **136. The result headline was cut beside a wide proof** (Seasonal Cases SC-N18, 2026-12-02): at
+  200 % text on a desktop window the headline had 77 px and "The winners" became "The w…". Closed
+  by v0.49.1: below 42 rem the proof goes under the headline (`frames.css`,
+  `showcase/resultHead.spec.ts`).
+- **137. The ops bundle's checksum depended on the checkout's file modes** (Mini Games, CI run
+  46997707666, 2026-12-03). Closed by v0.49.1: modes by name, one checksum on every checkout
+  (`scripts/ops-bundle.sh`, `ops/test/ops-bundle.test.sh`); the script ships in the package.
+- **138. The dry run could not be started the first time; the preview and the sweep re-check said
+  too little** (Mini Games, 2026-12-03). Closed by v0.49.1: OPERATIONS "A dry run" names the first
+  run's way in; `startPreview` prints its addresses and members and `DEFAULT_MEMBERS` is exported;
+  the sweep template takes `checks`; HANDBOOK names the round length as the first setting to shorten.

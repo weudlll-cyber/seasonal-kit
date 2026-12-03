@@ -622,7 +622,24 @@ jobs:
       dry_run: true
 ```
 
-Run it from the Actions tab, on a branch or on master. The kit proves the dry run on its own
+Run it from the Actions tab, on a branch or on master. **Only a workflow that is on the default
+branch, or that has run once, is offered there and by `gh workflow run`** (GitHub answers 404
+otherwise, also for a workflow that exists on your branch), so the first run needs another way in:
+a `pull_request` trigger on the game's release workflow itself, path-filtered to the workflow, the
+Dockerfile and what it copies, in dry-run mode. The branch that adds the workflow runs it from its
+pull request; once it is merged (or has run), `workflow_dispatch` works as above.
+
+```yaml
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/release-dry.yml'
+      - 'Dockerfile'
+# …the job as above, with `dry_run: true`: nothing is pushed, signed or tagged on a pull request.
+```
+
+The kit proves the dry run on its own
 pull requests with the test image (`release-image-dry-test.yml`): it fails if a package of the dry
 image exists afterwards. (A tag cannot be written: the workflows hold `contents: read`.)
 
@@ -663,10 +680,19 @@ therefore carries two files as release assets:
   under the same relative paths as in the package;
 - `seasonal-kit-ops-vX.Y.Z.tar.gz.sha256`: its SHA-256, in `sha256sum -c` form.
 
-The archive is reproducible (`scripts/ops-bundle.sh`: sorted names, fixed times and owner, no time
-in the gzip header), so a game can compute the checksum itself from a checkout of the tag instead
-of trusting the asset, and the checksum stays the same across the tags where `image.sh` does not
-change. Nothing is signed and no key exists (K109): **the installer pins the checksum**. The pin is
+The archive is reproducible (`scripts/ops-bundle.sh`: sorted names, fixed times, owner and modes,
+no time in the gzip header), so a game can compute the checksum itself from a checkout of the tag
+instead of trusting the asset, and the checksum stays the same across the tags where `image.sh`
+does not change. Since v0.49.1 the modes are the bundle's own (scripts `rwxr-xr-x`, other files
+`rw-r--r--`), not the checkout's: before it, git's 644 on a Windows or Linux checkout and the
+755 of the asset gave two checksums for one content (the v0.48.0 and v0.48.1 assets; **the v0.49.1
+asset's checksum is a new one: re-pin once**). `ops/test/ops-bundle.test.sh` builds it from two
+checkouts with different modes and compares.
+
+**The script ships in the package (since v0.49.1).** A game that checks its pin in its own
+`verify` calls the kit's script instead of rebuilding the `tar` line (the call is in ADOPTION,
+"Checking the ops bundle's pin"): `bash node_modules/@seasonal/kit/scripts/ops-bundle.sh vX.Y.Z
+"$(mktemp -d)"`. It needs GNU tar, gzip and sha256sum (a Linux runner has them). Nothing is signed and no key exists (K109): **the installer pins the checksum**. The pin is
 a line in the game's own repository, changed in the same reviewed PR that moves the kit's version,
 so a changed bundle is a change someone read. A download is only as trusted as that pin. The lines also refuse a pin that is not one
 64-digit checksum, give up after two minutes and take no more than a megabyte.
@@ -738,7 +764,7 @@ keeps each game's sign-in apart. The game's public address names the same port.
      --port <the game's preview port>
    ```
 
-4. It prints the address to open. Ctrl+C stops it.
+4. It prints the address to open and the members (below). Ctrl+C stops it.
 
 **Several members** (since v0.46.0, K134). A game that needs more than one person (a host and a
 player; two players) is looked at as each of them. The preview signs in a list of test members: by
@@ -758,6 +784,21 @@ its own, a private window or another browser profile, opened at that member's ow
 the command also prints (`/login?...&as=<id>`: it signs only that member in, with no bar around
 the game). If a game's headers forbid showing it in a frame, use those addresses. One member, or
 `--role` and `--can-host` alone (as before v0.46.0), is one plain sign-in without the bar.
+
+**What it prints** (since v0.49.1; `startPreview` says it too, to stdout or to the `say` it is
+given, so a game's own script shows the same): the address to open, one line per member (name,
+role, `may host`, the address that signs only that member in) and the second-window sentence. An
+example with the two default members (the port is the one given; no secret is ever printed):
+
+```text
+Open: http://127.0.0.1:4400/preview/
+  Preview Host (member, may host): http://127.0.0.1:4400/login?next=%2Fgames%2Fgame%2Fauth%2Fwebsite&as=1001
+  Preview Player (member): http://127.0.0.1:4400/login?next=%2Fgames%2Fgame%2Fauth%2Fwebsite&as=1002
+A second member needs a second window, a private one or another browser profile.
+```
+
+`DEFAULT_MEMBERS` (the two above) is exported from `@seasonal/kit/testing` for a game's own script
+that wants to start from them.
 
 **A game that has not started yet.** A page opened before the game answers shows a short page,
 "The game is starting", which asks again every 3 seconds and shows the game as soon as it

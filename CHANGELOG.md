@@ -7,6 +7,70 @@ applies it.
 
 ## [Unreleased]
 
+## [0.49.1] - 2026-12-03
+
+The result headline is never cut (Seasonal Cases SC-N18), and Seasonal Mini Games' findings of
+2026-12-03 on v0.48.0.
+
+### Fixed
+
+- **The result's headline is never cut** (SC-N18). Beside the proof (`.sk-result-proof`, up to
+  24 rem) the headline's column was what the head had left: 77 px at a 32 px root font on 1024x600,
+  so the two-line clamp cut "The winners" to "The w…", and the container query that lifts the clamp
+  measures the head, not the headline's column. Now, where the result is narrower than 42 rem (a
+  24 rem proof and 18 rem for the headline, in the text's own rem), the proof goes under the
+  headline in one column instead of narrowing it. At 16 px on the wide sizes (from 900 px, always
+  wider than 672 px) nothing changes. The dense variant has its own head and is not touched.
+  `showcase/resultHead.spec.ts`: 1024x600 and 320x568 at 32 px (headline whole, proof whole under
+  it), 1280x720 and 1920x950 at 16 px (proof beside it), axe clean.
+
+- **The ops bundle is reproducible on every checkout** (Mini Games, CI run 46997707666).
+  `scripts/ops-bundle.sh` took the file mode of the checkout (git holds `image.sh` as 644; the
+  v0.48.0 asset had `rwxr-xr-x`), so the checksum differed between Windows and Linux. The files
+  are now staged and given their modes by name (scripts `u=rwx,go=rx`, other files `u=rw,go=r`),
+  with owner and group 0, one mtime, sorted names and no name or time in the gzip header.
+  `ops/test/ops-bundle.test.sh` builds it from two checkouts with other modes: one checksum.
+  **The checksum of the v0.49.1 asset is a new one (once): every game that pins the bundle
+  re-pins.**
+
+### Added
+
+- **`scripts/ops-bundle.sh` is in the package** (`files`), so a game's own `verify` calls the
+  kit's script to check its pin instead of rebuilding the `tar` line (ADOPTION, "Checking the ops
+  bundle's pin").
+
+- **The preview says what it started** (Mini Games). `startPreview` prints, as it starts (to stdout,
+  or to a `say` it is given), the address to open, one line per member (name, role, `may host`,
+  the address that signs only them in) and that a second member needs a second window or a private
+  one; `runPreview` uses the same lines. OPERATIONS shows an example. `DEFAULT_MEMBERS` is
+  exported from `@seasonal/kit/testing`.
+- **The sweep template takes `checks`** (`docs/templates/sweep.yml`): a `workflow_dispatch` input,
+  a comma list of `probe`, `floors`, `axe`, `contrast` (empty, the full run), handed to the game's
+  spec as `SK_SWEEP_CHECKS` through env and refused if it names anything else; the nightly run has
+  no input and stays full. A narrowed re-check is `gh workflow run sweep.yml -f checks=probe`
+  (ADOPTION, "The sweep's checks").
+
+### Changed
+
+- HANDBOOK "A game with phases in real time": the round length is the first setting to shorten,
+  then the countdown, hold and pause, with Mini Games' measurement as the why.
+- OPERATIONS "A dry run": `gh workflow run` and the Actions tab only offer a workflow that is on
+  the default branch or has run once (404 otherwise); the way to a first run is a `pull_request`
+  trigger on the game's release workflow, path-filtered to it and the Dockerfile, in dry-run mode.
+
+### Migration, per game
+
+- Every game with the result frame takes the headline fix with its next task; nothing to change.
+  Seasonal Cases drops its named allowance for the cut headline (its BACKLOG 90).
+- **For a change that came with v0.47.0:** `.sk-result` became a size container, so a game's
+  unnamed `@container` rules inside it now ask the result instead of the page; name the page
+  container in such rules. Mini Games' large-text rules stopped applying between 900 and
+  1050 px until it did. Every game with such a rule checks it.
+- Every game that pins the ops bundle re-pins to the v0.49.1 checksum (one time); Mini Games lets
+  its own `tar` line go and calls the kit's script, and lets its own preview wording go (the
+  kit's output says it).
+- Every game with a sweep workflow may take the `checks` input from the template (ADOPTION).
+
 ## [0.49.0] - 2026-12-02
 
 Scaled text tokens for fitted screens, so the probe's text-size rule and `css/fit.css` agree for
@@ -152,6 +216,12 @@ phased specs with shortened settings.
 The open items that matter before Mini Games' and Cases' production: the call view kept across a
 change of layout and theme, the blocking scan on high and critical findings only, one shared "More
 below" sign, and smaller fixes.
+
+> **Migration note, added in v0.49.1:** from v0.47.0 `.sk-result` is a size container
+> (`container: sk-result / inline-size`), so a game's **unnamed** `@container` rule inside a
+> result now asks the result instead of the page. Name the page container in such rules
+> (`@container page (…)` for the container the game declares). Mini Games' large-text rules
+> stopped applying between 900 and 1050 px until it did.
 
 ### Added
 

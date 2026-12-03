@@ -215,7 +215,29 @@ function TallReveal(): ReactElement {
   );
 }
 
+// A short headline beside a proof: the headline is whole at every size, and the proof is beside
+// it where the result is wide and under it where it is not (v0.49.1, SC-N18).
+function Winners(): ReactElement {
+  return (
+    <main className="showcase-panel" data-sk-game="cases">
+      <ResultFrame
+        game="cases"
+        headline="The winners"
+        proof={<p data-testid="proof">Seed 7f3a9c, hash 5e1d, checked by every player.</p>}
+        reveal={<p>The number was 42.</p>}
+        placings={
+          <ol>
+            <li>Maximilian</li>
+          </ol>
+        }
+        signature="winners"
+      />
+    </main>
+  );
+}
+
 export const LARGE_SCREENS: Readonly<Record<string, () => ReactElement>> = {
+  winners: Winners,
   'tall-reveal': TallReveal,
   'short-result': ShortResult,
   bar: BarScreen,

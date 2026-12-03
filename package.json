@@ -1,6 +1,6 @@
 {
   "name": "@seasonal/kit",
-  "version": "0.49.0",
+  "version": "0.49.1",
   "description": "Shared shell, UI and platform parts of the Seasonal games.",
   "private": true,
   "license": "AGPL-3.0-or-later",
@@ -133,6 +133,7 @@
     "ops/lib/website-route.sh",
     "ops/pull-backups.sh",
     "ops/pull-backups.ps1",
+    "scripts/ops-bundle.sh",
     "seasons"
   ]
 }

@@ -9,8 +9,11 @@
  *                   `X-Original-Method`, or for a state-changing one whose `Origin` is not the
  *                   website's; else 204, never 401: a member's six `X-Acting-User*` headers
  *                   (steps as base64url of compact JSON; since v0.50.0 a seventh, `X-Acting-User-
- *                   Can-Test`) or `X-Acting-Guest: true` alone;
- *                 - `seasonFeed(now)`: the public season feed, version 1;
+ *                   Can-Test`) or `X-Acting-Guest: true` alone; since v0.52.0 either answer
+ *                   carries `X-Game-Testers-Only` (the game's card is "Coming soon"), the one place
+ *                   the website says it: the game routes are proxied straight to the game;
+ *                 - `seasonFeed(now, testersOnly)`: the public season feed, version 1; since
+ *                   v0.52.0 with `testersOnly`, an object from every game slug to a boolean;
  *                 - `accountFeed(since)` (since v0.46.0): the account-changes feed with nothing in
  *                   it, in the website's shape, so a game that follows it logs no failure;
  *                   `sessionMemberId(cookie)`: whose website session a cookie carries;
@@ -40,6 +43,7 @@ export interface AuthorizeRequest {
     readonly originalMethod: string | undefined;
     readonly origin: string | undefined;
     readonly siteOrigin: string;
+    readonly testersOnly?: boolean;
 }
 export interface AuthorizeAnswer {
     readonly status: 204 | 403 | 405;
@@ -52,7 +56,7 @@ export interface AccountFeedAnswer {
     readonly body: Readonly<Record<string, unknown>>;
 }
 export declare function accountFeed(since: string | null): AccountFeedAnswer;
-export declare function seasonFeed(now: number): Readonly<Record<string, unknown>>;
+export declare function seasonFeed(now: number, testersOnly?: Readonly<Record<string, boolean>>): Readonly<Record<string, unknown>>;
 export interface OpenRoundsRead {
     readonly rounds: readonly Readonly<Record<string, unknown>>[];
     readonly dropped: readonly string[];

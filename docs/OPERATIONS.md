@@ -791,9 +791,11 @@ the game). If a game's headers forbid showing it in a frame, use those addresses
 
 **Test rounds and "Coming soon"** (since v0.50.0, K139). The stand-in sends
 `x-acting-user-can-test` with each member's identity (true for a tester and for an admin) and
-`x-game-testers-only` on every request to the game: `false`, or `true` with `--testers-only` (the
-game's card is "Coming soon"; from a script, `startWebsiteStandIn({ testersOnly: [slug] })` and
-`setTestersOnly(slug, on)` change it while it runs). A header a browser sends itself is dropped. So a
+`x-game-testers-only` with the sign-in's authorize answer, a member's and a guest's, and not on any
+other request (since v0.52.0, as the website does; before it, on every request): `false`, or `true`
+with `--testers-only` (the game's card is "Coming soon"; from a script,
+`startWebsiteStandIn({ testersOnly: [slug] })` and `setTestersOnly(slug, on)` change it while it
+runs), and the flag of every game in its season feed's `testersOnly`. A header a browser sends itself is dropped. So a
 game tries both: as the tester and as the player, with and without `--testers-only`.
 
 **What it prints** (since v0.49.1; `startPreview` says it too, to stdout or to the `say` it is

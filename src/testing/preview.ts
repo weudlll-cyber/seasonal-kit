@@ -47,8 +47,9 @@ export const previewUsage = `usage: sk-preview --slug <game> --app <http://127.0
   --role           one plain member, as before v0.46.0: that role (default member); --can-host
                    lets that member host and --can-test makes them a tester. Not together with
                    --member.
-  --testers-only   the game's card is "Coming soon": the stand-in says so on every request
-                   (x-game-testers-only), so the game admits only testers, hosts and admins.
+  --testers-only   the game's card is "Coming soon": the stand-in says so at the sign-in
+                   (x-game-testers-only) and in its season feed, so the game admits only testers,
+                   hosts and admins.
 Stop it with Ctrl+C.`;
 
 // A test member of the preview: a name (no e-mail address), what the website would say about them.

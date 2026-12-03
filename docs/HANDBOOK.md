@@ -498,19 +498,29 @@ Owner decisions of 2026-12-03, for every game. A test round lets the owner try t
 - An admin can delete one test round or all test rounds of a game at once. Deleting never touches a round that is not a test round.
 - While the game's card on the website is "Coming soon", the game admits only testers, hosts and admins; everyone else sees the notice.
 
-**What the website sends** (two headers on every request it passes to a game; a missing header is `false`, which is today's behaviour):
+**What the website sends** (since v0.52.0 this is the website's real delivery, its `docs/GAME-INTEGRATION.md` "Test rounds"; v0.50.0 and v0.51.0 had the stand-in say the second header on every request, which the website does not; a missing header is `false`, which is today's behaviour):
 
-| Header                   | Value              | Meaning                                                                |
-| ------------------------ | ------------------ | ---------------------------------------------------------------------- |
-| `x-acting-user-can-test` | `"true"`/`"false"` | The account is a tester for this game; an admin is `"true"`.           |
-| `x-game-testers-only`    | `"true"`/`"false"` | The game's card is "Coming soon". It comes with a guest's request too. |
+| Where                                     | Value                                    | Meaning                                                                                                 |
+| ----------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `x-acting-user-can-test`, sign-in         | `"true"`/`"false"`                       | The account is a tester for this game; an admin is `"true"`. Hosting is not testing.                    |
+| `x-game-testers-only`, sign-in            | `"true"`/`"false"`                       | The game's card is "Coming soon". On both authorize answers: the member's and the guest's.              |
+| `testersOnly` in `GET /api/public/season` | object from every game slug to a boolean | The same flag, current, for guests too: `{ "bingo": false, "race": true }`. Cache `public, max-age=60`. |
+
+**The header is not on every request.** The game routes are proxied straight to the game, so `x-game-testers-only` arrives once, with the sign-in's authorize answer (`<base>/auth/website`), and a game must never expect it on a later request. A game that read it per request (v0.50.0's stand-in allowed that) stops seeing it and treats the game as open: switch it to the steps below.
+
+**How a game gets the signal, and which value wins**
+
+1. At the sign-in, read the authorize answer's headers (`identityFrom` for a member, `testersOnlyFrom(headers)` for a guest) and keep the flag with the session, with the time of the sign-in.
+2. For a guest, and for a value that is current, read the season feed: `testersOnlyFromSeason(feed, slug)` on the parsed feed, and keep it current with `testersOnlyWatcher({ reader, slug })` on the kit's existing `seasonFeedReader` (the same reader the game uses for the season; K62's guarded fetch). `await watcher.current()` re-reads the feed at most once a minute, the feed's own cache time, however often it is called; it keeps the last good value when a read fails, and gives `{ testersOnly, at }`.
+3. The newer value wins: the feed read after the sign-in beats the sign-in's header (`at` against the sign-in's time); the header beats an older feed read. An absent field or slug is `false`.
+4. `mayEnter(identity, testersOnly)` keeps its signature: pass the winning value as its second argument.
 
 **What the kit gives** (`@seasonal/kit/server`, `/react`, `/testing`; all additive, nothing changes until a game uses them):
 
-- `identityFrom` reads the headers into `canTest` and `testersOnly` (exactly `"true"`; a joined repeat fails closed), and `mappedRoles` gives `tester` beside `game_admin` and `organizer`. `testersOnlyFrom(headers)` reads the second header where there is no identity (a guest).
+- `identityFrom` reads the headers into `canTest` and `testersOnly` (exactly `"true"`; a joined repeat fails closed), and `mappedRoles` gives `tester` beside `game_admin` and `organizer`. `testersOnlyFrom(headers)` reads the second header where there is no identity (a guest), on the sign-in's answer.
 - `mayJoinTestRound(identity)`: a tester, a host or an admin, never a plain member or a guest. `mayEnter(identity)` (or `mayEnter(identity, testersOnlyFrom(headers))`): everyone while the game is not testers-only; only those three while it is, a guest never.
 - `TestBadge`, `TestersOnlyNotice` and `TestRoundSwitch` (React). The kit has no host controls of its own, so the switch is for the game's own start controls.
-- The stand-in and `sk-preview`: a "Preview Tester" member, `--can-test`, `--testers-only` and `setTestersOnly`, so a game tries both sides locally (OPERATIONS).
+- The stand-in and `sk-preview`: a "Preview Tester" member, `--can-test`, `--testers-only` and `setTestersOnly`, so a game tries both sides locally (OPERATIONS). Since v0.52.0 the stand-in delivers the flag as the website does: on the sign-in's authorize answer (member and guest) and in its season feed's `testersOnly`, never on every request.
 
 **What each game does itself** (the kit cannot: it is the game's data):
 
@@ -518,7 +528,7 @@ Owner decisions of 2026-12-03, for every game. A test round lets the owner try t
 - **Filter**, in the query and not in the view: the leaderboards, the stats, the member-summary route and the open-rounds feed leave test rounds out for everyone, testers included. Any list of rounds (lobby, history, admin) shows a test round only to a tester, a host or an admin, and every route by round id answers as for an unknown round to anyone else (`mayJoinTestRound`).
 - **Show** the `TestBadge` on every screen of a test round (start card `badge`, result `lines`, the game bar's `lead`), and the `TestersOnlyNotice` in place of the game wherever `mayEnter` says no, for the page and the API alike.
 - **Delete**: an admin action for one test round and one for all test rounds of the game, both with `WHERE test` in the statement, so a round that is not a test round cannot be reached; ask for a confirmation, and test it with a real round in the same table.
-- **Test**, at least: a test round absent from every public list and total; a plain member and a guest refused a test round by id; the delete leaving a real round untouched; the notice with `x-game-testers-only: true` for a member who is no tester.
+- **Test**, at least: a test round absent from every public list and total; a plain member and a guest refused a test round by id; the delete leaving a real round untouched; the notice with `x-game-testers-only: true` at the sign-in for a member who is no tester, and the same from the season feed for a guest.
 - **Backups** need nothing special: a test round is a row like any other, and a restore brings it back as it was.
 
 ## Before production

@@ -9,9 +9,9 @@
  *                 reaches the app; only `<base>/auth/website` asks the website's authorize first,
  *                 passes its identity headers on and then adds the game's secret, and a refusal
  *                 goes to `<base>/auth/website/login` with the same query; `<base>/metrics` is 404.
- *                 Since v0.50.0 (K139) the `x-game-` headers a client sends are removed too and
- *                 `x-game-testers-only` ("true" while the game's card is "Coming soon", else
- *                 "false") is added to every request, as the website does.
+ *                 Since v0.50.0 (K139) the `x-game-` headers a client sends are removed too. Since
+ *                 v0.52.0 `x-game-testers-only` comes only with the authorize answer on the
+ *                 sign-in route (member and guest), as at the website, no longer on every request.
  *                 A game that does not answer: a browser's request for a page gets a short page
  *                 that reloads itself every few seconds until the game answers (since v0.46.0, so
  *                 a preview opened before the game has started needs no reload by hand); any
@@ -44,12 +44,9 @@ function cleaned(headers, game) {
     return out;
 }
 // The headers for one request to the app, or the redirect that answers it instead.
-export function appHeaders(request, target, ask, 
-// Whether the game's card says "Coming soon" (since v0.50.0): said on every request, as the website does.
-testersOnly = false) {
+export function appHeaders(request, target, ask) {
     const url = new URL(request.url ?? '/', 'http://stand-in');
     const headers = cleaned(request.headers, target.game);
-    headers['x-game-testers-only'] = String(testersOnly);
     if (url.pathname !== `${target.base}/auth/website`)
         return headers;
     const answer = ask();

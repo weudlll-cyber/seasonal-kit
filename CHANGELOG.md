@@ -7,13 +7,48 @@ applies it.
 
 ## [Unreleased]
 
+## [0.52.0] - 2026-12-04
+
+The test-round signals now come as the website really delivers them (owner decisions 2026-12-03;
+website PR #105, `docs/GAME-INTEGRATION.md` "Test rounds"): the "Coming soon" flag is on the
+sign-in's authorize answer, member and guest, and in the public season feed, not on every request.
+
+### Added
+
+- **`testersOnlyFromSeason(feed, slug)`** and **`testersOnlyWatcher({ reader, slug })`**
+  (`@seasonal/kit/server`, `src/server/testersOnly.ts`): the flag of one game from the season feed
+  (no feed, no field or no such slug is `false`), and a watcher over the kit's existing
+  `seasonFeedReader` whose `current()` re-reads the feed at most once a minute (the feed's own
+  `max-age=60`, `maxAgeMs` to change it), keeps the last good value when a read fails and says when
+  it was read (`at`). `mayEnter` keeps its signature. The types `TestersOnlyValue`,
+  `TestersOnlyWatcher` and `TestersOnlyWatcherOptions` come with them.
+- `parseSeasonFeed` keeps the feed's `testersOnly` (slug to boolean; only boolean entries; a
+  missing or malformed one is no field and never makes the season unreadable).
+
 ### Changed
 
+- **The stand-in delivers `x-game-testers-only` as the website does** (`@seasonal/kit/testing`):
+  on both authorize answers (`/api/games/<slug>/authorize` and the sign-in route
+  `<base>/auth/website`), the member's and the guest's (`X-Acting-Guest: true`), and on no other
+  request to the game. Its season feed has `testersOnly`, an object from every served game slug to
+  a boolean; `setTestersOnly(slug, on)` and the option `testersOnly` change both. A header a
+  browser sends itself is still dropped. `sk-preview --testers-only` follows. The contract tests
+  fail if a game could rely on the header on every request.
 - **A command guard for Claude Code sessions in this repository** (owner decision 2026-12-03): a PreToolUse hook, `.claude/hooks/command-guard.mjs`, blocks chained commands, `git worktree`, force-push and history rewrites, and agents with `isolation: worktree`. Repository tooling only: nothing in the package changes. CLAUDE.md "Command guard".
 
 ### Fixed
 
 - **The ops bundle test waits up to a minute for its file server** (and not at all for one that has died): on a loaded runner node took over ten seconds to start once (master CI run 47210229477) and the test said "the file server did not start". Test only; no release.
+
+### Migration, per game
+
+A minor release before 1.0.0 with one changed behaviour of the stand-in: **a game that already
+reads `x-game-testers-only` on every request must switch** (v0.50.0 and v0.51.0's stand-in said it
+on every request, the website does not). Take the flag from the sign-in's authorize answer
+(`identityFrom`, `testersOnlyFrom`), and for a guest and for a current value from the season feed:
+`testersOnlyWatcher({ reader, slug }).current()`; the newer value wins (HANDBOOK "Test rounds").
+`mayEnter(identity, testersOnly)` is unchanged. A game that has not adopted v0.50.0 changes
+nothing: it is additive for it.
 
 ## [0.51.0] - 2026-12-03
 
@@ -2864,7 +2899,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.49.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.52.0...HEAD
+[0.52.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.51.0...v0.52.0
 [0.49.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.48.1...v0.49.0
 [0.48.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.48.0...v0.48.1
 [0.48.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.47.0...v0.48.0

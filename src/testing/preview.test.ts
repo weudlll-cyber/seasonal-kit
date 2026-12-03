@@ -262,7 +262,7 @@ describe('test rounds (v0.50.0, K139)', () => {
     );
   });
 
-  it('tells the game "Coming soon" on every request only with --testers-only', async () => {
+  it('tells the game "Coming soon" at the sign-in, and only there, with --testers-only', async () => {
     for (const [flag, expected] of [
       [[], 'false'],
       [['--testers-only'], 'true'],
@@ -274,10 +274,14 @@ describe('test rounds (v0.50.0, K139)', () => {
       );
       seen = [];
       // A browser's own header is never believed: only the stand-in speaks for the website.
-      await fetch(`${preview.origin}/games/mini-games/anything`, {
-        headers: { 'x-game-testers-only': 'true' },
+      const own = { 'x-game-testers-only': 'true' };
+      await fetch(`${preview.origin}/games/mini-games/auth/website`, {
+        headers: own,
+        redirect: 'manual',
       });
       expect(seen.at(-1)?.headers['x-game-testers-only']).toBe(expected);
+      await fetch(`${preview.origin}/games/mini-games/anything`, { headers: own });
+      expect(seen.at(-1)?.headers['x-game-testers-only']).toBeUndefined();
       await preview.stop();
     }
   });

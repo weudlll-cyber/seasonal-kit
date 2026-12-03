@@ -9,8 +9,11 @@
  *                   `X-Original-Method`, or for a state-changing one whose `Origin` is not the
  *                   website's; else 204, never 401: a member's six `X-Acting-User*` headers
  *                   (steps as base64url of compact JSON; since v0.50.0 a seventh, `X-Acting-User-
- *                   Can-Test`) or `X-Acting-Guest: true` alone;
- *                 - `seasonFeed(now)`: the public season feed, version 1;
+ *                   Can-Test`) or `X-Acting-Guest: true` alone; since v0.52.0 either answer
+ *                   carries `X-Game-Testers-Only` (the game's card is "Coming soon"), the one place
+ *                   the website says it: the game routes are proxied straight to the game;
+ *                 - `seasonFeed(now, testersOnly)`: the public season feed, version 1; since
+ *                   v0.52.0 with `testersOnly`, an object from every game slug to a boolean;
  *                 - `accountFeed(since)` (since v0.46.0): the account-changes feed with nothing in
  *                   it, in the website's shape, so a game that follows it logs no failure;
  *                   `sessionMemberId(cookie)`: whose website session a cookie carries;
@@ -47,6 +50,8 @@ export interface AuthorizeRequest {
   readonly originalMethod: string | undefined;
   readonly origin: string | undefined;
   readonly siteOrigin: string;
+  // The game's card says "Coming soon" (since v0.52.0). Default: false.
+  readonly testersOnly?: boolean;
 }
 
 export interface AuthorizeAnswer {
@@ -62,6 +67,8 @@ export function authorize(
   member: StandInMember | null,
 ): AuthorizeAnswer {
   const headers = { 'cache-control': 'no-store' };
+  // On both 204 answers, member and guest alike; a refusal carries no flag.
+  const soon = { 'x-game-testers-only': String(request.testersOnly === true) };
   if (request.method !== 'GET') return { status: 405, headers };
   const original = (request.originalMethod ?? '').toUpperCase();
   const changing = CHANGING.includes(original);
@@ -69,12 +76,13 @@ export function authorize(
   if (!changing && !SAFE.includes(original)) return { status: 403, headers };
   if (changing && request.origin !== request.siteOrigin) return { status: 403, headers };
   if (member === null) {
-    return { status: 204, headers: { ...headers, 'x-acting-guest': 'true' } };
+    return { status: 204, headers: { ...headers, ...soon, 'x-acting-guest': 'true' } };
   }
   return {
     status: 204,
     headers: {
       ...headers,
+      ...soon,
       'x-acting-user-id': String(member.id),
       'x-acting-user': member.name,
       'x-acting-user-roles': member.role,
@@ -120,7 +128,10 @@ export function accountFeed(since: string | null): AccountFeedAnswer {
 const DAY_MS = 86_400_000;
 const day = (at: number): string => new Date(at).toISOString().slice(0, 10);
 
-export function seasonFeed(now: number): Readonly<Record<string, unknown>> {
+export function seasonFeed(
+  now: number,
+  testersOnly: Readonly<Record<string, boolean>> = {},
+): Readonly<Record<string, unknown>> {
   return {
     v: 1,
     inSeason: {
@@ -133,6 +144,7 @@ export function seasonFeed(now: number): Readonly<Record<string, unknown>> {
       { day: day(now - 30 * DAY_MS), token: 'SUMMER' },
       { day: day(now + 100 * DAY_MS), token: 'AUTUMN' },
     ],
+    testersOnly,
   };
 }
 

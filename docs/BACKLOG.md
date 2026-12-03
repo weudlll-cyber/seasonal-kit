@@ -406,3 +406,7 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   the reveal gives up height first, the one-column form holds at every width; K138,
   `showcase/resultColumn.spec.ts`. A box that scrolls only sideways is a Tab stop too
   (`useScrollTabStop`).
+- **141. The placings' floor assumed one-line rows** (Seasonal Cases SC-N22, 2026-12-03): a row of
+  two or three lines was cut at 32 px, and the docked third row lay under the call slot. Closed by
+  v0.50.1: the floor is the real height of the first three rows, and the sweep measures it with no
+  size list (`usePlacingsFloor`, `sweepResult.ts`, `showcase/resultColumn.spec.ts`).

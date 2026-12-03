@@ -34,14 +34,14 @@ import {
 import { RESULT_SCREENS } from './ResultScreens.js';
 import { TEST_ROUND_SCREENS } from './TestRoundScreens.js';
 
-function Docked(p: { readonly children: ReactNode }): ReactElement {
+function Docked(p: { readonly children: ReactNode; readonly call?: number }): ReactElement {
   return (
     <div className="showcase-screen" data-sk-game="cases">
       <div className="showcase-fill">
         <DockedScreen
           chat={<WebsiteChatFrame room="cases" path="/embed/chat/" />}
           bar="line"
-          callId={null}
+          callId={p.call ?? null}
         >
           {p.children}
         </DockedScreen>
@@ -178,9 +178,18 @@ function BoardResult(): ReactElement {
 
 // A result whose reveal and placings are both long, as a page of its own: where the wide layout
 // has no room for the reveal it is one column, and both boxes scroll (v0.49.2).
-function longResult(layout: 'list' | 'board', docked = false): () => ReactElement {
+// A row that takes one, two or three lines (v0.50.1): a placing that names a prize, an artifact and
+// its owner is longer than one line on a phone.
+const ROW_TEXT = [
+  (n: number) => `Player ${String(n)}`,
+  (n: number) => `Player ${String(n)} found case ${String(n + 3)}`,
+  (n: number) => `Player ${String(n)} found the golden artifact of Maximilian`,
+] as const;
+
+function longResult(layout: 'list' | 'board', docked = false, multi = false): () => ReactElement {
   return function LongResult(): ReactElement {
-    const Wrap = docked ? DockedMain : Plain;
+    // The multi-line rows come with a call in the slot, as Cases' result has (v0.50.1, SC-N22).
+    const Wrap = docked ? (multi ? DockedCallMain : DockedMain) : Plain;
     return (
       <Wrap>
         <ResultFrame
@@ -200,12 +209,12 @@ function longResult(layout: 'list' | 'board', docked = false): () => ReactElemen
               <p className="showcase-rows-head">Place and player</p>
               <ol className="showcase-rows">
                 {Array.from({ length: 20 }, (_, i) => (
-                  <li key={String(i)}>Player {i + 1}</li>
+                  <li key={String(i)}>{(multi ? ROW_TEXT[i % 3] : ROW_TEXT[0])?.(i + 1)}</li>
                 ))}
               </ol>
             </>
           }
-          signature={`long-${layout}${docked ? '-docked' : ''}`}
+          signature={`long-${layout}${docked ? '-docked' : ''}${multi ? '-multi' : ''}`}
         />
       </Wrap>
     );
@@ -218,6 +227,14 @@ function DockedMain(p: { readonly children: ReactNode }): ReactElement {
   return (
     <main>
       <Docked>{p.children}</Docked>
+    </main>
+  );
+}
+
+function DockedCallMain(p: { readonly children: ReactNode }): ReactElement {
+  return (
+    <main>
+      <Docked call={7}>{p.children}</Docked>
     </main>
   );
 }
@@ -236,6 +253,10 @@ export const LARGE_SCREENS: Readonly<Record<string, () => ReactElement>> = {
   'long-list': longResult('list'),
   'long-board-docked': longResult('board', true),
   'long-list-docked': longResult('list', true),
+  'long-board-multi': longResult('board', false, true),
+  'long-list-multi': longResult('list', false, true),
+  'long-board-docked-multi': longResult('board', true, true),
+  'long-list-docked-multi': longResult('list', true, true),
   ...RESULT_SCREENS,
   ...TEST_ROUND_SCREENS,
   bar: BarScreen,

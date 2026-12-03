@@ -1,9 +1,10 @@
 import type { StandInMember } from './standInContract.js';
-export declare const previewUsage = "usage: sk-preview --slug <game> --app <http://127.0.0.1:port> --secret-header <name>\n                  --secret-env <VARIABLE> [--port 4400] [--member <name>:<role>[:host]]...\n                  [--role member|organiser|admin] [--can-host]\n  --slug           the game's name under /games/<slug>/\n  --app            where the game, running in website mode, answers on this computer\n  --secret-header  the header the game trusts the website's proxy by\n  --secret-env     the environment variable holding that header's value, as the game reads it\n  --port           where the preview listens (default 4400)\n  --member         a test member (repeat it): a name of letters, digits, spaces, - and _, the role\n                   (member, organiser or admin) and, after a second colon, the word host where the\n                   member may host. Default: two, \"Preview Host\" (may host) and \"Preview Player\".\n                   With more than one, the preview shows a switch between them at /preview/.\n  --role           one plain member, as before v0.46.0: that role (default member); --can-host\n                   lets that member host. Not together with --member.\nStop it with Ctrl+C.";
+export declare const previewUsage = "usage: sk-preview --slug <game> --app <http://127.0.0.1:port> --secret-header <name>\n                  --secret-env <VARIABLE> [--port 4400] [--member <name>:<role>[:host]]...\n                  [--role member|organiser|admin] [--can-host] [--can-test] [--testers-only]\n  --slug           the game's name under /games/<slug>/\n  --app            where the game, running in website mode, answers on this computer\n  --secret-header  the header the game trusts the website's proxy by\n  --secret-env     the environment variable holding that header's value, as the game reads it\n  --port           where the preview listens (default 4400)\n  --member         a test member (repeat it): a name of letters, digits, spaces, - and _, the role\n                   (member, organiser or admin) and, after a second colon, the word host where the\n                   member may host, tester where they are a tester, or host+tester. Default:\n                   three, \"Preview Host\" (may host), \"Preview Player\" and \"Preview Tester\" (tester).\n                   With more than one, the preview shows a switch between them at /preview/.\n  --role           one plain member, as before v0.46.0: that role (default member); --can-host\n                   lets that member host and --can-test makes them a tester. Not together with\n                   --member.\n  --testers-only   the game's card is \"Coming soon\": the stand-in says so on every request\n                   (x-game-testers-only), so the game admits only testers, hosts and admins.\nStop it with Ctrl+C.";
 export interface PreviewMember {
     readonly name: string;
     readonly role: StandInMember['role'];
     readonly canHost: boolean;
+    readonly canTest?: boolean;
 }
 export interface PreviewSettings {
     readonly slug: string;
@@ -12,6 +13,7 @@ export interface PreviewSettings {
     readonly secret: string;
     readonly port: number;
     readonly members: readonly PreviewMember[];
+    readonly testersOnly?: boolean;
 }
 export declare const DEFAULT_MEMBERS: readonly PreviewMember[];
 export declare function previewSettings(argv: readonly string[], env: Readonly<Record<string, string | undefined>>): PreviewSettings;

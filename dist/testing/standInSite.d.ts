@@ -25,7 +25,9 @@ export interface StandInState {
         readonly members?: readonly StandInMember[];
         readonly sharedCall?: number;
         readonly framed?: string;
+        readonly testersOnly?: readonly string[];
     };
+    readonly testersOnly: Set<string>;
     origin: string;
     chosen: number | null;
 }

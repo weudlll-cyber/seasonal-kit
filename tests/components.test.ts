@@ -47,7 +47,7 @@ describe('the base components', () => {
     expect(bodiesOf('.sk-btn--big')).toMatch(/min-height:\s*64px/);
   });
 
-  it.each(['.sk-field > span', '.sk-chip', '.sk-badge-live'])(
+  it.each(['.sk-field > span', '.sk-chip', '.sk-badge-live', '.sk-test-badge'])(
     'keeps the small text of %s at the floor or above',
     (selector) => {
       expect(bodiesOf(selector)).toMatch(/font-size:\s*max\(var\(--sk-floor-text\),/);

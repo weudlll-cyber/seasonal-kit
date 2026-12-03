@@ -23,6 +23,7 @@ export function authorize(request, member) {
             'x-acting-user-roles': member.role,
             'x-acting-user-email-verified': String(member.emailVerified !== false),
             'x-acting-user-can-host': String(member.role === 'admin' || member.canHost === true),
+            'x-acting-user-can-test': String(member.role === 'admin' || member.canTest === true),
             'x-acting-user-steps': Buffer.from(JSON.stringify(member.steps ?? [])).toString('base64url'),
         },
     };

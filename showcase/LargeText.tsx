@@ -16,7 +16,8 @@
  *                 - `?screen=long-board` and `long-list`: a result with a long reveal and twenty
  *                   placings (v0.49.2); `long-board-docked` and `long-list-docked` the same over
  *                   the docked chat (v0.49.3), with a header and rows of the target's height;
- *                 - `short-result`, `tall-reveal` and `winners` are in ./ResultScreens.
+ *                 - `short-result`, `tall-reveal` and `winners` are in ./ResultScreens;
+ *                   `test-round` and `testers-only` in ./TestRoundScreens (v0.50.0).
  *                 Never shipped.
  * Source:         new in the kit.
  */
@@ -31,6 +32,7 @@ import {
   WebsiteChatFrame,
 } from '../src/react/index.js';
 import { RESULT_SCREENS } from './ResultScreens.js';
+import { TEST_ROUND_SCREENS } from './TestRoundScreens.js';
 
 function Docked(p: { readonly children: ReactNode }): ReactElement {
   return (
@@ -235,6 +237,7 @@ export const LARGE_SCREENS: Readonly<Record<string, () => ReactElement>> = {
   'long-board-docked': longResult('board', true),
   'long-list-docked': longResult('list', true),
   ...RESULT_SCREENS,
+  ...TEST_ROUND_SCREENS,
   bar: BarScreen,
   card: Card,
   round: Round,

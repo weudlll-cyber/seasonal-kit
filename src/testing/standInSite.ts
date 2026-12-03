@@ -36,7 +36,10 @@ export interface StandInState {
     readonly members?: readonly StandInMember[];
     readonly sharedCall?: number;
     readonly framed?: string;
+    // Games whose card is "Coming soon" from the start (since v0.50.0); `setTestersOnly` changes it.
+    readonly testersOnly?: readonly string[];
   };
+  readonly testersOnly: Set<string>;
   origin: string;
   chosen: number | null;
 }

@@ -380,6 +380,7 @@ Each step pins the newest tag; a step never mixes two tags.
 - **v0.49.0** (CHANGELOG, "Migration, per game"; K136): check its fitted screens: where a text is set in `max(var(--sk-floor-text), calc(var(--fit, 1) * Npx))` with an N that is one of the four sizes, the scaled token says the same and the probe accepts it. Only on the owner's word.
 - **v0.49.2** (CHANGELOG, "Migration, per game"; K137): with its next kit move, look at its result at 1024x600 with a 32 px root font: one column, the reveal and the placings each scrolling in their own box. Only on the owner's word.
 - **v0.49.3** (CHANGELOG, "Migration, per game"; K138): its sweep's `IN_THEIR_BOXES` exception for the result placings, which cites K137, can go; then a floor of the first three placings at every size and both fonts. A floor below 3 first rows is no longer allowed. Only on the owner's word.
+- **v0.50.0** (CHANGELOG, "Migration, per game"; K139): test rounds and "Coming soon" (HANDBOOK "Test rounds"). It adopts with production: the test flag per round, the filters, the admin deletes, the badge and the notice; nothing changes before it does. Only on the owner's word.
 
 ## Seasonal Bingo Royale
 
@@ -640,6 +641,7 @@ scrolling at every desktop size, and the chat bar must stay reachable on every p
 - **v0.49.0** (CHANGELOG, "Migration, per game"; K136): move its scaled texts to the scaled tokens, and keep `intendedTextSizes` only for what an owner decision names (the ball number, K18). Only on the owner's word.
 - **v0.49.2** (CHANGELOG, "Migration, per game"; K137): with its next kit move, look at its result at 1024x600 with a 32 px root font: one column, the reveal and the placings each scrolling in their own box. Only on the owner's word.
 - **v0.49.3** (CHANGELOG, "Migration, per game"; K138): with its next kit move, its sweep floors the result's first three placings at every size and both fonts (`first: true`, least 3, with and without the docked chat); a result floor below 3 first rows is no longer allowed.
+- **v0.50.0** (CHANGELOG, "Migration, per game"; K139): test rounds and "Coming soon" (HANDBOOK "Test rounds"). It has live data: the test flag is a new column that defaults to false for every existing round, so no existing round becomes a test round; the rest with production. Only on the owner's word.
 
 ## Seasonal Cases (`seasonal-cases`, branch `proto/cases-v1`)
 
@@ -847,6 +849,7 @@ A show that has reached its result: website mode has no "Fill with bots" and no 
 - **v0.49.0** (CHANGELOG, "Migration, per game"; K136): replace the scaled `Npx` bases of the fitted screens (`board.css:31`, `scoreboard.css:21`, `case.css:188` and the like) by `--sk-fit-font-size-small`, `-body`, `-lead` or `-title`, and drop the `OWN_SIZES` list of `e2e/screens.spec.ts` (the 28 elements the probe reported). A size that is none of the four tokens at the screen's scale is reported, as it should be. Only on the owner's word.
 - **v0.49.2** (CHANGELOG, "Migration, per game"; K137): with its next kit move, look at its result at 1024x600 with a 32 px root font: one column, the reveal and the placings each scrolling in their own box. Only on the owner's word.
 - **v0.49.3** (CHANGELOG, "Migration, per game"; K138): with its next kit move, its sweep floors the result's first three placings at every size and both fonts (`first: true`, least 3, with and without the docked chat); a result floor below 3 first rows is no longer allowed.
+- **v0.50.0** (CHANGELOG, "Migration, per game"; K139): test rounds and "Coming soon" (HANDBOOK "Test rounds"). It adopts with production, as above. Only on the owner's word.
 
 ## Seasonal Party (`seasonal-spirits`, branch `proto/sumo`)
 
@@ -986,6 +989,7 @@ adopts it.
 - **v0.49.0** (CHANGELOG, "Migration, per game"): nothing until it takes the kit; then a fitted screen's text uses the scaled tokens (K136), and a list of its own scaled sizes goes.
 - **v0.49.2** (CHANGELOG, "Migration, per game"; K137): with its next kit move, look at its result at 1024x600 with a 32 px root font: one column, the reveal and the placings each scrolling in their own box. Only on the owner's word.
 - **v0.49.3** (CHANGELOG, "Migration, per game"; K138): with its next kit move, its sweep floors the result's first three placings at every size and both fonts (`first: true`, least 3, with and without the docked chat); a result floor below 3 first rows is no longer allowed.
+- **v0.50.0** (CHANGELOG, "Migration, per game"; K139): test rounds and "Coming soon" (HANDBOOK "Test rounds"). It adopts with production, as above. Only on the owner's word.
 
 ## What `.sk-dense-list` needs (every game)
 

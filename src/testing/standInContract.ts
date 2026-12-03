@@ -8,7 +8,8 @@
  *                   `GET /api/games/<slug>/authorize`: 405 for another method; 403 without a known
  *                   `X-Original-Method`, or for a state-changing one whose `Origin` is not the
  *                   website's; else 204, never 401: a member's six `X-Acting-User*` headers
- *                   (steps as base64url of compact JSON) or `X-Acting-Guest: true` alone;
+ *                   (steps as base64url of compact JSON; since v0.50.0 a seventh, `X-Acting-User-
+ *                   Can-Test`) or `X-Acting-Guest: true` alone;
  *                 - `seasonFeed(now)`: the public season feed, version 1;
  *                 - `accountFeed(since)` (since v0.46.0): the account-changes feed with nothing in
  *                   it, in the website's shape, so a game that follows it logs no failure;
@@ -33,6 +34,8 @@ export interface StandInMember {
   readonly role: 'member' | 'organiser' | 'admin';
   // Whether this member may host the game; an admin always may.
   readonly canHost?: boolean;
+  // Whether this member is a tester for the game (since v0.50.0, K139); an admin always is.
+  readonly canTest?: boolean;
   // Whether the website verified their e-mail (since v0.36.0); left out: verified.
   readonly emailVerified?: boolean;
   readonly steps?: readonly Step[];
@@ -77,6 +80,7 @@ export function authorize(
       'x-acting-user-roles': member.role,
       'x-acting-user-email-verified': String(member.emailVerified !== false),
       'x-acting-user-can-host': String(member.role === 'admin' || member.canHost === true),
+      'x-acting-user-can-test': String(member.role === 'admin' || member.canTest === true),
       'x-acting-user-steps': Buffer.from(JSON.stringify(member.steps ?? [])).toString('base64url'),
     },
   };

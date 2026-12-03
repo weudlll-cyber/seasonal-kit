@@ -16,7 +16,7 @@ export { FailureBrake } from './failureBrake.js';
 export { HEALTH_PATHS, readiness } from './health.js';
 export { isPublicAddress } from './guardedAddress.js';
 export { FetchRefused, guardedFetch } from './guardedFetch.js';
-export { IDENTITY_HEADERS, identityFrom, isWebsiteGuest, mappedRoles, websiteSignInCheck, } from './identity.js';
+export { IDENTITY_HEADERS, identityFrom, isWebsiteGuest, mappedRoles, mayEnter, mayJoinTestRound, testersOnlyFrom, websiteSignInCheck, } from './identity.js';
 export { OPEN_ROUNDS_CACHE_CONTROL, openRoundsPage, } from './openRounds.js';
 export { RateLimiter } from './rateLimit.js';
 export { looksLikeRecoveryCode, newRecoveryCodes, recoveryHash, recoveryLookups, recoveryMatches, } from './recoveryCodes.js';

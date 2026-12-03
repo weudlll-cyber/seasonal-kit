@@ -58,6 +58,13 @@ export { usePanels, type Panels } from './usePanels.js';
 export { ResultFrame, type ResultFrameProps } from './ResultFrame.js';
 export { SeasonIcon, type SeasonIconProps } from './SeasonIcon.js';
 export { StartCard, type Season, type StartCardProps } from './StartCard.js';
+export {
+  TestBadge,
+  TestersOnlyNotice,
+  TestRoundSwitch,
+  type TestersOnlyNoticeProps,
+  type TestRoundSwitchProps,
+} from './TestRound.js';
 export { ThemeToggle, useShownTheme, useTheme } from './theme.js';
 export { useDisclosure, type Disclosure } from './useDisclosure.js';
 export { useDockReserve } from './useDockReserve.js';

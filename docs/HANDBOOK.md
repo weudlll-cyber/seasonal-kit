@@ -457,6 +457,42 @@ running Vite keeps serving the old pre-bundled kit.
 - **Guarded fetch:** `guardedFetch` and `isPublicAddress` for every call a server makes to an address
   it was handed (K62).
 
+## Test rounds (K139)
+
+Owner decisions of 2026-12-03, for every game. A test round lets the owner try the real game while it is public, and before it is.
+
+**The rules**
+
+- A host or an admin can start a round marked as a test round, in any game, also while real rounds run. The marking is chosen at start (default off) and never changes afterwards.
+- Testers are granted per game by a website admin, like "May host". Only testers, hosts and admins see and join a test round; for everyone else it does not exist: not listed, not joinable (a join link answers as an unknown round).
+- Every screen of a test round shows the "TEST" badge.
+- A test round counts nowhere: no leaderboard, no stats, no member-profile result (the member-summary route) and never the public open-rounds feed.
+- An admin can delete one test round or all test rounds of a game at once. Deleting never touches a round that is not a test round.
+- While the game's card on the website is "Coming soon", the game admits only testers, hosts and admins; everyone else sees the notice.
+
+**What the website sends** (two headers on every request it passes to a game; a missing header is `false`, which is today's behaviour):
+
+| Header                   | Value              | Meaning                                                                |
+| ------------------------ | ------------------ | ---------------------------------------------------------------------- |
+| `x-acting-user-can-test` | `"true"`/`"false"` | The account is a tester for this game; an admin is `"true"`.           |
+| `x-game-testers-only`    | `"true"`/`"false"` | The game's card is "Coming soon". It comes with a guest's request too. |
+
+**What the kit gives** (`@seasonal/kit/server`, `/react`, `/testing`; all additive, nothing changes until a game uses them):
+
+- `identityFrom` reads the headers into `canTest` and `testersOnly` (exactly `"true"`; a joined repeat fails closed), and `mappedRoles` gives `tester` beside `game_admin` and `organizer`. `testersOnlyFrom(headers)` reads the second header where there is no identity (a guest).
+- `mayJoinTestRound(identity)`: a tester, a host or an admin, never a plain member or a guest. `mayEnter(identity)` (or `mayEnter(identity, testersOnlyFrom(headers))`): everyone while the game is not testers-only; only those three while it is, a guest never.
+- `TestBadge`, `TestersOnlyNotice` and `TestRoundSwitch` (React). The kit has no host controls of its own, so the switch is for the game's own start controls.
+- The stand-in and `sk-preview`: a "Preview Tester" member, `--can-test`, `--testers-only` and `setTestersOnly`, so a game tries both sides locally (OPERATIONS).
+
+**What each game does itself** (the kit cannot: it is the game's data):
+
+- **Store** a test flag on each round, set when the round is created and never updated, default `false` (existing rounds are `false`). A start request carries the host's choice; only a host or an admin may make it `true`.
+- **Filter**, in the query and not in the view: the leaderboards, the stats, the member-summary route and the open-rounds feed leave test rounds out for everyone, testers included. Any list of rounds (lobby, history, admin) shows a test round only to a tester, a host or an admin, and every route by round id answers as for an unknown round to anyone else (`mayJoinTestRound`).
+- **Show** the `TestBadge` on every screen of a test round (start card `badge`, result `lines`, the game bar's `lead`), and the `TestersOnlyNotice` in place of the game wherever `mayEnter` says no, for the page and the API alike.
+- **Delete**: an admin action for one test round and one for all test rounds of the game, both with `WHERE test` in the statement, so a round that is not a test round cannot be reached; ask for a confirmation, and test it with a real round in the same table.
+- **Test**, at least: a test round absent from every public list and total; a plain member and a guest refused a test round by id; the delete leaving a real round untouched; the notice with `x-game-testers-only: true` for a member who is no tester.
+- **Backups** need nothing special: a test round is a row like any other, and a restore brings it back as it was.
+
 ## Before production
 
 A game goes onto the real server only after a review and a rehearsal (Bingo's move onto the

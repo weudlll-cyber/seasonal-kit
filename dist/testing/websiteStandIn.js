@@ -36,8 +36,10 @@
  */
 import http, {} from 'node:http';
 import { checkOpenRounds } from './standInContract.js';
-import { appHeaders, forward, forwardUpgrade } from './standInProxy.js';
+import { appHeaders, forward, forwardUpgrade, } from './standInProxy.js';
 import { asked, send, targetOf, website } from './standInSite.js';
+// Whether this game's card says "Coming soon" (since v0.50.0).
+const soon = (state, target) => state.testersOnly.has(target.base.slice('/games/'.length));
 function handle(state, request, response) {
     const url = new URL(request.url ?? '/', 'http://stand-in');
     if (website(state, request, url, response))
@@ -47,7 +49,7 @@ function handle(state, request, response) {
         send(response, 404, 'text/plain', 'not found');
         return;
     }
-    const headers = appHeaders(request, target, () => asked(state, request, request.method));
+    const headers = appHeaders(request, target, () => asked(state, request, request.method), soon(state, target));
     if ('redirect' in headers && typeof headers.redirect === 'string') {
         response.writeHead(302, { location: headers.redirect }).end();
         return;
@@ -60,7 +62,7 @@ function upgrade(state, request, socket) {
         socket.destroy();
         return;
     }
-    const headers = appHeaders(request, target, () => asked(state, request, request.method));
+    const headers = appHeaders(request, target, () => asked(state, request, request.method), soon(state, target));
     if ('redirect' in headers && typeof headers.redirect === 'string')
         socket.destroy();
     else
@@ -77,7 +79,12 @@ async function readOpenRounds(state, slug, publicOrigin = state.origin.replace(/
     return checkOpenRounds(await answer.json(), publicOrigin, Date.now());
 }
 export async function startWebsiteStandIn(options) {
-    const state = { options, origin: '', chosen: null };
+    const state = {
+        options,
+        origin: '',
+        chosen: null,
+        testersOnly: new Set(options.testersOnly ?? []),
+    };
     const server = http.createServer((request, response) => {
         handle(state, request, response);
     });
@@ -98,6 +105,12 @@ export async function startWebsiteStandIn(options) {
         origin: state.origin,
         signInAs: (memberId) => {
             state.chosen = memberId;
+        },
+        setTestersOnly: (slug, on) => {
+            if (on)
+                state.testersOnly.add(slug);
+            else
+                state.testersOnly.delete(slug);
         },
         sessionCookie: (memberId) => ({ name: 'se.sid', value: String(memberId), url: state.origin }),
         openRounds: (slug, publicOrigin) => readOpenRounds(state, slug, publicOrigin),

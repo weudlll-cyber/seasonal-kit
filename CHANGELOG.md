@@ -7,6 +7,28 @@ applies it.
 
 ## [Unreleased]
 
+## [0.49.1] - 2026-12-03
+
+The result headline is never cut (Seasonal Cases SC-N18), and Seasonal Mini Games' findings of
+2026-12-03 on v0.48.0.
+
+### Fixed
+
+- **The result's headline is never cut** (SC-N18). Beside the proof (`.sk-result-proof`, up to
+  24 rem) the headline's column was what the head had left: 77 px at a 32 px root font on 1024x600,
+  so the two-line clamp cut "The winners" to "The w…", and the container query that lifts the clamp
+  measures the head, not the headline's column. Now, where the result is narrower than 42 rem (a
+  24 rem proof and 18 rem for the headline, in the text's own rem), the proof goes under the
+  headline in one column instead of narrowing it. At 16 px on the wide sizes (from 900 px, always
+  wider than 672 px) nothing changes. The dense variant has its own head and is not touched.
+  `showcase/resultHead.spec.ts`: 1024x600 and 320x568 at 32 px (headline whole, proof whole under
+  it), 1280x720 and 1920x950 at 16 px (proof beside it), axe clean.
+
+### Migration, per game (piece 1)
+
+- Every game with the result frame takes it with its next task; nothing to change. Seasonal Cases
+  drops its named allowance for the cut headline (its BACKLOG 90).
+
 ## [0.49.0] - 2026-12-02
 
 Scaled text tokens for fitted screens, so the probe's text-size rule and `css/fit.css` agree for

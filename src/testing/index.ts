@@ -2,7 +2,8 @@
  * @file   src/testing/index.ts
  * @brief  The `@seasonal/kit/testing` entry: what a game's own Vitest and Playwright suites use.
  *
- * Responsibility: name the test tools: the sizes, the theme switch, the screenshots of a look,
+ * Responsibility: name the test tools (`captureScreens`, since v0.51.0, K140: the screens as images for
+ *                 the compare tool): the sizes, the theme switch, the screenshots of a look,
  *                 the probe and the sweep, the load check's measuring helpers, the website's
  *                 stand-in and its local preview (`startPreview`, since v0.46.0), the container hardening check, the privacy data list's check, and the
  *                 static guards for colours, token contrast and text size. Test code only:
@@ -32,6 +33,12 @@ export {
   type Size,
   type Theme,
 } from './screens.js';
+export {
+  captureScreens,
+  COMPARE_SIZES,
+  type CaptureEntry,
+  type CaptureOptions,
+} from './compareCapture.js';
 export { findPrivacyGaps } from './privacyData.js';
 export {
   probe,

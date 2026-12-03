@@ -7,6 +7,49 @@ applies it.
 
 ## [Unreleased]
 
+## [0.51.0] - 2026-12-03
+
+Before/after images on every kit adoption, deleted again after the merge (owner decision
+2026-12-03, K140). Additive: nothing changes in a game until it adopts.
+
+### Added
+
+- **`sk-compare`** (a new bin, next to `sk-preview`). `sk-compare --game <game> --run "<capture
+command>" [--build "<build command>"] [--base <ref>] [--repo <folder>]` makes a plain temporary
+  clone of the game's repository at `--base` (default `origin/master`; no git worktree), builds and
+  runs the game's capture command in the clone (old kit) and in the working tree (the adoption
+  branch, new kit), compares the two and prints the folder and the count of changed screens. It
+  opens no database of its own and stops only the processes it started (a whole tree, on Windows
+  too). `sk-compare --clean <game>` deletes the game's folder, `SeasonalCompare` when it is then
+  empty and the clone, says each, and ends non-zero naming what it could not delete. A failed run
+  deletes what it made.
+- **`captureScreens(page, screens, { out })`** (`@seasonal/kit/testing`): the game's own capture test
+  calls it with the screens its sweep already declares (`SweepScreen`, with their setups and the
+  stand-in's states). It takes each screen at 1920x950 and 390x844, at a 16 px root font, in
+  light, walking them as the sweep does (`unitsOf`, `setupGroups`, `applyTheme`, `motionEnded`,
+  the `sk-root-font` event). Each screen is taken twice a moment apart: one that differs from
+  itself (a clock, a timer, a random value) is "not comparable", with that reason, never "changed".
+  `COMPARE_SIZES` is exported.
+- **The comparison**: a pixel differs where a colour channel is more than 48 (of 255) away and a
+  screen is changed from 16 differing pixels (`PIXEL_DELTA`, `MIN_PIXELS`: anti-aliasing is below
+  both). For each changed screen one image, old and new side by side with the changed area
+  outlined, and an `index.md` listing changed, unchanged and not comparable screens. A PNG
+  reader and writer on Node's own zlib: no dependency.
+- **Where it goes**: `C:\Users\<owner>\SeasonalCompare\<game>\<kit-version>\` (a temp folder on Linux
+  and CI), outside every repository, never committed or uploaded. A new comparison first deletes the
+  previous one of the same game, so one exists per game. The tool writes nowhere else.
+- HANDBOOK "Before/after images of a kit adoption (K140)" and row 8 of "A big move"; DECISIONS K140.
+- `showcase/compare.spec.ts`: identical screens unchanged, a moved box changed and outlined, a
+  running clock and a screen that does not open not comparable, a setup per size.
+
+### Migration, per game
+
+Additive. With its next kit adoption (and every one after) a game has one browser test that calls
+`captureScreens` with its sweep's screens, and the adoption step (a) runs `sk-compare` and tells the
+owner the folder and the changed screens, (b) does not release before the owner has looked, and (c)
+after the merge runs `sk-compare --clean <game>` and reports "comparison folder deleted" or what is
+left: an adoption is not done until that line is in its report.
+
 ## [0.50.1] - 2026-12-03
 
 The first three placings are wholly in view by their real height (Seasonal Cases SC-N22; owner

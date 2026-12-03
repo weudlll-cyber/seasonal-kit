@@ -120,6 +120,34 @@ line.
 | 5. Line counts (before and after per file, removed, moved out, noticed but left) come once, at the hand-over, for the whole branch against `master`.                                                                                                                                                                                                                                                                                                                                                                                                            | review      |
 | 6. One written report: the night sheet or the branch's report file holds the fixes, exemptions, decisions and kit findings once. The final message gives only the pushed commits, the CI result, the open questions with a proposal, new kit findings and the report's path.                                                                                                                                                                                                                                                                                    | review      |
 | 7. A rehearsal covers only what the change can have altered: first list what changed in those paths (the CHANGELOG and the diff, `file:line`), then rehearse those. Nothing changed there: no rehearsal.                                                                                                                                                                                                                                                                                                                                                        | review      |
+| 8. **A kit adoption makes before/after images and deletes them after the merge** (K140, owner decision of 2026-12-03, every game): `sk-compare` shows what changed visibly, old kit against new, before the game's release goes to the server; the owner looks; after the merge `sk-compare --clean <game>`. An adoption is not done until its report says "comparison folder deleted" (or what is left); `sk-compare --clean <game>` exits 0.                                                                                                                  |
+
+### Before/after images of a kit adoption (K140)
+
+Owner decision of 2026-12-03, for every game. The sweep checks that things fit; this shows what changed.
+
+**What it makes.** For each screen the game's sweep declares, at 1920x950 and 390x844, at a 16 px root font, in light: one picture on the game's current `master` (the old kit) and one on the adoption branch (the new kit). Each pair is compared pixel by pixel; the owner gets only the screens that changed visibly, one image each, old on the left and new on the right, the changed area outlined, and a short `index.md` that lists changed, unchanged and not comparable screens. A pixel differs where a colour channel is more than 48 (of 255) away, and a screen is changed from 16 differing pixels: the faint fringe anti-aliasing leaves on a glyph's edge is below both (`PIXEL_DELTA`, `MIN_PIXELS` in `src/testing/compareImages.ts`; the tool's numbers, nothing the owner sets). A screen that changes by itself (a clock, a timer, a random value the stand-in does not pin) is "not comparable", with that reason, never "changed": each screen is taken twice a moment apart and the two must agree.
+
+**Where it goes.** `C:\Users\<owner>\SeasonalCompare\<game>\<kit-version>\` (the pattern of the backup standard, K133; a temp folder on Linux and CI): outside every repository, never committed, never a CI artifact. A new comparison first deletes the previous one of the same game, so at most one exists per game. The tool writes only there and in its temporary clone (`<temp>/SeasonalCompareClone/<game>`).
+
+**The game declares one thing:** a browser test (its capture command) that takes the screens its sweep already lists and calls the kit:
+
+```ts
+import { captureScreens } from '@seasonal/kit/testing';
+
+test('capture for sk-compare', async ({ page }) => {
+  await captureScreens(page, SWEEP_SCREENS, { out: process.env.SK_COMPARE_OUT ?? '' });
+});
+```
+
+It runs on the game's stand-in and its test database like its other browser tests (K125, K127); the tool opens no database and stops only the processes it started.
+
+**The adoption step, in this order:**
+
+1. On the adoption branch, with the new kit installed: `pnpm exec sk-compare --game <game> --build "<the game's build>" --run "<its capture command>"` (`--base` is the old state, default `origin/master`; no git worktree: a plain temporary clone is made and deleted). It prints the folder and the count of changed screens.
+2. Tell the owner the folder and the changed screens. **Do not release before the owner has looked.**
+3. After the merge: `pnpm exec sk-compare --clean <game>`. It deletes the game's folder (and `SeasonalCompare` when that is then empty) and any clone, says each, and ends non-zero naming what it could not delete.
+4. The adoption's report ends with the line **comparison folder deleted**, or what is left. Without that line the adoption is not done.
 
 **The sweep, what to know and what a game declares** (K115, K116, K118, K122):
 

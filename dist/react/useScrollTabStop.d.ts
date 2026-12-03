@@ -4,7 +4,8 @@
  *
  * Responsibility: a watched element gets `tabindex="0"` while it scrolls: its content is taller
  *                 than it and its computed `overflow-y` lets it (`auto` or `scroll`; since
- *                 v0.39.1, a clipped or showing overflow is no scrolling). It has none otherwise,
+ *                 v0.39.1, a clipped or showing overflow is no scrolling), or, since v0.49.3, its
+ *                 content is wider than it and its `overflow-x` lets it. It has none otherwise,
  *                 so a screen at rest has no extra stop (axe `scrollable-region-focusable`,
  *                 WCAG 2.1.1). The hook looks again when the box's size changes and when its
  *                 content, style or class does (the screen's scale, a new line). The hook answers

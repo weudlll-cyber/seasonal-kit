@@ -146,3 +146,45 @@ describe('useScrollTabStop', () => {
     });
   });
 });
+
+// A box whose content is only wider than it: 100 px wide, its content `data-wide` (v0.49.3).
+function Sideways(p: { readonly overflowX: string; readonly wide: number }): ReactElement {
+  const box = useScrollTabStop();
+  return (
+    <div
+      ref={box}
+      data-testid="box"
+      data-wide={p.wide}
+      style={{ overflowX: p.overflowX as CSSProperties['overflowX'] }}
+    />
+  );
+}
+
+describe('useScrollTabStop on the sideways axis (v0.49.3)', () => {
+  beforeEach(() => {
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(100);
+    vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockImplementation(function wide(
+      this: Element,
+    ) {
+      return Number(this.getAttribute('data-wide') ?? 100);
+    });
+  });
+
+  it.each(['auto', 'scroll'])('is a Tab stop for a wide box with overflow-x %s', (overflowX) => {
+    render(<Sideways overflowX={overflowX} wide={300} />);
+    expect(stop()).toBe('0');
+  });
+
+  it.each([
+    ['hidden', 300],
+    ['visible', 300],
+    ['auto', 100],
+    ['auto', 101],
+  ])(
+    'is none for overflow-x %s and a content %s px wide: nothing to scroll to',
+    (overflowX, wide) => {
+      render(<Sideways overflowX={overflowX} wide={wide} />);
+      expect(stop()).toBeNull();
+    },
+  );
+});

@@ -4,7 +4,8 @@
  *
  * Responsibility: a watched element gets `tabindex="0"` while it scrolls: its content is taller
  *                 than it and its computed `overflow-y` lets it (`auto` or `scroll`; since
- *                 v0.39.1, a clipped or showing overflow is no scrolling). It has none otherwise,
+ *                 v0.39.1, a clipped or showing overflow is no scrolling), or, since v0.49.3, its
+ *                 content is wider than it and its `overflow-x` lets it. It has none otherwise,
  *                 so a screen at rest has no extra stop (axe `scrollable-region-focusable`,
  *                 WCAG 2.1.1). The hook looks again when the box's size changes and when its
  *                 content, style or class does (the screen's scale, a new line). The hook answers
@@ -25,9 +26,12 @@ import { useCallback, useEffect, useRef, type RefCallback, type RefObject } from
 function watch(el: HTMLElement, name: () => string | undefined): (() => void) | undefined {
   if (typeof ResizeObserver === 'undefined') return undefined;
   const update = (): void => {
-    // A pixel of rounding is no scrolling; nor is content a box cuts or lets show.
+    // A pixel of rounding is no scrolling; nor is content a box cuts or lets show. A box scrolls
+    // on either axis (since v0.49.3): sideways only, a wide table in a narrow box, is a stop too.
+    const style = getComputedStyle(el);
     const scrolls =
-      el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY);
+      (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(style.overflowY)) ||
+      (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(style.overflowX));
     if (scrolls) el.tabIndex = 0;
     else el.removeAttribute('tabindex');
     // A box given a name is a named region only while it is a stop (a stop with no role and no

@@ -7,9 +7,46 @@ applies it.
 
 ## [Unreleased]
 
+## [0.49.3] - 2026-12-03
+
+At least the first three placings are wholly in view (owner decision 2026-12-03, K138; Seasonal
+Mini Games' PR #62 on v0.49.2).
+
+### Fixed
+
+- **The result shows its first three placings at every sweep size** (K138). With the docked chat at
+  1024x600 and a 16 px root font the placings box got only its 3 rem floor: the header showed and no
+  row. Now the placings' floor is a header and three rows (4 rows of the larger of 44 px and
+  1.5 rem, and the gap), so the reveal gives up height first, down to its 4 rem. The one-column form
+  (K137, below 42 rem) now holds on a phone too, and the large-text rule of v0.47.0 that let a
+  result's first part grow no longer lifts it: a result with a reveal that is a page of its own is
+  one screen high at every width, its reveal and placings scrolling inside their own boxes (the
+  reveal's tab stop since v0.48.1). The list layout with a reveal is bounded the same way. A panel,
+  and a result without a reveal, keep today's heights. Where head, the reveal's 4 rem and three rows
+  do not fit, the rows are kept and the result scrolls to them, at that size only: at 320x568 and a
+  32 px root font (the third row ends 94 px below the window, 142 px below the docked part's end)
+  and the docked 1024x600 at 32 px (32 px).
+- **A box that scrolls sideways is a Tab stop too** (`useScrollTabStop`): a content wider than the
+  box with `overflow-x` `auto` or `scroll` counts, as a taller one with `overflow-y` did.
+  Unit-tested for a box that scrolls only sideways.
+
 ### Documentation
 
-- **The form for a part inside and outside a fitted root** (Seasonal Cases SC-N20): `font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body))`, named in `css/fit.css` and the HANDBOOK. No code changes.
+- **The form for a part inside and outside a fitted root** (Seasonal Cases SC-N20): `font-size:
+var(--sk-fit-font-size-body, var(--sk-font-size-body))`, named in `css/fit.css` and the HANDBOOK.
+- **The sweep template's header** says how to find a copy made before v0.49.1 that has the `checks`
+  input and not the step that hands it on.
+- **The v0.49.1 entry** no longer carries the wrong first statement about the bundle's checksum and
+  its correcting parenthesis; only the correct rule remains.
+- K138 in `docs/DECISIONS.md` and HANDBOOK "A screen meant to fit".
+
+### Migration, per game
+
+Every game with the result frame takes it with its next kit move and checks, at every sweep size,
+16 px and 32 px, with and without the docked chat, that its first three placings are wholly in view
+(`floors` with `first: true`, least 3). A game's own result floor below 3 first rows is no longer
+allowed; a game may ask for more. Mini Games: the sweep's `IN_THEIR_BOXES` exception for the result
+placings, which cites K137, can go.
 
 ## [0.49.2] - 2026-12-03
 
@@ -62,11 +99,9 @@ The result headline is never cut (Seasonal Cases SC-N18), and Seasonal Mini Game
   are now staged and given their modes by name (scripts `u=rwx,go=rx`, other files `u=rw,go=r`),
   with owner and group 0, one mtime, sorted names and no name or time in the gzip header.
   `ops/test/ops-bundle.test.sh` builds it from two checkouts with other modes: one checksum.
-  **Correction, found when the tag was proved:** the value is the one the earlier assets
-  (v0.48.0 to v0.49.0, built with 755) already carry, `69701f77…`: a game that pinned an asset's
-  checksum keeps its pin, and only one that pinned a value computed from a Linux checkout (644)
-  re-pins, once, to this value. (The text first written here, "a new checksum, every game
-  re-pins", was wrong.)
+  The checksum is the one the earlier assets (v0.48.0 to v0.49.0, built with 755) already carry,
+  `69701f77…`: a game that pinned an asset's checksum keeps its pin, and only one that pinned a
+  value computed from a Linux checkout (644) re-pins, once, to this value.
 
 ### Added
 

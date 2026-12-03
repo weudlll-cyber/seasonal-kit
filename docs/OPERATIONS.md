@@ -622,7 +622,24 @@ jobs:
       dry_run: true
 ```
 
-Run it from the Actions tab, on a branch or on master. The kit proves the dry run on its own
+Run it from the Actions tab, on a branch or on master. **Only a workflow that is on the default
+branch, or that has run once, is offered there and by `gh workflow run`** (GitHub answers 404
+otherwise, also for a workflow that exists on your branch), so the first run needs another way in:
+a `pull_request` trigger on the game's release workflow itself, path-filtered to the workflow, the
+Dockerfile and what it copies, in dry-run mode. The branch that adds the workflow runs it from its
+pull request; once it is merged (or has run), `workflow_dispatch` works as above.
+
+```yaml
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/release-dry.yml'
+      - 'Dockerfile'
+# …the job as above, with `dry_run: true`: nothing is pushed, signed or tagged on a pull request.
+```
+
+The kit proves the dry run on its own
 pull requests with the test image (`release-image-dry-test.yml`): it fails if a package of the dry
 image exists afterwards. (A tag cannot be written: the workflows hold `contents: read`.)
 
@@ -663,10 +680,19 @@ therefore carries two files as release assets:
   under the same relative paths as in the package;
 - `seasonal-kit-ops-vX.Y.Z.tar.gz.sha256`: its SHA-256, in `sha256sum -c` form.
 
-The archive is reproducible (`scripts/ops-bundle.sh`: sorted names, fixed times and owner, no time
-in the gzip header), so a game can compute the checksum itself from a checkout of the tag instead
-of trusting the asset, and the checksum stays the same across the tags where `image.sh` does not
-change. Nothing is signed and no key exists (K109): **the installer pins the checksum**. The pin is
+The archive is reproducible (`scripts/ops-bundle.sh`: sorted names, fixed times, owner and modes,
+no time in the gzip header), so a game can compute the checksum itself from a checkout of the tag
+instead of trusting the asset, and the checksum stays the same across the tags where `image.sh`
+does not change. Since v0.49.1 the modes are the bundle's own (scripts `rwxr-xr-x`, other files
+`rw-r--r--`), not the checkout's: before it, git's 644 on a Windows or Linux checkout and the
+755 of the asset gave two checksums for one content (the v0.48.0 and v0.48.1 assets; **the v0.49.1
+asset's checksum is a new one: re-pin once**). `ops/test/ops-bundle.test.sh` builds it from two
+checkouts with different modes and compares.
+
+**The script ships in the package (since v0.49.1).** A game that checks its pin in its own
+`verify` calls the kit's script instead of rebuilding the `tar` line (the call is in ADOPTION,
+"Checking the ops bundle's pin"): `bash node_modules/@seasonal/kit/scripts/ops-bundle.sh vX.Y.Z
+"$(mktemp -d)"`. It needs GNU tar, gzip and sha256sum (a Linux runner has them). Nothing is signed and no key exists (K109): **the installer pins the checksum**. The pin is
 a line in the game's own repository, changed in the same reviewed PR that moves the kit's version,
 so a changed bundle is a change someone read. A download is only as trusted as that pin. The lines also refuse a pin that is not one
 64-digit checksum, give up after two minutes and take no more than a megabyte.

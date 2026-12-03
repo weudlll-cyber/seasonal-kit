@@ -133,6 +133,7 @@
     "ops/lib/website-route.sh",
     "ops/pull-backups.sh",
     "ops/pull-backups.ps1",
+    "scripts/ops-bundle.sh",
     "seasons"
   ]
 }

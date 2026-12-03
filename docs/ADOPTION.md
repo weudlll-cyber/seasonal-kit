@@ -1002,6 +1002,22 @@ fails on a high or critical finding or a scan that could not run, and never on Z
 its own blocking image check until it has switched, in the order docs/OPERATIONS.md "Security
 scans" gives (since v0.48.0).
 
+## Checking the ops bundle's pin (every game that pins it, since v0.49.1)
+
+A game that pins the ops bundle's checksum (`SK_OPS_SHA256`, OPERATIONS "The ops bundle") checks
+the pin in its own `verify` by building the bundle from the installed kit with the kit's script,
+not with a `tar` line of its own (the script ships in the package since v0.49.1):
+
+```sh
+dir=$(mktemp -d)
+bash node_modules/@seasonal/kit/scripts/ops-bundle.sh "v$(node -p "require('@seasonal/kit/package.json').version")" "$dir"
+cut -d' ' -f1 "$dir"/seasonal-kit-ops-v*.tar.gz.sha256
+```
+
+The last line prints the checksum to compare with the pin. It is the same on every checkout and
+operating system (the archive's modes are its own), and the same across kit versions where
+`image.sh` is unchanged. It needs GNU tar, gzip and sha256sum: run it on a Linux runner.
+
 ## Renovate and the kit (every game, since v0.48.0)
 
 The kit ships no Renovate template for a game: `renovate.json` of this repository is the kit's own.

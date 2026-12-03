@@ -24,10 +24,33 @@ The result headline is never cut (Seasonal Cases SC-N18), and Seasonal Mini Game
   `showcase/resultHead.spec.ts`: 1024x600 and 320x568 at 32 px (headline whole, proof whole under
   it), 1280x720 and 1920x950 at 16 px (proof beside it), axe clean.
 
-### Migration, per game (piece 1)
+- **The ops bundle is reproducible on every checkout** (Mini Games, CI run 46997707666).
+  `scripts/ops-bundle.sh` took the file mode of the checkout (git holds `image.sh` as 644; the
+  v0.48.0 asset had `rwxr-xr-x`), so the checksum differed between Windows and Linux. The files
+  are now staged and given their modes by name (scripts `u=rwx,go=rx`, other files `u=rw,go=r`),
+  with owner and group 0, one mtime, sorted names and no name or time in the gzip header.
+  `ops/test/ops-bundle.test.sh` builds it from two checkouts with other modes: one checksum.
+  **The checksum of the v0.49.1 asset is a new one (once): every game that pins the bundle
+  re-pins.**
 
-- Every game with the result frame takes it with its next task; nothing to change. Seasonal Cases
-  drops its named allowance for the cut headline (its BACKLOG 90).
+### Added
+
+- **`scripts/ops-bundle.sh` is in the package** (`files`), so a game's own `verify` calls the
+  kit's script to check its pin instead of rebuilding the `tar` line (ADOPTION, "Checking the ops
+  bundle's pin").
+
+### Changed
+
+- OPERATIONS "A dry run": `gh workflow run` and the Actions tab only offer a workflow that is on
+  the default branch or has run once (404 otherwise); the way to a first run is a `pull_request`
+  trigger on the game's release workflow, path-filtered to it and the Dockerfile, in dry-run mode.
+
+### Migration, per game
+
+- Every game with the result frame takes the headline fix with its next task; nothing to change.
+  Seasonal Cases drops its named allowance for the cut headline (its BACKLOG 90).
+- Every game that pins the ops bundle re-pins to the v0.49.1 checksum (one time); Mini Games lets
+  its own `tar` line go and calls the kit's script.
 
 ## [0.49.0] - 2026-12-02
 

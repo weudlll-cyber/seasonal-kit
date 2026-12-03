@@ -882,6 +882,14 @@ release asset (`69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8
 the value of the v0.48.0 to v0.49.0 assets. The scratch consumers were made in the session's own
 scratch folder this time, not under `/tmp`.
 
+## v0.49.2, with npm (2026-12-03, the tag itself)
+
+One scratch consumer in the session's scratch folder, with npm and `--ignore-scripts`, installed
+`#v0.49.2` (merge `f4ece42`) and read the installed files: version 0.49.2, the one-column rule in
+`css/frames.css` and the placings box in `dist/react/ResultFrame.js`. It passed (on Windows). Only
+npm this time: the change is CSS and one component, with no new file in the package. The release
+asset's checksum is again `69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

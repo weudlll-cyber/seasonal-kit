@@ -12,7 +12,9 @@
  *                   for the last row above the chat bar;
  *                 - `?screen=panel`: a panel with buttons holding long words, and a long headline;
  *                 - `?screen=board-result`: a board game's result with a reveal and eight long
- *                   placings.
+ *                   placings;
+ *                 - `?screen=long-board` and `long-list`: a result with a long reveal and twenty
+ *                   placings (v0.49.2).
  *                 Never shipped.
  * Source:         new in the kit.
  */
@@ -236,7 +238,41 @@ function Winners(): ReactElement {
   );
 }
 
+// A result whose reveal and placings are both long, as a page of its own: where the wide layout
+// has no room for the reveal it is one column, and both boxes scroll (v0.49.2).
+function longResult(layout: 'list' | 'board'): () => ReactElement {
+  return function LongResult(): ReactElement {
+    return (
+      <main className="showcase-panel" data-sk-game="cases">
+        <ResultFrame
+          game="cases"
+          layout={layout}
+          headline="The winners"
+          proof={<p>Seed 7f3a9c, hash 5e1d.</p>}
+          reveal={
+            <div>
+              {Array.from({ length: 30 }, (_, i) => (
+                <p key={String(i)}>Case {i + 1} held a prize that was shown after the round.</p>
+              ))}
+            </div>
+          }
+          placings={
+            <ol>
+              {Array.from({ length: 20 }, (_, i) => (
+                <li key={String(i)}>Player {i + 1}</li>
+              ))}
+            </ol>
+          }
+          signature={`long-${layout}`}
+        />
+      </main>
+    );
+  };
+}
+
 export const LARGE_SCREENS: Readonly<Record<string, () => ReactElement>> = {
+  'long-board': longResult('board'),
+  'long-list': longResult('list'),
   winners: Winners,
   'tall-reveal': TallReveal,
   'short-result': ShortResult,

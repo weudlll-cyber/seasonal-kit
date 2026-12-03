@@ -7,9 +7,10 @@
  *                 320x568 with a 32 px root font the headline shows whole (its text is not clipped
  *                 by the clamp) and the proof is whole, under it, inside the window; at 1280x720
  *                 and 1920x950 with 16 px the proof is beside the headline, as before; axe finds
- *                 nothing in the head at all four (the page's reveal column, which collapses to
- *                 0 px at 1024 px and 32 px, is not this piece's: docs/NIGHT-2026-12-03.md). Without the container rule at the end of css/frames.css the
- *                 first fails: the headline gets 77 px and is cut.
+ *                 nothing on the whole screen at all four (v0.49.1 judged the head only, for the
+ *                 reveal column that collapsed to 0 px; v0.49.2 closed that, ./resultColumn.spec.ts).
+ *                 Without the head's container rule in css/frames.css the first fails: the
+ *                 headline gets 77 px and is cut.
  * Depends on:     @playwright/test, @axe-core/playwright, ./LargeText.tsx
  * Source:         new in the kit.
  */
@@ -56,7 +57,7 @@ for (const [size, font] of [
     // "The winners" is not ellipsed: one line or two, never more than the clamp's two.
     expect(seen.lines).toBeLessThanOrEqual(2);
     expect(await page.locator('.sk-result-head > h1').innerText()).toBe('The winners');
-    const found = await new AxeBuilder({ page }).include('.sk-result-head').analyze();
+    const found = await new AxeBuilder({ page }).analyze();
     expect(found.violations).toEqual([]);
   });
 }
@@ -71,7 +72,7 @@ for (const size of [
     await open(page, size, 16);
     const seen = await shape(page);
     expect(seen).toMatchObject({ cut: false, beside: true, proofInside: true });
-    const found = await new AxeBuilder({ page }).include('.sk-result-head').analyze();
+    const found = await new AxeBuilder({ page }).analyze();
     expect(found.violations).toEqual([]);
   });
 }

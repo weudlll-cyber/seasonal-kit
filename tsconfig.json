@@ -30,6 +30,15 @@
     "jsx": "react-jsx",
     "types": ["node"]
   },
-  "include": ["src", "scripts", "tests", "browser", "showcase", "*.config.js", "*.config.ts"],
+  "include": [
+    "src",
+    "scripts",
+    "tests",
+    "browser",
+    "showcase",
+    ".claude/hooks",
+    "*.config.js",
+    "*.config.ts"
+  ],
   "exclude": ["showcase/dist"]
 }

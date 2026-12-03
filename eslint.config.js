@@ -65,6 +65,11 @@ export default defineConfig(
     languageOptions: { globals: { console: 'readonly', fetch: 'readonly' } },
   },
   {
+    // The command guard (a Claude Code hook) runs in Node: plain JavaScript, no install needed.
+    files: ['.claude/hooks/**/*.mjs'],
+    languageOptions: { globals: { process: 'readonly' } },
+  },
+  {
     // Test files may run to 400 lines.
     files: ['**/*.test.ts'],
     rules: { 'max-lines': ['error', { max: 400 }] },

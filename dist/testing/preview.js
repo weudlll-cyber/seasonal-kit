@@ -15,7 +15,10 @@
  *                 (to stdout, or to the `say` it is given), the address to open and one line per
  *                 member (name, role, whether they may host, the address that signs only them in)
  *                 and that a second member needs a second window or a private one
- *                 (`previewLines`); `DEFAULT_MEMBERS` is exported from the testing entry. `runPreview` is the command (./previewCli): it
+ *                 (`previewLines`); `DEFAULT_MEMBERS` is exported from the testing entry. Since
+ *                 v0.50.0 (K139) a member may be a tester (the default list has "Preview Tester";
+ *                 `--member ...:tester`, `--can-test`) and `--testers-only` says the game's card
+ *                 is "Coming soon". `runPreview` is the command (./previewCli): it
  *                 says what to open and stops when told. The app must be on this computer. The
  *                 proxy secret is read from the environment and never printed. The preview writes
  *                 nothing: what changes in the game's database is what the game does for a
@@ -27,7 +30,7 @@ import { parseArgs } from 'node:util';
 import { startWebsiteStandIn } from './websiteStandIn.js';
 export const previewUsage = `usage: sk-preview --slug <game> --app <http://127.0.0.1:port> --secret-header <name>
                   --secret-env <VARIABLE> [--port 4400] [--member <name>:<role>[:host]]...
-                  [--role member|organiser|admin] [--can-host]
+                  [--role member|organiser|admin] [--can-host] [--can-test] [--testers-only]
   --slug           the game's name under /games/<slug>/
   --app            where the game, running in website mode, answers on this computer
   --secret-header  the header the game trusts the website's proxy by
@@ -35,16 +38,22 @@ export const previewUsage = `usage: sk-preview --slug <game> --app <http://127.0
   --port           where the preview listens (default 4400)
   --member         a test member (repeat it): a name of letters, digits, spaces, - and _, the role
                    (member, organiser or admin) and, after a second colon, the word host where the
-                   member may host. Default: two, "Preview Host" (may host) and "Preview Player".
+                   member may host, tester where they are a tester, or host+tester. Default:
+                   three, "Preview Host" (may host), "Preview Player" and "Preview Tester" (tester).
                    With more than one, the preview shows a switch between them at /preview/.
   --role           one plain member, as before v0.46.0: that role (default member); --can-host
-                   lets that member host. Not together with --member.
+                   lets that member host and --can-test makes them a tester. Not together with
+                   --member.
+  --testers-only   the game's card is "Coming soon": the stand-in says so on every request
+                   (x-game-testers-only), so the game admits only testers, hosts and admins.
 Stop it with Ctrl+C.`;
-// The two members of a preview that names none: one who may host and one who may not, so a game
-// that needs a host and a player, or two players, shows both sides.
+// The three members of a preview that names none: one who may host, one who may not and, since
+// v0.50.0, a tester, so a game that needs a host and a player, or two players, shows both sides and
+// one that has test rounds shows who sees them.
 export const DEFAULT_MEMBERS = [
     { name: 'Preview Host', role: 'member', canHost: true },
     { name: 'Preview Player', role: 'member', canHost: false },
+    { name: 'Preview Tester', role: 'member', canHost: false, canTest: true },
 ];
 const OPTIONS = {
     slug: { type: 'string' },
@@ -55,6 +64,8 @@ const OPTIONS = {
     member: { type: 'string', multiple: true },
     role: { type: 'string' },
     'can-host': { type: 'boolean' },
+    'can-test': { type: 'boolean' },
+    'testers-only': { type: 'boolean' },
 };
 const LOCAL_APP = /^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\]):\d{1,5}\/?$/;
 const ROLES = ['member', 'organiser', 'admin'];
@@ -62,27 +73,40 @@ function need(ok, sentence) {
     if (!ok)
         throw new Error(sentence);
 }
-// `<name>:<role>[:host]`.
+// `<name>:<role>[:host|tester|host+tester]`.
 function parseMember(text) {
-    const [name = '', role = '', host, ...more] = text.split(':');
+    const [name = '', role = '', flag, ...more] = text.split(':');
     const known = ROLES.find((r) => r === role);
     need(/^[A-Za-z0-9 _-]{1,40}$/.test(name) && known !== undefined && more.length === 0, `--member is <name>:<role>[:host], like "Player Two:member", not "${text}".`);
-    need(host === undefined || host === 'host', `--member's third part is host, not "${host ?? ''}".`);
-    return { name, role: known ?? 'member', canHost: host === 'host' };
+    const flags = (flag ?? '').split('+');
+    need(flag === undefined || flags.every((f) => f === 'host' || f === 'tester'), `--member's third part is host, tester or host+tester, not "${flag ?? ''}".`);
+    return {
+        name,
+        role: known ?? 'member',
+        canHost: flags.includes('host'),
+        canTest: flags.includes('tester'),
+    };
 }
 // The members: those named, or the one --role and --can-host describe (as before v0.46.0), or the
 // two defaults.
 function membersOf(values) {
     const named = values.member ?? [];
-    const single = values.role !== undefined || values['can-host'] === true;
-    need(!(single && named.length > 0), '--role and --can-host do not go with --member.');
+    const single = values.role !== undefined || values['can-host'] === true || values['can-test'] === true;
+    need(!(single && named.length > 0), '--role, --can-host and --can-test do not go with --member.');
     if (named.length > 0)
         return named.map(parseMember);
     if (!single)
         return DEFAULT_MEMBERS;
     const role = ROLES.find((r) => r === (values.role ?? 'member'));
     need(role !== undefined, '--role is member, organiser or admin.');
-    return [{ name: 'Preview Member', role: role ?? 'member', canHost: values['can-host'] === true }];
+    return [
+        {
+            name: 'Preview Member',
+            role: role ?? 'member',
+            canHost: values['can-host'] === true,
+            canTest: values['can-test'] === true,
+        },
+    ];
 }
 export function previewSettings(argv, env) {
     const { values } = parseArgs({ args: [...argv], options: OPTIONS });
@@ -102,6 +126,7 @@ export function previewSettings(argv, env) {
         secret,
         port,
         members: membersOf(values),
+        testersOnly: values['testers-only'] === true,
     };
 }
 // A test member for the stand-in: no e-mail address, and three steps so the header shows its
@@ -113,6 +138,7 @@ function testMember(member, index) {
         name: member.name,
         role: member.role,
         canHost: member.canHost,
+        canTest: member.canTest === true,
         steps: [
             { ladder: 'holder', name: 'Diamond holder', icon: icon(1) },
             { ladder: 'farmer', name: 'Golden farmer', icon: icon(2) },
@@ -128,7 +154,8 @@ const SHARED_CALL = 7;
 export function previewLines(preview, members) {
     const lines = [`Open: ${preview.address}`];
     for (const [index, { name, address }] of preview.memberAddresses.entries()) {
-        const flags = members[index]?.canHost === true ? ', may host' : '';
+        const flags = (members[index]?.canHost === true ? ', may host' : '') +
+            (members[index]?.canTest === true ? ', tester' : '');
         lines.push(`  ${name} (${members[index]?.role ?? 'member'}${flags}): ${address}`);
     }
     if (members.length > 1) {
@@ -150,6 +177,7 @@ export async function startPreview(settings, say = toStdout) {
         members,
         port,
         sharedCall: SHARED_CALL,
+        ...(settings.testersOnly === true ? { testersOnly: [slug] } : {}),
         ...(several ? { framed: slug } : {}),
     });
     site.signInAs(members[0]?.id ?? null);

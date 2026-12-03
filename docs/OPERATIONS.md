@@ -770,9 +770,10 @@ keeps each game's sign-in apart. The game's public address names the same port.
 
 **Several members** (since v0.46.0, K134). A game that needs more than one person (a host and a
 player; two players) is looked at as each of them. The preview signs in a list of test members: by
-default two, "Preview Host" (may host) and "Preview Player", or name them, one `--member
-"<name>:<role>[:host]"` each (roles member, organiser, admin; `host` where the member may host; no
-e-mail address):
+default three (two before v0.50.0), "Preview Host" (may host), "Preview Player" and, since v0.50.0
+(K139), "Preview Tester" (a tester for test rounds), or name them, one `--member
+"<name>:<role>[:host|tester|host+tester]"` each (roles member, organiser, admin; `host` where the
+member may host, `tester` where they are a tester; no e-mail address):
 
 ```sh
 pnpm exec sk-preview ... --member "Preview Organiser:organiser:host" --member "Preview Player:member"
@@ -785,21 +786,30 @@ cookies, so it is one member at a time:** a second member at the same time is a 
 its own, a private window or another browser profile, opened at that member's own address, which
 the command also prints (`/login?...&as=<id>`: it signs only that member in, with no bar around
 the game). If a game's headers forbid showing it in a frame, use those addresses. One member, or
-`--role` and `--can-host` alone (as before v0.46.0), is one plain sign-in without the bar.
+`--role` and `--can-host` alone (as before v0.46.0), is one plain sign-in without the bar;
+`--can-test` makes that one member a tester.
+
+**Test rounds and "Coming soon"** (since v0.50.0, K139). The stand-in sends
+`x-acting-user-can-test` with each member's identity (true for a tester and for an admin) and
+`x-game-testers-only` on every request to the game: `false`, or `true` with `--testers-only` (the
+game's card is "Coming soon"; from a script, `startWebsiteStandIn({ testersOnly: [slug] })` and
+`setTestersOnly(slug, on)` change it while it runs). A header a browser sends itself is dropped. So a
+game tries both: as the tester and as the player, with and without `--testers-only`.
 
 **What it prints** (since v0.49.1; `startPreview` says it too, to stdout or to the `say` it is
 given, so a game's own script shows the same): the address to open, one line per member (name,
 role, `may host`, the address that signs only that member in) and the second-window sentence. An
-example with the two default members (the port is the one given; no secret is ever printed):
+example with the default members (the port is the one given; no secret is ever printed):
 
 ```text
 Open: http://127.0.0.1:4400/preview/
   Preview Host (member, may host): http://127.0.0.1:4400/login?next=%2Fgames%2Fgame%2Fauth%2Fwebsite&as=1001
   Preview Player (member): http://127.0.0.1:4400/login?next=%2Fgames%2Fgame%2Fauth%2Fwebsite&as=1002
+  Preview Tester (member, tester): http://127.0.0.1:4400/login?next=%2Fgames%2Fgame%2Fauth%2Fwebsite&as=1003
 A second member needs a second window, a private one or another browser profile.
 ```
 
-`DEFAULT_MEMBERS` (the two above) is exported from `@seasonal/kit/testing` for a game's own script
+`DEFAULT_MEMBERS` (the three above) is exported from `@seasonal/kit/testing` for a game's own script
 that wants to start from them.
 
 **A game that has not started yet.** A page opened before the game answers shows a short page,
@@ -825,7 +835,9 @@ const preview = await startPreview({
   members: [
     { name: 'Preview Host', role: 'member', canHost: true },
     { name: 'Preview Player', role: 'member', canHost: false },
+    { name: 'Preview Tester', role: 'member', canHost: false, canTest: true },
   ],
+  testersOnly: false, // true: the game's card is "Coming soon"
 });
 console.log(preview.address, preview.memberAddresses);
 // ... later: await preview.stop();

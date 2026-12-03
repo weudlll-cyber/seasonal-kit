@@ -6,6 +6,8 @@ export interface IdentityHeaders {
     readonly roles: string;
     readonly emailVerified: string;
     readonly canHost: string;
+    readonly canTest: string;
+    readonly testersOnly: string;
     readonly steps: string;
     readonly guest: string;
 }
@@ -17,13 +19,23 @@ export interface WebsiteIdentity {
     readonly roles: readonly string[];
     readonly emailVerified: boolean;
     readonly canHost: boolean;
+    readonly canTest: boolean;
+    readonly testersOnly: boolean;
     readonly steps: readonly Step[];
     readonly badSteps: boolean;
 }
 export type RequestHeaders = Readonly<Record<string, HeaderValue>>;
 export declare function isWebsiteGuest(headers: RequestHeaders, names?: IdentityHeaders): boolean;
 export declare function identityFrom(headers: RequestHeaders, steps: StepsMode, names?: IdentityHeaders): WebsiteIdentity | null;
-export declare function mappedRoles(who: Pick<WebsiteIdentity, 'roles' | 'canHost'>): readonly string[];
+export declare function mappedRoles(who: Pick<WebsiteIdentity, 'roles' | 'canHost'> & {
+    readonly canTest?: boolean;
+}): readonly string[];
+export declare function testersOnlyFrom(headers: RequestHeaders, names?: IdentityHeaders): boolean;
+type Tester = Pick<WebsiteIdentity, 'roles' | 'canHost' | 'canTest'>;
+export declare function mayJoinTestRound(who: Tester | null): boolean;
+export declare function mayEnter(who: (Tester & {
+    readonly testersOnly?: boolean;
+}) | null, testersOnly?: boolean): boolean;
 export interface SignInCheck {
     readonly trustedProxies: readonly string[];
     readonly proxySecret: string;
@@ -42,3 +54,4 @@ export type SignInDecision = {
     readonly identity: WebsiteIdentity;
 };
 export declare function websiteSignInCheck(check: SignInCheck): (peer: string | undefined, headers: RequestHeaders) => SignInDecision;
+export {};

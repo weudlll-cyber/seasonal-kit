@@ -14,14 +14,18 @@
  *                   characters of the id's hash);
  *                 - the role: exactly one of member, organiser, admin, as the contract sends it;
  *                   any other value is no identity;
- *                 - whether the e-mail is verified and whether the member may host this game
- *                   (exactly "true");
+ *                 - whether the e-mail is verified, whether the member may host this game and,
+ *                   since v0.50.0 (K139), whether they are a tester for it and whether the game
+ *                   is testers-only ("Coming soon"): each exactly "true", else false;
  *                 - the steps (./steps).
  *                 Node joins a repeated header into one string ("a, b"); a list (from
  *                 `headersDistinct`) counts as missing. The exact-value rules above make a joined
  *                 repeat fail closed: it never adds a role or a flag. `mappedRoles` gives the
  *                 roles beyond the game's own `player`, recomputed at every sign-in: a website
- *                 admin is `game_admin`, a member who may host is `organizer`, and nothing else;
+ *                 admin is `game_admin`, a member who may host is `organizer`, a tester is
+ *                 `tester` (since v0.50.0), and nothing else; `mayJoinTestRound` and `mayEnter`
+ *                 are the test-round and testers-only rules, `testersOnlyFrom` reads the game's
+ *                 flag with no identity;
  *                 `super_admin` and `security_admin` never come from the website.
  *                 `websiteSignInCheck` is the sign-in route's whole check, in this order:
  *                 1. the TCP peer must be trusted and the proxy secret right, else `untrusted`;
@@ -51,6 +55,8 @@ export const IDENTITY_HEADERS = {
     roles: 'x-acting-user-roles',
     emailVerified: 'x-acting-user-email-verified',
     canHost: 'x-acting-user-can-host',
+    canTest: 'x-acting-user-can-test',
+    testersOnly: 'x-game-testers-only',
     steps: 'x-acting-user-steps',
     guest: 'x-acting-guest',
 };
@@ -113,6 +119,8 @@ function lowerNames(names) {
         roles: names.roles.toLowerCase(),
         emailVerified: names.emailVerified.toLowerCase(),
         canHost: names.canHost.toLowerCase(),
+        canTest: names.canTest.toLowerCase(),
+        testersOnly: names.testersOnly.toLowerCase(),
         steps: names.steps.toLowerCase(),
         guest: names.guest.toLowerCase(),
     };
@@ -149,6 +157,8 @@ export function identityFrom(headers, steps, names = IDENTITY_HEADERS) {
         roles,
         emailVerified: isTrue(headers[n.emailVerified]),
         canHost: isTrue(headers[n.canHost]),
+        canTest: isTrue(headers[n.canTest]),
+        testersOnly: isTrue(headers[n.testersOnly]),
         steps: checked.steps,
         badSteps: checked.bad,
     };
@@ -160,7 +170,23 @@ export function mappedRoles(who) {
     return [
         ...(who.roles.includes('admin') ? ['game_admin'] : []),
         ...(who.canHost ? ['organizer'] : []),
+        // Since v0.50.0 (K139): a tester, who sees and joins test rounds.
+        ...(who.canTest === true ? ['tester'] : []),
     ];
+}
+// Whether the game's card says "Coming soon" for this request, readable with no identity too (a
+// guest's request carries the header as well): exactly "true", else false (since v0.50.0, K139).
+export function testersOnlyFrom(headers, names = IDENTITY_HEADERS) {
+    return isTrue(headers[names.testersOnly.toLowerCase()]);
+}
+export function mayJoinTestRound(who) {
+    return who !== null && (who.canTest || who.canHost || who.roles.includes('admin'));
+}
+// The testers-only rule: while the game's card is "Coming soon" only a tester, host or admin
+// enters; anyone else, a guest included (`who` null), sees the notice. A game that is not
+// testers-only admits everyone, as before. `testersOnly` defaults to the identity's own flag.
+export function mayEnter(who, testersOnly = who?.testersOnly ?? false) {
+    return !testersOnly || mayJoinTestRound(who);
 }
 // Built once per route: the trust list and the hashed secret are made here, not per request.
 // `peer` is the TCP peer, `req.socket.remoteAddress`, never a framework's `req.ip`: with a

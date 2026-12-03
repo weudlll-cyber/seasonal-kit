@@ -16,7 +16,7 @@ export { FailureBrake, type Attempt } from './failureBrake.js';
 export { HEALTH_PATHS, readiness, type ReadinessAnswer, type ReadinessOptions } from './health.js';
 export { isPublicAddress } from './guardedAddress.js';
 export { FetchRefused, guardedFetch, type GuardedFetchOptions } from './guardedFetch.js';
-export { IDENTITY_HEADERS, identityFrom, isWebsiteGuest, mappedRoles, websiteSignInCheck, type IdentityHeaders, type RequestHeaders, type SignInCheck, type SignInDecision, type WebsiteIdentity, } from './identity.js';
+export { IDENTITY_HEADERS, identityFrom, isWebsiteGuest, mappedRoles, mayEnter, mayJoinTestRound, testersOnlyFrom, websiteSignInCheck, type IdentityHeaders, type RequestHeaders, type SignInCheck, type SignInDecision, type WebsiteIdentity, } from './identity.js';
 export { OPEN_ROUNDS_CACHE_CONTROL, openRoundsPage, type OpenRound, type OpenRoundDrop, type OpenRoundInput, type OpenRoundsOptions, type OpenRoundsPage, } from './openRounds.js';
 export { RateLimiter, type RateDecision, type RateRule, type RateRuleSource } from './rateLimit.js';
 export { looksLikeRecoveryCode, newRecoveryCodes, recoveryHash, recoveryLookups, recoveryMatches, type RecoveryStyle, } from './recoveryCodes.js';

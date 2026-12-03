@@ -7,10 +7,12 @@ export interface StandInOptions {
     readonly port?: number;
     readonly sharedCall?: number;
     readonly framed?: string;
+    readonly testersOnly?: readonly string[];
 }
 export interface WebsiteStandIn {
     readonly origin: string;
     readonly signInAs: (memberId: number | null) => void;
+    readonly setTestersOnly: (slug: string, on: boolean) => void;
     readonly sessionCookie: (memberId: number) => {
         name: string;
         value: string;

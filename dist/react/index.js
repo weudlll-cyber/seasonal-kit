@@ -33,6 +33,7 @@ export { usePanels } from './usePanels.js';
 export { ResultFrame } from './ResultFrame.js';
 export { SeasonIcon } from './SeasonIcon.js';
 export { StartCard } from './StartCard.js';
+export { TestBadge, TestersOnlyNotice, TestRoundSwitch, } from './TestRound.js';
 export { ThemeToggle, useShownTheme, useTheme } from './theme.js';
 export { useDisclosure } from './useDisclosure.js';
 export { useDockReserve } from './useDockReserve.js';

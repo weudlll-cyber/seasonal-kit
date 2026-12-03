@@ -7,6 +7,49 @@ applies it.
 
 ## [Unreleased]
 
+## [0.50.0] - 2026-12-03
+
+Test rounds, for every game: the kit's part (owner decisions 2026-12-03, K139). Additive: nothing
+changes for a game until it uses them, and a missing header means today's behaviour.
+
+### Added
+
+- **Two headers and their reading** (`@seasonal/kit/server`). `x-acting-user-can-test` (the account
+  is a tester for this game; an admin is `"true"`) and `x-game-testers-only` (the game's card is
+  "Coming soon"), names configurable like the others (`IDENTITY_HEADERS.canTest`, `.testersOnly`).
+  `identityFrom` gives `canTest` and `testersOnly` (exactly `"true"`, else false; a joined repeat
+  fails closed), `mappedRoles` adds `tester` when `canTest` is given and true, `testersOnlyFrom`
+  reads the second header where there is no identity (a guest), `mayJoinTestRound(identity)` (a
+  tester, a host or an admin) and `mayEnter(identity, testersOnly?)` (the "Coming soon" rule; a
+  guest is `null` and never enters while testers-only). Unit tests in `src/server/testRounds.test.ts`.
+- **The stand-in and `sk-preview` say both** (`@seasonal/kit/testing`). The authorize answer carries
+  `x-acting-user-can-test` (a member with `canTest`, an admin), every request to a game carries
+  `x-game-testers-only` (a browser's own copy is dropped); `startWebsiteStandIn({ testersOnly:
+[slug] })` and `setTestersOnly(slug, on)`. The preview has a third default member, "Preview
+  Tester", `--member "<name>:<role>:tester"` (or `host+tester`), `--can-test` and `--testers-only`.
+- **React parts** (`@seasonal/kit/react`, `css/components.css`): `TestBadge` ("TEST", the live colour
+  pair, a dashed inner line, on the fit scale and never under the text floor), `TestersOnlyNotice`
+  ("Coming soon" and one line that the game is being tested; the game's words by `title` and
+  children) and `TestRoundSwitch` (a `role="switch"` button, 44 px, off by the game's value). The
+  kit has no host controls, so the switch is for a game's own start controls; no frame changes.
+- **HANDBOOK "Test rounds (K139)"**: the rules, the headers, what each game stores (a test flag per
+  round, set at start), where it filters (leaderboards, stats, member-summary, open-rounds feed,
+  every list for non-testers), the admin deletes, and that backups need nothing special.
+- Showcase: `?screen=test-round` and `testers-only`; `showcase/large.spec.ts` looks at both at the
+  sweep's sizes and both fonts with axe on the whole screen.
+
+### Changed
+
+- **`sk-preview` signs in three members by default** (a host, a player and a tester): the switch has a
+  third link, and `DEFAULT_MEMBERS` has three entries.
+
+### Migration, per game
+
+Additive; nothing changes until a game uses it. With its next kit move a game reads the two headers
+(`identityFrom`, `testersOnlyFrom`), stores a test flag per round (default false), filters and
+shows as the HANDBOOK says, and tries both sides in the preview. Bingo has live data: the flag
+defaults to false for existing rounds.
+
 ## [0.49.3] - 2026-12-03
 
 At least the first three placings are wholly in view (owner decision 2026-12-03, K138; Seasonal

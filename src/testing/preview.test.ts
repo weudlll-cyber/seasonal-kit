@@ -61,7 +61,7 @@ const args = (more: Record<string, string> = {}): string[] =>
   }).flatMap(([name, value]) => [`--${name}`, value]);
 
 describe('previewSettings', () => {
-  it('reads the options, with port 4400 and a host and a player by default', () => {
+  it('reads the options, with port 4400 and a host, a player and a tester by default', () => {
     expect(previewSettings(args(), env)).toMatchObject({
       slug: 'mini-games',
       app: appAddress,
@@ -69,24 +69,25 @@ describe('previewSettings', () => {
       port: 4400,
       members: DEFAULT_MEMBERS,
     });
-    expect(DEFAULT_MEMBERS.map((m) => m.canHost)).toEqual([true, false]);
+    expect(DEFAULT_MEMBERS.map((m) => m.canHost)).toEqual([true, false, false]);
+    expect(DEFAULT_MEMBERS.map((m) => m.canTest === true)).toEqual([false, false, true]);
   });
 
   it('keeps the one member of --role and --can-host, as before v0.46.0', () => {
     const host = [...args({ role: 'organiser' }), '--can-host'];
     expect(previewSettings(host, env).members).toEqual([
-      { name: 'Preview Member', role: 'organiser', canHost: true },
+      { name: 'Preview Member', role: 'organiser', canHost: true, canTest: false },
     ]);
     expect(previewSettings(args({ role: 'member' }), env).members).toEqual([
-      { name: 'Preview Member', role: 'member', canHost: false },
+      { name: 'Preview Member', role: 'member', canHost: false, canTest: false },
     ]);
   });
 
   it('reads --member, as many as are named', () => {
     const named = [...args({ member: 'Ann:organiser:host' }), '--member', 'Bo Two:member'];
     expect(previewSettings(named, env).members).toEqual([
-      { name: 'Ann', role: 'organiser', canHost: true },
-      { name: 'Bo Two', role: 'member', canHost: false },
+      { name: 'Ann', role: 'organiser', canHost: true, canTest: false },
+      { name: 'Bo Two', role: 'member', canHost: false, canTest: false },
     ]);
   });
 
@@ -143,7 +144,11 @@ describe('startPreview with several members', () => {
       () => undefined,
     );
     expect(preview.address).toBe(`http://127.0.0.1:${String(port)}/preview/`);
-    expect(preview.memberAddresses.map((m) => m.name)).toEqual(['Preview Host', 'Preview Player']);
+    expect(preview.memberAddresses.map((m) => m.name)).toEqual([
+      'Preview Host',
+      'Preview Player',
+      'Preview Tester',
+    ]);
     for (const [index, member] of preview.memberAddresses.entries()) {
       const login = await fetch(member.address, { redirect: 'manual' });
       const cookie = (login.headers.get('set-cookie') ?? '').split(';')[0] ?? '';
@@ -153,6 +158,7 @@ describe('startPreview with several members', () => {
       const got = seen.at(-1)?.headers ?? {};
       expect(got['x-acting-user']).toBe(member.name);
       expect(got['x-acting-user-can-host']).toBe(String(index === 0));
+      expect(got['x-acting-user-can-test']).toBe(String(index === 2));
     }
     await preview.stop();
   });
@@ -169,7 +175,8 @@ describe('what startPreview says (v0.49.1)', () => {
     expect(said[0]).toBe(`Open: ${base}/preview/`);
     expect(said[1]).toMatch(/^ {2}Preview Host \(member, may host\): http:\/\/127\.0\.0\.1:/);
     expect(said[2]).toMatch(/^ {2}Preview Player \(member\): http:\/\/127\.0\.0\.1:/);
-    expect(said[3]).toContain('second window');
+    expect(said[3]).toMatch(/^ {2}Preview Tester \(member, tester\): http:\/\/127\.0\.0\.1:/);
+    expect(said[4]).toContain('second window');
     expect(said.join('\n')).not.toContain(SECRET);
     await preview.stop();
   });
@@ -191,7 +198,11 @@ describe('what startPreview says (v0.49.1)', () => {
   });
 
   it('exports the default members', () => {
-    expect(DEFAULT_MEMBERS.map((m) => m.name)).toEqual(['Preview Host', 'Preview Player']);
+    expect(DEFAULT_MEMBERS.map((m) => m.name)).toEqual([
+      'Preview Host',
+      'Preview Player',
+      'Preview Tester',
+    ]);
   });
 });
 
@@ -229,5 +240,45 @@ describe('runPreview', () => {
     const wrong = await run(['--nonsense']);
     expect(wrong.status).toBe(1);
     expect(wrong.said.at(-1)).toContain('usage: sk-preview');
+  });
+});
+
+describe('test rounds (v0.50.0, K139)', () => {
+  it('reads a tester from --member and --can-test, and the testers-only switch', () => {
+    const named = [...args({ member: 'Tess:member:tester' }), '--member', 'Hal:member:host+tester'];
+    expect(previewSettings(named, env).members).toEqual([
+      { name: 'Tess', role: 'member', canHost: false, canTest: true },
+      { name: 'Hal', role: 'member', canHost: true, canTest: true },
+    ]);
+    const one = previewSettings([...args(), '--can-test', '--testers-only'], env);
+    expect(one.members).toEqual([
+      { name: 'Preview Member', role: 'member', canHost: false, canTest: true },
+    ]);
+    expect(one.testersOnly).toBe(true);
+    expect(previewSettings(args(), env).testersOnly).toBe(false);
+    expect(() => previewSettings(args({ member: 'Ann:member:boss' }), env)).toThrow(/third part/);
+    expect(() => previewSettings([...args({ member: 'Ann:member' }), '--can-test'], env)).toThrow(
+      /do not go with --member/,
+    );
+  });
+
+  it('tells the game "Coming soon" on every request only with --testers-only', async () => {
+    for (const [flag, expected] of [
+      [[], 'false'],
+      [['--testers-only'], 'true'],
+    ] as const) {
+      const port = await freePort();
+      const preview = await startPreview(
+        previewSettings([...args({ port: String(port) }), ...flag], env),
+        () => undefined,
+      );
+      seen = [];
+      // A browser's own header is never believed: only the stand-in speaks for the website.
+      await fetch(`${preview.origin}/games/mini-games/anything`, {
+        headers: { 'x-game-testers-only': 'true' },
+      });
+      expect(seen.at(-1)?.headers['x-game-testers-only']).toBe(expected);
+      await preview.stop();
+    }
   });
 });

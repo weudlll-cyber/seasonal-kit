@@ -14,14 +14,18 @@
  *                   characters of the id's hash);
  *                 - the role: exactly one of member, organiser, admin, as the contract sends it;
  *                   any other value is no identity;
- *                 - whether the e-mail is verified and whether the member may host this game
- *                   (exactly "true");
+ *                 - whether the e-mail is verified, whether the member may host this game and,
+ *                   since v0.50.0 (K139), whether they are a tester for it and whether the game
+ *                   is testers-only ("Coming soon"): each exactly "true", else false;
  *                 - the steps (./steps).
  *                 Node joins a repeated header into one string ("a, b"); a list (from
  *                 `headersDistinct`) counts as missing. The exact-value rules above make a joined
  *                 repeat fail closed: it never adds a role or a flag. `mappedRoles` gives the
  *                 roles beyond the game's own `player`, recomputed at every sign-in: a website
- *                 admin is `game_admin`, a member who may host is `organizer`, and nothing else;
+ *                 admin is `game_admin`, a member who may host is `organizer`, a tester is
+ *                 `tester` (since v0.50.0), and nothing else; `mayJoinTestRound` and `mayEnter`
+ *                 are the test-round and testers-only rules, `testersOnlyFrom` reads the game's
+ *                 flag with no identity;
  *                 `super_admin` and `security_admin` never come from the website.
  *                 `websiteSignInCheck` is the sign-in route's whole check, in this order:
  *                 1. the TCP peer must be trusted and the proxy secret right, else `untrusted`;
@@ -52,6 +56,8 @@ export interface IdentityHeaders {
   readonly roles: string;
   readonly emailVerified: string;
   readonly canHost: string;
+  readonly canTest: string;
+  readonly testersOnly: string;
   readonly steps: string;
   readonly guest: string;
 }
@@ -63,6 +69,8 @@ export const IDENTITY_HEADERS: IdentityHeaders = {
   roles: 'x-acting-user-roles',
   emailVerified: 'x-acting-user-email-verified',
   canHost: 'x-acting-user-can-host',
+  canTest: 'x-acting-user-can-test',
+  testersOnly: 'x-game-testers-only',
   steps: 'x-acting-user-steps',
   guest: 'x-acting-guest',
 };
@@ -75,6 +83,10 @@ export interface WebsiteIdentity {
   readonly roles: readonly string[];
   readonly emailVerified: boolean;
   readonly canHost: boolean;
+  // Whether the account is a tester for this game, an admin always (since v0.50.0, K139).
+  readonly canTest: boolean;
+  // Whether the game's card is "Coming soon": the game admits only testers, hosts and admins.
+  readonly testersOnly: boolean;
   readonly steps: readonly Step[];
   // The steps header was there but no valid list (a game may log it once).
   readonly badSteps: boolean;
@@ -148,6 +160,8 @@ function lowerNames(names: IdentityHeaders): IdentityHeaders {
     roles: names.roles.toLowerCase(),
     emailVerified: names.emailVerified.toLowerCase(),
     canHost: names.canHost.toLowerCase(),
+    canTest: names.canTest.toLowerCase(),
+    testersOnly: names.testersOnly.toLowerCase(),
     steps: names.steps.toLowerCase(),
     guest: names.guest.toLowerCase(),
   };
@@ -188,6 +202,8 @@ export function identityFrom(
     roles,
     emailVerified: isTrue(headers[n.emailVerified]),
     canHost: isTrue(headers[n.canHost]),
+    canTest: isTrue(headers[n.canTest]),
+    testersOnly: isTrue(headers[n.testersOnly]),
     steps: checked.steps,
     badSteps: checked.bad,
   };
@@ -196,11 +212,39 @@ export function identityFrom(
 // The roles a member gets beyond the game's own `player`, which every member has: a website
 // admin is `game_admin`, a member who may host this game is `organizer`; nothing else, never
 // `super_admin` or `security_admin`.
-export function mappedRoles(who: Pick<WebsiteIdentity, 'roles' | 'canHost'>): readonly string[] {
+export function mappedRoles(
+  who: Pick<WebsiteIdentity, 'roles' | 'canHost'> & { readonly canTest?: boolean },
+): readonly string[] {
   return [
     ...(who.roles.includes('admin') ? ['game_admin'] : []),
     ...(who.canHost ? ['organizer'] : []),
+    // Since v0.50.0 (K139): a tester, who sees and joins test rounds.
+    ...(who.canTest === true ? ['tester'] : []),
   ];
+}
+
+// Whether the game's card says "Coming soon" for this request, readable with no identity too (a
+// guest's request carries the header as well): exactly "true", else false (since v0.50.0, K139).
+export function testersOnlyFrom(headers: RequestHeaders, names = IDENTITY_HEADERS): boolean {
+  return isTrue(headers[names.testersOnly.toLowerCase()]);
+}
+
+// Who counts as a tester, host or admin: they see and join a test round, and enter a game that
+// is testers-only (since v0.50.0, K139).
+type Tester = Pick<WebsiteIdentity, 'roles' | 'canHost' | 'canTest'>;
+
+export function mayJoinTestRound(who: Tester | null): boolean {
+  return who !== null && (who.canTest || who.canHost || who.roles.includes('admin'));
+}
+
+// The testers-only rule: while the game's card is "Coming soon" only a tester, host or admin
+// enters; anyone else, a guest included (`who` null), sees the notice. A game that is not
+// testers-only admits everyone, as before. `testersOnly` defaults to the identity's own flag.
+export function mayEnter(
+  who: (Tester & { readonly testersOnly?: boolean }) | null,
+  testersOnly = who?.testersOnly ?? false,
+): boolean {
+  return !testersOnly || mayJoinTestRound(who);
 }
 
 export interface SignInCheck {

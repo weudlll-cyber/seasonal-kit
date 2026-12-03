@@ -19,6 +19,7 @@
  * Source:         new in the kit (the findings of Seasonal Cases, Mini Games and Bingo Royale at
  *                 v0.34.0).
  */
+import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 import { SWEEP_SIZES } from '../src/testing/screens.js';
@@ -234,6 +235,50 @@ for (const [width, height] of SIZES.filter(([w]) => w < 600)) {
       });
       report(`lastrow ${at}`, seen);
       expect(seen.last).toBeLessThanOrEqual(seen.bar);
+    });
+  }
+}
+
+// The test round's badge, switch and "Coming soon" notice (v0.50.0, K139): at the sizes and fonts
+// above, nothing is cut or outside the window, the badge is whole and not under the text floor,
+// and axe finds nothing on the whole screen.
+for (const [width, height] of SIZES) {
+  for (const font of FONTS) {
+    const at = `${String(width)}x${String(height)} ${String(font)}px`;
+
+    test(`the TEST badge and the switch are whole and clean: ${at}`, async ({ page }) => {
+      await open(page, 'test-round', [width, height], font);
+      const badge = page.getByTestId('test-badge');
+      await expect(badge).toBeVisible();
+      const seen = await badge.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return {
+          inside: r.left >= -1 && r.right <= window.innerWidth + 1,
+          whole: el.scrollWidth <= el.clientWidth + 1,
+          size: Number.parseFloat(getComputedStyle(el).fontSize),
+        };
+      });
+      expect([seen.inside, seen.whole]).toEqual([true, true]);
+      expect(seen.size).toBeGreaterThanOrEqual((14 * font) / 16 - 0.5);
+      // The switch is a switch and flips; its target is the kit's 44 px.
+      const toggle = page.getByRole('switch');
+      await expect(toggle).toHaveAttribute('aria-checked', 'false');
+      await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-checked', 'true');
+      expect((await toggle.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(43.5);
+      const found = await new AxeBuilder({ page }).analyze();
+      expect(found.violations).toEqual([]);
+    });
+
+    test(`the "Coming soon" notice is whole and clean: ${at}`, async ({ page }) => {
+      await open(page, 'testers-only', [width, height], font);
+      const notice = page.getByRole('region', { name: 'Coming soon' });
+      await expect(notice).toBeVisible();
+      const box = await notice.boundingBox();
+      expect(box?.x ?? -1).toBeGreaterThanOrEqual(-1);
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width + 1);
+      const found = await new AxeBuilder({ page }).analyze();
+      expect(found.violations).toEqual([]);
     });
   }
 }

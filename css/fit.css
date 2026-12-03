@@ -11,7 +11,10 @@
  *                 (`font-size: var(--sk-fit-font-size-body)`), and the sweep's probe accepts
  *                 them for every game (src/testing/probeText.ts). They are set on the fitted
  *                 root itself, not on `:root`: a custom property is resolved where it is declared,
- *                 and only there does `--fit` have the screen's value. Every game has the same floors (the owner,
+ *                 and only there does `--fit` have the screen's value. A part shown both inside and
+ *                 outside a fitted root writes `font-size: var(--sk-fit-font-size-body,
+ *                 var(--sk-font-size-body))`: inside the root the scaled size, outside it the plain
+ *                 token; the same for `-small`, `-lead` and `-title`. Every game has the same floors (the owner,
  *                 2026-11-30, DECISIONS K14): they hold on the page and again on the element
  *                 around a game's screens that names it with `data-sk-game`, so a nested game
  *                 starts from them. The text, display, row and badge floors are their px at a 16 px

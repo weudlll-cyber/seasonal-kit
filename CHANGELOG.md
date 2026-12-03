@@ -7,6 +7,10 @@ applies it.
 
 ## [Unreleased]
 
+### Documentation
+
+- **The form for a part inside and outside a fitted root** (Seasonal Cases SC-N20): `font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body))`, named in `css/fit.css` and the HANDBOOK. No code changes.
+
 ## [0.49.2] - 2026-12-03
 
 The result's reveal never gets 0 px (owner decision 2026-12-03, K137).

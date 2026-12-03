@@ -67,3 +67,4 @@ message. A release adds its line ([RELEASING.md](RELEASING.md)); what a version 
 | v0.49.0 | 2026-12-03 | `be50166` | scaled text tokens for fitted screens, accepted by the probe for every game                                  |
 | v0.49.1 | 2026-12-03 | `f4c459d` | the result headline never cut, a reproducible ops bundle in the package, Mini Games' findings                |
 | v0.49.2 | 2026-12-03 | `f4ece42` | the result's reveal never gets 0 px: one column where the wide layout has no room                            |
+| v0.49.3 | 2026-12-03 | `88ce8bc` | the result's first three placings wholly in view at every sweep size; a sideways scroll is a Tab stop        |

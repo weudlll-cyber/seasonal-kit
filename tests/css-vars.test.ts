@@ -21,10 +21,11 @@ const text = (file: string): string =>
   readFileSync(new URL(file, dir), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const tokens = readTokens(text('tokens.css')).light;
 // A property the kit's own code sets at run time (DockedScreen's `--sk-visible-height`, read by
-// dock.css since v0.17.0) is defined too: its name is a string in a component of src/react.
+// dock.css since v0.17.0; the placings' `--sk-places-min` from usePlacingsFloor.ts, since v0.50.1) is
+// defined too: its name is a string in a component or hook of src/react.
 const reactDir = new URL('../src/react/', import.meta.url);
 const setByCode = readdirSync(reactDir)
-  .filter((f) => f.endsWith('.tsx') && !f.includes('.test.'))
+  .filter((f) => /.tsx?$/.test(f) && !f.includes('.test.'))
   .flatMap((f) =>
     [...readFileSync(new URL(f, reactDir), 'utf8').matchAll(/'(--sk-[\w-]+)'/g)].map((m) => m[1]),
   );

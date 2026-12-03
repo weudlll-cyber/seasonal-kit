@@ -19,7 +19,9 @@
  */
 import type { Page } from '@playwright/test';
 
+import { PLACING_ROWS } from '../placingRows.js';
 import { wholeCount } from './probe.js';
+import { restoreScroll, resultLines, scrollToRows } from './sweepResult.js';
 import type { Size } from './screens.js';
 
 export interface VisibleFloor {
@@ -52,9 +54,17 @@ export async function floorLines(
   floors: readonly VisibleFloor[],
   at: At,
 ): Promise<string[]> {
-  const lines: string[] = [];
+  // The kit's result frame must not scroll where its first part fits the screen (K138).
+  const rows = floors.find((f) => f.first === true)?.selector ?? PLACING_ROWS;
+  const lines: string[] = await resultLines(page, rows);
   for (const floor of floors.filter((f) => holds(f, at))) {
+    // A top-n floor counts after the result's own scroller has brought the rows into the window
+    // (since v0.50.1, K138); the scroll is put back for the checks that follow.
+    if (floor.first === true) {
+      await page.evaluate(scrollToRows, { selector: floor.selector, least: floor.least });
+    }
     const seen = await wholeCount(page, floor.selector, floor.first);
+    if (floor.first === true) await page.evaluate(restoreScroll);
     if (seen < floor.least) {
       const what = floor.first === true ? 'of the first ' : 'of at least ';
       lines.push(

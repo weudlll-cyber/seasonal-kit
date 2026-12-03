@@ -253,7 +253,10 @@
    screen high again, which the large-text rule above lifted, and the reveal and the placings
    share what the head leaves, 3 to 2, each scrolling inside its own box (the reveal's tab stop
    since v0.48.1, the placings' since v0.49.2). The placings' floor is a header and the first
-   three rows: 4 rows of the larger of the target floor and 1.5 rem, and the gap between header and rows; the reveal's is 4 rem. So
+   three rows as they really are, however many lines a row has: the frame measures them and sets
+   `--sk-places-min` on the first part (src/react/usePlacingsFloor.ts, since v0.50.1); before the
+   measure, or without script, it is a calculation of 4 rows of the larger of the target floor and
+   1.5 rem and the gap between header and rows. The reveal's floor is 4 rem. So
    the reveal gives up height first, and at least three placings are wholly in view. Where
    head, the reveal's floor and the placings' do not fit the screen the part grows to them
    (min-height: min-content) and the result scrolls, at that size only. A panel keeps the
@@ -271,7 +274,7 @@
     height: calc(100dvh - var(--sk-result-top));
     min-height: min-content;
     grid-template-rows: auto minmax(4rem, 3fr) minmax(
-        calc(4 * max(var(--sk-floor-target), 1.5rem) + var(--sk-space-1)),
+        var(--sk-places-min, calc(4 * max(var(--sk-floor-target), 1.5rem) + var(--sk-space-1))),
         2fr
       );
   }

@@ -18,7 +18,8 @@
  *                 stop and a `role="region"` named by `revealLabel` (./useScrollTabStop). Where
  *                 the result is narrower than 42 rem on a desktop window (large text), head,
  *                 reveal and placings stand in one column and the placings box scrolls too, as
- *                 a Tab stop named "The placings" (since v0.49.2).
+ *                 a Tab stop named "The placings" (since v0.49.2). Its least height is its first three rows as
+ *                 they are, measured (./usePlacingsFloor, since v0.50.1, K138).
  *                 Inside a docked screen (./DockedScreen) the frame fills the height above the
  *                 chat. `fitted` shrinks the first part with the screen's scale (`--fit`) where
  *                 it has not the room; off by default, so a result that does not fit scrolls as
@@ -37,10 +38,11 @@
  *                 ./useFitScale.
  * Spec:           Mini Games DECISIONS T145, O111; kit DECISIONS K14
  */
-import type { ReactElement, ReactNode } from 'react';
+import { useCallback, type ReactElement, type ReactNode } from 'react';
 
 import type { FitGame, FitOptions } from '../fit.js';
 import { useFitScale } from './useFitScale.js';
+import { usePlacingsFloor } from './usePlacingsFloor.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
 
 export interface ResultFrameProps {
@@ -57,6 +59,10 @@ export interface ResultFrameProps {
   readonly revealLabel?: string;
   // The game's top places: a table, a podium.
   readonly placings: ReactNode;
+  // The elements that are one placing's row, as a CSS selector (since v0.50.1, K138): the first
+  // three, with the header above them, are the least height the placings box keeps. Default: `[data-sk-row]`,
+  // `li`, `tbody tr` and `[role="row"]`.
+  readonly placingRows?: string;
   // Between the first part and `more`, a card of its own (since v0.15.0), e.g. Mini Games'
   // "Closest to winning". Part of the fitting like the first part.
   readonly middle?: ReactNode;
@@ -97,10 +103,27 @@ function RevealBox(p: {
 
 // The placings box scrolls where the result is one column on a low screen (css/frames.css): then
 // it is a Tab stop and a named region too (since v0.49.2).
-function PlacingsBox(p: { readonly children: ReactNode }): ReactElement {
+function PlacingsBox(p: {
+  readonly rows: string | undefined;
+  readonly children: ReactNode;
+}): ReactElement {
   const stop = useScrollTabStop(undefined, 'The placings');
+  // Its least height is its first three rows as they are (since v0.50.1, K138).
+  const floor = usePlacingsFloor(p.rows);
+  // One ref for both, so React does not watch the box again at every render.
+  const both = useCallback(
+    (box: HTMLDivElement | null) => {
+      const stops = stop(box);
+      const floors = floor(box);
+      return () => {
+        stops?.();
+        floors?.();
+      };
+    },
+    [stop, floor],
+  );
   return (
-    <div className="sk-result-places" ref={stop}>
+    <div className="sk-result-places" ref={both}>
       {p.children}
     </div>
   );
@@ -130,7 +153,7 @@ export function ResultFrame(p: ResultFrameProps): ReactElement {
           {p.proof === undefined ? null : <div className="sk-result-proof">{p.proof}</div>}
         </header>
         {hasReveal ? <RevealBox label={p.revealLabel}>{p.reveal}</RevealBox> : null}
-        <PlacingsBox>{p.placings}</PlacingsBox>
+        <PlacingsBox rows={p.placingRows}>{p.placings}</PlacingsBox>
       </div>
       {p.middle === undefined ? null : (
         <div className="sk-result-middle" data-sk-fit-fixed="" data-testid="result-middle">

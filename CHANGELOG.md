@@ -7,6 +7,47 @@ applies it.
 
 ## [Unreleased]
 
+## [0.50.1] - 2026-12-03
+
+The first three placings are wholly in view by their real height (Seasonal Cases SC-N22; owner
+decision 2026-12-03, amending K138). Named v0.49.4 in the task; released as 0.50.1 because 0.50.0
+is out and a version never goes down.
+
+### Fixed
+
+- **The placings' floor is the real height of the first three rows** (SC-N22). It was a fixed
+  4 rows of one line, so a row naming a prize, an artifact and its owner (two or three lines on a
+  phone at 32 px) was cut. `ResultFrame` now measures the placings' header, gap and first three
+  rows (`usePlacingsFloor`: the box's own `ResizeObserver` and `MutationObserver` pair, as
+  `useScrollTabStop`'s, on the box and its children, and the fonts) and sets `--sk-places-min` on
+  the first part; `css/frames.css` uses it as the placings row's minimum. Before the measure, or
+  without script, the calculated floor stays; fewer than three placings give their own height; no
+  rows (no `li`, `tbody tr`, `[role=row]` or `[data-sk-row]`) keep today's behaviour. A game with
+  other markup passes `placingRows` (a CSS selector).
+- **Docked**: the same floor holds inside the docked screen. Where head, the reveal's 4 rem and
+  the three real rows do not fit the docked part above the chat, the docked scroller scrolls so the
+  rows stay whole; that scroll is accepted exactly then.
+
+### Changed
+
+- **The sweep measures it, with no list** (`@seasonal/kit/testing`). A floor with `first: true`
+  counts the rows after scrolling the result's own scroller (the page, or the docked screen's)
+  to the placings box, the box left at its top (`scrollToRows`, then `restoreScroll`); and a
+  kit result frame is found where its first part runs past a screen it could have fitted: head, the
+  reveal's 4 rem and three real rows are measured in the page against the room (`resultFit`), so
+  a scroll is accepted exactly when they need more. Every game gets both through `floorLines`.
+- `showcase/resultColumn.spec.ts`: rows of one, two and three lines, at the five sweep sizes, 16
+  and 32 px, with and without the docked chat (80 looks), the docked ones with a call in the slot.
+  The scroll is accepted at 32 px only, at 320x568 (plain and docked) and at the docked 1024x600.
+
+### Migration, per game
+
+Every game with the result frame takes it with its next kit move: nothing to do for its markup
+(`li`, table rows, `role=row`), `placingRows` for any other. Cases: `NOT_WHOLE_AT_32` in
+`e2e/sweepSettings.ts` can go. Mini Games: its `IN_THEIR_BOXES` exception for the result placings
+stays removable. Every game: no size lists for the result floor; its `first: true` floor names the
+rows and the sweep does the rest.
+
 ## [0.50.0] - 2026-12-03
 
 Test rounds, for every game: the kit's part (owner decisions 2026-12-03, K139). Additive: nothing

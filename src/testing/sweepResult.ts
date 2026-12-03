@@ -1,0 +1,148 @@
+/**
+ * @file   src/testing/sweepResult.ts
+ * @brief  The sweep's looks at a result's rows, measured in the page and never by size
+ *         (v0.50.1, K138): the rows reached by scrolling the result's own scroller, and whether the
+ *         result scrolls only where it must.
+ *
+ * Responsibility: small functions that run in the page (each is sent as source by `page.evaluate`,
+ *                 so each carries what it uses) and the Node side that decides:
+ *                 - `scrollToRows` brings the first rows into the window by scrolling what
+ *                   scrolls the result as a whole (the page, or the docked screen's content),
+ *                   never the result's own box the rows are in (the kit's placings box): it
+ *                   scrolls that box's place into view and leaves the box at its top, so a row
+ *                   hidden inside its own box is still found missing. It remembers every scroll
+ *                   position it moved; `restoreScroll` puts them back, so the checks after it see
+ *                   the page as it opened;
+ *                 - `rowsFloor`, `partFacts` and `scrollRoom` measure the kit's result frame (a
+ *                   first part with `.sk-result-first`, not a panel): the first three real rows,
+ *                   the part's head, padding and gaps, and the room its scroller gives it;
+ *                 - `resultLines(page, rows, measure)` decides: where head, the reveal's 4 rem
+ *                   and the three real rows fit the screen (or the docked part above the chat)
+ *                   the first part must end inside it; where they do not, the result scrolls and
+ *                   that is accepted, there and nowhere else. It is the same everywhere, from
+ *                   what the page measures: no size list, no game's exception. With `measure` it
+ *                   says only "fits" or "scrolls", for a report.
+ * Depends on:     @playwright/test (types)
+ * Source:         new in the kit (owner decision 2026-12-03, amending K138).
+ */
+import type { Page } from '@playwright/test';
+
+type Saved = [Element, number][];
+
+export function scrollToRows(args: { readonly selector: string; readonly least: number }): void {
+  const scrollersAbove = (el: Element): Element[] => {
+    const out: Element[] = [];
+    for (let up = el.parentElement; up !== null; up = up.parentElement) {
+      if (/auto|scroll/.test(getComputedStyle(up).overflowY)) out.push(up);
+    }
+    out.push(document.scrollingElement ?? document.documentElement);
+    return out;
+  };
+  const rows = [...document.querySelectorAll(args.selector)];
+  const last = rows[Math.min(args.least, rows.length) - 1];
+  if (last === undefined) return;
+  // The box the rows are in: the nearest ancestor of the kit's part that scrolls and has more to
+  // show. It stays at its top; it is the box that is brought into the window.
+  const part = last.closest('.sk-result-first');
+  const box = scrollersAbove(last).find(
+    (s) => part?.contains(s) === true && s.scrollHeight > s.clientHeight + 1,
+  );
+  const target = box ?? last;
+  const saved: Saved = scrollersAbove(target).map((s) => [s, s.scrollTop]);
+  (window as unknown as Record<string, Saved>)['__skScrolled'] = saved;
+  target.scrollIntoView({ block: 'nearest' });
+}
+
+export function restoreScroll(): void {
+  const kept = window as unknown as Record<string, Saved | undefined>;
+  for (const [el, top] of kept['__skScrolled'] ?? []) el.scrollTop = top;
+  delete kept['__skScrolled'];
+}
+
+// Where the third shown row of the placings ends, from the box's top; null without a kit result
+// or without rows. Measured here, not read from the frame's own property, so a frame that did not
+// keep it is found out.
+export function rowsFloor(args: { readonly rows: string }): number | null {
+  const places = document.querySelector(
+    '.sk-result:not([data-sk-variant="panel"]) .sk-result-places',
+  );
+  if (places === null) return null;
+  const kept: Element[] = [];
+  for (const row of places.querySelectorAll(args.rows)) {
+    if (row.getClientRects().length === 0 || kept.some((k) => k.contains(row))) continue;
+    kept.push(row);
+    if (kept.length === 3) break;
+  }
+  const last = kept.at(-1);
+  if (last === undefined) return null;
+  const origin = places.getBoundingClientRect().top - places.scrollTop;
+  return Math.ceil(last.getBoundingClientRect().bottom - origin);
+}
+
+export interface PartFacts {
+  // Padding, the head and the gaps between the tracks, and the reveal's 4 rem where there is one.
+  readonly others: number;
+  readonly stacked: boolean;
+  readonly height: number;
+  // The room the part's scroller gives it from the part's top, and the part's top in it.
+  readonly room: number;
+  readonly top: number;
+}
+
+// What the first part is made of and where it lies; null for no kit result or a panel.
+export function partFacts(): PartFacts | null {
+  const first = document.querySelector<HTMLElement>(
+    '.sk-result:not([data-sk-variant="panel"]) .sk-result-first',
+  );
+  const head = first?.querySelector('.sk-result-head');
+  const places = first?.querySelector('.sk-result-places');
+  if (first == null || head == null || places == null) return null;
+  const reveal = first.querySelector('.sk-result-reveal');
+  const px = (value: string): number => Number.parseFloat(value) || 0;
+  // What the part's own sizes add up to besides the placings' rows.
+  const others = (): number => {
+    const style = getComputedStyle(first);
+    const root = px(getComputedStyle(document.documentElement).fontSize);
+    const gaps = px(style.rowGap) * (reveal === null ? 1 : 2);
+    const floor = reveal === null ? 0 : 4 * root;
+    const pad = px(style.paddingTop) + px(style.paddingBottom);
+    return pad + head.getBoundingClientRect().height + floor + gaps;
+  };
+  // The nearest box that scrolls the part, else the page: its room, and the part's top in it.
+  const place = (): { room: number; top: number } => {
+    let scroller: HTMLElement | null = first.parentElement;
+    while (scroller !== null && !/auto|scroll/.test(getComputedStyle(scroller).overflowY)) {
+      scroller = scroller.parentElement;
+    }
+    const top = first.getBoundingClientRect().top;
+    if (scroller === null) return { room: window.innerHeight, top: top + window.scrollY };
+    const inside = top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+    return { room: scroller.clientHeight, top: inside };
+  };
+  // Side by side (the wide layout) is not this check's.
+  const below =
+    reveal === null ||
+    places.getBoundingClientRect().top >= reveal.getBoundingClientRect().bottom - 1;
+  return {
+    others: others(),
+    stacked: below,
+    height: first.getBoundingClientRect().height,
+    ...place(),
+  };
+}
+
+// The findings for the kit's result frame (none where the part cannot fit the screen). With
+// `measure`, "fits" or "scrolls" instead, or nothing where the check does not apply.
+export async function resultLines(page: Page, rows: string, measure = false): Promise<string[]> {
+  const floor = await page.evaluate(rowsFloor, { rows });
+  const facts = floor === null ? null : await page.evaluate(partFacts);
+  if (floor === null || facts === null || !facts.stacked) return [];
+  const needed = facts.others + floor;
+  const available = facts.room - facts.top;
+  if (measure) return [needed > available + 1 ? 'scrolls' : 'fits'];
+  const bottom = facts.top + facts.height;
+  if (needed > available + 1 || bottom <= facts.room + 1) return [];
+  return [
+    `the result's first part runs ${String(Math.round(bottom - facts.room))} px past the screen, though head, the reveal's floor and three rows need ${String(Math.round(needed))} of ${String(Math.round(available))} px (K138)`,
+  ];
+}

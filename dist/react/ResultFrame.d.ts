@@ -18,7 +18,8 @@
  *                 stop and a `role="region"` named by `revealLabel` (./useScrollTabStop). Where
  *                 the result is narrower than 42 rem on a desktop window (large text), head,
  *                 reveal and placings stand in one column and the placings box scrolls too, as
- *                 a Tab stop named "The placings" (since v0.49.2).
+ *                 a Tab stop named "The placings" (since v0.49.2). Its least height is its first three rows as
+ *                 they are, measured (./usePlacingsFloor, since v0.50.1, K138).
  *                 Inside a docked screen (./DockedScreen) the frame fills the height above the
  *                 chat. `fitted` shrinks the first part with the screen's scale (`--fit`) where
  *                 it has not the room; off by default, so a result that does not fit scrolls as
@@ -37,7 +38,7 @@
  *                 ./useFitScale.
  * Spec:           Mini Games DECISIONS T145, O111; kit DECISIONS K14
  */
-import type { ReactElement, ReactNode } from 'react';
+import { type ReactElement, type ReactNode } from 'react';
 import type { FitGame, FitOptions } from '../fit.js';
 export interface ResultFrameProps {
     readonly game: FitGame;
@@ -47,6 +48,7 @@ export interface ResultFrameProps {
     readonly reveal?: ReactNode;
     readonly revealLabel?: string;
     readonly placings: ReactNode;
+    readonly placingRows?: string;
     readonly middle?: ReactNode;
     readonly more?: ReactNode;
     readonly layout?: 'list' | 'board';

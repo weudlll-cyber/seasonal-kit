@@ -23,6 +23,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { SWEEP_SIZES } from '../src/testing/screens.js';
 import { floorLines } from '../src/testing/sweepFloors.js';
+import { resultLines } from '../src/testing/sweepResult.js';
 import { settled } from './screens.js';
 
 async function open(
@@ -106,24 +107,26 @@ for (const size of [
 }
 
 // The first three placings are wholly in view at every sweep size, at 16 px and 32 px, with and
-// without the docked chat (K138, v0.49.3): the sweep's own count of the leading items that are whole.
-for (const screen of ['long-board', 'long-list', 'long-board-docked', 'long-list-docked']) {
+// without the docked chat, and with rows of one, two and three lines (K138, v0.50.1): the sweep's own
+// floor, which counts them after scrolling the result's own scroller to the placings, and its look at
+// whether the result scrolls only where head, the reveal's 4 rem and three real rows need more than the
+// screen. No size is named here. SK_MEASURE=1 prints where the scroll is the accepted one.
+for (const screen of [
+  'long-board',
+  'long-list',
+  'long-board-docked',
+  'long-list-docked',
+  'long-board-multi',
+  'long-list-multi',
+  'long-board-docked-multi',
+  'long-list-docked-multi',
+]) {
   for (const size of SWEEP_SIZES) {
     for (const font of [16, 32]) {
       test(`the top three placings are whole: ${screen} ${String(size.width)}x${String(size.height)} at ${String(font)} px`, async ({
         page,
       }) => {
         await open(page, screen, [size.width, size.height], font);
-        // The three sizes where head, the reveal's 4 rem and three rows do not fit the screen
-        // (K138's fork rule; the third row ends 94 px below the window at 320x568, 142 px below
-        // the docked part's end at 320x568 and 32 px at the docked 1024x600, all at 32 px): the
-        // rows are kept and the result scrolls, so they are whole once it has scrolled to them.
-        // Everywhere else they are whole as it opens.
-        const fork =
-          font === 32 && (size.width === 320 || (screen.endsWith('docked') && size.width === 1024));
-        if (fork) {
-          await page.locator('.sk-result-places li').nth(2).scrollIntoViewIfNeeded();
-        }
         const floor = {
           selector: '.sk-result-places li',
           least: 3,
@@ -132,6 +135,13 @@ for (const screen of ['long-board', 'long-list', 'long-board-docked', 'long-list
           fonts: [16, 32],
         };
         expect(await floorLines(page, [floor], { size, font })).toEqual([]);
+        if (process.env['SK_MEASURE'] === '1') {
+          const [says] = await resultLines(page, floor.selector, true);
+          process.stdout.write(
+            `SCROLL ${screen} ${String(size.width)}x${String(size.height)} ${String(font)} ${says ?? 'n/a'}
+`,
+          );
+        }
         // The stand-in chat's own <main> is the website's, not this screen's.
         const found = await new AxeBuilder({ page }).disableRules(['landmark-unique']).analyze();
         expect(found.violations).toEqual([]);

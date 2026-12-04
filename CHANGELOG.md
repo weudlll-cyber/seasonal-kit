@@ -9,6 +9,14 @@ applies it.
 
 ### Fixed
 
+- **`useScrollTabStop` leaves no scrolling ancestor with nothing to focus** (Seasonal Bingo Royale
+  PR #90: the spectator's card column at 1920x950, 32 px, axe `scrollable-region-focusable`). When a
+  box stops scrolling it stops being a Tab stop, and an ancestor that still scrolls could be left
+  with no focusable element. Such an ancestor, up to the page, now gets `tabindex="0"` and the mark
+  `data-sk-ancestor-stop`, and is released again when something focusable is in it, when it stops
+  scrolling and when the box goes (`src/react/ancestorStop.ts`). The kit sets no name on it: the
+  box is the game's, so a name (`aria-label`, a role if it wants one) is the game's too.
+
 - **K138 covers a panel result too** (owner decision 2026-12-03, "every game"): the sweep's first-rows
   check (`floorLines`, `first: true`; `resultLines`) now looks at a `ResultFrame` with `panel` as well:
   `panelCut` counts the first three real rows that a box of the panel (or a bound the game puts on

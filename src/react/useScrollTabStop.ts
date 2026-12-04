@@ -16,11 +16,16 @@
  *                 and draws its focus ring.
  *                 Exported for games since v0.39.0. A second argument, a name (since v0.48.1,
  *                 ResultFrame's reveal), makes the box a `role="region"` with that
- *                 `aria-label` while it scrolls and neither otherwise.
+ *                 `aria-label` while it scrolls and neither otherwise. Since v0.52.1 a box that stops
+ *                 scrolling (so stops being a Tab stop) leaves no scrolling ancestor with nothing
+ *                 to focus: that ancestor becomes a Tab stop, unnamed (./ancestorStop; its name is the
+ *                 game's).
  * Source:         seasonal-mini-games apps/web/src/components/scrollTabStop.ts (feat/kit-0.22),
  *                 as a hook; the style and the class are watched too.
  */
 import { useCallback, useEffect, useRef, type RefCallback, type RefObject } from 'react';
+
+import { releaseAncestors, settleAncestors } from './ancestorStop.js';
 
 // Watches one box until the returned function is called.
 function watch(el: HTMLElement, name: () => string | undefined): (() => void) | undefined {
@@ -34,6 +39,12 @@ function watch(el: HTMLElement, name: () => string | undefined): (() => void) | 
       (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(style.overflowX));
     if (scrolls) el.tabIndex = 0;
     else el.removeAttribute('tabindex');
+    // An ancestor that still scrolls must not be left with nothing to focus (since v0.52.1).
+    for (const ancestor of settleAncestors(el)) {
+      if (watchedAncestors.has(ancestor)) continue;
+      watchedAncestors.add(ancestor);
+      sizes.observe(ancestor);
+    }
     // A box given a name is a named region only while it is a stop (a stop with no role and no
     // name is read as nothing); the attributes are not in the watched filter, so no loop.
     const label = name();
@@ -48,6 +59,8 @@ function watch(el: HTMLElement, name: () => string | undefined): (() => void) | 
   };
   const sizes = new ResizeObserver(update);
   sizes.observe(el);
+  // The scrolling ancestors are looked at too (since v0.52.1, ./ancestorStop).
+  const watchedAncestors = new Set<HTMLElement>();
   const content = new MutationObserver(update);
   content.observe(el, {
     childList: true,
@@ -60,6 +73,7 @@ function watch(el: HTMLElement, name: () => string | undefined): (() => void) | 
   return () => {
     sizes.disconnect();
     content.disconnect();
+    releaseAncestors(el);
   };
 }
 

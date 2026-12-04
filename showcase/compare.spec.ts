@@ -7,7 +7,9 @@
  *                 the changed area outlined in one side-by-side image; a running clock is not
  *                 comparable, with the reason, never changed; a screen that does not open is not
  *                 comparable; a screen's setup runs once per size where asked; only the screens
- *                 given are taken, at 1920x950 and 390x844 and a 16 px root font. Everything is
+ *                 given are taken, at 1920x950 and 390x844 and a 16 px root font. Since v0.52.1
+ *                 time stands still (a `Date.now()` clock is unchanged), a `data-sk-volatile`
+ *                 element is masked, and a second call into one folder adds to it. Everything is
  *                 written to a folder of this test's own, which is deleted at the end.
  * Depends on:     @playwright/test, ../src/testing/compareCapture, compareRun, png
  * Source:         new in the kit.
@@ -18,7 +20,7 @@ import { join } from 'node:path';
 
 import { expect, test } from '@playwright/test';
 
-import { captureScreens, COMPARE_SIZES } from '../src/testing/compareCapture.js';
+import { captureScreens, COMPARE_INSTANT, COMPARE_SIZES } from '../src/testing/compareCapture.js';
 import { compareCaptures } from '../src/testing/compareRun.js';
 import { decodePng } from '../src/testing/png.js';
 import type { SweepScreen } from '../src/testing/sweep.js';
@@ -110,6 +112,37 @@ test('the same screen twice is unchanged, a moved box is changed and outlined, a
   // The root font was 16 px when the pictures were taken.
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe(
     '16px',
+  );
+});
+
+// A clock on Date.now() and a counter the game marks volatile: the kit's effect, not random data.
+const dated: SweepScreen = {
+  name: 'Dated',
+  open: (page) =>
+    page.setContent(
+      '<body><p id="d"></p><p id="v" data-sk-volatile></p><script>setInterval(() => { d.textContent = new Date(Date.now()).toISOString(); v.textContent = String(Math.random()); }, 20);</script></body>',
+    ),
+};
+
+test('time stands still, a volatile element is masked, and a second call adds to the folder', async ({
+  page,
+}) => {
+  const [one, two] = [join(base, 'time-1'), join(base, 'time-2')] as const;
+  const quick = { settleMs: 300 };
+  const first = await captureScreens(page, [dated], { out: one, ...quick });
+  await captureScreens(page, [dated], { out: two, ...quick });
+  // Taken twice a moment apart, and in two runs: the same picture, though the page keeps ticking.
+  expect(first.every((e) => e.notComparable === undefined)).toBe(true);
+  expect(compareCaptures(one, two, join(base, 'time-out'), meta).changed).toEqual([]);
+  expect(await page.evaluate(() => new Date().toISOString())).toBe(COMPARE_INSTANT);
+  // A second call into the same folder adds to captures.json; a name given twice is refused.
+  await captureScreens(page, [{ ...box(10), name: 'Other' }], { out: one, ...quick });
+  const names = (
+    JSON.parse(readFileSync(join(one, 'captures.json'), 'utf8')) as { screen: string }[]
+  ).map((e) => e.screen);
+  expect(names).toEqual(['Dated', 'Dated', 'Other', 'Other']);
+  await expect(captureScreens(page, [dated], { out: one, ...quick })).rejects.toThrow(
+    'screen names given twice: Dated',
   );
 });
 

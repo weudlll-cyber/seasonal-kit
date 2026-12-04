@@ -83,6 +83,8 @@ describe('compareCaptures', () => {
     const index = readFileSync(join(out, 'index.md'), 'utf8');
     expect(index).toContain('Changed 1, unchanged 1, not comparable 4.');
     expect(index).toContain('- moved @ 1920x950 (changed/moved.png,');
+    // The size of the changed area, so a data-only change (a small area) is told from a layout one.
+    expect(index).toMatch(/px differ, area \d+x\d+\)/);
     expect(index).toContain('- clock @ 1920x950: it changes by itself');
     expect(index).toContain('deleted after the merge');
   });
@@ -102,6 +104,25 @@ describe('compareCaptures', () => {
     mkdirSync(empty);
     const old = run('old', {}, []);
     expect(() => compareCaptures(old, empty, join(base, 'out'), meta)).toThrow('did not run');
+  });
+});
+
+describe('the index', () => {
+  it('says "sizes differ" for the area of two pictures of different sizes', () => {
+    const small = encodePng({ width: 50, height: 30, data: new Uint8Array(50 * 30 * 4).fill(255) });
+    const old = run('old', { 'a.png': shot(10) }, [entry('a')]);
+    const now = run('new', { 'a.png': small }, [entry('a')]);
+    const out = join(base, 'out');
+    expect(compareCaptures(old, now, out, meta).changed[0]?.area).toBe('sizes differ');
+    expect(readFileSync(join(out, 'index.md'), 'utf8')).toContain('area sizes differ)');
+  });
+
+  it('writes a changed screen with no details as an empty entry, and "none" under an empty heading', () => {
+    const bare = indexText(
+      { changed: [{ screen: 'a', size: '1920x950' }], unchanged: [], notComparable: [] },
+      meta,
+    );
+    expect(bare).toContain('- a @ 1920x950 (changed/, 0 px differ, area )');
   });
 
   it('writes "none" under a heading with nothing in it', () => {

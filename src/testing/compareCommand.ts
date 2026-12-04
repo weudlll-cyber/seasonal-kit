@@ -5,7 +5,7 @@
  *
  * Responsibility: `runCompare(argv, deps)` is the command.
  *                 `sk-compare --game <slug> --run "<command>" [--build "<command>"] [--base <ref>]
- *                 [--repo <folder>]`: reads the new kit's version from the game's working tree (the
+ *                 [--repo <folder>] [--capture <files>]`: reads the new kit's version from the game's working tree (the
  *                 adoption branch), deletes the game's previous comparison, makes a plain temporary
  *                 clone of the game's own repository at `--base` (default `origin/master`; no git
  *                 worktree), builds and runs the capture in the clone (old kit) and in the working
@@ -36,10 +36,11 @@ import {
   within,
   type Places,
 } from './compareFolder.js';
+import { captureFiles, copyCapture, overlayTesting } from './compareBase.js';
 import { compareCaptures } from './compareRun.js';
 
 export const compareUsage = `usage: sk-compare --game <game> --run "<capture command>" [--build "<build command>"]
-                  [--base origin/master] [--repo .]
+                  [--base origin/master] [--repo .] [--capture <files>]
        sk-compare --clean <game>
   --game   the game's name (letters, digits and "-")
   --run    the game's capture command: its browser test that calls captureScreens with the
@@ -47,6 +48,9 @@ export const compareUsage = `usage: sk-compare --game <game> --run "<capture com
            tree (new kit), on the game's stand-in and test database, never its dev database.
   --build  what builds the game (and installs its kit) before each capture; optional
   --base   the git ref of the old state (default origin/master); the working tree is the adoption
+  --capture the capture test file(s) and config, comma separated, copied from the working tree into
+           the base clone, which needs no capture test of its own; the base then takes
+           captureScreens from the working tree's kit (default: the spec file --run names)
   --repo   the game's repository (default: here)
   --clean  delete that game's comparison folder, SeasonalCompare when it is then empty, and the
            temporary clone; says what it deleted and ends non-zero naming what is left
@@ -71,6 +75,7 @@ const OPTIONS = {
   build: { type: 'string' },
   base: { type: 'string', default: 'origin/master' },
   repo: { type: 'string', default: '.' },
+  capture: { type: 'string' },
   clean: { type: 'string' },
   help: { type: 'boolean' },
 } as const;
@@ -112,6 +117,7 @@ interface Job {
   readonly build: string | undefined;
   readonly base: string;
   readonly repo: string;
+  readonly capture: string | undefined;
 }
 
 // A plain temporary clone at the base ref, outside the repository (no git worktree).
@@ -127,7 +133,12 @@ function cloneBase(deps: Deps, job: Job): string {
 }
 
 async function capture(deps: Deps, job: Job, folder: string): Promise<void> {
+  // The capture test and config the base needs, taken from the adoption (since v0.52.1).
+  const files = captureFiles(job.run, job.capture);
   const dir = cloneBase(deps, job);
+  if (files.length > 0) {
+    deps.say(`copied into the base: ${copyCapture(job.repo, dir, files).join(', ')}`);
+  }
   for (const [side, where] of [
     ['old', dir],
     ['new', job.repo],
@@ -137,6 +148,8 @@ async function capture(deps: Deps, job: Job, folder: string): Promise<void> {
     if (job.build !== undefined) {
       await step(deps, { ...at, what: `build (${side})`, command: job.build });
     }
+    // The base takes captureScreens from the adoption's kit, once its own is installed.
+    if (side === 'old' && files.length > 0) overlayTesting(dir, job.repo);
     await step(deps, { ...at, what: `capture (${side})`, command: job.run });
   }
 }
@@ -183,6 +196,7 @@ export async function runCompare(argv: readonly string[], deps: Deps): Promise<n
       run,
       build: values.build,
       base: values.base,
+      capture: values.capture,
       repo: resolve(values.repo),
     });
   } catch (error) {

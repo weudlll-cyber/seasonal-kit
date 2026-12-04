@@ -9,7 +9,8 @@
  *                 comparable (the reason a capture gave, or the screen is in one run only). A
  *                 screen that cannot be compared is never counted as changed. It writes
  *                 `<outDir>/index.md`, the short list the owner opens first (`indexText`), and
- *                 answers the three lists. It reads the two folders and writes only under `outDir`.
+ *                 answers the three lists. For each changed screen the index (since v0.52.1) says how
+ *                 many pixels differ and the size of the box round them. It reads the two folders and writes only under `outDir`.
  * Depends on:     ./compareCapture (types), ./compareFolder, ./compareImages; node:fs
  * Source:         new in the kit (K140).
  */
@@ -26,6 +27,9 @@ export interface Verdict {
   readonly image?: string;
   // How many pixels differ, for a changed screen.
   readonly pixels?: number;
+  // The size of the box round them ("412x96"), or "sizes differ" where the two pictures are not of one
+  // size (since v0.52.1), so the owner sees at once whether a change is a corner or a whole screen.
+  readonly area?: string;
   // Why it cannot be compared, for a screen that cannot.
   readonly reason?: string;
 }
@@ -62,7 +66,12 @@ function verdictOf(
     return { kind: 'unchanged', verdict: base };
   }
   writeFileSync(within(dirs.out, 'changed', now.file), result.sideBySide);
-  return { kind: 'changed', verdict: { ...base, image: now.file, pixels: result.pixels } };
+  const { box } = result;
+  const area =
+    box === null
+      ? 'sizes differ'
+      : `${String(box.right - box.left + 1)}x${String(box.bottom - box.top + 1)}`;
+  return { kind: 'changed', verdict: { ...base, image: now.file, pixels: result.pixels, area } };
 }
 
 export function indexText(
@@ -79,7 +88,11 @@ export function indexText(
     'This folder is deleted after the merge (`sk-compare --clean`).',
     '',
     '## Changed',
-    ...list(c.changed, (v) => ` (changed/${v.image ?? ''}, ${String(v.pixels ?? 0)} px)`),
+    ...list(
+      c.changed,
+      (v) =>
+        ` (changed/${v.image ?? ''}, ${String(v.pixels ?? 0)} px differ, area ${v.area ?? ''})`,
+    ),
     '',
     '## Not comparable',
     ...list(c.notComparable, (v) => `: ${v.reason ?? ''}`),

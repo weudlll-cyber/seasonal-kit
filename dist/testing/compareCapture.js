@@ -15,17 +15,30 @@
  *                 clock, a timer, a random value the stand-in does not pin) and is recorded as not
  *                 comparable, with that reason, never as changed. A screen that does not open is
  *                 not comparable either. Writes only under `out`.
- * Depends on:     ./compareImages, ./compareFolder, ./screens, ./sweep (types), ./sweepMotion,
+ *                 Since v0.52.1 time stands still: before a screen opens the page's clock is fixed
+ *                 (`page.clock.setFixedTime`) at `COMPARE_INSTANT`, so `Date.now()` and `new Date()`
+ *                 are the same instant in both runs and a clock built on them shows the same text
+ *                 (a timer that counts its own ticks still runs: mark it). An element with
+ *                 `data-sk-volatile` is masked in every picture (the same flat colour in both runs):
+ *                 a counter such as "running for 2 min". A second call into the same `out` adds to
+ *                 `captures.json` (a repository with several games calls once for each); a screen
+ *                 name given twice, in one call or across calls into one folder, is refused.
+ * Depends on:     ./compareImages, ./compareFolder, ./compareEntries, ./screens, ./sweep (types), ./sweepMotion,
  *                 ./sweepShare; node:fs; @playwright/test (types)
  * Source:         new in the kit (K140); reuses the sweep's screen list, its setups and its size and
  *                 root-font handling.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { earlierEntries } from './compareEntries.js';
 import { compareImages } from './compareImages.js';
 import { within } from './compareFolder.js';
 import { applyTheme } from './screens.js';
 import { motionEnded } from './sweepMotion.js';
 import { setupGroups, unitsOf } from './sweepShare.js';
+// The instant the page's clock stands at in every picture (since v0.52.1), the same in both runs.
+export const COMPARE_INSTANT = '2026-01-15T12:00:00.000Z';
+// The colour an element marked `data-sk-volatile` is painted over with (since v0.52.1).
+const MASK_COLOUR = '#ff00ff';
 // The two sizes of a comparison (K140): a desktop and a phone, at the normal font.
 export const COMPARE_SIZES = [
     { width: 1920, height: 950 },
@@ -37,6 +50,7 @@ const fileOf = (screen, size) => `${screen
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')}__${sizeName(size)}.png`;
 async function look(page, screen, size) {
+    await page.clock.setFixedTime(new Date(COMPARE_INSTANT));
     await page.setViewportSize(size);
     await screen.open(page);
     // As the sweep does: the page's own size logic hears that the root font is 16 px.
@@ -60,7 +74,13 @@ async function takeOne(page, screen, size, options) {
         const why = (error instanceof Error ? error.message : String(error)).split('\n')[0] ?? '';
         return { ...entry, notComparable: `it did not open: ${why}` };
     }
-    const shot = () => page.screenshot({ animations: 'disabled', caret: 'hide' });
+    // What is marked volatile is painted over, the same in both runs (since v0.52.1).
+    const shot = () => page.screenshot({
+        animations: 'disabled',
+        caret: 'hide',
+        mask: [page.locator('[data-sk-volatile]')],
+        maskColor: MASK_COLOUR,
+    });
     const first = await shot();
     await page.waitForTimeout(options.settleMs ?? 1100);
     if (compareImages(first, await shot()).changed) {
@@ -75,6 +95,7 @@ export async function captureScreens(page, screens, options) {
     if (screens.length === 0)
         throw new Error('there are no screens to capture');
     mkdirSync(options.out, { recursive: true });
+    const earlier = earlierEntries(options.out, screens);
     const entries = [];
     for (const unit of unitsOf(screens)) {
         const first = unit[0];
@@ -87,6 +108,6 @@ export async function captureScreens(page, screens, options) {
             }
         }
     }
-    writeFileSync(within(options.out, 'captures.json'), JSON.stringify(entries, null, 2));
+    writeFileSync(within(options.out, 'captures.json'), JSON.stringify([...earlier, ...entries], null, 2));
     return entries;
 }

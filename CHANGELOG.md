@@ -7,6 +7,31 @@ applies it.
 
 ## [Unreleased]
 
+## [0.52.1] - 2026-12-04
+
+All game findings of 2026-12-04 in one release.
+
+### Added
+
+- **`sk-compare` shows the kit's effect, not random data** (K140; Seasonal Bingo Royale and Seasonal
+  Cases on their first compare):
+  - `captureScreens` fixes the page's clock (`page.clock.setFixedTime`) at
+    `COMPARE_INSTANT` = `2026-01-15T12:00:00.000Z` before each screen opens, the same in both runs: a
+    clock or "5 min ago" built on `Date.now()` or `new Date()` reads the same. A timer that counts its
+    own ticks still runs: mark it.
+  - An element with **`data-sk-volatile`** is painted over with one flat colour in every picture
+    (`captureScreens`), so a counter such as "running for 2 min" never makes a screen changed.
+  - The index lists the size of the changed area for each changed screen (`area WxH`), so a data-only
+    patch is told from a layout change. HANDBOOK K140: a game's capture test uses fixed test data,
+    the same in both runs; a data-only difference is a game finding.
+  - **`--capture <files>`** (default: the spec file `--run` names) copies the capture test and config
+    from the working tree into the temporary base clone, which needs no capture test of its own on a
+    first adoption; the base run takes `captureScreens` from the adoption tree's kit
+    (`src/testing/compareBase.ts`). Limit: the base must still build and serve the same screens.
+  - Several games in one repository: call `captureScreens` once for each game into the same folder
+    with **unique screen names** (each call adds to `captures.json`; a name given twice is an error),
+    or once with all the screens.
+
 ### Fixed
 
 - **`useScrollTabStop` leaves no scrolling ancestor with nothing to focus** (Seasonal Bingo Royale
@@ -47,6 +72,15 @@ applies it.
   (Seasonal Bingo Royale: a foreign-key error, caught by its e2e before release). That change was
   **not additive** for a game without the role, as the v0.50.0 entry said it was. `canTest`,
   `mayJoinTestRound` and `mayEnter` are unchanged: they read the identity, not the mapped role.
+
+### Migration, per game
+
+A patch release, no breaking change. Every game: check that `mappedRoles` is called with
+`{ tester: true }` only if the game has a `tester` role (v0.50.0 to v0.52.0 added it for everyone);
+check the panel floor (a panel result now shows its first three placings wholly, K138); give the
+capture test fixed data and mark what no data can pin with `data-sk-volatile`. Seasonal Mini Games:
+re-run its sweep (the first part's height changed) and `sk-compare`. Seasonal Cases and Seasonal
+Bingo Royale: the first compare, with `--capture`.
 
 ## [0.52.0] - 2026-12-04
 

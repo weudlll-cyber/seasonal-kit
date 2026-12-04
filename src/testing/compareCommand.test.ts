@@ -13,7 +13,14 @@
  * Depends on:     vitest, node:fs, node:os, node:path
  * Source:         new in the kit.
  */
-import { existsSync, mkdirSync, mkdtempSync, rmSync as realRm, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync as realRm,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -165,6 +172,60 @@ describe('a comparison', () => {
     expect(said.join('\n')).toContain('compare: capture (new) ended with 1');
     expect(existsSync(places.root)).toBe(false);
     expect(existsSync(places.cloneRoot)).toBe(false);
+  });
+});
+
+describe('a first adoption', () => {
+  it('copies the capture files into the base and gives it the adoption’s captureScreens', async () => {
+    const entry = join('node_modules', '@seasonal', 'kit', 'dist', 'testing', 'index.js');
+    mkdirSync(join(repo, 'node_modules', '@seasonal', 'kit', 'dist', 'testing'), {
+      recursive: true,
+    });
+    writeFileSync(join(repo, entry), 'export const fresh = 1;\n');
+    mkdirSync(join(repo, 'e2e'));
+    writeFileSync(join(repo, 'e2e', 'capture.spec.ts'), 'the test');
+    writeFileSync(join(repo, 'playwright.config.ts'), 'the config');
+    let seen: string[] = [];
+    const inner = deps();
+    const code = await runCompare(
+      args('pnpm exec playwright test e2e/capture.spec.ts', [
+        '--build',
+        'build it',
+        '--capture',
+        'e2e/capture.spec.ts,playwright.config.ts',
+      ]),
+      {
+        ...inner,
+        exec: async (command, cwd, env) => {
+          const clone = join(places.cloneRoot, 'cases');
+          if (command === 'build it' && cwd === clone) {
+            // The base's own install, as the build makes it.
+            mkdirSync(join(clone, 'node_modules', '@seasonal', 'kit', 'dist', 'testing'), {
+              recursive: true,
+            });
+            writeFileSync(join(clone, entry), 'export const old = 1;\n');
+            writeFileSync(join(clone, 'node_modules', '@seasonal', 'kit', 'package.json'), '{}');
+          }
+          if (command.startsWith('pnpm') && cwd === clone) {
+            seen = [
+              existsSync(join(clone, 'e2e', 'capture.spec.ts')) ? 'spec' : 'no spec',
+              existsSync(join(clone, 'playwright.config.ts')) ? 'config' : 'no config',
+              readFileSync(join(clone, entry), 'utf8').trim(),
+            ];
+          }
+          return inner.exec(command.startsWith('pnpm') ? 'capture ok' : command, cwd, env);
+        },
+      },
+    );
+    expect(code).toBe(0);
+    expect(seen).toEqual([
+      'spec',
+      'config',
+      "export * from '../../dist-compare/testing/index.js';",
+    ]);
+    expect(said).toContain(
+      `copied into the base: ${join('e2e', 'capture.spec.ts')}, playwright.config.ts`,
+    );
   });
 });
 

@@ -3,6 +3,7 @@ export interface Verdict {
     readonly size: string;
     readonly image?: string;
     readonly pixels?: number;
+    readonly area?: string;
     readonly reason?: string;
 }
 export interface CompareResult {

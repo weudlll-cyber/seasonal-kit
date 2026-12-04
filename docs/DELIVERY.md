@@ -939,6 +939,17 @@ exported. Both passed (on Windows) and were deleted afterwards. The release asse
 again `69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`: the ops bundle did not
 change.
 
+## v0.52.1, with pnpm and npm (2026-12-04, the tag itself)
+
+Two scratch consumers in the session's scratch folder, one with pnpm and one with npm, both with
+`--ignore-scripts`, installed `#v0.52.1` (merge `5b5bda1`) and ran a script against the installed
+`dist/`: `mappedRoles` leaves `tester` out by default and adds it for `{ tester: true }`,
+`captureScreens` is exported and the fixed instant is in `dist/testing/compareCapture.js`,
+`useResultBox`, `ancestorStop` and `compareBase` are in `dist/`, and `css/frames.css` has
+`--sk-result-box`. Both passed (on Windows) and were deleted afterwards. The release asset's
+checksum is again `69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`: the ops
+bundle did not change.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

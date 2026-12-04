@@ -23,7 +23,8 @@
  *                 repeat fail closed: it never adds a role or a flag. `mappedRoles` gives the
  *                 roles beyond the game's own `player`, recomputed at every sign-in: a website
  *                 admin is `game_admin`, a member who may host is `organizer`, a tester is
- *                 `tester` (since v0.50.0), and nothing else; `mayJoinTestRound` and `mayEnter`
+ *                 `tester` only where the game asks (`{ tester: true }`; since v0.50.0, opt-in
+ *                 since v0.52.1), and nothing else; `mayJoinTestRound` and `mayEnter`
  *                 are the test-round and testers-only rules, `testersOnlyFrom` reads the game's
  *                 flag with no identity;
  *                 `super_admin` and `security_admin` never come from the website.
@@ -165,13 +166,15 @@ export function identityFrom(headers, steps, names = IDENTITY_HEADERS) {
 }
 // The roles a member gets beyond the game's own `player`, which every member has: a website
 // admin is `game_admin`, a member who may host this game is `organizer`; nothing else, never
-// `super_admin` or `security_admin`.
-export function mappedRoles(who) {
+// `super_admin` or `security_admin`. `tester` is added only when the game asks for it
+// (`{ tester: true }`, since v0.52.1): a game without that role must not be handed it, and every
+// website admin is a tester, so the v0.50.0 default failed their sign-in there.
+export function mappedRoles(who, options = {}) {
     return [
         ...(who.roles.includes('admin') ? ['game_admin'] : []),
         ...(who.canHost ? ['organizer'] : []),
-        // Since v0.50.0 (K139): a tester, who sees and joins test rounds.
-        ...(who.canTest === true ? ['tester'] : []),
+        // Since v0.50.0 (K139): a tester, who sees and joins test rounds; opt-in since v0.52.1.
+        ...(options.tester === true && who.canTest === true ? ['tester'] : []),
     ];
 }
 // Whether the game's card says "Coming soon" for this request, readable with no identity too (a

@@ -7,6 +7,81 @@ applies it.
 
 ## [Unreleased]
 
+## [0.52.1] - 2026-12-04
+
+All game findings of 2026-12-04 in one release.
+
+### Added
+
+- **`sk-compare` shows the kit's effect, not random data** (K140; Seasonal Bingo Royale and Seasonal
+  Cases on their first compare):
+  - `captureScreens` fixes the page's clock (`page.clock.setFixedTime`) at
+    `COMPARE_INSTANT` = `2026-01-15T12:00:00.000Z` before each screen opens, the same in both runs: a
+    clock or "5 min ago" built on `Date.now()` or `new Date()` reads the same. A timer that counts its
+    own ticks still runs: mark it.
+  - An element with **`data-sk-volatile`** is painted over with one flat colour in every picture
+    (`captureScreens`), so a counter such as "running for 2 min" never makes a screen changed.
+  - The index lists the size of the changed area for each changed screen (`area WxH`), so a data-only
+    patch is told from a layout change. HANDBOOK K140: a game's capture test uses fixed test data,
+    the same in both runs; a data-only difference is a game finding.
+  - **`--capture <files>`** (default: the spec file `--run` names) copies the capture test and config
+    from the working tree into the temporary base clone, which needs no capture test of its own on a
+    first adoption; the base run takes `captureScreens` from the adoption tree's kit
+    (`src/testing/compareBase.ts`). Limit: the base must still build and serve the same screens.
+  - Several games in one repository: call `captureScreens` once for each game into the same folder
+    with **unique screen names** (each call adds to `captures.json`; a name given twice is an error),
+    or once with all the screens.
+
+### Fixed
+
+- **`useScrollTabStop` leaves no scrolling ancestor with nothing to focus** (Seasonal Bingo Royale
+  PR #90: the spectator's card column at 1920x950, 32 px, axe `scrollable-region-focusable`). When a
+  box stops scrolling it stops being a Tab stop, and an ancestor that still scrolls could be left
+  with no focusable element. Such an ancestor, up to the page, now gets `tabindex="0"` and the mark
+  `data-sk-ancestor-stop`, and is released again when something focusable is in it, when it stops
+  scrolling and when the box goes (`src/react/ancestorStop.ts`). The kit sets no name on it: the
+  box is the game's, so a name (`aria-label`, a role if it wants one) is the game's too.
+
+- **K138 covers a panel result too** (owner decision 2026-12-03, "every game"): the sweep's first-rows
+  check (`floorLines`, `first: true`; `resultLines`) now looks at a `ResultFrame` with `panel` as well:
+  `panelCut` counts the first three real rows that a box of the panel (or a bound the game puts on
+  its first part) cuts off. A panel keeps its content's height, so the floor there is that it
+  shows at least its first three placings wholly before it scrolls; the frame needed no change.
+  A game floor above 3 (Bingo: 7) stays valid. Showcase: `resultPanel.spec.ts`, at the sweep sizes
+  and 16 and 32 px, and a game that holds the panel at 16 rem, whose cut rows the check finds.
+
+- **The result's first part follows the box it scrolls in** (K138; Seasonal Mini Games sweep run
+  47226553425 and Seasonal Cases SC-N23). It was `calc(100dvh - var(--sk-result-top))`, the window
+  less a fixed allowance, so a result in a lower box (under its bar, above the docked chat, with
+  padding) got a first part taller than the box (81 to 153 px at 16 px in Mini Games' Guess The
+  Number, Bomb Defusal and Safecracker), and a frame wrapped in the game's own `<main>` was no
+  direct child of the docked main, so no docked rule matched (Cases: 165 px under the docked main at
+  390x844). `ResultFrame` now measures the nearest ancestor that scrolls vertically, at any depth
+  (`useResultBox`, no game code; reuses the observer pair of `useScrollTabStop` and
+  `usePlacingsFloor`) and sets `--sk-result-box` on the first part, which the CSS uses as its height;
+  `--sk-result-top` stays as the fallback before the measure, without script and in a page that
+  scrolls itself. K138's floors stay (three real rows, the reveal's 4 rem, the accepted scroll).
+  `.sk-result-first` is `box-sizing: border-box` now, so its height is its whole box (a game with a
+  global border-box reset sees no change). Showcase: `resultBox.spec.ts` on a result in a lower
+  scroll box and one wrapped in `<main>` in the docked screen, at the sweep sizes, 16 px and 32 px,
+  and with the old rule put back, where the 16 px cases fail.
+
+- **`mappedRoles` adds `tester` only when the game asks for it** (`mappedRoles(who, { tester: true })`,
+  default off). v0.50.0 added the role for every identity with `canTest`, and the website sends
+  `canTest` for every admin, so a game without a `tester` role failed its admin's website sign-in
+  (Seasonal Bingo Royale: a foreign-key error, caught by its e2e before release). That change was
+  **not additive** for a game without the role, as the v0.50.0 entry said it was. `canTest`,
+  `mayJoinTestRound` and `mayEnter` are unchanged: they read the identity, not the mapped role.
+
+### Migration, per game
+
+A patch release, no breaking change. Every game: check that `mappedRoles` is called with
+`{ tester: true }` only if the game has a `tester` role (v0.50.0 to v0.52.0 added it for everyone);
+check the panel floor (a panel result now shows its first three placings wholly, K138); give the
+capture test fixed data and mark what no data can pin with `data-sk-volatile`. Seasonal Mini Games:
+re-run its sweep (the first part's height changed) and `sk-compare`. Seasonal Cases and Seasonal
+Bingo Royale: the first compare, with `--capture`.
+
 ## [0.52.0] - 2026-12-04
 
 The test-round signals now come as the website really delivers them (owner decisions 2026-12-03;

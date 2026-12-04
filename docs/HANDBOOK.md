@@ -142,6 +142,15 @@ test('capture for sk-compare', async ({ page }) => {
 
 It runs on the game's stand-in and its test database like its other browser tests (K125, K127); the tool opens no database and stops only the processes it started.
 
+**What the pictures must show: the kit's effect, not random data (v0.52.1).**
+
+- **Fixed test data.** A game's capture test uses fixed data, the same in both runs: fixed names, ids, dates and counts (the stand-in's states pin them). A difference that is only data (a name, a number, a date that differs between the two runs) is a **game finding**: the game's capture data is not fixed, and it is fixed there, not excused here. The index shows the size of the changed area (`area WxH`) for each changed screen, so a small data-only patch is told from a layout change.
+- **Time stands still.** `captureScreens` fixes the page's clock (Playwright's `page.clock.setFixedTime`) at `2026-01-15T12:00:00.000Z` (`COMPARE_INSTANT`) before each screen opens: `Date.now()` and `new Date()` give that instant in both runs, so a clock or a "5 min ago" built on them reads the same. A timer that counts its own ticks still runs: mark it.
+- **`data-sk-volatile`.** An element with this attribute (a counter such as "running for 2 min", a value no fixed data can pin) is painted over with one flat colour in every picture, the same in both runs, so it never makes a screen changed. Put it on the smallest element that holds the value.
+- **Several games in one repository.** Call `captureScreens` once for each game into the **same** folder (`SK_COMPARE_OUT`) with **unique screen names** (prefix them with the game): each call adds to `captures.json`; a name given twice, in one call or across calls, is an error naming it. One call with all the screens works as well.
+
+**The first adoption, no capture test in the base.** The base (the old state) has no capture test on a game's first adoption, and its kit may have no `captureScreens`. `--capture <files>` (comma separated; default: the spec file the `--run` command names) copies those files from the working tree into the temporary base clone, at the same paths (add the game's browser config when it differs, e.g. `--capture e2e/capture.spec.ts,playwright.config.ts`); after the base's own build, the base run takes `captureScreens` from the adoption tree's kit (the new kit's `dist` is copied beside the old as `dist-compare`, and the old `@seasonal/kit/testing` entry re-exports it; the base's pages, CSS and server stay the old kit's, which is what is compared). The kit in the base is never written through a link: a kit outside the clone is refused. **The limit:** the base must still build and serve the same screens as the capture test opens; a screen the base cannot open is "not comparable", with the reason. A run command that names no spec file and no `--capture` runs the base as it is.
+
 **The adoption step, in this order:**
 
 1. On the adoption branch, with the new kit installed: `pnpm exec sk-compare --game <game> --build "<the game's build>" --run "<its capture command>"` (`--base` is the old state, default `origin/master`; no git worktree: a plain temporary clone is made and deleted). It prints the folder and the count of changed screens.
@@ -411,6 +420,17 @@ running Vite keeps serving the old pre-bundled kit.
   classes. Where the result is narrower than 42 rem on a desktop window (large text; 1024 px at a
   32 px root font) head, reveal and placings stand in one column and the reveal and the placings
   each scroll in their own box (K137).
+  **Where the frame may sit (since v0.52.1, K138):** the first part is as high as the box the result
+  scrolls in: the nearest ancestor that scrolls vertically, at any depth, with any landmark between
+  (the docked screen's group, a game's own `<main>`, a padded page box under a bar and above the docked
+  chat). `useResultBox` (inside `ResultFrame`, no game code) measures it and sets `--sk-result-box` on the
+  first part; `--sk-result-top` stays only as the fallback before the measure, without script and in a
+  page that scrolls itself. A game wraps the frame in its own `<main>` freely; it gives the box it
+  wants scrolled (`overflow-y: auto` with a height from its layout, not from its content). K138's
+  floors stay: three real rows, the reveal's 4 rem, the accepted scroll. A box that stops scrolling stops being a Tab stop (`useScrollTabStop`), and an ancestor that still
+  scrolls with nothing focusable left in it becomes one, unnamed (v0.52.1): the game names it
+  (`aria-label`) where it wants it read. A panel result keeps its
+  content's height and shows its first three placings wholly before it scrolls (K138 covers panels too; the sweep's first-rows check, `floorLines` with `first: true`, finds the rows a game's own bound cuts, `panelCut`; a game floor above 3 stays valid).
 - **Sign-in:** the website sign-in in the client (`websiteSignInHref`, `signInAgain`) and on the
   server (`websiteSignInCheck`, `safeNext`, TOTP, recovery codes, `SessionEnds`).
 - **Failure brake:** `FailureBrake` for the failed tries of a sign-in, in every game (K46); a
@@ -517,7 +537,7 @@ Owner decisions of 2026-12-03, for every game. A test round lets the owner try t
 
 **What the kit gives** (`@seasonal/kit/server`, `/react`, `/testing`; all additive, nothing changes until a game uses them):
 
-- `identityFrom` reads the headers into `canTest` and `testersOnly` (exactly `"true"`; a joined repeat fails closed), and `mappedRoles` gives `tester` beside `game_admin` and `organizer`. `testersOnlyFrom(headers)` reads the second header where there is no identity (a guest), on the sign-in's answer.
+- `identityFrom` reads the headers into `canTest` and `testersOnly` (exactly `"true"`; a joined repeat fails closed), and `mappedRoles(who, { tester: true })` gives `tester` beside `game_admin` and `organizer` only for a game that has that role (default off since v0.52.1: every website admin is a tester, so a game without the role would fail its admin's sign-in; `canTest`, `mayJoinTestRound` and `mayEnter` read the identity, not the mapped role). `testersOnlyFrom(headers)` reads the second header where there is no identity (a guest), on the sign-in's answer.
 - `mayJoinTestRound(identity)`: a tester, a host or an admin, never a plain member or a guest. `mayEnter(identity)` (or `mayEnter(identity, testersOnlyFrom(headers))`): everyone while the game is not testers-only; only those three while it is, a guest never.
 - `TestBadge`, `TestersOnlyNotice` and `TestRoundSwitch` (React). The kit has no host controls of its own, so the switch is for the game's own start controls.
 - The stand-in and `sk-preview`: a "Preview Tester" member, `--can-test`, `--testers-only` and `setTestersOnly`, so a game tries both sides locally (OPERATIONS). Since v0.52.0 the stand-in delivers the flag as the website does: on the sign-in's authorize answer (member and guest) and in its season feed's `testersOnly`, never on every request.

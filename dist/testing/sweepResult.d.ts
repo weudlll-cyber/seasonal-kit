@@ -16,6 +16,10 @@
  *                 - `rowsFloor`, `partFacts` and `scrollRoom` measure the kit's result frame (a
  *                   first part with `.sk-result-first`, not a panel): the first three real rows,
  *                   the part's head, padding and gaps, and the room its scroller gives it;
+ *                 - `panelCut` (since v0.52.1, K138 covers panel results too) counts the first
+ *                   three real rows of a kit panel result (`data-sk-variant` panel) that its own
+ *                   boxes cut off: a panel keeps its content's height, so it must show them
+ *                   wholly before it scrolls, at every size and font; `resultLines` reports them;
  *                 - `resultLines(page, rows, measure)` decides: where head, the reveal's 4 rem
  *                   and the three real rows fit the screen (or the docked part above the chat)
  *                   the first part must end inside it; where they do not, the result scrolls and
@@ -32,6 +36,9 @@ export declare function scrollToRows(args: {
 }): void;
 export declare function restoreScroll(): void;
 export declare function rowsFloor(args: {
+    readonly rows: string;
+}): number | null;
+export declare function panelCut(args: {
     readonly rows: string;
 }): number | null;
 export interface PartFacts {

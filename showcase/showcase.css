@@ -152,3 +152,34 @@ main {
   padding: 0;
   list-style: none;
 }
+
+/* A result in a box under a bar and above a chat, padded as a game's page is (./BoxedResults). */
+.showcase-boxed {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.showcase-boxed-bar,
+.showcase-boxed-chat {
+  flex: none;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--sk-color-border);
+}
+
+.showcase-boxed-chat {
+  height: 6rem;
+}
+
+.showcase-boxed-box {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1rem;
+}
+
+/* The game's own landmark around the frame, inside the docked screen. */
+.showcase-wrapper {
+  display: block;
+  padding: 0.5rem;
+}

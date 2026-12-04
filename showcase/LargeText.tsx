@@ -16,6 +16,7 @@
  *                 - `?screen=long-board` and `long-list`: a result with a long reveal and twenty
  *                   placings (v0.49.2); `long-board-docked` and `long-list-docked` the same over
  *                   the docked chat (v0.49.3), with a header and rows of the target's height;
+ *                 - `boxed-*` and `wrapped-*` are in ./BoxedResults (v0.52.1);
  *                 - `short-result`, `tall-reveal` and `winners` are in ./ResultScreens;
  *                   `test-round` and `testers-only` in ./TestRoundScreens (v0.50.0).
  *                 Never shipped.
@@ -31,6 +32,7 @@ import {
   usePanels,
   WebsiteChatFrame,
 } from '../src/react/index.js';
+import { BOXED_SCREENS } from './BoxedResults.js';
 import { RESULT_SCREENS } from './ResultScreens.js';
 import { TEST_ROUND_SCREENS } from './TestRoundScreens.js';
 
@@ -258,6 +260,7 @@ export const LARGE_SCREENS: Readonly<Record<string, () => ReactElement>> = {
   'long-board-docked-multi': longResult('board', true, true),
   'long-list-docked-multi': longResult('list', true, true),
   ...RESULT_SCREENS,
+  ...BOXED_SCREENS,
   ...TEST_ROUND_SCREENS,
   bar: BarScreen,
   card: Card,

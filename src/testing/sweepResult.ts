@@ -16,6 +16,10 @@
  *                 - `rowsFloor`, `partFacts` and `scrollRoom` measure the kit's result frame (a
  *                   first part with `.sk-result-first`, not a panel): the first three real rows,
  *                   the part's head, padding and gaps, and the room its scroller gives it;
+ *                 - `panelCut` (since v0.52.1, K138 covers panel results too) counts the first
+ *                   three real rows of a kit panel result (`data-sk-variant` panel) that its own
+ *                   boxes cut off: a panel keeps its content's height, so it must show them
+ *                   wholly before it scrolls, at every size and font; `resultLines` reports them;
  *                 - `resultLines(page, rows, measure)` decides: where head, the reveal's 4 rem
  *                   and the three real rows fit the screen (or the docked part above the chat)
  *                   the first part must end inside it; where they do not, the result scrolls and
@@ -79,6 +83,30 @@ export function rowsFloor(args: { readonly rows: string }): number | null {
   return Math.ceil(last.getBoundingClientRect().bottom - origin);
 }
 
+// How many of a kit panel result's first three real rows its own boxes cut off (a row ending below
+// the panel's first part, or below a box inside it that clips); null for no panel or no rows.
+export function panelCut(args: { readonly rows: string }): number | null {
+  const first = document.querySelector('.sk-result[data-sk-variant="panel"] .sk-result-first');
+  if (first === null) return null;
+  const kept: Element[] = [];
+  for (const row of first.querySelectorAll(args.rows)) {
+    if (row.getClientRects().length === 0 || kept.some((k) => k.contains(row))) continue;
+    kept.push(row);
+    if (kept.length === 3) break;
+  }
+  if (kept.length === 0) return null;
+  const cut = (row: Element): boolean => {
+    const bottom = row.getBoundingClientRect().bottom;
+    for (let up = row.parentElement; up !== null; up = up.parentElement) {
+      const clips = up === first || /auto|scroll|hidden|clip/.test(getComputedStyle(up).overflowY);
+      if (clips && bottom > up.getBoundingClientRect().bottom + 1) return true;
+      if (up === first) break;
+    }
+    return false;
+  };
+  return kept.filter(cut).length;
+}
+
 export interface PartFacts {
   // Padding, the head and the gaps between the tracks, and the reveal's 4 rem where there is one.
   readonly others: number;
@@ -131,9 +159,21 @@ export function partFacts(): PartFacts | null {
   };
 }
 
+// The findings for a panel result, or null where the result is no panel (or is only measured).
+async function panelLines(page: Page, rows: string): Promise<string[] | null> {
+  const cut = await page.evaluate(panelCut, { rows });
+  if (cut === null) return null;
+  return cut === 0
+    ? []
+    : [`the panel cuts ${String(cut)} of its first three placings before it scrolls (K138)`];
+}
+
 // The findings for the kit's result frame (none where the part cannot fit the screen). With
 // `measure`, "fits" or "scrolls" instead, or nothing where the check does not apply.
 export async function resultLines(page: Page, rows: string, measure = false): Promise<string[]> {
+  // A panel keeps its content's height: its first three rows must be whole before it scrolls.
+  const panel = measure ? null : await panelLines(page, rows);
+  if (panel !== null) return panel;
   const floor = await page.evaluate(rowsFloor, { rows });
   const facts = floor === null ? null : await page.evaluate(partFacts);
   if (floor === null || facts === null || !facts.stacked) return [];

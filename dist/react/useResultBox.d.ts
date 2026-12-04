@@ -1,0 +1,23 @@
+/**
+ * @file   src/react/useResultBox.ts
+ * @brief  React hook: the result's first part is as high as the box it scrolls in (v0.52.1, K138).
+ *
+ * Responsibility: put on the first part (a ref callback), it finds the nearest ancestor that
+ *                 scrolls vertically (`overflow-y` auto or scroll; the page itself is none) at any
+ *                 depth, with any landmark between (a game's own `<main>`), and sets
+ *                 `--sk-result-box` on the first part: that box's client height less where the
+ *                 first part starts in it (a bar above it, padding) and the box's bottom padding.
+ *                 css/frames.css uses it as the first part's height. Before the measure, without
+ *                 script, in the page, or where no height can be taken, the property is absent and
+ *                 the CSS keeps `100dvh - var(--sk-result-top)` as before. It measures again when
+ *                 the box, the first part or anything in the box changes size, class or style.
+ *                 A box as tall as the window or taller, or one whose height follows its content
+ *                 (it would grow with the first part, without end), is no measure: the property
+ *                 goes and the hook stops looking at that box. It sets the property only when the
+ *                 value differs. Reused: the ResizeObserver and MutationObserver pair and the
+ *                 ref-callback form of ./useScrollTabStop and ./usePlacingsFloor.
+ * Source:         new in the kit; Seasonal Mini Games sweep run 47226553425 and Seasonal Cases
+ *                 SC-N23 (2026-12-04).
+ */
+import { type RefCallback } from 'react';
+export declare function useResultBox(): RefCallback<HTMLElement>;

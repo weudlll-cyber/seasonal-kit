@@ -4,9 +4,11 @@
  *         part.
  *
  * Responsibility: the start card is ./frames-start.css's, which this file brings along.
- *                 `.sk-result` is the result: its first part one screen
- *                 high under the game's bar (`--sk-result-top`, the bar's height and gaps, the
- *                 game's), the headline at most two lines, the reveal taking the free height,
+ *                 `.sk-result` is the result: its first part as high as the box the result
+ *                 scrolls in (`--sk-result-box`, measured by src/react/useResultBox.ts since v0.52.1, at
+ *                 any depth, a game's own landmark between); before the measure, without script and in a
+ *                 page that scrolls itself, one screen high under the game's bar (`--sk-result-top`,
+ *                 the bar's height and gaps, the game's), the headline at most two lines, the reveal taking the free height,
  *                 the placings beside it on a desktop and under it on a phone; a list game's
  *                 first part as tall as its content, and since v0.47.0 a board game's too where the
  *                 place is narrow for the text's size (200 % text on a phone or a desktop window).
@@ -58,9 +60,13 @@
 
 /* The first part: one screen under the game's bar. */
 .sk-result-first {
+  /* The height below is the part's whole box, border and padding in it (since v0.52.1). */
+  box-sizing: border-box;
   display: grid;
   gap: var(--sk-space-2);
-  height: calc(100dvh - var(--sk-result-top));
+  /* The box the result scrolls in (src/react/useResultBox.ts, since v0.52.1), else one screen
+     under the game's bar. */
+  height: var(--sk-result-box, calc(100dvh - var(--sk-result-top)));
   min-height: 0;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
@@ -271,7 +277,7 @@
   }
 
   .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none']) .sk-result-first {
-    height: calc(100dvh - var(--sk-result-top));
+    height: var(--sk-result-box, calc(100dvh - var(--sk-result-top)));
     min-height: min-content;
     grid-template-rows: auto minmax(4rem, 3fr) minmax(
         var(--sk-places-min, calc(4 * max(var(--sk-floor-target), 1.5rem) + var(--sk-space-1))),
@@ -283,6 +289,15 @@
     > .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none'])
     > .sk-result-first {
     height: auto;
+  }
+
+  /* Wrapped in the game's own landmark (a <main>), so no direct child of the docked screen: the
+     height of the box it scrolls in (src/react/useResultBox.ts; the phone view's docked screen is
+     one), else the part keeps the content's height (since v0.52.1). */
+  .sk-docked-main
+    .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none'])
+    > .sk-result-first {
+    height: var(--sk-result-box, auto);
   }
 
   .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none']) .sk-result-places {

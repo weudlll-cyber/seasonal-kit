@@ -411,6 +411,15 @@ running Vite keeps serving the old pre-bundled kit.
   classes. Where the result is narrower than 42 rem on a desktop window (large text; 1024 px at a
   32 px root font) head, reveal and placings stand in one column and the reveal and the placings
   each scroll in their own box (K137).
+  **Where the frame may sit (since v0.52.1, K138):** the first part is as high as the box the result
+  scrolls in: the nearest ancestor that scrolls vertically, at any depth, with any landmark between
+  (the docked screen's group, a game's own `<main>`, a padded page box under a bar and above the docked
+  chat). `useResultBox` (inside `ResultFrame`, no game code) measures it and sets `--sk-result-box` on the
+  first part; `--sk-result-top` stays only as the fallback before the measure, without script and in a
+  page that scrolls itself. A game wraps the frame in its own `<main>` freely; it gives the box it
+  wants scrolled (`overflow-y: auto` with a height from its layout, not from its content). K138's
+  floors stay: three real rows, the reveal's 4 rem, the accepted scroll. A panel result keeps its
+  content's height and shows its first three placings wholly before it scrolls.
 - **Sign-in:** the website sign-in in the client (`websiteSignInHref`, `signInAgain`) and on the
   server (`websiteSignInCheck`, `safeNext`, TOTP, recovery codes, `SessionEnds`).
 - **Failure brake:** `FailureBrake` for the failed tries of a sign-in, in every game (K46); a

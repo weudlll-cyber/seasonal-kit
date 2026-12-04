@@ -9,6 +9,22 @@ applies it.
 
 ### Fixed
 
+- **The result's first part follows the box it scrolls in** (K138; Seasonal Mini Games sweep run
+  47226553425 and Seasonal Cases SC-N23). It was `calc(100dvh - var(--sk-result-top))`, the window
+  less a fixed allowance, so a result in a lower box (under its bar, above the docked chat, with
+  padding) got a first part taller than the box (81 to 153 px at 16 px in Mini Games' Guess The
+  Number, Bomb Defusal and Safecracker), and a frame wrapped in the game's own `<main>` was no
+  direct child of the docked main, so no docked rule matched (Cases: 165 px under the docked main at
+  390x844). `ResultFrame` now measures the nearest ancestor that scrolls vertically, at any depth
+  (`useResultBox`, no game code; reuses the observer pair of `useScrollTabStop` and
+  `usePlacingsFloor`) and sets `--sk-result-box` on the first part, which the CSS uses as its height;
+  `--sk-result-top` stays as the fallback before the measure, without script and in a page that
+  scrolls itself. K138's floors stay (three real rows, the reveal's 4 rem, the accepted scroll).
+  `.sk-result-first` is `box-sizing: border-box` now, so its height is its whole box (a game with a
+  global border-box reset sees no change). Showcase: `resultBox.spec.ts` on a result in a lower
+  scroll box and one wrapped in `<main>` in the docked screen, at the sweep sizes, 16 px and 32 px,
+  and with the old rule put back, where the 16 px cases fail.
+
 - **`mappedRoles` adds `tester` only when the game asks for it** (`mappedRoles(who, { tester: true })`,
   default off). v0.50.0 added the role for every identity with `canTest`, and the website sends
   `canTest` for every admin, so a game without a `tester` role failed its admin's website sign-in

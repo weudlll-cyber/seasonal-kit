@@ -21,6 +21,8 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  *                 reveal and placings stand in one column and the placings box scrolls too, as
  *                 a Tab stop named "The placings" (since v0.49.2). Its least height is its first three rows as
  *                 they are, measured (./usePlacingsFloor, since v0.50.1, K138).
+ *                 The first part is as high as the box the result scrolls in, found at any depth
+ *                 (a game's own `<main>` between is fine; ./useResultBox, since v0.52.1).
  *                 Inside a docked screen (./DockedScreen) the frame fills the height above the
  *                 chat. `fitted` shrinks the first part with the screen's scale (`--fit`) where
  *                 it has not the room; off by default, so a result that does not fit scrolls as
@@ -42,6 +44,7 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useCallback } from 'react';
 import { useFitScale } from './useFitScale.js';
 import { usePlacingsFloor } from './usePlacingsFloor.js';
+import { useResultBox } from './useResultBox.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
 const HEADINGS = { 2: 'h2', 3: 'h3', 4: 'h4', 5: 'h5', 6: 'h6' };
 // The reveal box scrolls where it is low (css/frames.css): then it is a Tab stop and a named
@@ -70,9 +73,11 @@ function PlacingsBox(p) {
 export function ResultFrame(p) {
     // `self` stays false as before; only the game's options are added (T423, as StartCard).
     const fit = useFitScale(p.game, p.signature, false, p.fit);
+    // The first part is as high as the box the result scrolls in (since v0.52.1, K138).
+    const box = useResultBox();
     // A page's headline is its h1; a panel's sits at the level the game gives it.
     const Heading = p.panel === undefined ? 'h1' : HEADINGS[p.panel.level];
     // No reveal to show: its box is not rendered, so the first part has no empty column.
     const hasReveal = p.reveal !== undefined && p.reveal !== null;
-    return (_jsxs("section", { ref: p.fitted === true ? fit : undefined, className: "sk-result", "data-sk-layout": p.layout ?? 'list', "data-sk-variant": p.panel === undefined ? 'page' : 'panel', "data-sk-reveal": hasReveal ? undefined : 'none', "data-sk-density": p.dense === true ? 'dense' : undefined, "data-testid": "result", children: [_jsxs("div", { className: "sk-result-first", "data-sk-fit-fixed": "", "data-testid": "result-first", children: [_jsxs("header", { className: "sk-result-head", children: [_jsx(Heading, { children: p.headline }), p.lines, p.proof === undefined ? null : _jsx("div", { className: "sk-result-proof", children: p.proof })] }), hasReveal ? _jsx(RevealBox, { label: p.revealLabel, children: p.reveal }) : null, _jsx(PlacingsBox, { rows: p.placingRows, children: p.placings })] }), p.middle === undefined ? null : (_jsx("div", { className: "sk-result-middle", "data-sk-fit-fixed": "", "data-testid": "result-middle", children: p.middle })), p.more === undefined ? null : _jsx("div", { className: "sk-result-more", children: p.more })] }));
+    return (_jsxs("section", { ref: p.fitted === true ? fit : undefined, className: "sk-result", "data-sk-layout": p.layout ?? 'list', "data-sk-variant": p.panel === undefined ? 'page' : 'panel', "data-sk-reveal": hasReveal ? undefined : 'none', "data-sk-density": p.dense === true ? 'dense' : undefined, "data-testid": "result", children: [_jsxs("div", { className: "sk-result-first", ref: box, "data-sk-fit-fixed": "", "data-testid": "result-first", children: [_jsxs("header", { className: "sk-result-head", children: [_jsx(Heading, { children: p.headline }), p.lines, p.proof === undefined ? null : _jsx("div", { className: "sk-result-proof", children: p.proof })] }), hasReveal ? _jsx(RevealBox, { label: p.revealLabel, children: p.reveal }) : null, _jsx(PlacingsBox, { rows: p.placingRows, children: p.placings })] }), p.middle === undefined ? null : (_jsx("div", { className: "sk-result-middle", "data-sk-fit-fixed": "", "data-testid": "result-middle", children: p.middle })), p.more === undefined ? null : _jsx("div", { className: "sk-result-more", children: p.more })] }));
 }

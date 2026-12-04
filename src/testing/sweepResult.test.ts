@@ -18,7 +18,14 @@
 import type { Page } from '@playwright/test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { partFacts, restoreScroll, resultLines, rowsFloor, scrollToRows } from './sweepResult.js';
+import {
+  panelCut,
+  partFacts,
+  restoreScroll,
+  resultLines,
+  rowsFloor,
+  scrollToRows,
+} from './sweepResult.js';
 
 const num = (el: Element, name: string): number => Number(el.getAttribute(name) ?? 0);
 
@@ -228,6 +235,44 @@ describe('resultLines', () => {
     result({ firstBottom: 900, floor: 1200 });
     expect(await resultLines(page, 'li', true)).toEqual(['scrolls']);
     document.body.innerHTML = '';
+    expect(await resultLines(page, 'li', true)).toEqual([]);
+  });
+});
+
+describe('a panel result (v0.52.1, K138 covers panels too)', () => {
+  it('has its first three rows counted cut where the panel ends above them', async () => {
+    // Rows end at 287, 353 and 420 (floor 200 under the placings' top of 220).
+    result({ firstBottom: 700, floor: 200, panel: true });
+    expect(panelCut({ rows: 'li' })).toBe(0);
+    expect(await resultLines(page, 'li')).toEqual([]);
+    result({ firstBottom: 300, floor: 200, panel: true });
+    expect(panelCut({ rows: 'li' })).toBe(2);
+    expect(await resultLines(page, 'li')).toEqual([
+      'the panel cuts 2 of its first three placings before it scrolls (K138)',
+    ]);
+  });
+
+  it('counts a row cut by a box inside the panel that clips, and none past the third', () => {
+    result({ firstBottom: 700, floor: 200, panel: true });
+    document.querySelector('.sk-result-places')?.setAttribute('style', 'overflow-y:auto');
+    // The placings box ends at 500, below every row: nothing is cut.
+    expect(panelCut({ rows: 'li' })).toBe(0);
+    document.querySelector('.sk-result-places')?.setAttribute('data-bottom', '400');
+    expect(panelCut({ rows: 'li' })).toBe(1);
+    document
+      .querySelector('.sk-result-places')
+      ?.append(Object.assign(document.createElement('li'), { textContent: 'a fourth, past 400' }));
+    expect(panelCut({ rows: 'li' })).toBe(1);
+  });
+
+  it('is null for no panel, for a page result and without rows, and is not asked to measure', async () => {
+    document.body.innerHTML = '<p>no result</p>';
+    expect(panelCut({ rows: 'li' })).toBeNull();
+    result({ firstBottom: 700, floor: 200 });
+    expect(panelCut({ rows: 'li' })).toBeNull();
+    result({ firstBottom: 300, panel: true });
+    expect(panelCut({ rows: 'li' })).toBeNull();
+    result({ firstBottom: 300, floor: 200, panel: true });
     expect(await resultLines(page, 'li', true)).toEqual([]);
   });
 });

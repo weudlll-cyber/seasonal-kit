@@ -9,6 +9,14 @@ applies it.
 
 ### Fixed
 
+- **K138 covers a panel result too** (owner decision 2026-12-03, "every game"): the sweep's first-rows
+  check (`floorLines`, `first: true`; `resultLines`) now looks at a `ResultFrame` with `panel` as well:
+  `panelCut` counts the first three real rows that a box of the panel (or a bound the game puts on
+  its first part) cuts off. A panel keeps its content's height, so the floor there is that it
+  shows at least its first three placings wholly before it scrolls; the frame needed no change.
+  A game floor above 3 (Bingo: 7) stays valid. Showcase: `resultPanel.spec.ts`, at the sweep sizes
+  and 16 and 32 px, and a game that holds the panel at 16 rem, whose cut rows the check finds.
+
 - **The result's first part follows the box it scrolls in** (K138; Seasonal Mini Games sweep run
   47226553425 and Seasonal Cases SC-N23). It was `calc(100dvh - var(--sk-result-top))`, the window
   less a fixed allowance, so a result in a lower box (under its bar, above the docked chat, with

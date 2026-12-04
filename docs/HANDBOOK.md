@@ -419,7 +419,7 @@ running Vite keeps serving the old pre-bundled kit.
   page that scrolls itself. A game wraps the frame in its own `<main>` freely; it gives the box it
   wants scrolled (`overflow-y: auto` with a height from its layout, not from its content). K138's
   floors stay: three real rows, the reveal's 4 rem, the accepted scroll. A panel result keeps its
-  content's height and shows its first three placings wholly before it scrolls.
+  content's height and shows its first three placings wholly before it scrolls (K138 covers panels too; the sweep's first-rows check, `floorLines` with `first: true`, finds the rows a game's own bound cuts, `panelCut`; a game floor above 3 stays valid).
 - **Sign-in:** the website sign-in in the client (`websiteSignInHref`, `signInAgain`) and on the
   server (`websiteSignInCheck`, `safeNext`, TOTP, recovery codes, `SessionEnds`).
 - **Failure brake:** `FailureBrake` for the failed tries of a sign-in, in every game (K46); a

@@ -7,6 +7,15 @@ applies it.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`mappedRoles` adds `tester` only when the game asks for it** (`mappedRoles(who, { tester: true })`,
+  default off). v0.50.0 added the role for every identity with `canTest`, and the website sends
+  `canTest` for every admin, so a game without a `tester` role failed its admin's website sign-in
+  (Seasonal Bingo Royale: a foreign-key error, caught by its e2e before release). That change was
+  **not additive** for a game without the role, as the v0.50.0 entry said it was. `canTest`,
+  `mayJoinTestRound` and `mayEnter` are unchanged: they read the identity, not the mapped role.
+
 ## [0.52.0] - 2026-12-04
 
 The test-round signals now come as the website really delivers them (owner decisions 2026-12-03;

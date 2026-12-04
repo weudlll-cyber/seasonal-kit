@@ -70,16 +70,32 @@ describe('the two headers', () => {
 });
 
 describe('the tester role', () => {
-  it('is mapped for a tester beside the others, and only then', () => {
-    expect(mappedRoles({ roles: ['member'], canHost: false, canTest: true })).toEqual(['tester']);
-    expect(mappedRoles({ roles: ['admin'], canHost: true, canTest: true })).toEqual([
+  const asked = { tester: true };
+
+  it('is mapped for a tester beside the others, only when the game asks, and only then', () => {
+    expect(mappedRoles({ roles: ['member'], canHost: false, canTest: true }, asked)).toEqual([
+      'tester',
+    ]);
+    expect(mappedRoles({ roles: ['admin'], canHost: true, canTest: true }, asked)).toEqual([
       'game_admin',
       'organizer',
       'tester',
     ]);
-    expect(mappedRoles({ roles: ['member'], canHost: false, canTest: false })).toEqual([]);
+    expect(mappedRoles({ roles: ['member'], canHost: false, canTest: false }, asked)).toEqual([]);
     // Without the field, as before v0.50.0.
-    expect(mappedRoles({ roles: ['member'], canHost: true })).toEqual(['organizer']);
+    expect(mappedRoles({ roles: ['member'], canHost: true }, asked)).toEqual(['organizer']);
+  });
+
+  it('is never mapped by default: a game without the role keeps its admin’s sign-in (v0.52.1)', () => {
+    // Every website admin has canTest, so the default must not hand them a role the game lacks.
+    expect(mappedRoles({ roles: ['admin'], canHost: false, canTest: true })).toEqual([
+      'game_admin',
+    ]);
+    expect(mappedRoles({ roles: ['member'], canHost: false, canTest: true })).toEqual([]);
+    expect(mappedRoles({ roles: ['member'], canHost: false, canTest: true }, {})).toEqual([]);
+    expect(
+      mappedRoles({ roles: ['member'], canHost: false, canTest: true }, { tester: false }),
+    ).toEqual([]);
   });
 });
 

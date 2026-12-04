@@ -29,6 +29,8 @@ export declare function isWebsiteGuest(headers: RequestHeaders, names?: Identity
 export declare function identityFrom(headers: RequestHeaders, steps: StepsMode, names?: IdentityHeaders): WebsiteIdentity | null;
 export declare function mappedRoles(who: Pick<WebsiteIdentity, 'roles' | 'canHost'> & {
     readonly canTest?: boolean;
+}, options?: {
+    readonly tester?: boolean;
 }): readonly string[];
 export declare function testersOnlyFrom(headers: RequestHeaders, names?: IdentityHeaders): boolean;
 type Tester = Pick<WebsiteIdentity, 'roles' | 'canHost' | 'canTest'>;

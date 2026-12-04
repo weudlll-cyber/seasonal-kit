@@ -59,6 +59,8 @@ const meta = { game: 'demo', kit: '0.51.0', base: 'origin/master' };
 test('the same screen twice is unchanged, a moved box is changed and outlined, a clock is not comparable', async ({
   page,
 }) => {
+  // Three runs of three screens at two sizes, each a real browser look: slow on a loaded machine.
+  test.setTimeout(120_000);
   const [oldDir, newDir, same, out] = ['old', 'new', 'same', 'out'].map((n) => join(base, n)) as [
     string,
     string,

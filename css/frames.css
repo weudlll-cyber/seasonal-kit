@@ -32,6 +32,8 @@
 @import './frames-start.css';
 /* The result's dense variant (since v0.33.0). */
 @import './frames-dense.css';
+/* The thin scrollbar of the reveal and placings boxes, shown only when needed (since v0.53.0, K141). */
+@import './scrollbars.css';
 
 /* The game's bar and gaps above the result, which the game sets on its own root: Mini Games
    computes it (`--result-top`), the default is its fallback. */

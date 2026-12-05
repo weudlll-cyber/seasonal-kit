@@ -206,6 +206,15 @@ It runs on the game's stand-in and its test database like its other browser test
 - **"More below" is the kit's** (v0.47.0, K135): a box of a game that scrolls and should say so is a
   `ScrollBox` with `@seasonal/kit/scroll-box.css`. The probe and the floors know that sign and do
   not count it as a cover; a game's own sticky `::before` or `::after` still is one.
+- **A scrollbar shows only when it is needed** (v0.53.0, K141): in `.sk-scroll-box`, the result's reveal
+  box (`.sk-result-reveal`) and its placings box (`.sk-result-places`; these two are CSS boxes of
+  `ResultFrame`, not ScrollBoxes) the scrollbar is thin and transparent until the pointer is over the
+  box, it has keyboard focus inside or it is being scrolled (`data-sk-scrolling`, set for 700 ms
+  after each scroll by the scroll listeners of `useScrollHint` and `useScrollTabStop`); on a touch
+  device nothing changes. It comes with `@seasonal/kit/scroll-box.css` and `frames.css`, no new
+  import. A game's own scrolling box that wants it gives the same two properties on its own
+  selector (`scrollbar-color` in both states) and takes `useScrollTabStop` for the mark.
+  "More below" stays the sign that a box goes on.
 - **An owner's floor of visible items is declared to the sweep** (`floors` on the screen: the
   selector, the least number, the sizes and the decision's number; `first: true` where the
   decision means the list's first items). A walk without it does not see a list that shrank. A part

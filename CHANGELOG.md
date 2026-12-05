@@ -9,6 +9,17 @@ applies it.
 
 ### Added
 
+- **A scrollbar inside a kit scroll box shows only when it is needed** (K141, owner decision
+  2026-12-05; a wish of Seasonal Bingo Royale). In `.sk-scroll-box` and in the result's reveal and
+  placings boxes (`.sk-result-reveal`, `.sk-result-places`: CSS boxes of `ResultFrame`, not
+  ScrollBoxes) the scrollbar is thin and transparent until the pointer is over the box, the box has
+  focus inside it or it is being scrolled (`data-sk-scrolling`, 700 ms after each scroll, set by
+  the existing scroll listeners of `useScrollHint` and `useScrollTabStop`, `src/react/scrollingMark.ts`).
+  Touch devices (coarse pointer, no hover) are unchanged; "More below" and keyboard scrolling too.
+  `css/scrollbars.css`, imported by `scroll-box.css` and `frames.css`; the thumb is 3:1 or more
+  against its track in both themes (`tests/contrast.test.ts`). The docked main's scroller and a
+  game's own boxes are not changed.
+
 - **`sk-preview` switches "Coming soon" while it runs** (Seasonal Bingo Royale built its own stand-in
   with a control port to try both K139 states in one session). The bar of `/preview/` has a button,
   "Coming soon: off (turn on)", that turns the flag on or off (`POST /preview/coming-soon?on=1|0`

@@ -19,3 +19,6 @@ overrides:
   # typescript-eslint 8.71.2 pins minimatch 10.2.6 (GHSA-g3hv-75wg-m249, ReDoS in glob
   # patterns; osv-scanner 2026-11-20); 11.0.9 is the fixed line ESLint itself already uses.
   minimatch@10.2.6: 11.0.10
+  # ESLint's own minimatch 11.0.9 carries GHSA-3924-r96c-gp9w (proto key in the matcher cache,
+  # low; fixed in 11.0.10; osv-scanner 2026-12-05). Remove both entries once ESLint ships 11.0.10.
+  minimatch@11.0.9: 11.0.10

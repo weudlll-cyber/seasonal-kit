@@ -40,7 +40,7 @@ import type { Duplex } from 'node:stream';
 
 import { checkOpenRounds, type OpenRoundsRead, type StandInMember } from './standInContract.js';
 import { appHeaders, forward, forwardUpgrade, type StandInGame } from './standInProxy.js';
-import { asked, send, targetOf, website, type StandInState } from './standInSite.js';
+import { asked, send, setSoon, targetOf, website, type StandInState } from './standInSite.js';
 
 export interface StandInOptions {
   // By slug: the games switched on at the stand-in.
@@ -144,8 +144,7 @@ export async function startWebsiteStandIn(options: StandInOptions): Promise<Webs
       state.chosen = memberId;
     },
     setTestersOnly: (slug, on) => {
-      if (on) state.testersOnly.add(slug);
-      else state.testersOnly.delete(slug);
+      setSoon(state, slug, on);
     },
     sessionCookie: (memberId) => ({ name: 'se.sid', value: String(memberId), url: state.origin }),
     openRounds: (slug, publicOrigin) => readOpenRounds(state, slug, publicOrigin),

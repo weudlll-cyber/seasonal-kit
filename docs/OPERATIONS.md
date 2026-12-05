@@ -798,6 +798,16 @@ with `--testers-only` (the game's card is "Coming soon"; from a script,
 runs), and the flag of every game in its season feed's `testersOnly`. A header a browser sends itself is dropped. So a
 game tries both: as the tester and as the player, with and without `--testers-only`.
 
+**Switching "Coming soon" while the preview runs** (since v0.53.0). The preview always opens at
+`/preview/` (one member too): the bar above the game has a button, "Coming soon: off (turn on)",
+that turns the game's card "Coming soon" on and off without a restart; the page then loads again,
+the game is signed in anew and hears the new `x-game-testers-only` at its sign-in, and the season
+feed says it too. Both K139 states are tried in one session, as the tester and as the player (the
+member links in the same bar), with no game-side work and no stand-in of the game's own. It works
+from this computer only: a request from another machine, a GET, or a page of another origin is
+refused (403). Where the game is meant to be opened without the bar, a member's own address (printed
+at the start) signs only them in with no frame.
+
 **What it prints** (since v0.49.1; `startPreview` says it too, to stdout or to the `say` it is
 given, so a game's own script shows the same): the address to open, one line per member (name,
 role, `may host`, the address that signs only that member in) and the second-window sentence. An

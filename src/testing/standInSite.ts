@@ -70,6 +70,12 @@ export function memberOf(state: StandInState, request: IncomingMessage): StandIn
 export const soon = (state: StandInState, target: ProxyTarget): boolean =>
   state.testersOnly.has(target.base.slice(GAMES.length));
 
+// Turns a game's "Coming soon" on or off (the test's `setTestersOnly`, the preview's switch).
+export function setSoon(state: StandInState, slug: string, on: boolean): void {
+  if (on) state.testersOnly.add(slug);
+  else state.testersOnly.delete(slug);
+}
+
 export const asked = (state: StandInState, request: IncomingMessage, target: ProxyTarget) =>
   authorize(
     {
@@ -201,8 +207,21 @@ export function website(
     send(response, 200, 'image/webp', ICON);
   } else if (framed !== undefined) {
     return (
-      switchRoute({ slug: framed, members }, request, url, response) ||
-      frames(state, request, url, response)
+      switchRoute(
+        {
+          slug: framed,
+          members,
+          soon: {
+            on: () => state.testersOnly.has(framed),
+            set: (on) => {
+              setSoon(state, framed, on);
+            },
+          },
+        },
+        request,
+        url,
+        response,
+      ) || frames(state, request, url, response)
     );
   } else {
     return frames(state, request, url, response);

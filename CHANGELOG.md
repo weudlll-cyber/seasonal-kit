@@ -7,6 +7,17 @@ applies it.
 
 ## [Unreleased]
 
+### Added
+
+- **`sk-preview` switches "Coming soon" while it runs** (Seasonal Bingo Royale built its own stand-in
+  with a control port to try both K139 states in one session). The bar of `/preview/` has a button,
+  "Coming soon: off (turn on)", that turns the flag on or off (`POST /preview/coming-soon?on=1|0`
+  on the stand-in, which does what `setTestersOnly(slug, on)` does); the page loads again, the game
+  is signed in anew and hears the new `x-game-testers-only`, and the season feed follows. Local only:
+  a GET, a request from another machine or from a page of another origin is refused (403). No
+  game-side work. **The preview now always opens at `/preview/`**, one member too (it was the
+  member's sign-in); a member's own address is still printed and signs only them in, with no frame.
+
 ### Changed
 
 - **`sk-compare` on a first adoption needs no scratch script** (K140; Seasonal Cases SC-N24 and

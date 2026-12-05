@@ -18,7 +18,9 @@
  *                 (`previewLines`); `DEFAULT_MEMBERS` is exported from the testing entry. Since
  *                 v0.50.0 (K139) a member may be a tester (the default list has "Preview Tester";
  *                 `--member ...:tester`, `--can-test`) and `--testers-only` says the game's card
- *                 is "Coming soon". `runPreview` is the command (./previewCli): it
+ *                 is "Coming soon". Since v0.53.0 the preview always opens at `/preview/` (the page with
+ *                 the member switch, one member too) and that page has a button that turns "Coming
+ *                 soon" on and off while it runs (./standInSwitch). `runPreview` is the command (./previewCli): it
  *                 says what to open and stops when told. The app must be on this computer. The
  *                 proxy secret is read from the environment and never printed. The preview writes
  *                 nothing: what changes in the game's database is what the game does for a
@@ -43,13 +45,14 @@ export const previewUsage = `usage: sk-preview --slug <game> --app <http://127.0
                    (member, organiser or admin) and, after a second colon, the word host where the
                    member may host, tester where they are a tester, or host+tester. Default:
                    three, "Preview Host" (may host), "Preview Player" and "Preview Tester" (tester).
-                   With more than one, the preview shows a switch between them at /preview/.
+                   The page /preview/ shows a switch between them.
   --role           one plain member, as before v0.46.0: that role (default member); --can-host
                    lets that member host and --can-test makes them a tester. Not together with
                    --member.
   --testers-only   the game's card is "Coming soon": the stand-in says so at the sign-in
                    (x-game-testers-only) and in its season feed, so the game admits only testers,
-                   hosts and admins.
+                   hosts and admins. While it runs, the button on /preview/ turns it on and off
+                   (this computer only); the frame signs in anew and the game hears the new state.
 Stop it with Ctrl+C.`;
 
 // A test member of the preview: a name (no e-mail address), what the website would say about them.
@@ -238,20 +241,20 @@ export async function startPreview(
 ): Promise<Preview> {
   const { slug, app, secretHeader, secret, port } = settings;
   const members = settings.members.map(testMember);
-  const several = members.length > 1;
   const site = await startWebsiteStandIn({
     games: { [slug]: { app, secretHeader, secret } },
     members,
     port,
     sharedCall: SHARED_CALL,
     ...(settings.testersOnly === true ? { testersOnly: [slug] } : {}),
-    ...(several ? { framed: slug } : {}),
+    // Always framed since v0.53.0: the page has the "Coming soon" switch, with one member too.
+    framed: slug,
   });
   site.signInAs(members[0]?.id ?? null);
   const signIn = encodeURIComponent(`/games/${slug}/auth/website`);
   const login = `${site.origin}/login?next=${signIn}`;
   const preview = {
-    address: several ? `${site.origin}/preview/` : login,
+    address: `${site.origin}/preview/`,
     memberAddresses: members.map((m) => ({ name: m.name, address: `${login}&as=${String(m.id)}` })),
     origin: site.origin,
     stop: site.close,

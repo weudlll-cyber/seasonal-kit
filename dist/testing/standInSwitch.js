@@ -1,7 +1,7 @@
 import { sessionMemberId } from './standInContract.js';
 // A name inside HTML text or an attribute.
 const escaped = (text) => text.replace(/[&<>"']/g, (c) => `&#${String(c.charCodeAt(0))};`);
-export function switchPage(slug, members, current) {
+export function switchPage(slug, members, current, soon = false) {
     const links = members
         .map((m) => {
         const mark = m.id === current ? ' aria-current="true"' : '';
@@ -15,18 +15,46 @@ export function switchPage(slug, members, current) {
   nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 8px; background: #20242b; color: #fff; }
   nav a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 12px; color: #fff; border: 2px solid #8a94a6; border-radius: 6px; text-decoration: none; }
   nav a[aria-current] { background: #fff; color: #20242b; border-color: #fff; font-weight: 700; }
-  nav a:focus-visible { outline: 3px solid #ffd54a; outline-offset: 2px; }
+  nav button { min-height: 44px; min-width: 44px; padding: 0 12px; margin-left: auto; font: inherit; color: #fff; background: transparent; border: 2px solid #8a94a6; border-radius: 6px; cursor: pointer; }
+  nav button[aria-pressed="true"] { background: #ffd54a; color: #20242b; border-color: #ffd54a; font-weight: 700; }
+  nav a:focus-visible, nav button:focus-visible { outline: 3px solid #ffd54a; outline-offset: 2px; }
   iframe { width: 100%; height: 100%; border: 0; }
 </style>
 <nav aria-label="Test member">
   <span>Seeing the game as:</span>
     ${links}
+  <form method="post" action="/preview/coming-soon?on=${soon ? '0' : '1'}" style="display: contents">
+    <button type="submit" aria-pressed="${String(soon)}">Coming soon: ${soon ? 'on' : 'off'} (turn ${soon ? 'off' : 'on'})</button>
+  </form>
 </nav>
 <iframe name="game" title="${escaped(slug)}" src="/games/${escaped(slug)}/auth/website"></iframe>`;
+}
+const COMING_SOON = '/preview/coming-soon';
+const LOCAL = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
+// `POST /preview/coming-soon?on=1|0`: local only, from the stand-in's own page only; then back to
+// the switch page, whose frame signs in anew.
+function comingSoon(soon, request, url, response) {
+    const origin = request.headers.origin;
+    const own = `http://${request.headers.host ?? ''}`;
+    if (request.method !== 'POST' ||
+        !LOCAL.has(request.socket.remoteAddress ?? '') ||
+        (origin !== undefined && origin !== own)) {
+        response.writeHead(403, { 'content-type': 'text/plain' });
+        response.end('forbidden');
+        return;
+    }
+    soon.set(url.searchParams.get('on') === '1');
+    response.writeHead(303, { location: '/preview/', 'cache-control': 'no-store' });
+    response.end();
 }
 // `/preview/`: false for any other path. An `as` that names a member, or else the cookie's member,
 // or else the first, is the one the page shows and the cookie names.
 export function switchRoute(framed, request, url, response) {
+    const soon = framed.soon;
+    if (soon !== undefined && url.pathname === COMING_SOON) {
+        comingSoon(soon, request, url, response);
+        return true;
+    }
     if (url.pathname !== '/preview/' && url.pathname !== '/preview')
         return false;
     const wanted = url.searchParams.get('as') ?? sessionMemberId(request.headers.cookie);
@@ -38,6 +66,6 @@ export function switchRoute(framed, request, url, response) {
         'cache-control': 'no-store',
         'set-cookie': `se.sid=${String(member.id)}; Path=/; SameSite=Lax`,
     });
-    response.end(switchPage(framed.slug, framed.members, member.id));
+    response.end(switchPage(framed.slug, framed.members, member.id, soon?.on()));
     return true;
 }

@@ -14,7 +14,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { baseEnv, baseRun, installCommand } from './compareScript.js';
 
@@ -81,5 +81,18 @@ describe('baseEnv', () => {
   it('puts the clone’s node_modules/.bin first on the PATH', () => {
     const [value] = Object.values(baseEnv(clone));
     expect(value?.startsWith(`${join(clone, 'node_modules', '.bin')}${delimiter}`)).toBe(true);
+  });
+
+  it('works on an environment that has no PATH at all', () => {
+    for (const key of Object.keys(process.env)) {
+      if (key.toLowerCase() === 'path') vi.stubEnv(key, undefined);
+    }
+    try {
+      expect(baseEnv(clone)).toEqual({
+        PATH: `${join(clone, 'node_modules', '.bin')}${delimiter}`,
+      });
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

@@ -35,9 +35,10 @@ const LOCAL = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 // the switch page, whose frame signs in anew.
 function comingSoon(soon, request, url, response) {
     const origin = request.headers.origin;
-    const own = `http://${request.headers.host ?? ''}`;
+    // Without a Host header `own` matches no page's origin, so a request with an Origin is refused.
+    const own = `http://${String(request.headers.host)}`;
     if (request.method !== 'POST' ||
-        !LOCAL.has(request.socket.remoteAddress ?? '') ||
+        !LOCAL.has(String(request.socket.remoteAddress)) ||
         (origin !== undefined && origin !== own)) {
         response.writeHead(403, { 'content-type': 'text/plain' });
         response.end('forbidden');

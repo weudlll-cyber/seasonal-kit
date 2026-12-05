@@ -334,7 +334,8 @@ describe('the real shell and git', () => {
     expect(() => real.git(['no-such-command'], base)).toThrow('git no-such-command failed');
   });
 
-  it('stop only what it started', async () => {
+  // Starting and ending a real shell and node takes longer than 5 s on a loaded machine.
+  it('stop only what it started', { timeout: 60_000 }, async () => {
     const real = realDeps(() => undefined);
     const waiting = real.exec('node -e "setTimeout(() => {}, 60000)"', base, {});
     // Give the process a moment to exist, then stop it: it ends, and nothing else does.

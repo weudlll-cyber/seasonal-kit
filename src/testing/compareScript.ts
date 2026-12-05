@@ -56,7 +56,8 @@ export function baseRun(
   if (name === undefined || body === undefined || scriptsOf(clone)[name] !== undefined) {
     return { command: run, fromAdoption: false };
   }
-  return { command: `${body}${match?.[2] ?? ''}`, fromAdoption: true };
+  // Group 2 always takes part (it may be empty), so it is a string whenever the match is.
+  return { command: `${body}${(match as RegExpExecArray)[2] as string}`, fromAdoption: true };
 }
 
 export function baseEnv(clone: string): Record<string, string> {

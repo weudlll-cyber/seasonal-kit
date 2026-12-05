@@ -7,6 +7,10 @@ applies it.
 
 ## [Unreleased]
 
+## [0.53.0] - 2026-12-05
+
+The findings collected on 2026-12-04 and 05 (owner called the release on 2026-12-05).
+
 ### Added
 
 - **The kit's own command guard** (`.claude/hooks`, this repository's Claude Code sessions only;
@@ -52,6 +56,22 @@ applies it.
     `idleMs`; an event stream is not counted), then for the motion to end. A screen's `open` must
     leave it showing its data (HANDBOOK K140). After a game adds `data-sk-volatile`, its first
     compare shows that text once as a change: expected.
+- **HANDBOOK (Bingo, 2026-12-05):** a game's own first-rows floor above K138's 3 is the game's
+  choice, and on small screens it means the result scrolls more often.
+
+### Migration, per game
+
+A minor release before 1.0.0; nothing a game must change to keep building. Every game: the first
+`sk-compare` is automatic now (the base is installed, a script it lacks runs as the adoption's, the
+config is copied, the picture waits for the screen's data), so `--run "pnpm compare"` and
+`--build "pnpm build"` are enough; the first compare after adding `data-sk-volatile` shows that text
+once as a change (expected). **A scrollbar in a kit scroll box and in the result's reveal and
+placings boxes now shows only when needed** (K141): look at it in the compare images. `sk-preview`
+opens at `/preview/`, one member too, with the "Coming soon" button (a game that scripted the old
+single sign-in address uses the member's own address, which is still printed). A game with its own
+first-rows floor above 3 (Bingo: 7): the result scrolls more often on small screens (HANDBOOK). A
+game that keeps its own copy of the Claude Code command guard can take the two additions
+(`EnterWorktree`; `$(…)` and backticks judged as command lines).
 
 ## [0.52.1] - 2026-12-04
 
@@ -3020,7 +3040,9 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.52.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.53.0...HEAD
+[0.53.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.52.1...v0.53.0
+[0.52.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.52.0...v0.52.1
 [0.52.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.51.0...v0.52.0
 [0.49.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.48.1...v0.49.0
 [0.48.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.48.0...v0.48.1

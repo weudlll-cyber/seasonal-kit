@@ -46,7 +46,8 @@ export function baseRun(run, repo, clone) {
     if (name === undefined || body === undefined || scriptsOf(clone)[name] !== undefined) {
         return { command: run, fromAdoption: false };
     }
-    return { command: `${body}${match?.[2] ?? ''}`, fromAdoption: true };
+    // Group 2 always takes part (it may be empty), so it is a string whenever the match is.
+    return { command: `${body}${match[2]}`, fromAdoption: true };
 }
 export function baseEnv(clone) {
     // Windows spells it `Path`: the key the environment already has is the one that is replaced.

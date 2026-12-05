@@ -7,6 +7,23 @@ applies it.
 
 ## [Unreleased]
 
+### Changed
+
+- **`sk-compare` on a first adoption needs no scratch script** (K140; Seasonal Cases SC-N24 and
+  Seasonal Bingo Royale, 2026-12-05):
+  - The default of `--capture` (the spec file `--run` names) now carries the Playwright config the
+    run uses (`--config`/`-c`, else the nearest `playwright.config.*` up from the spec).
+  - The base clone is **installed** before `--build` with its own package manager from its
+    lockfile, frozen and without install scripts (`--install "<command>"` replaces it; `--install ""`
+    installs nothing). `--build "pnpm build"` is enough.
+  - A `--run "pnpm compare"` whose script the base does not have runs there as the working tree's
+    script body (with its arguments, the clone's `node_modules/.bin` on the `PATH`), and says so.
+  - `captureScreens` waits for the screen's data before the first picture: it counts the page's
+    requests from before it opens and waits for none in flight and none for 500 ms (at most 5 s,
+    `idleMs`; an event stream is not counted), then for the motion to end. A screen's `open` must
+    leave it showing its data (HANDBOOK K140). After a game adds `data-sk-volatile`, its first
+    compare shows that text once as a change: expected.
+
 ## [0.52.1] - 2026-12-04
 
 All game findings of 2026-12-04 in one release.

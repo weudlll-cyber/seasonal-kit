@@ -5,9 +5,11 @@
  *
  * Responsibility: on a game's first adoption of the compare tool its base (the old state) has no
  *                 capture test and may sit on a kit that has no `captureScreens` at all.
- *                 - `captureFiles(run, capture)`: what is copied, the `--capture` paths, or the spec
- *                   file the `--run` command names (a `*.spec.*` or `*.test.*` path) when there are
- *                   none; where there is nothing to copy the base runs as it is (as before v0.52.1);
+ *                 - `captureFiles(run, capture, repo)`: what is copied, the `--capture` paths, or the
+ *                   spec file the `--run` command names (a `*.spec.*` or `*.test.*` path) with the
+ *                   Playwright config that run uses (`--config`, else the nearest
+ *                   `playwright.config.*` up from the spec; since v0.53.0) when there are none;
+ *                   where there is nothing to copy the base runs as it is (as before v0.52.1);
  *                 - `copyCapture(repo, clone, files)`: copies each file or folder from the working
  *                   tree (the adoption) into the same place in the clone; a path outside the
  *                   repository, or one that is not there, is an error. The game's own config goes
@@ -31,17 +33,34 @@ import { cpSync, existsSync, mkdirSync, realpathSync, rmSync, writeFileSync } fr
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 
 const SPEC = /[^\s"']+\.(?:spec|test)\.[cm]?[jt]sx?/;
+const CONFIG_FLAG = /(?:--config[=\s]|-c\s)\s*["']?([^\s"']+)/;
+const CONFIG_NAMES = ['ts', 'js', 'mjs', 'cjs'].map((ext) => `playwright.config.${ext}`);
 
-// What to copy: the named paths, else the spec file the run command names, else nothing (a run
-// command that names no spec file is the game's own script, which the base has).
-export function captureFiles(run: string, capture: string | undefined): string[] {
+// The config the run uses (since v0.53.0): the file `--config`/`-c` names, else the nearest
+// `playwright.config.*` from the spec's folder up to the repository's root.
+function configOf(run: string, spec: string, repo: string): string[] {
+  const flag = CONFIG_FLAG.exec(run)?.[1];
+  if (flag !== undefined) return existsSync(join(repo, flag)) ? [flag] : [];
+  for (let dir = dirname(spec); ; dir = dirname(dir)) {
+    const found = CONFIG_NAMES.map((name) => join(dir, name)).find((f) =>
+      existsSync(join(repo, f)),
+    );
+    if (found !== undefined) return [found];
+    if (dir === '.' || dir === dirname(dir)) return [];
+  }
+}
+
+// What to copy: the named paths, else the spec file the run command names with the config that
+// run uses, else nothing (a run command that names no spec file is the game's own script, which
+// the base has).
+export function captureFiles(run: string, capture: string | undefined, repo: string): string[] {
   const named = (capture ?? '')
     .split(',')
     .map((path) => path.trim())
     .filter((path) => path !== '');
   if (named.length > 0) return named;
   const spec = SPEC.exec(run)?.[0];
-  return spec === undefined ? [] : [spec];
+  return spec === undefined ? [] : [spec, ...configOf(run, spec, repo)];
 }
 
 // A path of the repository, relative to it; never outside it.

@@ -148,6 +148,30 @@ test('time stands still, a volatile element is masked, and a second call adds to
   );
 });
 
+test('data that arrives after the screen opened is on it before the first picture', async ({
+  page,
+}) => {
+  // Rows from a request that answers after 1.3 s: the picture waits, so the screen is comparable.
+  await page.route('http://example.org/rows', async (route) => {
+    await new Promise((done) => setTimeout(done, 1300));
+    await route.fulfill({ contentType: 'text/plain', body: 'row one row two row three' });
+  });
+  const board: SweepScreen = {
+    name: 'Board',
+    open: (p) =>
+      p.setContent(
+        '<body style="margin:0"><p id="r" style="font:24px sans-serif"></p><script>fetch("http://example.org/rows").then((r) => r.text()).then((t) => { r.textContent = t; });</script></body>',
+      ),
+  };
+  const out = join(base, 'late');
+  const entries = await captureScreens(page, [board], { out, settleMs: 300 });
+  expect(entries.map((e) => e.notComparable)).toEqual([undefined, undefined]);
+  const shot = decodePng(readFileSync(join(out, 'board__1920x950.png')));
+  // The rows are painted: without the wait the picture is the empty white page.
+  const dark = [...shot.data].filter((v, i) => i % 4 === 0 && v < 100).length;
+  expect(dark).toBeGreaterThan(200);
+});
+
 test('a setup runs once for each size where asked, and no screens at all is refused', async ({
   page,
 }) => {

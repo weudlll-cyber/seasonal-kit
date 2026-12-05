@@ -26,14 +26,8 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  compareUsage,
-  kitVersionOf,
-  realDeps,
-  runCompare,
-  stopStarted,
-  type Deps,
-} from './compareCommand.js';
+import { compareUsage, kitVersionOf, runCompare, type Deps } from './compareCommand.js';
+import { realDeps, stopStarted } from './compareReal.js';
 import type { Places } from './compareFolder.js';
 import { encodePng } from './png.js';
 
@@ -226,6 +220,57 @@ describe('a first adoption', () => {
     expect(said).toContain(
       `copied into the base: ${join('e2e', 'capture.spec.ts')}, playwright.config.ts`,
     );
+  });
+});
+
+describe('the base clone of a first adoption', () => {
+  it('installs the base from its lockfile, and runs the adoption’s script where the base has none', async () => {
+    writeFileSync(
+      join(repo, 'package.json'),
+      JSON.stringify({ scripts: { compare: 'capture ok from the script' } }),
+    );
+    const inner = deps();
+    const clone = join(places.cloneRoot, 'cases');
+    const envs: Record<string, string>[] = [];
+    const ran: string[] = [];
+    const code = await runCompare(args('pnpm compare', ['--build', 'build it']), {
+      ...inner,
+      git: (a, cwd) => {
+        // The base's checkout: a lockfile and a package.json without the script.
+        if (a[0] === 'checkout') {
+          writeFileSync(join(clone, 'pnpm-lock.yaml'), '');
+          writeFileSync(join(clone, 'package.json'), JSON.stringify({ scripts: {} }));
+        }
+        return inner.git(a, cwd);
+      },
+      exec: (command, cwd, env) => {
+        envs.push({ ...env });
+        ran.push(command);
+        return inner.exec(command.startsWith('pnpm compare') ? 'capture ok' : command, cwd, env);
+      },
+    });
+    expect(code).toBe(0);
+    expect(calls.filter((c) => c.endsWith('@ clone')).slice(-3)).toEqual([
+      'pnpm install --frozen-lockfile --ignore-scripts @ clone',
+      'build it @ clone',
+      'capture ok from the script @ clone',
+    ]);
+    expect(said).toContain('the base has no such script: it runs capture ok from the script');
+    // Only the base's run has its node_modules/.bin first on the PATH; the new side's is its own.
+    const pathKey = Object.keys(envs[2] ?? {}).find((k) => k.toLowerCase() === 'path');
+    expect(pathKey).toBeDefined();
+    expect(envs.filter((e) => Object.keys(e).some((k) => k.toLowerCase() === 'path'))).toHaveLength(
+      1,
+    );
+    expect(ran.at(-1)).toBe('pnpm compare');
+  });
+
+  it('takes --install in place of the automatic install, and none when it is empty', async () => {
+    await runCompare(args('capture ok', ['--install', 'my install']), deps());
+    expect(calls).toContain('my install @ clone');
+    calls = [];
+    await runCompare(args('capture ok', ['--install', '']), deps());
+    expect(calls.filter((c) => c.includes('install'))).toEqual([]);
   });
 });
 

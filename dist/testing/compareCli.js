@@ -9,7 +9,8 @@
  * Depends on:     ./compareCommand, ./compareFolder
  * Source:         new in the kit.
  */
-import { realDeps, runCompare, stopStarted } from './compareCommand.js';
+import { runCompare } from './compareCommand.js';
+import { realDeps, stopStarted } from './compareReal.js';
 import { cleanGame, defaultPlaces } from './compareFolder.js';
 const say = (line) => {
     process.stdout.write(`${line}\n`);

@@ -13,5 +13,6 @@ export interface CaptureOptions {
     readonly out: string;
     readonly sizes?: readonly Size[];
     readonly settleMs?: number;
+    readonly idleMs?: number;
 }
 export declare function captureScreens(page: Page, screens: readonly SweepScreen[], options: CaptureOptions): Promise<CaptureEntry[]>;

@@ -11,6 +11,9 @@
  *                 request for a page, made before the game answers, gets a page that asks again by
  *                 itself, and the game is reached once it answers, while another request gets the
  *                 plain 502.
+ *                 Since v0.53.0 the page has the "Coming soon" button: it shows the state, turns it
+ *                 on and off while the stand-in runs (the season feed follows), and refuses a GET, a
+ *                 page of another origin and a request from another machine.
  * Depends on:     vitest, node:http
  * Source:         new in the kit.
  */
@@ -21,6 +24,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { accountFeed, type StandInMember } from './standInContract.js';
 import { RETRY_SECONDS } from './standInProxy.js';
+import { switchRoute } from './standInSwitch.js';
 import { startWebsiteStandIn, type WebsiteStandIn } from './websiteStandIn.js';
 
 const members: StandInMember[] = [
@@ -82,6 +86,82 @@ describe('the member switch', () => {
     expect((await fetch(`${plain.origin}/preview/`)).status).toBe(404);
     const empty = await standIn({ framed: 'demo', members: [] });
     expect((await fetch(`${empty.origin}/preview/`)).status).toBe(404);
+  });
+});
+
+describe('the "Coming soon" switch (v0.53.0)', () => {
+  const soonOf = async (origin: string): Promise<boolean> =>
+    (
+      (await (await fetch(`${origin}/api/public/season`)).json()) as {
+        testersOnly: Record<string, boolean>;
+      }
+    ).testersOnly['demo'] ?? false;
+  const post = (origin: string, on: string, headers: Record<string, string> = {}) =>
+    fetch(`${origin}/preview/coming-soon?on=${on}`, {
+      method: 'POST',
+      headers,
+      redirect: 'manual',
+    });
+
+  it('shows the state as a button and turns it on and off while the stand-in runs', async () => {
+    const site = await standIn({ framed: 'demo' });
+    const off = await (await fetch(`${site.origin}/preview/`)).text();
+    expect(off).toContain('aria-pressed="false">Coming soon: off (turn on)</button>');
+    expect(off).toContain('action="/preview/coming-soon?on=1"');
+    const turned = await post(site.origin, '1');
+    expect([turned.status, turned.headers.get('location')]).toEqual([303, '/preview/']);
+    expect(await soonOf(site.origin)).toBe(true);
+    const on = await (await fetch(`${site.origin}/preview/`)).text();
+    expect(on).toContain('aria-pressed="true">Coming soon: on (turn off)</button>');
+    expect(on).toContain('action="/preview/coming-soon?on=0"');
+    await post(site.origin, '0');
+    expect(await soonOf(site.origin)).toBe(false);
+    // Anything but on=1 is off.
+    await post(site.origin, '1');
+    await post(site.origin, 'maybe');
+    expect(await soonOf(site.origin)).toBe(false);
+  });
+
+  it('is refused for a GET and for a page of another origin, and changes nothing', async () => {
+    const site = await standIn({ framed: 'demo' });
+    const get = await fetch(`${site.origin}/preview/coming-soon?on=1`);
+    expect(get.status).toBe(403);
+    const foreign = await post(site.origin, '1', { origin: 'http://example.org' });
+    expect(foreign.status).toBe(403);
+    expect(await soonOf(site.origin)).toBe(false);
+    // The stand-in's own page may post.
+    const own = await post(site.origin, '1', { origin: site.origin });
+    expect(own.status).toBe(303);
+    expect(await soonOf(site.origin)).toBe(true);
+  });
+});
+
+describe('the "Coming soon" switch, refused (v0.53.0)', () => {
+  const post = (origin: string, on: string) =>
+    fetch(`${origin}/preview/coming-soon?on=${on}`, { method: 'POST', redirect: 'manual' });
+
+  it('is refused for a request that does not come from this machine, and is not there unframed', async () => {
+    const calls: boolean[] = [];
+    const sent: number[] = [];
+    const request = {
+      method: 'POST',
+      headers: { host: '127.0.0.1:1' },
+      socket: { remoteAddress: '203.0.113.7' },
+    } as unknown as http.IncomingMessage;
+    const response = {
+      writeHead: (status: number) => sent.push(status),
+      end: () => undefined,
+    } as unknown as http.ServerResponse;
+    const control = { on: () => false, set: (on: boolean) => calls.push(on) };
+    const url = new URL('http://127.0.0.1:1/preview/coming-soon?on=1');
+    expect(switchRoute({ slug: 'demo', members, soon: control }, request, url, response)).toBe(
+      true,
+    );
+    expect([sent, calls]).toEqual([[403], []]);
+    // Without the control (no state to turn) the path is no route of its own.
+    expect(switchRoute({ slug: 'demo', members: [] }, request, url, response)).toBe(false);
+    const plain = await standIn();
+    expect((await post(plain.origin, '1')).status).toBe(404);
   });
 });
 

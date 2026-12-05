@@ -23,7 +23,10 @@
  *                 a counter such as "running for 2 min". A second call into the same `out` adds to
  *                 `captures.json` (a repository with several games calls once for each); a screen
  *                 name given twice, in one call or across calls into one folder, is refused.
- * Depends on:     ./compareImages, ./compareFolder, ./compareEntries, ./screens, ./sweep (types), ./sweepMotion,
+ *                 Since v0.53.0 a screen's data is on it before the first picture: the page's requests
+ *                 are counted from before it opens and the picture waits until none is in flight and none
+ *                 has started for half a second (`idleMs`, at most 5 s; ./compareIdle).
+ * Depends on:     ./compareImages, ./compareFolder, ./compareEntries, ./compareIdle, ./screens, ./sweep (types), ./sweepMotion,
  *                 ./sweepShare; node:fs; @playwright/test (types)
  * Source:         new in the kit (K140); reuses the sweep's screen list, its setups and its size and
  *                 root-font handling.
@@ -34,6 +37,7 @@ import type { Page } from '@playwright/test';
 
 import { earlierEntries } from './compareEntries.js';
 import { compareImages } from './compareImages.js';
+import { watchNetwork } from './compareIdle.js';
 import { within } from './compareFolder.js';
 import { applyTheme, type Size } from './screens.js';
 import type { SweepScreen } from './sweep.js';
@@ -65,6 +69,9 @@ export interface CaptureOptions {
   readonly sizes?: readonly Size[];
   // The wait between a screen's two pictures, in ms. Default 1100.
   readonly settleMs?: number;
+  // The longest wait for the screen's data (requests in flight) before its pictures, in ms.
+  // Default 5000; a page that never goes quiet is pictured at the end of it (since v0.53.0).
+  readonly idleMs?: number;
 }
 
 const sizeName = (size: Size): string => `${String(size.width)}x${String(size.height)}`;
@@ -74,10 +81,30 @@ const fileOf = (screen: string, size: Size): string =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')}__${sizeName(size)}.png`;
 
-async function look(page: Page, screen: SweepScreen, size: Size): Promise<void> {
+async function look(
+  page: Page,
+  screen: SweepScreen,
+  size: Size,
+  idleMs: number | undefined,
+): Promise<void> {
   await page.clock.setFixedTime(new Date(COMPARE_INSTANT));
   await page.setViewportSize(size);
-  await screen.open(page);
+  // The requests of the screen are counted from before it opens.
+  const network = watchNetwork(page);
+  try {
+    await screen.open(page);
+    await settle(page, screen, size, () => network.quiet(idleMs));
+  } finally {
+    network.stop();
+  }
+}
+
+async function settle(
+  page: Page,
+  screen: SweepScreen,
+  size: Size,
+  dataArrived: () => Promise<void>,
+): Promise<void> {
   // As the sweep does: the page's own size logic hears that the root font is 16 px.
   await page.evaluate(() => {
     document.documentElement.style.fontSize = '16px';
@@ -87,6 +114,8 @@ async function look(page: Page, screen: SweepScreen, size: Size): Promise<void> 
   // A pixel off the height and back: parts that measure on a resize measure again.
   await page.setViewportSize({ ...size, height: size.height - 1 });
   await page.setViewportSize(size);
+  // What the screen fetches after it opened is on it before the first picture (since v0.53.0).
+  await dataArrived();
   await motionEnded(page, screen.intendedMotion ?? []);
 }
 
@@ -99,7 +128,7 @@ async function takeOne(
   const file = fileOf(screen.name, size);
   const entry = { screen: screen.name, size: sizeName(size), file };
   try {
-    await look(page, screen, size);
+    await look(page, screen, size, options.idleMs);
   } catch (error) {
     const why = (error instanceof Error ? error.message : String(error)).split('\n')[0] ?? '';
     return { ...entry, notComparable: `it did not open: ${why}` };

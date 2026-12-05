@@ -37,7 +37,7 @@
 import http, {} from 'node:http';
 import { checkOpenRounds } from './standInContract.js';
 import { appHeaders, forward, forwardUpgrade } from './standInProxy.js';
-import { asked, send, targetOf, website } from './standInSite.js';
+import { asked, send, setSoon, targetOf, website } from './standInSite.js';
 function handle(state, request, response) {
     const url = new URL(request.url ?? '/', 'http://stand-in');
     if (website(state, request, url, response))
@@ -105,10 +105,7 @@ export async function startWebsiteStandIn(options) {
             state.chosen = memberId;
         },
         setTestersOnly: (slug, on) => {
-            if (on)
-                state.testersOnly.add(slug);
-            else
-                state.testersOnly.delete(slug);
+            setSoon(state, slug, on);
         },
         sessionCookie: (memberId) => ({ name: 'se.sid', value: String(memberId), url: state.origin }),
         openRounds: (slug, publicOrigin) => readOpenRounds(state, slug, publicOrigin),

@@ -1,0 +1,75 @@
+/**
+ * @file   css/scrollbars.css
+ * @brief  A scrollbar inside a kit scroll box shows only when it is needed (v0.53.0, K141).
+ *
+ * Responsibility: in `.sk-scroll-box` (./react ScrollBox), the result's reveal box
+ *                 `.sk-result-reveal` and its placings box `.sk-result-places` (the latter two are
+ *                 CSS boxes of ./react ResultFrame, not ScrollBoxes) the scrollbar is thin and its
+ *                 colours are transparent until the pointer is over the box, the box has keyboard
+ *                 focus (`:focus-within`) or it is being scrolled (`data-sk-scrolling="true"`, set for
+ *                 700 ms after each scroll by ./react scrollingMark, from the scroll listeners of
+ *                 useScrollHint and useScrollTabStop). Then it shows: the thumb in the muted text
+ *                 colour on the second surface, 6:1 or more in both themes (tests/contrast.test.ts).
+ *                 The scrollbar keeps its gutter either way, so showing it moves nothing. Only
+ *                 where there is a fine pointer that can hover: on a touch device (coarse pointer,
+ *                 no hover) nothing changes. The sign "More below" (K135) is what says that a box goes
+ *                 on and is unchanged, and keyboard scrolling of a focused box is too. Nothing
+ *                 moves or fades, so reduced motion needs no rule. In forced-colours mode the
+ *                 system's own scrollbar is kept. Browsers without `scrollbar-color` (WebKit before
+ *                 18.2) get the same through the `::-webkit-scrollbar` parts.
+ * Source:         new in the kit (K141; Seasonal Bingo Royale's wish, owner decision 2026-12-05).
+ */
+
+@media (hover: hover) and (pointer: fine) {
+  .sk-scroll-box,
+  .sk-result-reveal,
+  .sk-result-places {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+
+  :is(.sk-scroll-box, .sk-result-reveal, .sk-result-places):is(
+    :hover,
+    :focus-within,
+    [data-sk-scrolling='true']
+  ) {
+    scrollbar-color: var(--sk-color-text-muted) var(--sk-color-surface-2);
+  }
+
+  @supports not (scrollbar-color: auto) {
+    :is(.sk-scroll-box, .sk-result-reveal, .sk-result-places)::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    :is(.sk-scroll-box, .sk-result-reveal, .sk-result-places)::-webkit-scrollbar-track,
+    :is(.sk-scroll-box, .sk-result-reveal, .sk-result-places)::-webkit-scrollbar-thumb {
+      background: transparent;
+      border-radius: 4px;
+    }
+
+    :is(.sk-scroll-box, .sk-result-reveal, .sk-result-places):is(
+        :hover,
+        :focus-within,
+        [data-sk-scrolling='true']
+      )::-webkit-scrollbar-track {
+      background: var(--sk-color-surface-2);
+    }
+
+    :is(.sk-scroll-box, .sk-result-reveal, .sk-result-places):is(
+        :hover,
+        :focus-within,
+        [data-sk-scrolling='true']
+      )::-webkit-scrollbar-thumb {
+      background: var(--sk-color-text-muted);
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .sk-scroll-box,
+  .sk-result-reveal,
+  .sk-result-places {
+    scrollbar-color: auto;
+  }
+}

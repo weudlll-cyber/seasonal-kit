@@ -19,7 +19,9 @@
  *                 `aria-label` while it scrolls and neither otherwise. Since v0.52.1 a box that stops
  *                 scrolling (so stops being a Tab stop) leaves no scrolling ancestor with nothing
  *                 to focus: that ancestor becomes a Tab stop, unnamed (./ancestorStop; its name is the
- *                 game's).
+ *                 game's). Since v0.53.0 the box is marked `data-sk-scrolling` for a moment after each
+ *                 scroll (./scrollingMark), so the thin scrollbar of the result's boxes shows while they
+ *                 move (K141).
  * Source:         seasonal-mini-games apps/web/src/components/scrollTabStop.ts (feat/kit-0.22),
  *                 as a hook; the style and the class are watched too.
  */

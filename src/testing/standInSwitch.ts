@@ -12,8 +12,14 @@
  *                 is one member at a time; a second member at the same time is a second window
  *                 (a private one, or another profile), which keeps its own cookies and so its own
  *                 session. A member's name is written into the page escaped.
+ *                 Since v0.53.0 the bar also has the "Coming soon" switch: a button that says whether
+ *                 the game's card is "Coming soon" (the stand-in tells the game so at its sign-in, K139)
+ *                 and turns it the other way: `POST /preview/coming-soon?on=1|0`, then back to the page,
+ *                 whose frame signs in anew and so hears the new state. Local only: a request that
+ *                 does not come from this machine, or from another origin than the stand-in's own,
+ *                 is refused with 403.
  * Depends on:     node:http (types), ./standInContract
- * Source:         new in the kit (K134).
+ * Source:         new in the kit (K134; the switch K139, v0.53.0).
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
@@ -27,6 +33,7 @@ export function switchPage(
   slug: string,
   members: readonly StandInMember[],
   current: number,
+  soon = false,
 ): string {
   const links = members
     .map((m) => {
@@ -41,24 +48,72 @@ export function switchPage(
   nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 8px; background: #20242b; color: #fff; }
   nav a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 12px; color: #fff; border: 2px solid #8a94a6; border-radius: 6px; text-decoration: none; }
   nav a[aria-current] { background: #fff; color: #20242b; border-color: #fff; font-weight: 700; }
-  nav a:focus-visible { outline: 3px solid #ffd54a; outline-offset: 2px; }
+  nav button { min-height: 44px; min-width: 44px; padding: 0 12px; margin-left: auto; font: inherit; color: #fff; background: transparent; border: 2px solid #8a94a6; border-radius: 6px; cursor: pointer; }
+  nav button[aria-pressed="true"] { background: #ffd54a; color: #20242b; border-color: #ffd54a; font-weight: 700; }
+  nav a:focus-visible, nav button:focus-visible { outline: 3px solid #ffd54a; outline-offset: 2px; }
   iframe { width: 100%; height: 100%; border: 0; }
 </style>
 <nav aria-label="Test member">
   <span>Seeing the game as:</span>
     ${links}
+  <form method="post" action="/preview/coming-soon?on=${soon ? '0' : '1'}" style="display: contents">
+    <button type="submit" aria-pressed="${String(soon)}">Coming soon: ${soon ? 'on' : 'off'} (turn ${soon ? 'off' : 'on'})</button>
+  </form>
 </nav>
 <iframe name="game" title="${escaped(slug)}" src="/games/${escaped(slug)}/auth/website"></iframe>`;
+}
+
+// The game's "Coming soon" state, as the switch reads and sets it.
+export interface ComingSoon {
+  readonly on: () => boolean;
+  readonly set: (on: boolean) => void;
+}
+
+const COMING_SOON = '/preview/coming-soon';
+const LOCAL = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
+
+// `POST /preview/coming-soon?on=1|0`: local only, from the stand-in's own page only; then back to
+// the switch page, whose frame signs in anew.
+function comingSoon(
+  soon: ComingSoon,
+  request: IncomingMessage,
+  url: URL,
+  response: ServerResponse,
+): void {
+  const origin = request.headers.origin;
+  // Without a Host header `own` matches no page's origin, so a request with an Origin is refused.
+  const own = `http://${String(request.headers.host)}`;
+  if (
+    request.method !== 'POST' ||
+    !LOCAL.has(String(request.socket.remoteAddress)) ||
+    (origin !== undefined && origin !== own)
+  ) {
+    response.writeHead(403, { 'content-type': 'text/plain' });
+    response.end('forbidden');
+    return;
+  }
+  soon.set(url.searchParams.get('on') === '1');
+  response.writeHead(303, { location: '/preview/', 'cache-control': 'no-store' });
+  response.end();
 }
 
 // `/preview/`: false for any other path. An `as` that names a member, or else the cookie's member,
 // or else the first, is the one the page shows and the cookie names.
 export function switchRoute(
-  framed: { readonly slug: string; readonly members: readonly StandInMember[] },
+  framed: {
+    readonly slug: string;
+    readonly members: readonly StandInMember[];
+    readonly soon?: ComingSoon;
+  },
   request: IncomingMessage,
   url: URL,
   response: ServerResponse,
 ): boolean {
+  const soon = framed.soon;
+  if (soon !== undefined && url.pathname === COMING_SOON) {
+    comingSoon(soon, request, url, response);
+    return true;
+  }
   if (url.pathname !== '/preview/' && url.pathname !== '/preview') return false;
   const wanted = url.searchParams.get('as') ?? sessionMemberId(request.headers.cookie);
   const member = framed.members.find((m) => String(m.id) === wanted) ?? framed.members[0];
@@ -68,6 +123,6 @@ export function switchRoute(
     'cache-control': 'no-store',
     'set-cookie': `se.sid=${String(member.id)}; Path=/; SameSite=Lax`,
   });
-  response.end(switchPage(framed.slug, framed.members, member.id));
+  response.end(switchPage(framed.slug, framed.members, member.id, soon?.on()));
   return true;
 }

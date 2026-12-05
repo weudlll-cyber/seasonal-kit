@@ -19,6 +19,13 @@ export function memberOf(state, request) {
 }
 // Whether this game's card says "Coming soon" (since v0.50.0; said at the sign-in only since v0.52.0).
 export const soon = (state, target) => state.testersOnly.has(target.base.slice(GAMES.length));
+// Turns a game's "Coming soon" on or off (the test's `setTestersOnly`, the preview's switch).
+export function setSoon(state, slug, on) {
+    if (on)
+        state.testersOnly.add(slug);
+    else
+        state.testersOnly.delete(slug);
+}
 export const asked = (state, request, target) => authorize({
     method: 'GET',
     originalMethod: request.method,
@@ -114,8 +121,16 @@ export function website(state, request, url, response) {
         send(response, 200, 'image/webp', ICON);
     }
     else if (framed !== undefined) {
-        return (switchRoute({ slug: framed, members }, request, url, response) ||
-            frames(state, request, url, response));
+        return (switchRoute({
+            slug: framed,
+            members,
+            soon: {
+                on: () => state.testersOnly.has(framed),
+                set: (on) => {
+                    setSoon(state, framed, on);
+                },
+            },
+        }, request, url, response) || frames(state, request, url, response));
     }
     else {
         return frames(state, request, url, response);

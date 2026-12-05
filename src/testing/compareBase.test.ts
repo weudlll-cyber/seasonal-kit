@@ -55,15 +55,40 @@ afterEach(() => {
 
 describe('captureFiles', () => {
   it('takes --capture, else the spec file the run command names, else nothing', () => {
-    expect(captureFiles('x', 'e2e/a.spec.ts, playwright.config.ts')).toEqual([
+    expect(captureFiles('x', 'e2e/a.spec.ts, playwright.config.ts', repo)).toEqual([
       'e2e/a.spec.ts',
       'playwright.config.ts',
     ]);
-    expect(
-      captureFiles('pnpm exec playwright test e2e/compare.spec.ts --project=c', undefined),
-    ).toEqual(['e2e/compare.spec.ts']);
-    expect(captureFiles('node capture.mjs', undefined)).toEqual([]);
-    expect(captureFiles('x', ' , ')).toEqual([]);
+    const run = 'pnpm exec playwright test e2e/compare.spec.ts --project=c';
+    expect(captureFiles(run, undefined, repo)).toEqual(['e2e/compare.spec.ts']);
+    expect(captureFiles('node capture.mjs', undefined, repo)).toEqual([]);
+    expect(captureFiles('x', ' , ', repo)).toEqual([]);
+  });
+
+  it('carries the config the run uses: --config, else the nearest one up from the spec', () => {
+    const run = 'playwright test e2e/compare.spec.ts';
+    put(join(repo, 'playwright.config.ts'), 'root');
+    expect(captureFiles(run, undefined, repo)).toEqual([
+      'e2e/compare.spec.ts',
+      'playwright.config.ts',
+    ]);
+    // The nearest one wins over the one above it.
+    put(join(repo, 'e2e', 'playwright.config.mjs'), 'near');
+    expect(captureFiles(run, undefined, repo)).toEqual([
+      'e2e/compare.spec.ts',
+      join('e2e', 'playwright.config.mjs'),
+    ]);
+    // --config (or -c) names it, and a file that is not there is no config.
+    put(join(repo, 'e2e', 'other.config.ts'), 'named');
+    expect(captureFiles(`${run} --config e2e/other.config.ts`, undefined, repo)).toEqual([
+      'e2e/compare.spec.ts',
+      'e2e/other.config.ts',
+    ]);
+    expect(captureFiles(`${run} -c none.ts`, undefined, repo)).toEqual(['e2e/compare.spec.ts']);
+    // A spec at the root, with no config anywhere.
+    expect(captureFiles('playwright test x.spec.ts', undefined, join(base, 'empty'))).toEqual([
+      'x.spec.ts',
+    ]);
   });
 });
 

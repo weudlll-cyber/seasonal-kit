@@ -12,13 +12,24 @@
  *                 is one member at a time; a second member at the same time is a second window
  *                 (a private one, or another profile), which keeps its own cookies and so its own
  *                 session. A member's name is written into the page escaped.
+ *                 Since v0.53.0 the bar also has the "Coming soon" switch: a button that says whether
+ *                 the game's card is "Coming soon" (the stand-in tells the game so at its sign-in, K139)
+ *                 and turns it the other way: `POST /preview/coming-soon?on=1|0`, then back to the page,
+ *                 whose frame signs in anew and so hears the new state. Local only: a request that
+ *                 does not come from this machine, or from another origin than the stand-in's own,
+ *                 is refused with 403.
  * Depends on:     node:http (types), ./standInContract
- * Source:         new in the kit (K134).
+ * Source:         new in the kit (K134; the switch K139, v0.53.0).
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { type StandInMember } from './standInContract.js';
-export declare function switchPage(slug: string, members: readonly StandInMember[], current: number): string;
+export declare function switchPage(slug: string, members: readonly StandInMember[], current: number, soon?: boolean): string;
+export interface ComingSoon {
+    readonly on: () => boolean;
+    readonly set: (on: boolean) => void;
+}
 export declare function switchRoute(framed: {
     readonly slug: string;
     readonly members: readonly StandInMember[];
+    readonly soon?: ComingSoon;
 }, request: IncomingMessage, url: URL, response: ServerResponse): boolean;

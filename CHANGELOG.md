@@ -7,6 +7,72 @@ applies it.
 
 ## [Unreleased]
 
+## [0.53.0] - 2026-12-05
+
+The findings collected on 2026-12-04 and 05 (owner called the release on 2026-12-05).
+
+### Added
+
+- **The kit's own command guard** (`.claude/hooks`, this repository's Claude Code sessions only;
+  owner decision 2026-12-05) also blocks the `EnterWorktree` tool, and judges the text of a command
+  substitution, `$(…)` or a pair of backticks (also inside double quotes, not inside single ones),
+  as a command line of its own: a chain, `git worktree` or a force-push inside it is blocked.
+  Nothing in the package changes. Each repository's copy of the guard (the games', the website's)
+  can take the same two additions (ADOPTION).
+
+- **A scrollbar inside a kit scroll box shows only when it is needed** (K141, owner decision
+  2026-12-05; a wish of Seasonal Bingo Royale). In `.sk-scroll-box` and in the result's reveal and
+  placings boxes (`.sk-result-reveal`, `.sk-result-places`: CSS boxes of `ResultFrame`, not
+  ScrollBoxes) the scrollbar is thin and transparent until the pointer is over the box, the box has
+  focus inside it or it is being scrolled (`data-sk-scrolling`, 700 ms after each scroll, set by
+  the existing scroll listeners of `useScrollHint` and `useScrollTabStop`, `src/react/scrollingMark.ts`).
+  Touch devices (coarse pointer, no hover) are unchanged; "More below" and keyboard scrolling too.
+  `css/scrollbars.css`, imported by `scroll-box.css` and `frames.css`; the thumb is 3:1 or more
+  against its track in both themes (`tests/contrast.test.ts`). The docked main's scroller and a
+  game's own boxes are not changed.
+
+- **`sk-preview` switches "Coming soon" while it runs** (Seasonal Bingo Royale built its own stand-in
+  with a control port to try both K139 states in one session). The bar of `/preview/` has a button,
+  "Coming soon: off (turn on)", that turns the flag on or off (`POST /preview/coming-soon?on=1|0`
+  on the stand-in, which does what `setTestersOnly(slug, on)` does); the page loads again, the game
+  is signed in anew and hears the new `x-game-testers-only`, and the season feed follows. Local only:
+  a GET, a request from another machine or from a page of another origin is refused (403). No
+  game-side work. **The preview now always opens at `/preview/`**, one member too (it was the
+  member's sign-in); a member's own address is still printed and signs only them in, with no frame.
+
+### Changed
+
+- **`sk-compare` on a first adoption needs no scratch script** (K140; Seasonal Cases SC-N24 and
+  Seasonal Bingo Royale, 2026-12-05):
+  - The default of `--capture` (the spec file `--run` names) now carries the Playwright config the
+    run uses (`--config`/`-c`, else the nearest `playwright.config.*` up from the spec).
+  - The base clone is **installed** before `--build` with its own package manager from its
+    lockfile, frozen and without install scripts (`--install "<command>"` replaces it; `--install ""`
+    installs nothing). `--build "pnpm build"` is enough.
+  - A `--run "pnpm compare"` whose script the base does not have runs there as the working tree's
+    script body (with its arguments, the clone's `node_modules/.bin` on the `PATH`), and says so.
+  - `captureScreens` waits for the screen's data before the first picture: it counts the page's
+    requests from before it opens and waits for none in flight and none for 500 ms (at most 5 s,
+    `idleMs`; an event stream is not counted), then for the motion to end. A screen's `open` must
+    leave it showing its data (HANDBOOK K140). After a game adds `data-sk-volatile`, its first
+    compare shows that text once as a change: expected.
+- **HANDBOOK (Bingo, 2026-12-05):** a game's own first-rows floor above K138's 3 is the game's
+  choice, and on small screens it means the result scrolls more often.
+
+### Migration, per game
+
+A minor release before 1.0.0; nothing a game must change to keep building. Every game: the first
+`sk-compare` is automatic now (the base is installed, a script it lacks runs as the adoption's, the
+config is copied, the picture waits for the screen's data), so `--run "pnpm compare"` and
+`--build "pnpm build"` are enough; the first compare after adding `data-sk-volatile` shows that text
+once as a change (expected). **A scrollbar in a kit scroll box and in the result's reveal and
+placings boxes now shows only when needed** (K141): look at it in the compare images. `sk-preview`
+opens at `/preview/`, one member too, with the "Coming soon" button (a game that scripted the old
+single sign-in address uses the member's own address, which is still printed). A game with its own
+first-rows floor above 3 (Bingo: 7): the result scrolls more often on small screens (HANDBOOK). A
+game that keeps its own copy of the Claude Code command guard can take the two additions
+(`EnterWorktree`; `$(…)` and backticks judged as command lines).
+
 ## [0.52.1] - 2026-12-04
 
 All game findings of 2026-12-04 in one release.
@@ -2974,7 +3040,9 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.52.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.53.0...HEAD
+[0.53.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.52.1...v0.53.0
+[0.52.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.52.0...v0.52.1
 [0.52.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.51.0...v0.52.0
 [0.49.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.48.1...v0.49.0
 [0.48.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.48.0...v0.48.1

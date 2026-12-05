@@ -16,6 +16,9 @@
  *                 the same rules. For the Agent and Task tools it blocks `isolation: "worktree"`. A
  *                 command that cannot be read reliably (an unbalanced quote, a heredoc that does
  *                 not end) is blocked, and so is hook input that is not JSON: it fails closed.
+ *                 Since v0.53.0 the text of a command substitution, `$(...)` or a pair of backticks,
+ *                 is judged as a command line of its own, the same rules (a chain, a worktree, a
+ *                 force-push inside it is blocked); and the EnterWorktree tool is blocked.
  *                 Everything else passes. No dependencies; Node only, the same on Windows and
  *                 Linux. `check` is exported for tests/command-guard.test.ts.
  * Depends on:     ./shell-scan.mjs, node:fs, node:url
@@ -38,6 +41,8 @@ const NO_FORCE =
   'No force-push (--force, -f, --force-with-lease, +refspec): push the branch normally and never rewrite published history.';
 const NO_REWRITE =
   'No history rewrite (git filter-branch, filter-repo, replace): add a new commit instead.';
+const NO_ENTER_WORKTREE =
+  'No EnterWorktree: work on a branch in this checkout (the same rule as git worktree).';
 const NO_ISOLATION =
   'No isolation "worktree" for agents: run the agent without isolation, or do the work yourself.';
 
@@ -145,6 +150,11 @@ function commandReason(command, powershell, depth) {
   const scanned = scan(command, powershell);
   if (scanned.problem !== null) return UNREADABLE;
   if (scanned.separators.length > 0) return ONE_COMMAND;
+  // What a `$(...)` or a pair of backticks runs is a command line too (since v0.53.0).
+  for (const inner of depth >= 3 ? [] : scanned.substitutions) {
+    const reason = commandReason(inner, powershell, depth + 1);
+    if (reason !== null) return reason;
+  }
   return wordsReason(scanned.words, depth);
 }
 
@@ -156,6 +166,7 @@ function commandReason(command, powershell, depth) {
 export function check(input) {
   const tool = input.tool_name;
   const given = input.tool_input ?? {};
+  if (tool === 'EnterWorktree') return NO_ENTER_WORKTREE;
   if (tool === 'Agent' || tool === 'Task') {
     return given.isolation === 'worktree' ? NO_ISOLATION : null;
   }

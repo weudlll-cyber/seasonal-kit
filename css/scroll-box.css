@@ -21,6 +21,9 @@
  * Spec:           Seasonal Bingo Royale docs/concepts/fit-audit.md §8
  */
 
+/* The thin scrollbar that shows only when needed (since v0.53.0, K141). */
+@import './scrollbars.css';
+
 :where(.sk-scroll-box) {
   /* The gap between the box's rows, set on the box by a game that has one (0 by default); the
      sign takes it back so that it takes no room. Where specificity is 0, a game's rule wins. */

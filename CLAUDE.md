@@ -99,7 +99,7 @@ And:
 A Claude Code PreToolUse hook, `.claude/hooks/command-guard.mjs` (registered in
 `.claude/settings.json`, owner decision of 2026-12-03), enforces the command rules technically, for
 every session in this repository, not only as instructions. It runs before the Bash, PowerShell,
-Agent and Task tools and blocks (exit code 2, one line telling the agent what to do instead):
+Agent, Task and EnterWorktree tools and blocks (exit code 2, one line telling the agent what to do instead):
 
 - a command with `&&`, `||`, `;`, a pipe `|` or a second line outside quotes (a heredoc is one
   command only when it is the only command); a `|`, `;` or `&&` inside quotes passes;
@@ -107,7 +107,11 @@ Agent and Task tools and blocks (exit code 2, one line telling the agent what to
   `bash -c "…"` string;
 - `git push` with `--force`, `-f` (also in `-fu`), `--force-with-lease` or a `+refspec`, and
   `git filter-branch`, `git filter-repo` and `git replace`;
-- the Agent and Task tools with `isolation: "worktree"`;
+- the Agent and Task tools with `isolation: "worktree"`, and the `EnterWorktree` tool (since
+  v0.53.0, owner decision of 2026-12-05);
+- a chain, a worktree or a force-push inside a command substitution, `$(…)` or a pair of backticks
+  (also inside double quotes; not inside single quotes): its text is judged as a command line of
+  its own (since v0.53.0);
 - a command it cannot read reliably (an unbalanced quote, a heredoc that does not end), and hook
   input that is not JSON: it fails closed.
 

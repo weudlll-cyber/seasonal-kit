@@ -6,13 +6,14 @@
  *                 text and muted text on the page, surfaces and card, the solid pill's text —
  *                 light and dark. The check itself is pinned to known ratios and to a sabotaged
  *                 colour, so a broken check cannot pass silently.
+ *                 Since v0.53.0 also the scrollbar thumb against its track (K141).
  * Source:         new in the kit.
  */
 import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { readTokens } from '../scripts/css-tokens.mjs';
+import { readTokens, tokenValue } from '../scripts/css-tokens.mjs';
 import {
   contrast,
   contrastFailures,
@@ -91,6 +92,35 @@ describe('the header’s background and the focus ring (audit B7, DECISIONS K29)
   it('fails a ring as faint as the hairline border', () => {
     const failures = focusRingFailures(readTokens(css), '--sk-color-border-strong');
     expect(failures.length).toBeGreaterThan(0);
+  });
+});
+
+describe('the scrollbar that shows only when needed (K141)', () => {
+  const scrollbars = readFileSync(new URL('../css/scrollbars.css', import.meta.url), 'utf8');
+  const [thumb, track] = ['--sk-color-text-muted', '--sk-color-surface-2'];
+
+  it('draws its thumb in the muted text colour on the second surface', () => {
+    expect(scrollbars).toContain(`scrollbar-color: var(${thumb}) var(${track});`);
+  });
+
+  it('keeps the thumb at 3:1 or more against its track in both themes', () => {
+    const tokens = readTokens(css);
+    for (const theme of ['light', 'dark'] as const) {
+      const ratio = contrast(
+        parseColour(tokenValue(tokens, theme, thumb) ?? ''),
+        parseColour(tokenValue(tokens, theme, track) ?? ''),
+      );
+      expect(ratio).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('would fail a thumb as faint as the hairline border', () => {
+    const tokens = readTokens(css);
+    const ratio = contrast(
+      parseColour(tokenValue(tokens, 'light', '--sk-color-border-strong') ?? ''),
+      parseColour(tokenValue(tokens, 'light', track) ?? ''),
+    );
+    expect(ratio).toBeLessThan(3);
   });
 });
 

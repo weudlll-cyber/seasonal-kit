@@ -116,10 +116,15 @@ describe('startPreview', () => {
       previewSettings(args({ port: String(port), role: 'member' }), env),
       () => undefined,
     );
-    expect(preview.address).toBe(
-      `http://127.0.0.1:${String(port)}/login?next=%2Fgames%2Fmini-games%2Fauth%2Fwebsite`,
+    // The one address is the switch page, one member too (since v0.53.0); the member's own address signs in.
+    expect(preview.address).toBe(`http://127.0.0.1:${String(port)}/preview/`);
+    expect(preview.memberAddresses[0]?.address).toBe(
+      `http://127.0.0.1:${String(port)}/login?next=%2Fgames%2Fmini-games%2Fauth%2Fwebsite&as=1001`,
     );
-    const login = await fetch(preview.address, { redirect: 'manual' });
+    const login = await fetch(
+      `${preview.origin}/login?next=%2Fgames%2Fmini-games%2Fauth%2Fwebsite`,
+      { redirect: 'manual' },
+    );
     const cookie = (login.headers.get('set-cookie') ?? '').split(';')[0] ?? '';
     expect(login.headers.get('location')).toBe('/games/mini-games/auth/website');
     seen = [];

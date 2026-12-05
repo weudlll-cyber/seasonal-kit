@@ -11,12 +11,15 @@
  *                 that arrives on an open page). Answers whether more lies below, as state, for a
  *                 caller that describes it (./ScrollBox). Without a ResizeObserver (a test's DOM)
  *                 the box stays unmarked and the answer is false. The attribute goes with the box
- *                 or the hook.
+ *                 or the hook. Since v0.53.0 it also marks the box `data-sk-scrolling` for a moment after
+ *                 each scroll (./scrollingMark), so the thin scrollbar shows while it moves (K141).
  * Used with:      ResizeObserver, MutationObserver (the browser's)
  * Source:         seasonal-bingo-royale apps/web/src/useScrollHint.ts at 829864a (a ref only here,
  *                 the attribute with the kit's prefix, the answer as state).
  */
 import { useEffect, useState, type RefObject } from 'react';
+
+import { clearScrolling, markScrolling } from './scrollingMark.js';
 
 // Less than a pixel of rounding is not "more".
 const hasMore = (box: HTMLElement): boolean =>
@@ -46,11 +49,18 @@ export function useScrollHint(target: RefObject<HTMLElement | null>): boolean {
     });
     arrivals.observe(box, { childList: true, subtree: true });
     box.addEventListener('scroll', mark, { passive: true });
+    // The box is being scrolled for a moment: its scrollbar shows (since v0.53.0, K141).
+    const scrolled = (): void => {
+      markScrolling(box);
+    };
+    box.addEventListener('scroll', scrolled, { passive: true });
     mark();
     return () => {
       arrivals.disconnect();
       watch.disconnect();
       box.removeEventListener('scroll', mark);
+      box.removeEventListener('scroll', scrolled);
+      clearScrolling(box);
       delete box.dataset['skMore'];
     };
   }, [target]);

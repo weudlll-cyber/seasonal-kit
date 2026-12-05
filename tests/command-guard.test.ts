@@ -11,7 +11,12 @@
  *                 `git filter-branch`, `filter-repo` and `replace`, an unbalanced quote or a heredoc
  *                 that does not end, and the Agent and Task tools with `isolation: "worktree"`.
  *                 The hook is run as Claude Code runs it, on stdin, and answers with its exit code
- *                 and one line on stderr; and settings.json registers it for the four tools.
+ *                 and one line on stderr; and settings.json registers it for its five tools. Since
+ *                 v0.53.0: the EnterWorktree tool is blocked, and the text of a `$(...)` or a pair
+ *                 of backticks (also inside double quotes, not inside single ones) is judged as a
+ *                 command line of its own: a chain, a worktree, a force-push in it is blocked, nesting
+ *                 is followed three levels down, an unclosed one cannot be read, and in PowerShell
+ *                 `$(...)` counts and the backtick stays its escape.
  * Depends on:     vitest, node:child_process, node:fs
  * Source:         new (owner decision 2026-12-03).
  */
@@ -164,6 +169,68 @@ describe('no worktrees, no force-push, no history rewrite', () => {
   });
 });
 
+describe('the EnterWorktree tool (v0.53.0)', () => {
+  it('is blocked, with the reason, and the hook exits 2 on it', () => {
+    expect(check({ tool_name: 'EnterWorktree', tool_input: {} })).toMatch(/^No EnterWorktree/);
+    expect(check({ tool_name: 'EnterWorktree' })).toMatch(/^No EnterWorktree/);
+    const hook = new URL('../.claude/hooks/command-guard.mjs', import.meta.url);
+    const done = spawnSync(process.execPath, [hook.pathname.replace(/^\/([A-Za-z]:)/, '$1')], {
+      input: JSON.stringify({ tool_name: 'EnterWorktree', tool_input: {} }),
+      encoding: 'utf8',
+    });
+    expect(done.status).toBe(2);
+  });
+});
+
+describe('a command inside $(...) or backticks is a command line too (v0.53.0)', () => {
+  it.each([
+    'echo $(git status)',
+    'echo "$(git status)"',
+    'echo `git status`',
+    "git commit -m \"$(cat <<'EOF'" + NL + 'a | b; c' + NL + 'EOF' + NL + ')"',
+    "echo '$(a && b)'",
+    "echo '`a; b`'",
+    'echo "\\$(a; b)"',
+    'echo $(echo $(git log))',
+    'echo $(echo "a;b")',
+    'echo $(printf ")")',
+  ])('lets %j through', (command) => {
+    expect(bash(command)).toBeNull();
+  });
+
+  const one = /^Run one command per tool call/;
+  it.each([
+    ['echo $(git status && git log)', one],
+    ['echo "$(git status; git log)"', one],
+    ['echo `git status | cat`', one],
+    ['echo $(echo $(a || b))', one],
+    ['echo $(git worktree add x)', /^No git worktree/],
+    ['echo "$(git worktree list)"', /^No git worktree/],
+    ['echo `git worktree list`', /^No git worktree/],
+    ['x=$(git push --force origin main)', /^No force-push/],
+    ['echo $(git push -fu origin x)', /^No force-push/],
+    ['echo $(git filter-repo)', /^No history rewrite/],
+    ['echo $(bash -c "git worktree add x")', /^No git worktree/],
+    ['echo $(echo "a', /^Cannot read/],
+    ['echo $(git status', /^Cannot read/],
+    ['echo `git status', /^Cannot read/],
+  ])('blocks %j', (command, reason) => {
+    expect(bash(command)).toMatch(reason);
+  });
+
+  it('judges PowerShell’s $(...) the same, and its backtick as the escape it is', () => {
+    expect(ps('Write-Output $(git status)')).toBeNull();
+    expect(ps('Write-Output "a `$(b; c)"')).toBeNull();
+    expect(ps('Write-Output $(git status; git log)')).toMatch(/^Run one command/);
+    expect(ps('Write-Output "$(git worktree list)"')).toMatch(/^No git worktree/);
+  });
+
+  it('stops looking three levels down, as it does for shell strings', () => {
+    expect(bash('echo $(echo $(echo $(echo $(git worktree add x))))')).toBeNull();
+    expect(bash('echo $(echo $(echo $(git worktree add x)))')).toMatch(/^No git worktree/);
+  });
+});
+
 describe('what it cannot read', () => {
   it.each(['echo "abc', "echo 'abc", 'git commit -m "a', 'cat <<EOF' + NL + 'no end', 'cat <<EOF'])(
     'blocks %j, failing closed',
@@ -217,9 +284,15 @@ describe('the registration in .claude/settings.json', () => {
     permissions?: { deny?: string[] };
   };
 
-  it('runs the guard before Bash, PowerShell, Agent and Task', () => {
+  it('runs the guard before Bash, PowerShell, Agent, Task and EnterWorktree', () => {
     const entry = settings.hooks?.PreToolUse?.find((e) => e.matcher.includes('Bash'));
-    expect(entry?.matcher.split('|').sort()).toEqual(['Agent', 'Bash', 'PowerShell', 'Task']);
+    expect(entry?.matcher.split('|').sort()).toEqual([
+      'Agent',
+      'Bash',
+      'EnterWorktree',
+      'PowerShell',
+      'Task',
+    ]);
     expect(entry?.hooks).toEqual([
       { type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/command-guard.mjs"' },
     ]);

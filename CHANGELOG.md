@@ -9,6 +9,13 @@ applies it.
 
 ### Added
 
+- **The kit's own command guard** (`.claude/hooks`, this repository's Claude Code sessions only;
+  owner decision 2026-12-05) also blocks the `EnterWorktree` tool, and judges the text of a command
+  substitution, `$(…)` or a pair of backticks (also inside double quotes, not inside single ones),
+  as a command line of its own: a chain, `git worktree` or a force-push inside it is blocked.
+  Nothing in the package changes. Each repository's copy of the guard (the games', the website's)
+  can take the same two additions (ADOPTION).
+
 - **A scrollbar inside a kit scroll box shows only when it is needed** (K141, owner decision
   2026-12-05; a wish of Seasonal Bingo Royale). In `.sk-scroll-box` and in the result's reveal and
   placings boxes (`.sk-result-reveal`, `.sk-result-places`: CSS boxes of `ResultFrame`, not

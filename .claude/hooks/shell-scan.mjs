@@ -11,15 +11,22 @@
  *                 the text cannot be read reliably (an unbalanced quote, a heredoc that does not
  *                 end). A heredoc (Bash only) has its body skipped and is one command when it is
  *                 the only one; a `#` at the start of a word is a comment to the end of the line.
+ *                 Since v0.53.0 it also finds the command substitutions: the text of every `$(...)`
+ *                 (Bash and PowerShell, outside single quotes, also inside double quotes, where the shell
+ *                 runs it) and of every pair of backticks (Bash only; for PowerShell the backtick is the
+ *                 escape), nested ones inside their outer one, as `substitutions`, for the guard to
+ *                 judge as command lines of their own. An unclosed one is a problem.
  * Depends on:     nothing
- * Source:         new (owner decision 2026-12-03).
+ * Source:         new (owner decision 2026-12-03; substitutions: 2026-12-05).
  */
 
 const NEWLINE = String.fromCharCode(10);
 const BACKSLASH = String.fromCharCode(92);
 
 /**
- * @typedef {{ words: string[], separators: string[], problem: string | null }} Scanned
+ * @typedef {{
+ *   words: string[], separators: string[], substitutions: string[], problem: string | null
+ * }} Scanned
  * @typedef {{
  *   text: string, i: number, word: string | null, quote: string | null, powershell: boolean,
  *   pending: string[], out: Scanned
@@ -77,7 +84,58 @@ function append(s, more) {
 /** @param {State} s */
 const escapeOf = (s) => (s.powershell ? '`' : BACKSLASH);
 
-// Inside quotes: single quotes hold everything, double quotes everything but their escape.
+/**
+ * Where the `(` of a `$(` at `at` closes: the index of its `)`, or -1. Parentheses inside quotes
+ * do not count; nested substitutions count as the text they are.
+ * @param {string} text
+ * @param {number} at where the `(` is
+ * @returns {number}
+ */
+function closeParen(text, at) {
+  let depth = 0;
+  let quote = null;
+  for (let i = at; i < text.length; i += 1) {
+    const c = text[i];
+    if (quote !== null) {
+      if (c === BACKSLASH && quote === '"') i += 1;
+      else if (c === quote) quote = null;
+    } else if (c === "'" || c === '"') {
+      quote = c;
+    } else if (c === '(') {
+      depth += 1;
+    } else if (c === ')') {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+/**
+ * A command substitution at the cursor, outside single quotes: its text goes to `substitutions`
+ * and the cursor passes it. True where there was one.
+ * @param {State} s
+ * @returns {boolean}
+ */
+function substitution(s) {
+  const c = s.text[s.i] ?? '';
+  const dollar = c === '$' && s.text[s.i + 1] === '(';
+  const tick = c === '`' && !s.powershell;
+  if (!dollar && !tick) return false;
+  const close = dollar ? closeParen(s.text, s.i + 1) : s.text.indexOf('`', s.i + 1);
+  if (close === -1) {
+    s.out.problem = 'an unclosed command substitution';
+    s.i = s.text.length;
+    return true;
+  }
+  s.out.substitutions.push(s.text.slice(s.i + (dollar ? 2 : 1), close));
+  append(s, '$()');
+  s.i = close + 1;
+  return true;
+}
+
+// Inside quotes: single quotes hold everything, double quotes everything but their escape; the
+// shell still runs a command substitution inside double quotes.
 /** @param {State} s */
 function quoted(s) {
   const c = s.text[s.i] ?? '';
@@ -86,6 +144,7 @@ function quoted(s) {
     s.i += 2;
     return;
   }
+  if (s.quote === '"' && substitution(s)) return;
   if (c === s.quote) s.quote = null;
   else append(s, c);
   s.i += 1;
@@ -161,7 +220,7 @@ function comment(s) {
 /** @param {State} s */
 function outside(s) {
   const c = s.text[s.i] ?? '';
-  if (quoteOrEscape(s) || comment(s) || heredoc(s) || operator(s)) return;
+  if (substitution(s) || quoteOrEscape(s) || comment(s) || heredoc(s) || operator(s)) return;
   if (c === NEWLINE) {
     newline(s);
   } else if (/[ \t\r]/.test(c)) {
@@ -187,7 +246,7 @@ export function scan(text, powershell) {
     quote: null,
     powershell,
     pending: [],
-    out: { words: [], separators: [], problem: null },
+    out: { words: [], separators: [], substitutions: [], problem: null },
   };
   while (s.i < text.length) {
     if (s.quote === null) outside(s);

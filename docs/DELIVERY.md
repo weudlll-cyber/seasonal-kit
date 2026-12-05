@@ -950,6 +950,16 @@ Two scratch consumers in the session's scratch folder, one with pnpm and one wit
 checksum is again `69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`: the ops
 bundle did not change.
 
+## v0.53.0, with pnpm and npm (2026-12-05, the tag itself)
+
+Two scratch consumers in the system's temp folder, one with pnpm and one with npm, both with
+`--ignore-scripts`, installed `#v0.53.0` (merge `4c39e68`) and ran a script against the installed
+package: `dist/react/scrollingMark.js`, `dist/testing/compareScript.js`,
+`dist/testing/compareIdle.js`, `dist/testing/compareReal.js`, `dist/testing/standInSwitch.js` and
+`css/scrollbars.css` are all there. Both passed (on Windows). The release asset's checksum is
+again `69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`: the ops bundle did not
+change.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

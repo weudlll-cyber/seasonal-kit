@@ -294,6 +294,32 @@ Owner decisions of 2026-11-28, for every game (K127, K128).
 | The sweep looks at the edges, not at every real window: its five window sizes (K128) and one size just below each width or height where the game's own layout switches, the tighter side (`edges`, K129).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Between two edges a layout only stretches, and just above a switch it has the room it asks for: more sizes cost time and find the same (Mini Games, 9 switches: 17 extra sizes with two a switch, 9 with one). | `SWEEP_SIZES`; the game's `edges`; review                                                  |
 | A re-check after a fix runs only what the fix can change. Size or spacing: the probe and the floors at the sizes where the finding appeared, plus 1920x950, 1024x600, 320x568 and the 32 px font, without axe (`sizes`, `themes: ['light']`, `checks: ['probe', 'floors']`); where the fix can change a floor, the floor's own size is added, since a narrowed walk leaves a floor of other sizes out and only says so. A colour: contrast only (`checks: ['contrast']`, since v0.47.0). A match needed to reach screens is played once per re-check (`sharedSetup`, since v0.47.0). The full walk stays for the one sweep at the end.                                                                                                                                                                                                                             | A full walk after every fix repeats what the fix cannot have changed.                                                                                                                                          | review                                                                                     |
 
+### The sweep in parts (since v0.54.0, K145)
+
+A game's full sweep can take about an hour on one runner (Cases: some 300 combinations of screen,
+size, font and theme). The owner's rule of 2026-11-23 keeps the full checks on GitHub, so the
+sweep can be walked in parts that run side by side:
+
+- `SK_SWEEP_SHARD=i/n` (or `shard: 'i/n'` in the sweep's options, which wins) makes one run walk only
+  its part: the screens of the walk are numbered from 0 in the order they are walked, and screen k
+  belongs to part `k mod n + 1`. Every screen, so every combination of it, is in exactly one part; the
+  screens of one `sharedSetup` stay in one part and its setup runs once there. Unset or empty is the
+  whole walk, as before. A text that is not `i/n` (1 to n, n up to 256) and a part with no screen
+  (more parts than screens) are refused, loudly: a part that walked nothing would pass for ever.
+  The count the sweep returns is that of the part's own looks; a floor of a screen in another part is
+  not this part's to check.
+- The job shape is `docs/templates/sweep.yml`: a matrix of parts (three is the advice), each job its
+  own runner that starts the game's test stack and the dock's stand-in website (the game's
+  Playwright `webServer`) and walks its part with the blob reporter, and one `summary` job after
+  them that merges the blobs (`playwright merge-reports`) into one report and one list of every
+  finding, and is red where a part is red or did not run.
+- **Parts make the sweep faster, not cheaper.** Every part installs and starts the stack again, so
+  three parts of 20 minutes cost more GitHub minutes than one run of 60. Use them where the
+  waiting is the cost, and never more parts than the walk has screens.
+- Not built: several pages inside one part (a game's own `workers` and a second page would share
+  one stack and one database, which the sweep's setups do not expect); it waits for a game that
+  needs it.
+
 ### Every task
 
 | Rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Enforced by                                                                                                               |

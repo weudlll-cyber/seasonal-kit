@@ -46,7 +46,9 @@ describe('the sweep’s workflow template', () => {
     expect(used.length).toBeGreaterThanOrEqual(4);
     for (const action of used) expect(action).toMatch(/@[a-f0-9]{40}$/);
     expect(used.some((action) => action.startsWith('actions/upload-artifact@'))).toBe(true);
-    expect(template).toContain('--reporter=list,html');
+    expect(template).toContain('--reporter=list,blob');
+    expect(template).toContain('merge-reports --reporter=list,html');
+    expect(template).toContain('name: sweep-report');
     // Nothing a branch's run leaves behind reaches master's runs.
     expect(template).toContain('package-manager-cache: false');
     expect(template).not.toMatch(/^\s+cache:/m);
@@ -60,6 +62,30 @@ describe('the sweep’s workflow template', () => {
       (p) => new RegExp(p.slice(1, -1)),
     );
     expect(patterns.some((p) => p.test('docs/templates/sweep.yml'))).toBe(true);
+  });
+});
+
+describe('the sweep’s workflow template in parts', () => {
+  it('runs the sweep in parts side by side, merges them, and is red where a part is (v0.54.0)', () => {
+    const shards = [
+      ...(/shard: \[([^\]]*)\]/.exec(template)?.[1] ?? '').matchAll(/'(\d+)\/(\d+)'/g),
+    ];
+    // Three parts, `i/n` with one n and every i once, the kit's advice.
+    expect(shards.map((m) => m[1])).toEqual(['1', '2', '3']);
+    expect(new Set(shards.map((m) => m[2]))).toEqual(new Set(['3']));
+    // A part that finds something does not stop the others, and each hands its part on by env.
+    expect(template).toContain('fail-fast: false');
+    expect(template).toContain('SK_SWEEP_SHARD: ${{ matrix.shard }}');
+    expect(template).not.toMatch(/run:.*\$\{\{ *matrix\./);
+    // One artifact per part, merged by one summary that runs after all of them, also if some failed.
+    expect(template).toContain('name: sweep-blob-${{ strategy.job-index }}');
+    expect(template).toMatch(/summary:\n {4}needs: sweep\n {4}if: \$\{\{ !cancelled\(\) \}\}/);
+    expect(template).toContain('pattern: sweep-blob-*');
+    expect(template).toContain('merge-multiple: true');
+    // A part that left no blob must still turn the summary red.
+    expect(template).toMatch(
+      /if: \$\{\{ needs\.sweep\.result != 'success' \}\}\n {8}run: \|\n(?: {10}.*\n)*? {10}exit 1/,
+    );
   });
 });
 

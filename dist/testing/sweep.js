@@ -4,6 +4,7 @@ import { applyTheme, SWEEP_SIZES } from './screens.js';
 import { checksOf } from './sweepChecks.js';
 import { floorLines, leftOut, uncheckedFloors } from './sweepFloors.js';
 import { motionEnded, stillMoving } from './sweepMotion.js';
+import { shardUnits } from './sweepShard.js';
 import { setupGroups, unitsOf } from './sweepShare.js';
 // The probe's answer as report lines.
 function linesOf(seen) {
@@ -146,15 +147,18 @@ export async function sweep(page, screens, options) {
     if (screens.length === 0 || looks.length === 0)
         throw new Error('the sweep has nothing to see');
     const checks = checksOf(options.checks, options.axe !== false);
+    // One part of the walk (`shard`, or SK_SWEEP_SHARD through env), else all of it.
+    const units = shardUnits(unitsOf(screens), options.shard ?? process.env['SK_SWEEP_SHARD']);
+    const walked = units.flat();
     // A floor no look checks would pass for ever; a run that leaves the floors out checks none.
     if (checks.floors)
-        refuseUnchecked(screens, looks, options);
+        refuseUnchecked(walked, looks, options);
     const findings = [];
-    for (const unit of unitsOf(screens)) {
+    for (const unit of units) {
         findings.push(...(await unitFindings(page, unit, looks, { options, checks })));
     }
     if (findings.length > 0) {
         throw new Error(`the sweep found ${String(findings.length)}:\n${findings.join('\n')}`);
     }
-    return screens.length * looks.length;
+    return walked.length * looks.length;
 }

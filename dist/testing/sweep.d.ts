@@ -27,9 +27,10 @@
  *                 not look at, and says so (`note`). Since v0.47.0 `checks` chooses what a run
  *                 checks (./sweepChecks: `probe`, `floors`, `axe`, `contrast`; the full run when
  *                 unset), and screens that carry one `shared` setup (./sweepShare `sharedSetup`) are
- *                 looked at from one run of it.
+ *                 looked at from one run of it. Since v0.54.0 `shard: 'i/n'` (or SK_SWEEP_SHARD)
+ *                 walks one part of the units (./sweepShard), for parallel CI jobs.
  * Depends on:     ./probe, ./screens, ./sweepAxe, ./sweepChecks, ./sweepFloors, ./sweepMotion,
- *                 ./sweepShare;
+ *                 ./sweepShard, ./sweepShare;
  *                 @playwright/test (types)
  * Source:         seasonal-bingo-royale e2e/acceptance/websiteSweep.ts and the size x font loop
  *                 pasted into its e2e specs, at 8d20904 (e.g. adminAccounts.spec.ts `expectFits`).
@@ -66,5 +67,6 @@ export interface SweepOptions extends ProbeDeclarations {
     readonly targetPx?: number;
     readonly note?: (line: string) => void;
     readonly checks?: readonly Check[];
+    readonly shard?: string;
 }
 export declare function sweep(page: Page, screens: readonly SweepScreen[], options: SweepOptions): Promise<number>;

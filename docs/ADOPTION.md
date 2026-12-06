@@ -1048,6 +1048,23 @@ const named = process.env['SK_SWEEP_CHECKS'];
 checks: named === undefined || named === '' ? undefined : (named.split(',') as Check[]),
 ```
 
+## The sweep in parts (every game that wants it, since v0.54.0)
+
+A game whose full sweep takes long on one runner (Seasonal Cases: about an hour) walks it in three
+parts, side by side (HANDBOOK "The sweep in parts", K145). Its sweep spec needs nothing: the kit's
+`sweep` reads `SK_SWEEP_SHARD` (`i/n`) itself, and the game's own call to `sweep` stays as it is.
+What changes is `.github/workflows/sweep.yml`: replace the game's copy with the kit's
+`docs/templates/sweep.yml` (two jobs, the matrix `shard: ['1/3', '2/3', '3/3']` and the summary
+that merges the parts' reports), then put back what the game changed in its old copy: the cron
+minute, what its sweep needs before it runs (a database service, secrets of a test environment
+only), the script `sweep` and the report's folder. The game's Playwright config starts its test
+stack and the stand-in website in each job already (its `webServer`); the script `sweep` runs the
+spec alone and takes `--reporter=list,blob` (Playwright 1.37 or newer). Check it once by hand on a
+branch (`gh workflow run sweep.yml --ref <branch>`): the three parts' screens together are the
+whole walk, and the summary job shows every finding of every part. Parts are faster, not cheaper
+in GitHub minutes. A game whose sweep runs in minutes stays with one part: leave `SK_SWEEP_SHARD`
+unset and keep its old workflow.
+
 ## Checking the ops bundle's pin (every game that pins it, since v0.49.1)
 
 A game that pins the ops bundle's checksum (`SK_OPS_SHA256`, OPERATIONS "The ops bundle") checks

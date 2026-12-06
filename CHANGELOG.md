@@ -25,6 +25,16 @@ applies it.
   (`showcase/frameless.spec.ts`). The kit has no frameless `.sk-panel` variant yet; it is not built
   in this release. `css/frames-frameless.css`, imported by `frames.css`.
 
+- **The sweep can run in parts** (K145, a request of Seasonal Cases: its full sweep takes about an
+  hour). `SK_SWEEP_SHARD=i/n` in the environment, or `shard: 'i/n'` in the sweep's options (which
+  wins), makes one run walk only its part: screen k of the walk is in part `k mod n + 1`, so every
+  screen, and every combination of it, is in exactly one part, and screens that share one setup stay
+  together. Unset, one part, as before. A malformed part and a part with no screen are refused.
+  `docs/templates/sweep.yml` is now a matrix of three parts (each job its own stack and stand-in
+  website) and one summary job that merges the parts' blob reports into one report and one list of
+  findings. Parts make the sweep faster, not cheaper in GitHub minutes. Several pages inside one
+  part are not built. `src/testing/sweepShard.ts`, `src/testing/sweep.ts`.
+
 ### Fixed
 
 - **The stand-in's chat and call frames follow the preview's theme** (a finding of Seasonal Bingo

@@ -1,0 +1,88 @@
+/**
+ * @file   css/plain.css
+ * @brief  The frameless screen's two parts: the small uppercase caption and the plain list (v0.55.0).
+ *
+ * Responsibility: opt-in, nothing here styles a bare element:
+ *                 - `.sk-caption`, the heading of a part of a frameless screen: small, bold,
+ *                   uppercase, letter-spaced, in the muted text colour (4.5:1 on the page, the
+ *                   surface and the card in both themes, tests/contrast.test.ts); tokens
+ *                   `--sk-caption-size`, `-letter-spacing`, `-color`, `-space-above`, `-space-below`;
+ *                 - `.sk-plain-list`, a list with no panel and no box per row: rows with a thin
+ *                   divider between them, at the normal pitch (`--sk-list-row-height`,
+ *                   `--sk-list-row-gap`) or, with `--dense`, the dense one (rows 24 px high, 2 px
+ *                   apart). A name is never broken inside a word: it moves to the next line as a
+ *                   whole. It lies in a `ScrollBox` as it is (the fade below it is the box's).
+ *                 With `.sk-panel--bare` (./components.css) and `ResultFrame frameless` these make a
+ *                 screen of space, captions and thin lines.
+ * Source:         seasonal-bingo-royale apps/web/src/typeScale.css (the caption: 14 px, bold, uppercase,
+ *                 0.1em, muted), apps/web/src/frameless.css and apps/web/src/game/arenaLook.css
+ *                 (the dense rows) at 1acb90d; the rest of its type scale stays Bingo's. Taken as
+ *                 the owner decided on 2026-12-06 (K147, K148).
+ * Spec:           docs/HANDBOOK.md "The frameless look"
+ */
+
+:root {
+  /* The caption: never under the text floor, and it follows the fit where there is one. */
+  --sk-caption-size: max(var(--sk-floor-text, 14px), var(--sk-fit-font-size-small, 0.875rem));
+  --sk-caption-letter-spacing: 0.1em;
+  --sk-caption-color: var(--sk-color-text-muted);
+  --sk-caption-space-above: var(--sk-space-2);
+  --sk-caption-space-below: var(--sk-space-1);
+
+  /* The plain list's pitch: normal rows 2.25 rem (36 px) high, 4 px apart; dense rows 24 px high,
+     2 px apart (Bingo's dense rule, K112's 24 px target). */
+  --sk-list-row-height: 2.25rem;
+  --sk-list-row-gap: 0.25rem;
+  --sk-list-row-height-dense: 1.5rem;
+  --sk-list-row-gap-dense: 2px;
+  --sk-list-divider: color-mix(in srgb, var(--sk-color-border) 60%, transparent);
+}
+
+.sk-caption {
+  margin: var(--sk-caption-space-above) 0 var(--sk-caption-space-below);
+  color: var(--sk-caption-color);
+  font-size: var(--sk-caption-size);
+  font-weight: var(--sk-font-weight-strong);
+  letter-spacing: var(--sk-caption-letter-spacing);
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.sk-plain-list {
+  --sk-list-row-height-now: var(--sk-list-row-height);
+  --sk-list-row-gap-now: var(--sk-list-row-gap);
+
+  display: grid;
+  gap: var(--sk-list-row-gap-now);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sk-plain-list--dense {
+  --sk-list-row-height-now: var(--sk-list-row-height-dense);
+  --sk-list-row-gap-now: var(--sk-list-row-gap-dense);
+}
+
+/* A row: a line of its own, no box, no ground; the divider is a thin line above it. A name never
+   breaks inside a word, with no hyphen and no ellipsis (the row grows and the name moves down). */
+.sk-plain-list > li {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sk-space-1);
+  min-height: var(--sk-list-row-height-now);
+  padding: 0;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+
+.sk-plain-list > li + li {
+  border-top: 1px solid var(--sk-list-divider);
+}
+
+.sk-plain-list > li > * {
+  min-width: 0;
+}

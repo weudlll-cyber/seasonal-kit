@@ -57,6 +57,7 @@ export { useCountdown } from './useCountdown.js';
 export { usePanels, type Panels } from './usePanels.js';
 export { ResultFrame, type ResultFrameProps } from './ResultFrame.js';
 export { SeasonIcon, type SeasonIconProps } from './SeasonIcon.js';
+export { Ball, type BallFace, type BallProps, type BallSize, type BallTone } from './Ball.js';
 export { StartCard, type Season, type StartCardProps } from './StartCard.js';
 export {
   TestBadge,

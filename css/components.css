@@ -8,7 +8,8 @@
  *                 - `.sk-btn`, a pill of at least 44 px, with `--primary` (the solid pill),
  *                   `--danger` and `--big` (64 px at least); disabled is muted text on the second surface, which
  *                   keeps its contrast where fading the button would not;
- *                 - `.sk-panel` (and `--inset`), a translucent card with the card radius; on a
+ *                 - `.sk-panel` (and `--inset`, and, since v0.55.0, `--bare`: no border, ground
+ *                   or shadow, K149), a translucent card with the card radius; on a
  *                   narrow screen with large text its padding and the buttons' sides give way
  *                   before the words (since v0.36.0);
  *                 - `.sk-field` (label and control), `.sk-input` and `.sk-select`, at least 44 px;
@@ -104,6 +105,18 @@
 
 .sk-panel--inset {
   background: var(--sk-color-surface-2);
+}
+
+/* The frameless panel (since v0.55.0, K149): a layout box only, with no border, no surface and no
+   shadow, whatever else the panel is (after --inset, so it wins there too). The padding at the
+   sides goes with the frame, as in ResultFrame's frameless (./frames-frameless.css) and Bingo's
+   frameless.css; the padding above and below stays, which keeps the rows apart. */
+.sk-panel--bare {
+  padding-inline: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
 
 .sk-field {

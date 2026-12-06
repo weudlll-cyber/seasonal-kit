@@ -24,6 +24,8 @@ import '../css/steps.css';
 import '../css/components.css';
 import '../css/scroll-box.css';
 import '../css/seasons.css';
+import '../css/ball.css';
+import '../css/plain.css';
 import './showcase.css';
 
 import type { ReactElement } from 'react';
@@ -32,6 +34,7 @@ import { createRoot } from 'react-dom/client';
 import { storeTheme } from '../src/theme.js';
 import { CasesRoleHeader, FullHeader, LowStrip, Places } from './Fixtures.js';
 import { LARGE_SCREENS } from './LargeText.js';
+import { PlainScreen } from './PlainScreen.js';
 import { ScrollScreen } from './ScrollScreen.js';
 import { SharedScreen } from './SharedScreen.js';
 import { Showcase } from './Showcase.js';
@@ -48,6 +51,7 @@ function page(screen: string | null): ReactElement {
   if (screen === 'strip') return <LowStrip />;
   if (screen === 'cases-header') return <CasesRoleHeader role={params.get('role') ?? 'player'} />;
   if (screen === 'scroll-box') return <ScrollScreen />;
+  if (screen === 'plain') return <PlainScreen />;
   if (screen === 'shared') return <SharedScreen website={params.get('standalone') !== '1'} />;
   const Large = screen === null ? undefined : LARGE_SCREENS[screen];
   if (Large !== undefined) return <Large />;

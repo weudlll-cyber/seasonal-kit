@@ -18,6 +18,15 @@ applies it.
   script), `callSlot`'s optional `stripHeight`, `useDockReserve` reads the token itself.
   `css/dock.css`, `src/dockStrip.ts`.
 
+### Changed
+
+- **The start card's title follows the window's height too** (a finding of Seasonal Cases, SC-N31).
+  `--sk-start-title` was the width's size alone (`clamp(3rem, 2rem + 6vw, 5.5rem)`), 88 px at
+  1920 × 950, a third of a short desktop window. It is now also kept under 8 % of the window's
+  height (`min(5.5rem, 8vh)`). Measured at 16 px root font: 1920 × 950: 88 → 76 px; 1366 × 768:
+  88 → 61.4 px; 1280 × 720: 88 → 57.6 px; 390 × 844 (phone): 55.4 px, unchanged; a window of
+  1100 px or more high keeps its size. `css/frames-start.css`, `showcase/startTitle.spec.ts`.
+
 ## [0.53.0] - 2026-12-05
 
 The findings collected on 2026-12-04 and 05 (owner called the release on 2026-12-05).

@@ -14,7 +14,10 @@
  */
 /* The start card. */
 .sk-start-card {
-  --sk-start-title: clamp(3rem, 2rem + 6vw, 5.5rem);
+  /* The width's size, 3rem to 5.5rem, and in a short window at most 8 % of its height (v0.54.0):
+     88 px at 1920 × 950 was a third of a short desktop window. A phone (the width's 55 px is the
+     smaller) and a window of 1100 px or more keep their former size. */
+  --sk-start-title: clamp(3rem, 2rem + 6vw, min(5.5rem, 8vh));
   --sk-season: var(--sk-color-border-strong);
   min-height: 0;
   /* What even the smallest scale cannot fit (large text) scrolls; ./shell.css's focus ring

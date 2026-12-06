@@ -25,6 +25,15 @@ applies it.
   (`showcase/frameless.spec.ts`). The kit has no frameless `.sk-panel` variant yet; it is not built
   in this release. `css/frames-frameless.css`, imported by `frames.css`.
 
+### Fixed
+
+- **The stand-in's chat and call frames follow the preview's theme** (a finding of Seasonal Bingo
+  Royale; `sk-preview` and the stand-in website only, nothing in a game's own build). In dark theme
+  they were white boxes, and the call's label still said "theme light" after the game sent its
+  `theme` message (the call's address names the theme once). Both pages now have a dark ground and
+  light text for `dark` (`auto` follows the browser's scheme), and their label is written again
+  from what they show. `src/testing/standInFrames.ts`, `showcase/dock-call.spec.ts`.
+
 ### Changed
 
 - **"More below" is a soft fade, not a band** (K143, owner decision 2026-12-06; Seasonal Bingo

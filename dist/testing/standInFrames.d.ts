@@ -10,7 +10,10 @@
  *                 `window.say(type, fields)` (an unread count, a call that ended). The messages
  *                 and their fields are `FRAME_MESSAGES`, which the contract test reads. A frame
  *                 shows the `room` and `theme` of its address, also as `data-sk-room` and
- *                 `data-sk-theme` (since v0.36.0). `/embed/call/shared` is the shared call's view
+ *                 `data-sk-theme` (since v0.36.0). Since v0.54.0 it also follows that theme: a dark
+ *                 one has a dark ground and light text (`auto` follows the browser), and its label
+ *                 says the theme it shows now, also after the page sent a `theme` message (the
+ *                 call's address names the theme once). `/embed/call/shared` is the shared call's view
  *                 with nothing shared (since v0.37.0): it says no `ready` until the test does.
  * Depends on:     nothing
  * Source:         new in the kit (K74), after the games' chat stubs (seasonal-mini-games and

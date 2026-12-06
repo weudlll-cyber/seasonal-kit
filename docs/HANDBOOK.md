@@ -565,6 +565,36 @@ running Vite keeps serving the old pre-bundled kit.
 - **Guarded fetch:** `guardedFetch` and `isPublicAddress` for every call a server makes to an address
   it was handed (K62).
 
+## The frameless look (since v0.55.0, K146 to K149)
+
+Owner decisions of 2026-12-06, for every game, taken from Seasonal Bingo Royale's arena look. All four parts are
+opt-in: a game that does not import the files or use the classes sees no change. Together they make a screen of
+space, small captions and thin lines, with no box around its parts.
+
+- **The glossy ball (K146):** `import '@seasonal/kit/ball.css'` and `<Ball name="Number 7" label="7" tone="spring" />`.
+  `tone` is `spring`, `summer`, `autumn` (the default), `winter` or `accent`; `color` takes any CSS colour of the
+  game's own instead (`#9a7fd1`, a token). `face` is `disc` (a white disc carries the label, the default) or `tone`
+  (the label on the colour). `size` is `large` (100 px at 1280 x 720), `medium` (52 px, the default) or `small` (36 px,
+  24 px under 600 px wide), as the tokens `--sk-ball-size-large`, `-medium` and `-small`, each times `--fit`. The
+  `name` is the ball's accessible name and says what it means ("Number 7"); the label is hidden from a screen
+  reader so it is not read twice. A label of three characters does not fit a small ball: use `face="tone"` and
+  one or two characters there. The ball does not move; a game's draw, drop or rain is the game's own, and under
+  reduced motion that is the game's to switch off. Without React, the class is `sk-ball` with `data-sk-tone`,
+  `data-sk-size` and `data-sk-face` (and `--sk-ball-tone` for an own colour).
+- **The caption (K147):** `import '@seasonal/kit/plain.css'` and `class="sk-caption"` on the heading of a part
+  (`<h2 className="sk-caption">Standings</h2>`). The tokens are `--sk-caption-size`, `-letter-spacing`, `-color`,
+  `-space-above` and `-space-below`.
+- **The plain list (K148):** `<ul className="sk-plain-list">` (rows 36 px high, 4 px apart) or
+  `sk-plain-list sk-plain-list--dense` (24 px, 2 px: the dense rule). Each `li` is a row, `<li><span>Name</span><span>12</span></li>`;
+  the divider is a thin line above each row after the first. A name moves to the next line as a whole, never
+  broken inside. It lies in a `ScrollBox` as it is, and the fade shows below it. A game that shortens its names
+  does so itself. The tokens are `--sk-list-row-height`, `-gap`, `-height-dense`, `-gap-dense` and `--sk-list-divider`.
+- **The bare panel (K149):** `class="sk-panel sk-panel--bare"` (also with `--inset`): a layout box with no border,
+  ground, radius, shadow or side padding. `ResultFrame frameless` (K144) takes off the same things, so the result and
+  a bare panel look alike.
+- **What stays the game's:** the draw machine, a card's cells, the ball rain, rank moves and medals, the type
+  scale beyond the caption, and the game's own colours (Bingo's violet).
+
 ## Test rounds (K139)
 
 Owner decisions of 2026-12-03, for every game. A test round lets the owner try the real game while it is public, and before it is.

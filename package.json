@@ -1,6 +1,6 @@
 {
   "name": "@seasonal/kit",
-  "version": "0.54.0",
+  "version": "0.55.0",
   "description": "Shared shell, UI and platform parts of the Seasonal games.",
   "private": true,
   "license": "AGPL-3.0-or-later",
@@ -52,6 +52,8 @@
     "./steps.css": "./css/steps.css",
     "./components.css": "./css/components.css",
     "./scroll-box.css": "./css/scroll-box.css",
+    "./ball.css": "./css/ball.css",
+    "./plain.css": "./css/plain.css",
     "./seasons.css": "./css/seasons.css",
     "./seasons/*.svg": "./seasons/*.svg"
   },

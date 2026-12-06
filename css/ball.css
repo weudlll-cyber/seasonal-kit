@@ -1,0 +1,104 @@
+/**
+ * @file   css/ball.css
+ * @brief  The glossy ball: a coloured shell with a highlight, a darker edge and a soft shadow (v0.55.0).
+ *
+ * Responsibility: opt-in `.sk-ball` (a game imports this file and uses the class or `<Ball>`;
+ *                 nothing else changes). A round shell in a colour a game gives, with a specular
+ *                 highlight at the upper left, edges darker than the colour and a soft drop shadow,
+ *                 and a short label in the dark ink (`--sk-color-on-season`, the kit's on-season rule,
+ *                 4.5:1 on all four seasons and the accent in both themes, tests/contrast.test.ts):
+ *                 - `data-sk-face='disc'` (the default): a white centre disc carries the label;
+ *                 - `data-sk-face='tone'`: the label stands on the colour itself;
+ *                 - the colour: `data-sk-tone` (spring, summer, autumn, winter, accent), or a game's
+ *                   own colour in `--sk-ball-tone`;
+ *                 - the size: `data-sk-size` large (about 100 px at 1280x720), medium (about 52 px) or
+ *                   small (about 36 px, 24 px on a phone), as the tokens below, each times `--fit`
+ *                   where the kit's fit applies.
+ *                 No motion of its own, so nothing moves under reduced motion. Light and dark use the
+ *                 same colours (the season colours are the same in both themes).
+ * Source:         seasonal-bingo-royale apps/web/src/game/glossBall.css at 1acb90d (the shading,
+ *                 the three sizes, the white centre disc), its `--tone`; the sizes from its
+ *                 docs/concepts/arena-look.md "The balls". Taken as the owner decided on 2026-12-06 (K146).
+ * Spec:           docs/HANDBOOK.md "The glossy ball"
+ */
+
+:root {
+  /* The sizes at 1280x720 (rem at the root's 16 px), scaled by the fit where there is one. */
+  --sk-ball-size-large: calc(var(--fit, 1) * 6.25rem);
+  --sk-ball-size-medium: calc(var(--fit, 1) * 3.25rem);
+  --sk-ball-size-small: calc(var(--fit, 1) * 2.25rem);
+}
+
+/* A phone: the small ball is 24 px. */
+@media (max-width: 600px) {
+  :root {
+    --sk-ball-size-small: calc(var(--fit, 1) * 1.5rem);
+  }
+}
+
+.sk-ball {
+  --sk-ball-tone: var(--sk-color-autumn);
+  --sk-ball-size: var(--sk-ball-size-medium);
+  /* The specular highlight, and the shaded colour under it. */
+  --sk-ball-light: radial-gradient(ellipse 34% 24% at 31% 22%, rgb(255 255 255 / 85%), transparent);
+  /* The white centre disc of the `disc` face, two thirds of the ball. */
+  --sk-ball-disc: radial-gradient(circle at 50% 52%, #fff 66%, transparent 67.5%);
+  --sk-ball-body: radial-gradient(
+    circle at 35% 30%,
+    color-mix(in srgb, var(--sk-ball-tone), #fff 45%),
+    var(--sk-ball-tone) 48%,
+    color-mix(in srgb, var(--sk-ball-tone), #000 38%)
+  );
+
+  display: inline-grid;
+  flex: none;
+  box-sizing: border-box;
+  place-items: center;
+  width: var(--sk-ball-size);
+  height: var(--sk-ball-size);
+  border-radius: 50%;
+  background: var(--sk-ball-light), var(--sk-ball-body);
+  box-shadow:
+    0 0.18em 0.45em rgb(0 0 0 / 32%),
+    inset -0.08em -0.14em 0.28em rgb(0 0 0 / 28%);
+  color: var(--sk-color-on-season);
+  /* Never under the text floor; the label follows the ball above it. */
+  font-size: max(var(--sk-floor-text, 14px), calc(var(--sk-ball-size) * 0.3));
+  font-weight: var(--sk-font-weight-strong);
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.sk-ball[data-sk-size='large'] {
+  --sk-ball-size: var(--sk-ball-size-large);
+}
+
+.sk-ball[data-sk-size='small'] {
+  --sk-ball-size: var(--sk-ball-size-small);
+}
+
+.sk-ball[data-sk-tone='spring'] {
+  --sk-ball-tone: var(--sk-color-spring);
+}
+
+.sk-ball[data-sk-tone='summer'] {
+  --sk-ball-tone: var(--sk-color-summer);
+}
+
+.sk-ball[data-sk-tone='autumn'] {
+  --sk-ball-tone: var(--sk-color-autumn);
+}
+
+.sk-ball[data-sk-tone='winter'] {
+  --sk-ball-tone: var(--sk-color-winter);
+}
+
+.sk-ball[data-sk-tone='accent'] {
+  --sk-ball-tone: var(--sk-color-accent);
+}
+
+/* The white centre disc, between the highlight and the shell (two thirds of the ball). */
+.sk-ball:not([data-sk-face='tone']) {
+  background: var(--sk-ball-light), var(--sk-ball-disc), var(--sk-ball-body);
+}

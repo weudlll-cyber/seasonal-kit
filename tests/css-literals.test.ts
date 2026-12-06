@@ -5,7 +5,7 @@
  *         game looks").
  *
  * Responsibility: every `#hex`, `rgb()`, `rgba()` and `hsl()` in css/*.css other than tokens.css
- *                 is a finding, unless its line is in ALLOWED with its reason: the phone dock's
+ *                 is a finding, unless its line is in ALLOWED with its reason: the glossy ball's white and black shading, the phone dock's
  *                 drop shadow (a black shadow, no palette colour) and the unread badge's dark
  *                 text on the accent (Mini Games' own, 8.4:1, ./contrast.test.ts). The season's
  *                 colours in motion.css come from `--sk-color-autumn`. A game's own CSS is the
@@ -24,6 +24,19 @@ const LITERAL = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/;
 // A literal that stays, with its reason: file, then the declaration.
 const ALLOWED = new Map([
   ['dock.css', ['box-shadow: 0 -8px 24px rgb(0 0 0 / 18%);', 'color: #0a1233;']],
+  // The glossy ball's shading is white light and black shade over the colour a game gives it
+  // (v0.55.0, K146), no palette colour.
+  [
+    'ball.css',
+    [
+      '--sk-ball-light: radial-gradient(ellipse 34% 24% at 31% 22%, rgb(255 255 255 / 85%), transparent);',
+      'color-mix(in srgb, var(--sk-ball-tone), #fff 45%),',
+      'color-mix(in srgb, var(--sk-ball-tone), #000 38%)',
+      '0 0.18em 0.45em rgb(0 0 0 / 32%),',
+      'inset -0.08em -0.14em 0.28em rgb(0 0 0 / 28%);',
+      '--sk-ball-disc: radial-gradient(circle at 50% 52%, #fff 66%, transparent 67.5%);',
+    ],
+  ],
 ]);
 
 describe('literal colours in the kit CSS', () => {

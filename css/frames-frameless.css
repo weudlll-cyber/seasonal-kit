@@ -1,0 +1,24 @@
+/**
+ * @file   css/frames-frameless.css
+ * @brief  The result without the kit's card around its parts (since v0.54.0, K144).
+ *
+ * Responsibility: `.sk-result[data-sk-frame='none']` (src/react/ResultFrame.tsx `frameless`): the
+ *                 first part, the middle card and "more" (and the dense variant's one card) lose
+ *                 their border, ground and radius, and the parts their side padding, so a game that runs without frames puts the result straight on its page.
+ *                 Nothing else changes: the first part keeps its box-sizing, its height (the box the
+ *                 result scrolls in, `--sk-result-box`), its grid and the placings' floor (K138), so the
+ *                 first three places stay whole as with the frame. The dense variant's own padding
+ *                 gives way too. ./frames.css imports this file after ./frames-dense.css, with the
+ *                 same specificity, so it wins.
+ * Source:         new in the kit (a wish of Seasonal Bingo Royale, 2026-12-06).
+ */
+.sk-result[data-sk-frame='none'],
+.sk-result[data-sk-frame='none'] :is(.sk-result-first, .sk-result-middle, .sk-result-more) {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.sk-result[data-sk-frame='none'] :is(.sk-result-first, .sk-result-middle, .sk-result-more) {
+  padding-inline: 0;
+}

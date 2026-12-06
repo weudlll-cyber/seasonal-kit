@@ -18,6 +18,13 @@ applies it.
   script), `callSlot`'s optional `stripHeight`, `useDockReserve` reads the token itself.
   `css/dock.css`, `src/dockStrip.ts`.
 
+- **A frameless result frame** (K144, a wish of Seasonal Bingo Royale). `<ResultFrame frameless />`
+  (`data-sk-frame="none"`) leaves out the kit's card around the parts: no border, ground or radius
+  on the first part, the middle card, "more" and the dense variant's card, and no side padding.
+  Heights, the first-rows floor (K138) and `useResultBox` behave as with the frame
+  (`showcase/frameless.spec.ts`). The kit has no frameless `.sk-panel` variant yet; it is not built
+  in this release. `css/frames-frameless.css`, imported by `frames.css`.
+
 ### Changed
 
 - **"More below" is a soft fade, not a band** (K143, owner decision 2026-12-06; Seasonal Bingo

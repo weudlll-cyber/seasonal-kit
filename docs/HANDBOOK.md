@@ -447,8 +447,11 @@ running Vite keeps serving the old pre-bundled kit.
 - **Result frame and start card:** `ResultFrame` (a page, or a `panel`) and `StartCard`
   (`frames.css`). With no `reveal` the frame has no reveal box and one column; an optional
   `middle` card sits between the first part and "more" (K42). `dense` makes it one card with the
-  headline on one row, for a low screen (K93); a game still overrides none of the frame's
-  classes. Where the result is narrower than 42 rem on a desktop window (large text; 1024 px at a
+  headline on one row, for a low screen (K93); `frameless` (since v0.54.0, K144) leaves out the
+  kit's card around the parts (no border, ground, radius or side padding; heights, K138's
+  first-rows floor and the box measure are as with the frame), for a game that runs without
+  frames. The kit has no frameless `.sk-panel` yet: a game that runs without frames styles its own
+  panels until then. A game still overrides none of the frame's classes. Where the result is narrower than 42 rem on a desktop window (large text; 1024 px at a
   32 px root font) head, reveal and placings stand in one column and the reveal and the placings
   each scroll in their own box (K137).
   **Where the frame may sit (since v0.52.1, K138):** the first part is as high as the box the result

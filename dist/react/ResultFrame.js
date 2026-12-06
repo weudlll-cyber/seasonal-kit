@@ -32,7 +32,9 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  *                 of the page's h1, no one-screen first part, and names broken only at their
  *                 own break points, never inside (../../css/frames.css). `dense` (since v0.33.0,
  *                 Bingo) is one card of small padding, the headline on one row with its lines
- *                 (../../css/frames-dense.css).
+ *                 (../../css/frames-dense.css). `frameless` (since v0.54.0, K144) is the result
+ *                 without the kit's card around its parts, for a game that runs without frames
+ *                 (../../css/frames-frameless.css).
  * Source:         seasonal-mini-games apps/web/src/round/ResultScreen.tsx and result.css at
  *                 866df03 (the first part's grid; its proof, placings and standings stay in the
  *                 game); seasonal-bingo-royale apps/web/src/components/Podium.tsx and results.css
@@ -70,6 +72,16 @@ function PlacingsBox(p) {
     }, [stop, floor]);
     return (_jsx("div", { className: "sk-result-places", ref: both, children: p.children }));
 }
+// The frame's variants as the data attributes css/frames*.css keys on.
+function variants(p, hasReveal) {
+    return {
+        'data-sk-layout': p.layout ?? 'list',
+        'data-sk-variant': p.panel === undefined ? 'page' : 'panel',
+        'data-sk-reveal': hasReveal ? undefined : 'none',
+        'data-sk-density': p.dense === true ? 'dense' : undefined,
+        'data-sk-frame': p.frameless === true ? 'none' : undefined,
+    };
+}
 export function ResultFrame(p) {
     // `self` stays false as before; only the game's options are added (T423, as StartCard).
     const fit = useFitScale(p.game, p.signature, false, p.fit);
@@ -79,5 +91,5 @@ export function ResultFrame(p) {
     const Heading = p.panel === undefined ? 'h1' : HEADINGS[p.panel.level];
     // No reveal to show: its box is not rendered, so the first part has no empty column.
     const hasReveal = p.reveal !== undefined && p.reveal !== null;
-    return (_jsxs("section", { ref: p.fitted === true ? fit : undefined, className: "sk-result", "data-sk-layout": p.layout ?? 'list', "data-sk-variant": p.panel === undefined ? 'page' : 'panel', "data-sk-reveal": hasReveal ? undefined : 'none', "data-sk-density": p.dense === true ? 'dense' : undefined, "data-testid": "result", children: [_jsxs("div", { className: "sk-result-first", ref: box, "data-sk-fit-fixed": "", "data-testid": "result-first", children: [_jsxs("header", { className: "sk-result-head", children: [_jsx(Heading, { children: p.headline }), p.lines, p.proof === undefined ? null : _jsx("div", { className: "sk-result-proof", children: p.proof })] }), hasReveal ? _jsx(RevealBox, { label: p.revealLabel, children: p.reveal }) : null, _jsx(PlacingsBox, { rows: p.placingRows, children: p.placings })] }), p.middle === undefined ? null : (_jsx("div", { className: "sk-result-middle", "data-sk-fit-fixed": "", "data-testid": "result-middle", children: p.middle })), p.more === undefined ? null : _jsx("div", { className: "sk-result-more", children: p.more })] }));
+    return (_jsxs("section", { ref: p.fitted === true ? fit : undefined, className: "sk-result", ...variants(p, hasReveal), "data-testid": "result", children: [_jsxs("div", { className: "sk-result-first", ref: box, "data-sk-fit-fixed": "", "data-testid": "result-first", children: [_jsxs("header", { className: "sk-result-head", children: [_jsx(Heading, { children: p.headline }), p.lines, p.proof === undefined ? null : _jsx("div", { className: "sk-result-proof", children: p.proof })] }), hasReveal ? _jsx(RevealBox, { label: p.revealLabel, children: p.reveal }) : null, _jsx(PlacingsBox, { rows: p.placingRows, children: p.placings })] }), p.middle === undefined ? null : (_jsx("div", { className: "sk-result-middle", "data-sk-fit-fixed": "", "data-testid": "result-middle", children: p.middle })), p.more === undefined ? null : _jsx("div", { className: "sk-result-more", children: p.more })] }));
 }

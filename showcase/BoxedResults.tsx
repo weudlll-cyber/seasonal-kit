@@ -28,6 +28,7 @@ function Result(p: { readonly layout: 'list' | 'board' }): ReactElement {
     <ResultFrame
       game="cases"
       layout={p.layout}
+      frameless={new URLSearchParams(window.location.search).get('frameless') === '1'}
       headline="The winners"
       proof={<p>Seed 7f3a9c, hash 5e1d.</p>}
       reveal={

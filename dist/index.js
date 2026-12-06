@@ -21,5 +21,6 @@ export { chatEmbedUrl, connectChat, } from './chatEmbed.js';
 export { chatBarText, createChatArrivals, } from './chatArrivals.js';
 export { callEmbedUrl, connectCall, connectSharedCall, sharedCallEmbedUrl, } from './callView.js';
 export { CALL_SLOT, callSlot, } from './callSlot.js';
+export { lowStripHeight } from './dockStrip.js';
 export { MIN_POINTER_TARGET } from './fit.js';
 export { clockText } from './clock.js';

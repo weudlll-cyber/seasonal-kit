@@ -27,9 +27,10 @@
  *                 not look at, and says so (`note`). Since v0.47.0 `checks` chooses what a run
  *                 checks (./sweepChecks: `probe`, `floors`, `axe`, `contrast`; the full run when
  *                 unset), and screens that carry one `shared` setup (./sweepShare `sharedSetup`) are
- *                 looked at from one run of it.
+ *                 looked at from one run of it. Since v0.54.0 `shard: 'i/n'` (or SK_SWEEP_SHARD)
+ *                 walks one part of the units (./sweepShard), for parallel CI jobs.
  * Depends on:     ./probe, ./screens, ./sweepAxe, ./sweepChecks, ./sweepFloors, ./sweepMotion,
- *                 ./sweepShare;
+ *                 ./sweepShard, ./sweepShare;
  *                 @playwright/test (types)
  * Source:         seasonal-bingo-royale e2e/acceptance/websiteSweep.ts and the size x font loop
  *                 pasted into its e2e specs, at 8d20904 (e.g. adminAccounts.spec.ts `expectFits`).
@@ -43,6 +44,7 @@ import type { AxeFinder } from './sweepAxe.js';
 import { checksOf, type Check, type Checks } from './sweepChecks.js';
 import { floorLines, leftOut, uncheckedFloors, type VisibleFloor } from './sweepFloors.js';
 import { motionEnded, stillMoving, type IntendedMotion } from './sweepMotion.js';
+import { shardUnits } from './sweepShard.js';
 import { setupGroups, unitsOf, type SharedSetup } from './sweepShare.js';
 
 // A finding a screen accepts: a part of its text, or such a part only where nothing of the
@@ -88,6 +90,9 @@ export interface SweepOptions extends ProbeDeclarations {
   // `contrast` (its colour-contrast rule alone). Unset, the full run. A narrowed re-check names
   // only what a fix can have changed.
   readonly checks?: readonly Check[];
+  // One part of the walk (since v0.54.0): `i/n` walks every n-th unit (./sweepShard). Unset, the
+  // environment's SK_SWEEP_SHARD, else the whole walk.
+  readonly shard?: string;
 }
 
 // One run of the sweep: its options and the checks they come to.
@@ -279,14 +284,17 @@ export async function sweep(
   // Nothing to look at would pass every time.
   if (screens.length === 0 || looks.length === 0) throw new Error('the sweep has nothing to see');
   const checks = checksOf(options.checks, options.axe !== false);
+  // One part of the walk (`shard`, or SK_SWEEP_SHARD through env), else all of it.
+  const units = shardUnits(unitsOf(screens), options.shard ?? process.env['SK_SWEEP_SHARD']);
+  const walked = units.flat();
   // A floor no look checks would pass for ever; a run that leaves the floors out checks none.
-  if (checks.floors) refuseUnchecked(screens, looks, options);
+  if (checks.floors) refuseUnchecked(walked, looks, options);
   const findings: string[] = [];
-  for (const unit of unitsOf(screens)) {
+  for (const unit of units) {
     findings.push(...(await unitFindings(page, unit, looks, { options, checks })));
   }
   if (findings.length > 0) {
     throw new Error(`the sweep found ${String(findings.length)}:\n${findings.join('\n')}`);
   }
-  return screens.length * looks.length;
+  return walked.length * looks.length;
 }

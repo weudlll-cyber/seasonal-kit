@@ -3,8 +3,9 @@
  * @brief  The kit's "More below" sign in a real browser (v0.47.0, K135).
  *
  * Responsibility: on ./ScrollScreen's boxes with the real stylesheet and tokens: a long list shows
- *                 the sign and a short one does not; the sign is a sticky, opaque, full-width strip
- *                 at the bottom edge, empty for a screen reader, and takes no room (the box scrolls
+ *                 the sign and a short one does not; the sign is a sticky, full-width fade (since
+ *                 v0.54.0, K143: clear to the page's colour, no band, no border, words 4.5:1 or more
+ *                 in both themes) at the bottom edge, empty for a screen reader, and takes no room (the box scrolls
  *                 as far with it as without it); at the end of the list it goes; and the probe and
  *                 the sweep's floors give the same counts with the sign as without it, because they
  *                 know it covers no row.
@@ -33,6 +34,9 @@ const sign = (page: Page) =>
       width: Number.parseFloat(s.width),
       client: box.clientWidth,
       ground: s.backgroundColor,
+      fade: s.backgroundImage,
+      border: s.borderTopWidth,
+      colour: s.color,
       events: s.pointerEvents,
       scrollHeight: box.scrollHeight,
     };
@@ -52,14 +56,17 @@ test('a long list shows the sign, a short one does not', async ({ page }) => {
   await expect(page.locator('#short')).not.toHaveAttribute('aria-describedby', /.+/);
 });
 
-test('the sign is an opaque full-width strip at the bottom edge and takes no room', async ({
+test('the sign is a full-width fade, no band, at the bottom edge and takes no room', async ({
   page,
 }) => {
   await open(page);
   const withSign = await sign(page);
   expect([withSign.position, withSign.bottom, withSign.events]).toEqual(['sticky', '0px', 'none']);
   expect(withSign.width).toBe(withSign.client);
-  expect(withSign.ground).not.toMatch(/rgba\(.*, 0\)$/);
+  // A fade from clear to the page's colour: no ground of its own, no border (K143).
+  expect(withSign.fade).toMatch(/^linear-gradient\(.*(rgba\(0, 0, 0, 0\)|transparent)/);
+  expect(withSign.ground).toMatch(/rgba\(0, 0, 0, 0\)$/);
+  expect(withSign.border).toBe('0px');
   // The same content height without it.
   await page.locator('#long').evaluate((box) => {
     box.setAttribute('data-sk-more', 'false');
@@ -89,3 +96,30 @@ test('the probe and the floors give the same counts with the sign and without it
   expect(withSign.rows).toBe(5);
   expect(withSign).toEqual(without);
 });
+
+// WCAG relative luminance of a computed `rgb(r, g, b)` colour.
+function luminance(rgb: string): number {
+  const parts = (/rgba?\((\d+), (\d+), (\d+)/.exec(rgb) ?? []).slice(1).map(Number);
+  const [r = 0, g = 0, b = 0] = parts.map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+for (const theme of ['light', 'dark']) {
+  test(`the words of the fade are 4.5:1 or more on the colour it ends in, ${theme}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 800, height: 600 });
+    await page.goto(`/?theme=${theme}&screen=scroll-box`);
+    await settled(page);
+    const seen = await sign(page);
+    // The fade's end colour: the last colour of the gradient, opaque from 45 % down.
+    const ends = [...seen.fade.matchAll(/rgb\(\d+, \d+, \d+\)/g)].map((m) => m[0]);
+    const end = ends.at(-1) ?? '';
+    expect(end).not.toBe('');
+    const [hi, lo] = [luminance(seen.colour), luminance(end)].sort((a, b) => b - a);
+    expect(((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05)).toBeGreaterThanOrEqual(4.5);
+  });
+}

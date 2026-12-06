@@ -31,7 +31,9 @@
  *                 of the page's h1, no one-screen first part, and names broken only at their
  *                 own break points, never inside (../../css/frames.css). `dense` (since v0.33.0,
  *                 Bingo) is one card of small padding, the headline on one row with its lines
- *                 (../../css/frames-dense.css).
+ *                 (../../css/frames-dense.css). `frameless` (since v0.54.0, K144) is the result
+ *                 without the kit's card around its parts, for a game that runs without frames
+ *                 (../../css/frames-frameless.css).
  * Source:         seasonal-mini-games apps/web/src/round/ResultScreen.tsx and result.css at
  *                 866df03 (the first part's grid; its proof, placings and standings stay in the
  *                 game); seasonal-bingo-royale apps/web/src/components/Podium.tsx and results.css
@@ -86,6 +88,10 @@ export interface ResultFrameProps {
   // One card with small padding, the headline on one row with its lines (since v0.33.0, Bingo):
   // more room for the placings where the screen is low.
   readonly dense?: boolean;
+  // No card of the kit around the parts (since v0.54.0, K144): no border, no ground, no radius and
+  // no side padding on the first part, the middle card and `more`, for a game that runs without
+  // frames. The heights, the first-rows floor and the box measure are as with the frame.
+  readonly frameless?: boolean;
 }
 
 const HEADINGS = { 2: 'h2', 3: 'h3', 4: 'h4', 5: 'h5', 6: 'h6' } as const;
@@ -132,6 +138,17 @@ function PlacingsBox(p: {
   );
 }
 
+// The frame's variants as the data attributes css/frames*.css keys on.
+function variants(p: ResultFrameProps, hasReveal: boolean): Record<string, string | undefined> {
+  return {
+    'data-sk-layout': p.layout ?? 'list',
+    'data-sk-variant': p.panel === undefined ? 'page' : 'panel',
+    'data-sk-reveal': hasReveal ? undefined : 'none',
+    'data-sk-density': p.dense === true ? 'dense' : undefined,
+    'data-sk-frame': p.frameless === true ? 'none' : undefined,
+  };
+}
+
 export function ResultFrame(p: ResultFrameProps): ReactElement {
   // `self` stays false as before; only the game's options are added (T423, as StartCard).
   const fit = useFitScale<HTMLElement>(p.game, p.signature, false, p.fit);
@@ -145,10 +162,7 @@ export function ResultFrame(p: ResultFrameProps): ReactElement {
     <section
       ref={p.fitted === true ? fit : undefined}
       className="sk-result"
-      data-sk-layout={p.layout ?? 'list'}
-      data-sk-variant={p.panel === undefined ? 'page' : 'panel'}
-      data-sk-reveal={hasReveal ? undefined : 'none'}
-      data-sk-density={p.dense === true ? 'dense' : undefined}
+      {...variants(p, hasReveal)}
       data-testid="result"
     >
       <div className="sk-result-first" ref={box} data-sk-fit-fixed="" data-testid="result-first">

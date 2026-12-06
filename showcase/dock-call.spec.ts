@@ -67,6 +67,12 @@ test('a change of theme and of layout keeps the call view and its sound', async 
     ),
   );
   expect(told).toEqual([expect.objectContaining({ type: 'theme', theme: 'dark' })]);
+  // The stand-in follows it (v0.54.0): a dark ground, light text, and a label that says "dark".
+  const frame = page.frameLocator(FRAME);
+  await expect(frame.locator('html')).toHaveCSS('background-color', 'rgb(16, 26, 66)');
+  await expect(frame.locator('html')).toHaveCSS('color', 'rgb(244, 246, 251)');
+  await expect(frame.locator('p')).toHaveText(/theme dark$/);
+  await expect(frame.locator('p')).not.toHaveText(/theme light/);
 
   // The layout, both ways: the same document, the slot where the layout puts it.
   await page.setViewportSize({ width: 390, height: 844 });

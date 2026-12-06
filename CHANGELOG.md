@@ -7,6 +7,73 @@ applies it.
 
 ## [Unreleased]
 
+## [0.54.0] - 2026-12-06
+
+Six collected items (owner called the release on 2026-12-06).
+
+### Added
+
+- **A game may set the height of the docked chat strip in a short desktop window** (K142, owner
+  decision 2026-12-06; Seasonal Bingo Royale wants 150). In a desktop window under 760 px high the
+  strip is 100 px; `--sk-dock-low-height: 150px` (px, on `:root` or any parent of the docked screen)
+  sets its own, kept between 100 and 190; unset is 100, as before. The call slot follows the strip;
+  the sweep and the result's first-rows floor (K138) measure the real strip, so the first three
+  places stay whole at any allowed height. New: `lowStripHeight()` (the clamped number, for a game's
+  script), `callSlot`'s optional `stripHeight`, `useDockReserve` reads the token itself.
+  `css/dock.css`, `src/dockStrip.ts`.
+
+- **A frameless result frame** (K144, a wish of Seasonal Bingo Royale). `<ResultFrame frameless />`
+  (`data-sk-frame="none"`) leaves out the kit's card around the parts: no border, ground or radius
+  on the first part, the middle card, "more" and the dense variant's card, and no side padding.
+  Heights, the first-rows floor (K138) and `useResultBox` behave as with the frame
+  (`showcase/frameless.spec.ts`). The kit has no frameless `.sk-panel` variant yet; it is not built
+  in this release. `css/frames-frameless.css`, imported by `frames.css`.
+
+- **The sweep can run in parts** (K145, a request of Seasonal Cases: its full sweep takes about an
+  hour). `SK_SWEEP_SHARD=i/n` in the environment, or `shard: 'i/n'` in the sweep's options (which
+  wins), makes one run walk only its part: screen k of the walk is in part `k mod n + 1`, so every
+  screen, and every combination of it, is in exactly one part, and screens that share one setup stay
+  together. Unset, one part, as before. A malformed part and a part with no screen are refused.
+  `docs/templates/sweep.yml` is now a matrix of three parts (each job its own stack and stand-in
+  website) and one summary job that merges the parts' blob reports into one report and one list of
+  findings. Parts make the sweep faster, not cheaper in GitHub minutes. Several pages inside one
+  part are not built. `src/testing/sweepShard.ts`, `src/testing/sweep.ts`.
+
+### Fixed
+
+- **The stand-in's chat and call frames follow the preview's theme** (a finding of Seasonal Bingo
+  Royale; `sk-preview` and the stand-in website only, nothing in a game's own build). In dark theme
+  they were white boxes, and the call's label still said "theme light" after the game sent its
+  `theme` message (the call's address names the theme once). Both pages now have a dark ground and
+  light text for `dark` (`auto` follows the browser's scheme), and their label is written again
+  from what they show. `src/testing/standInFrames.ts`, `showcase/dock-call.spec.ts`.
+
+### Changed
+
+- **"More below" is a soft fade, not a band** (K143, owner decision 2026-12-06; Seasonal Bingo
+  Royale: the solid band with its top border cut list rows). The sign is a fade at a
+  `.sk-scroll-box`'s bottom edge with "↓ More below" in it: clear at the top, the page's colour
+  (`--sk-scroll-fade`, which a box on a surface or card sets to that colour) from 45 % down; no band,
+  no border. Light and dark; the words are 4.5:1 or more on the page, the surface and the card
+  (`tests/contrast.test.ts`, `showcase/scroll-box.spec.ts`). Same trigger, same screen-reader note,
+  and the probe and the floors still count no cover. `css/scroll-box.css`.
+- **The start card's title follows the window's height too** (a finding of Seasonal Cases, SC-N31).
+  `--sk-start-title` was the width's size alone (`clamp(3rem, 2rem + 6vw, 5.5rem)`), 88 px at
+  1920 × 950, a third of a short desktop window. It is now also kept under 8 % of the window's
+  height (`min(5.5rem, 8vh)`). Measured at 16 px root font: 1920 × 950: 88 → 76 px; 1366 × 768:
+  88 → 61.4 px; 1280 × 720: 88 → 57.6 px; 390 × 844 (phone): 55.4 px, unchanged; a window of
+  1100 px or more high keeps its size. `css/frames-start.css`, `showcase/startTitle.spec.ts`.
+
+### Migration, per game
+
+A minor release before 1.0.0; nothing a game must change to keep building, and every item is off
+until a game asks for it, except the three looks below. **Look at the compare images** (`sk-compare`):
+"More below" is a fade now (K143), and the start card's title is smaller in a desktop window under
+about 1100 px high (SC-N31). Per item: the chat strip's height is the game's own only with
+`--sk-dock-low-height` (K142); the frameless result is `frameless` on `ResultFrame` (K144); the
+sweep in parts is the new `docs/templates/sweep.yml` (K145); the preview's stand-ins follow the
+theme by themselves. Per game, see docs/ADOPTION.md ("v0.54.0").
+
 ## [0.53.0] - 2026-12-05
 
 The findings collected on 2026-12-04 and 05 (owner called the release on 2026-12-05).
@@ -3040,7 +3107,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.53.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.54.0...HEAD
+[0.54.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.53.0...v0.54.0
 [0.53.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.52.1...v0.53.0
 [0.52.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.52.0...v0.52.1
 [0.52.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.51.0...v0.52.0

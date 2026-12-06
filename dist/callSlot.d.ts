@@ -18,5 +18,7 @@ export interface CallSlotInput {
     readonly phone: boolean;
     readonly collapsed: boolean;
     readonly windowHeight: number;
+    readonly stripHeight?: number;
 }
+export declare function clampStrip(px: number): number;
 export declare function callSlot(input: CallSlotInput): CallSlot | null;

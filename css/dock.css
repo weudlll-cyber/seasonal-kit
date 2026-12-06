@@ -80,12 +80,14 @@
   height: var(--sk-dock-height);
 }
 
-/* A short desktop window (1280 × 720, 1024 × 600): 100 px, the least the owner allows (K126).
-   The strip's body keeps 4 px above and below, so a field and two messages show whole. After the
-   rules above, which it overrides. */
+/* A short desktop window (1280 × 720, 1024 × 600): 100 px, the least the owner allows (K126), or the
+   height a game sets as `--sk-dock-low-height` (px, on `:root` or any parent of the docked screen),
+   kept between 100 and 190 px (K142, v0.54.0). Unset it is 100 px, as before. The call slot and the
+   result's floor follow it, since both read the real strip. The strip's body keeps 4 px above and
+   below, so a field and two messages show whole. After the rules above, which it overrides. */
 @media (max-height: 759px) {
   .sk-docked {
-    --sk-dock-height: 100px;
+    --sk-dock-height: clamp(100px, var(--sk-dock-low-height, 100px), 190px);
   }
 
   .sk-chat-dock[data-sk-view='desktop'] .sk-chat-dock-body {

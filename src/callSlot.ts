@@ -56,6 +56,16 @@ export interface CallSlotInput {
   readonly collapsed: boolean;
   // The window's inner height in CSS px.
   readonly windowHeight: number;
+  // The low strip's height a game set (`--sk-dock-low-height`, v0.54.0, ./dockStrip
+  // `lowStripHeight`), kept between 100 and 190; unset, 100.
+  readonly stripHeight?: number;
+}
+
+// A strip height as the kit allows it: 100 to 190 px; anything else that is not a number is 100.
+export function clampStrip(px: number): number {
+  return Number.isFinite(px)
+    ? Math.min(CALL_SLOT.height, Math.max(CALL_SLOT.lowHeight, px))
+    : CALL_SLOT.lowHeight;
 }
 
 const BASE = 'sk-call-slot';
@@ -72,7 +82,8 @@ export function callSlot(input: CallSlotInput): CallSlot | null {
   const low = input.windowHeight < CALL_SLOT.lowBelow;
   // The low strip has one form: a 48 px column would not hold the view's two buttons (K126).
   if (low) {
-    return { form: 'low', className: BASE, width: CALL_SLOT.lowWidth, height: CALL_SLOT.lowHeight };
+    const height = clampStrip(input.stripHeight ?? CALL_SLOT.lowHeight);
+    return { form: 'low', className: BASE, width: CALL_SLOT.lowWidth, height };
   }
   if (input.collapsed) {
     return {

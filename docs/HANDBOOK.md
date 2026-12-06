@@ -205,7 +205,13 @@ It runs on the game's stand-in and its test database like its other browser test
   which nothing is seen is judged as before. axe's own `target-size` is unchanged.
 - **"More below" is the kit's** (v0.47.0, K135): a box of a game that scrolls and should say so is a
   `ScrollBox` with `@seasonal/kit/scroll-box.css`. The probe and the floors know that sign and do
-  not count it as a cover; a game's own sticky `::before` or `::after` still is one.
+  not count it as a cover; a game's own sticky `::before` or `::after` still is one. Since v0.54.0
+  (K143) the sign is a soft fade at the box's bottom edge with the words in it, no band and no
+  border: clear at the top, the page's colour (`--sk-scroll-fade`) from 45 % down. A box that sits
+  on a surface or a card sets `--sk-scroll-fade: var(--sk-color-surface)` (or the card's colour)
+  on itself, so the fade ends in what is behind it; the words are 4.5:1 or more on all three in
+  both themes. Same trigger and the same screen-reader note as before; a game's own copy of the
+  sign (its own band) can go.
 - **A scrollbar shows only when it is needed** (v0.53.0, K141): in `.sk-scroll-box`, the result's reveal
   box (`.sk-result-reveal`) and its placings box (`.sk-result-places`; these two are CSS boxes of
   `ResultFrame`, not ScrollBoxes) the scrollbar is thin and transparent until the pointer is over the
@@ -287,6 +293,32 @@ Owner decisions of 2026-11-28, for every game (K127, K128).
 | Where layout alone cannot fit, use the kit's fit (`useFitScale`, `fit.css`, scale floor 0.6), never fixed sizes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Fixed sizes fit one window; the fit follows every window and keeps the readable floors.                                                                                                                        | review                                                                                     |
 | The sweep looks at the edges, not at every real window: its five window sizes (K128) and one size just below each width or height where the game's own layout switches, the tighter side (`edges`, K129).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Between two edges a layout only stretches, and just above a switch it has the room it asks for: more sizes cost time and find the same (Mini Games, 9 switches: 17 extra sizes with two a switch, 9 with one). | `SWEEP_SIZES`; the game's `edges`; review                                                  |
 | A re-check after a fix runs only what the fix can change. Size or spacing: the probe and the floors at the sizes where the finding appeared, plus 1920x950, 1024x600, 320x568 and the 32 px font, without axe (`sizes`, `themes: ['light']`, `checks: ['probe', 'floors']`); where the fix can change a floor, the floor's own size is added, since a narrowed walk leaves a floor of other sizes out and only says so. A colour: contrast only (`checks: ['contrast']`, since v0.47.0). A match needed to reach screens is played once per re-check (`sharedSetup`, since v0.47.0). The full walk stays for the one sweep at the end.                                                                                                                                                                                                                             | A full walk after every fix repeats what the fix cannot have changed.                                                                                                                                          | review                                                                                     |
+
+### The sweep in parts (since v0.54.0, K145)
+
+A game's full sweep can take about an hour on one runner (Cases: some 300 combinations of screen,
+size, font and theme). The owner's rule of 2026-11-23 keeps the full checks on GitHub, so the
+sweep can be walked in parts that run side by side:
+
+- `SK_SWEEP_SHARD=i/n` (or `shard: 'i/n'` in the sweep's options, which wins) makes one run walk only
+  its part: the screens of the walk are numbered from 0 in the order they are walked, and screen k
+  belongs to part `k mod n + 1`. Every screen, so every combination of it, is in exactly one part; the
+  screens of one `sharedSetup` stay in one part and its setup runs once there. Unset or empty is the
+  whole walk, as before. A text that is not `i/n` (1 to n, n up to 256) and a part with no screen
+  (more parts than screens) are refused, loudly: a part that walked nothing would pass for ever.
+  The count the sweep returns is that of the part's own looks; a floor of a screen in another part is
+  not this part's to check.
+- The job shape is `docs/templates/sweep.yml`: a matrix of parts (three is the advice), each job its
+  own runner that starts the game's test stack and the dock's stand-in website (the game's
+  Playwright `webServer`) and walks its part with the blob reporter, and one `summary` job after
+  them that merges the blobs (`playwright merge-reports`) into one report and one list of every
+  finding, and is red where a part is red or did not run.
+- **Parts make the sweep faster, not cheaper.** Every part installs and starts the stack again, so
+  three parts of 20 minutes cost more GitHub minutes than one run of 60. Use them where the
+  waiting is the cost, and never more parts than the walk has screens.
+- Not built: several pages inside one part (a game's own `workers` and a second page would share
+  one stack and one database, which the sweep's setups do not expect); it waits for a game that
+  needs it.
 
 ### Every task
 
@@ -424,6 +456,13 @@ running Vite keeps serving the old pre-bundled kit.
   inside has 90 px. A game's own chat puts its messages beside its field there, so the field keeps
   its target size and two or three messages show whole at both fonts (`showcase/Fixtures.tsx`
   `OwnChat`, measured by `showcase/strip.spec.ts`). The website's chat frame lays itself out.
+  Since v0.54.0 (K142) a game may set its own height for it: `--sk-dock-low-height: 150px;` on
+  `:root` (or any parent of the docked screen), in px, from 100 to 190; lower or higher is kept
+  inside, unset or not in px is 100, as before. The call slot is as high as the strip, and the
+  result's rows and the sweep use the strip's real height, so a taller strip only means the result
+  scrolls sooner in a short window (K138 keeps the first three places whole). A script that needs
+  the number (a game without a chat, `useDockReserve`, the call slot's size) takes
+  `lowStripHeight()`, and passes it to `callSlot` as `stripHeight`; `useDockReserve` reads it itself.
 - **Call slot:** `callSlot`, `CALL_SLOT` (`call.css`). With a call id the dock's slot frames the
   website's call view (`CallFrame`, `callEmbedUrl`; K44) and follows its size; with none it takes
   no room.
@@ -434,8 +473,11 @@ running Vite keeps serving the old pre-bundled kit.
 - **Result frame and start card:** `ResultFrame` (a page, or a `panel`) and `StartCard`
   (`frames.css`). With no `reveal` the frame has no reveal box and one column; an optional
   `middle` card sits between the first part and "more" (K42). `dense` makes it one card with the
-  headline on one row, for a low screen (K93); a game still overrides none of the frame's
-  classes. Where the result is narrower than 42 rem on a desktop window (large text; 1024 px at a
+  headline on one row, for a low screen (K93); `frameless` (since v0.54.0, K144) leaves out the
+  kit's card around the parts (no border, ground, radius or side padding; heights, K138's
+  first-rows floor and the box measure are as with the frame), for a game that runs without
+  frames. The kit has no frameless `.sk-panel` yet: a game that runs without frames styles its own
+  panels until then. A game still overrides none of the frame's classes. Where the result is narrower than 42 rem on a desktop window (large text; 1024 px at a
   32 px root font) head, reveal and placings stand in one column and the reveal and the placings
   each scroll in their own box (K137).
   **Where the frame may sit (since v0.52.1, K138):** the first part is as high as the box the result
@@ -558,7 +600,7 @@ Owner decisions of 2026-12-03, for every game. A test round lets the owner try t
 - `identityFrom` reads the headers into `canTest` and `testersOnly` (exactly `"true"`; a joined repeat fails closed), and `mappedRoles(who, { tester: true })` gives `tester` beside `game_admin` and `organizer` only for a game that has that role (default off since v0.52.1: every website admin is a tester, so a game without the role would fail its admin's sign-in; `canTest`, `mayJoinTestRound` and `mayEnter` read the identity, not the mapped role). `testersOnlyFrom(headers)` reads the second header where there is no identity (a guest), on the sign-in's answer.
 - `mayJoinTestRound(identity)`: a tester, a host or an admin, never a plain member or a guest. `mayEnter(identity)` (or `mayEnter(identity, testersOnlyFrom(headers))`): everyone while the game is not testers-only; only those three while it is, a guest never.
 - `TestBadge`, `TestersOnlyNotice` and `TestRoundSwitch` (React). The kit has no host controls of its own, so the switch is for the game's own start controls.
-- The stand-in and `sk-preview`: a "Preview Tester" member, `--can-test`, `--testers-only` and `setTestersOnly`, so a game tries both sides locally (OPERATIONS). Since v0.52.0 the stand-in delivers the flag as the website does: on the sign-in's authorize answer (member and guest) and in its season feed's `testersOnly`, never on every request. Since v0.53.0 the preview's page has a button that turns the flag on and off while it runs, so both states are tried in one session (OPERATIONS).
+- The stand-in and `sk-preview`: a "Preview Tester" member, `--can-test`, `--testers-only` and `setTestersOnly`, so a game tries both sides locally (OPERATIONS). Since v0.52.0 the stand-in delivers the flag as the website does: on the sign-in's authorize answer (member and guest) and in its season feed's `testersOnly`, never on every request. Since v0.53.0 the preview's page has a button that turns the flag on and off while it runs, so both states are tried in one session (OPERATIONS). Since v0.54.0 the stand-in's chat and call pages follow the theme the game shows (a dark ground and light text for `dark`, the browser's scheme for `auto`), and their label says the theme they show now, also after the game's `theme` message.
 
 **What each game does itself** (the kit cannot: it is the game's data):
 

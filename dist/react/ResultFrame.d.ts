@@ -31,7 +31,9 @@
  *                 of the page's h1, no one-screen first part, and names broken only at their
  *                 own break points, never inside (../../css/frames.css). `dense` (since v0.33.0,
  *                 Bingo) is one card of small padding, the headline on one row with its lines
- *                 (../../css/frames-dense.css).
+ *                 (../../css/frames-dense.css). `frameless` (since v0.54.0, K144) is the result
+ *                 without the kit's card around its parts, for a game that runs without frames
+ *                 (../../css/frames-frameless.css).
  * Source:         seasonal-mini-games apps/web/src/round/ResultScreen.tsx and result.css at
  *                 866df03 (the first part's grid; its proof, placings and standings stay in the
  *                 game); seasonal-bingo-royale apps/web/src/components/Podium.tsx and results.css
@@ -61,5 +63,6 @@ export interface ResultFrameProps {
         readonly level: 2 | 3 | 4 | 5 | 6;
     };
     readonly dense?: boolean;
+    readonly frameless?: boolean;
 }
 export declare function ResultFrame(p: ResultFrameProps): ReactElement;

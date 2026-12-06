@@ -960,6 +960,18 @@ package: `dist/react/scrollingMark.js`, `dist/testing/compareScript.js`,
 again `69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`: the ops bundle did not
 change.
 
+## v0.54.0, with pnpm and npm (2026-12-06, the tag itself)
+
+Two scratch consumers in the system's temp folder, one with pnpm and one with npm, both with
+`--ignore-scripts`, installed `#v0.54.0` (merge `bfcede7`) and ran a script against the installed
+package: `dist/dockStrip.js`, `dist/testing/sweepShard.js`, `css/frames-frameless.css` and
+`css/scroll-box.css` are there; `clampStrip` keeps 60, 150 and 400 as 100, 150 and 190; `shardUnits`
+answers part 2 of 3 with every third unit; `css/dock.css` clamps `--sk-dock-low-height` to 100 to
+190 px; `css/frames.css` brings the frameless rules; `ResultFrame` has `data-sk-frame`;
+`css/scroll-box.css` has the fade; the stand-in's frames follow the colour scheme. Both passed (on
+Windows). The release asset's checksum is again
+`69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`: the ops bundle did not change.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

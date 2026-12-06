@@ -972,6 +972,16 @@ answers part 2 of 3 with every third unit; `css/dock.css` clamps `--sk-dock-low-
 Windows). The release asset's checksum is again
 `69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`: the ops bundle did not change.
 
+## v0.55.0, with pnpm and npm (2026-12-06, the tag itself)
+
+Two scratch consumers in the system's temp folder, one with pnpm and one with npm, both with
+`--ignore-scripts`, installed `#v0.55.0` (merge `8fe9c4c`) and ran a script against the installed
+package: `css/ball.css`, `css/plain.css`, `dist/react/Ball.js` and `dist/react/Ball.d.ts` are there;
+the version is 0.55.0; `exports` names `./ball.css` and `./plain.css`; the React entry exports
+`Ball`; `css/components.css` has `.sk-panel--bare`; the ball's size tokens, the dense plain list and
+the caption are in the CSS. Both passed (on Windows). The release asset's checksum is again
+`69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`: the ops bundle did not change.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

@@ -5,7 +5,8 @@
  *
  * Responsibility: a shared stylesheet never depends on a single game's token, so it looks the
  *                 same in every game that imports css/tokens.css. Each `--sk-` property read is
- *                 also defined somewhere in css/, or set by a component of src/react at run time.
+ *                 also defined somewhere in css/, or set by a component of src/react at run time, or
+ *                 a property a game sets on purpose (`setByGames`).
  * Depends on:     vitest, node:fs, ../scripts/css-tokens.mjs
  * Source:         new in the kit.
  */
@@ -29,7 +30,11 @@ const setByCode = readdirSync(reactDir)
   .flatMap((f) =>
     [...readFileSync(new URL(f, reactDir), 'utf8').matchAll(/'(--sk-[\w-]+)'/g)].map((m) => m[1]),
   );
+// A property a game sets on purpose, read by the kit with its own fallback: the docked chat strip's
+// height in a short window (since v0.54.0, K142).
+const setByGames = ['--sk-dock-low-height'];
 const defined = new Set([
+  ...setByGames,
   ...sheets.flatMap((f) => [...text(f).matchAll(/(--sk-[\w-]+)\s*:/g)].map((m) => m[1])),
   ...setByCode,
 ]);

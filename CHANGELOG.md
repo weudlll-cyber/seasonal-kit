@@ -7,6 +7,10 @@ applies it.
 
 ## [Unreleased]
 
+## [0.54.0] - 2026-12-06
+
+Six collected items (owner called the release on 2026-12-06).
+
 ### Added
 
 - **A game may set the height of the docked chat strip in a short desktop window** (K142, owner
@@ -59,6 +63,16 @@ applies it.
   height (`min(5.5rem, 8vh)`). Measured at 16 px root font: 1920 × 950: 88 → 76 px; 1366 × 768:
   88 → 61.4 px; 1280 × 720: 88 → 57.6 px; 390 × 844 (phone): 55.4 px, unchanged; a window of
   1100 px or more high keeps its size. `css/frames-start.css`, `showcase/startTitle.spec.ts`.
+
+### Migration, per game
+
+A minor release before 1.0.0; nothing a game must change to keep building, and every item is off
+until a game asks for it, except the three looks below. **Look at the compare images** (`sk-compare`):
+"More below" is a fade now (K143), and the start card's title is smaller in a desktop window under
+about 1100 px high (SC-N31). Per item: the chat strip's height is the game's own only with
+`--sk-dock-low-height` (K142); the frameless result is `frameless` on `ResultFrame` (K144); the
+sweep in parts is the new `docs/templates/sweep.yml` (K145); the preview's stand-ins follow the
+theme by themselves. Per game, see docs/ADOPTION.md ("v0.54.0").
 
 ## [0.53.0] - 2026-12-05
 
@@ -3093,7 +3107,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.53.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.54.0...HEAD
+[0.54.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.53.0...v0.54.0
 [0.53.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.52.1...v0.53.0
 [0.52.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.52.0...v0.52.1
 [0.52.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.51.0...v0.52.0

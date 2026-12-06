@@ -20,6 +20,13 @@ applies it.
 
 ### Changed
 
+- **"More below" is a soft fade, not a band** (K143, owner decision 2026-12-06; Seasonal Bingo
+  Royale: the solid band with its top border cut list rows). The sign is a fade at a
+  `.sk-scroll-box`'s bottom edge with "↓ More below" in it: clear at the top, the page's colour
+  (`--sk-scroll-fade`, which a box on a surface or card sets to that colour) from 45 % down; no band,
+  no border. Light and dark; the words are 4.5:1 or more on the page, the surface and the card
+  (`tests/contrast.test.ts`, `showcase/scroll-box.spec.ts`). Same trigger, same screen-reader note,
+  and the probe and the floors still count no cover. `css/scroll-box.css`.
 - **The start card's title follows the window's height too** (a finding of Seasonal Cases, SC-N31).
   `--sk-start-title` was the width's size alone (`clamp(3rem, 2rem + 6vw, 5.5rem)`), 88 px at
   1920 × 950, a third of a short desktop window. It is now also kept under 8 % of the window's

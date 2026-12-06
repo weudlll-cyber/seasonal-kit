@@ -3,11 +3,13 @@
  * @brief  "More below": the one sign of the kit that a scrolling box's content continues.
  *
  * Responsibility: a box with the class `sk-scroll-box` (./react ScrollBox) that ./react
- *                 useScrollHint marks `data-sk-more="true"` gets a strip across its bottom edge,
- *                 for as long as more lies below the visible part. The strip has an opaque ground
- *                 of its own, so it is a band of its own: nothing shows behind it or beside the
- *                 words and it never covers text or a mark (owner decision of 2026-11-24, Bingo
- *                 Royale; recorded for every game on 2026-12-01, K135). It sticks to the visible
+ *                 useScrollHint marks `data-sk-more="true"` gets a soft fade across its bottom edge
+ *                 with the words in it, for as long as more lies below the visible part (K135). Since
+ *                 v0.54.0 (K143) it is a fade, not a band: clear at the top, the page's colour
+ *                 (`--sk-scroll-fade`, which a box on a surface or card sets to that colour) from
+ *                 45 % down where the words are, so no border and no edge cut the rows; the words
+ *                 are the muted text colour, 4.5:1 or more on the page, surface and card in both
+ *                 themes (tests/contrast.test.ts). It sticks to the visible
  *                 bottom edge and takes no room: its height and the box's row gap
  *                 (`--sk-scroll-gap`, set on the box, 0 by default) are taken back by a negative margin, so showing
  *                 it never makes the box scroll further. It lets clicks through and is empty for a
@@ -28,6 +30,10 @@
   /* The gap between the box's rows, set on the box by a game that has one (0 by default); the
      sign takes it back so that it takes no room. Where specificity is 0, a game's rule wins. */
   --sk-scroll-gap: 0px;
+  /* What the fade ends in: the page's colour. A game whose box sits on a surface or a card sets
+     `--sk-scroll-fade` to that colour on the box. The fade's height, since v0.54.0 (K143). */
+  --sk-scroll-fade: var(--sk-color-background);
+  --sk-scroll-fade-height: calc(var(--sk-space-3) * 1.5);
 }
 
 .sk-scroll-box[data-sk-more='true']::after {
@@ -36,13 +42,15 @@
   bottom: 0;
   z-index: 1;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
   box-sizing: border-box;
-  height: var(--sk-space-3);
-  margin: calc(-1 * var(--sk-space-3) - var(--sk-scroll-gap)) 0 0;
-  border-top: 1px solid var(--sk-color-border-strong);
-  background: var(--sk-color-surface);
+  height: var(--sk-scroll-fade-height);
+  margin: calc(-1 * var(--sk-scroll-fade-height) - var(--sk-scroll-gap)) 0 0;
+  padding-bottom: 0.25rem;
+  /* A fade, not a band: clear at the top, the ground's colour from 45 % down, where the words
+     are. No border and no ground of its own beside the fade. */
+  background: linear-gradient(to bottom, transparent, var(--sk-scroll-fade) 45%);
   color: var(--sk-color-text-muted);
   font-size: var(--sk-font-size-small);
   line-height: 1;

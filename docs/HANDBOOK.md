@@ -205,7 +205,13 @@ It runs on the game's stand-in and its test database like its other browser test
   which nothing is seen is judged as before. axe's own `target-size` is unchanged.
 - **"More below" is the kit's** (v0.47.0, K135): a box of a game that scrolls and should say so is a
   `ScrollBox` with `@seasonal/kit/scroll-box.css`. The probe and the floors know that sign and do
-  not count it as a cover; a game's own sticky `::before` or `::after` still is one.
+  not count it as a cover; a game's own sticky `::before` or `::after` still is one. Since v0.54.0
+  (K143) the sign is a soft fade at the box's bottom edge with the words in it, no band and no
+  border: clear at the top, the page's colour (`--sk-scroll-fade`) from 45 % down. A box that sits
+  on a surface or a card sets `--sk-scroll-fade: var(--sk-color-surface)` (or the card's colour)
+  on itself, so the fade ends in what is behind it; the words are 4.5:1 or more on all three in
+  both themes. Same trigger and the same screen-reader note as before; a game's own copy of the
+  sign (its own band) can go.
 - **A scrollbar shows only when it is needed** (v0.53.0, K141): in `.sk-scroll-box`, the result's reveal
   box (`.sk-result-reveal`) and its placings box (`.sk-result-places`; these two are CSS boxes of
   `ResultFrame`, not ScrollBoxes) the scrollbar is thin and transparent until the pointer is over the

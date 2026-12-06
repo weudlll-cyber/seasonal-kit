@@ -7,6 +7,42 @@ applies it.
 
 ## [Unreleased]
 
+## [0.55.0] - 2026-12-06
+
+The shareable parts of Seasonal Bingo Royale's arena look (its branch `feat/arena-look` at `1acb90d`), as
+opt-in parts: nothing existing changes its look. A second release on the same day, on purpose.
+
+### Added
+
+- **The glossy ball** (K146). `@seasonal/kit/ball.css` and `<Ball name label tone color size face />`: a
+  round shell in a season colour, the accent or a colour of the game's own, with a highlight at the upper
+  left, darker edges and a soft shadow. Face `disc` (a white centre disc carries the label) or `tone` (the
+  label on the colour, in the dark `--sk-color-on-season`, 4.5:1 or more on all four seasons and the accent
+  in both themes). Sizes as tokens: `--sk-ball-size-large` (100 px at 1280 × 720), `-medium` (52 px),
+  `-small` (36 px, 24 px under 600 px wide), each times `--fit`. No motion of its own; the game passes
+  the accessible `name`. `css/ball.css`, `src/react/Ball.tsx`.
+- **The small uppercase caption** (K147). `.sk-caption` in `@seasonal/kit/plain.css`: small (never under
+  the text floor), bold, uppercase, letter-spaced, muted text (4.5:1 or more on the page and the surface in
+  both themes). Tokens `--sk-caption-size`, `-letter-spacing`, `-color`, `-space-above`, `-space-below`.
+- **The plain frameless list** (K148). `.sk-plain-list` (and `--dense`) in `plain.css`: no panel, no box
+  per row, a thin divider above each row after the first. Normal rows 36 px high and 4 px apart,
+  dense rows 24 px and 2 px (Bingo's dense rule), as tokens `--sk-list-row-height`, `-gap`, `-height-dense`,
+  `-gap-dense`. A name is never broken inside a word; it moves to the next line as a whole. It lies in a
+  `ScrollBox` with the K143 fade as it is.
+- **A frameless `.sk-panel`** (K149). `.sk-panel--bare`: a layout box with no border, ground, radius,
+  shadow or side padding, the same things `ResultFrame frameless` (K144) takes off. `css/components.css`.
+- The showcase's `?screen=plain` shows all four in both themes (`showcase/plain.spec.ts` measures them at
+  1280 × 720 and on a phone); `tests/plain-css.test.ts`, `src/react/ball.test.tsx`.
+
+### Migration, per game
+
+A minor release before 1.0.0; nothing a game must change to keep building, and every part is off until a
+game imports `@seasonal/kit/ball.css` or `@seasonal/kit/plain.css`, or uses `sk-panel--bare`. No compare
+image changes for a game that does not. Per game, see docs/ADOPTION.md ("v0.55.0"). Bingo's values became
+the tokens: `--tone` is `--sk-ball-tone`; its 100, 52 and 36 (24 on a phone) px balls are the three size
+tokens; its caption (14 px, bold, uppercase, 0.1 em, muted) is `.sk-caption`; its dense rows (24 px, 2 px
+apart) are `.sk-plain-list--dense`; its `frameless.css` rule for `.sk-panel` is `.sk-panel--bare`.
+
 ## [0.54.0] - 2026-12-06
 
 Six collected items (owner called the release on 2026-12-06).
@@ -3107,7 +3143,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.54.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.55.0...HEAD
+[0.55.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.54.0...v0.55.0
 [0.54.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.53.0...v0.54.0
 [0.53.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.52.1...v0.53.0
 [0.52.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.52.0...v0.52.1

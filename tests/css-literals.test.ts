@@ -34,7 +34,7 @@ const ALLOWED = new Map([
       'color-mix(in srgb, var(--sk-ball-tone), #000 38%)',
       '0 0.18em 0.45em rgb(0 0 0 / 32%),',
       'inset -0.08em -0.14em 0.28em rgb(0 0 0 / 28%);',
-      'radial-gradient(circle at 50% 52%, #fff 66%, transparent 67.5%),',
+      '--sk-ball-disc: radial-gradient(circle at 50% 52%, #fff 66%, transparent 67.5%);',
     ],
   ],
 ]);

@@ -41,6 +41,8 @@
   --sk-ball-size: var(--sk-ball-size-medium);
   /* The specular highlight, and the shaded colour under it. */
   --sk-ball-light: radial-gradient(ellipse 34% 24% at 31% 22%, rgb(255 255 255 / 85%), transparent);
+  /* The white centre disc of the `disc` face, two thirds of the ball. */
+  --sk-ball-disc: radial-gradient(circle at 50% 52%, #fff 66%, transparent 67.5%);
   --sk-ball-body: radial-gradient(
     circle at 35% 30%,
     color-mix(in srgb, var(--sk-ball-tone), #fff 45%),
@@ -98,7 +100,5 @@
 
 /* The white centre disc, between the highlight and the shell (two thirds of the ball). */
 .sk-ball:not([data-sk-face='tone']) {
-  background:
-    var(--sk-ball-light), radial-gradient(circle at 50% 52%, #fff 66%, transparent 67.5%),
-    var(--sk-ball-body);
+  background: var(--sk-ball-light), var(--sk-ball-disc), var(--sk-ball-body);
 }

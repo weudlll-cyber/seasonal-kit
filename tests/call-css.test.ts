@@ -84,6 +84,16 @@ describe('call.css', () => {
     expect(rule('.sk-call-slot--collapsed', low)).toEqual({ width: px(CALL_SLOT.lowWidth) });
   });
 
+  it('has a low strip a game may set from 100 to 190 px, the bounds of `clampStrip`', () => {
+    const dock = readFileSync(new URL('../css/dock.css', import.meta.url), 'utf8');
+    const low = dock.slice(dock.indexOf(query));
+    expect(low).toContain(
+      `--sk-dock-height: clamp(${px(CALL_SLOT.lowHeight)}, var(--sk-dock-low-height, ${px(CALL_SLOT.lowHeight)}), ${px(CALL_SLOT.height)});`,
+    );
+    // The slot's height in the desktop dock is the strip's, so it follows the token.
+    expect(dock).toMatch(/\.sk-call-slot \{\s*height: var\(--sk-dock-height\);/);
+  });
+
   it('takes no room while hidden', () => {
     expect(rule('.sk-call-slot[hidden]')).toEqual({ display: 'none' });
   });

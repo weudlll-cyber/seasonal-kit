@@ -48,6 +48,35 @@ const measure = (page: Page) =>
     };
   });
 
+// A strip of the game's own height (`--sk-dock-low-height`, K142): 150 and 190 px, and values
+// outside 100 to 190 kept inside it. The call slot and the card follow the strip.
+for (const [set, strip] of [
+  ['150px', 150],
+  ['190px', 190],
+  ['60px', 100],
+  ['400px', 190],
+] as const) {
+  test(`the strip set to ${set} is ${String(strip)} px at 1278 x 629`, async ({ page }) => {
+    await page.setViewportSize({ width: 1278, height: 629 });
+    await page.goto('/?theme=light&screen=strip');
+    await page.addStyleTag({ content: `:root { --sk-dock-low-height: ${set}; }` });
+    await settled(page);
+    const seen = await measure(page);
+    expect(seen).toMatchObject({
+      strip,
+      inWindow: true,
+      fieldWhole: true,
+      listInCard: true,
+      scrolls: false,
+    });
+    expect(seen.whole).toBeGreaterThanOrEqual(2);
+    // The area above gives up exactly what the strip gains over 100 px.
+    await page.addStyleTag({ content: ':root { --sk-dock-low-height: 100px; }' });
+    await settled(page);
+    expect((await measure(page)).main - seen.main).toBeCloseTo(strip - 100, 0);
+  });
+}
+
 for (const [width, height] of SIZES) {
   for (const font of FONTS) {
     test(`the 100 px strip at ${String(width)} x ${String(height)}, font ${String(font)}`, async ({

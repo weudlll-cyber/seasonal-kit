@@ -424,6 +424,13 @@ running Vite keeps serving the old pre-bundled kit.
   inside has 90 px. A game's own chat puts its messages beside its field there, so the field keeps
   its target size and two or three messages show whole at both fonts (`showcase/Fixtures.tsx`
   `OwnChat`, measured by `showcase/strip.spec.ts`). The website's chat frame lays itself out.
+  Since v0.54.0 (K142) a game may set its own height for it: `--sk-dock-low-height: 150px;` on
+  `:root` (or any parent of the docked screen), in px, from 100 to 190; lower or higher is kept
+  inside, unset or not in px is 100, as before. The call slot is as high as the strip, and the
+  result's rows and the sweep use the strip's real height, so a taller strip only means the result
+  scrolls sooner in a short window (K138 keeps the first three places whole). A script that needs
+  the number (a game without a chat, `useDockReserve`, the call slot's size) takes
+  `lowStripHeight()`, and passes it to `callSlot` as `stripHeight`; `useDockReserve` reads it itself.
 - **Call slot:** `callSlot`, `CALL_SLOT` (`call.css`). With a call id the dock's slot frames the
   website's call view (`CallFrame`, `callEmbedUrl`; K44) and follows its size; with none it takes
   no room.

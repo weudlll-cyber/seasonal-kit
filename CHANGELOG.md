@@ -7,6 +7,17 @@ applies it.
 
 ## [Unreleased]
 
+### Added
+
+- **A game may set the height of the docked chat strip in a short desktop window** (K142, owner
+  decision 2026-12-06; Seasonal Bingo Royale wants 150). In a desktop window under 760 px high the
+  strip is 100 px; `--sk-dock-low-height: 150px` (px, on `:root` or any parent of the docked screen)
+  sets its own, kept between 100 and 190; unset is 100, as before. The call slot follows the strip;
+  the sweep and the result's first-rows floor (K138) measure the real strip, so the first three
+  places stay whole at any allowed height. New: `lowStripHeight()` (the clamped number, for a game's
+  script), `callSlot`'s optional `stripHeight`, `useDockReserve` reads the token itself.
+  `css/dock.css`, `src/dockStrip.ts`.
+
 ## [0.53.0] - 2026-12-05
 
 The findings collected on 2026-12-04 and 05 (owner called the release on 2026-12-05).

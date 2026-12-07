@@ -7,7 +7,8 @@
  *                 through the toggle), and renders ./Showcase, the result instead of the start
  *                 card with `?screen=result`, or one of ./Fixtures' whole screens
  *                 (`places`, `full-header`, `strip`), ./LargeText's (`bar`, `card`, `round`, `panel`),
- *                 ./SharedScreen (`shared`, `standalone=1`) or ./ScrollScreen (`scroll-box`).
+ *                 ./SharedScreen (`shared`, `standalone=1`), ./ScrollScreen (`scroll-box`) or
+ *                 ./FigureScreen (`figures`, the player figure, K153).
  * Source:         new in the kit.
  */
 import '../css/tokens.css';
@@ -31,7 +32,8 @@ import './showcase.css';
 import type { ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { storeTheme } from '../src/theme.js';
+import { applyTheme, resolveTheme, storeTheme } from '../src/theme.js';
+import { FigureScreen } from './FigureScreen.js';
 import { CasesRoleHeader, FullHeader, LowStrip, Places } from './Fixtures.js';
 import { LARGE_SCREENS } from './LargeText.js';
 import { PlainScreen } from './PlainScreen.js';
@@ -52,6 +54,11 @@ function page(screen: string | null): ReactElement {
   if (screen === 'cases-header') return <CasesRoleHeader role={params.get('role') ?? 'player'} />;
   if (screen === 'scroll-box') return <ScrollScreen />;
   if (screen === 'plain') return <PlainScreen />;
+  if (screen === 'figures') {
+    // No header applies the theme here: the figures are checked on both grounds.
+    applyTheme(resolveTheme());
+    return <FigureScreen />;
+  }
   if (screen === 'shared') return <SharedScreen website={params.get('standalone') !== '1'} />;
   const Large = screen === null ? undefined : LARGE_SCREENS[screen];
   if (Large !== undefined) return <Large />;

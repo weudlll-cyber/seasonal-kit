@@ -7,6 +7,22 @@ applies it.
 
 ## [Unreleased]
 
+### Added
+
+- **The player figure** (K153, owner decisions of 2026-12-07). A small person drawn by the kit as SVG for the
+  website profile and every game, from a short code; no uploaded picture, no gender stored. From `@seasonal/kit`
+  (browser and Node): the catalogue of every part with an append-only id and an English name (`FIGURE_BODIES`,
+  `FIGURE_BOTTOMS`, `FIGURE_PATTERNS`, `FIGURE_CLOTHING`, `FIGURE_SKINS`, `FIGURE_HEADS`, `FIGURE_EXPRESSIONS`,
+  `FIGURE_HAIRS`, `FIGURE_HAIR_COLOURS`, `FIGURE_BEARDS`, `FIGURE_GLASSES`, `FIGURE_HEADWEAR`,
+  `FIGURE_WHEELCHAIRS`, `FIGURE_ITEMS`), `figureCode` and the strict `parseFigure` (version 1: 19 characters of
+  `[0-9a-z]`), the deterministic `randomFigure(seed)` and `figureSvg(spec, { view: 'full' | 'bust', expression,
+pose })`, built from tables and numbers only. Each moving part is its own group with its pivot at the joint,
+  for animation later. From `@seasonal/kit/react`: `<Figure code | spec name view size decorative fallbackSeed
+expression pose />`. From `@seasonal/kit/server`: `identityFrom` reads the optional `X-Acting-User-Figure`
+  header into `identity.figure` when `parseFigure` accepts it (absent or invalid: no figure, the member signs in
+  as before); `IdentityHeaders.figure` is optional, so a game's own header names stay valid. The showcase has a
+  Figures screen (`?screen=figures`, `showcase/figures.spec.ts`).
+
 ### Fixed
 
 - **The ops tests pass shellcheck 0.12.0** (Renovate #152). `ops/test/website-route.test.sh` gives `grep -q`

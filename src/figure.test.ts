@@ -1,0 +1,200 @@
+/**
+ * @file   src/figure.test.ts
+ * @brief  The player figure's catalogue, code, random figure and SVG (K153).
+ *
+ * Responsibility: ids are unique per family and the code's fields cover the spec; the face lines
+ *                 contrast 3:1 or more on every skin tone; codes round-trip and keep version 1's
+ *                 length; randomFigure is deterministic and stays in the catalogue; figureSvg
+ *                 draws every id of every family, carries only fixed characters, names every
+ *                 movable group with its pivot, and an expression override changes the face group
+ *                 only; hostile options and specs throw instead of reaching the string.
+ * Depends on:     vitest, ../scripts/contrast.mjs
+ * Source:         new in the kit.
+ */
+import { describe, expect, it } from 'vitest';
+
+import { contrast, parseColour } from '../scripts/contrast.mjs';
+import {
+  FIGURE_FIELDS,
+  FIGURE_HEADWEAR,
+  FIGURE_ITEMS,
+  FIGURE_SKINS,
+  type FigureSpec,
+} from './figureCatalogue.js';
+import { figureCode, parseFigure, randomFigure } from './figureCode.js';
+import { pick } from './figureDraw.js';
+import { figureSvg } from './figureSvg.js';
+
+const BASE = randomFigure('base');
+const SEEDS = Array.from({ length: 300 }, (_, i) => `seed-${String(i)}`);
+const parts = (svg: string): Map<string, string> =>
+  new Map(
+    [...svg.matchAll(/data-sk-part="([a-z-]+)" data-sk-pivot="([\d.-]+ [\d.-]+)"/g)].map((m) => [
+      m[1] ?? '',
+      m[2] ?? '',
+    ]),
+  );
+
+describe('the catalogue', () => {
+  it('has unique ids in every family, and the code covers every field of a spec', () => {
+    for (const [, family] of FIGURE_FIELDS) {
+      expect(new Set(family.map((p) => p.id)).size).toBe(family.length);
+      // Every id is its index: the drawing looks parts up by it.
+      expect(family.map((p) => p.id)).toEqual(family.map((_, i) => i));
+    }
+    expect(FIGURE_FIELDS.map(([field]) => field).sort()).toEqual(Object.keys(BASE).sort());
+  });
+
+  it('keeps the first ids where they are (append-only)', () => {
+    expect(FIGURE_ITEMS.map((i) => i.key).slice(0, 4)).toEqual([
+      'none',
+      'bottle',
+      'flowers',
+      'balloon',
+    ]);
+    expect(FIGURE_ITEMS.at(-1)).toEqual({ id: 23, key: 'horseshoe', name: 'Horseshoe' });
+    expect(FIGURE_HEADWEAR.map((h) => h.key)).toEqual([
+      'none',
+      'cap',
+      'beanie',
+      'hat',
+      'headscarf',
+      'turban',
+    ]);
+  });
+
+  it.each(FIGURE_SKINS)('face lines contrast 3:1 or more on $name', (skin) => {
+    expect(contrast(parseColour(skin.line), parseColour(skin.hex))).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('the code', () => {
+  it('round-trips, 19 characters of [0-9a-z] starting with version 1', () => {
+    for (const seed of SEEDS) {
+      const spec = randomFigure(seed);
+      const code = figureCode(spec);
+      expect(code).toMatch(/^1[0-9a-z]{18}$/);
+      expect(parseFigure(code)).toEqual(spec);
+    }
+  });
+
+  it('refuses a spec with an id the catalogue does not have', () => {
+    expect(() => figureCode({ ...BASE, item: 24 })).toThrow(RangeError);
+    expect(() => figureCode({ ...BASE, skin: 1.5 })).toThrow(RangeError);
+    expect(() => figureCode({ ...BASE, hair: '<b>' as unknown as number })).toThrow(RangeError);
+  });
+
+  it('randomFigure is deterministic and its pattern has two colours', () => {
+    expect(randomFigure('42')).toEqual(randomFigure('42'));
+    const codes = new Set(SEEDS.map((s) => figureCode(randomFigure(s))));
+    expect(codes.size).toBeGreaterThan(290);
+    for (const seed of SEEDS) {
+      const spec = randomFigure(seed);
+      expect(spec.topSecondColour).not.toBe(spec.topColour);
+    }
+  });
+});
+
+const GROUPS = ['head', 'face', 'arm-left', 'arm-right', 'leg-left', 'leg-right'];
+
+describe('figureSvg', () => {
+  it('draws every id of every family in both views, with fixed characters only', () => {
+    for (const [field, family] of FIGURE_FIELDS) {
+      for (const part of family) {
+        const spec: FigureSpec = { ...BASE, [field]: part.id };
+        for (const view of ['full', 'bust'] as const) {
+          const svg = figureSvg(spec, { view });
+          expect(svg).toMatch(/^<svg [ -~]+<\/svg>$/);
+          expect(svg).not.toMatch(/NaN|undefined|null|\[object/);
+        }
+      }
+    }
+  });
+
+  it('every held item draws something, and only with an item is the arm raised', () => {
+    const rest = figureSvg({ ...BASE, item: 0 }, { view: 'full' });
+    expect(rest).not.toContain('data-sk-part="item"');
+    // Both arms hang alike, mirrored.
+    expect(rest).toMatch(/data-sk-part="arm-left"[^>]*rotate\(10\)/);
+    expect(rest).toMatch(/data-sk-part="arm-right"[^>]*rotate\(-10\)/);
+    for (const item of FIGURE_ITEMS.slice(1)) {
+      const svg = figureSvg({ ...BASE, item: item.id }, { view: 'full' });
+      expect(svg).toMatch(
+        /data-sk-part="item" data-sk-pivot="0 38" transform="translate\(0 38\) rotate\(140\)"><[a-z]/,
+      );
+      expect(svg).toMatch(/data-sk-part="arm-right"[^>]*rotate\(-140\)/);
+    }
+  });
+
+  it('names every movable group with its pivot at the joint', () => {
+    const standing = parts(figureSvg({ ...BASE, wheelchair: 0, body: 0 }, { view: 'full' }));
+    expect([...standing.keys()]).toEqual(expect.arrayContaining(GROUPS));
+    expect(standing.get('head')).toBe('60 54');
+    expect(standing.get('face')).toBe('0 -20');
+    expect([standing.get('arm-left'), standing.get('arm-right')]).toEqual(['49.5 61', '70.5 61']);
+    expect([standing.get('leg-left'), standing.get('leg-right')]).toEqual(['53.5 98', '66.5 98']);
+    const seated = parts(figureSvg({ ...BASE, wheelchair: 1 }, { view: 'full' }));
+    expect(seated.get('wheelchair')).toBe('60 104');
+    expect(seated.has('seated-leg-left') && seated.has('seated-leg-right')).toBe(true);
+    expect(seated.has('leg-left')).toBe(false);
+  });
+
+  it('as a bust: head, face and the top, no arms, legs or wheelchair', () => {
+    const bust = figureSvg({ ...BASE, wheelchair: 1, item: 3 }, { view: 'bust' });
+    expect([...parts(bust).keys()].sort()).toEqual(['face', 'head']);
+    expect(bust).toContain('viewBox="28 6 64 64"');
+    expect(bust).toContain('data-sk-part="torso"');
+  });
+
+  it('an expression override changes the face group only', () => {
+    const face = /<g class="sk-fig-face"[^>]*>.*?<\/g>/;
+    const stored = figureSvg({ ...BASE, expression: 0 }, { view: 'full' });
+    const laugh = figureSvg({ ...BASE, expression: 0 }, { view: 'full', expression: 'laugh' });
+    expect(laugh).not.toBe(stored);
+    expect(laugh.replace(face, '')).toBe(stored.replace(face, ''));
+    expect(laugh.match(face)?.[0]).toBe(
+      figureSvg({ ...BASE, expression: 1 }, { view: 'full' }).match(face)?.[0],
+    );
+  });
+});
+
+describe('figureSvg: hair, rim and hostile input', () => {
+  it('a headscarf or turban hides all hair, a cap only what is above the head', () => {
+    // Pink hair (9) on long hair (6): its colour shows exactly where the hair is drawn.
+    const hair = { ...BASE, hair: 6, hairColour: 9, beard: 0, headwearColour: 0 };
+    const pink = '#ee7fb8';
+    expect(figureSvg({ ...hair, headwear: 0 }, { view: 'full' })).toContain(pink);
+    expect(figureSvg({ ...hair, headwear: 1 }, { view: 'full' })).toContain(pink);
+    for (const covering of [4, 5]) {
+      expect(figureSvg({ ...hair, headwear: covering }, { view: 'full' })).not.toContain(pink);
+    }
+    const bun = { ...hair, hair: 8 };
+    const count = (svg: string): number => svg.split(pink).length;
+    expect(count(figureSvg({ ...bun, headwear: 2 }, { view: 'full' }))).toBeLessThan(
+      count(figureSvg({ ...bun, headwear: 0 }, { view: 'full' })),
+    );
+  });
+
+  it('has a dark outline and a light rim, so it reads in both themes', () => {
+    const svg = figureSvg(BASE, { view: 'full' });
+    expect(svg).toContain('stroke="#22202a"');
+    expect(svg).toMatch(/<filter id="sk-fig-1[0-9a-z]{18}-rim"/);
+    expect(svg).toContain('flood-color="#f4f1ea"');
+  });
+
+  it('a table miss throws instead of drawing something else', () => {
+    expect(() => pick([], 0)).toThrow(RangeError);
+  });
+
+  it('throws for hostile options instead of writing them', () => {
+    const hostile = '"><script>x</script>' as never;
+    expect(() => figureSvg(BASE, { view: hostile })).toThrow(RangeError);
+    expect(() => figureSvg(BASE, { view: 'toString' as never })).toThrow(RangeError);
+    expect(() => figureSvg(BASE, { view: 'full', expression: hostile })).toThrow(RangeError);
+    expect(() => figureSvg(BASE, { view: 'full', pose: hostile })).toThrow(RangeError);
+    expect(() => figureSvg({ ...BASE, item: hostile }, { view: 'full' })).toThrow(RangeError);
+    expect(figureSvg(BASE, { view: 'full', pose: 'default' })).toBe(
+      figureSvg(BASE, { view: 'full' }),
+    );
+  });
+});

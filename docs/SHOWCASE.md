@@ -27,6 +27,9 @@ check that runs on every pull request. It lives in `showcase/`
   ([`showcase/embed/call/7.html`](../showcase/embed/call/7.html), since v0.13.0). A phone shows
   the chat bar and the 48 px call strip instead.
 - **The result frame** on its own.
+- **The player figures** (`?screen=figures`, K153): every option of each family once, 12 random figures, and the
+  same as a bust at 24, 32 and 48 px and whole at 64 and 128 px. `showcase/figures.spec.ts` saves
+  `figures-<viewport>-<theme>.png` at `desktop-1280x720` and `phone-390x844`, light and dark.
 
 `?theme=light` or `?theme=dark` opens the page in that theme; without it, the toggle starts from the
 stored choice or the system setting, as in a game.

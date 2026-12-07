@@ -17,7 +17,9 @@
  *                 - whether the e-mail is verified, whether the member may host this game and,
  *                   since v0.50.0 (K139), whether they are a tester for it and whether the game
  *                   is testers-only ("Coming soon"): each exactly "true", else false;
- *                 - the steps (./steps).
+ *                 - the steps (./steps);
+ *                 - since K153 the player figure: `x-acting-user-figure`, kept only when
+ *                   `parseFigure` accepts it; absent or invalid is no figure, never no identity.
  *                 Node joins a repeated header into one string ("a, b"); a list (from
  *                 `headersDistinct`) counts as missing. The exact-value rules above make a joined
  *                 repeat fail closed: it never adds a role or a flag. `mappedRoles` gives the
@@ -46,6 +48,7 @@
  *                 games"
  */
 import { createHash } from 'node:crypto';
+import { parseFigure } from '../figureCode.js';
 import { stepsFrom } from './steps.js';
 import { secretMatches, trustedPeers } from './trust.js';
 import { UTF8 } from './utf8.js';
@@ -60,6 +63,7 @@ export const IDENTITY_HEADERS = {
     testersOnly: 'x-game-testers-only',
     steps: 'x-acting-user-steps',
     guest: 'x-acting-guest',
+    figure: 'x-acting-user-figure',
 };
 const SUBJECT = /^[1-9]\d{0,15}$/;
 const NAME_CHARS = /[^\p{L}\p{N}_.-]+/gu;
@@ -124,6 +128,7 @@ function lowerNames(names) {
         testersOnly: names.testersOnly.toLowerCase(),
         steps: names.steps.toLowerCase(),
         guest: names.guest.toLowerCase(),
+        figure: (names.figure ?? 'x-acting-user-figure').toLowerCase(),
     };
 }
 function gameName(websiteName, subject) {
@@ -150,6 +155,7 @@ export function identityFrom(headers, steps, names = IDENTITY_HEADERS) {
     if (subject === undefined || !isSubject(subject) || !websiteName || roles === null)
         return null;
     const checked = stepsFrom(one(headers[n.steps]), steps);
+    const figure = one(headers[n.figure]);
     return {
         subject,
         // Never cut inside a surrogate pair (v0.8.0 pass, review 2, finding 7).
@@ -162,6 +168,7 @@ export function identityFrom(headers, steps, names = IDENTITY_HEADERS) {
         testersOnly: isTrue(headers[n.testersOnly]),
         steps: checked.steps,
         badSteps: checked.bad,
+        ...(figure !== undefined && parseFigure(figure) !== undefined ? { figure } : {}),
     };
 }
 // The roles a member gets beyond the game's own `player`, which every member has: a website

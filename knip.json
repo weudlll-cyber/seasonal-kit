@@ -1,0 +1,26 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/index.ts",
+    "src/server/index.ts",
+    "src/react/index.ts",
+    "src/react/dev/index.ts",
+    "src/devtools/index.ts",
+    "src/testing/index.ts",
+    "src/vite.ts",
+    "src/testing/previewCli.ts",
+    "src/testing/compareCli.ts",
+    "scripts/*.mjs",
+    ".claude/hooks/*.mjs",
+    "showcase/**/main.tsx"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "scripts/**/*.mjs",
+    "showcase/**/*.{ts,tsx}",
+    "tests/**/*.ts",
+    ".claude/hooks/*.mjs",
+    "*.{js,ts}"
+  ],
+  "lefthook": true
+}

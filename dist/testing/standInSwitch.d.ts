@@ -23,7 +23,6 @@
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { type StandInMember } from './standInContract.js';
-export declare function switchPage(slug: string, members: readonly StandInMember[], current: number, soon?: boolean): string;
 export interface ComingSoon {
     readonly on: () => boolean;
     readonly set: (on: boolean) => void;

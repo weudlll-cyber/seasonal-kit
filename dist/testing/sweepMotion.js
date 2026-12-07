@@ -1,7 +1,7 @@
 import { needsNumber } from './decision.js';
-export const MOTION_LIMIT_MS = 5000;
+const MOTION_LIMIT_MS = 5000;
 // So long must nothing move before the screen counts as still.
-export const MOTION_QUIET_MS = 250;
+const MOTION_QUIET_MS = 250;
 // The words for a screen that did not come to rest, in the sweep's finding and settle's error.
 export const stillMoving = (moving) => `still moving after ${String(MOTION_LIMIT_MS / 1000)} s: ${moving}`;
 // So long between two looks at the page.

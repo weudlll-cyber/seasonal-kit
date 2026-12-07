@@ -1105,6 +1105,15 @@ The rule is HANDBOOK "Check tiers" (K150). What a game changes:
   and scans the image every night. The job names stay, so branch protection needs no change: a
   skipped job satisfies a required check.
 
+## knip, nightly (every game, since v0.56.0)
+
+Add `knip` as a devDependency, pinned exactly; copy `docs/templates/knip.json` to the repository's
+root as `knip.json` and `docs/templates/knip.yml` to `.github/workflows/knip.yml` (give it a cron
+minute of its own). Run `pnpm exec knip` once by hand and teach the config what is real but not
+imported (a game's own tool, a file a compose service runs) before reading its findings as dead
+code; then fix the real ones in changes of their own. It never becomes a check of a pull request
+(K151). A game without `apps/*` or `packages/*` workspaces deletes those two keys.
+
 ## Checking the ops bundle's pin (every game that pins it, since v0.49.1)
 
 A game that pins the ops bundle's checksum (`SK_OPS_SHA256`, OPERATIONS "The ops bundle") checks

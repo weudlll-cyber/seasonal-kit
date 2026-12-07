@@ -25,7 +25,6 @@ export interface AxeRun {
     readonly contrastOnly?: boolean;
 }
 export type AxeFinder = (page: Page, run?: AxeRun) => Promise<readonly string[]>;
-export declare const AXE_TAGS: string[];
 export declare const AXE_LANDMARK_RULES: string[];
 interface AxeLike {
     options(run: {
@@ -51,8 +50,6 @@ export interface AxeFinderOptions {
     readonly exclude?: readonly string[];
 }
 export declare function underOpenSheet(selectors: readonly string[]): string[];
-export declare function trackMotion(): void;
-export declare function movedAmong(selectors: readonly string[]): string[];
 export declare function axeFinder(builder: new (input: {
     page: Page;
 }) => AxeLike, options?: AxeFinderOptions): AxeFinder;

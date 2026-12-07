@@ -37,7 +37,7 @@ export function within(root, ...parts) {
     }
     return made;
 }
-export const gameFolder = (places, game) => within(places.root, checkedGame(game));
+const gameFolder = (places, game) => within(places.root, checkedGame(game));
 export const cloneFolder = (places, game) => within(places.cloneRoot, checkedGame(game));
 // Deletes a folder, and says what became of it: nothing to delete is nothing said.
 function remove(path, report) {

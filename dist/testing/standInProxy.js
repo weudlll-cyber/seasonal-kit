@@ -72,7 +72,7 @@ export const RETRY_SECONDS = 3;
 // A browser's request for a page: a GET that accepts HTML.
 const isPageRequest = (request) => request.method === 'GET' && (request.headers.accept ?? '').includes('text/html');
 // Shown while the game does not answer: the page loads itself again until the game does.
-export const waitPage = () => `<!doctype html><meta charset="utf-8">
+const waitPage = () => `<!doctype html><meta charset="utf-8">
 <meta http-equiv="refresh" content="${String(RETRY_SECONDS)}">
 <title>The game is starting</title>
 <main role="status" style="font: 18px system-ui, sans-serif; max-width: 32em; margin: 4em auto; padding: 0 1em">

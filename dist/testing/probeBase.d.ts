@@ -24,23 +24,23 @@ export interface Rect {
     bottom: number;
     right: number;
 }
-export declare function nameOf(el: Element): string;
-export declare function meet(a: Rect, b: Rect): Rect;
-export declare function clipsOf(el: Element): {
+declare function nameOf(el: Element): string;
+declare function meet(a: Rect, b: Rect): Rect;
+declare function clipsOf(el: Element): {
     scroll: Rect;
     hard: Rect;
     scrolls: boolean;
 };
-export declare function shown(el: Element): boolean;
-export declare function textBoxes(el: Element): Rect[];
-export declare function inText(el: Element): boolean;
-export declare function controls(): Element[];
-export declare function seenBox(el: Element): Rect;
-export declare function windowBox(): Rect;
-export declare function isEmpty(box: Rect): boolean;
-export declare function inSight(el: Element): boolean;
+declare function shown(el: Element): boolean;
+declare function textBoxes(el: Element): Rect[];
+declare function inText(el: Element): boolean;
+declare function controls(): Element[];
+declare function seenBox(el: Element): Rect;
+declare function windowBox(): Rect;
+declare function isEmpty(box: Rect): boolean;
+declare function inSight(el: Element): boolean;
 export declare function notVisible(): string;
-export declare function marked(el: Element, finding: string): string;
+declare function marked(el: Element, finding: string): string;
 export declare const BASE: {
     nameOf: typeof nameOf;
     meet: typeof meet;
@@ -57,3 +57,4 @@ export declare const BASE: {
     marked: typeof marked;
 };
 export type Base = typeof BASE;
+export {};

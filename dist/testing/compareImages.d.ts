@@ -1,6 +1,6 @@
 export declare const PIXEL_DELTA = 48;
 export declare const MIN_PIXELS = 16;
-export interface Box {
+interface Box {
     readonly left: number;
     readonly top: number;
     readonly right: number;
@@ -13,3 +13,4 @@ export interface Comparison {
     readonly sideBySide: Buffer | null;
 }
 export declare function compareImages(oldPng: Buffer, newPng: Buffer): Comparison;
+export {};

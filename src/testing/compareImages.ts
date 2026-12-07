@@ -25,7 +25,7 @@ const GAP = 24;
 const OUTLINE: readonly number[] = [255, 0, 255, 255];
 const BACKDROP: readonly number[] = [128, 128, 128, 255];
 
-export interface Box {
+interface Box {
   readonly left: number;
   readonly top: number;
   readonly right: number;

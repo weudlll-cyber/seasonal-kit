@@ -100,7 +100,7 @@ const isPageRequest = (request: IncomingMessage): boolean =>
   request.method === 'GET' && (request.headers.accept ?? '').includes('text/html');
 
 // Shown while the game does not answer: the page loads itself again until the game does.
-export const waitPage = (): string => `<!doctype html><meta charset="utf-8">
+const waitPage = (): string => `<!doctype html><meta charset="utf-8">
 <meta http-equiv="refresh" content="${String(RETRY_SECONDS)}">
 <title>The game is starting</title>
 <main role="status" style="font: 18px system-ui, sans-serif; max-width: 32em; margin: 4em auto; padding: 0 1em">

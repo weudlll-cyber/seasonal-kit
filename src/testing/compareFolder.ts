@@ -46,8 +46,7 @@ export function within(root: string, ...parts: string[]): string {
   return made;
 }
 
-export const gameFolder = (places: Places, game: string): string =>
-  within(places.root, checkedGame(game));
+const gameFolder = (places: Places, game: string): string => within(places.root, checkedGame(game));
 
 export const cloneFolder = (places: Places, game: string): string =>
   within(places.cloneRoot, checkedGame(game));

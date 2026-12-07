@@ -5,8 +5,9 @@
  * Responsibility: one fast unit run that fails below 95 % of lines, branches and functions of
  *                 the kit's TypeScript, the React parts included (stricter than Mini Games,
  *                 whose gates cover only its pure packages: every game depends on all of this).
- *                 Browser-facing tests opt into jsdom with a `@vitest-environment jsdom` line of
- *                 their own.
+ *                 Browser-facing tests opt into jsdom with an environment comment of their own on
+ *                 their first line (written here without its at-sign, so that tools reading this
+ *                 file do not take it for a package: "vitest-environment jsdom").
  */
 import { defineConfig } from 'vitest/config';
 

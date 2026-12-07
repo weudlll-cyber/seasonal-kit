@@ -17,6 +17,21 @@ applies it.
   a docs-only change runs only `docs` (links and the changed files' format) and `gitleaks`; the new job
   `image` builds and scans the kit's test image (report-only) only when its files changed and daily.
   `tests/changes-workflow.test.ts` runs both steps on fixtures and a throw-away repository.
+- **knip, nightly and report only** (K151). `docs/templates/knip.json`, a base config that knows the usual
+  entry points no import shows (load tests, dev stubs, scripts and tools, e2e configs with their setup and
+  teardown, lefthook, the pino-pretty transport), and `docs/templates/knip.yml`, a nightly and by-hand
+  workflow that writes the findings to the run's summary and never fails (`--no-exit-code`; no push or
+  pull request trigger). The kit runs both itself (`knip.json`, `.github/workflows/knip.yml`; new
+  devDependency `knip` 6.49.0, pinned, for the nightly report). `tests/knip.test.ts`.
+
+### Changed
+
+- **55 internal exports are no longer exported** (knip's findings in the kit): the probe's in-page helpers
+  (`probeBase`, `probeRules`, `probeTargets`, `probeText`, collected in their files' `BASE`, `RULES`,
+  `TARGETS` and `TEXT`), constants and helpers of `preview`, `sweepAxe`, `sweepMotion`, the stand-in, the
+  compare tool, and three types. None was reachable through the package's `exports`; the public API is
+  unchanged. knip now reports nothing in the kit. `vitest.config.ts`'s header no longer writes the
+  environment pragma in the shape a tool can read as a package name.
 
 - **Lists in prose keep their bullets.** `@seasonal/kit/plain.css`: a `ul` or `ol` without a class or role,
   outside a `nav`, keeps disc (circle one level in) or decimal markers, outside its text with 1.5em of

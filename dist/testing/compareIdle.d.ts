@@ -17,7 +17,6 @@
  */
 import type { Page } from '@playwright/test';
 export declare const QUIET_MS = 500;
-export declare const IDLE_TIMEOUT_MS = 5000;
 export interface NetworkWatch {
     readonly quiet: (timeoutMs?: number) => Promise<void>;
     readonly stop: () => void;

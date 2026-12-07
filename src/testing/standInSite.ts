@@ -61,13 +61,13 @@ export const targetOf = (state: StandInState, path: string): ProxyTarget | null 
 };
 
 // The member the browser's website cookie names.
-export function memberOf(state: StandInState, request: IncomingMessage): StandInMember | null {
+function memberOf(state: StandInState, request: IncomingMessage): StandInMember | null {
   const id = sessionMemberId(request.headers.cookie);
   return state.options.members?.find((m) => String(m.id) === id) ?? null;
 }
 
 // Whether this game's card says "Coming soon" (since v0.50.0; said at the sign-in only since v0.52.0).
-export const soon = (state: StandInState, target: ProxyTarget): boolean =>
+const soon = (state: StandInState, target: ProxyTarget): boolean =>
   state.testersOnly.has(target.base.slice(GAMES.length));
 
 // Turns a game's "Coming soon" on or off (the test's `setTestersOnly`, the preview's switch).

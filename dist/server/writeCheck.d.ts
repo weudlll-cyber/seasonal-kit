@@ -5,7 +5,7 @@ export interface WriteRequest {
     readonly peer: string | undefined;
     readonly url?: string;
 }
-export interface CrossOriginWrite {
+interface CrossOriginWrite {
     readonly method: string;
     readonly path: string;
     readonly origins: readonly string[];
@@ -21,3 +21,4 @@ export type WriteDecision = {
     readonly reason: 'cross-site' | 'origin-mismatch' | 'no-origin' | 'bad-header';
 };
 export declare function writeCheck(options?: WriteCheckOptions): (request: WriteRequest) => WriteDecision;
+export {};

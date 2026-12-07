@@ -1,0 +1,120 @@
+# @file   .github/workflows/changes.yml
+# @brief  What a change touches, for the check tiers (docs/HANDBOOK.md "Check tiers", v0.56.0):
+#         whether it is docs only, and whether it changes what goes into a container image.
+#
+# Responsibility: a reusable workflow (`on: workflow_call`). It diffs the change against its base
+#                 (a pull request's base branch, a push's previous commit, or the commit given as
+#                 `base` by hand) and gives three outputs:
+#                 - `docs_only`: 'true' when every changed path matches `docs` and none matches
+#                   `not-docs` (Markdown the app or the tests read is code). The caller then runs
+#                   only its docs job; the others report as skipped, which still satisfies a
+#                   required check.
+#                 - `image`: 'true' when a path matches `image` (a Dockerfile, a compose file, a
+#                   lockfile): the caller builds and scans its image only then.
+#                 - `files`: the changed paths still there, for the docs job's format check.
+#                 It fails closed: no base (a branch's first push, a schedule), a base it cannot
+#                 fetch, a diff that fails or an empty diff give docs_only 'false' and image
+#                 'true', so every job runs. Call it with
+#                 `uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@<tag>` (a game) or
+#                 `./.github/workflows/changes.yml` (the kit's ci.yml).
+# Depends on:     git on the runner
+# Source:         seasonal-entertainment .github/workflows/ci.yml job `changes` at e6792a1 (its
+#                 docs pattern and its fail-closed rules), split into two steps so the decision can
+#                 be tested on fixtures (tests/changes-workflow.test.ts), and the image rule added.
+name: Changed paths
+
+on:
+  workflow_call:
+    inputs:
+      docs:
+        description: An extended regex; a change whose paths all match it is docs only.
+        default: '^([^/]+\.md|docs/.*|reports/.*|\.github/.*\.md)$'
+        type: string
+      not-docs:
+        description: An extended regex of paths `docs` matches that code or tests read; empty, none.
+        default: ''
+        type: string
+      image:
+        description: An extended regex of the paths that go into the container image.
+        default: '(^|/)(Dockerfile[^/]*|[^/]*\.dockerfile|(docker-)?compose[^/]*\.ya?ml|pnpm-lock\.yaml|package-lock\.json)$'
+        type: string
+      base:
+        description: The commit to compare with when the caller was started by hand; empty, every job runs.
+        default: ''
+        type: string
+    outputs:
+      docs_only:
+        description: "'true' when only docs changed."
+        value: ${{ jobs.changes.outputs.docs_only }}
+      image:
+        description: "'true' when the image's files changed, or it cannot be told."
+        value: ${{ jobs.changes.outputs.image }}
+      files:
+        description: The changed paths still there, one a line (docs-only changes only).
+        value: ${{ jobs.changes.outputs.files }}
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: changed paths
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.decide.outputs.docs_only }}
+      image: ${{ steps.decide.outputs.image }}
+      files: ${{ steps.decide.outputs.files }}
+    steps:
+      # Depth 2: a pull request is checked out as its merge commit, whose first parent is the base
+      # branch, so HEAD^1..HEAD is exactly the pull request's change.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      # Writes the changed paths to $RUNNER_TEMP/changed, or nothing where it cannot tell.
+      - name: The change's paths
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          BASE_INPUT: ${{ inputs.base }}
+        run: |
+          case "$EVENT" in
+            pull_request) base=HEAD^1 ;;
+            push) base=$BEFORE ;;
+            *) base=$BASE_INPUT ;;
+          esac
+          # A new branch's first push has no previous commit (all zeros).
+          if [ -z "$base" ] || [ -z "${base//0/}" ]; then echo 'No base: every job runs.'; exit 0; fi
+          if [ "$base" != HEAD^1 ]; then
+            git fetch --no-tags --depth=1 origin "$base" || { echo 'Base not found: every job runs.'; exit 0; }
+            base=FETCH_HEAD
+          fi
+          all=$(git diff --name-only "$base" HEAD) || { echo 'The diff failed: every job runs.'; exit 0; }
+          printf '%s\n' "$all"
+          [ -n "$all" ] || { echo 'Nothing changed: every job runs.'; exit 0; }
+          printf '%s\n' "$all" > "$RUNNER_TEMP/changed"
+          git diff --name-only --diff-filter=d "$base" HEAD > "$RUNNER_TEMP/kept"
+      # Decides from the paths alone; without them, every job runs.
+      - name: What the change touches
+        id: decide
+        env:
+          DOCS: ${{ inputs.docs }}
+          NOT_DOCS: ${{ inputs.not-docs }}
+          IMAGE: ${{ inputs.image }}
+        run: |
+          # Fails closed: these hold until the paths prove otherwise.
+          echo 'docs_only=false' >> "$GITHUB_OUTPUT"
+          if [ ! -s "$RUNNER_TEMP/changed" ]; then echo 'image=true' >> "$GITHUB_OUTPUT"; exit 0; fi
+          all=$(cat "$RUNNER_TEMP/changed")
+          # Here-strings, not pipes: under pipefail an early `grep -q` could fail the pipe.
+          if grep -qE "$IMAGE" <<< "$all"; then image=true; else image=false; fi
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+          if grep -qvE "$DOCS" <<< "$all"; then exit 0; fi
+          if [ -n "$NOT_DOCS" ] && grep -qE "$NOT_DOCS" <<< "$all"; then exit 0; fi
+          echo 'docs_only=true' >> "$GITHUB_OUTPUT"
+          {
+            echo 'files<<END_OF_FILES'
+            cat "$RUNNER_TEMP/kept"
+            echo 'END_OF_FILES'
+          } >> "$GITHUB_OUTPUT"

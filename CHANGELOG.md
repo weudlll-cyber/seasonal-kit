@@ -9,6 +9,15 @@ applies it.
 
 ### Added
 
+- **Check tiers** (K150). `docs/HANDBOOK.md` "Check tiers" is the one rule the games follow for what runs
+  locally, per pull request, nightly and before production, the sabotage-proof scope and the short report.
+  `.github/workflows/changes.yml` is a reusable change detection (taken from the website's `changes`
+  job, fails closed): `docs_only` (root Markdown, `docs/**`, `reports/**`, `.github/**/*.md`, minus what
+  `not-docs` names) and `image` (a Dockerfile, a compose file, a lockfile). The kit's `ci.yml` uses both:
+  a docs-only change runs only `docs` (links and the changed files' format) and `gitleaks`; the new job
+  `image` builds and scans the kit's test image (report-only) only when its files changed and daily.
+  `tests/changes-workflow.test.ts` runs both steps on fixtures and a throw-away repository.
+
 - **Lists in prose keep their bullets.** `@seasonal/kit/plain.css`: a `ul` or `ol` without a class or role,
   outside a `nav`, keeps disc (circle one level in) or decimal markers, outside its text with 1.5em of
   room, in the text's colour, in both themes, also under a game's reset of every list. `.sk-plain-list`

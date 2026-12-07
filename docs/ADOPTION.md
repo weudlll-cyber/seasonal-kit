@@ -1085,6 +1085,26 @@ Since v0.56.0 (SC-N35), two fixes:
   own record. The spec must make its calls in one test (or tests of one worker, in order) and run
   without retries, so every part counts the same calls.
 
+## The check tiers (every game, since v0.56.0)
+
+The rule is HANDBOOK "Check tiers" (K150). What a game changes:
+
+- **`CLAUDE.md`:** its "Working cheaply" (or "Every change") section takes the four tiers as they are
+  written there: locally only lint and format of the touched files, typecheck, the touched packages'
+  fast tests (dot reporter) and a browser spec only for what the change touches; the audit before the
+  first push; never a full local run unless a red GitHub run's log cannot explain it; sabotage proofs
+  only for the security tests named there; short reports. A game whose `CLAUDE.md` already says this
+  (the website's since `e6792a1`) changes nothing but the pointer to the kit's section.
+- **`ci.yml`:** a first job `changes` that calls the kit's `.github/workflows/changes.yml` (with
+  `not-docs` for any Markdown under `docs/` its app or tests read; Bingo's and Mini Games' rule texts
+  read at runtime, if any); every full job `needs: changes` with
+  `if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}`; the docs job gets the format
+  check of `needs.changes.outputs.files` on a docs-only change; gitleaks stays on every change; the
+  image job (build and the kit's `scan.yml`) takes
+  `if: ${{ !cancelled() && needs.changes.outputs.image != 'false' }}`, and the nightly workflow builds
+  and scans the image every night. The job names stay, so branch protection needs no change: a
+  skipped job satisfies a required check.
+
 ## Checking the ops bundle's pin (every game that pins it, since v0.49.1)
 
 A game that pins the ops bundle's checksum (`SK_OPS_SHA256`, OPERATIONS "The ops bundle") checks

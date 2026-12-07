@@ -98,6 +98,62 @@ piece with its own check" was read as a full check after every piece, and "the f
 on GitHub" does not mean waiting for GitHub after each push. Without an explicit rule a session
 checks too much. **"Done" for a piece means built, pushed and quick-checked.**
 
+### Check tiers (since v0.56.0, K150)
+
+The single source the games and the website follow for what runs where (owner decisions of
+2026-11-23, 2026-11-26 and 2026-12-06; the website runs the same since 2026-12-06,
+`seasonal-entertainment` `e6792a1`). A game copies the four tiers into its `CLAUDE.md` and wires its
+`ci.yml` as below; the sections after this one give the detail of the first two tiers.
+
+1. **Every change, locally:** lint and format check of the touched files; typecheck; the fast tests
+   of the touched packages with a quiet reporter (dot); a browser spec only when the change touches
+   what that spec checks (a UI text, test id, route, event wording), that one spec in one browser.
+   The dependency audit (`pnpm audit --audit-level high`, K132) before a task's first push and after
+   a red security job. **Never a full local run** (`verify`, the whole browser suite, the showcase,
+   full coverage), unless a GitHub run is red and its log cannot explain why.
+2. **On GitHub, per pull request:** the full `verify`; the browser specs of what changed only (the
+   kit's own showcase stays on every pull request, K113); the container image build and scan only
+   when a Dockerfile, a compose file or a lockfile changed. A **docs-only change** (Markdown at the
+   root, `docs/**`, `reports/**`, `.github/**/*.md`; never Markdown the app reads at runtime, and in
+   the kit never a template or a doc a test reads) runs only a docs job with the format check of the
+   changed files and gitleaks; the other jobs report as skipped, which satisfies a required check.
+   The change detection **fails closed**: no base, a base it cannot fetch or a failed diff runs
+   every job. CodeQL runs as today. Both rules come from one reusable workflow,
+   `.github/workflows/changes.yml` (outputs `docs_only`, `image`, `files`; inputs `docs`,
+   `not-docs`, `image`, `base`), which the kit's own `ci.yml` uses.
+3. **Nightly:** the whole browser suite (K106), the image build and scan, knip
+   (`docs/templates/knip.yml`, report only, K151) and the tools that come later (mutation testing).
+4. **Before any production release:** everything, including the sweep (in parts, K145), the
+   before/after images for the owner (`sk-compare`, K140) and ZAP (`scan.yml`).
+
+**Sabotage proofs** (break the behaviour once, see the test go red, restore) only for the tests that
+guard sign-in and sessions, 2FA and recovery, roles and rights, encryption, CSRF, Origin and proxy
+trust, deletion and personal data. Everywhere else a new test needs none; nightly mutation testing
+is to cover the rest (planned for the next release).
+
+**Reports are short:** the commits, the CI run and its result, what was checked locally, the open
+questions. A per-file line table only for files that grew by more than 30 lines or crossed 300.
+
+**A game's `ci.yml`** calls the detection first and gates its jobs on it:
+
+```yaml
+jobs:
+  changes:
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.56.0
+    # with: not-docs: '^docs/rules/.*$'  # Markdown under docs/ that the app or a test reads
+  verify: # and every other full job
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
+  docs: # links, plus on a docs-only change the changed files' format check
+    needs: changes
+    if: ${{ !cancelled() }}
+    # step: if docs_only == 'true', prettier --check on needs.changes.outputs.files
+  gitleaks: # every change, no needs
+  image: # build and scan (the kit's scan.yml), only when the image's files changed
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.image != 'false' }}
+```
+
 ### A small task (K82)
 
 | Rule                                                                                                                                                                                                                                                                                                                                                                                                | Enforced by |

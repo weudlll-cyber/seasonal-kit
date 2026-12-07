@@ -29,7 +29,7 @@ import { sessionMemberId, type StandInMember } from './standInContract.js';
 const escaped = (text: string): string =>
   text.replace(/[&<>"']/g, (c) => `&#${String(c.charCodeAt(0))};`);
 
-export function switchPage(
+function switchPage(
   slug: string,
   members: readonly StandInMember[],
   current: number,

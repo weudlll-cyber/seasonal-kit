@@ -63,6 +63,23 @@ fails if it breaks:
 
 ## Passes
 
+### 2026-12-07 — before v0.56.0 (branch `feat/v0.56.0`)
+
+| Scan                         | Tool and command                                  | Result                                                                                   |
+| ---------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Secrets in the whole history | gitleaks in the pre-commit hook and CI            | No leaks.                                                                                |
+| Dependencies                 | osv-scanner (CI), `pnpm audit --audit-level high` | One devDependency added (knip 6.49.0, pinned, past pnpm's release-age gate); none found. |
+| Code                         | CodeQL (javascript-typescript)                    | Read on the pull request before the merge.                                               |
+| The changes                  | review of the diff by the author                  | No finding.                                                                              |
+
+**Read** (the four new or changed workflows): every input and event value reaches a `run:` block only
+through `env` (`changes.yml`'s `docs`, `not-docs`, `image`, `base`, `event.before`; the sweep's
+`checks`, still checked against its list); every job reads only (`contents: read`) and keeps the
+token off the disk (`persist-credentials: false`), so `changes.yml` cannot fetch a private caller's
+base and then runs every job (fails closed); no new workflow has a `pull_request_target`, a secret
+or a write. knip runs only on a schedule or by hand, with `--ignore-scripts` installs. The prose-list
+CSS and the sweep's process-wide count have no security reach.
+
 ### 2026-12-02 — before v0.48.0 (branch `feat/v0.48`)
 
 | Scan                         | Tool and command                                  | Result                                                    |

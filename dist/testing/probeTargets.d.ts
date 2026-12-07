@@ -20,12 +20,12 @@
  *                 report on v0.38.0.
  */
 import type { Base } from './probeBase.js';
-export declare function seenTogether(b: Base, one: Element, other: Element): boolean;
-export declare function denseEnough(b: Base, el: Element, r: DOMRect): boolean;
-export declare function missingStyle(el: Element): string;
-export declare function declared(el: Element, target: Element, r: DOMRect, meant: readonly string[]): boolean;
-export declare function partlySeen(b: Base, el: Element, r: DOMRect): boolean;
-export declare function smallTargets(b: Base, least: number, meant?: readonly string[]): string[];
+declare function seenTogether(b: Base, one: Element, other: Element): boolean;
+declare function denseEnough(b: Base, el: Element, r: DOMRect): boolean;
+declare function missingStyle(el: Element): string;
+declare function declared(el: Element, target: Element, r: DOMRect, meant: readonly string[]): boolean;
+declare function partlySeen(b: Base, el: Element, r: DOMRect): boolean;
+declare function smallTargets(b: Base, least: number, meant?: readonly string[]): string[];
 export declare const TARGETS: {
     seenTogether: typeof seenTogether;
     denseEnough: typeof denseEnough;
@@ -35,3 +35,4 @@ export declare const TARGETS: {
     smallTargets: typeof smallTargets;
 };
 export type Targets = typeof TARGETS;
+export {};

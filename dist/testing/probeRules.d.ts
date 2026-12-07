@@ -36,22 +36,22 @@ export interface Meant {
     readonly control: string;
     readonly over: string;
 }
-export declare function kitEllipses(): string;
-export declare function isCut(b: Base, el: Element, boxes: Rect[]): boolean;
-export declare function outermost(b: Base, past: (el: Element, r: DOMRect) => string | null): string[];
-export declare function wideBoxes(b: Base, width: number): string[];
-export declare function edgeBoxes(b: Base, height: number): string[];
-export declare function inFlow(el: Element): boolean;
-export declare function crosses(b: Base, one: Rect, two: Rect): boolean;
-export declare function isMeant(meant: readonly Meant[], control: Element, other: Element): boolean;
-export declare function overlapOf(b: Base, control: Element, meant: readonly Meant[]): Element | null;
-export declare function overlaps(b: Base, meant: readonly Meant[]): string[];
-export declare function stickyStrip(b: Base, box: Element, pseudo: string): Rect | null;
-export declare function underSign(b: Base, el: Element, seen: Rect): boolean;
-export declare function paintedOver(el: Element, box: Rect): boolean;
-export declare function takeAllPointers(b: Base): () => void;
-export declare function isWhole(b: Base, el: Element): boolean;
-export declare function wholeItems(b: Base, selector: string, leading?: boolean): number;
+declare function kitEllipses(): string;
+declare function isCut(b: Base, el: Element, boxes: Rect[]): boolean;
+declare function outermost(b: Base, past: (el: Element, r: DOMRect) => string | null): string[];
+declare function wideBoxes(b: Base, width: number): string[];
+declare function edgeBoxes(b: Base, height: number): string[];
+declare function inFlow(el: Element): boolean;
+declare function crosses(b: Base, one: Rect, two: Rect): boolean;
+declare function isMeant(meant: readonly Meant[], control: Element, other: Element): boolean;
+declare function overlapOf(b: Base, control: Element, meant: readonly Meant[]): Element | null;
+declare function overlaps(b: Base, meant: readonly Meant[]): string[];
+declare function stickyStrip(b: Base, box: Element, pseudo: string): Rect | null;
+declare function underSign(b: Base, el: Element, seen: Rect): boolean;
+declare function paintedOver(el: Element, box: Rect): boolean;
+declare function takeAllPointers(b: Base): () => void;
+declare function isWhole(b: Base, el: Element): boolean;
+declare function wholeItems(b: Base, selector: string, leading?: boolean): number;
 export declare const RULES: {
     kitEllipses: typeof kitEllipses;
     isCut: typeof isCut;
@@ -71,3 +71,4 @@ export declare const RULES: {
     wholeItems: typeof wholeItems;
 };
 export type Rules = typeof RULES;
+export {};

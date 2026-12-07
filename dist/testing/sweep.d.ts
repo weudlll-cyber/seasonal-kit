@@ -28,7 +28,7 @@
  *                 checks (./sweepChecks: `probe`, `floors`, `axe`, `contrast`; the full run when
  *                 unset), and screens that carry one `shared` setup (./sweepShare `sharedSetup`) are
  *                 looked at from one run of it. Since v0.54.0 `shard: 'i/n'` (or SK_SWEEP_SHARD)
- *                 walks one part of the units (./sweepShard), for parallel CI jobs.
+ *                 walks one part of the units (./sweepShard; since v0.56.0 over all calls), for CI.
  * Depends on:     ./probe, ./screens, ./sweepAxe, ./sweepChecks, ./sweepFloors, ./sweepMotion,
  *                 ./sweepShard, ./sweepShare;
  *                 @playwright/test (types)

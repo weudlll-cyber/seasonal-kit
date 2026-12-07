@@ -5,7 +5,6 @@ export interface Places {
 export declare function defaultPlaces(): Places;
 export declare function checkedGame(game: string): string;
 export declare function within(root: string, ...parts: string[]): string;
-export declare const gameFolder: (places: Places, game: string) => string;
 export declare const cloneFolder: (places: Places, game: string) => string;
 export interface Deleted {
     readonly deleted: readonly string[];

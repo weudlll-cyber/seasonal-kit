@@ -7,6 +7,72 @@ applies it.
 
 ## [Unreleased]
 
+## [0.56.0] - 2026-12-07
+
+Four items (owner release decision of 2026-12-07): the sweep in parts fixed (both SC-N35 findings) and
+proved on GitHub, the check tiers as one shared rule, knip as a nightly report, and bullets in prose
+lists.
+
+### Added
+
+- **Check tiers** (K150). `docs/HANDBOOK.md` "Check tiers" is the one rule the games follow for what runs
+  locally, per pull request, nightly and before production, the sabotage-proof scope and the short report.
+  `.github/workflows/changes.yml` is a reusable change detection (taken from the website's `changes`
+  job, fails closed): `docs_only` (root Markdown, `docs/**`, `reports/**`, `.github/**/*.md`, minus what
+  `not-docs` names) and `image` (a Dockerfile, a compose file, a lockfile). The kit's `ci.yml` uses both:
+  a docs-only change runs only `docs` (links and the changed files' format) and `gitleaks`; the new job
+  `image` builds and scans the kit's test image (report-only) only when its files changed and daily.
+  `tests/changes-workflow.test.ts` runs both steps on fixtures and a throw-away repository.
+- **knip, nightly and report only** (K151). `docs/templates/knip.json`, a base config that knows the usual
+  entry points no import shows (load tests, dev stubs, scripts and tools, e2e configs with their setup and
+  teardown, lefthook, the pino-pretty transport), and `docs/templates/knip.yml`, a nightly and by-hand
+  workflow that writes the findings to the run's summary and never fails (`--no-exit-code`; no push or
+  pull request trigger). The kit runs both itself (`knip.json`, `.github/workflows/knip.yml`; new
+  devDependency `knip` 6.49.0, pinned, for the nightly report). `tests/knip.test.ts`.
+
+### Changed
+
+- **55 internal exports are no longer exported** (knip's findings in the kit): the probe's in-page helpers
+  (`probeBase`, `probeRules`, `probeTargets`, `probeText`, collected in their files' `BASE`, `RULES`,
+  `TARGETS` and `TEXT`), constants and helpers of `preview`, `sweepAxe`, `sweepMotion`, the stand-in, the
+  compare tool, and three types. None was reachable through the package's `exports`; the public API is
+  unchanged. knip now reports nothing in the kit. `vitest.config.ts`'s header no longer writes the
+  environment pragma in the shape a tool can read as a package name.
+
+- **Lists in prose keep their bullets.** `@seasonal/kit/plain.css`: a `ul` or `ol` without a class or role,
+  outside a `nav`, keeps disc (circle one level in) or decimal markers, outside its text with 1.5em of
+  room, in the text's colour, in both themes, also under a game's reset of every list. `.sk-plain-list`
+  and every list with a class keep their own look. The showcase's `?screen=plain` has a `#prose` section;
+  `showcase/plain.spec.ts` checks it in both themes under such a reset, `tests/plain-css.test.ts` the rule.
+
+### Fixed
+
+- **The sweep in parts** (Seasonal Cases' findings SC-N35, 2026-12-07). `docs/templates/sweep.yml`: each
+  part names its blob `report-<job index>.zip` (`PLAYWRIGHT_BLOB_OUTPUT_NAME`), so the summary's merge no
+  longer fails on one `report.zip` written over the others. `src/testing/sweepShard.ts`: the units are
+  counted over every `sweep` call of the process, so a spec that calls `sweep` once per screen is parted
+  too (it was all in part 1, and parts 2 to n were refused); a call with nothing in its part walks nothing
+  and returns 0. Proved on GitHub by the kit's own `.github/workflows/sweep.yml` (three parts over the
+  showcase, `pnpm sweep`, `showcase/sweep-parts.spec.ts`), whose summary also checks that every screen was
+  walked exactly once.
+
+### Migration, per game
+
+A minor release before 1.0.0; nothing a game must change to keep building. One line per item (detail in
+docs/ADOPTION.md):
+
+- **Sweep in parts** ("The sweep in parts", since v0.56.0): add
+  `PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ strategy.job-index }}.zip` to the sweep step's `env`; a game
+  that divided its walks itself (Seasonal Cases, `e2e/sweepPart.ts`) deletes that file, calls `sweep` for
+  every screen again and drops `shard: ''`.
+- **Check tiers** ("The check tiers"): copy the four tiers into `CLAUDE.md`; in `ci.yml` add the job
+  `changes` (the kit's `changes.yml`) and gate the full jobs on `docs_only` and the image job on `image`.
+- **knip** ("knip, nightly"): add `knip` pinned, copy `docs/templates/knip.json` and `knip.yml`, teach
+  the config the game's own entry points; never a pull request check.
+- **Lists in prose** (HANDBOOK "The frameless look"): with `@seasonal/kit/plain.css` loaded, a `ul`/`ol`
+  without a class shows its markers again even under a reset; a list meant bare takes a class or
+  `role="list"`. Compare images may show bullets returning on text pages: that is the fix.
+
 ## [0.55.0] - 2026-12-06
 
 The shareable parts of Seasonal Bingo Royale's arena look (its branch `feat/arena-look` at `1acb90d`), as
@@ -3143,7 +3209,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.55.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.56.0...HEAD
+[0.56.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.55.0...v0.56.0
 [0.55.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.54.0...v0.55.0
 [0.54.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.53.0...v0.54.0
 [0.53.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.52.1...v0.53.0

@@ -98,6 +98,62 @@ piece with its own check" was read as a full check after every piece, and "the f
 on GitHub" does not mean waiting for GitHub after each push. Without an explicit rule a session
 checks too much. **"Done" for a piece means built, pushed and quick-checked.**
 
+### Check tiers (since v0.56.0, K150)
+
+The single source the games and the website follow for what runs where (owner decisions of
+2026-11-23, 2026-11-26 and 2026-12-06; the website runs the same since 2026-12-06,
+`seasonal-entertainment` `e6792a1`). A game copies the four tiers into its `CLAUDE.md` and wires its
+`ci.yml` as below; the sections after this one give the detail of the first two tiers.
+
+1. **Every change, locally:** lint and format check of the touched files; typecheck; the fast tests
+   of the touched packages with a quiet reporter (dot); a browser spec only when the change touches
+   what that spec checks (a UI text, test id, route, event wording), that one spec in one browser.
+   The dependency audit (`pnpm audit --audit-level high`, K132) before a task's first push and after
+   a red security job. **Never a full local run** (`verify`, the whole browser suite, the showcase,
+   full coverage), unless a GitHub run is red and its log cannot explain why.
+2. **On GitHub, per pull request:** the full `verify`; the browser specs of what changed only (the
+   kit's own showcase stays on every pull request, K113); the container image build and scan only
+   when a Dockerfile, a compose file or a lockfile changed. A **docs-only change** (Markdown at the
+   root, `docs/**`, `reports/**`, `.github/**/*.md`; never Markdown the app reads at runtime, and in
+   the kit never a template or a doc a test reads) runs only a docs job with the format check of the
+   changed files and gitleaks; the other jobs report as skipped, which satisfies a required check.
+   The change detection **fails closed**: no base, a base it cannot fetch or a failed diff runs
+   every job. CodeQL runs as today. Both rules come from one reusable workflow,
+   `.github/workflows/changes.yml` (outputs `docs_only`, `image`, `files`; inputs `docs`,
+   `not-docs`, `image`, `base`), which the kit's own `ci.yml` uses.
+3. **Nightly:** the whole browser suite (K106), the image build and scan, knip
+   (`docs/templates/knip.yml`, report only, K151) and the tools that come later (mutation testing).
+4. **Before any production release:** everything, including the sweep (in parts, K145), the
+   before/after images for the owner (`sk-compare`, K140) and ZAP (`scan.yml`).
+
+**Sabotage proofs** (break the behaviour once, see the test go red, restore) only for the tests that
+guard sign-in and sessions, 2FA and recovery, roles and rights, encryption, CSRF, Origin and proxy
+trust, deletion and personal data. Everywhere else a new test needs none; nightly mutation testing
+is to cover the rest (planned for the next release).
+
+**Reports are short:** the commits, the CI run and its result, what was checked locally, the open
+questions. A per-file line table only for files that grew by more than 30 lines or crossed 300.
+
+**A game's `ci.yml`** calls the detection first and gates its jobs on it:
+
+```yaml
+jobs:
+  changes:
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.56.0
+    # with: not-docs: '^docs/rules/.*$'  # Markdown under docs/ that the app or a test reads
+  verify: # and every other full job
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
+  docs: # links, plus on a docs-only change the changed files' format check
+    needs: changes
+    if: ${{ !cancelled() }}
+    # step: if docs_only == 'true', prettier --check on needs.changes.outputs.files
+  gitleaks: # every change, no needs
+  image: # build and scan (the kit's scan.yml), only when the image's files changed
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.image != 'false' }}
+```
+
 ### A small task (K82)
 
 | Rule                                                                                                                                                                                                                                                                                                                                                                                                | Enforced by |
@@ -301,18 +357,28 @@ size, font and theme). The owner's rule of 2026-11-23 keeps the full checks on G
 sweep can be walked in parts that run side by side:
 
 - `SK_SWEEP_SHARD=i/n` (or `shard: 'i/n'` in the sweep's options, which wins) makes one run walk only
-  its part: the screens of the walk are numbered from 0 in the order they are walked, and screen k
-  belongs to part `k mod n + 1`. Every screen, so every combination of it, is in exactly one part; the
-  screens of one `sharedSetup` stay in one part and its setup runs once there. Unset or empty is the
-  whole walk, as before. A text that is not `i/n` (1 to n, n up to 256) and a part with no screen
-  (more parts than screens) are refused, loudly: a part that walked nothing would pass for ever.
-  The count the sweep returns is that of the part's own looks; a floor of a screen in another part is
-  not this part's to check.
+  its part: the screens are numbered from 0 in the order they are walked, **counted over every
+  `sweep` call of the process** (since v0.56.0, SC-N35), and screen k belongs to part `k mod n + 1`.
+  So a spec may call `sweep` once with all its screens, once per screen (state carried from one
+  screen to the next), or a mix: every screen, so every combination of it, is in exactly one part.
+  The calls must come in the same order in every part, as one test of one worker makes them (the
+  count starts at 0 in each process: a retry in a new worker would count again, so a sweep spec runs
+  without retries). A call whose screens all belong to other parts walks nothing and returns 0,
+  quietly. The screens of one `sharedSetup` stay in one part and its setup runs once there. Unset or
+  empty is the whole walk, as before, and such a call is not counted. A text that is not `i/n` (1 to
+  n, n up to 256) is refused, loudly. Never more parts than screens: a part with none passes. The
+  count the sweep returns is that of the part's own looks; a floor of a screen in another part is not
+  this part's to check.
 - The job shape is `docs/templates/sweep.yml`: a matrix of parts (three is the advice), each job its
   own runner that starts the game's test stack and the dock's stand-in website (the game's
   Playwright `webServer`) and walks its part with the blob reporter, and one `summary` job after
   them that merges the blobs (`playwright merge-reports`) into one report and one list of every
-  finding, and is red where a part is red or did not run.
+  finding, and is red where a part is red or did not run. Each part names its blob
+  `report-<job index>.zip` (`PLAYWRIGHT_BLOB_OUTPUT_NAME`, since v0.56.0): with the default name
+  every part's blob is `report.zip`, the summary's download keeps one of them, and the merge fails
+  (SC-N35, Cases run 47714136469). The kit runs the template on its own showcase
+  (`.github/workflows/sweep.yml`, `pnpm sweep`), and its summary also checks that the three parts
+  together walked every screen exactly once.
 - **Parts make the sweep faster, not cheaper.** Every part installs and starts the stack again, so
   three parts of 20 minutes cost more GitHub minutes than one run of 60. Use them where the
   waiting is the cost, and never more parts than the walk has screens.
@@ -589,6 +655,12 @@ space, small captions and thin lines, with no box around its parts.
   the divider is a thin line above each row after the first. A name moves to the next line as a whole, never
   broken inside. It lies in a `ScrollBox` as it is, and the fade shows below it. A game that shortens its names
   does so itself. The tokens are `--sk-list-row-height`, `-gap`, `-height-dense`, `-gap-dense` and `--sk-list-divider`.
+- **Lists in prose keep their bullets (since v0.56.0, every game):** an ordinary `<ul>` or `<ol>` in text (no class,
+  no role, not in a `nav`) shows its markers in both themes: disc (circle one level in), decimal, in the text's
+  colour, with 1.5em of room. `plain.css` sets this above a reset of the bare elements
+  (`ul, ol { list-style: none; padding: 0 }`), because a page of help or rules whose list lost its bullets reads
+  as run-on text (the website's bot pages, 2026-12-06). A list that is a component has a class and its own look;
+  `.sk-plain-list` keeps no markers. A list a game wants bare without a class of its own takes `role="list"`.
 - **The bare panel (K149):** `class="sk-panel sk-panel--bare"` (also with `--inset`): a layout box with no border,
   ground, radius, shadow or side padding. `ResultFrame frameless` (K144) takes off the same things, so the result and
   a bare panel look alike.

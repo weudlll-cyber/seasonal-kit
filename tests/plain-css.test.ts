@@ -126,6 +126,33 @@ describe('the plain list (K148)', () => {
   });
 });
 
+describe('lists in prose (v0.56.0)', () => {
+  const prose = ':not([class], [role]):not(nav *)';
+
+  it('keep disc, circle and decimal markers, with room, in the text’s colour', () => {
+    expect(rule(plain, `ul${prose}`)).toContain('list-style: disc outside;');
+    expect(rule(plain, `ul${prose} ul:not([class], [role])`)).toContain('list-style-type: circle;');
+    expect(rule(plain, `ol${prose}`)).toContain('list-style: decimal outside;');
+    expect(rule(plain, `:is(ul, ol)${prose}`)).toContain('padding-inline-start: 1.5em;');
+    expect(rule(plain, `:is(ul, ol)${prose} > li::marker`)).toContain('color: currentcolor;');
+  });
+
+  it('leave a list with a class alone: the plain list still has none', () => {
+    // Every rule that sets a marker names each list with the guard.
+    const marking = [...plain.matchAll(/([^{}]+)\{([^}]*)\}/g)].filter((m) =>
+      /list-style[\w-]*: (disc|circle|decimal)/.test(m[2] ?? ''),
+    );
+    expect(marking).toHaveLength(3);
+    for (const [, selector = ''] of marking) {
+      const named = selector.replaceAll(':is(ul, ol)', 'X');
+      for (const at of named.matchAll(/\b(ul|ol)\b/g)) {
+        expect(named.slice(at.index), selector).toMatch(/^(ul|ol):not\(\[class\], \[role\]\)/);
+      }
+    }
+    expect(rule(plain, '.sk-plain-list')).toContain('list-style: none;');
+  });
+});
+
 describe('the bare panel (K149)', () => {
   const take = (body: string): string[] =>
     [

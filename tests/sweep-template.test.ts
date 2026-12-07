@@ -82,10 +82,28 @@ describe('the sweep’s workflow template in parts', () => {
     expect(template).toMatch(/summary:\n {4}needs: sweep\n {4}if: \$\{\{ !cancelled\(\) \}\}/);
     expect(template).toContain('pattern: sweep-blob-*');
     expect(template).toContain('merge-multiple: true');
+    // Every part's blob has a name of its own, or the merged folder keeps one zip (SC-N35).
+    expect(template).toContain('PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ strategy.job-index }}.zip');
     // A part that left no blob must still turn the summary red.
     expect(template).toMatch(
       /if: \$\{\{ needs\.sweep\.result != 'success' \}\}\n {8}run: \|\n(?: {10}.*\n)*? {10}exit 1/,
     );
+  });
+});
+
+describe('the kit’s own sweep in parts (v0.56.0)', () => {
+  const own = read('.github/workflows/sweep.yml').replaceAll('\r\n', '\n');
+  const spec = read('showcase/sweep-parts.spec.ts');
+
+  it('is the template with the kit’s values, and checks that every screen was walked once', () => {
+    expect(own).toContain('PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ strategy.job-index }}.zip');
+    expect(own).toContain("shard: ['1/3', '2/3', '3/3']");
+    expect(own).toContain('merge-multiple: true');
+    const listed = /const PARTED_SCREENS = \[([^\]]*)\]/.exec(spec)?.[1] ?? '';
+    const screens = [...listed.matchAll(/'([^']+)'/g)].map((m) => m[1] ?? '');
+    expect(screens.length).toBeGreaterThan(3);
+    // The summary's list is the spec's, in the order `sort` gives it.
+    expect(own).toContain(`EXPECTED: '${[...screens].sort().join(' ')}'`);
   });
 });
 

@@ -13,12 +13,12 @@ export const targetOf = (state, path) => {
     return game === undefined ? null : { game, base: `/games/${slug}` };
 };
 // The member the browser's website cookie names.
-export function memberOf(state, request) {
+function memberOf(state, request) {
     const id = sessionMemberId(request.headers.cookie);
     return state.options.members?.find((m) => String(m.id) === id) ?? null;
 }
 // Whether this game's card says "Coming soon" (since v0.50.0; said at the sign-in only since v0.52.0).
-export const soon = (state, target) => state.testersOnly.has(target.base.slice(GAMES.length));
+const soon = (state, target) => state.testersOnly.has(target.base.slice(GAMES.length));
 // Turns a game's "Coming soon" on or off (the test's `setTestersOnly`, the preview's switch).
 export function setSoon(state, slug, on) {
     if (on)

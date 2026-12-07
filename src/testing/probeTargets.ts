@@ -23,7 +23,7 @@ import type { Base } from './probeBase.js';
 
 // True when two controls can be seen at the same time: neither hidden or scrolled out of its
 // box, and both in the window or both past it (they come into it together).
-export function seenTogether(b: Base, one: Element, other: Element): boolean {
+function seenTogether(b: Base, one: Element, other: Element): boolean {
   const boxes = [one, other].map((el) => (b.shown(el) ? b.seenBox(el) : null));
   if (boxes.some((box) => box === null || b.isEmpty(box))) return false;
   return b.inSight(one) === b.inSight(other);
@@ -31,7 +31,7 @@ export function seenTogether(b: Base, one: Element, other: Element): boolean {
 
 // A dense list's link or button: 24 px high and wide, and 4 px (half a pixel of rounding) clear
 // all round.
-export function denseEnough(b: Base, el: Element, r: DOMRect): boolean {
+function denseEnough(b: Base, el: Element, r: DOMRect): boolean {
   if (!el.matches('a, button, [role=button]') || el.closest('.sk-dense-list') === null) {
     return false;
   }
@@ -49,7 +49,7 @@ export function denseEnough(b: Base, el: Element, r: DOMRect): boolean {
 }
 
 // A game can name the class without the stylesheet and get no error: the finding says which.
-export function missingStyle(el: Element): string {
+function missingStyle(el: Element): string {
   const list = el.closest('.sk-dense-list');
   if (list === null || getComputedStyle(list).getPropertyValue('--sk-dense-list') !== '') {
     return '';
@@ -59,12 +59,7 @@ export function missingStyle(el: Element): string {
 
 // A control a game declared smaller than the least size, still 24 px or more (half a pixel of
 // rounding, K33). The selector may name the control or the label that is its target.
-export function declared(
-  el: Element,
-  target: Element,
-  r: DOMRect,
-  meant: readonly string[],
-): boolean {
+function declared(el: Element, target: Element, r: DOMRect, meant: readonly string[]): boolean {
   if (Math.min(r.width, r.height) < 23.5) return false;
   return meant.some((selector) => el.matches(selector) || target.matches(selector));
 }
@@ -72,7 +67,7 @@ export function declared(
 // True when only part of a control can be seen: its scrolling box or the window's edge runs
 // through it. Its size is judged where it is whole, not against what lies past that edge (since
 // v0.44.0). One of which nothing is seen is no such case and is judged as it is.
-export function partlySeen(b: Base, el: Element, r: DOMRect): boolean {
+function partlySeen(b: Base, el: Element, r: DOMRect): boolean {
   const seen = b.meet(b.meet(r, b.clipsOf(el).scroll), b.windowBox());
   if (b.isEmpty(seen)) return false;
   // Half a pixel of rounding, as for the sizes.
@@ -84,7 +79,7 @@ export function partlySeen(b: Base, el: Element, r: DOMRect): boolean {
   );
 }
 
-export function smallTargets(b: Base, least: number, meant: readonly string[] = []): string[] {
+function smallTargets(b: Base, least: number, meant: readonly string[] = []): string[] {
   return b.controls().flatMap((el) => {
     const boxed = el.matches('input[type=checkbox], input[type=radio]');
     const target = (boxed ? el.closest('label') : null) ?? el;

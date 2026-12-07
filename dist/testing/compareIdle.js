@@ -1,6 +1,6 @@
 // How long the network must have been still, and how long the wait may last (ms).
 export const QUIET_MS = 500;
-export const IDLE_TIMEOUT_MS = 5000;
+const IDLE_TIMEOUT_MS = 5000;
 export function watchNetwork(page) {
     let inFlight = 0;
     let lastChange = Date.now();

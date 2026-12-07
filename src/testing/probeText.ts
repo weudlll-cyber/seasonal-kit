@@ -22,13 +22,13 @@ import type { Base } from './probeBase.js';
 
 // The kit's parts whose size is their own: the start card's title, the result frame's headline
 // and the game bar's count (its badge floor).
-export function kitSizes(): string {
+function kitSizes(): string {
   return '.sk-start-head h1, .sk-result-head > :is(h1, h2, h3, h4, h5, h6):first-child, .sk-bar-badge';
 }
 
 // A custom property's size in px as the page resolves it inside `parent` (a floor is an
 // expression, `max(14px, 0.875rem)`), 0 where it is not set there.
-export function sizeIn(parent: Element, name: string): number {
+function sizeIn(parent: Element, name: string): number {
   if (getComputedStyle(parent).getPropertyValue(name).trim() === '') return 0;
   const box = document.createElement('span');
   parent.append(box);
@@ -40,7 +40,7 @@ export function sizeIn(parent: Element, name: string): number {
 
 // The four tokens in px, smallest first, resolved on the page; none where the page does not set
 // them all.
-export function textTokens(): number[] {
+function textTokens(): number[] {
   const sizes = ['small', 'body', 'lead', 'title'].map((name) =>
     sizeIn(document.body, `--sk-font-size-${name}`),
   );
@@ -49,7 +49,7 @@ export function textTokens(): number[] {
 
 // The sizes an element's text may have: the tokens, and under a fit's scale what the kit's own
 // rules make of them (../../css/fit.css).
-export function allowedSizes(el: Element, tokens: readonly number[]): number[] {
+function allowedSizes(el: Element, tokens: readonly number[]): number[] {
   const root = el.closest('[data-sk-fit-scale]');
   const scale = Number(root?.getAttribute('data-sk-fit-scale') ?? 1);
   if (!(scale < 1)) return [...tokens];
@@ -64,7 +64,7 @@ export function allowedSizes(el: Element, tokens: readonly number[]): number[] {
   ];
 }
 
-export function offScaleText(b: Base, meant: readonly string[] = []): string[] {
+function offScaleText(b: Base, meant: readonly string[] = []): string[] {
   const tokens = textTokens();
   if (tokens.length === 0) return [];
   // The kit's own parts and a game's declared ones, with what they hold.

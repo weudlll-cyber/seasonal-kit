@@ -32,8 +32,6 @@ export interface StandInState {
     chosen: number | null;
 }
 export declare const targetOf: (state: StandInState, path: string) => ProxyTarget | null;
-export declare function memberOf(state: StandInState, request: IncomingMessage): StandInMember | null;
-export declare const soon: (state: StandInState, target: ProxyTarget) => boolean;
 export declare function setSoon(state: StandInState, slug: string, on: boolean): void;
 export declare const asked: (state: StandInState, request: IncomingMessage, target: ProxyTarget) => import("./standInContract.js").AuthorizeAnswer;
 export declare function send(response: ServerResponse, status: number, type: string, body: string | Buffer): void;

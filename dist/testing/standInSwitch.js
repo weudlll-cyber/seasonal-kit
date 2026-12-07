@@ -1,7 +1,7 @@
 import { sessionMemberId } from './standInContract.js';
 // A name inside HTML text or an attribute.
 const escaped = (text) => text.replace(/[&<>"']/g, (c) => `&#${String(c.charCodeAt(0))};`);
-export function switchPage(slug, members, current, soon = false) {
+function switchPage(slug, members, current, soon = false) {
     const links = members
         .map((m) => {
         const mark = m.id === current ? ' aria-current="true"' : '';

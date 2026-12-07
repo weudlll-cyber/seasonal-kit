@@ -40,7 +40,10 @@ it reports in the same push. It is not a hook: the pre-commit hook stays fast an
    git push origin vX.Y.Z
    ```
 
-   Then add the tag's line to [TAGS.md](TAGS.md), with the delivery record.
+   The tag's line in [TAGS.md](TAGS.md) is written in the release's own pull request (since
+   v0.56.0, owner decision 2026-12-07: no second pull request only for it), its commit given as
+   "merge of #N"; the tag names the hash. The delivery record (step 7) goes into the next
+   release's pull request.
 
    Attach the ops bundle to the tag's GitHub release (since v0.48.0, docs/OPERATIONS.md "The ops
    bundle"): build it on the tag, check that the checksum is the one the PR's tests used, and

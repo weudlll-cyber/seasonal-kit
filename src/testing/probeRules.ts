@@ -40,12 +40,12 @@ export interface Meant {
 }
 
 // The kit's own ellipses, meant to hide the end of a line: the chat bar's newest message.
-export function kitEllipses(): string {
+function kitEllipses(): string {
   return '.sk-chat-bar-newest';
 }
 
 // True when a hard clip takes more than a pixel and a half off a text box that a scroll shows.
-export function isCut(b: Base, el: Element, boxes: Rect[]): boolean {
+function isCut(b: Base, el: Element, boxes: Rect[]): boolean {
   if (el.closest(kitEllipses()) !== null) return false;
   const style = getComputedStyle(el);
   if (style.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1) return true;
@@ -61,7 +61,7 @@ export function isCut(b: Base, el: Element, boxes: Rect[]): boolean {
 }
 
 // The outermost of the boxes that `past` names, each with where it reaches.
-export function outermost(b: Base, past: (el: Element, r: DOMRect) => string | null): string[] {
+function outermost(b: Base, past: (el: Element, r: DOMRect) => string | null): string[] {
   const marked = new Set<Element>();
   const out: string[] = [];
   for (const el of document.body.querySelectorAll('*')) {
@@ -81,7 +81,7 @@ export function outermost(b: Base, past: (el: Element, r: DOMRect) => string | n
   return out;
 }
 
-export function wideBoxes(b: Base, width: number): string[] {
+function wideBoxes(b: Base, width: number): string[] {
   return outermost(b, (_el, r) =>
     r.right <= width + 1 && r.left >= -1
       ? null
@@ -90,7 +90,7 @@ export function wideBoxes(b: Base, width: number): string[] {
 }
 
 // A box lying across the top or the bottom edge; one wholly outside is put away on purpose.
-export function edgeBoxes(b: Base, height: number): string[] {
+function edgeBoxes(b: Base, height: number): string[] {
   const page = document.scrollingElement ?? document.documentElement;
   const still = page.scrollHeight <= height + 1;
   return outermost(b, (el, r) => {
@@ -104,24 +104,24 @@ export function edgeBoxes(b: Base, height: number): string[] {
   });
 }
 
-export function inFlow(el: Element): boolean {
+function inFlow(el: Element): boolean {
   return ['', 'static', 'relative'].includes(getComputedStyle(el).position);
 }
 
 // More than two pixels in both directions in common: fractions and borders touching are none.
-export function crosses(b: Base, one: Rect, two: Rect): boolean {
+function crosses(b: Base, one: Rect, two: Rect): boolean {
   const both = b.meet(one, two);
   return both.right - both.left > 2 && both.bottom - both.top > 2;
 }
 
 // An overlap a game's owner decided on: the control (or a box around it) over that part.
-export function isMeant(meant: readonly Meant[], control: Element, other: Element): boolean {
+function isMeant(meant: readonly Meant[], control: Element, other: Element): boolean {
   return meant.some((m) => control.closest(m.control) !== null && other.closest(m.over) !== null);
 }
 
 // The part beside the control, or beside a box around it, that lies in the same place, those a
 // game declared apart.
-export function overlapOf(b: Base, control: Element, meant: readonly Meant[]): Element | null {
+function overlapOf(b: Base, control: Element, meant: readonly Meant[]): Element | null {
   const mine = b.seenBox(control);
   let node: Element = control;
   while (node !== document.body && node.parentElement !== null && inFlow(node)) {
@@ -140,7 +140,7 @@ export function overlapOf(b: Base, control: Element, meant: readonly Meant[]): E
   return null;
 }
 
-export function overlaps(b: Base, meant: readonly Meant[]): string[] {
+function overlaps(b: Base, meant: readonly Meant[]): string[] {
   return b.controls().flatMap((control) => {
     if (!b.shown(control) || b.inText(control)) return [];
     const other = overlapOf(b, control, meant);
@@ -152,7 +152,7 @@ export function overlaps(b: Base, meant: readonly Meant[]): string[] {
 
 // What a scrolling box's sticky ::before or ::after takes of its visible area: a strip at the
 // box's top or bottom, over whatever scrolls there. Null where there is none.
-export function stickyStrip(b: Base, box: Element, pseudo: string): Rect | null {
+function stickyStrip(b: Base, box: Element, pseudo: string): Rect | null {
   const style = getComputedStyle(box, pseudo);
   const none = ['', 'none', 'normal'].includes(style.content) || style.display === 'none';
   if (none || style.visibility === 'hidden' || style.position !== 'sticky') return null;
@@ -177,7 +177,7 @@ export function stickyStrip(b: Base, box: Element, pseudo: string): Rect | null 
 // own "More below" (a `.sk-scroll-box`'s `::after`, ../../css/scroll-box.css) is no cover: it is
 // a band that covers no text or mark by decision (K135), so a row under it still counts and the
 // probe reports nothing for it. A game's own sign, and any `::before`, still is one.
-export function underSign(b: Base, el: Element, seen: Rect): boolean {
+function underSign(b: Base, el: Element, seen: Rect): boolean {
   for (let a = el.parentElement; a !== null && a !== document.body; a = a.parentElement) {
     if (!/auto|scroll/.test(getComputedStyle(a).overflowY)) continue;
     const kit = a.classList.contains('sk-scroll-box');
@@ -188,7 +188,7 @@ export function underSign(b: Base, el: Element, seen: Rect): boolean {
 }
 
 // True where another part is painted over a corner or the middle of the element.
-export function paintedOver(el: Element, box: Rect): boolean {
+function paintedOver(el: Element, box: Rect): boolean {
   const [left, right] = [box.left + 1, box.right - 1];
   const [top, bottom] = [box.top + 1, box.bottom - 1];
   const points = [
@@ -208,7 +208,7 @@ export function paintedOver(el: Element, box: Rect): boolean {
 // A hit test passes through a part that takes no pointer, which covers all the same. Each such
 // part the reader can see (not faded out or hidden) takes one until the returned call puts it back (set on the element itself, which a page's
 // content security policy allows).
-export function takeAllPointers(b: Base): () => void {
+function takeAllPointers(b: Base): () => void {
   const changed = [...document.querySelectorAll<HTMLElement>('body *')]
     .filter((el) => getComputedStyle(el).pointerEvents === 'none' && b.shown(el))
     .map((el) => {
@@ -225,7 +225,7 @@ export function takeAllPointers(b: Base): () => void {
 
 // Whether the reader sees an element whole: nothing of it past the window or a box, and nothing
 // painted over it.
-export function isWhole(b: Base, el: Element): boolean {
+function isWhole(b: Base, el: Element): boolean {
   const box = el.getBoundingClientRect();
   const seen = b.meet(b.seenBox(el), b.windowBox());
   const inside =
@@ -235,7 +235,7 @@ export function isWhole(b: Base, el: Element): boolean {
 
 // How many of a selector's shown elements are whole; with `leading`, how many before the first
 // that is not.
-export function wholeItems(b: Base, selector: string, leading = false): number {
+function wholeItems(b: Base, selector: string, leading = false): number {
   const items = [...document.querySelectorAll(selector)].filter((el) => b.shown(el));
   const back = takeAllPointers(b);
   const whole = items.map((el) => isWhole(b, el));

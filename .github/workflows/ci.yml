@@ -7,11 +7,17 @@
 #                 (no e2e, no image), stricter: osv-scanner fails on any finding, the committed
 #                 dist/ must equal a fresh build, the season colours and icons are compared
 #                 with the website (DECISIONS K3, K83), also daily, so a change on the site is noticed while
-#                 the kit sits still. Every job is a required check of master's branch
-#                 protection, `showcase` since 2026-11-21 (DECISIONS K19, docs/RELEASING.md).
-#                 Any red job is a reason not to merge.
-# Depends on:     .github/actions/setup, osv-scanner.toml, scripts/season-check.mjs,
-#                 playwright.config.ts, showcase/
+#                 the kit sits still. verify, osv-scanner, gitleaks, docs and showcase are required
+#                 checks of master's branch protection, `showcase` since 2026-11-21 (DECISIONS
+#                 K19, docs/RELEASING.md); `ops`, `changes` and `image` are not.
+#                 Any red job is a reason not to merge. Since v0.56.0 the check tiers
+#                 (docs/HANDBOOK.md "Check tiers"): the job `changes` (./changes.yml) sees what the
+#                 change touches; a docs-only change runs only `docs` (links and the changed files'
+#                 format) and `gitleaks`, the others report as skipped; `image` builds and scans the
+#                 kit's test image (./scan.yml, report-only) only when a Dockerfile, a compose file
+#                 or the lockfile changed, and on the daily schedule. Unclear means every job.
+# Depends on:     .github/actions/setup, ./changes.yml, ./scan.yml, osv-scanner.toml,
+#                 scripts/season-check.mjs, playwright.config.ts, showcase/
 name: CI
 
 on:
@@ -43,9 +49,22 @@ env:
   LYCHEE_IMAGE: lycheeverse/lychee:0.24.2@sha256:e2d19e57cf6ab037026f20b8e449a1f30d9d7f81eef4194763aab2eab20bd28d
 
 jobs:
+  # The check tiers (docs/HANDBOOK.md "Check tiers", v0.56.0): what the change touches. A docs-only
+  # change runs only `docs` and `gitleaks`; the image is built and scanned only when its files
+  # changed. Fails closed: unclear means every job. Docs the tests read are code here: the
+  # templates, ADOPTION.md and OPERATIONS.md.
+  changes:
+    uses: ./.github/workflows/changes.yml
+    with:
+      not-docs: '^(docs/templates/.*|docs/ADOPTION\.md|docs/OPERATIONS\.md)$'
+
   # Every job has a time limit (night audit 2026-11-25): a hung step would otherwise hold a runner
   # for six hours. The limits are several times what each job takes (verify ~1 min).
   verify:
+    needs: changes
+    # A docs-only change skips it (reported as skipped, which satisfies the required check);
+    # !cancelled(): where the change detection itself fails, it still runs.
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -75,6 +94,10 @@ jobs:
         run: node scripts/season-check.mjs
 
   osv-scanner:
+    needs: changes
+    # A docs-only change skips it (reported as skipped, which satisfies the required check);
+    # !cancelled(): where the change detection itself fails, it still runs.
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -100,6 +123,8 @@ jobs:
       - run: docker run --rm -v "$PWD:/repo" "$GITLEAKS_IMAGE" git /repo --redact --no-banner --exit-code 1
 
   docs:
+    needs: changes
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -112,8 +137,34 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/src" -w /src "$LYCHEE_IMAGE" --offline --no-progress \
             --exclude-path node_modules '**/*.md'
+      # A docs-only change skips `verify`, so its format check is here, on the changed files.
+      - if: ${{ needs.changes.outputs.docs_only == 'true' }}
+        uses: ./.github/actions/setup
+      - name: Format check of the changed docs
+        if: ${{ needs.changes.outputs.docs_only == 'true' }}
+        env:
+          FILES: ${{ needs.changes.outputs.files }}
+        run: |
+          printf '%s\n' "$FILES" | xargs -r -d '\n' pnpm exec prettier --check --ignore-unknown --no-error-on-unmatched-pattern
+
+  image:
+    needs: changes
+    # Only when a Dockerfile, a compose file or the lockfile changed (and nightly: a schedule has
+    # no base, so it counts as changed). `!= 'false'`: where the detection fails, it runs.
+    # The kit's image is its test image (.github/test-image/); report-only, not a required check.
+    if: ${{ !cancelled() && needs.changes.outputs.image != 'false' }}
+    uses: ./.github/workflows/scan.yml
+    with:
+      image: sk-test-image:ci
+      dockerfile: .github/test-image/Dockerfile
+      context: .github/test-image
+      url: http://localhost:8080/
 
   ops:
+    needs: changes
+    # A docs-only change skips it (reported as skipped, which satisfies the required check);
+    # !cancelled(): where the change detection itself fails, it still runs.
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     # The ops scripts (ops/, docs/OPERATIONS.md): shellcheck; back up a real PostgreSQL, restore
     # into a fresh one and compare (ops/test/backup.test.sh); and the website route file in the
     # real nginx and Caddy (ops/test/website-route.test.sh); the Windows pull script on a fake
@@ -151,6 +202,10 @@ jobs:
         run: bash ops/test/website-route.test.sh
 
   showcase:
+    needs: changes
+    # A docs-only change skips it (reported as skipped, which satisfies the required check);
+    # !cancelled(): where the change detection itself fails, it still runs.
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     # Every component in 5 viewports × 2 themes: axe finds nothing serious or critical
     # (docs/SHOWCASE.md). The screenshots stay on the runner; nothing is uploaded or committed
     # (DECISIONS K16).

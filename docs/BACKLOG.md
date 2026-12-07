@@ -32,6 +32,11 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   `OriginChatFrame` is local development only (K32). Done when: the owner takes it up, and the
   kit has it with a test and a security pass.
 
+- **142. Nightly mutation testing** (check tiers, K150, owner decision of 2026-12-06; planned for the
+  next release). Tests that need no sabotage proof are to be covered by a nightly mutation run that
+  reports surviving mutants, never a pull request check. Done when: the kit has a nightly workflow
+  and a template for the games, as knip has (K151), and its first report is read.
+
 ## Part two — closed
 
 - **Delivery proof** (2026-11-20). A git dependency on a tag works with committed `dist/` and no

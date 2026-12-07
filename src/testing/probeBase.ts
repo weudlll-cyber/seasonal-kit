@@ -26,7 +26,7 @@ export interface Rect {
 }
 
 // A short name for a report: the nearest test id, the tag and its first two classes.
-export function nameOf(el: Element): string {
+function nameOf(el: Element): string {
   const classes = [...el.classList].slice(0, 2).map((c) => `.${c}`);
   const own = `${el.tagName.toLowerCase()}${classes.join('')}`;
   const id = el.closest('[data-testid]')?.getAttribute('data-testid');
@@ -34,7 +34,7 @@ export function nameOf(el: Element): string {
   return `${id === undefined || id === null ? '' : `[${id}] `}${own}${text === '' ? '' : ` "${text}"`}`;
 }
 
-export function meet(a: Rect, b: Rect): Rect {
+function meet(a: Rect, b: Rect): Rect {
   return {
     top: Math.max(a.top, b.top),
     left: Math.max(a.left, b.left),
@@ -44,7 +44,7 @@ export function meet(a: Rect, b: Rect): Rect {
 }
 
 // What the ancestors let be seen: the scrolling boxes, and the hard clips (hidden or clip).
-export function clipsOf(el: Element): { scroll: Rect; hard: Rect; scrolls: boolean } {
+function clipsOf(el: Element): { scroll: Rect; hard: Rect; scrolls: boolean } {
   const all = { top: -1e9, left: -1e9, bottom: 1e9, right: 1e9 };
   let scroll: Rect = all;
   let hard: Rect = all;
@@ -58,14 +58,14 @@ export function clipsOf(el: Element): { scroll: Rect; hard: Rect; scrolls: boole
 }
 
 // Seen by the reader: visible and not a 1 px box for screen readers only.
-export function shown(el: Element): boolean {
+function shown(el: Element): boolean {
   if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
   const box = el.getBoundingClientRect();
   return box.width > 1 && box.height > 1;
 }
 
 // The boxes of an element's own text.
-export function textBoxes(el: Element): Rect[] {
+function textBoxes(el: Element): Rect[] {
   return [...el.childNodes].flatMap((node) => {
     if (node.nodeType !== Node.TEXT_NODE || (node.textContent ?? '').trim() === '') return [];
     const range = document.createRange();
@@ -75,14 +75,14 @@ export function textBoxes(el: Element): Rect[] {
 }
 
 // A link among words of its parent: WCAG 2.5.8's inline exception.
-export function inText(el: Element): boolean {
+function inText(el: Element): boolean {
   if (el.tagName !== 'A' || getComputedStyle(el).display !== 'inline') return false;
   return [...(el.parentElement?.childNodes ?? [])].some(
     (n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '',
   );
 }
 
-export function controls(): Element[] {
+function controls(): Element[] {
   return [
     ...document.body.querySelectorAll(
       'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab]',
@@ -91,21 +91,21 @@ export function controls(): Element[] {
 }
 
 // What of an element can be seen: its box inside what scrolls and clips around it.
-export function seenBox(el: Element): Rect {
+function seenBox(el: Element): Rect {
   const { scroll, hard } = clipsOf(el);
   return meet(meet(el.getBoundingClientRect(), scroll), hard);
 }
 
-export function windowBox(): Rect {
+function windowBox(): Rect {
   const { clientWidth, clientHeight } = document.documentElement;
   return { top: 0, left: 0, bottom: clientHeight, right: clientWidth };
 }
 
-export function isEmpty(box: Rect): boolean {
+function isEmpty(box: Rect): boolean {
   return box.right - box.left < 1 || box.bottom - box.top < 1;
 }
 
-export function inSight(el: Element): boolean {
+function inSight(el: Element): boolean {
   return !isEmpty(meet(seenBox(el), windowBox()));
 }
 
@@ -115,7 +115,7 @@ export function notVisible(): string {
   return ' (not visible)';
 }
 
-export function marked(el: Element, finding: string): string {
+function marked(el: Element, finding: string): string {
   return inSight(el) ? finding : `${finding}${notVisible()}`;
 }
 

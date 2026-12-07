@@ -1,0 +1,38 @@
+# @file   .github/workflows/knip.yml
+# @brief  The kit's own copy of docs/templates/knip.yml: knip nightly and by hand, report only
+#         (K151, v0.56.0).
+#
+# Responsibility: the template with the kit's cron minute; the kit's knip.json names its package
+#                 entries (the sources of package.json `exports` and `bin`), its scripts, the
+#                 command guard's hook and the showcase's pages. Green whatever knip finds; no push
+#                 and no pull request trigger, no required check.
+# Depends on:     knip.json, package.json (knip, pinned)
+# Source:         seasonal-kit docs/templates/knip.yml (v0.56.0)
+name: knip
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '53 3 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  knip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: knip (report only)
+        run: |
+          pnpm exec knip --no-progress --no-exit-code --reporter markdown >> "$GITHUB_STEP_SUMMARY"
+          pnpm exec knip --no-progress --no-exit-code

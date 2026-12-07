@@ -49,7 +49,10 @@ Everything in this repository is English: code, comments, commit messages, docs.
 ## Working cheaply
 
 Owner decision of 2026-11-06: spend fewer tokens without testing or checking less. Owner decision
-of 2026-11-23: these saving rules apply to every Seasonal project, this one included.
+of 2026-11-23: these saving rules apply to every Seasonal project, this one included. What runs
+locally, per pull request, nightly and before production is docs/HANDBOOK.md "Check tiers"
+(DECISIONS K150): the single source; the rules below are the kit's part of it. Sabotage proofs only
+for the security tests it names.
 
 Owner decision of 2026-11-25 (DECISIONS K82), for every Seasonal project:
 
@@ -121,6 +124,7 @@ and after any change to the hook or its registration.
 
 ## Before reporting
 
-Run `pnpm build`; `pnpm verify` is the pull request's (Working cheaply). Report: files touched with
-lines before/after, what was removed, what was reused, coverage, CI results, and what was noticed
-but left alone.
+Run `pnpm build`; `pnpm verify` is the pull request's (Working cheaply). Report short (K150): the
+commits, the CI run and its result, what was checked locally, the open questions; a per-file line
+table only for files that grew by more than 30 lines or crossed 300; what was removed, what was
+reused and what was noticed but left alone, one short list each.

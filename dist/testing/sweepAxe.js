@@ -1,7 +1,7 @@
 import { motionEnded } from './sweepMotion.js';
 // What axe checks in a sweep: the WCAG 2.0 to 2.2 A and AA rules, and the two rules about
 // landmarks that the docked screen is held to in the kit's own browser check (since v0.39.0).
-export const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
+const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
 export const AXE_LANDMARK_RULES = ['region', 'landmark-main-is-top-level'];
 // In the page: those of the selectors whose element the open phone chat sheet is painted over in
 // part. The sheet's own controls are not among them. Self-contained: it goes into the page as
@@ -41,7 +41,7 @@ async function withoutCovered(page, found) {
 }
 // In the page: from now on, note each element on which an animation or a transition begins.
 // Self-contained: it goes into the page as source text.
-export function trackMotion() {
+function trackMotion() {
     const moved = [];
     const note = (event) => {
         if (event.target instanceof Element)
@@ -54,7 +54,7 @@ export function trackMotion() {
 }
 // In the page: those of the selectors whose element is, or lies inside, one on which motion began
 // since `trackMotion`, or has an animation running now; and stops the tracking.
-export function movedAmong(selectors) {
+function movedAmong(selectors) {
     const state = window['__skMotion'];
     if (state === undefined)
         return [];

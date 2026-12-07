@@ -30,7 +30,7 @@
  */
 import { parseArgs } from 'node:util';
 import { startWebsiteStandIn } from './websiteStandIn.js';
-export const previewUsage = `usage: sk-preview --slug <game> --app <http://127.0.0.1:port> --secret-header <name>
+const previewUsage = `usage: sk-preview --slug <game> --app <http://127.0.0.1:port> --secret-header <name>
                   --secret-env <VARIABLE> [--port 4400] [--member <name>:<role>[:host]]...
                   [--role member|organiser|admin] [--can-host] [--can-test] [--testers-only]
   --slug           the game's name under /games/<slug>/
@@ -155,7 +155,7 @@ const SHARED_CALL = 7;
 // What the preview says when it starts (since v0.49.1): the one address to open, then one line per
 // member, "name (role, may host): the address that signs only them in", and, with several, that a
 // second member needs a second window or a private one (the browser holds one sign-in).
-export function previewLines(preview, members) {
+function previewLines(preview, members) {
     const lines = [`Open: ${preview.address}`];
     for (const [index, { name, address }] of preview.memberAddresses.entries()) {
         const flags = (members[index]?.canHost === true ? ', may host' : '') +

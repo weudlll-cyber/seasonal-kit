@@ -19,11 +19,11 @@
  * Source:         new in the kit: the handbook asked for the four sizes and nothing checked it.
  */
 import type { Base } from './probeBase.js';
-export declare function kitSizes(): string;
-export declare function sizeIn(parent: Element, name: string): number;
-export declare function textTokens(): number[];
-export declare function allowedSizes(el: Element, tokens: readonly number[]): number[];
-export declare function offScaleText(b: Base, meant?: readonly string[]): string[];
+declare function kitSizes(): string;
+declare function sizeIn(parent: Element, name: string): number;
+declare function textTokens(): number[];
+declare function allowedSizes(el: Element, tokens: readonly number[]): number[];
+declare function offScaleText(b: Base, meant?: readonly string[]): string[];
 export declare const TEXT: {
     kitSizes: typeof kitSizes;
     sizeIn: typeof sizeIn;
@@ -32,3 +32,4 @@ export declare const TEXT: {
     offScaleText: typeof offScaleText;
 };
 export type Text = typeof TEXT;
+export {};

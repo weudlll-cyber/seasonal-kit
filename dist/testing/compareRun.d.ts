@@ -1,4 +1,4 @@
-export interface Verdict {
+interface Verdict {
     readonly screen: string;
     readonly size: string;
     readonly image?: string;
@@ -21,3 +21,4 @@ export declare function compareCaptures(oldDir: string, newDir: string, outDir: 
     kit: string;
     base: string;
 }): CompareResult;
+export {};

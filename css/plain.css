@@ -2,7 +2,13 @@
  * @file   css/plain.css
  * @brief  The frameless screen's two parts: the small uppercase caption and the plain list (v0.55.0).
  *
- * Responsibility: opt-in, nothing here styles a bare element:
+ * Responsibility: opt-in, nothing here styles a bare element but the lists in prose:
+ *                 - lists in prose (since v0.56.0): a `ul` or `ol` without a class or a role of its
+ *                   own, outside a `nav`, keeps its markers (disc, circle inside a list, decimal),
+ *                   outside its text with room for them, in the text's colour, so they show in
+ *                   both themes, also under a game's reset that takes them off every list (the
+ *                   website's bot pages lost their bullets so, 2026-12-06). A list with a class is
+ *                   a component and keeps its own look: `.sk-plain-list` has no markers;
  *                 - `.sk-caption`, the heading of a part of a frameless screen: small, bold,
  *                   uppercase, letter-spaced, in the muted text colour (4.5:1 on the page, the
  *                   surface and the card in both themes, tests/contrast.test.ts); tokens
@@ -46,6 +52,30 @@
   letter-spacing: var(--sk-caption-letter-spacing);
   line-height: 1.2;
   text-transform: uppercase;
+}
+
+/* Lists in prose keep visible markers (v0.56.0). `:not([class], [role])` lifts these above a
+   reset on the bare elements (`ul, ol { list-style: none; padding: 0 }`), and a list a component
+   styles by its class is left alone. The marker takes the text's colour, which is 4.5:1 on every
+   ground in both themes (tests/contrast.test.ts). */
+ul:not([class], [role]):not(nav *) {
+  list-style: disc outside;
+}
+
+ul:not([class], [role]):not(nav *) ul:not([class], [role]) {
+  list-style-type: circle;
+}
+
+ol:not([class], [role]):not(nav *) {
+  list-style: decimal outside;
+}
+
+:is(ul, ol):not([class], [role]):not(nav *) {
+  padding-inline-start: 1.5em;
+}
+
+:is(ul, ol):not([class], [role]):not(nav *) > li::marker {
+  color: currentcolor;
 }
 
 .sk-plain-list {

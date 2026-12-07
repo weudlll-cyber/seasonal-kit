@@ -33,7 +33,7 @@ export type AxeFinder = (page: Page, run?: AxeRun) => Promise<readonly string[]>
 
 // What axe checks in a sweep: the WCAG 2.0 to 2.2 A and AA rules, and the two rules about
 // landmarks that the docked screen is held to in the kit's own browser check (since v0.39.0).
-export const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
+const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
 export const AXE_LANDMARK_RULES = ['region', 'landmark-main-is-top-level'];
 
 // The shape of `@axe-core/playwright`'s builder that is used here.
@@ -96,7 +96,7 @@ async function withoutCovered(page: Page, found: Violation): Promise<Violation> 
 
 // In the page: from now on, note each element on which an animation or a transition begins.
 // Self-contained: it goes into the page as source text.
-export function trackMotion(): void {
+function trackMotion(): void {
   const moved: Element[] = [];
   const note = (event: Event): void => {
     if (event.target instanceof Element) moved.push(event.target);
@@ -109,7 +109,7 @@ export function trackMotion(): void {
 
 // In the page: those of the selectors whose element is, or lies inside, one on which motion began
 // since `trackMotion`, or has an animation running now; and stops the tracking.
-export function movedAmong(selectors: readonly string[]): string[] {
+function movedAmong(selectors: readonly string[]): string[] {
   const state = (window as unknown as Record<string, unknown>)['__skMotion'] as
     { moved: Element[]; note: EventListener } | undefined;
   if (state === undefined) return [];

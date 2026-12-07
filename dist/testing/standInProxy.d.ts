@@ -37,6 +37,5 @@ export declare function appHeaders(request: IncomingMessage, target: ProxyTarget
     readonly redirect: string;
 };
 export declare const RETRY_SECONDS = 3;
-export declare const waitPage: () => string;
 export declare function forward(request: IncomingMessage, response: ServerResponse, app: string, headers: IncomingHttpHeaders): void;
 export declare function forwardUpgrade(request: IncomingMessage, socket: Duplex, app: string, headers: IncomingHttpHeaders): void;

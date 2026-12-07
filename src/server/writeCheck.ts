@@ -40,7 +40,7 @@ export interface WriteRequest {
 }
 
 // One write another site may make.
-export interface CrossOriginWrite {
+interface CrossOriginWrite {
   readonly method: string;
   // The whole path, as the game receives it: `/api/v1/auth/handoff`.
   readonly path: string;

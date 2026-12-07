@@ -20,7 +20,7 @@ import type { CaptureEntry } from './compareCapture.js';
 import { within } from './compareFolder.js';
 import { compareImages } from './compareImages.js';
 
-export interface Verdict {
+interface Verdict {
   readonly screen: string;
   readonly size: string;
   // The side-by-side image's name under `changed/`, for a changed screen.

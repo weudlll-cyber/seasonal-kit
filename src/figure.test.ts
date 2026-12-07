@@ -193,6 +193,20 @@ describe('figureSvg: hair, rim and hostile input', () => {
       figureSvg(BASE, { view: 'full' }),
     );
   });
+
+  // Security pass of 2026-12-07: a value that answers differently on a second read.
+  it('reads a spec and the view once, so a changing getter cannot reach the string', () => {
+    const turning = (first: unknown, later: unknown) => {
+      let reads = 0;
+      return () => (reads++ === 0 ? first : later);
+    };
+    const spec = { ...BASE };
+    Object.defineProperty(spec, 'skin', { get: turning(0, { toString: () => '"/><x y="' }) });
+    expect(figureSvg(spec, { view: 'full' })).not.toContain('<x');
+    const view = { toString: turning('full', '"><x y="') } as never;
+    expect(() => figureSvg(BASE, { view })).toThrow(RangeError);
+    expect(() => figureSvg(null as never, { view: 'full' })).toThrow(RangeError);
+  });
 });
 
 describe('figureSvg in a wheelchair', () => {

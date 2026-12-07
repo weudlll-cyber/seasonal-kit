@@ -6,4 +6,4 @@ export interface FigureSvgOptions {
     readonly expression?: FigureExpression;
     readonly pose?: FigurePose;
 }
-export declare function figureSvg(spec: FigureSpec, options: FigureSvgOptions): string;
+export declare function figureSvg(input: FigureSpec, options: FigureSvgOptions): string;

@@ -8,7 +8,9 @@
  *                 characters, the rest in one). The code is safe in a header and a URL.
  *                 `parseFigure(code)` is strict: anything that is not a string of exactly that
  *                 length and alphabet, an unknown version or an id the catalogue does not have
- *                 gives undefined, never a throw. The random figure is ./figureRandom. Pure, runs in
+ *                 gives undefined, never a throw. `checkedFigure(spec)` reads a spec once into a
+ *                 checked copy of numbers (or throws a RangeError); figureCode and figureSvg use
+ *                 only that copy. The random figure is ./figureRandom. Pure, runs in
  *                 browsers and in Node.
  * Depends on:     ./figureCatalogue
  * Source:         new in the kit (owner decisions of 2026-12-07, K153).
@@ -17,18 +19,27 @@ import { FIGURE_FIELDS, figurePart } from './figureCatalogue.js';
 const VERSION = '1';
 const LENGTH = 1 + FIGURE_FIELDS.reduce((sum, [, , width]) => sum + width, 0);
 const ALPHABET = /^[0-9a-z]+$/;
-// Every id of the spec exists in its family (a spec from plain JavaScript may hold anything).
-function isFigureSpec(spec) {
-    return FIGURE_FIELDS.every(([field, family]) => {
+// The spec read once into a fresh object of its own fields, each checked against its family (a
+// spec from plain JavaScript may hold anything, even a getter that answers differently on a second
+// read): only this copy is used afterwards. Anything else throws a RangeError.
+export function checkedFigure(spec) {
+    if (typeof spec !== 'object' || spec === null) {
+        throw new RangeError('Not a figure of the catalogue');
+    }
+    const copy = {};
+    for (const [field, family] of FIGURE_FIELDS) {
         const id = spec[field];
-        return Number.isInteger(id) && figurePart(family, id) !== undefined;
-    });
+        if (typeof id !== 'number' || !Number.isInteger(id) || figurePart(family, id) === undefined) {
+            throw new RangeError('Not a figure of the catalogue');
+        }
+        copy[field] = id;
+    }
+    return copy;
 }
 export function figureCode(spec) {
-    if (!isFigureSpec(spec))
-        throw new RangeError('Not a figure of the catalogue');
+    const checked = checkedFigure(spec);
     return (VERSION +
-        FIGURE_FIELDS.map(([field, , width]) => spec[field].toString(36).padStart(width, '0')).join(''));
+        FIGURE_FIELDS.map(([field, , width]) => checked[field].toString(36).padStart(width, '0')).join(''));
 }
 export function parseFigure(code) {
     if (typeof code !== 'string' || code.length !== LENGTH || !ALPHABET.test(code))

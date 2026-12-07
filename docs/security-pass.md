@@ -63,6 +63,30 @@ fails if it breaks:
 
 ## Passes
 
+### 2026-12-07 — before v0.57.0 (branch `feat/player-figure`, PR #155)
+
+| Scan                         | Tool and command                                  | Result                                                |
+| ---------------------------- | ------------------------------------------------- | ----------------------------------------------------- |
+| Secrets in the whole history | gitleaks in the pre-commit hook and CI            | No leaks.                                             |
+| Dependencies                 | osv-scanner (CI), `pnpm audit --audit-level high` | No dependency was added; no known vulnerabilities.    |
+| Code                         | CodeQL (javascript-typescript)                    | Read on the pull request before the merge.            |
+| The changes                  | a fresh, independent reviewer, reading the diff   | No high or medium finding; three low ones, two fixed. |
+
+**Read by an independent reviewer** (`git diff origin/master...HEAD` of the figure's `src` files,
+`src/react/Figure.tsx` and `src/server/identity.ts`; nothing run). Checked and fine: `parseFigure`
+refuses anything but a string of the exact length before its anchored pattern, so a long or
+repeated `X-Acting-User-Figure` costs nothing, and it never throws; the identity path cannot throw
+on the header and is unchanged for a member without it; ids are only table lookups; the data URL
+is `encodeURIComponent`-encoded, so the SVG cannot leave the `src`; React escapes `alt`,
+`className` and the size; there is no `dangerouslySetInnerHTML`. **Fixed before the merge** (each
+needs a hostile object from the game's own code; the SVG runs no script inside an `<img>`): a spec
+whose getter answered differently on a second read could put text into the code and so into the
+pattern and rim ids (the spec is now read once into a checked copy of numbers, `checkedFigure`,
+and only that copy is drawn); a `view` object whose `toString` changed passed the key check and
+was written into `data-sk-view` (the view must now be a string). **Left as it is:**
+`figureSvg(spec, undefined)` throws a `TypeError` rather than a `RangeError`; nothing reaches the
+string.
+
 ### 2026-12-07 — before v0.56.0 (branch `feat/v0.56.0`)
 
 | Scan                         | Tool and command                                  | Result                                                                                   |

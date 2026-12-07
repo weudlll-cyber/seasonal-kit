@@ -33,7 +33,7 @@ import {
   type FigureExpression,
   type FigureSpec,
 } from './figureCatalogue.js';
-import { figureCode } from './figureCode.js';
+import { checkedFigure, figureCode } from './figureCode.js';
 import { part, pick } from './figureDraw.js';
 import { head } from './figureHead.js';
 import { item, wheelchair } from './figureItems.js';
@@ -85,11 +85,15 @@ function arms(spec: FigureSpec, fill: string, skin: string): string {
   );
 }
 
-export function figureSvg(spec: FigureSpec, options: FigureSvgOptions): string {
+export function figureSvg(input: FigureSpec, options: FigureSvgOptions): string {
+  // Read once and checked: the drawing uses only this copy of numbers (security pass, 2026-12-07).
+  const spec = checkedFigure(input);
   const code = figureCode(spec);
   const { view } = options;
-  // Options from plain JavaScript may hold anything: only the tables' own values pass.
-  if (!Object.hasOwn(VIEW_BOX, view)) throw new RangeError('Not a figure view');
+  // Options from plain JavaScript may hold anything: only the tables' own strings pass.
+  if (typeof view !== 'string' || !Object.hasOwn(VIEW_BOX, view)) {
+    throw new RangeError('Not a figure view');
+  }
   if (!POSES.includes(options.pose ?? 'default')) throw new RangeError('Not a figure pose');
   const skin = pick(FIGURE_SKINS, spec.skin);
   const cloth = hex(FIGURE_CLOTHING, spec.bottomColour);

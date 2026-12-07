@@ -15,7 +15,8 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { FIGURE_FIELDS } from './figureCatalogue.js';
-import { figureCode, parseFigure, randomFigure } from './figureCode.js';
+import { figureCode, parseFigure } from './figureCode.js';
+import { randomFigure } from './figureRandom.js';
 
 // A fixed seed, so CI runs the same cases every time; FC_SEED tries others.
 const RUNS = { numRuns: 400, seed: Number(process.env['FC_SEED'] ?? 20261207) };

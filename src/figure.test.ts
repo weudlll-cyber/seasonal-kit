@@ -21,7 +21,8 @@ import {
   FIGURE_SKINS,
   type FigureSpec,
 } from './figureCatalogue.js';
-import { figureCode, parseFigure, randomFigure } from './figureCode.js';
+import { figureCode, parseFigure } from './figureCode.js';
+import { randomFigure } from './figureRandom.js';
 import { pick } from './figureDraw.js';
 import { figureSvg } from './figureSvg.js';
 
@@ -84,14 +85,10 @@ describe('the code', () => {
     expect(() => figureCode({ ...BASE, hair: '<b>' as unknown as number })).toThrow(RangeError);
   });
 
-  it('randomFigure is deterministic and its pattern has two colours', () => {
+  it('randomFigure is deterministic and its figures differ', () => {
     expect(randomFigure('42')).toEqual(randomFigure('42'));
     const codes = new Set(SEEDS.map((s) => figureCode(randomFigure(s))));
     expect(codes.size).toBeGreaterThan(290);
-    for (const seed of SEEDS) {
-      const spec = randomFigure(seed);
-      expect(spec.topSecondColour).not.toBe(spec.topColour);
-    }
   });
 });
 
@@ -138,7 +135,6 @@ describe('figureSvg', () => {
     expect(seated.has('seated-leg-left') && seated.has('seated-leg-right')).toBe(true);
     expect(seated.has('leg-left')).toBe(false);
   });
-
   it('as a bust: head, face and the top, no arms, legs or wheelchair', () => {
     const bust = figureSvg({ ...BASE, wheelchair: 1, item: 3 }, { view: 'bust' });
     expect([...parts(bust).keys()].sort()).toEqual(['face', 'head']);
@@ -196,5 +192,32 @@ describe('figureSvg: hair, rim and hostile input', () => {
     expect(figureSvg(BASE, { view: 'full', pose: 'default' })).toBe(
       figureSvg(BASE, { view: 'full' }),
     );
+  });
+});
+
+describe('figureSvg in a wheelchair', () => {
+  it('seats both legs side by side, each pivot at its hip', () => {
+    const seated = parts(figureSvg({ ...BASE, wheelchair: 1 }, { view: 'full' }));
+    expect([seated.get('seated-leg-left'), seated.get('seated-leg-right')]).toEqual([
+      '57.5 100',
+      '62.5 100',
+    ]);
+  });
+
+  it('seated, a skirt ends on the lap; standing, at its own hem', () => {
+    const long = { ...BASE, bottom: 3, body: 0 };
+    const hem = (wheelchair: number): string | undefined =>
+      /class="sk-fig-bottom"[^>]*><path d="M [\d.]+ 92 L [\d.]+ 92 L [\d.]+ (\d+)/.exec(
+        figureSvg({ ...long, wheelchair }, { view: 'full' }),
+      )?.[1];
+    expect([hem(0), hem(1)]).toEqual(['146', '108']);
+    // Seated, the shin shows the skin under shorts and a short skirt, the cloth under a long one.
+    const shin = (bottom: number): string | undefined =>
+      /data-sk-part="seated-leg-right"[^>]*><rect x="17"[^>]*fill="(#[0-9a-f]+)"/.exec(
+        figureSvg({ ...BASE, bottom, wheelchair: 1 }, { view: 'full' }),
+      )?.[1];
+    const skin = pick(FIGURE_SKINS, BASE.skin).hex;
+    expect([shin(1), shin(2)]).toEqual([skin, skin]);
+    expect(shin(3)).not.toBe(skin);
   });
 });

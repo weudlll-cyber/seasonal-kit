@@ -5,10 +5,11 @@
  * Responsibility: `item(id)` draws one of the catalogue's 23 items in its own space, the hand
  *                 gripping it at 0 0 and the item upright above it (a suitcase hangs below), in
  *                 fixed colours with the dark outline, simple enough to read at 64 px. `wheelchair`
- *                 is the group `wheelchair` (pivot at the seat's middle, x 60, y 104): two large
- *                 wheels with hand rims and spokes, the backrest with its push handles, the seat,
- *                 the footrest and two casters, drawn behind the seated figure. Numbers and fixed
- *                 colours only.
+ *                 is the group `wheelchair` (pivot at the seat's middle, x 60, y 104), in a side
+ *                 view so it never reads as a bicycle: one large rear wheel with spokes and its
+ *                 push rim behind the figure, the backrest with its push handle, the seat, the
+ *                 front frame to the footrest and a small front caster, drawn behind the seated
+ *                 figure. Numbers and fixed colours only.
  * Depends on:     ./figureDraw
  * Source:         new in the kit (owner decisions of 2026-12-07, K153).
  */
@@ -98,25 +99,30 @@ const ITEMS = {
     23: () => outlinedLine('M -6 -20 L -6 -10 A 6 6 0 0 0 6 -10 L 6 -20', '#8d939c', 3.2),
 };
 export const item = (id) => ITEMS[id]?.() ?? '';
+// The rear wheel, seen from the side: tyre, spokes, the push rim inside it and the hub.
 const SPOKES = 'M -15 -15 L 15 15 M -15 15 L 15 -15 M -21 0 L 21 0 M 0 -21 L 0 21';
-function wheel(cx) {
-    return (nums `<g transform="translate(${cx} 20)">` +
+const REAR = [-8, 19];
+const CASTER = [30, 36];
+function rearWheel() {
+    return (nums `<g transform="translate(${REAR[0]} ${REAR[1]})">` +
         el('circle', { cx: 0, cy: 0, r: 22, ...lined('#3a3d45', 3.2) }) +
         el('path', { d: SPOKES, ...lined('#9aa0aa', 0.8) }) +
-        el('circle', { cx: 0, cy: 0, r: 18, ...lined('#9aa0aa', 1.4) }) +
+        el('circle', { cx: 0, cy: 0, r: 17.5, ...lined('#c3c8d0', 1.6) }) +
         circle(0, 0, 3, '#9aa0aa') +
         '</g>');
 }
-// The chair in its own space: the seat's middle at 0 0 (x 60, y 104 of the full view).
+// The chair in its own space, in a side view with the figure seated facing right (as seen): the
+// seat's middle at 0 0 (x 60, y 104 of the full view). The large rear wheel with its push rim
+// behind the figure, the backrest with its push handle beside the back, the seat under the
+// thighs, the front frame down to the footrest and a small front caster on the same ground.
 export function wheelchair() {
     const frame = '#4a4e57';
-    return part('wheelchair', [60, 104], rect([-18, -42, 36, 44], frame, 3) +
-        outlinedLine('M -18 -42 L -22 -46 M 18 -42 L 22 -46', frame, 2.4) +
-        wheel(-27) +
-        wheel(27) +
-        outlinedLine('M -14 2 L -14 46 M 14 2 L 14 46', frame, 2) +
-        rect([-21, -4, 42, 7], '#2d2a30', 2) +
-        rect([-16, 45, 32, 4], frame, 1) +
-        circle(-17, 50, 4, '#3a3d45') +
-        circle(17, 50, 4, '#3a3d45'));
+    return part('wheelchair', [60, 104], outlinedLine('M -24 2 L -24 -38 L -31 -38', frame, 2.4) +
+        rect([-27, -34, 5, 30], '#2d2a30', 1.5) +
+        rearWheel() +
+        outlinedLine(nums `M 20 4 L 25 30 M 26 30 L ${CASTER[0]} ${CASTER[1]}`, frame, 2) +
+        rect([-25, 1, 49, 6], '#2d2a30', 2) +
+        rect([19, 30, 20, 3.5], frame, 1) +
+        el('circle', { cx: CASTER[0], cy: CASTER[1], r: 5, ...inked('#3a3d45') }) +
+        circle(CASTER[0], CASTER[1], 1.4, '#9aa0aa'));
 }

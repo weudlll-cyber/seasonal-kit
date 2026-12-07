@@ -60,11 +60,13 @@ const SKIRT_HEM = {
     2: [118, 6],
     3: [146, 10],
 };
-export function bottomPart(body, bottom, cloth) {
+// Seated, a skirt ends on the lap (its cloth goes on with the legs, see seatedLeg).
+const SEATED_HEM = [108, 2];
+export function bottomPart(body, bottom, cloth, seated) {
     const { shoulder: s, waist: w } = buildOf(body);
     const hem = SKIRT_HEM[bottom];
     if (hem !== undefined) {
-        const [y, flare] = hem;
+        const [y, flare] = seated ? SEATED_HEM : hem;
         const path = nums `M ${MID - w} 92 L ${MID + w} 92 L ${MID + w + flare} ${y} L ${MID - w - flare} ${y} Z`;
         return still('bottom', el('path', { d: path, ...inked(cloth) }));
     }
@@ -92,22 +94,23 @@ function standingLeg(side, bottom, skin, cloth) {
         body += el('rect', { ...leg, height: 20, ...inked(cloth) });
     return body + el('ellipse', { cx: side * 1.5, cy: 51.5, rx: 7, ry: 4, ...inked(SHOE) });
 }
-// Seated: the thigh comes toward the viewer (short and wide), the shin hangs to the footrest.
-function seatedLeg(side, bottom, skin, cloth) {
-    const thigh = FULL_LEG.has(bottom) || bottom === 1 ? cloth : skin;
-    const shin = FULL_LEG.has(bottom) ? cloth : skin;
-    return (el('rect', { x: -5, y: 10, width: 10, height: 35, rx: 3, ...inked(shin) }) +
-        el('rect', { x: -6, y: -1, width: 12, height: 13, rx: 4, ...inked(thigh) }) +
-        el('ellipse', { cx: side * 1.5, cy: 47.5, rx: 7, ry: 4, ...inked(SHOE) }));
+// Seated, in the chair's side view: the thigh forward (to the right as seen), the shin down to
+// the footrest, the shoe on it pointing forward. Both legs alike; the left one is behind. Every
+// bottom covers the thigh (a skirt lies on the lap); a long skirt covers the shin too.
+function seatedLeg(bottom, skin, cloth) {
+    const shin = FULL_LEG.has(bottom) || bottom === 3 ? cloth : skin;
+    return (el('rect', { x: 17, y: -1, width: 10, height: 30, rx: 3.5, ...inked(shin) }) +
+        el('rect', { x: -4, y: -5, width: 28, height: 10, rx: 4.5, ...inked(cloth) }) +
+        el('ellipse', { cx: 25, cy: 30.5, rx: 7.5, ry: 3.5, ...inked(SHOE) }));
 }
 export function legs(body, bottom, seated, colours) {
     const { hip } = buildOf(body);
     return [-1, 1]
         .map((side) => {
         const name = `${seated ? 'seated-' : ''}leg-${side < 0 ? 'left' : 'right'}`;
-        const pivot = seated ? [MID + side * (hip + 1.5), 100] : [MID + side * hip, 98];
+        const pivot = seated ? [MID + side * 2.5, 100] : [MID + side * hip, 98];
         const drawn = seated
-            ? seatedLeg(side, bottom, colours.skin, colours.cloth)
+            ? seatedLeg(bottom, colours.skin, colours.cloth)
             : standingLeg(side, bottom, colours.skin, colours.cloth);
         return part(name, pivot, drawn);
     })

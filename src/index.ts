@@ -98,5 +98,6 @@ export {
   type FigureSkin,
   type FigureSpec,
 } from './figureCatalogue.js';
-export { figureCode, parseFigure, randomFigure } from './figureCode.js';
+export { figureCode, parseFigure } from './figureCode.js';
+export { randomFigure } from './figureRandom.js';
 export { figureSvg, type FigurePose, type FigureSvgOptions, type FigureView } from './figureSvg.js';

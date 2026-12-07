@@ -138,15 +138,16 @@ export const FIGURE_HAIR_COLOURS = colours([
     [9, 'pink', 'Pink', '#ee7fb8'],
     [10, 'green', 'Green', '#3fae6a'],
 ]);
-// The owner's eight tones, kept as given (2026-12-07). Dark lines on the five lighter tones,
-// light lines on the three darker ones.
+// The owner's eight tones (2026-12-07); "Olive" was made a real olive the same day (a muted,
+// slightly greenish golden brown, apart from Golden and Tan). Dark lines on the five lighter
+// tones, light lines on the three darker ones.
 const DARK_LINE = '#2b1d16';
 const LIGHT_LINE = '#fbefe6';
 export const FIGURE_SKINS = [
     { id: 0, key: 'very-light', name: 'Very light', hex: '#f6d7c3', line: DARK_LINE },
     { id: 1, key: 'light', name: 'Light', hex: '#efc28f', line: DARK_LINE },
     { id: 2, key: 'golden', name: 'Golden', hex: '#e0b47a', line: DARK_LINE },
-    { id: 3, key: 'olive', name: 'Olive', hex: '#d9a066', line: DARK_LINE },
+    { id: 3, key: 'olive', name: 'Olive', hex: '#b09a62', line: DARK_LINE },
     { id: 4, key: 'tan', name: 'Tan', hex: '#b07a4f', line: DARK_LINE },
     { id: 5, key: 'brown', name: 'Brown', hex: '#8d5a37', line: LIGHT_LINE },
     { id: 6, key: 'dark-brown', name: 'Dark brown', hex: '#6b4026', line: LIGHT_LINE },

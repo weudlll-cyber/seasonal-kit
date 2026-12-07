@@ -19,7 +19,8 @@
 import type { ReactElement } from 'react';
 
 import type { FigureExpression, FigureSpec } from '../figureCatalogue.js';
-import { parseFigure, randomFigure } from '../figureCode.js';
+import { parseFigure } from '../figureCode.js';
+import { randomFigure } from '../figureRandom.js';
 import { figureSvg, type FigurePose, type FigureView } from '../figureSvg.js';
 
 export interface FigureProps {

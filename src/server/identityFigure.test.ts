@@ -11,7 +11,8 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { figureCode, randomFigure } from '../figureCode.js';
+import { figureCode } from '../figureCode.js';
+import { randomFigure } from '../figureRandom.js';
 import { IDENTITY_HEADERS, identityFrom, websiteSignInCheck } from './identity.js';
 
 const member = { 'x-acting-user-id': '42', 'x-acting-user': 'Walter' };

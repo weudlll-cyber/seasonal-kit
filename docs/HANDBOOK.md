@@ -683,7 +683,7 @@ draws as SVG from a short code: no uploaded picture, no image file, no gender as
 - **The header and the fallback:** at sign-in the website sends the code in `X-Acting-User-Figure`; the kit's
   `identityFrom` keeps it as `identity.figure` only when `parseFigure` accepts it. Absent or invalid is no figure,
   never no identity: the game then passes `fallbackSeed` (the website user id) and `Figure` draws
-  `randomFigure(user id)`, the same figure every time. Without a seed an invalid code draws nothing.
+  `randomFigure(user id)`, the same figure every time, also after the catalogue grows: it draws from a frozen table of its own (parts added later are never drawn at random) and with weights, so random figures are calm (a wheelchair about 1 in 20, headwear 1 in 5, glasses and a beard 1 in 4). Without a seed an invalid code draws nothing.
 - **The code:** only `[0-9a-z]`, a fixed length per version, the first character the version (version 1: 19
   characters). `figureCode(spec)` writes it, `parseFigure(code)` reads it strictly (anything else is `undefined`,
   never a throw). Part ids are append-only, so a stored code stays valid; the catalogue (`FIGURE_BODIES`,
@@ -703,8 +703,8 @@ draws as SVG from a short code: no uploaded picture, no image file, no gender as
   | `arm-left`, `arm-right` (sleeve, hand, held `item`) | the shoulder: 49.5 61 and 70.5 61 slim, 44.5 and 75.5 broad |
   | `item` (inside the raised arm)                      | the hand, 0 38                                              |
   | `leg-left`, `leg-right`                             | the hip: 53.5 and 66.5 slim, 51.5 and 68.5 broad, at y 98   |
-  | `seated-leg-left`, `seated-leg-right`               | the hip, at y 100                                           |
-  | `wheelchair`                                        | the seat's middle, 60 104                                   |
+  | `seated-leg-left`, `seated-leg-right`               | the hip, 57.5 100 and 62.5 100 (thigh forward, shin down)   |
+  | `wheelchair` (side view)                            | the seat's middle, 60 104                                   |
 
   A later motion (wave, cheer with both arms, nod, jump, walk) only changes a group's rotation or adds a
   translation; it never redraws the figure. Any motion respects `prefers-reduced-motion`: the figure then stands

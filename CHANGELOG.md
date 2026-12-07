@@ -15,7 +15,8 @@ applies it.
   `FIGURE_BOTTOMS`, `FIGURE_PATTERNS`, `FIGURE_CLOTHING`, `FIGURE_SKINS`, `FIGURE_HEADS`, `FIGURE_EXPRESSIONS`,
   `FIGURE_HAIRS`, `FIGURE_HAIR_COLOURS`, `FIGURE_BEARDS`, `FIGURE_GLASSES`, `FIGURE_HEADWEAR`,
   `FIGURE_WHEELCHAIRS`, `FIGURE_ITEMS`), `figureCode` and the strict `parseFigure` (version 1: 19 characters of
-  `[0-9a-z]`), the deterministic `randomFigure(seed)` and `figureSvg(spec, { view: 'full' | 'bust', expression,
+  `[0-9a-z]`), the deterministic `randomFigure(seed)` (weighted, calm, and drawn from a frozen table of its own so a
+  member's random figure never changes when the catalogue grows) and `figureSvg(spec, { view: 'full' | 'bust', expression,
 pose })`, built from tables and numbers only. Each moving part is its own group with its pivot at the joint,
   for animation later. From `@seasonal/kit/react`: `<Figure code | spec name view size decorative fallbackSeed
 expression pose />`. From `@seasonal/kit/server`: `identityFrom` reads the optional `X-Acting-User-Figure`

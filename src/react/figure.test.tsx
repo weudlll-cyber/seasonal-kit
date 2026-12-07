@@ -13,7 +13,8 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { figureCode, randomFigure } from '../figureCode.js';
+import { figureCode } from '../figureCode.js';
+import { randomFigure } from '../figureRandom.js';
 import { figureSvg } from '../figureSvg.js';
 import { Figure } from './Figure.js';
 

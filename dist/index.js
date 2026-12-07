@@ -27,5 +27,6 @@ export { lowStripHeight } from './dockStrip.js';
 export { MIN_POINTER_TARGET } from './fit.js';
 export { clockText } from './clock.js';
 export { FIGURE_BEARDS, FIGURE_BODIES, FIGURE_BOTTOMS, FIGURE_CLOTHING, FIGURE_EXPRESSIONS, FIGURE_GLASSES, FIGURE_HAIR_COLOURS, FIGURE_HAIRS, FIGURE_HEADS, FIGURE_HEADWEAR, FIGURE_ITEMS, FIGURE_PATTERNS, FIGURE_SKINS, FIGURE_WHEELCHAIRS, } from './figureCatalogue.js';
-export { figureCode, parseFigure, randomFigure } from './figureCode.js';
+export { figureCode, parseFigure } from './figureCode.js';
+export { randomFigure } from './figureRandom.js';
 export { figureSvg } from './figureSvg.js';

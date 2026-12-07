@@ -105,7 +105,7 @@ export function figureSvg(spec: FigureSpec, options: FigureSvgOptions): string {
     (full && seated ? wheelchair() : '') +
     (full ? legs(spec.body, spec.bottom, seated, { skin: skin.hex, cloth }) : '') +
     torso(spec.body, top.fill) +
-    bottomPart(spec.body, spec.bottom, cloth) +
+    bottomPart(spec.body, spec.bottom, cloth, full && seated) +
     head({
       head: spec.head,
       skin: skin.hex,

@@ -1,5 +1,6 @@
 import { jsx as _jsx } from "react/jsx-runtime";
-import { parseFigure, randomFigure } from '../figureCode.js';
+import { parseFigure } from '../figureCode.js';
+import { randomFigure } from '../figureRandom.js';
 import { figureSvg } from '../figureSvg.js';
 function specOf(p) {
     if (p.spec !== undefined)

@@ -33,7 +33,7 @@ export declare function topPattern(pattern: number, base: string, second: string
     readonly def: string;
 };
 export declare function torso(body: number, fill: string): string;
-export declare function bottomPart(body: number, bottom: number, cloth: string): string;
+export declare function bottomPart(body: number, bottom: number, cloth: string, seated: boolean): string;
 export declare function legs(body: number, bottom: number, seated: boolean, colours: {
     readonly skin: string;
     readonly cloth: string;

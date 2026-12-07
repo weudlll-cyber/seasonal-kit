@@ -1,0 +1,89 @@
+/**
+ * @file   src/figureRandom.test.ts
+ * @brief  The seeded random figure: frozen, weighted and calm (K153, owner decisions of
+ *         2026-12-07).
+ *
+ * Responsibility: fixed seeds give fixed codes (any change to the frozen table or the generator
+ *                 fails here); a catalogue with a part appended to every family gives the same
+ *                 figures; the weights hold over many seeds (wheelchair about 1 in 20, headwear
+ *                 about 1 in 5, glasses and beard about 1 in 4, every other family spread over
+ *                 all its ids); the pattern's second colour is never the base.
+ * Depends on:     vitest
+ * Source:         new in the kit.
+ */
+import { describe, expect, it, vi } from 'vitest';
+
+import { FIGURE_FIELDS, type FigurePart } from './figureCatalogue.js';
+import { figureCode } from './figureCode.js';
+import { randomFigure } from './figureRandom.js';
+
+// Version 1's figures for these seeds, pinned: a member's figure never changes.
+const PINNED: Readonly<Record<string, string>> = {
+  '1': '110d39702362002d00n',
+  '42': '10130041219a001c00j',
+  'user-1000': '101346700367000900j',
+  'd3b07384-d9a0-4c1f-9d2e-0123456789ab': '101408e03698000300i',
+};
+
+const SEEDS = Array.from({ length: 4000 }, (_, i) => `seed-${String(i)}`);
+const share = (hit: (s: ReturnType<typeof randomFigure>) => boolean): number =>
+  SEEDS.filter((seed) => hit(randomFigure(seed))).length / SEEDS.length;
+
+describe('randomFigure', () => {
+  it('gives the pinned figure for fixed seeds', () => {
+    const drawn = Object.fromEntries(
+      Object.keys(PINNED).map((seed) => [seed, figureCode(randomFigure(seed))]),
+    );
+    expect(drawn).toEqual(PINNED);
+  });
+
+  it('stays the same when a part is appended to every family', async () => {
+    vi.resetModules();
+    vi.doMock('./figureCatalogue.js', async (original) => {
+      const real = await original<Record<string, unknown>>();
+      const grown = Object.fromEntries(
+        Object.entries(real).map(([name, value]) => [
+          name,
+          Array.isArray(value) && name !== 'FIGURE_FIELDS'
+            ? [...(value as FigurePart[]), { id: value.length, key: 'new', name: 'New' }]
+            : value,
+        ]),
+      );
+      return grown;
+    });
+    const fresh = await import('./figureRandom.js');
+    for (const seed of [...Object.keys(PINNED), ...SEEDS.slice(0, 200)]) {
+      expect(fresh.randomFigure(seed)).toEqual(randomFigure(seed));
+    }
+    vi.doUnmock('./figureCatalogue.js');
+    vi.resetModules();
+  });
+
+  it('is calm: a wheelchair 1 in 20, headwear 1 in 5, glasses and a beard 1 in 4', () => {
+    expect(share((s) => s.wheelchair === 1)).toBeCloseTo(0.05, 1);
+    expect(share((s) => s.headwear !== 0)).toBeCloseTo(0.2, 1);
+    expect(share((s) => s.glasses !== 0)).toBeCloseTo(0.25, 1);
+    expect(share((s) => s.beard !== 0)).toBeCloseTo(0.25, 1);
+    // Weighted families still use every one of their parts.
+    expect(new Set(SEEDS.map((seed) => randomFigure(seed).headwear)).size).toBe(6);
+  });
+
+  it('spreads every other family over all its ids, item "none" included', () => {
+    const weighted = new Set(['wheelchair', 'headwear', 'glasses', 'beard']);
+    const figures = SEEDS.map((seed) => randomFigure(seed));
+    for (const [field, family] of FIGURE_FIELDS) {
+      if (weighted.has(field)) continue;
+      const counts = family.map((p) => figures.filter((f) => f[field] === p.id).length);
+      const fair = figures.length / family.length;
+      // Each id within 35 % of its fair share (the second colour has 15 of 16 per base).
+      for (const count of counts) expect(Math.abs(count - fair) / fair).toBeLessThan(0.35);
+    }
+  });
+
+  it('never gives the pattern a second colour equal to its base', () => {
+    for (const seed of SEEDS) {
+      const spec = randomFigure(seed);
+      expect(spec.topSecondColour).not.toBe(spec.topColour);
+    }
+  });
+});

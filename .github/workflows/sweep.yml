@@ -15,6 +15,11 @@
 name: Sweep
 
 on:
+  # TEMPORARY (v0.56.0 proof only): a new workflow cannot be dispatched before it is on master.
+  # Removed in the next commit.
+  push:
+    branches: [feat/v0.56.0]
+    paths: [.github/workflows/sweep.yml]
   workflow_dispatch:
     inputs:
       branch:

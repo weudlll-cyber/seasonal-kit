@@ -7,6 +7,12 @@ applies it.
 
 ## [Unreleased]
 
+## [0.56.0] - 2026-12-07
+
+Four items (owner release decision of 2026-12-07): the sweep in parts fixed (both SC-N35 findings) and
+proved on GitHub, the check tiers as one shared rule, knip as a nightly report, and bullets in prose
+lists.
+
 ### Added
 
 - **Check tiers** (K150). `docs/HANDBOOK.md` "Check tiers" is the one rule the games follow for what runs
@@ -49,6 +55,23 @@ applies it.
   and returns 0. Proved on GitHub by the kit's own `.github/workflows/sweep.yml` (three parts over the
   showcase, `pnpm sweep`, `showcase/sweep-parts.spec.ts`), whose summary also checks that every screen was
   walked exactly once.
+
+### Migration, per game
+
+A minor release before 1.0.0; nothing a game must change to keep building. One line per item (detail in
+docs/ADOPTION.md):
+
+- **Sweep in parts** ("The sweep in parts", since v0.56.0): add
+  `PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ strategy.job-index }}.zip` to the sweep step's `env`; a game
+  that divided its walks itself (Seasonal Cases, `e2e/sweepPart.ts`) deletes that file, calls `sweep` for
+  every screen again and drops `shard: ''`.
+- **Check tiers** ("The check tiers"): copy the four tiers into `CLAUDE.md`; in `ci.yml` add the job
+  `changes` (the kit's `changes.yml`) and gate the full jobs on `docs_only` and the image job on `image`.
+- **knip** ("knip, nightly"): add `knip` pinned, copy `docs/templates/knip.json` and `knip.yml`, teach
+  the config the game's own entry points; never a pull request check.
+- **Lists in prose** (HANDBOOK "The frameless look"): with `@seasonal/kit/plain.css` loaded, a `ul`/`ol`
+  without a class shows its markers again even under a reset; a list meant bare takes a class or
+  `role="list"`. Compare images may show bullets returning on text pages: that is the fix.
 
 ## [0.55.0] - 2026-12-06
 
@@ -3186,7 +3209,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.55.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.56.0...HEAD
+[0.56.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.55.0...v0.56.0
 [0.55.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.54.0...v0.55.0
 [0.54.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.53.0...v0.54.0
 [0.53.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.52.1...v0.53.0

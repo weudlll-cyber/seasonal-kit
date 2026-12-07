@@ -42,11 +42,12 @@ failures=0
 ok() { printf '  ok   %s\n' "$1"; }
 bad() { printf '  FAIL %s\n' "$1"; failures=$((failures + 1)); }
 # check <what> <section> <pattern>: the section's answer holds the pattern (an extended regex).
+# grep reads a here-string, not a pipe: under pipefail an early `grep -q` could fail the pipe (SC2337).
 check() {
-  if section "$2" | grep -Eq -- "$3"; then ok "$1"; else bad "$1: $(section "$2" | tr '\n' ' ')"; fi
+  if grep -Eq -- "$3" <<< "$(section "$2")"; then ok "$1"; else bad "$1: $(section "$2" | tr '\n' ' ')"; fi
 }
 refute() {
-  if section "$2" | grep -Eq -- "$3"; then bad "$1: $(section "$2" | tr '\n' ' ')"; else ok "$1"; fi
+  if grep -Eq -- "$3" <<< "$(section "$2")"; then bad "$1: $(section "$2" | tr '\n' ' ')"; else ok "$1"; fi
 }
 section() { awk -v want="== $1" '$0 == want {on=1; next} /^== /{on=0} on' "$work/answers"; }
 

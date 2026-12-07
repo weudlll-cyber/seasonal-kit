@@ -7,6 +7,13 @@ applies it.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The ops tests pass shellcheck 0.12.0** (Renovate #152). `ops/test/website-route.test.sh` gives `grep -q`
+  a here-string instead of a pipe (SC2337: under pipefail an early exit could fail the pipe and turn a match
+  into a miss); `ops/test/admin.test.sh` copies with `cp -R` (SC2336) and guards `$work` in its `rm -rf`
+  (SC2115). Tests only; nothing a game installs changes.
+
 ## [0.56.0] - 2026-12-07
 
 Four items (owner release decision of 2026-12-07): the sweep in parts fixed (both SC-N35 findings) and

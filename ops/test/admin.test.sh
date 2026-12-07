@@ -22,7 +22,7 @@ trap 'rm -rf "$work"' EXIT
 chmod 0755 "$work"
 # A copy anyone may read: the check without root runs it, and a CI checkout lies in a home
 # folder that other users cannot enter.
-cp -r "$kit/ops" "$work/ops"
+cp -R "$kit/ops" "$work/ops"
 chmod -R a+rX "$work/ops"
 export W=$work LOG=$work/calls
 
@@ -131,7 +131,7 @@ EOF
 
 # A fresh server with the environments prod and staging.
 fresh() {
-  rm -rf "$work/srv" "$work"/fail.* "$LOG"
+  rm -rf "${work:?}/srv" "${work:?}"/fail.* "$LOG"
   mkdir -p "$work/srv/etc" "$work/srv/state" "$work/srv/opt" "$work/srv/units" "$work/srv/routes"
   local env
   for env in prod staging; do

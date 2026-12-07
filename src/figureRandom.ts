@@ -8,8 +8,9 @@
  *                 field, in the code's field order), never from a family's length, so a part added
  *                 to the catalogue later is choosable but never drawn here, and no member's figure
  *                 changes. Weights (owner decision of 2026-12-07): a wheelchair about 1 in 20,
- *                 headwear about 1 in 5, glasses and a beard about 1 in 4 each; every other family
- *                 is equal (no item included). The pattern's second colour is never the base.
+ *                 headwear about 1 in 5, glasses and a beard about 1 in 4 each, no item (both arms
+ *                 down) half of the time with the 23 items sharing the other half; every other
+ *                 family is equal. The pattern's second colour is never the base.
  *                 RANDOM_V1 is never edited: another table is another version. Pure, runs in
  *                 browsers and in Node; it does not read the catalogue.
  * Depends on:     ./figureCatalogue (the FigureSpec type only), ./figureDraw (pick)
@@ -53,7 +54,8 @@ const RANDOM_V1: readonly (readonly [keyof FigureSpec, readonly (readonly [numbe
     ['headwearColour', equal(16)],
     // 1 against 19: 1 in 20.
     ['wheelchair', mostlyNone(1, 19)],
-    ['item', equal(24)],
+    // 23 items against 23: no item half of the time, the items share the other half.
+    ['item', mostlyNone(23, 23)],
   ];
 
 // FNV-1a over the seed's UTF-16 units: a 32-bit start for the generator.

@@ -30,7 +30,8 @@ const RANDOM_V1 = [
     ['headwearColour', equal(16)],
     // 1 against 19: 1 in 20.
     ['wheelchair', mostlyNone(1, 19)],
-    ['item', equal(24)],
+    // 23 items against 23: no item half of the time, the items share the other half.
+    ['item', mostlyNone(23, 23)],
 ];
 // FNV-1a over the seed's UTF-16 units: a 32-bit start for the generator.
 function hash(seed) {

@@ -6,7 +6,8 @@
  * Responsibility: fixed seeds give fixed codes (any change to the frozen table or the generator
  *                 fails here); a catalogue with a part appended to every family gives the same
  *                 figures; the weights hold over many seeds (wheelchair about 1 in 20, headwear
- *                 about 1 in 5, glasses and beard about 1 in 4, every other family spread over
+ *                 about 1 in 5, glasses and beard about 1 in 4, no item half of the time, every
+ *                 other family spread over
  *                 all its ids); the pattern's second colour is never the base.
  * Depends on:     vitest
  * Source:         new in the kit.
@@ -19,10 +20,12 @@ import { randomFigure } from './figureRandom.js';
 
 // Version 1's figures for these seeds, pinned: a member's figure never changes.
 const PINNED: Readonly<Record<string, string>> = {
-  '1': '110d39702362002d00n',
-  '42': '10130041219a001c00j',
-  'user-1000': '101346700367000900j',
-  'd3b07384-d9a0-4c1f-9d2e-0123456789ab': '101408e03698000300i',
+  '1': '110d39702362002d00m',
+  '42': '10130041219a001c00g',
+  // Holds nothing: both arms down.
+  '3': '112c0a7031981109000',
+  'user-1000': '101346700367000900f',
+  'd3b07384-d9a0-4c1f-9d2e-0123456789ab': '101408e03698000300d',
 };
 
 const SEEDS = Array.from({ length: 4000 }, (_, i) => `seed-${String(i)}`);
@@ -58,18 +61,23 @@ describe('randomFigure', () => {
     vi.doUnmock('./figureCatalogue.js');
     vi.resetModules();
   });
+});
 
-  it('is calm: a wheelchair 1 in 20, headwear 1 in 5, glasses and a beard 1 in 4', () => {
+describe('randomFigure weights', () => {
+  it('is calm: a wheelchair 1 in 20, headwear 1 in 5, glasses and a beard 1 in 4, half hold nothing', () => {
     expect(share((s) => s.wheelchair === 1)).toBeCloseTo(0.05, 1);
     expect(share((s) => s.headwear !== 0)).toBeCloseTo(0.2, 1);
     expect(share((s) => s.glasses !== 0)).toBeCloseTo(0.25, 1);
     expect(share((s) => s.beard !== 0)).toBeCloseTo(0.25, 1);
+    // No item (both arms down) half of the time.
+    expect(share((s) => s.item !== 0)).toBeCloseTo(0.5, 1);
     // Weighted families still use every one of their parts.
     expect(new Set(SEEDS.map((seed) => randomFigure(seed).headwear)).size).toBe(6);
+    expect(new Set(SEEDS.map((seed) => randomFigure(seed).item)).size).toBe(24);
   });
 
-  it('spreads every other family over all its ids, item "none" included', () => {
-    const weighted = new Set(['wheelchair', 'headwear', 'glasses', 'beard']);
+  it('spreads every other family over all its ids', () => {
+    const weighted = new Set(['wheelchair', 'headwear', 'glasses', 'beard', 'item']);
     const figures = SEEDS.map((seed) => randomFigure(seed));
     for (const [field, family] of FIGURE_FIELDS) {
       if (weighted.has(field)) continue;

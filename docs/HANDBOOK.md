@@ -599,6 +599,12 @@ space, small captions and thin lines, with no box around its parts.
   the divider is a thin line above each row after the first. A name moves to the next line as a whole, never
   broken inside. It lies in a `ScrollBox` as it is, and the fade shows below it. A game that shortens its names
   does so itself. The tokens are `--sk-list-row-height`, `-gap`, `-height-dense`, `-gap-dense` and `--sk-list-divider`.
+- **Lists in prose keep their bullets (since v0.56.0, every game):** an ordinary `<ul>` or `<ol>` in text (no class,
+  no role, not in a `nav`) shows its markers in both themes: disc (circle one level in), decimal, in the text's
+  colour, with 1.5em of room. `plain.css` sets this above a reset of the bare elements
+  (`ul, ol { list-style: none; padding: 0 }`), because a page of help or rules whose list lost its bullets reads
+  as run-on text (the website's bot pages, 2026-12-06). A list that is a component has a class and its own look;
+  `.sk-plain-list` keeps no markers. A list a game wants bare without a class of its own takes `role="list"`.
 - **The bare panel (K149):** `class="sk-panel sk-panel--bare"` (also with `--inset`): a layout box with no border,
   ground, radius, shadow or side padding. `ResultFrame frameless` (K144) takes off the same things, so the result and
   a bare panel look alike.

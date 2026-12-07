@@ -3,8 +3,9 @@
  * @brief  The frameless look's parts on one page, in both themes (v0.55.0): `?screen=plain`.
  *
  * Responsibility: the glossy balls (five tones, both faces, three sizes), the caption, the plain
- *                 list at the normal and the dense pitch (one with a long name, one in a ScrollBox)
- *                 and a bare panel beside a framed one. ./plain.spec.ts measures it. Never shipped.
+ *                 list at the normal and the dense pitch (one with a long name, one in a ScrollBox),
+ *                 a bare panel beside a framed one, and lists in prose with their markers
+ *                 (`#prose`, v0.56.0). ./plain.spec.ts measures it. Never shipped.
  * Source:         new in the kit.
  */
 import type { ReactElement } from 'react';
@@ -70,6 +71,22 @@ export function PlainScreen(): ReactElement {
           ))}
         </ul>
       </ScrollBox>
+      <section id="prose">
+        <p>A list in prose keeps its markers:</p>
+        <ul>
+          <li>
+            Bullets in both themes
+            <ul>
+              <li>a circle inside a list</li>
+            </ul>
+          </li>
+          <li>in the text’s colour</li>
+        </ul>
+        <ol>
+          <li>First</li>
+          <li>Second</li>
+        </ol>
+      </section>
       <div style={{ display: 'flex', gap: 16 }}>
         <div id="framed" className="sk-panel">
           Framed

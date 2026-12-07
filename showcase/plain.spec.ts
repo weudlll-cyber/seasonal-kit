@@ -8,7 +8,9 @@
  *                 uppercase, muted and at the text floor; the dense list's rows are 24 px high with
  *                 2 px between them, the normal one's 36 px with 4 px, a name moves down as a
  *                 whole; a list in a ScrollBox still shows "More below"; a bare panel has no
- *                 border, ground, radius or shadow, a framed one still has them.
+ *                 border, ground, radius or shadow, a framed one still has them; lists in prose
+ *                 keep disc, circle and decimal markers in the text's colour, with room, under a
+ *                 game's reset of every list, while the plain list has none (v0.56.0).
  * Depends on:     @playwright/test, ./PlainScreen.tsx
  * Source:         new in the kit.
  */
@@ -151,6 +153,44 @@ for (const theme of ['light', 'dark']) {
   test(`lists: inside a ScrollBox the fade still shows, ${theme}`, async ({ page }) => {
     await open(page, 'desktop', theme);
     await expect(page.locator('#boxed')).toHaveAttribute('data-sk-more', 'true');
+  });
+
+  test(`prose lists keep their markers under a game's reset, ${theme} (v0.56.0)`, async ({
+    page,
+  }) => {
+    await open(page, 'desktop', theme);
+    // What a game's CSS reset does to every list; the kit's rule must outweigh it.
+    await page.addStyleTag({ content: 'ul, ol { list-style: none; margin: 0; padding: 0; }' });
+    const look = await page.evaluate(() => {
+      const of = (selector: string) => {
+        const li = document.querySelector(selector) as Element;
+        const list = li.parentElement as Element;
+        return {
+          type: getComputedStyle(list).listStyleType,
+          room: parseFloat(getComputedStyle(list).paddingInlineStart),
+          marker: getComputedStyle(li, '::marker').color,
+          text: getComputedStyle(li).color,
+        };
+      };
+      return {
+        bullets: of('#prose > ul > li'),
+        circles: of('#prose ul ul > li'),
+        numbers: of('#prose > ol > li'),
+        plain: getComputedStyle(document.querySelector('#normal') as Element).listStyleType,
+      };
+    });
+    expect([look.bullets.type, look.circles.type, look.numbers.type]).toEqual([
+      'disc',
+      'circle',
+      'decimal',
+    ]);
+    for (const list of [look.bullets, look.circles, look.numbers]) {
+      // Room for the marker inside the page, in the text's own (visible) colour.
+      expect(list.room).toBeGreaterThanOrEqual(20);
+      expect(list.marker).toBe(list.text);
+      expect(list.marker).not.toMatch(/rgba\(0, 0, 0, 0\)$/);
+    }
+    expect(look.plain).toBe('none');
   });
 
   test(`panel: bare has no frame, framed still has one, ${theme}`, async ({ page }) => {

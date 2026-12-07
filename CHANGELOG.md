@@ -7,6 +7,14 @@ applies it.
 
 ## [Unreleased]
 
+### Added
+
+- **Lists in prose keep their bullets.** `@seasonal/kit/plain.css`: a `ul` or `ol` without a class or role,
+  outside a `nav`, keeps disc (circle one level in) or decimal markers, outside its text with 1.5em of
+  room, in the text's colour, in both themes, also under a game's reset of every list. `.sk-plain-list`
+  and every list with a class keep their own look. The showcase's `?screen=plain` has a `#prose` section;
+  `showcase/plain.spec.ts` checks it in both themes under such a reset, `tests/plain-css.test.ts` the rule.
+
 ### Fixed
 
 - **The sweep in parts** (Seasonal Cases' findings SC-N35, 2026-12-07). `docs/templates/sweep.yml`: each

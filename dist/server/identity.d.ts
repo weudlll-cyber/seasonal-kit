@@ -10,6 +10,7 @@ export interface IdentityHeaders {
     readonly testersOnly: string;
     readonly steps: string;
     readonly guest: string;
+    readonly figure?: string;
 }
 export declare const IDENTITY_HEADERS: IdentityHeaders;
 export interface WebsiteIdentity {
@@ -23,6 +24,7 @@ export interface WebsiteIdentity {
     readonly testersOnly: boolean;
     readonly steps: readonly Step[];
     readonly badSteps: boolean;
+    readonly figure?: string;
 }
 export type RequestHeaders = Readonly<Record<string, HeaderValue>>;
 export declare function isWebsiteGuest(headers: RequestHeaders, names?: IdentityHeaders): boolean;

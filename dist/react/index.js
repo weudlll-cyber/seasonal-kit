@@ -8,6 +8,7 @@
  *                 website's chat frame, the hooks a game's own chat room reports arrivals with and
  *                 reads the dock's sight from,
  *                 the frames a game fills (the start card and the result), the season icons, the
+ *                 player figure (`Figure`, K153), the
  *                 round's focus mode: the game bar, its panels, full screen and the phase strip;
  *                 and the shared app header (K21). The development sign-in is its own entry
  *                 (`@seasonal/kit/react/dev`, ./dev), so a production bundle never holds it. React
@@ -33,6 +34,7 @@ export { usePanels } from './usePanels.js';
 export { ResultFrame } from './ResultFrame.js';
 export { SeasonIcon } from './SeasonIcon.js';
 export { Ball } from './Ball.js';
+export { Figure } from './Figure.js';
 export { StartCard } from './StartCard.js';
 export { TestBadge, TestersOnlyNotice, TestRoundSwitch, } from './TestRound.js';
 export { ThemeToggle, useShownTheme, useTheme } from './theme.js';

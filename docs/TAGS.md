@@ -79,3 +79,4 @@ itself names the hash); what a version changes is in the
 | v0.54.0 | 2026-12-06 | `bfcede7`     | the chat strip's height a game sets (K142), start title follows the height, More below as a fade (K143), frameless result (K144), stand-ins follow the theme, sweep in parts (K145) |
 | v0.55.0 | 2026-12-06 | `8fe9c4c`     | the frameless look, opt-in: glossy Ball (K146), sk-caption (K147), sk-plain-list (K148), sk-panel--bare (K149)                                                                      |
 | v0.56.0 | 2026-12-07 | merge of #151 | the sweep in parts fixed (SC-N35), check tiers (K150), knip nightly (K151), bullets in prose lists (K152)                                                                           |
+| v0.57.0 | 2026-12-07 | merge of #155 | the player figure (K153), the ops tests pass shellcheck 0.12.0                                                                                                                      |

@@ -667,6 +667,53 @@ space, small captions and thin lines, with no box around its parts.
 - **What stays the game's:** the draw machine, a card's cells, the ball rain, rank moves and medals, the type
   scale beyond the caption, and the game's own colours (Bingo's violet).
 
+## The player figure (K153)
+
+Owner decisions of 2026-12-07, for the website profile and every game. A figure is a small person the kit
+draws as SVG from a short code: no uploaded picture, no image file, no gender asked or stored.
+
+- **Showing it:** `import { Figure } from '@seasonal/kit/react'` and
+  `<Figure code={identity.figure} fallbackSeed={identity.subject} name="Walter's figure" size={64} />`. `size` is the
+  height (CSS px or any CSS length); the width follows the view. `decorative` hides it from a screen reader where
+  the player's name stands beside it. Without React, `figureSvg(spec, { view })` from `@seasonal/kit` gives the SVG
+  string (it also runs in Node, on the website's server).
+- **Bust or full:** `view="bust"` is the head, hair, beard, glasses, headwear and the shoulders with the top, square,
+  for lists and chat (24, 32 or 48 px). `view="full"` (the default) is the whole figure, 3:4, with arms, legs, held
+  item and wheelchair (64 px and up).
+- **The header and the fallback:** at sign-in the website sends the code in `X-Acting-User-Figure`; the kit's
+  `identityFrom` keeps it as `identity.figure` only when `parseFigure` accepts it. Absent or invalid is no figure,
+  never no identity: the game then passes `fallbackSeed` (the website user id) and `Figure` draws
+  `randomFigure(user id)`, the same figure every time, also after the catalogue grows: it draws from a frozen table of its own (parts added later are never drawn at random) and with weights, so random figures are calm (a wheelchair about 1 in 20, headwear 1 in 5, glasses and a beard 1 in 4, and half of them hold nothing). Without a seed an invalid code draws nothing.
+- **The code:** only `[0-9a-z]`, a fixed length per version, the first character the version (version 1: 19
+  characters). `figureCode(spec)` writes it, `parseFigure(code)` reads it strictly (anything else is `undefined`,
+  never a throw). Part ids are append-only, so a stored code stays valid; the catalogue (`FIGURE_BODIES`,
+  `FIGURE_ITEMS`, `FIGURE_CLOTHING`, …) gives every part's id, key and English name for a picker.
+- **The expression override:** `expression="laugh"` (or `smile`, `wink`, `cool`) shows another expression for a
+  moment, e.g. when the player wins; only the face changes. `pose` is `'default'` only for now.
+- **The groups and pivots (built for animation later):** each moving part is its own `<g>` with
+  `class="sk-fig-<name>"`, `data-sk-part="<name>"`, its pivot (the joint, in the full view's 120 x 160 units) in
+  `data-sk-pivot` and `transform="translate(pivot) rotate(turn)"`, so the group's own drawing has the joint at 0 0.
+  Left and right as seen.
+
+  | Group                                               | Pivot                                                       |
+  | --------------------------------------------------- | ----------------------------------------------------------- |
+  | `figure` (the whole)                                | none, for a jump: add a translation                         |
+  | `head`                                              | the neck, 60 54                                             |
+  | `face` (inside `head`)                              | the head's centre, 0 -20                                    |
+  | `arm-left`, `arm-right` (sleeve, hand, held `item`) | the shoulder: 49.5 61 and 70.5 61 slim, 44.5 and 75.5 broad |
+  | `item` (inside the raised arm)                      | the hand, 0 38                                              |
+  | `leg-left`, `leg-right`                             | the hip: 53.5 and 66.5 slim, 51.5 and 68.5 broad, at y 98   |
+  | `seated-leg-left`, `seated-leg-right`               | the hip, 57.5 100 and 62.5 100 (thigh forward, shin down)   |
+  | `wheelchair` (side view)                            | the seat's middle, 60 104                                   |
+
+  A later motion (wave, cheer with both arms, nod, jump, walk) only changes a group's rotation or adds a
+  translation; it never redraws the figure. Any motion respects `prefers-reduced-motion`: the figure then stands
+  still. `Figure` draws the SVG as an `<img>` today (no HTML set from a string); the animation task draws it inline
+  so the groups can move (BACKLOG 144).
+
+- **Light and dark:** every shape has a dark outline and the whole figure a light rim, so it reads on both themes;
+  the face lines are dark on the five lighter skin tones and light on the three darker ones (3:1 or more, tested).
+
 ## Test rounds (K139)
 
 Owner decisions of 2026-12-03, for every game. A test round lets the owner try the real game while it is public, and before it is.

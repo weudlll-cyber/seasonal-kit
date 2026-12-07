@@ -37,6 +37,19 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   reports surviving mutants, never a pull request check. Done when: the kit has a nightly workflow
   and a template for the games, as knip has (K151), and its first report is read.
 
+- **143. Player figure** (K153, owner decisions of 2026-12-07). Released in v0.57.0: the catalogue,
+  the code, the random figure, the SVG with its groups and pivots, `Figure`, the sign-in header and the showcase's
+  Figures screen. The owner looked at it and approved it, and it is released (v0.57.0). Done when: the website hands the code to the
+  games (`X-Acting-User-Figure`, the website's own task).
+- **144. Figure animations** (K153). Wave, cheer with both arms, nod, jump and walk, moving only the figure's groups
+  around their pivots (HANDBOOK "The player figure"); `Figure` then draws the SVG inline instead of as an `<img>`.
+  Under `prefers-reduced-motion` the figure stands still. Done when: the owner has decided which motion shows
+  when, and the kit has it with tests.
+- **145. Season items to win for the figure.** Items a player wins in a season, shown on the figure. Done when: the
+  owner has decided first the rules for who gets what, and the kit draws them with append-only ids.
+- **146. Season ring around the figure in season games.** A ring in the season's colour around the figure in a
+  season game. Done when: the owner has decided its look, and the kit has it with tests in both themes.
+
 ## Part two — closed
 
 - **Delivery proof** (2026-11-20). A git dependency on a tag works with committed `dist/` and no

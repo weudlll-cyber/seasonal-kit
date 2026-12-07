@@ -17,7 +17,9 @@
  *                 - whether the e-mail is verified, whether the member may host this game and,
  *                   since v0.50.0 (K139), whether they are a tester for it and whether the game
  *                   is testers-only ("Coming soon"): each exactly "true", else false;
- *                 - the steps (./steps).
+ *                 - the steps (./steps);
+ *                 - since K153 the player figure: `x-acting-user-figure`, kept only when
+ *                   `parseFigure` accepts it; absent or invalid is no figure, never no identity.
  *                 Node joins a repeated header into one string ("a, b"); a list (from
  *                 `headersDistinct`) counts as missing. The exact-value rules above make a joined
  *                 repeat fail closed: it never adds a role or a flag. `mappedRoles` gives the
@@ -47,6 +49,7 @@
  */
 import { createHash } from 'node:crypto';
 
+import { parseFigure } from '../figureCode.js';
 import { stepsFrom, type Step, type StepsMode } from './steps.js';
 import { secretMatches, trustedPeers, type HeaderValue } from './trust.js';
 import { UTF8 } from './utf8.js';
@@ -61,6 +64,8 @@ export interface IdentityHeaders {
   readonly testersOnly: string;
   readonly steps: string;
   readonly guest: string;
+  // Optional, so names a game passes today stay valid (K153); the contract's by default.
+  readonly figure?: string;
 }
 
 // The contract's names, lower case as Node gives request headers.
@@ -74,6 +79,7 @@ export const IDENTITY_HEADERS: IdentityHeaders = {
   testersOnly: 'x-game-testers-only',
   steps: 'x-acting-user-steps',
   guest: 'x-acting-guest',
+  figure: 'x-acting-user-figure',
 };
 
 export interface WebsiteIdentity {
@@ -91,6 +97,8 @@ export interface WebsiteIdentity {
   readonly steps: readonly Step[];
   // The steps header was there but no valid list (a game may log it once).
   readonly badSteps: boolean;
+  // The player figure's code, when the website sent a valid one (K153).
+  readonly figure?: string;
 }
 
 // A request's headers as Node gives them (`req.headers`). Named so it never hides the global
@@ -154,7 +162,7 @@ const isSubject = (subject: string): boolean =>
   SUBJECT.test(subject) && Number.isSafeInteger(Number(subject));
 
 // Header names as Node gives them: lower case (v0.8.0 pass, review 1, finding 9).
-function lowerNames(names: IdentityHeaders): IdentityHeaders {
+function lowerNames(names: IdentityHeaders): Required<IdentityHeaders> {
   return {
     id: names.id.toLowerCase(),
     name: names.name.toLowerCase(),
@@ -165,6 +173,7 @@ function lowerNames(names: IdentityHeaders): IdentityHeaders {
     testersOnly: names.testersOnly.toLowerCase(),
     steps: names.steps.toLowerCase(),
     guest: names.guest.toLowerCase(),
+    figure: (names.figure ?? 'x-acting-user-figure').toLowerCase(),
   };
 }
 
@@ -195,6 +204,7 @@ export function identityFrom(
   const roles = rolesOf(headers[n.roles]);
   if (subject === undefined || !isSubject(subject) || !websiteName || roles === null) return null;
   const checked = stepsFrom(one(headers[n.steps]), steps);
+  const figure = one(headers[n.figure]);
   return {
     subject,
     // Never cut inside a surrogate pair (v0.8.0 pass, review 2, finding 7).
@@ -207,6 +217,7 @@ export function identityFrom(
     testersOnly: isTrue(headers[n.testersOnly]),
     steps: checked.steps,
     badSteps: checked.bad,
+    ...(figure !== undefined && parseFigure(figure) !== undefined ? { figure } : {}),
   };
 }
 

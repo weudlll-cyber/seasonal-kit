@@ -982,6 +982,16 @@ the version is 0.55.0; `exports` names `./ball.css` and `./plain.css`; the React
 the caption are in the CSS. Both passed (on Windows). The release asset's checksum is again
 `69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`: the ops bundle did not change.
 
+## v0.56.0, with pnpm and npm (2026-12-07, the tag itself)
+
+Two scratch consumers in the system's temp folder, one with pnpm and one with npm 11.19.0, both with
+`ignore-scripts=true`, installed `#v0.56.0` (merge `b8eff0f`) with React 19.3.1 and Vite 8.4.1 (no later patch
+than the kit's own exists; npm reported no `ERESOLVE`) and ran a script against the installed package: the
+version is 0.56.0; `dist/testing/sweepShard.js` counts the units across calls (one call per unit, part 2 of 3
+gets only the second unit, SC-N35); `css/plain.css` keeps the prose lists' disc, circle and decimal markers.
+Both passed (on Windows) and were deleted afterwards. The release asset's checksum is again
+`69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`: the ops bundle did not change.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

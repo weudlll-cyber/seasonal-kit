@@ -37,9 +37,9 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   reports surviving mutants, never a pull request check. Done when: the kit has a nightly workflow
   and a template for the games, as knip has (K151), and its first report is read.
 
-- **143. Player figure** (K153, owner decisions of 2026-12-07). Built on `feat/player-figure`: the catalogue,
+- **143. Player figure** (K153, owner decisions of 2026-12-07). Released in v0.57.0: the catalogue,
   the code, the random figure, the SVG with its groups and pivots, `Figure`, the sign-in header and the showcase's
-  Figures screen. Done when: the owner has looked at it, it is released, and the website hands the code to the
+  Figures screen. The owner looked at it and approved it, and it is released (v0.57.0). Done when: the website hands the code to the
   games (`X-Acting-User-Figure`, the website's own task).
 - **144. Figure animations** (K153). Wave, cheer with both arms, nod, jump and walk, moving only the figure's groups
   around their pivots (HANDBOOK "The player figure"); `Figure` then draws the SVG inline instead of as an `<img>`.

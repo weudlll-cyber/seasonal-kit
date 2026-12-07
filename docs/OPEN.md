@@ -9,8 +9,8 @@ The short page over [BACKLOG.md](BACKLOG.md) part one, in order.
   uses them (the chat frame's link, the dock's arrivals and `DockedScreen` are closed).
 - 14\. Framing a host chat from another https origin (T412): deferred, decided 2026-11-23.
 - 142\. Nightly mutation testing: planned for the next release (check tiers, K150).
-- 143\. Player figure (K153): built on `feat/player-figure`, waiting for the owner's look, the release and the
-  website's header.
+- 143\. Player figure (K153): released in v0.57.0; open until the website hands the code to the games
+  (`X-Acting-User-Figure`, the website's own task).
 - 144\. Figure animations: wave, cheer, nod, jump, walk; reduced motion stands still.
 - 145\. Season items to win for the figure: the owner decides the rules first.
 - 146\. Season ring around the figure in season games.

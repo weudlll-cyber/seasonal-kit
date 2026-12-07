@@ -7,6 +7,10 @@ applies it.
 
 ## [Unreleased]
 
+## [0.57.0] - 2026-12-07
+
+The player figure (owner release decision of 2026-12-07), and the ops tests' shellcheck 0.12.0 fix.
+
 ### Added
 
 - **The player figure** (K153, owner decisions of 2026-12-07). A small person drawn by the kit as SVG for the
@@ -15,14 +19,15 @@ applies it.
   `FIGURE_BOTTOMS`, `FIGURE_PATTERNS`, `FIGURE_CLOTHING`, `FIGURE_SKINS`, `FIGURE_HEADS`, `FIGURE_EXPRESSIONS`,
   `FIGURE_HAIRS`, `FIGURE_HAIR_COLOURS`, `FIGURE_BEARDS`, `FIGURE_GLASSES`, `FIGURE_HEADWEAR`,
   `FIGURE_WHEELCHAIRS`, `FIGURE_ITEMS`), `figureCode` and the strict `parseFigure` (version 1: 19 characters of
-  `[0-9a-z]`), the deterministic `randomFigure(seed)` (weighted, calm, and drawn from a frozen table of its own so a
-  member's random figure never changes when the catalogue grows) and `figureSvg(spec, { view: 'full' | 'bust', expression,
-pose })`, built from tables and numbers only. Each moving part is its own group with its pivot at the joint,
-  for animation later. From `@seasonal/kit/react`: `<Figure code | spec name view size decorative fallbackSeed
-expression pose />`. From `@seasonal/kit/server`: `identityFrom` reads the optional `X-Acting-User-Figure`
-  header into `identity.figure` when `parseFigure` accepts it (absent or invalid: no figure, the member signs in
-  as before); `IdentityHeaders.figure` is optional, so a game's own header names stay valid. The showcase has a
-  Figures screen (`?screen=figures`, `showcase/figures.spec.ts`).
+  `[0-9a-z]`), the deterministic `randomFigure(seed)` (weighted, calm, and drawn from a frozen table of its own
+  so a member's random figure never changes when the catalogue grows; half of the random figures hold nothing)
+  and `figureSvg(spec, { view: 'full' | 'bust', expression, pose })`, built from tables and numbers only. Each
+  moving part is its own group with its pivot at the joint, for animation later. From `@seasonal/kit/react`:
+  `<Figure code | spec name view size decorative fallbackSeed expression pose />`. From `@seasonal/kit/server`:
+  `identityFrom` reads the optional `X-Acting-User-Figure` header into `identity.figure` when `parseFigure`
+  accepts it (absent or invalid: no figure, the member signs in as before); `IdentityHeaders.figure` is
+  optional, so a game's own header names stay valid. The showcase has a Figures screen (`?screen=figures`,
+  `showcase/figures.spec.ts`).
 
 ### Fixed
 
@@ -30,6 +35,12 @@ expression pose />`. From `@seasonal/kit/server`: `identityFrom` reads the optio
   a here-string instead of a pipe (SC2337: under pipefail an early exit could fail the pipe and turn a match
   into a miss); `ops/test/admin.test.sh` copies with `cp -R` (SC2336) and guards `$work` in its `rm -rf`
   (SC2115). Tests only; nothing a game installs changes.
+
+### Migration, per game
+
+A minor release before 1.0.0; nothing a game must change to keep building. To show a player's figure, render
+`<Figure code={identity.figure} fallbackSeed={identity.subject} name="…" />` (HANDBOOK "The player figure");
+until the website sends `X-Acting-User-Figure`, every member gets their random figure.
 
 ## [0.56.0] - 2026-12-07
 
@@ -3233,7 +3244,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.56.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.57.0...HEAD
+[0.57.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.56.0...v0.57.0
 [0.56.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.55.0...v0.56.0
 [0.55.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.54.0...v0.55.0
 [0.54.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.53.0...v0.54.0

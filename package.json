@@ -86,6 +86,7 @@
     "showcase": "vite --config showcase/vite.config.ts",
     "showcase:build": "vite build --config showcase/vite.config.ts",
     "showcase:test": "playwright test",
+    "sweep": "playwright test showcase/sweep-parts.spec.ts",
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
   },
   "devDependencies": {

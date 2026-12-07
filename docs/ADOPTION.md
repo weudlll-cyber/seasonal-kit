@@ -1073,6 +1073,18 @@ whole walk, and the summary job shows every finding of every part. Parts are fas
 in GitHub minutes. A game whose sweep runs in minutes stays with one part: leave `SK_SWEEP_SHARD`
 unset and keep its old workflow.
 
+Since v0.56.0 (SC-N35), two fixes:
+
+- **The blob's name.** A copy made from the v0.54.0 or v0.55.0 template has every part write
+  `blob-report/report.zip`, so the summary's merge fails ("invalid block type"). Add to the sweep
+  step's `env`: `PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ strategy.job-index }}.zip`.
+- **A spec that calls `sweep` once per screen** is now parted by the kit: it counts the screens over
+  all calls of the process. A game that divided its walks itself drops its workaround: Seasonal
+  Cases deletes `e2e/sweepPart.ts`, calls `sweep` for every screen again (no `takesWalk` guard) and
+  removes `shard: ''` from the options, so the kit's part applies; its `walked.txt` may stay as its
+  own record. The spec must make its calls in one test (or tests of one worker, in order) and run
+  without retries, so every part counts the same calls.
+
 ## Checking the ops bundle's pin (every game that pins it, since v0.49.1)
 
 A game that pins the ops bundle's checksum (`SK_OPS_SHA256`, OPERATIONS "The ops bundle") checks

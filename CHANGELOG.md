@@ -7,6 +7,17 @@ applies it.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The sweep in parts** (Seasonal Cases' findings SC-N35, 2026-12-07). `docs/templates/sweep.yml`: each
+  part names its blob `report-<job index>.zip` (`PLAYWRIGHT_BLOB_OUTPUT_NAME`), so the summary's merge no
+  longer fails on one `report.zip` written over the others. `src/testing/sweepShard.ts`: the units are
+  counted over every `sweep` call of the process, so a spec that calls `sweep` once per screen is parted
+  too (it was all in part 1, and parts 2 to n were refused); a call with nothing in its part walks nothing
+  and returns 0. Proved on GitHub by the kit's own `.github/workflows/sweep.yml` (three parts over the
+  showcase, `pnpm sweep`, `showcase/sweep-parts.spec.ts`), whose summary also checks that every screen was
+  walked exactly once.
+
 ## [0.55.0] - 2026-12-06
 
 The shareable parts of Seasonal Bingo Royale's arena look (its branch `feat/arena-look` at `1acb90d`), as

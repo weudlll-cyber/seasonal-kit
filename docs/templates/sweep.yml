@@ -16,8 +16,12 @@
 #                 merges the parts' blob reports into one report and one list of findings, and is red
 #                 where any part is. Parts make the sweep faster, not cheaper: every part installs and
 #                 starts the stack again, so the minutes added together are more than one run's.
-#                 Three parts are the kit's advice; with fewer screens than parts a part has none and
-#                 the sweep refuses it, so never more parts than screens.
+#                 Three parts are the kit's advice. The units are counted over all the spec's
+#                 `sweep` calls (since v0.56.0), so a spec that calls `sweep` once per screen is
+#                 parted as well; a part with no unit walks nothing and passes, so never more parts
+#                 than screens. Each part's blob has a name of its own
+#                 (`PLAYWRIGHT_BLOB_OUTPUT_NAME`, since v0.56.0): with one name for all, the merged
+#                 download keeps one part's zip over the others' and the merge fails (SC-N35).
 # A game changes: the cron minute (its own, so the games do not start together), what its sweep
 #                 needs before it runs (a database service, secrets of a test environment only),
 #                 the script `sweep` (the sweep's spec alone, under Playwright, so the reporter
@@ -95,6 +99,8 @@ jobs:
         env:
           SK_SWEEP_CHECKS: ${{ inputs.checks }}
           SK_SWEEP_SHARD: ${{ matrix.shard }}
+          # One blob name per part: the summary downloads them all into one folder.
+          PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ strategy.job-index }}.zip
         run: |
           if [[ -n $SK_SWEEP_CHECKS && ! $SK_SWEEP_CHECKS =~ ^(probe|floors|axe|contrast)(,(probe|floors|axe|contrast))*$ ]]; then
             echo 'checks is a comma list of probe, floors, axe, contrast.' >&2

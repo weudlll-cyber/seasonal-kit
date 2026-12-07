@@ -147,7 +147,7 @@ export async function sweep(page, screens, options) {
     if (screens.length === 0 || looks.length === 0)
         throw new Error('the sweep has nothing to see');
     const checks = checksOf(options.checks, options.axe !== false);
-    // One part of the walk (`shard`, or SK_SWEEP_SHARD through env), else all of it.
+    // One part (`shard`, or SK_SWEEP_SHARD), counted over the process's calls; none may fall here.
     const units = shardUnits(unitsOf(screens), options.shard ?? process.env['SK_SWEEP_SHARD']);
     const walked = units.flat();
     // A floor no look checks would pass for ever; a run that leaves the floors out checks none.

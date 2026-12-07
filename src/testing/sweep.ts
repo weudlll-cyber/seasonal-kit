@@ -28,7 +28,7 @@
  *                 checks (./sweepChecks: `probe`, `floors`, `axe`, `contrast`; the full run when
  *                 unset), and screens that carry one `shared` setup (./sweepShare `sharedSetup`) are
  *                 looked at from one run of it. Since v0.54.0 `shard: 'i/n'` (or SK_SWEEP_SHARD)
- *                 walks one part of the units (./sweepShard), for parallel CI jobs.
+ *                 walks one part of the units (./sweepShard; since v0.56.0 over all calls), for CI.
  * Depends on:     ./probe, ./screens, ./sweepAxe, ./sweepChecks, ./sweepFloors, ./sweepMotion,
  *                 ./sweepShard, ./sweepShare;
  *                 @playwright/test (types)
@@ -284,7 +284,7 @@ export async function sweep(
   // Nothing to look at would pass every time.
   if (screens.length === 0 || looks.length === 0) throw new Error('the sweep has nothing to see');
   const checks = checksOf(options.checks, options.axe !== false);
-  // One part of the walk (`shard`, or SK_SWEEP_SHARD through env), else all of it.
+  // One part (`shard`, or SK_SWEEP_SHARD), counted over the process's calls; none may fall here.
   const units = shardUnits(unitsOf(screens), options.shard ?? process.env['SK_SWEEP_SHARD']);
   const walked = units.flat();
   // A floor no look checks would pass for ever; a run that leaves the floors out checks none.

@@ -7,6 +7,10 @@ applies it.
 
 ## [Unreleased]
 
+### Docs
+
+- No game-own rule for a window size or text size (K155, owner decision 2026-12-08): HANDBOOK and DECISIONS.
+
 ## [0.57.1] - 2026-12-08
 
 A security patch: the website route copies and clears every identity header the website sends.

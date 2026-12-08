@@ -992,6 +992,19 @@ gets only the second unit, SC-N35); `css/plain.css` keeps the prose lists' disc,
 Both passed (on Windows) and were deleted afterwards. The release asset's checksum is again
 `69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`: the ops bundle did not change.
 
+## v0.57.0, with pnpm and npm (2026-12-07, the tag itself)
+
+Two scratch consumers in the system's temp folder, one with pnpm and one with npm 11.19.0, both with
+`ignore-scripts=true`, installed `#v0.57.0` (merge `1b8f4a0`) with React 19.3.1 and Vite 8.4.1 (no later patch
+than the kit's own exists; npm reported no `ERESOLVE`) and ran a script against the installed package: the
+version is 0.57.0; `@seasonal/kit` exports `figureCode`, `parseFigure`, `randomFigure`, `figureSvg` and the
+catalogue, with their `.d.ts`; `randomFigure('1')` and `randomFigure('3')` give the pinned codes
+`110d39702362002d00m` and `112c0a7031981109000`; "Olive" is `#b09a62`; `figureSvg` draws the `wheelchair` group;
+`parseFigure('<script>')` is `undefined`; `@seasonal/kit/react` exports `Figure`; the server's `identityFrom`
+keeps a valid `x-acting-user-figure` as `figure` and signs a member with an invalid one in without it. Both passed
+(on Windows) and were deleted afterwards. The release asset's checksum is again
+`69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`: the ops bundle did not change.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

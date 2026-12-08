@@ -1114,6 +1114,46 @@ imported (a game's own tool, a file a compose service runs) before reading its f
 code; then fix the real ones in changes of their own. It never becomes a check of a pull request
 (K151). A game without `apps/*` or `packages/*` workspaces deletes those two keys.
 
+## The player figure (every game, since v0.57.0)
+
+The rule is HANDBOOK "The player figure" (K153). What a game changes:
+
+- **The route:** the figure arrives at sign-in in `X-Acting-User-Figure`. The kit's route passes it from
+  v0.57.1 on (the next section); a game on v0.57.0 with the default list does not get it yet.
+- **Reading it:** `identityFrom` (or `websiteSignInCheck`) keeps it as `identity.figure` only when
+  `parseFigure` accepts it; a game reads nothing else and never parses the header itself. Absent or invalid is
+  no figure, never no identity: the member signs in as before.
+- **Storing it:** the game keeps `identity.figure` with the member's account (the code, at most 19
+  characters of `[0-9a-z]`, never a drawing) and updates it at each sign-in, as it does the name. A stored
+  code read back is checked with `parseFigure` again.
+- **The fallback:** without a stored code the game draws `randomFigure(String(website user id))`, which
+  `<Figure fallbackSeed={identity.subject} />` does by itself: the same figure for the member on every
+  game and the website, now and after the catalogue grows.
+- **Drawing it:** only with `<Figure>` (`@seasonal/kit/react`) or `figureSvg` (`@seasonal/kit`); a game
+  draws no figure of its own and puts no code into markup itself.
+- **Bust or full:** `view="bust"` in small places (lists, chat, the scoreboard: 24, 32 or 48 px),
+  `view="full"` where there is room (a profile, a winner's screen: 64 px and up).
+- **Its name:** where the player's name stands next to it, `decorative` (hidden from screen readers);
+  where the figure stands alone, `name="<player>'s figure"`, its accessible name.
+
+## The identity headers in the route (every game, since v0.57.1)
+
+A security fix (Bingo, Seasonal Cases SC-N41 and Mini Games, 2026-12-08). Up to v0.57.0 the route
+(`ops/lib/website-route.sh`) copied and cleared only seven identity headers, so a browser could send
+`X-Acting-User-Can-Test: true` (tester rights in a game that reads `canTest`), `X-Game-Testers-Only: false`
+(past "Coming soon") or `X-Acting-User-Figure` to the game beside the proxy secret. Since v0.57.1 the
+route's list is every header `identityFrom` reads (ten; tests/route-headers.test.ts keeps the two equal),
+and a game's own `SK_ROUTE_IDENTITY_HEADERS` that leaves one out is refused: the installer stops and
+names the missing headers.
+
+- **A game on the default list** (no `SK_ROUTE_IDENTITY_HEADERS`): adopt v0.57.1, nothing else.
+- **A game with its own list** (Bingo's `ops/lib/websiteApply.sh`, any other): add
+  `X-Acting-User-Can-Test`, `X-Acting-User-Figure` and `X-Game-Testers-Only`, or drop its own list for
+  the default; the installer's refusal names any still missing.
+- **A game that runs on a server:** after adopting, run its installer's route step again (the route file
+  is written at install time, so the fix reaches the website's proxy only then), and check through the
+  website that a forged `X-Acting-User-Can-Test` no longer reaches the game.
+
 ## Checking the ops bundle's pin (every game that pins it, since v0.49.1)
 
 A game that pins the ops bundle's checksum (`SK_OPS_SHA256`, OPERATIONS "The ops bundle") checks

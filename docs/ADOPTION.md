@@ -1105,6 +1105,21 @@ The rule is HANDBOOK "Check tiers" (K150). What a game changes:
   and scans the image every night. The job names stay, so branch protection needs no change: a
   skipped job satisfies a required check.
 
+## The check sheet (every game, K156)
+
+The rule is HANDBOOK "The check sheet" (K156, owner decision of 2026-12-09). It needs no kit version. What
+a game keeps:
+
+- **`docs/HOW-TO-CHECK.md`:** the exact, copyable command for every check and helper the game uses, one per
+  line, each with when, what it touches (database, port), rough duration, output and how to read a failure:
+  the local preview, sign-in as host and as player, a test round, lint, format, typecheck, the fast tests of
+  one file, one browser spec in one browser, the sweep, `sk-compare`, screenshots, the audit, waiting for CI
+  and reading a red run's failing part. The kit's own sheet ([HOW-TO-CHECK.md](HOW-TO-CHECK.md)) shows the
+  shape.
+- **`CLAUDE.md`:** links the sheet; says to read it before the first check of every task, to write what had
+  to be searched into it in the same commit, and that a sheet that does not answer is its defect; every doc
+  reference in it points to a file that exists.
+
 ## knip, nightly (every game, since v0.56.0)
 
 Add `knip` as a devDependency, pinned exactly; copy `docs/templates/knip.json` to the repository's

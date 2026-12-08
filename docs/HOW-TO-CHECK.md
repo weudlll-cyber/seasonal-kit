@@ -1,0 +1,210 @@
+# How to check the kit
+
+The exact command for every check and helper the kit uses, so a session does not have to work them out
+(K156, owner decision of 2026-12-09). **Read this sheet before the first check of every task.** Whenever a
+check had to be searched, guessed or retried, write the way that worked into this sheet in the same commit.
+A run that searches for something this sheet already answers shows a defect of the sheet: fix the sheet.
+
+What runs where is HANDBOOK [Check tiers](HANDBOOK.md#check-tiers-since-v0560-k150) (K150): locally only
+the first group below; the full checks run on GitHub. Every command is one command: no `&&`, `||`, `;`
+or pipe (the command guard blocks them, CLAUDE.md "Command guard"). Long output goes to a file under
+`logs/` (git-ignored) with `> logs/<name>.log 2>&1`, and only its failing part is read (grep or tail).
+
+Each entry: the command; **when** to use it; what it **touches**; rough **time**; where the **output**
+goes and how to read a **failure**; and its status: "verified <date>" (run as written that day, on the
+owner's Windows PC under Git Bash) or "not yet verified".
+
+## Every change, locally
+
+**Lint the touched files**
+
+    pnpm exec eslint <files> --max-warnings 0
+
+When: every change to `.ts`, `.tsx`, `.mjs` or `.js`. Touches: nothing. Time: a few seconds. Output: silent
+when clean; a failure names file:line and the rule (file ≤ 300 lines, function ≤ 60, complexity ≤ 12 are
+rules here too). Verified 2026-12-09.
+
+**Format check of the touched files**
+
+    pnpm exec prettier --check <files>
+
+When: every change, Markdown included. Touches: nothing. Time: a few seconds. Fix with
+`pnpm exec prettier --write <files>` (the pre-commit hook runs the same on staged files). Output: "All
+matched files use Prettier code style!" or the files that differ. Verified 2026-12-09.
+
+**Typecheck**
+
+    pnpm typecheck
+
+When: every change to TypeScript. Touches: nothing. Time: under a minute. Output: only the `tsc` line when
+clean; a failure is `file(line,col): error TS…`. Verified 2026-12-09.
+
+**The fast tests of one file or a few**
+
+    pnpm exec vitest run <test files> --reporter=dot
+
+When: every change, the test files of what changed. Find them first (Glob `src/**/<name>*.test.ts` and
+`tests/*.test.ts`): a test does not always share its source file's name (the figure's drawing is tested in
+`src/figure.test.ts`, there is no `src/figureSvg.test.ts`; vitest then says "No test files found"). Touches:
+nothing; tests never write the development database (K125). Time: seconds (two files, 106 tests: 4 s).
+Output: one dot per test; a failure prints the test, the expected and the received value. Verified
+2026-12-09. The full run with coverage (`pnpm test`) is GitHub's (`verify`), never local.
+
+**The build**
+
+    pnpm build
+
+When: before every report, and in every change to `src/` (`dist/` is committed; CI fails where it differs
+from the source). Touches: `dist/`. Time: under a minute. Output: only the `tsc` line when clean. Verified
+2026-12-09.
+
+**The dependency audit** (K132)
+
+    pnpm audit --audit-level high
+
+When: before a task's first push and after every red security job; fix what it reports in the same push.
+Touches: nothing (asks the registry). Time: about 10 s. Output: "No known vulnerabilities found" or the
+advisories. Verified 2026-12-09.
+
+**One browser spec in one browser**
+
+    pnpm exec playwright test showcase/<name>.spec.ts --reporter=dot
+
+When: only when the change touches what that spec checks; never the whole suite locally. Touches: builds the
+showcase into `showcase/dist/` and serves it on port 4317 (`strictPort`: a preview still running on 4317
+stops it; on Windows its Vite child outlives a stopped task, so find the process on the port and stop it
+by its PID). Chromium only (`playwright.config.ts`). Time: about a minute. Output: a failure prints the
+assertion and the spec line; its trace and pictures go to `test-results/` (git-ignored). Not yet verified.
+
+**The showcase to look at**
+
+    pnpm showcase
+
+When: to look at a part by hand, not as a check. Touches: a Vite dev server (it prints its address). Time:
+runs until stopped; stop only this process. Not yet verified.
+
+## On GitHub
+
+**Waiting for the pull request's checks**
+
+    gh pr checks <n> --watch
+
+When: once at the end of a chain and before every merge, never between pieces. Right after the first push
+it can answer "no checks reported": run it once more, the runs start a few seconds later. Output: the job
+table until every check ends; exit code 0 when green. Verified 2026-12-08 (PR #157).
+
+**Waiting for one run**
+
+    gh run watch <run id> --exit-status
+
+When: a run on `master` after a merge, or a workflow without a PR. Output: the jobs and steps until the end.
+Verified 2026-12-08 (run 48176383301). Find the run id with:
+
+    gh run list --branch master --limit 3
+
+When: after every merge, to see CI and CodeQL on the merge commit. Verified 2026-12-09.
+
+**Reading only the failing part of a red run**
+
+    gh run view <run id> --log-failed > logs/run-<run id>.log
+
+Then search it (Grep the file for `Error`, `FAIL`, `✘`, or read its tail); never read the whole log. Not
+yet verified.
+
+**The full checks of a pull request**: `pnpm verify` (format, lint, typecheck, all tests with coverage at
+95 % or more) and the showcase (`pnpm showcase:test`, every component in 5 viewports and 2 themes) run in
+CI's `verify` and `showcase` jobs. Not run locally (K150), unless a red run's log cannot explain the failure.
+
+**The dry image test**: `.github/workflows/release-image-dry-test.yml` runs on a pull request that touches
+`release-image.yml`, itself or `.github/test-image/`; it builds the test image with `dry_run: true` and
+proves nothing was pushed, signed or tagged. It cannot run locally. See its runs with
+`gh run list --workflow release-image-dry-test.yml --limit 3`. Not yet verified.
+
+## The sweep
+
+**One part locally** (only to reproduce a red part; the full sweep is GitHub's)
+
+    SK_SWEEP_SHARD=1/3 pnpm sweep
+
+Touches: the showcase on port 4317, as the browser spec above. Time: several minutes a part. Output: a
+finding names the screen, size, font, theme and check. Not yet verified.
+
+**A targeted re-check** after a fix: only the checks the fix can change, through the workflow's `checks`
+input (a comma list of `probe`, `floors`, `axe`, `contrast`; empty is the full run):
+
+    gh workflow run sweep.yml --ref <branch> -f checks=probe,floors
+
+The sizes and themes of a re-check are options of `sweep()` in the spec (HANDBOOK "A screen meant to fit",
+the re-check row). The workflow runs three parts and a `summary` job that merges them; its report is the
+`sweep-report` artifact. It also runs nightly on `master`. Not yet verified.
+
+## sk-compare on a game checkout (K140)
+
+Run in the game's own folder, on its adoption branch with the new kit installed (the game's checkout, never
+the kit's):
+
+    pnpm exec sk-compare --game <game> --build "pnpm build" --run "<capture command that names the spec file>"
+
+When: a kit adoption, before the owner looks at the pictures (HANDBOOK "Before/after images of a kit
+adoption"). Touches: a plain temporary clone of `--base` (default `origin/master`) under
+`<temp>/SeasonalCompareClone/<game>`, never a git worktree; the game's stand-in and test database, never its
+development database; pictures in `C:\Users\<owner>\SeasonalCompare\<game>\<kit version>\`. Time: the game's
+build twice plus two capture runs. Output: the folder and the count of changed screens. Name the spec file in
+`--run`: a filter by name (`--project=screens compare`) copies no capture spec into the base, whose run then
+walks the whole project and ends "old has no captures.json" (Seasonal Cases SC-N42); otherwise give
+`--capture <files>`. `--help` prints every option (verified 2026-12-09, `node dist/testing/compareCli.js
+--help`). After the merge:
+
+    pnpm exec sk-compare --clean <game>
+
+It deletes the game's folder (and `SeasonalCompare` when empty) and the clone, and ends non-zero naming what
+is left. Not yet verified.
+
+## The ops tests
+
+The ops tests are bash for Linux and run in CI's `ops` job (`.github/workflows/ci.yml`, with shellcheck
+first). **They do not run on Windows under Git Bash**: on 2026-12-09 `bash ops/test/operator.test.sh` failed
+its three terminal checks (no terminal) and `bash ops/test/image.test.sh` its "no cosign" check (a bare
+`PATH` cannot load bash's libraries), both from the environment, not the scripts. Read a red `ops` job's
+failing step instead (`gh run view <id> --log-failed`). Each prints `ok` or `FAIL` per check and ends with
+the count of failures.
+
+    bash ops/test/website-route.test.sh
+
+The route file in the real nginx and Caddy (docker), the forged identity headers included (K154). Linux with
+docker only.
+
+    bash ops/test/backup.test.sh
+
+Back up, drill and restore on a real PostgreSQL (docker, `age`). Linux only.
+
+`backup-url`, `backup-units`, `operator`, `image` and `ops-bundle` (`bash ops/test/<name>.test.sh`) use
+stand-ins only; `admin` and `host-baseline` need `sudo`. The PC backup pull is Pester 5 under `pwsh`
+(`Invoke-Pester -Path ops/test/pull-backups.Tests.ps1 -CI`); the owner's PC has an older Pester (it
+refused `-Output` on 2026-12-09), so it runs in CI only. CI's own form,
+`pwsh -NoProfile -Command "Import-Module Pester -MinimumVersion 5.0; Invoke-Pester …"`, is blocked by the
+command guard locally (the `;`). Not yet verified, except as above.
+
+## Nightly and before a release
+
+**knip** (K151, report only)
+
+    pnpm exec knip --reporter compact
+
+When: nightly (`.github/workflows/knip.yml`) and before a release; never as a check of a pull request. A
+finding is fixed in a change of its own, or `knip.json` learns why it is none. Time: under a minute. Output:
+the unused files, exports and dependencies; exit code 1 when there are any. Verified 2026-12-09 (three unused
+exports in `src/figureBody.ts` and `src/figureHead.ts`).
+
+**The release** follows [RELEASING.md](RELEASING.md) step by step: version, CHANGELOG, `pnpm build` and
+`dist/`, the PR, `gh pr merge --merge --delete-branch` with the owner's approval, the annotated tag on the
+merge commit (`git tag -a vX.Y.Z <merge commit> -m "vX.Y.Z: <one line>"`, `git push origin vX.Y.Z`), the
+ops bundle (`bash scripts/ops-bundle.sh vX.Y.Z <folder>`) attached with `gh release create`, CI and
+CodeQL on the merge commit, and the delivery proof (DELIVERY.md). Not yet verified as a whole.
+
+**Only `master` is left on origin** after a merge:
+
+    git ls-remote --heads origin
+
+Output: one line per branch; besides `master` only Renovate's open branches (and, during an unattended
+night, its sheet branch). Verified 2026-12-09.

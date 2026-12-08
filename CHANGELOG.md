@@ -10,6 +10,9 @@ applies it.
 ### Docs
 
 - No game-own rule for a window size or text size (K155, owner decision 2026-12-08): HANDBOOK and DECISIONS.
+- Every repository keeps `docs/HOW-TO-CHECK.md`, the exact command for every check, read before the first
+  check of a task and corrected whenever a check had to be searched (K156, owner decision 2026-12-09):
+  HANDBOOK, ADOPTION, DECISIONS, CLAUDE.md, and the kit's own sheet.
 
 ## [0.57.1] - 2026-12-08
 

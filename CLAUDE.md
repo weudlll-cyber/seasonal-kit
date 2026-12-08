@@ -54,6 +54,12 @@ locally, per pull request, nightly and before production is docs/HANDBOOK.md "Ch
 (DECISIONS K150): the single source; the rules below are the kit's part of it. Sabotage proofs only
 for the security tests it names.
 
+The check sheet, [docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md) (DECISIONS K156, owner decision of 2026-12-09):
+
+- Read it before the first check of every task.
+- What had to be searched, guessed or retried is written into it in the same commit.
+- A sheet that does not answer is a defect of the sheet: fix the sheet.
+
 Owner decision of 2026-11-25 (DECISIONS K82), for every Seasonal project:
 
 1. Locally, before each push: the fast tests of the changed files, with the dot reporter, so a

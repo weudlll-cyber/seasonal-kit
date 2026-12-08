@@ -7,6 +7,29 @@ applies it.
 
 ## [Unreleased]
 
+## [0.57.1] - 2026-12-08
+
+A security patch: the website route copies and clears every identity header the website sends.
+
+### Security
+
+- **The route clears every identity header a browser sends** (K154; Bingo, Seasonal Cases SC-N41 and Mini
+  Games, 2026-12-08). `ops/lib/website-route.sh` copied and cleared only seven identity headers, so a browser
+  could send `X-Acting-User-Can-Test: true` (tester rights in a game that reads `canTest`),
+  `X-Game-Testers-Only: false` (past "Coming soon") or `X-Acting-User-Figure` to the game beside the proxy
+  secret. Its default list is now every header `identityFrom` reads (ten), kept equal by
+  `tests/route-headers.test.ts`; a game's own `SK_ROUTE_IDENTITY_HEADERS` that leaves one out is refused and
+  the missing headers are named; header names are taken in any case. `ops/test/website-route.test.sh` forges
+  all ten in nginx and Caddy, on every path and on both sign-in answers, from a list of its own.
+
+### Migration, per game
+
+Nothing in the npm package changes. Each game that installs the route (docs/ADOPTION.md "The identity headers
+in the route"): on the default list, adopt v0.57.1; with its own `SK_ROUTE_IDENTITY_HEADERS` (Bingo), add
+`X-Acting-User-Can-Test`, `X-Acting-User-Figure` and `X-Game-Testers-Only` or drop the list; on a server,
+run the installer's route step again after adopting. ADOPTION also has the player figure's steps
+("The player figure", v0.57.0).
+
 ## [0.57.0] - 2026-12-07
 
 The player figure (owner release decision of 2026-12-07), and the ops tests' shellcheck 0.12.0 fix.
@@ -3244,7 +3267,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.57.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.57.1...HEAD
+[0.57.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.57.0...v0.57.1
 [0.57.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.56.0...v0.57.0
 [0.56.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.55.0...v0.56.0
 [0.55.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.54.0...v0.55.0

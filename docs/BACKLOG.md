@@ -428,3 +428,10 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   two or three lines was cut at 32 px, and the docked third row lay under the call slot. Closed by
   v0.50.1: the floor is the real height of the first three rows, and the sweep measures it with no
   size list (`usePlacingsFloor`, `sweepResult.ts`, `showcase/resultColumn.spec.ts`).
+- **147. The route let a browser send identity headers it did not list** (Bingo, Seasonal Cases
+  SC-N41 and Mini Games, 2026-12-08): `ops/lib/website-route.sh` copied and cleared seven headers, so
+  `X-Acting-User-Can-Test`, `X-Acting-User-Figure` and `X-Game-Testers-Only` passed from the browser to
+  the game beside the proxy secret. Closed by v0.57.1: the route's list is every header `identityFrom`
+  reads (`tests/route-headers.test.ts` keeps them equal), a game's own list that leaves one out is
+  refused, and `ops/test/website-route.test.sh` forges all ten in nginx and Caddy (K154; games:
+  ADOPTION "The identity headers in the route").

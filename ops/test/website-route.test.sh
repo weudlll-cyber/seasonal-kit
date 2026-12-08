@@ -11,7 +11,11 @@
 #                 website (authorize) and app in the same container prove what reaches whom: forged
 #                 identity headers and secrets are cleared, only the sign-in route carries the
 #                 identity and the secret, the website never sees the secret, its session cookie
-#                 never reaches the app, a refusal goes to the login route, metrics are 404. Also:
+#                 never reaches the app, a refusal goes to the login route, metrics are 404; since
+#                 v0.57.1, every one of the website's ten identity headers (its own list here, not
+#                 the route's) is cleared when the browser sends it on any path and comes from the
+#                 website's answer on the sign-in route, and a game's own list that leaves one out
+#                 is refused with its name. Also:
 #                 settings that could add a directive are refused, the comments name the trusted
 #                 range and why metrics are refused, and a file the proxy refuses is
 #                 taken back. Run: NGINX_IMAGE=… CADDY_IMAGE=… bash ops/test/website-route.test.sh
@@ -51,12 +55,35 @@ refute() {
 }
 section() { awk -v want="== $1" '$0 == want {on=1; next} /^== /{on=0} on' "$work/answers"; }
 
+# The website's identity headers, written out here on purpose and not taken from the route's own
+# list: a header the route leaves out must turn this test red (since v0.57.1, the sabotage proof).
+# tests/route-headers.test.ts keeps this list equal to identity.ts and to the route's.
+ALL_IDENTITY='X-Acting-User-Id X-Acting-User X-Acting-User-Roles X-Acting-User-Email-Verified
+X-Acting-User-Can-Host X-Acting-User-Can-Test X-Acting-User-Steps X-Acting-User-Figure
+X-Acting-Guest X-Game-Testers-Only'
+# The headers besides Id and Guest, whose values the checks above already name.
+OTHERS=$(printf '%s' "$ALL_IDENTITY" | tr -s ' \n' '\n' | grep -v -x -e X-Acting-User-Id -e X-Acting-Guest)
+lower() { printf '%s' "$1" | tr 'A-Z-' 'a-z_'; }
+# fill <file> <site> <echo>: the stand-ins' @SITE@ and @ECHO@ lines filled in.
+fill() {
+  local text
+  text=$(<"$1")
+  text=${text//@SITE@/$2}
+  printf '%s\n' "${text//@ECHO@/$3}" >"$1"
+}
+
 export SK_ROUTE_GAME=mini-games SK_ROUTE_BASE=/games/mini-games
 export SK_ROUTE_SECRET_HEADER=X-Smg-Proxy-Secret SK_ROUTE_SECRET=test-only-proxy-secret
 export SK_ROUTE_APP=127.0.0.1:8082 SK_ROUTE_WEBSITE=127.0.0.1:8081
 
 # The requests, raw, so no client adds or hides a header; run inside the proxy's container.
-cat >"$work/probe.sh" <<'EOF'
+# `reqf <name> <path> <header>…` is `req` with every identity header added, each "forged".
+{
+  printf 'reqf() {\n  set -- "$@"'
+  for h in $ALL_IDENTITY; do printf ' "%s: forged"' "$h"; done
+  printf '\n  req "$@"\n}\n'
+} >"$work/probe.sh"
+cat >>"$work/probe.sh" <<'EOF'
 req() {
   name=$1 path=$2
   shift 2
@@ -74,6 +101,9 @@ req refused "$b/auth/website?next=%2Fx" "Cookie: se.sid=banned"
 req metrics $b/metrics
 req bare $b
 req site /page
+reqf forgedother $b/api
+reqf forgedguest $b/auth/website
+reqf forgedmember $b/auth/website "Cookie: se.sid=member"
 EOF
 
 run_checks() {
@@ -88,6 +118,17 @@ run_checks() {
   check "the website's own pages are untouched" site '^site$'
   # The stand-in website answers 500 if the secret reaches it, so no sign-in may be a 500.
   refute 'the website never receives the secret' member '^HTTP/1\.[01] 500'
+  # Every identity header the browser sends is cleared on every path; on the sign-in route each
+  # one the website answers reaches the app with the website's value (since v0.57.1).
+  refute 'every forged identity header is cleared on other paths' forgedother 'forged'
+  refute "every forged identity header is cleared on a guest's sign-in" forgedguest 'forged'
+  refute "every forged identity header is cleared on a member's sign-in" forgedmember 'forged'
+  check "the forged member still gets the website's id" forgedmember 'id=42 guest= '
+  local h
+  for h in $OTHERS; do
+    check "$h comes from the website's answer" forgedmember "hdr $(lower "$h")=site( |$)"
+    refute "$h is not invented for a guest" forgedguest "hdr $(lower "$h")=[^ ]"
+  done
 }
 
 # in_proxy <image> <command> <host file>:<container path>…: runs the proxy with the files, and
@@ -104,6 +145,8 @@ in_proxy() {
 echo nginx
 mkdir -p "$work/seasonal/routes"
 sk_route_nginx >"$work/seasonal/routes/mini-games.conf"
+# The stand-in website answers every other identity header for a member (@SITE@) and the app
+# echoes them all (@ECHO@); both are filled in after the quoted text.
 cat >"$work/nginx.conf" <<'EOF'
 error_log stderr crit;
 events {}
@@ -117,9 +160,11 @@ http {
       if ($http_cookie ~ "se\.sid=banned") { return 403; }
       set $member "";
       set $guest "true";
-      if ($http_cookie ~ "se\.sid=member") { set $member 42; set $guest ""; }
+      set $site "";
+      if ($http_cookie ~ "se\.sid=member") { set $member 42; set $guest ""; set $site "site"; }
       add_header X-Acting-User-Id $member always;
       add_header X-Acting-Guest $guest always;
+@SITE@
       return 204;
     }
   }
@@ -127,7 +172,8 @@ http {
     listen 127.0.0.1:8082;
     location / {
       default_type text/plain;
-      return 200 "id=$http_x_acting_user_id guest=$http_x_acting_guest secret=$http_x_smg_proxy_secret cookie=$http_cookie";
+      return 200 "id=$http_x_acting_user_id guest=$http_x_acting_guest secret=$http_x_smg_proxy_secret cookie=$http_cookie
+@ECHO@";
     }
   }
   server {
@@ -137,6 +183,12 @@ http {
   }
 }
 EOF
+site='' echo=''
+for h in $OTHERS; do
+  site+="      add_header $h \$site always;"$'\n'
+  echo+="hdr $(lower "$h")=\$http_$(lower "$h") "
+done
+fill "$work/nginx.conf" "${site%$'\n'}" "$echo"
 in_proxy "$NGINX_IMAGE" 'nginx -t -q && nginx && sh /probe.sh' \
   "$work/nginx.conf:/etc/nginx/nginx.conf" "$work/seasonal:/etc/seasonal" "$work/probe.sh:/probe.sh"
 run_checks
@@ -159,13 +211,15 @@ cat >"$work/caddy/Caddyfile" <<'EOF'
 		respond @banned 403
 		@member header_regexp Cookie se\.sid=member
 		header @member X-Acting-User-Id 42
+@SITE@
 		respond @member 204
 		header X-Acting-Guest true
 		respond 204
 	}
 }
 :8082 {
-	respond "id={header.X-Acting-User-Id} guest={header.X-Acting-Guest} secret={header.X-Smg-Proxy-Secret} cookie={header.Cookie}" 200
+	respond "id={header.X-Acting-User-Id} guest={header.X-Acting-Guest} secret={header.X-Smg-Proxy-Secret} cookie={header.Cookie}
+@ECHO@" 200
 }
 :8080 {
 	import /etc/caddy/routes/*.caddy
@@ -174,6 +228,12 @@ cat >"$work/caddy/Caddyfile" <<'EOF'
 	}
 }
 EOF
+site='' echo=''
+for h in $OTHERS; do
+  site+=$'\t\t'"header @member $h site"$'\n'
+  echo+="hdr $(lower "$h")={header.$h} "
+done
+fill "$work/caddy/Caddyfile" "${site%$'\n'}" "$echo"
 in_proxy "$CADDY_IMAGE" 'caddy start --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 && sleep 1 && sh /probe.sh' \
   "$work/caddy/Caddyfile:/etc/caddy/Caddyfile" "$work/caddy/routes:/etc/caddy/routes" "$work/probe.sh:/probe.sh"
 run_checks
@@ -185,6 +245,24 @@ for setting in 'SK_ROUTE_SECRET=a"; return 200;' 'SK_ROUTE_APP=127.0.0.1:1;evil'
   if out=$( (export "${setting?}"; sk_route_nginx) 2>&1); then bad "refused: ${setting%%=*}"; else
     if [[ $out == *"test-only-proxy-secret"* ]]; then bad "the refusal of ${setting%%=*} says the secret"; else ok "refused: ${setting%%=*}"; fi
   fi
+done
+
+echo 'a game list of its own'
+# Missing one of the website's headers is refused and names it (since v0.57.1); every name but
+# in other case, plus one of the game's own, passes.
+for gone in X-Acting-User-Can-Test X-Acting-User-Figure X-Game-Testers-Only; do
+  list=$(printf '%s' "$ALL_IDENTITY" | tr -s ' \n' '\n' | grep -v -x -e "$gone" | tr '\n' ' ')
+  for proxy in nginx caddy; do
+    if out=$(SK_ROUTE_IDENTITY_HEADERS=$list "sk_route_$proxy" 2>&1); then bad "$proxy: a list without $gone is refused"; else
+      if [[ $out == *"leaves out $gone"* ]]; then ok "$proxy: a list without $gone is refused and names it"; else bad "$proxy: the refusal names $gone: $out"; fi
+    fi
+  done
+done
+own="${ALL_IDENTITY,,} X-Game-Own"
+for proxy in nginx caddy; do
+  if out=$(SK_ROUTE_IDENTITY_HEADERS=$own "sk_route_$proxy" 2>&1) && [[ $out == *X-Game-Own* ]]; then
+    ok "$proxy: a full list of its own, with an extra header, is written"
+  else bad "$proxy: a full list of its own: $out"; fi
 done
 
 echo comments

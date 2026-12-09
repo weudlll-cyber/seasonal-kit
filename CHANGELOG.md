@@ -7,6 +7,40 @@ applies it.
 
 ## [Unreleased]
 
+## [0.59.0] - 2026-12-09
+
+Every shared switch point in root-font steps (K167; owner decision of 2026-12-09, on Bingo's sweep 48378286077).
+
+### Changed
+
+- **The phone layout and every other shared switch point follow the root font** (K167). Bingo's sweep on
+  v0.58.0 had 73 findings at the 32 px root font: a 1280 x 720 window at 32 px kept the desktop layout and the fit
+  hit its 0.6 floor. The same points, no new one (K155), now measured in rem (the px value at a 16 px root font
+  divided by 16): the phone under 56.25 rem wide or in portrait, its steps at 40, 37.5, 25 and 22.5 rem, the low
+  strip under 47.5 rem high, the phone's open chat at 40 rem high, "Signed in as" from 100 rem, the result's two
+  columns from 56.25 rem. One function, `src/viewMarks.ts`, decides from the window's size and the computed root
+  font size, on load, resize and `sk-root-font`, and marks `<html>`; the kit's CSS switches on the marks and has
+  no media query on a width, height or orientation. `useDockView`, `useHeaderFold` (`foldBelow` counted at a
+  16 px root font), `useDockReserve`, `CallSlotBox` and `SharedCallSlot` read the same function. At a 16 px
+  root font nothing changes at the kit's check sizes (a square window is a phone in the script too, as it was in
+  the CSS).
+
+### Added
+
+- **Marks on `<html>`** besides `data-sk-view`: `data-sk-under-640`, `-600`, `-400`, `-360`,
+  `data-sk-two-columns`, `data-sk-signed-in-as`, `data-sk-low-strip`, `data-sk-low-sheet`. A kit component that
+  has a switch point calls the new `useViewMarks` (the dock, game bar, header, back link, result, call slot,
+  ball, phase strip); `useDockView` does too.
+- The showcase shows 1280 x 720 at a 32 px root font (`showcase/switchPoints.spec.ts`).
+
+### Migration, per game
+
+Every game, on moving to v0.59.0 (ADOPTION.md "The switch points in root-font steps"):
+
+- Nothing for a game that follows K155. A game that used a px media query for a kit switch point (forbidden by
+  K155) moves to the marks.
+- Look at the screens at 1280 x 720 with a 32 px root font once: they are now the phone layout.
+
 ## [0.58.0] - 2026-12-09
 
 The collected game wishes and findings of the owner's release of 2026-12-09 (K157 to K166).
@@ -3350,7 +3384,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.58.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.59.0...HEAD
+[0.59.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.58.0...v0.59.0
 [0.58.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.57.1...v0.58.0
 [0.57.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.57.0...v0.57.1
 [0.57.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.56.0...v0.57.0

@@ -44,6 +44,7 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  * Spec:           Mini Games DECISIONS T145, O111; kit DECISIONS K14
  */
 import { useCallback } from 'react';
+import { useViewMarks } from './dockSight.js';
 import { useFitScale } from './useFitScale.js';
 import { usePlacingsFloor } from './usePlacingsFloor.js';
 import { useResultBox } from './useResultBox.js';
@@ -83,6 +84,7 @@ function variants(p, hasReveal) {
     };
 }
 export function ResultFrame(p) {
+    useViewMarks();
     // `self` stays false as before; only the game's options are added (T423, as StartCard).
     const fit = useFitScale(p.game, p.signature, false, p.fit);
     // The first part is as high as the box the result scrolls in (since v0.52.1, K138).

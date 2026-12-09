@@ -26,6 +26,9 @@
  * Source:         seasonal-mini-games apps/web/src/round/roundIntro.css and result.css at
  *                 866df03 (Mini Games' 900 px desktop query; its `--font-size-ball` becomes
  *                 `--sk-start-title`, the same value)
+ *
+ * Switch points (since v0.59.0, K167): `data-sk-two-columns`, marks of `<html>` that ../src/viewMarks.ts
+ * sets from the window and the root font size in rem, in place of a media query on a width or height.
  */
 
 /* The start card's rules. */
@@ -173,32 +176,30 @@
 
 /* A desktop: the reveal on the left at the part's full height, the placings on its right, the
    proof beside the headline. */
-@media (min-width: 900px) {
-  .sk-result-first {
-    grid-template-columns: minmax(0, 1fr) minmax(20rem, 28rem);
-    grid-template-rows: auto minmax(0, 1fr);
-    grid-template-areas:
-      'head head'
-      'reveal places';
-  }
+:where(html[data-sk-two-columns]) .sk-result-first {
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 28rem);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    'head head'
+    'reveal places';
+}
 
-  .sk-result:not([data-sk-layout='board']) .sk-result-first {
-    grid-template-rows: auto auto;
-  }
+:where(html[data-sk-two-columns]) .sk-result:not([data-sk-layout='board']) .sk-result-first {
+  grid-template-rows: auto auto;
+}
 
-  .sk-result-head {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
+:where(html[data-sk-two-columns]) .sk-result-head {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
 
-  .sk-result-head > :not(.sk-result-proof) {
-    grid-column: 1;
-  }
+:where(html[data-sk-two-columns]) .sk-result-head > :not(.sk-result-proof) {
+  grid-column: 1;
+}
 
-  .sk-result-head > .sk-result-proof {
-    grid-column: 2;
-    grid-row: 1 / span 3;
-    max-width: 24rem;
-  }
+:where(html[data-sk-two-columns]) .sk-result-head > .sk-result-proof {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  max-width: 24rem;
 }
 
 /* No reveal (since v0.15.0, BACKLOG 17): the frame renders no reveal box, and the first part is

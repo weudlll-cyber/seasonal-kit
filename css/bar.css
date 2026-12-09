@@ -21,6 +21,9 @@
  * Source:         seasonal-mini-games apps/web/src/round/focus.css (the bar) and
  *                 games/mind-games/web/strip.css (the strip) at 866df03
  * Spec:           Mini Games DECISIONS O46, O47, O92, O97
+ *
+ * Switch points (since v0.59.0, K167): the phone layout (`data-sk-view`) and `data-sk-under-400`, marks of `<html>` that ../src/viewMarks.ts
+ * sets from the window and the root font size in rem, in place of a media query on a width or height.
  */
 
 /* A game's to set (see below); `initial` leaves each width its own padding. */
@@ -122,40 +125,36 @@
 }
 
 /* A phone: icons only (their words are read out), 44 px touch targets, a 52 px bar. */
-@media (max-width: 899px), (orientation: portrait) {
-  .sk-game-bar {
-    gap: 0.25rem;
-    padding-inline: var(--sk-bar-gutter, var(--sk-space-1));
-  }
+:where(html[data-sk-view='phone']) .sk-game-bar {
+  gap: 0.25rem;
+  padding-inline: var(--sk-bar-gutter, var(--sk-space-1));
+}
 
-  .sk-bar-desktop,
-  .sk-bar-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+:where(html[data-sk-view='phone']) .sk-bar-desktop,
+:where(html[data-sk-view='phone']) .sk-bar-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
-  .sk-bar-actions {
-    gap: 0.25rem;
-  }
+:where(html[data-sk-view='phone']) .sk-bar-actions {
+  gap: 0.25rem;
+}
 
-  .sk-bar-button {
-    justify-content: center;
-    width: var(--sk-hit-target);
-    min-width: var(--sk-hit-target);
-    min-height: var(--sk-hit-target);
-    padding: 0;
-  }
+:where(html[data-sk-view='phone']) .sk-bar-button {
+  justify-content: center;
+  width: var(--sk-hit-target);
+  min-width: var(--sk-hit-target);
+  min-height: var(--sk-hit-target);
+  padding: 0;
 }
 
 /* A narrow phone (360 px and less): half the spacing, as six buttons and a word fill the row. */
-@media (max-width: 400px) {
-  .sk-game-bar {
-    padding-inline: var(--sk-bar-gutter, calc(var(--sk-space-1) / 2));
-  }
+:where(html[data-sk-under-400]) .sk-game-bar {
+  padding-inline: var(--sk-bar-gutter, calc(var(--sk-space-1) / 2));
 }
 
 /* The phase strip: the parts in proportion to their lengths, the line under them. */
@@ -225,12 +224,10 @@
   font-size: max(var(--sk-floor-text), var(--sk-font-size-small));
 }
 
-@media (max-width: 899px), (orientation: portrait) {
-  .sk-phase {
-    padding: 0.2rem 0.4rem;
-  }
+:where(html[data-sk-view='phone']) .sk-phase {
+  padding: 0.2rem 0.4rem;
+}
 
-  .sk-phase-time {
-    display: none;
-  }
+:where(html[data-sk-view='phone']) .sk-phase-time {
+  display: none;
 }

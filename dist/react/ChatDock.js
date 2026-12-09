@@ -37,7 +37,7 @@ import { useContext, useEffect, useMemo, useRef, useState, } from 'react';
 import { chatBarText, createChatArrivals } from '../chatArrivals.js';
 import { CallSlotBox } from './CallSlotBox.js';
 import { DockHandOver } from './dockHandOver.js';
-import { DockSight } from './dockSight.js';
+import { DockSight, useViewMarks } from './dockSight.js';
 import { SharedCallSlot } from './SharedCall.js';
 import { useDisclosure } from './useDisclosure.js';
 // The arrivals while the chat is out of sight, as React state.
@@ -114,6 +114,7 @@ function DockCall(p) {
     return onSharedCall === undefined ? (_jsx(CallSlotBox, { callId: callId, phone: p.phone, ...path })) : (_jsx(SharedCallSlot, { phone: p.phone, onCall: onSharedCall, ...path }));
 }
 export function ChatDock(p) {
+    useViewMarks();
     const sheet = useDisclosure();
     const body = useRef(null);
     useHandOver(p.phone, sheet, body);

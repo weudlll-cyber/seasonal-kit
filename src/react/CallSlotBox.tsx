@@ -17,7 +17,9 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
 import { callSlot } from '../callSlot.js';
+import { viewHeightPx } from '../viewMarks.js';
 import { CallFrame } from './CallFrame.js';
+import { useViewMarks } from './dockSight.js';
 
 export interface CallSlotBoxProps {
   readonly callId: number | null;
@@ -28,6 +30,7 @@ export interface CallSlotBoxProps {
 
 export function CallSlotBox(p: CallSlotBoxProps): ReactElement {
   // The collapsed form: a phone starts in it, a desktop in the picture; the view moves it.
+  useViewMarks();
   const [collapsed, setCollapsed] = useState(p.phone);
   const [ended, setEnded] = useState(false);
   // Stable, so the frame's link is made once per call, not on every render.
@@ -44,7 +47,7 @@ export function CallSlotBox(p: CallSlotBoxProps): ReactElement {
     callId: p.callId,
     phone: p.phone,
     collapsed,
-    windowHeight: window.innerHeight,
+    windowHeight: viewHeightPx(),
   });
   const shown = slot !== null && !ended;
   return (

@@ -17,6 +17,8 @@
  */
 import type { ReactElement } from 'react';
 
+import { useViewMarks } from './dockSight.js';
+
 // Its props by name like every other component's (since v0.10.0; audit 2026-11-22, B4).
 export interface BackLinkProps {
   readonly websiteMode: boolean;
@@ -29,6 +31,7 @@ export interface BackLinkProps {
 }
 
 export function BackLink(p: BackLinkProps): ReactElement | null {
+  useViewMarks();
   if (!p.websiteMode) return null;
   return (
     <a

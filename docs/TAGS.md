@@ -82,3 +82,4 @@ itself names the hash); what a version changes is in the
 | v0.57.0 | 2026-12-07 | merge of #155 | the player figure (K153), the ops tests pass shellcheck 0.12.0                                                                                                                      |
 | v0.57.1 | 2026-12-08 | merge of #156 | the route copies and clears every identity header (K154, security)                                                                                                                  |
 | v0.58.0 | 2026-12-09 | merge of #159 | the collected game wishes and findings of 2026-12-09 (K157 to K166)                                                                                                                 |
+| v0.59.0 | 2026-12-09 | merge of #160 | every shared switch point in root-font steps, marks on `<html>` (K167)                                                                                                              |

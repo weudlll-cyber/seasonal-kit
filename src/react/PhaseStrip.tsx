@@ -19,6 +19,7 @@
 import type { ReactElement, ReactNode } from 'react';
 
 import { clockText } from '../clock.js';
+import { useViewMarks } from './dockSight.js';
 
 export interface PhasePart {
   // The game's own id for the part, e.g. `join`.
@@ -69,6 +70,7 @@ function PartItem(p: { readonly part: PhasePart; readonly at: number | null }): 
 }
 
 export function PhaseStrip(p: PhaseStripProps): ReactElement {
+  useViewMarks();
   return (
     <div className="sk-phase-strip" data-testid="phase-strip">
       <ol className="sk-phases" aria-label={p.label}>

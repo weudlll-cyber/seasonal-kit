@@ -11,18 +11,20 @@
  *                 `latest` through `useDockArrivals`, so the phone bar shows its newest message
  *                 and count. Outside a dock both are null, and a chat there says and counts
  *                 nothing. `useDockView` is the one choice of layout: a landscape viewport at
- *                 least 900 px wide is the desktop, anything narrower or in portrait the phone,
- *                 followed on resize and rotation, and marked on the page's root as
- *                 `data-sk-view="desktop|phone"` while a component reads it (since v0.58.0): a CSS
- *                 hook, not a second switch point.
+ *                 least 56.25 rem (900 px at a 16 px root font) wide is the desktop, anything
+ *                 narrower or in portrait the phone, followed on resize, rotation and a root font
+ *                 change, and marked on the page's root with the kit's other switch marks
+ *                 (../viewMarks, since v0.59.0, K167; `data-sk-view` since v0.58.0). `useViewMarks`
+ *                 is the marking alone, for a kit component whose CSS has a switch point.
  * Source:         seasonal-mini-games apps/web/src/chat/chatArrivals.ts (`ChatArrivals`,
  *                 `HostChatSight`) and apps/web/src/round/useRoundView.ts at 866df03; the counting
  *                 is ../chatArrivals (reused: ChatArrivals).
  */
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useLayoutEffect, useState } from 'react';
 
 import type { ChatArrivals } from '../chatArrivals.js';
 import type { ChatView } from '../chatEmbed.js';
+import { type DockView, viewNow, watchView } from '../viewMarks.js';
 
 export interface DockSightValue {
   // Whether the chat is in sight: always on a desktop, while the sheet is open on a phone.
@@ -46,45 +48,20 @@ export function useDockArrivals(): ChatArrivals | null {
   return useDockSight()?.arrivals ?? null;
 }
 
-export type DockView = 'desktop' | 'phone';
+export type { DockView };
 
-// The desktop needs both the width and a landscape viewport (Mini Games T141).
-const viewOf = (width: number, height: number): DockView =>
-  width >= 900 && width >= height ? 'desktop' : 'phone';
-
-const current = (): DockView => viewOf(window.innerWidth, window.innerHeight);
-
-// How many components read the view now: the mark on the page's root stays while any does.
-let readers = 0;
-
-// The view on `<html data-sk-view="desktop|phone">` (since v0.58.0), a CSS hook for a game's own
-// rules by layout, with no switch point of its own: the kit's one choice, shown.
-function useRootMark(view: DockView): void {
-  useEffect(() => {
-    document.documentElement.setAttribute('data-sk-view', view);
-  }, [view]);
-  useEffect(() => {
-    readers += 1;
-    return () => {
-      readers -= 1;
-      if (readers === 0) document.documentElement.removeAttribute('data-sk-view');
-    };
-  }, []);
+// Marks the page's root for the kit's CSS while the component is mounted, before the browser paints
+// (since v0.59.0, K167): `data-sk-view` and the marks of ../viewMarks. A kit component whose CSS has
+// a switch point calls it; `listener` hears the view, once at once and on every change.
+export function useViewMarks(listener?: (view: DockView) => void): void {
+  useLayoutEffect(() => watchView(listener), [listener]);
 }
 
+// The one choice of layout (../viewMarks), followed on resize, rotation and `sk-root-font`, and
+// shown on `<html data-sk-view="desktop|phone">` (since v0.58.0) while a component reads it. The
+// first render reads the window as it is.
 export function useDockView(): DockView {
-  const [view, setView] = useState(current);
-  useRootMark(view);
-  useEffect(() => {
-    const onResize = (): void => {
-      setView(current());
-    };
-    // The size may have changed between the first render and this effect.
-    onResize();
-    window.addEventListener('resize', onResize);
-    return () => {
-      window.removeEventListener('resize', onResize);
-    };
-  }, []);
+  const [view, setView] = useState(viewNow);
+  useViewMarks(setView);
   return view;
 }

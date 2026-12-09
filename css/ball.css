@@ -20,6 +20,9 @@
  *                 the three sizes, the white centre disc), its `--tone`; the sizes from its
  *                 docs/concepts/arena-look.md "The balls". Taken as the owner decided on 2026-12-06 (K146).
  * Spec:           docs/HANDBOOK.md "The glossy ball"
+ *
+ * Switch points (since v0.59.0, K167): `data-sk-under-600`, marks of `<html>` that ../src/viewMarks.ts
+ * sets from the window and the root font size in rem, in place of a media query on a width or height.
  */
 
 :root {
@@ -30,10 +33,8 @@
 }
 
 /* A phone: the small ball is 24 px. */
-@media (max-width: 600px) {
-  :root {
-    --sk-ball-size-small: calc(var(--fit, 1) * 1.5rem);
-  }
+:root:where([data-sk-under-600]) {
+  --sk-ball-size-small: calc(var(--fit, 1) * 1.5rem);
 }
 
 .sk-ball {

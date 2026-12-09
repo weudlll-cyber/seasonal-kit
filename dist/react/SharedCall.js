@@ -30,7 +30,9 @@ import { jsx as _jsx } from "react/jsx-runtime";
 import { useEffect, useRef, useState } from 'react';
 import { callSlot } from '../callSlot.js';
 import { connectSharedCall, sharedCallEmbedUrl } from '../callView.js';
+import { viewHeightPx } from '../viewMarks.js';
 import { SANDBOX } from './CallFrame.js';
+import { useViewMarks } from './dockSight.js';
 import { useViewTheme } from './useViewTheme.js';
 // The link to the view: the live call it reports, and the form it asks for.
 function useSharedView(onCollapsed, callPath) {
@@ -71,6 +73,7 @@ function useSharedView(onCollapsed, callPath) {
     return { frame, live, src };
 }
 export function SharedCallSlot(p) {
+    useViewMarks();
     const [collapsed, setCollapsed] = useState(p.phone);
     const { frame, live, src } = useSharedView(setCollapsed, p.callPath);
     const { onCall, phone } = p;
@@ -80,7 +83,7 @@ export function SharedCallSlot(p) {
     useEffect(() => {
         onCall(live);
     }, [live, onCall]);
-    const slot = callSlot({ callId: live, phone, collapsed, windowHeight: window.innerHeight });
+    const slot = callSlot({ callId: live, phone, collapsed, windowHeight: viewHeightPx() });
     return (_jsx("div", { className: slot?.className ?? 'sk-call-slot', hidden: slot === null, "data-sk-form": slot?.form, "data-testid": "shared-call-slot", children: _jsx("iframe", { ref: frame, className: "sk-call-frame", title: "Call", src: src, sandbox: SANDBOX, allow: "autoplay; fullscreen", referrerPolicy: "strict-origin", "data-testid": "shared-call-frame" }) }));
 }
 export function BackToCall(p) {

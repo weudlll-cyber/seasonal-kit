@@ -63,6 +63,19 @@ fails if it breaks:
 
 ## Passes
 
+### 2026-12-09 — before v0.59.0 (branch `kit/v0.59.0`)
+
+| Scan                         | Tool and command                                  | Result                                             |
+| ---------------------------- | ------------------------------------------------- | -------------------------------------------------- |
+| Secrets in the whole history | gitleaks in the pre-commit hook and CI            | No leaks.                                          |
+| Dependencies                 | osv-scanner (CI), `pnpm audit --audit-level high` | No dependency was added; no known vulnerabilities. |
+| Code                         | CodeQL (javascript-typescript)                    | Read on the pull request before the merge.         |
+| The changes                  | review of the diff by the author                  | No finding; the points read are below.             |
+
+**Read:** the marks on `<html>` are fixed attribute names with no value or one of two fixed words, set from
+the window's size and the computed root font size, nothing from a game or a member; the `sk-root-font` listener
+reads no event detail. The CSS change moves rules from media queries to attribute selectors and adds none.
+
 ### 2026-12-09 — before v0.58.0 (branch `kit/v0.58.0`)
 
 | Scan                         | Tool and command                                  | Result                                             |

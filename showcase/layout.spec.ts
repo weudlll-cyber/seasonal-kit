@@ -24,6 +24,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 import { AXE_LANDMARK_RULES } from '../src/testing/sweepAxe.js';
+import { readView } from '../src/viewMarks.js';
 import { settled } from './screens.js';
 
 // At least this much, in CSS px, between the arrow and the words: a third of the small text.
@@ -84,6 +85,15 @@ for (const [width, unset] of [
     await page.setViewportSize({ width, height: 800 });
     const styles = ['tokens.css', 'bar.css'].map((n) => `<style>${sheet(n)}</style>`).join('');
     await page.setContent(`${styles}<div class="sk-game-bar">Round 1</div>`);
+    // The bare stylesheets have no component to mark the page: the kit's marks, as set by hand (K167).
+    const view = readView(width, 800, 16);
+    await page.evaluate(
+      ([name, marks]) => {
+        document.documentElement.setAttribute('data-sk-view', name);
+        for (const mark of marks) document.documentElement.setAttribute(mark, '');
+      },
+      [view.view, Object.keys(view.marks).filter((m) => view.marks[m])] as [string, string[]],
+    );
     const bar = page.locator('.sk-game-bar');
     await expect(bar).toHaveCSS('padding-left', unset);
     await page.addStyleTag({ content: ':root { --sk-bar-gutter: 0px; }' });

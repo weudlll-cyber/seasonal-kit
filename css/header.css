@@ -31,6 +31,9 @@
  *                 game imports both with this file.
  * Source:         seasonal-bingo-royale apps/web/src/shell/shell.css (the bar, brand, nav,
  *                 account, chip prefix) and menu.css at a43209a
+ *
+ * Switch points (since v0.59.0, K167): `data-sk-under-640` and `data-sk-under-360`, marks of `<html>` that ../src/viewMarks.ts
+ * sets from the window and the root font size in rem, in place of a media query on a width or height.
  */
 
 /* The account chip's step badges, shared with every list of names (since v0.24.0). */
@@ -55,15 +58,13 @@
 
 /* Sticky from 640 px: on a phone the bar would take a large part of the screen. Keyboard focus
    and in-page jumps stop below it (WCAG 2.4.11). */
-@media (min-width: 640px) {
-  html:has(.sk-header) {
-    scroll-padding-top: 5.5rem;
-  }
+html:has(.sk-header):where(:not([data-sk-under-640])) {
+  scroll-padding-top: 5.5rem;
+}
 
-  .sk-header {
-    position: sticky;
-    top: 0;
-  }
+:where(html:not([data-sk-under-640])) .sk-header {
+  position: sticky;
+  top: 0;
 }
 
 /* No `order` anywhere: what is shown follows the DOM, so the tab order is the visual order
@@ -90,10 +91,8 @@
 /* A very narrow window (below 360 px): the name one size step smaller, never under the text floor,
    so a long game name takes two lines beside Menu and toggle, not three (since v0.44.0, K131). The
    emblem and the 44 px target stay; nothing is cut or ellipsed. */
-@media (max-width: 359.98px) {
-  .sk-header-brand {
-    font-size: max(var(--sk-floor-text), var(--sk-font-size-small));
-  }
+:where(html[data-sk-under-360]) .sk-header-brand {
+  font-size: max(var(--sk-floor-text), var(--sk-font-size-small));
 }
 
 .sk-header-emblem {
@@ -230,25 +229,23 @@
    leaves free, and the rest up into the header's padding; only what the padding lacks stays as
    room in the row (none from about 150 % text). The focus ring is drawn inside the box, whose top
    can be the page's edge. */
-@media (max-width: 640px) {
-  .sk-header > .sk-back-link {
-    --sk-back-above: max(0px, calc(var(--sk-hit-target) - 1lh - 0.25rem));
-    /* Positioned, so the pixel it shares with the brand's edge is its own. */
-    position: relative;
-    box-sizing: border-box;
-    padding-block: var(--sk-back-above) 0.25rem;
-    margin-block: calc(-1 * min(var(--sk-back-above), var(--sk-header-pad))) -0.25rem;
-  }
+:where(html[data-sk-under-640]) .sk-header > .sk-back-link {
+  --sk-back-above: max(0px, calc(var(--sk-hit-target) - 1lh - 0.25rem));
+  /* Positioned, so the pixel it shares with the brand's edge is its own. */
+  position: relative;
+  box-sizing: border-box;
+  padding-block: var(--sk-back-above) 0.25rem;
+  margin-block: calc(-1 * min(var(--sk-back-above), var(--sk-header-pad))) -0.25rem;
+}
 
-  .sk-header > .sk-back-link:focus-visible {
-    outline-offset: -2px;
-  }
+:where(html[data-sk-under-640]) .sk-header > .sk-back-link:focus-visible {
+  outline-offset: -2px;
+}
 
-  .sk-header-brand small {
-    display: none;
-  }
+:where(html[data-sk-under-640]) .sk-header-brand small {
+  display: none;
+}
 
-  .sk-header-chip {
-    white-space: nowrap;
-  }
+:where(html[data-sk-under-640]) .sk-header-chip {
+  white-space: nowrap;
 }

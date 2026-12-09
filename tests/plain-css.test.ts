@@ -67,7 +67,7 @@ describe('the glossy ball (K146)', () => {
     expect(ball).toContain('--sk-ball-size-medium: calc(var(--fit, 1) * 3.25rem);');
     expect(ball).toContain('--sk-ball-size-small: calc(var(--fit, 1) * 2.25rem);');
     expect(ball).toMatch(
-      /@media \(max-width: 600px\) \{\s*:root \{\s*--sk-ball-size-small: calc\(var\(--fit, 1\) \* 1\.5rem\);/,
+      /:root:where\(\[data-sk-under-600\]\) \{\s*--sk-ball-size-small: calc\(var\(--fit, 1\) \* 1\.5rem\);/,
     );
   });
 

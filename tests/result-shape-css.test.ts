@@ -35,14 +35,14 @@ describe('the result without a reveal', () => {
   });
 
   it('comes after the desktop two-column rule, so it wins at equal specificity', () => {
-    const desktop = css.indexOf('@media (min-width: 900px)');
+    const desktop = css.indexOf(':where(html[data-sk-two-columns]) .sk-result-first {');
     expect(desktop).toBeGreaterThan(-1);
     expect(css.indexOf("[data-sk-reveal='none']")).toBeGreaterThan(css.indexOf('\n}\n', desktop));
   });
 
   it('leaves the two-column rule of a result with a reveal as it was', () => {
     expect(css).toMatch(
-      /@media \(min-width: 900px\)\s*\{\s*\.sk-result-first\s*\{\s*grid-template-columns:\s*minmax\(0,\s*1fr\) minmax\(20rem,\s*28rem\);/,
+      /:where\(html\[data-sk-two-columns\]\) \.sk-result-first\s*\{\s*grid-template-columns:\s*minmax\(0,\s*1fr\) minmax\(20rem,\s*28rem\);/,
     );
   });
 });

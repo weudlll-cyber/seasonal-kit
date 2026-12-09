@@ -46,7 +46,7 @@ import {
 import { chatBarText, createChatArrivals, type ChatArrivalsState } from '../chatArrivals.js';
 import { CallSlotBox } from './CallSlotBox.js';
 import { DockHandOver } from './dockHandOver.js';
-import { DockSight, type DockSightValue } from './dockSight.js';
+import { DockSight, useViewMarks, type DockSightValue } from './dockSight.js';
 import { SharedCallSlot, type SharedCallSlotProps } from './SharedCall.js';
 import { useDisclosure, type Disclosure } from './useDisclosure.js';
 
@@ -217,6 +217,7 @@ function DockCall(p: { readonly phone: boolean; readonly dock: ChatDockProps }):
 }
 
 export function ChatDock(p: ChatDockProps): ReactElement {
+  useViewMarks();
   const sheet = useDisclosure();
   const body = useRef<HTMLDivElement>(null);
   useHandOver(p.phone, sheet, body);

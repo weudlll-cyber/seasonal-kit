@@ -5,7 +5,9 @@
  * Responsibility: in-page functions ./probe runs, given ./probeBase's helpers (`b`).
  *                 `offScaleText` names each visible element whose own text is set in none of
  *                 `--sk-font-size-small`, `-body`, `-lead` and `-title` as the page resolves them
- *                 at its window width and root font (half a pixel apart is the same). Inside a
+ *                 at its window width and root font, inside the element's own parent so a page
+ *                 zoom (CSS `zoom` on the root) changes tokens and text alike (since v0.58.0; half a
+ *                 pixel apart is the same). Inside a
  *                 fitted root scaled below 1 (../fit.ts, `data-sk-fit-scale`) a size also passes
  *                 scaled, or at the text floor where the scaled one would be under it, and the
  *                 title's also at the display floor: these are the scaled text tokens of
@@ -38,11 +40,11 @@ function sizeIn(parent: Element, name: string): number {
   return px;
 }
 
-// The four tokens in px, smallest first, resolved on the page; none where the page does not set
-// them all.
-function textTokens(): number[] {
+// The four tokens in px, smallest first, resolved inside `parent` (so under the same page zoom as the
+// text judged there, since v0.58.0); none where the page does not set them all.
+function textTokens(parent: Element = document.body): number[] {
   const sizes = ['small', 'body', 'lead', 'title'].map((name) =>
-    sizeIn(document.body, `--sk-font-size-${name}`),
+    sizeIn(parent, `--sk-font-size-${name}`),
   );
   return sizes.includes(0) ? [] : sizes;
 }
@@ -65,8 +67,9 @@ function allowedSizes(el: Element, tokens: readonly number[]): number[] {
 }
 
 function offScaleText(b: Base, meant: readonly string[] = []): string[] {
-  const tokens = textTokens();
-  if (tokens.length === 0) return [];
+  if (textTokens().length === 0) return [];
+  // The tokens as each parent resolves them: a page zoom on a root changes both sides alike.
+  const byParent = new Map<Element, number[]>();
   // The kit's own parts and a game's declared ones, with what they hold.
   const own = [kitSizes(), ...meant].join(', ');
   return [...document.body.querySelectorAll('*')].flatMap((el) => {
@@ -74,6 +77,9 @@ function offScaleText(b: Base, meant: readonly string[] = []): string[] {
       return [];
     }
     if (!b.shown(el) || b.textBoxes(el).length === 0) return [];
+    const parent = el.parentElement ?? document.body;
+    const tokens = byParent.get(parent) ?? textTokens(parent);
+    byParent.set(parent, tokens);
     const size = Number.parseFloat(getComputedStyle(el).fontSize);
     if (allowedSizes(el, tokens).some((allowed) => Math.abs(allowed - size) <= 0.5)) return [];
     return [b.marked(el, `${b.nameOf(el)} ${String(Math.round(size * 10) / 10)}px`)];

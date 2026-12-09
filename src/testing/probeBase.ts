@@ -4,8 +4,8 @@
  *
  * Responsibility: `nameOf` names an element for a report; `meet` is two boxes' common part;
  *                 `clipsOf` what the ancestors let be seen (the scrolling boxes, and the hard
- *                 clips: hidden or clip); `shown` whether a reader sees it (visible, and no 1 px
- *                 box for screen readers only); `textBoxes` the boxes of an element's own text;
+ *                 clips: hidden or clip); `unit` the page zoom, window px per page px (since v0.58.0); `shown` whether a reader sees it
+ *                 (visible, and no 1 px box for screen readers only); `textBoxes` the boxes of an element's own text;
  *                 `inText` WCAG 2.5.8's inline exception; `controls` what can be pressed or typed
  *                 into; `seenBox` what the ancestors leave of an element's box; `windowBox` the
  *                 window; `isEmpty` a box with nothing in it; `inSight` whether any of an element
@@ -57,11 +57,24 @@ function clipsOf(el: Element): { scroll: Rect; hard: Rect; scrolls: boolean } {
   return { scroll, hard, scrolls: scroll !== all };
 }
 
-// Seen by the reader: visible and not a 1 px box for screen readers only.
+// Window px per page px: 1, or the page zoom (CSS `zoom` on the root) where there is one. Read off
+// the nearest box wide enough for the rounding of its layout width not to matter.
+function unit(el: Element): number {
+  for (let a: Element | null = el; a !== null; a = a.parentElement) {
+    const wide = a instanceof HTMLElement ? a.offsetWidth : 0;
+    const ratio = wide >= 50 ? a.getBoundingClientRect().width / wide : 0;
+    if (ratio > 0) return ratio;
+  }
+  return 1;
+}
+
+// Seen by the reader: visible and not a 1 px box for screen readers only (1 page px, whatever the
+// zoom, since v0.58.0).
 function shown(el: Element): boolean {
   if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
   const box = el.getBoundingClientRect();
-  return box.width > 1 && box.height > 1;
+  const page = unit(el);
+  return box.width / page > 1 && box.height / page > 1;
 }
 
 // The boxes of an element's own text.
@@ -124,6 +137,7 @@ export const BASE = {
   nameOf,
   meet,
   clipsOf,
+  unit,
   shown,
   textBoxes,
   inText,

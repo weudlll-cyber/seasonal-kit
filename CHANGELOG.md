@@ -20,6 +20,7 @@ applies it.
 
 ### Changed
 
+- **The probe measures in one unit under a page zoom** (K163; Mini Games' night sheet of 2026-12-09). The text tokens are resolved inside the text's own parent, a fitted root's client box is read in the rect's unit, and the 1 px box for screen readers is judged in page px: a game that zooms its root (CSS `zoom`) no longer gets "text size outside the tokens", "clipped fitted root" or a cut text from them. No change for a game without a zoom.
 - **One property for the docked strip's height at every desktop height** (K159; Bingo wishes 5 and c, Mini
   Games). `--sk-dock-strip-height`, 100 to 190 px, on `:root` or any parent of the docked screen (so per
   screen); `dockStripHeight` and `useDockReserve(from)` read it. `--sk-dock-low-height` and

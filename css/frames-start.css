@@ -86,7 +86,11 @@
 
 .sk-start-head h1 {
   margin: 0;
-  font-size: max(var(--sk-floor-display), calc(var(--fit, 1) * var(--sk-start-title)));
+  /* Never grown past its own size with the fit (since v0.58.0, K158): only shrunk. */
+  font-size: max(
+    var(--sk-floor-display),
+    min(calc(var(--fit, 1) * var(--sk-start-title)), var(--sk-start-title))
+  );
   line-height: 1;
 }
 
@@ -98,12 +102,12 @@
 
 .sk-start-special h2 {
   margin: 0;
-  font-size: max(var(--sk-floor-text), 16px, calc(var(--fit, 1) * var(--sk-font-size-title)));
+  font-size: max(16px, var(--sk-fit-font-size-title, var(--sk-font-size-title)));
 }
 
 .sk-start-special p {
   margin: 0;
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * var(--sk-font-size-lead)));
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
 }
 
 .sk-start-facts {
@@ -112,16 +116,16 @@
   list-style: none;
   display: grid;
   gap: 0.15rem;
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 1rem));
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
   font-weight: var(--sk-font-weight-strong);
 }
 
 .sk-start-count {
   margin: 0;
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * var(--sk-font-size-lead)));
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
 }
 
 .sk-start-count strong {
-  font-size: max(var(--sk-floor-display), calc(var(--fit, 1) * var(--sk-font-size-title)));
+  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
   font-variant-numeric: tabular-nums;
 }

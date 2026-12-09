@@ -50,6 +50,16 @@ nothing; tests never write the development database (K125). Time: seconds (two f
 Output: one dot per test; a failure prints the test, the expected and the received value. Verified
 2026-12-09. The full run with coverage (`pnpm test`) is GitHub's (`verify`), never local.
 
+**The repo-level tests and the whole-tree lint, once per chain**
+
+    pnpm exec vitest run tests --reporter=dot
+
+When: once at the end of a chain of pieces, before the first push of a release: the per-file runs above miss
+what a rule elsewhere pins (a CSS property list, a workflow, a config). Touches: nothing. Time: about 30 s.
+The whole-tree `pnpm exec eslint .` is CI's (`verify`): run on this PC it also reads the git-ignored `logs/`
+and `.claude/worktrees/` and reports thousands of lines that are not the repository's; lint the touched files
+and any new config file (`pnpm exec eslint <file>`) instead. Verified 2026-12-09.
+
 **The build**
 
     pnpm build

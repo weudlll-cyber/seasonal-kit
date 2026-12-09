@@ -35,8 +35,10 @@ function unit(el) {
     for (let a = el; a !== null; a = a.parentElement) {
         const wide = a instanceof HTMLElement ? a.offsetWidth : 0;
         const ratio = wide >= 50 ? a.getBoundingClientRect().width / wide : 0;
+        // Within 2 % of 1 it is no zoom: the layout width is rounded, and a part of a pixel would
+        // show as one.
         if (ratio > 0)
-            return ratio;
+            return Math.abs(ratio - 1) < 0.02 ? 1 : ratio;
     }
     return 1;
 }
@@ -47,7 +49,9 @@ function shown(el) {
         return false;
     const box = el.getBoundingClientRect();
     const page = unit(el);
-    return box.width / page > 1 && box.height / page > 1;
+    // Under a zoom the measured unit is good to about 1 %: a 1 px box must not read as more.
+    const least = page === 1 ? 1 : 1.05;
+    return box.width / page > least && box.height / page > least;
 }
 // The boxes of an element's own text.
 function textBoxes(el) {

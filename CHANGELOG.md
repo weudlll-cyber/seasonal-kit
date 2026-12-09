@@ -37,6 +37,8 @@ The collected game wishes and findings of the owner's release of 2026-12-09 (K15
   fixed parts fit, now above 1 as well, up to one ceiling for every game, 1.5. Growing is the default;
   `grow: false` keeps the old behaviour. Each scaled text size is capped at the next larger token
   (`css/fit.css`). The width counts as well as the height, the tighter axis deciding (`src/fitMeasure.ts`).
+  The kit's own start card, countdown and result headline use the same capped sizes (the start title and the
+  headline are never grown past their own size), and the probe accepts the grown sizes of a fitted root.
 - **One property for the docked strip's height at every desktop height** (K159; Bingo wishes 5 and c, Mini
   Games). `--sk-dock-strip-height`, 100 to 190 px, on `:root` or any parent of the docked screen (so per
   screen); `dockStripHeight` and `useDockReserve(from)` read it. `--sk-dock-low-height` and `lowStripHeight`

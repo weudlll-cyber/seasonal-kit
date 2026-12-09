@@ -114,6 +114,13 @@ describe('a box for screen readers only under a page zoom', () => {
     expect(runProbe(44).cut).toEqual([]);
   });
 
+  it('is not seen where the layout width is only rounded: no zoom, though 70.4 over 71', () => {
+    document.body.innerHTML =
+      '<div data-box="0 0 70.4 20" data-layout="71"><span style="overflow: hidden" ' +
+      'data-box="0 0 1 1" data-text="0 0 60 16">words</span></div>';
+    expect(runProbe(44).cut).toEqual([]);
+  });
+
   it('is not seen at a zoom under 1 either, and a box of two page px is cut', () => {
     document.body.innerHTML = hidden('0.8', '0.8');
     expect(runProbe(44).cut).toEqual([]);

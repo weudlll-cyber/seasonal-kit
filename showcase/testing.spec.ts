@@ -114,11 +114,12 @@ test('with a held clock, setTheme and settle return, and CSS motion still ends',
   await screenOf('header').open(page);
   await page.clock.pauseAt(Date.now() + 60_000);
   await setTheme(page, 'dark');
-  // A fade of the browser's own runs on while the page's clock stands.
+  // A fade of the browser's own runs on while the page's clock stands. The time is taken before
+  // it starts: a slow round trip must not count against the 600 ms it has run already.
+  const start = Date.now();
   await page.evaluate(() => {
     document.body.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 600 });
   });
-  const start = Date.now();
   await settle(page);
   expect(Date.now() - start).toBeGreaterThanOrEqual(600);
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
@@ -172,6 +173,13 @@ test('a cover that takes no pointer covers, and a floor may ask for the first ro
 const shipped = (file: string): string =>
   readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 
+// A built module as plain script text: the page has no server, so its import lines go and its
+// exports with them (fit.js reads `measure` from fitMeasure.js, v0.58.0).
+const asOneScript = (file: string): string =>
+  shipped(file)
+    .replace(/^import .*$/gm, '')
+    .replace(/^export /gm, '');
+
 test('a visually hidden label keeps a fitting screen at scale 1', async ({ page }) => {
   await page.setContent(
     '<div id="box" style="height: 200px; overflow: hidden"><div id="root">' +
@@ -182,7 +190,8 @@ test('a visually hidden label keeps a fitting screen at scale 1', async ({ page 
   await page.addStyleTag({ content: shipped('css/shell.css') });
   await page.addScriptTag({
     type: 'module',
-    content: `${shipped('dist/fit.js')}
+    content: `${asOneScript('dist/fitMeasure.js')}
+${asOneScript('dist/fit.js')}
 window.fitted = settle(root, box, 0.6);`,
   });
   await expect

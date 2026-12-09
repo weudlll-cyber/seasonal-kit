@@ -8,7 +8,7 @@
  *                 at its window width and root font, inside the element's own parent so a page
  *                 zoom (CSS `zoom` on the root) changes tokens and text alike (since v0.58.0; half a
  *                 pixel apart is the same). Inside a
- *                 fitted root scaled below 1 (../fit.ts, `data-sk-fit-scale`) a size also passes
+ *                 fitted root scaled away from 1 (../fit.ts, `data-sk-fit-scale`) a size also passes
  *                 scaled, or at the text floor where the scaled one would be under it, and the
  *                 title's also at the display floor: these are the scaled text tokens of
  *                 ../../css/fit.css (`--sk-fit-font-size-*`, since v0.49.0, K136), accepted for

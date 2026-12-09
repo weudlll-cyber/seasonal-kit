@@ -26,11 +26,11 @@ function textTokens(parent = document.body) {
 function allowedSizes(el, tokens) {
     const root = el.closest('[data-sk-fit-scale]');
     const scale = Number(root?.getAttribute('data-sk-fit-scale') ?? 1);
-    if (!(scale < 1))
+    if (root === null || !Number.isFinite(scale) || scale === 1)
         return [...tokens];
-    if (root === null)
-        return [...tokens];
-    const scaled = tokens.map((size) => size * scale);
+    // Below 1 the token times the scale; above 1 (since v0.58.0, K158) the same, but never past the
+    // next larger token (the title's is the ceiling's): css/fit.css `--sk-fit-font-size-*`.
+    const scaled = tokens.map((size, i) => Math.min(size * scale, tokens[i + 1] ?? Infinity));
     return [
         ...tokens,
         ...scaled,

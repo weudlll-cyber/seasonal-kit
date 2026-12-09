@@ -8,8 +8,8 @@
 #                 as failed; the newest 30 stay, older ones go on the PC only, and none after a
 #                 failed run; a leftover .part of an earlier run is swept; the key is passed on and
 #                 never reaches the log; an unreachable server is exit 1 and touches nothing here.
-# Source:         new in the kit (v0.45.0). Run by CI job `ops`: pwsh -Command Invoke-Pester
-#                 ops/test/pull-backups.Tests.ps1 -CI
+# Source:         new in the kit (v0.45.0). Run by CI job `ops`: pwsh -NoProfile -File
+#                 ops/test/run-pester.ps1
 BeforeAll {
     $script:Pull = Join-Path $PSScriptRoot '..' 'pull-backups.ps1'
     $script:Tools = Join-Path ([IO.Path]::GetTempPath()) "sk-pull-tools-$([guid]::NewGuid().ToString('N'))"

@@ -179,10 +179,9 @@ Back up, drill and restore on a real PostgreSQL (docker, `age`). Linux only.
 
 `backup-url`, `backup-units`, `operator`, `image` and `ops-bundle` (`bash ops/test/<name>.test.sh`) use
 stand-ins only; `admin` and `host-baseline` need `sudo`. The PC backup pull is Pester 5 under `pwsh`
-(`Invoke-Pester -Path ops/test/pull-backups.Tests.ps1 -CI`); the owner's PC has an older Pester (it
-refused `-Output` on 2026-12-09), so it runs in CI only. CI's own form,
-`pwsh -NoProfile -Command "Import-Module Pester -MinimumVersion 5.0; Invoke-Pester …"`, is blocked by the
-command guard locally (the `;`). Not yet verified, except as above.
+(`pwsh -NoProfile -File ops/test/run-pester.ps1`, since v0.58.0 K166: a script file, because the command
+guard judges the string of `pwsh -Command "…"` as a command line, so its `;` was blocked). The owner's PC has an older
+Pester (it refused `-Output` on 2026-12-09), so the script stops there at once; the run that counts is CI's.
 
 ## Nightly and before a release
 

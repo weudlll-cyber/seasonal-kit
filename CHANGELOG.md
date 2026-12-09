@@ -10,6 +10,7 @@ applies it.
 ### Added
 
 - **One nightly static-analysis workflow** (K165): `.github/workflows/static.yml` and the games' templates `docs/templates/static.yml` and `docs/templates/dependency-cruiser.cjs`: zizmor, actionlint, jscpd, Semgrep's default rules and dependency-cruiser, pinned, report only, nightly and by hand, never on a pull request. Stryker is left out (not under 30 minutes).
+- **Pester runs from `ops/test/run-pester.ps1`** (K166), so CI's call is one plain command; CLAUDE.md and HOW-TO-CHECK state the command guard's rule on quotes as it is.
 - **A cheer pose** (K164): `figureSvg(spec, { view: 'full', pose: 'cheer' })` and `<Figure pose="cheer" />` raise both arms, static.
 - **`<html data-sk-view="desktop|phone">`** (K164): `useDockView` marks the page's root, a CSS hook for a game's own rules by layout.
 - **The chat tells the website its view** (K160; owner decision 2026-12-07). The website chat frame posts

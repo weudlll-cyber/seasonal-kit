@@ -168,7 +168,7 @@ jobs:
     # The ops scripts (ops/, docs/OPERATIONS.md): shellcheck; back up a real PostgreSQL, restore
     # into a fresh one and compare (ops/test/backup.test.sh); and the website route file in the
     # real nginx and Caddy (ops/test/website-route.test.sh); the Windows pull script on a fake
-    # server (ops/test/pull-backups.Tests.ps1, Pester under pwsh). Not a required check.
+    # server (ops/test/pull-backups.Tests.ps1, Pester under pwsh, started by ops/test/run-pester.ps1). Not a required check.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -195,7 +195,7 @@ jobs:
       - name: The ops bundle is reproducible, and its installer lines take only the pinned checksum
         run: bash ops/test/ops-bundle.test.sh
       - name: The PC backup pull on a fake server (Pester)
-        run: pwsh -NoProfile -Command "Import-Module Pester -MinimumVersion 5.0; Invoke-Pester -Path ops/test/pull-backups.Tests.ps1 -CI"
+        run: pwsh -NoProfile -File ops/test/run-pester.ps1
       - name: Back up, drill and restore on a real PostgreSQL
         run: bash ops/test/backup.test.sh
       - name: The route file in the real nginx and Caddy

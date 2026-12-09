@@ -111,7 +111,9 @@ every session in this repository, not only as instructions. It runs before the B
 Agent, Task and EnterWorktree tools and blocks (exit code 2, one line telling the agent what to do instead):
 
 - a command with `&&`, `||`, `;`, a pipe `|` or a second line outside quotes (a heredoc is one
-  command only when it is the only command); a `|`, `;` or `&&` inside quotes passes;
+  command only when it is the only command); a `|`, `;` or `&&` inside quotes passes, except in the
+  string a shell is given to run (`bash -c`, `sh -c`, `pwsh -Command`, `cmd /c`), which is judged as a
+  command line of its own: a script file (`pwsh -File …`) takes its place;
 - `git worktree` (any subcommand), also behind `git -C`, a path, a variable, `sudo` or a
   `bash -c "…"` string;
 - `git push` with `--force`, `-f` (also in `-fu`), `--force-with-lease` or a `+refspec`, and

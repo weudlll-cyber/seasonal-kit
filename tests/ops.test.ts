@@ -83,7 +83,10 @@ describe('the Windows pull script (K133)', () => {
   });
 
   it('is tested in CI by its Pester file', () => {
-    expect(read('.github/workflows/ci.yml')).toContain('ops/test/pull-backups.Tests.ps1');
+    expect(read('.github/workflows/ci.yml')).toContain(
+      'pwsh -NoProfile -File ops/test/run-pester.ps1',
+    );
+    expect(read('ops/test/run-pester.ps1')).toContain('pull-backups.Tests.ps1');
   });
 
   it('never writes a key to the log', () => {

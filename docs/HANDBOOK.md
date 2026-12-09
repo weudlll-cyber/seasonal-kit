@@ -391,6 +391,22 @@ height, so 1.5 leaves room for wider windows. `FIT_FLOORS` is exported from the 
   reader's larger text is never scaled below what they chose), a pointer target (44 px at every scale, 24 px in
   a dense list), a size a game wrote in px, or a floor.
 
+### The docked chat strip's height (since v0.58.0, K159)
+
+Owner release of 2026-12-09, on the wishes of Bingo and Mini Games. The strip's height is one custom
+property, **`--sk-dock-strip-height`**, read at **every desktop window height** (it was 190 px fixed from 760 px
+high, and 100 to 190 px below): any value from 100 to 190 px, set on `:root` or on any parent of the docked
+screen, so a game sets it **per screen** (Bingo: the result page alone). Unset it is 190 px, and in a window
+under 760 px high 100 px, as before. `--sk-dock-low-height` (K142) keeps working, but only below 760 px and
+only where the new property is unset; it is **deprecated** and goes in a later major version. The call slot
+and the result's floor follow the real strip height, which `dockStripHeight(windowHeight, element)` and
+`useDockReserve(from)` answer in a script (`from`: the parent that holds the property, the page by default).
+This is one of the two choices the kit offers a game (K155): no game-own number.
+
+**The docked content's Tab stop.** The content box (`.sk-docked-main`, the group "Game screen") is a Tab stop
+only **while it scrolls** (`useScrollTabStop`), not always (v0.27.0 gave it one for keyboard access; that stays
+where it scrolls: axe `scrollable-region-focusable`).
+
 ### The sweep in parts (since v0.54.0, K145)
 
 A game's full sweep can take about an hour on one runner (Cases: some 300 combinations of screen,

@@ -4,7 +4,10 @@
  * @brief  A game's own height for the docked chat strip in a short window: 100 to 190 px, unset 100
  *         (v0.54.0, K142).
  *
- * Responsibility: `lowStripHeight` reads `--sk-dock-low-height` in px and keeps it between 100 and
+ * Responsibility: since v0.58.0 `dockStripHeight` answers `--sk-dock-strip-height` at every window
+ *                 height (100 to 190, a bad value as unset), else the deprecated token in a short
+ *                 window, else 190; `useDockReserve` follows it and reads another element's token
+ *                 (a screen of its own). `lowStripHeight` reads `--sk-dock-low-height` in px and keeps it between 100 and
  *                 190; unset, not in px or not a number it is 100. `callSlot`'s low form takes it as
  *                 `stripHeight` (clamped), and `useDockReserve` in a short window answers it, in a
  *                 tall window still 190, on a phone 0. (css/dock.css clamps the same token to the
@@ -16,7 +19,7 @@ import { renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CALL_SLOT, callSlot, clampStrip } from './callSlot.js';
-import { lowStripHeight } from './dockStrip.js';
+import { dockStripHeight, lowStripHeight } from './dockStrip.js';
 import { useDockReserve } from './react/useDockReserve.js';
 
 const set = (value: string): void => {
@@ -25,6 +28,7 @@ const set = (value: string): void => {
 
 afterEach(() => {
   document.documentElement.style.removeProperty('--sk-dock-low-height');
+  document.documentElement.style.removeProperty('--sk-dock-strip-height');
   vi.unstubAllGlobals();
 });
 
@@ -101,5 +105,59 @@ describe('useDockReserve with a strip of its own', () => {
       expect(reserve(900)).toBe(190);
     }
     expect(reserve(844, 390)).toBe(0);
+  });
+});
+
+describe('dockStripHeight, the strip token at every window height (v0.58.0)', () => {
+  const strip = (value: string, on: HTMLElement = document.documentElement): void => {
+    on.style.setProperty('--sk-dock-strip-height', value);
+  };
+
+  it('is 190 in a tall window and 100 in a short one while nothing is set', () => {
+    expect([dockStripHeight(950), dockStripHeight(759), dockStripHeight(760)]).toEqual([
+      190, 100, 190,
+    ]);
+  });
+
+  it('is what a game sets, in a tall window too, kept between 100 and 190', () => {
+    for (const [value, kept] of [
+      ['150px', 150],
+      ['100px', 100],
+      ['60px', 100],
+      ['300px', 190],
+    ] as const) {
+      strip(value);
+      expect(dockStripHeight(950), value).toBe(kept);
+      expect(dockStripHeight(700), value).toBe(kept);
+    }
+  });
+
+  it('counts a value that is not in px as unset, and wins over the deprecated token', () => {
+    strip('wide');
+    expect(dockStripHeight(950)).toBe(190);
+    set('150px');
+    expect(dockStripHeight(700)).toBe(150);
+    expect(dockStripHeight(950)).toBe(190);
+    strip('120px');
+    expect(dockStripHeight(700)).toBe(120);
+  });
+
+  it('reads the element it is given, so a screen sets its own', () => {
+    const screen = document.createElement('div');
+    strip('140px', screen);
+    document.body.append(screen);
+    expect(dockStripHeight(950, screen)).toBe(140);
+    expect(dockStripHeight(950)).toBe(190);
+    expect(renderHook(() => useDockReserve(screen)).result.current).toBe(140);
+    screen.remove();
+  });
+
+  it('is what useDockReserve answers at 950 px high, and 0 on a phone', () => {
+    strip('130px');
+    vi.stubGlobal('innerHeight', 950);
+    vi.stubGlobal('innerWidth', 1280);
+    expect(renderHook(() => useDockReserve()).result.current).toBe(130);
+    vi.stubGlobal('innerWidth', 390);
+    expect(renderHook(() => useDockReserve()).result.current).toBe(0);
   });
 });

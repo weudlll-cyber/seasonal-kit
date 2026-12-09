@@ -84,17 +84,24 @@ describe('call.css', () => {
     expect(rule('.sk-call-slot--collapsed', low)).toEqual({ width: px(CALL_SLOT.lowWidth) });
   });
 
+  it('takes no room while hidden', () => {
+    expect(rule('.sk-call-slot[hidden]')).toEqual({ display: 'none' });
+  });
+});
+
+describe('the docked strip token (K159)', () => {
   it('has a low strip a game may set from 100 to 190 px, the bounds of `clampStrip`', () => {
     const dock = readFileSync(new URL('../css/dock.css', import.meta.url), 'utf8');
-    const low = dock.slice(dock.indexOf(query));
+    const low = dock.slice(dock.indexOf(query)).replace(/\s+/g, ' ');
+    // The strip token first at every height (v0.58.0, K159), the deprecated low token behind it.
     expect(low).toContain(
-      `--sk-dock-height: clamp(${px(CALL_SLOT.lowHeight)}, var(--sk-dock-low-height, ${px(CALL_SLOT.lowHeight)}), ${px(CALL_SLOT.height)});`,
+      `--sk-dock-height: clamp( ${px(CALL_SLOT.lowHeight)}, var(--sk-dock-strip-height, var(--sk-dock-low-height, ${px(CALL_SLOT.lowHeight)})), ${px(CALL_SLOT.height)} );`,
+    );
+    // Tall windows: the same token, 190 px without it.
+    expect(dock.replace(/\s+/g, ' ')).toContain(
+      `.sk-docked { --sk-dock-height: clamp(${px(CALL_SLOT.lowHeight)}, var(--sk-dock-strip-height, ${px(CALL_SLOT.height)}), ${px(CALL_SLOT.height)});`,
     );
     // The slot's height in the desktop dock is the strip's, so it follows the token.
     expect(dock).toMatch(/\.sk-call-slot \{\s*height: var\(--sk-dock-height\);/);
-  });
-
-  it('takes no room while hidden', () => {
-    expect(rule('.sk-call-slot[hidden]')).toEqual({ display: 'none' });
   });
 });

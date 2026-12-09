@@ -73,7 +73,7 @@ export {
   type CallSlotForm,
   type CallSlotInput,
 } from './callSlot.js';
-export { lowStripHeight } from './dockStrip.js';
+export { dockStripHeight, lowStripHeight } from './dockStrip.js';
 export {
   FIT_FLOORS,
   MIN_POINTER_TARGET,

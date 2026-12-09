@@ -1132,6 +1132,19 @@ The rule is HANDBOOK "The fit grows" (K158). What a game changes:
 - **A card that overflowed the window sideways** now shrinks to it (the width counts); a part that scrolls
   sideways by design (`overflow-x` auto or scroll) is its own box.
 
+## The docked chat strip (every game, since v0.58.0)
+
+The rule is HANDBOOK "The docked chat strip's height" (K159). What a game changes:
+
+- **`--sk-dock-strip-height`:** a game that set `--sk-dock-low-height` moves its value here (it then holds at
+  every desktop height, so look at the screens above 760 px high again), and may set it on a parent of one
+  screen (Bingo: the result page alone) instead of `:root`. The old property still works below 760 px and is
+  deprecated.
+- **In a script:** `dockStripHeight(window.innerHeight, parent)` and `useDockReserve(parent)` answer the real
+  strip; `lowStripHeight` is deprecated with its property.
+- **The content's Tab stop:** a game's own `tabIndex` on the docked content, or a test that expects the
+  group "Game screen" to always have one, goes: it is a stop only while it scrolls.
+
 ## knip, nightly (every game, since v0.56.0)
 
 Add `knip` as a devDependency, pinned exactly; copy `docs/templates/knip.json` to the repository's

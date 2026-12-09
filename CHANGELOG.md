@@ -9,6 +9,12 @@ applies it.
 
 ### Changed
 
+- **One property for the docked strip's height at every desktop height** (K159; Bingo wishes 5 and c, Mini
+  Games). `--sk-dock-strip-height`, 100 to 190 px, on `:root` or any parent of the docked screen (so per
+  screen); `dockStripHeight` and `useDockReserve(from)` read it. `--sk-dock-low-height` and
+  `lowStripHeight` are deprecated (still working below 760 px high, removed in a later major).
+- **The docked content is a Tab stop only while it scrolls** (K159), not always.
+
 - **The fit grows** (K158; Bingo wishes 1, 2 and 6, Mini Games). `settle` finds the largest scale at which the
   fixed parts fit, now above 1 as well, up to one ceiling for every game, 1.5 (`FIT_FLOORS.ceiling`,
   `--sk-fit-ceiling`). Growing is the default; `grow: false` in the fit options keeps the old behaviour. Each

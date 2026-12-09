@@ -7,6 +7,42 @@ applies it.
 
 ## [Unreleased]
 
+## [0.60.0] - 2026-12-09
+
+The fit's guarantee for every game (K168; owner decision of 2026-12-09, found with Mini Games).
+
+### Changed
+
+- **Fits means not one pixel over** (K168). `settle` keeps 1 px of the box back for rounding (it let 0.5 px over)
+  and counts a root's own padding and border after its last part, so the final overflow is 0 px on both axes at
+  any browser zoom or display scale.
+- **The fit refits on every root-font change.** `watchFit` listens to `viewMarks` (load, resize,
+  `sk-root-font`) and, new, to the root font size itself (a 1 rem gauge), so a browser font setting refits
+  without a resize.
+- **The game bar and the phase strip grow with the fit above 1**, by `max(1, --fit)` up to the shared 1.5
+  (`--sk-bar-scale`); below 1 and for the 44 px targets nothing changes.
+- `useScrollHint`'s watcher is `watchMore` in `src/scrollMore.ts` (no change for a `ScrollBox`).
+
+### Added
+
+- **The last resort, `data-sk-fit="scroll"`**: at its floor and still over, the fitted root and its box are
+  marked, the box scrolls as a whole whatever `overflow` a game gave it, with the thin scrollbar and "More
+  below"; otherwise `data-sk-fit="fit"`. The probe's new finding `fitScrolls` reports a `scroll` mark at
+  1024 x 600 or more at the default root font in the desktop layout.
+- **The fit's proof**, `showcase/fitGuarantee.spec.ts` (23 windows, root fonts 24 and 32, a window under
+  1024 x 600), run by the sweep workflow's new `fit` job and nightly, not per pull request.
+
+### Fixed
+
+- The 0.59.0 entry called `useViewMarks` new: it is internal (not exported); a game uses `useDockView`.
+
+### Migration, per game
+
+Every game, on moving to v0.60.0 (ADOPTION.md "The fit's guarantee"):
+
+- Remove any zoom or size rule of your own on a fitted screen, and any `overflow: hidden` on a fitted box.
+- The bar grows on large windows: look at the screens at 1920 x 1080 once.
+
 ## [0.59.0] - 2026-12-09
 
 Every shared switch point in root-font steps (K167; owner decision of 2026-12-09, on Bingo's sweep 48378286077).
@@ -29,8 +65,8 @@ Every shared switch point in root-font steps (K167; owner decision of 2026-12-09
 
 - **Marks on `<html>`** besides `data-sk-view`: `data-sk-under-640`, `-600`, `-400`, `-360`,
   `data-sk-two-columns`, `data-sk-signed-in-as`, `data-sk-low-strip`, `data-sk-low-sheet`. A kit component that
-  has a switch point calls the new `useViewMarks` (the dock, game bar, header, back link, result, call slot,
-  ball, phase strip); `useDockView` does too.
+  has a switch point marks the page itself through an internal hook, `useViewMarks` (not exported: the dock,
+  game bar, header, back link, result, call slot, ball, phase strip); `useDockView` does too.
 - The showcase shows 1280 x 720 at a 32 px root font (`showcase/switchPoints.spec.ts`).
 
 ### Migration, per game
@@ -3384,7 +3420,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.59.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.60.0...HEAD
+[0.60.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.59.0...v0.60.0
 [0.59.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.58.0...v0.59.0
 [0.58.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.57.1...v0.58.0
 [0.57.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.57.0...v0.57.1

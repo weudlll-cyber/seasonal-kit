@@ -1,6 +1,6 @@
 {
   "name": "@seasonal/kit",
-  "version": "0.59.0",
+  "version": "0.60.0",
   "description": "Shared shell, UI and platform parts of the Seasonal games.",
   "private": true,
   "license": "AGPL-3.0-or-later",
@@ -87,6 +87,7 @@
     "showcase:build": "vite build --config showcase/vite.config.ts",
     "showcase:test": "playwright test",
     "sweep": "playwright test showcase/sweep-parts.spec.ts",
+    "fit-proof": "playwright test showcase/fitGuarantee.spec.ts",
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
   },
   "devDependencies": {

@@ -8,7 +8,7 @@ import { shardUnits } from './sweepShard.js';
 import { setupGroups, unitsOf } from './sweepShare.js';
 // The probe's answer as report lines.
 function linesOf(seen) {
-    const named = (label, list) => list.map((item) => `${label}: ${item}`);
+    const named = (l, list) => list.map((i) => `${l}: ${i}`);
     return [
         ...(seen.hScroll ? ['the page scrolls sideways'] : []),
         ...named('outside the window', seen.outside),
@@ -16,6 +16,7 @@ function linesOf(seen) {
         ...named('small control', seen.smallTargets),
         ...named('overlapping control', seen.overlaps),
         ...named('clipped fitted root', seen.clippedFits),
+        ...named('fitted screen scrolls in a window it should fit', seen.fitScrolls),
         ...named('text size outside the tokens', seen.textSizes),
     ];
 }

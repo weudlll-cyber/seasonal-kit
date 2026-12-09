@@ -23,13 +23,16 @@ const text = (file: string): string =>
 const tokens = readTokens(text('tokens.css')).light;
 // A property the kit's own code sets at run time (DockedScreen's `--sk-visible-height`, read by
 // dock.css since v0.17.0; the placings' `--sk-places-min` from usePlacingsFloor.ts, since v0.50.1) is
-// defined too: its name is a string in a component or hook of src/react.
-const reactDir = new URL('../src/react/', import.meta.url);
-const setByCode = readdirSync(reactDir)
-  .filter((f) => /.tsx?$/.test(f) && !f.includes('.test.'))
-  .flatMap((f) =>
-    [...readFileSync(new URL(f, reactDir), 'utf8').matchAll(/'(--sk-[\w-]+)'/g)].map((m) => m[1]),
-  );
+// defined too: its name is a string in a component or hook of src/react, or (since v0.60.0, the page's
+// fit `--sk-fit-page` of src/fitPage.ts) in a module of src.
+const codeDirs = [new URL('../src/react/', import.meta.url), new URL('../src/', import.meta.url)];
+const setByCode = codeDirs.flatMap((dir) =>
+  readdirSync(dir)
+    .filter((f) => /.tsx?$/.test(f) && !f.includes('.test.'))
+    .flatMap((f) =>
+      [...readFileSync(new URL(f, dir), 'utf8').matchAll(/'(--sk-[\w-]+)'/g)].map((m) => m[1]),
+    ),
+);
 // A property a game sets on purpose, read by the kit with its own fallback: the docked chat strip's
 // height in a short window (since v0.54.0, K142, deprecated) and at every desktop height (since v0.58.0,
 // K159).

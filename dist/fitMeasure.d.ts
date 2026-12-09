@@ -11,10 +11,13 @@
  *                 one returned, so one number decides; an axis with no room (a box with no width,
  *                 as in a test's DOM) is left out. A part that scrolls on the horizontal axis by
  *                 design (`overflow-x` other than visible) counts by its own box, not by its content.
+ *                 Since v0.60.0 the root's own padding and border after its last part count too, where
+ *                 the root is not the box (content is never one pixel over the box, K168).
  *                 Used by ./fit `settle`.
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (the height, moved here
  *                 from ./fit in v0.58.0); the width is new (Bingo wish 2, 2026-12-09).
  */
+export declare const ROUNDING_PX = 1;
 export interface Fitting {
     readonly used: number;
     readonly room: number;

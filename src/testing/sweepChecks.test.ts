@@ -42,6 +42,7 @@ function counting() {
           smallTargets: ['a "x" 20x20'],
           overlaps: [],
           clippedFits: [],
+          fitScrolls: [],
           textSizes: [],
         });
       }

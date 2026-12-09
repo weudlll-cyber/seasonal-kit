@@ -24,6 +24,10 @@
  *                   (a root that scrolls hides nothing, since v0.36.0). The tallest letters of a
  *                   first line may stand above its line box by the font's ascent there, where the
  *                   line height is smaller than the font (since v0.42.0);
+ *                 - `fitScrolls` (since v0.60.0, K168): a screen the fit marked `data-sk-fit="scroll"`
+ *                   (../fitScroll.ts, the last resort at the scale floor) in a window of 1024x600 CSS
+ *                   px or more, at the default root font, in the desktop layout: there it must fit;
+ *                   a phone, a smaller window and a larger font may scroll;
  *                 - `textSizes` (since v0.41.0): visible text in none of the four `--sk-font-size-`
  *                   tokens (./probeText), apart from the components a game declares in
  *                   `intendedTextSizes`, each with its decision's number (since v0.42.0).
@@ -57,6 +61,7 @@ export interface Probe {
   readonly smallTargets: readonly string[];
   readonly overlaps: readonly string[];
   readonly clippedFits: readonly string[];
+  readonly fitScrolls: readonly string[];
   readonly textSizes: readonly string[];
 }
 
@@ -139,6 +144,18 @@ function clippedFits(b: Base): string[] {
   });
 }
 
+// Fitted screens that scroll where the guarantee says they fit: a desktop window of 1024x600 or
+// more at the default root font (K168). Counted by the box that scrolls, the page's included.
+function fitScrolls(b: Base): string[] {
+  const html = document.documentElement;
+  const plain = parseFloat(getComputedStyle(html).fontSize) <= 16;
+  const room = window.innerWidth >= 1024 && window.innerHeight >= 600;
+  if (!plain || !room || html.getAttribute('data-sk-view') === 'phone') return [];
+  return [...document.querySelectorAll('[data-sk-fit="scroll"]')].map(
+    (e) => `${b.nameOf(e)} scrolls`,
+  );
+}
+
 // The whole measurement, as the page runs it (exported for the unit tests, not from the entry).
 export function runProbe(
   targetPx: number,
@@ -164,6 +181,7 @@ export function runProbe(
     ),
     overlaps: r.overlaps(b, declared.overlaps ?? []),
     clippedFits: clippedFits(b),
+    fitScrolls: fitScrolls(b),
     textSizes: r.offScaleText(
       b,
       (declared.intendedTextSizes ?? []).map((part) => part.selector),
@@ -173,7 +191,7 @@ export function runProbe(
 
 // Every function the page needs, in one place: their source is what is injected, each as a
 // constant of its own name.
-const OWN = [clipsInside, ascentRise, outsideOf, clippedFits, runProbe];
+const OWN = [clipsInside, ascentRise, outsideOf, clippedFits, fitScrolls, runProbe];
 
 // One expression: define the parts in the page, then run `call` there.
 function inPage(call: string): string {

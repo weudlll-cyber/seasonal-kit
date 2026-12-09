@@ -55,6 +55,16 @@ function clippedFits(b) {
         return part === null ? [] : [`${b.nameOf(root)} cuts ${part}`];
     });
 }
+// Fitted screens that scroll where the guarantee says they fit: a desktop window of 1024x600 or
+// more at the default root font (K168). Counted by the box that scrolls, the page's included.
+function fitScrolls(b) {
+    const html = document.documentElement;
+    const plain = parseFloat(getComputedStyle(html).fontSize) <= 16;
+    const room = window.innerWidth >= 1024 && window.innerHeight >= 600;
+    if (!plain || !room || html.getAttribute('data-sk-view') === 'phone')
+        return [];
+    return [...document.querySelectorAll('[data-sk-fit="scroll"]')].map((e) => `${b.nameOf(e)} scrolls`);
+}
 // The whole measurement, as the page runs it (exported for the unit tests, not from the entry).
 export function runProbe(targetPx, b = BASE, r = { ...RULES, ...TARGETS, ...TEXT }, declared = {}) {
     const { clientWidth: width, clientHeight: height } = document.documentElement;
@@ -72,12 +82,13 @@ export function runProbe(targetPx, b = BASE, r = { ...RULES, ...TARGETS, ...TEXT
         smallTargets: r.smallTargets(b, targetPx, (declared.intendedTargets ?? []).map((part) => part.selector)),
         overlaps: r.overlaps(b, declared.overlaps ?? []),
         clippedFits: clippedFits(b),
+        fitScrolls: fitScrolls(b),
         textSizes: r.offScaleText(b, (declared.intendedTextSizes ?? []).map((part) => part.selector)),
     };
 }
 // Every function the page needs, in one place: their source is what is injected, each as a
 // constant of its own name.
-const OWN = [clipsInside, ascentRise, outsideOf, clippedFits, runProbe];
+const OWN = [clipsInside, ascentRise, outsideOf, clippedFits, fitScrolls, runProbe];
 // One expression: define the parts in the page, then run `call` there.
 function inPage(call) {
     const rules = { ...RULES, ...TARGETS, ...TEXT };

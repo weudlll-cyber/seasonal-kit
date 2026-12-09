@@ -5,7 +5,7 @@
  *         geometry can say (night audit 2026-11-25, piece 3).
  *
  * Responsibility: `nextScale` keeps the current scale when nothing is measured (0 used, 0 room);
- *                 half a pixel over still fits; the fit follows the visual viewport (a phone's
+ *                 a screen fits with a pixel to spare (v0.60.0); the fit follows the visual viewport (a phone's
  *                 keyboard) and lets go of it; a frame asked for twice is cancelled once, and the
  *                 last one again on stop; the scale is written as the number it is; text for
  *                 screen readers keeps a screen that fits at 1 (since v0.42.0). What needs
@@ -49,10 +49,12 @@ function screenOf(height: number, room: number) {
 }
 
 describe('settle at the line between fitting and not', () => {
-  it('half a pixel over still fits, and a little more does not', () => {
-    const fits = screenOf(400.5, 400);
+  it('fits with a pixel to spare, and never one pixel over (v0.60.0, K168)', () => {
+    const fits = screenOf(399, 400);
     expect(settle(fits.root, fits.box, MG)).toBe(1);
-    const over = screenOf(401, 400);
+    const tight = screenOf(399.5, 400);
+    expect(settle(tight.root, tight.box, MG)).toBeLessThan(1);
+    const over = screenOf(400.5, 400);
     expect(settle(over.root, over.box, MG)).toBeLessThan(1);
   });
 
@@ -118,7 +120,7 @@ describe('text for screen readers', () => {
     }
     // The label's own box lies below the content: as a part of its own it would not fit.
     label.getBoundingClientRect = () => new DOMRect(0, 400, size, size);
-    part.getBoundingClientRect = () => new DOMRect(0, 0, 100, 400);
+    part.getBoundingClientRect = () => new DOMRect(0, 0, 100, 399);
     (inPart ? part : root).append(label);
     root.prepend(part);
     box.append(root);

@@ -174,11 +174,22 @@ const shipped = (file: string): string =>
   readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 
 // A built module as plain script text: the page has no server, so its import lines go and its
-// exports with them (fit.js reads `measure` from fitMeasure.js, v0.58.0).
+// exports with them (fit.js reads its parts from the modules listed below, v0.60.0).
 const asOneScript = (file: string): string =>
   shipped(file)
     .replace(/^import .*$/gm, '')
     .replace(/^export /gm, '');
+
+// What dist/fit.js reads, in the order it needs: the scroll marks, the page's fit, the view's marks.
+const FIT_MODULES = [
+  'dist/react/scrollingMark.js',
+  'dist/scrollMore.js',
+  'dist/fitScroll.js',
+  'dist/fitPage.js',
+  'dist/viewMarks.js',
+  'dist/fitMeasure.js',
+  'dist/fit.js',
+];
 
 test('a visually hidden label keeps a fitting screen at scale 1', async ({ page }) => {
   await page.setContent(
@@ -190,8 +201,7 @@ test('a visually hidden label keeps a fitting screen at scale 1', async ({ page 
   await page.addStyleTag({ content: shipped('css/shell.css') });
   await page.addScriptTag({
     type: 'module',
-    content: `${asOneScript('dist/fitMeasure.js')}
-${asOneScript('dist/fit.js')}
+    content: `${FIT_MODULES.map(asOneScript).join('\n')}
 window.fitted = settle(root, box, 0.6);`,
   });
   await expect

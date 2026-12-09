@@ -22,6 +22,10 @@
  *                 games/mind-games/web/strip.css (the strip) at 866df03
  * Spec:           Mini Games DECISIONS O46, O47, O92, O97
  *
+ * Growth (since v0.60.0, K168): where the page's fit is above 1 the bar's text and spacing and
+ * the strip's grow with it, by `--sk-bar-scale` (./fit.css: max(1, the fit), up to the shared
+ * ceiling), each text size never past the next larger token (the probe's sizes); the 44 px targets stay, below 1 nothing changes.
+ *
  * Switch points (since v0.59.0, K167): the phone layout (`data-sk-view`) and `data-sk-under-400`, marks of `<html>` that ../src/viewMarks.ts
  * sets from the window and the root font size in rem, in place of a media query on a width or height.
  */
@@ -34,7 +38,8 @@
 .sk-game-bar {
   display: flex;
   align-items: center;
-  gap: var(--sk-space-1) var(--sk-space-2);
+  gap: calc(var(--sk-bar-scale, 1) * var(--sk-space-1))
+    calc(var(--sk-bar-scale, 1) * var(--sk-space-2));
   min-width: 0;
   /* Items that do not fit one row go on the next, and the bar grows with them. */
   flex-wrap: wrap;
@@ -44,7 +49,10 @@
      whose page already has a gutter sets `--sk-bar-gutter` (0, since v0.27.0), which then is the
      bar's inline padding at every width; unset, each width keeps its own. */
   padding-inline: var(--sk-bar-gutter, var(--sk-gutter));
-  font-size: max(var(--sk-floor-text), 0.875rem);
+  font-size: max(
+    var(--sk-floor-text),
+    min(calc(var(--sk-bar-scale, 1) * var(--sk-font-size-small)), var(--sk-font-size-body))
+  );
   white-space: nowrap;
 }
 
@@ -172,7 +180,10 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: max(var(--sk-floor-text), var(--sk-font-size-small));
+  font-size: max(
+    var(--sk-floor-text),
+    min(calc(var(--sk-bar-scale, 1) * var(--sk-font-size-small)), var(--sk-font-size-body))
+  );
 }
 
 .sk-phase {
@@ -183,7 +194,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--sk-space-1);
-  padding: 0.3rem 0.6rem;
+  padding: calc(var(--sk-bar-scale, 1) * 0.3rem) calc(var(--sk-bar-scale, 1) * 0.6rem);
   overflow: hidden;
   background: var(--sk-color-surface-2);
   border: 3px solid transparent;
@@ -221,7 +232,10 @@
 
 .sk-phase-line {
   margin: 0;
-  font-size: max(var(--sk-floor-text), var(--sk-font-size-small));
+  font-size: max(
+    var(--sk-floor-text),
+    min(calc(var(--sk-bar-scale, 1) * var(--sk-font-size-small)), var(--sk-font-size-body))
+  );
 }
 
 :where(html[data-sk-view='phone']) .sk-phase {

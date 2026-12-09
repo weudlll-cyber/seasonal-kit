@@ -23,6 +23,9 @@
  *                 - `data-sk-low-strip`: under 47.5 rem high (the low strip and the call slot with it,
  *                   css/dock.css, css/call.css);
  *                 - `data-sk-low-sheet`: at most 40 rem high (the phone's open chat, css/dock.css).
+ *                 Since v0.60.0 a change of the root font size by the browser's setting, which fires
+ *                 neither, is heard too, through a 1 rem gauge box a ResizeObserver watches (K168), so
+ *                 the fit (./fit `watchFit`) fits again without a resize.
  *                 `viewHeightPx()` and `viewWidthPx()` give the window's size in px at a 16 px root
  *                 font, for the code that still counts px (`callSlot`, `dockStripHeight`, `foldBelow`).
  * Source:         new in the kit (owner decision of 2026-12-09, K167; Seasonal Bingo Royale's sweep

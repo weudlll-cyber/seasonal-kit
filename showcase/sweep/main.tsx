@@ -8,7 +8,8 @@
  *                 a game bar over a start card that fills the rest and fits itself, `?screen=list`
  *                 a list of forty 40 px rows in a box 200 px high (the floors' proof),
  *                 `?screen=dock` a docked screen with a field in the chat bar, under a part
- *                 8 rem high, and one button to lay under the open sheet, and
+ *                 8 rem high, and one button to lay under the open sheet, `?screen=fitted` the
+ *                 fitted test screen of the fit's guarantee (./Fitted), and
  *                 `?screen=broken` breaks each rule of the probe once: a box wider than the window,
  *                 text cut by its box, a 20 px button, and a fitted root too small for its
  *                 content. Never shipped.
@@ -31,6 +32,7 @@ import type { ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { AppHeader, DockedScreen, GameBar, StartCard, usePanels } from '../../src/react/index.js';
+import { FittedScreen } from './Fitted.js';
 
 const query = new URLSearchParams(window.location.search);
 
@@ -158,6 +160,7 @@ const SCREENS = {
   bar: BarScreen,
   list: ListScreen,
   dock: DockScreen,
+  fitted: FittedScreen,
   broken: BrokenScreen,
 };
 

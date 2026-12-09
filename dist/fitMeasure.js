@@ -11,10 +11,16 @@
  *                 one returned, so one number decides; an axis with no room (a box with no width,
  *                 as in a test's DOM) is left out. A part that scrolls on the horizontal axis by
  *                 design (`overflow-x` other than visible) counts by its own box, not by its content.
+ *                 Since v0.60.0 the root's own padding and border after its last part count too, where
+ *                 the root is not the box (content is never one pixel over the box, K168).
  *                 Used by ./fit `settle`.
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (the height, moved here
  *                 from ./fit in v0.58.0); the width is new (Bingo wish 2, 2026-12-09).
  */
+// The pixel a fit keeps back for rounding (K168): a box's size is a whole number of CSS px where
+// its layout is a fraction (a browser zoom, a display scale of 150 %), and so is the content's, so
+// content fits a box when it is at least this much less than it (./fit `fitsIn`).
+export const ROUNDING_PX = 1;
 // What a clipping box may hide before it counts. scrollHeight is rounded to whole pixels and
 // clientHeight down, so 1 px is rounding, not hidden content.
 const HIDDEN_OVER_PX = 1;
@@ -58,6 +64,13 @@ function reach(part, right, left) {
 }
 // The share of its room a measurement uses; an axis with no room never decides.
 const share = (f) => (f.room > 0 ? f.used / f.room : -1);
+// The padding and border of the root on one side, where the root is not the box itself (then the
+// box's own padding is counted).
+function after(style, side) {
+    if (style === null)
+        return 0;
+    return ((parseFloat(style[`padding${side}`]) || 0) + (parseFloat(style[`border${side}Width`]) || 0));
+}
 // How far the fixed parts reach in the box's content, from its top and left edge, and the box's
 // room: on the tighter axis.
 export function measure(root, box) {
@@ -76,13 +89,17 @@ export function measure(root, box) {
         y.far = Math.max(y.far, reach(part, r.right, r.left));
     }
     const style = getComputedStyle(box);
+    // The root's own padding and border after its last part are content of the screen too (v0.60.0).
+    const own = box === root ? null : getComputedStyle(root);
     const tall = {
-        used: y.high - y.low + (parseFloat(style.paddingBottom) || 0),
+        used: y.high - y.low + (parseFloat(style.paddingBottom) || 0) + after(own, 'Bottom'),
         room: box.clientHeight,
     };
     const wide = {
-        used: y.far - y.near + (parseFloat(style.paddingRight) || 0),
-        room: box.clientWidth,
+        used: y.far - y.near + (parseFloat(style.paddingRight) || 0) + after(own, 'Right'),
+        // A block fills the box's width exactly, which is no overflow: the pixel kept back for rounding
+        // is given back on this axis (a width is never squeezed by shrinking a block).
+        room: box.clientWidth > 0 ? box.clientWidth + ROUNDING_PX : 0,
     };
     return share(wide) > share(tall) ? wide : tall;
 }

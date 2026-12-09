@@ -58,6 +58,12 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   applies where the wide layout holds; they count the container's px, not the window's, and do not follow a
   larger root font. Done when: a sweep at a large root font shows a result that needs them in rem, or the owner
   decides they stay.
+- **150. A fit on the page itself is not shown in a browser** (noticed 2026-12-09, K168). The fit's last
+  resort makes the box scroll as a whole and gives it `sk-scroll-box`; where the box is `<html>` (a game with
+  no box of its own) the page scrolls natively and the "More below" sign is the root element's `::after`. The
+  proof (`showcase/fitGuarantee.spec.ts`) holds the screen in a box that clips, as a game's does. Done when: a
+  showcase screen fitted on the page shows the sign and the scrollbar in a window under 1024 x 600, or the
+  owner decides games always give their screen a box.
 
 ## Part two — closed
 

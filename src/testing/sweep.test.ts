@@ -99,6 +99,7 @@ describe('probe', () => {
       smallTargets: [],
       overlaps: [],
       clippedFits: [],
+      fitScrolls: [],
       textSizes: [],
     });
   });
@@ -169,6 +170,7 @@ function walker(seen: Partial<Probe> = {}) {
     smallTargets: [],
     overlaps: [],
     clippedFits: [],
+    fitScrolls: [],
     textSizes: [],
   };
   const fake = {

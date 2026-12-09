@@ -1148,6 +1148,19 @@ The rule is HANDBOOK "The view's marks on the page's root" (K167). What a game c
 - **A game's own root font** set on the page (as the sweep sets it): dispatch `sk-root-font` after setting it,
   as the sweep and sk-compare do; the kit's marks follow it.
 
+## The fit's guarantee (every game, since v0.60.0)
+
+K168, HANDBOOK "The fit's guarantee". On moving to v0.60.0:
+
+- **Remove any zoom or size rule of your own** on a fitted screen (K155), and **any `overflow: hidden` on a fitted
+  box** that was there to hide a few px: the fit now leaves no pixel over, and the box of a screen at its floor
+  scrolls, whatever `overflow` it has (the kit's rule overrides it).
+- **The bar grows on large windows**: the game bar's and the phase strip's text and spacing grow with the page's
+  fit above 1, up to 1.5 (`--sk-bar-scale`); targets stay 44 px. Look at the screens at 1920 x 1080 once.
+- A fitted root now carries `data-sk-fit="fit"` or `"scroll"`; the probe fails a `scroll` at 1024 x 600 or more
+  at the default font (`fitScrolls`). Your sweep keeps its sizes and its 32 px case; the kit's own proof
+  covers the windows in between.
+
 ## The docked chat strip (every game, since v0.58.0)
 
 The rule is HANDBOOK "The docked chat strip's height" (K159). What a game changes:

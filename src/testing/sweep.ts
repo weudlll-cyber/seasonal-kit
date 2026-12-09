@@ -7,23 +7,23 @@
  *                 ./screens `SWEEP_SIZES`, plus the game's `edges`) and the root fonts (16 and
  *                 32 px) in light, and once in dark at 1280x720 and 390x844 with 16 px (K128). With
  *                 `sizes` or `themes` of its own, every size and font in every theme (both unless
- *                 named). In each look it sets the window, lets the screen open itself (`open`, which navigates and waits for
- *                 what it needs), sets the root font and says so to the page (the event
- *                 `sk-root-font` on `document`, `detail.fontSize` in px, once for each setting,
- *                 since v0.42.0), sets the theme, waits for stillness
+ *                 named). In each look it sets the window, lets the screen open itself (`open`,
+ *                 which navigates and waits for what it needs), sets the root font and says so to
+ *                 the page (the event `sk-root-font` on `document`, `detail.fontSize` in px, once
+ *                 for each setting, since v0.42.0), sets the theme, waits for stillness
  *                 (./sweepMotion), probes (./probe), counts the floors, and waits for stillness
  *                 again (since v0.40.0) before it runs `axe`. It throws one error listing every
  *                 finding with its screen, size, font and theme, and returns how many combinations
  *                 it saw. `axe` is the game's own (so the kit depends on nothing; ./sweepAxe
- *                 `axeFinder`); `false` turns it off, by name. A screen may exempt a finding it knows with `allow` (a text that is part of
- *                 the finding), which the report then leaves out. Since v0.36.0 a screen whose
- *                 `open` fails is reported as a finding and the walk goes on, and finite
- *                 animations and transitions end before the screen is probed (./sweepMotion; what
- *                 still moves at its limit is a finding). Since v0.38.0 a screen may have a
- *                 `setup`, run once before its looks (a fresh sign-in, say, where many looks would
- *                 pass a server's request limit), or since v0.43.0 once per window size
- *                 (`setupPerSize`), and `floors`: at least so many items wholly in sight. Since
- *                 v0.43.0 a walk with `sizes` of its own leaves out a floor whose sizes it does
+ *                 `axeFinder`); `false` turns it off, by name. A screen may exempt a finding it
+ *                 knows with `allow` (a text that is part of the finding), which the report then
+ *                 leaves out. Since v0.36.0 a screen whose `open` fails is reported as a finding
+ *                 and the walk goes on, and finite animations and transitions end before the
+ *                 screen is probed (./sweepMotion; what still moves at its limit is a finding).
+ *                 Since v0.38.0 a screen may have a `setup`, run once before its looks (a fresh
+ *                 sign-in, say, where many looks would pass a server's request limit), or since
+ *                 v0.43.0 once per window size (`setupPerSize`), and `floors`: at least so many
+ *                 items wholly in sight. Since v0.43.0 a walk with `sizes` of its own leaves out a floor whose sizes it does
  *                 not look at, and says so (`note`). Since v0.47.0 `checks` chooses what a run
  *                 checks (./sweepChecks: `probe`, `floors`, `axe`, `contrast`; the full run when
  *                 unset), and screens that carry one `shared` setup (./sweepShare `sharedSetup`) are
@@ -103,8 +103,7 @@ interface Run {
 
 // The probe's answer as report lines.
 function linesOf(seen: Probe): string[] {
-  const named = (label: string, list: readonly string[]): string[] =>
-    list.map((item) => `${label}: ${item}`);
+  const named = (l: string, list: readonly string[]): string[] => list.map((i) => `${l}: ${i}`);
   return [
     ...(seen.hScroll ? ['the page scrolls sideways'] : []),
     ...named('outside the window', seen.outside),
@@ -112,6 +111,7 @@ function linesOf(seen: Probe): string[] {
     ...named('small control', seen.smallTargets),
     ...named('overlapping control', seen.overlaps),
     ...named('clipped fitted root', seen.clippedFits),
+    ...named('fitted screen scrolls in a window it should fit', seen.fitScrolls),
     ...named('text size outside the tokens', seen.textSizes),
   ];
 }

@@ -110,6 +110,7 @@ const clean = {
           smallTargets: [],
           overlaps: [],
           clippedFits: [],
+          fitScrolls: [],
           textSizes: [],
         })
       : Promise.resolve((code as (a?: unknown) => unknown)(arg)),

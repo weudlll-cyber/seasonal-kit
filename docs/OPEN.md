@@ -14,3 +14,6 @@ The short page over [BACKLOG.md](BACKLOG.md) part one, in order.
 - 144\. Figure animations: wave, cheer, nod, jump, walk; reduced motion stands still (the static cheer pose is in v0.58.0).
 - 145\. Season items to win for the figure: the owner decides the rules first.
 - 146\. Season ring around the figure in season games.
+- 148\. TypeScript 7: blocked until `typescript-eslint` supports it (Renovate #153).
+- 149\. The frames' container steps keep px minima, not rem.
+- 150\. A fit on the page itself (a box that is `<html>`) is not shown in a browser: the fit's proof holds the screen in a box.

@@ -407,6 +407,26 @@ This is one of the two choices the kit offers a game (K155): no game-own number.
 only **while it scrolls** (`useScrollTabStop`), not always (v0.27.0 gave it one for keyboard access; that stays
 where it scrolls: axe `scrollable-region-focusable`).
 
+### The chat tells the website its view (since v0.58.0, K160)
+
+Owner decision of 2026-12-07, built in v0.58.0, for every game that frames the website's chat
+(`WebsiteChatFrame`). The kit's chat frame posts a host message to the website's embed
+(EMBED.md's postMessage API, `source: 'seasonal-chat-host'`):
+
+```json
+{ "type": "view", "view": "strip" }
+{ "type": "view", "view": "open" }
+```
+
+- **`strip`** while the chat is the docked strip or the phone's closed bar; **`open`** while the full chat
+  window or the phone's sheet is open (on a desktop the dock is always the strip).
+- Sent on connect, **on every change**, and again after every `ready` of the frame (a frame that loaded or
+  reloaded has not heard it), next to `visible`. Only posted at the chat's origin, only these two fields.
+- **The contract line for the website** (its own task): show the pin bar only in `open`. The kit only sends.
+- `useDockSight()` carries it as `view` for a game's own frame in the dock; `connectChat({ view })` is the
+  link's option (none: no `view` message, as outside a dock). The stand-in website's chat frame keeps every
+  host message in `window.received`, so a test reads it there (`FRAME_MESSAGES.chat.view`).
+
 ### The sweep in parts (since v0.54.0, K145)
 
 A game's full sweep can take about an hour on one runner (Cases: some 300 combinations of screen,

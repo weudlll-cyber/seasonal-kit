@@ -18,6 +18,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { deliver, testFrame } from '../tests/frame.js';
 import { chatEmbedUrl, connectChat, parseChat, type FromChat } from './chatEmbed.js';
 import { checkedOrigin } from './frameMessages.js';
+import { FRAME_MESSAGES } from './testing/standInFrames.js';
 
 const ORIGIN = window.location.origin;
 const closers: (() => void)[] = [];
@@ -161,6 +162,47 @@ describe('the chat link: what it says', () => {
       { type: 'theme', theme: 'dark', source: 'seasonal-chat-host' },
       ORIGIN,
     ]);
+  });
+});
+
+describe('the chat link: the view (v0.58.0, K160)', () => {
+  const sent = (t: ReturnType<typeof link>): unknown[] => t.posted().map(([m]) => m);
+  const open = { type: 'view', view: 'open', source: 'seasonal-chat-host' };
+  const strip = { type: 'view', view: 'strip', source: 'seasonal-chat-host' };
+
+  it('is sent with the visibility on connect, in the shape the stand-in documents', () => {
+    const t = testFrame();
+    const chat = connectChat({ frame: t.frame, visible: true, view: 'open', onMessage: vi.fn() });
+    closers.push(chat.close);
+    expect(t.posted().map(([m]) => m)).toEqual([
+      { type: 'visible', visible: true, source: 'seasonal-chat-host' },
+      open,
+    ]);
+    expect(FRAME_MESSAGES.chat.view).toEqual({ type: 'view', view: 'open' });
+    expect(t.posted().every(([, origin]) => origin === ORIGIN)).toBe(true);
+  });
+
+  it('is sent on every change and again on every ready, the current one', () => {
+    const t = testFrame();
+    const chat = connectChat({ frame: t.frame, visible: false, view: 'strip', onMessage: vi.fn() });
+    closers.push(chat.close);
+    chat.post({ type: 'view', view: 'open' });
+    deliver(t.win, { source: 'seasonal-chat', type: 'ready', room: 'bingo', signedIn: true });
+    expect(
+      t
+        .posted()
+        .map(([m]) => m)
+        .filter((m) => (m as { type: string }).type === 'view'),
+    ).toEqual([strip, open, open]);
+  });
+
+  it('is not sent where the page gives none, and carries nothing but its two fields', () => {
+    const none = link(true);
+    deliver(none.win, { source: 'seasonal-chat', type: 'ready', room: 'bingo', signedIn: true });
+    expect(sent(none).some((m) => (m as { type: string }).type === 'view')).toBe(false);
+    const extra = { type: 'view', view: 'strip', token: 'secret' } as const;
+    none.chat.post(extra);
+    expect(none.posted().at(-1)?.[0]).toEqual(strip);
   });
 });
 

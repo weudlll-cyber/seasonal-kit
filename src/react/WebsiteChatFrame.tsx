@@ -8,7 +8,8 @@
  *                 Its request carries this site's origin as its referrer (`strict-origin`),
  *                 which the embed needs in Firefox to know its parent (GAME-INTEGRATION §5,
  *                 required). Inside a dock (./dockSight) it tells the frame whether it is in
- *                 sight, again on each `ready` (../chatEmbed), and hands the frame's `unread`
+ *                 sight and which view it is (`strip` or `open`, since v0.58.0, K160), again on each
+ *                 `ready` (../chatEmbed), and hands the frame's `unread`
  *                 count to the dock's arrivals. Outside a dock it posts and listens to nothing.
  *                 The frame is always sandboxed with Mini Games' attributes (DECISIONS K17: every
  *                 game sandboxes it): scripts, the site's own cookie, forms and the login popup.
@@ -49,6 +50,7 @@ function ChatFrame(p: {
   const sight = useDockSight();
   const frame = useRef<HTMLIFrameElement>(null);
   const visible = sight?.visible;
+  const view = sight?.view;
   const arrivals = sight?.arrivals;
   const { src, origin } = p;
   useEffect(() => {
@@ -57,13 +59,14 @@ function ChatFrame(p: {
     const link = connectChat({
       frame: element,
       visible,
+      ...(view === undefined ? {} : { view }),
       onMessage: (message) => {
         if (message.type === 'unread') arrivals.frameUnread(message.count);
       },
       ...(origin === undefined ? {} : { origin }),
     });
     return link.close;
-  }, [src, origin, visible, arrivals]);
+  }, [src, origin, visible, view, arrivals]);
   return (
     <iframe
       ref={frame}

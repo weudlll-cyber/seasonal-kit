@@ -1145,6 +1145,13 @@ The rule is HANDBOOK "The docked chat strip's height" (K159). What a game change
 - **The content's Tab stop:** a game's own `tabIndex` on the docked content, or a test that expects the
   group "Game screen" to always have one, goes: it is a stop only while it scrolls.
 
+## The chat's view message (every game with the website's chat, since v0.58.0)
+
+The rule is HANDBOOK "The chat tells the website its view" (K160). A game that frames the chat with
+`WebsiteChatFrame` inside `ChatDock`/`DockedScreen` changes nothing: the message is sent. A game that builds
+its own link with `connectChat` passes `view: 'strip' | 'open'` (and `post({ type: 'view', view })` on a
+change) to send it. The website shows its pin bar only in `open` (its own task).
+
 ## knip, nightly (every game, since v0.56.0)
 
 Add `knip` as a devDependency, pinned exactly; copy `docs/templates/knip.json` to the repository's

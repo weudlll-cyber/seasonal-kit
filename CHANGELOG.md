@@ -7,6 +7,12 @@ applies it.
 
 ## [Unreleased]
 
+### Added
+
+- **The chat tells the website its view** (K160; owner decision 2026-12-07). The website chat frame posts
+  `{ type: 'view', view: 'strip' | 'open' }` to the embed on connect, on every change and after every `ready`;
+  `DockSight` carries `view`, `connectChat` takes `view`. The stand-in website records it.
+
 ### Changed
 
 - **One property for the docked strip's height at every desktop height** (K159; Bingo wishes 5 and c, Mini

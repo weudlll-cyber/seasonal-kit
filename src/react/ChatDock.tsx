@@ -73,7 +73,9 @@ export interface ChatDockProps {
 }
 
 // The arrivals while the chat is out of sight, as React state.
-function useArrivals(visible: boolean): DockSightValue & { readonly state: ChatArrivalsState } {
+function useArrivals(
+  visible: boolean,
+): Omit<DockSightValue, 'view'> & { readonly state: ChatArrivalsState } {
   const [state, setState] = useState<ChatArrivalsState>({ unread: 0, newest: null });
   // One counter for the dock's life; its first visibility is the dock's first.
   const [arrivals] = useState(() => createChatArrivals(visible, setState));
@@ -225,9 +227,14 @@ export function ChatDock(p: ChatDockProps): ReactElement {
   useEffect(() => {
     onUnread?.(unread);
   }, [onUnread, unread]);
-  const value = useMemo(
-    () => ({ visible: sight.visible, arrivals: sight.arrivals }),
-    [sight.visible, sight.arrivals],
+  const value = useMemo<DockSightValue>(
+    () => ({
+      visible: sight.visible,
+      // Open only as the phone's sheet: a desktop's chat is always the strip.
+      view: p.phone && sight.visible ? 'open' : 'strip',
+      arrivals: sight.arrivals,
+    }),
+    [sight.visible, sight.arrivals, p.phone],
   );
   return (
     <DockSight.Provider value={value}>

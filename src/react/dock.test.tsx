@@ -173,9 +173,14 @@ describe('the website chat frame in a dock', () => {
     const bar = screen.getByTestId('chat-bar');
     fireEvent.click(bar);
     fireEvent.click(bar);
+    const origin = window.location.origin;
+    const host = 'seasonal-chat-host';
+    // The sheet open is the chat's `open` view, the closed bar its `strip` (v0.58.0, K160).
     expect(post.mock.calls).toEqual([
-      [{ type: 'visible', visible: true, source: 'seasonal-chat-host' }, window.location.origin],
-      [{ type: 'visible', visible: false, source: 'seasonal-chat-host' }, window.location.origin],
+      [{ type: 'visible', visible: true, source: host }, origin],
+      [{ type: 'view', view: 'open', source: host }, origin],
+      [{ type: 'visible', visible: false, source: host }, origin],
+      [{ type: 'view', view: 'strip', source: host }, origin],
     ]);
     act(() => {
       deliver(frame.contentWindow, {

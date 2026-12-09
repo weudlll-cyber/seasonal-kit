@@ -20,10 +20,14 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
 import type { ChatArrivals } from '../chatArrivals.js';
+import type { ChatView } from '../chatEmbed.js';
 
 export interface DockSightValue {
   // Whether the chat is in sight: always on a desktop, while the sheet is open on a phone.
   readonly visible: boolean;
+  // What the chat is to the player (since v0.58.0): the docked strip or the phone's closed bar,
+  // or open (the phone's sheet). The website's chat frame tells its page this.
+  readonly view: ChatView;
   readonly arrivals: ChatArrivals;
 }
 

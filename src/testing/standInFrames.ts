@@ -8,7 +8,8 @@
  *                 that origin and window, and they keep what they received in
  *                 `window.received`. A browser test makes the frame say anything else with
  *                 `window.say(type, fields)` (an unread count, a call that ended). The messages
- *                 and their fields are `FRAME_MESSAGES`, which the contract test reads. A frame
+ *                 and their fields are `FRAME_MESSAGES`, which the contract test reads (the chat's
+ *                 `view` is a message to it, which it records: since v0.58.0). A frame
  *                 shows the `room` and `theme` of its address, also as `data-sk-room` and
  *                 `data-sk-theme` (since v0.36.0). Since v0.54.0 it also follows that theme: a dark
  *                 one has a dark ground and light text (`auto` follows the browser), and its label
@@ -29,6 +30,9 @@ export const FRAME_MESSAGES = {
     ready: { type: 'ready', room: 'mini-games', signedIn: true },
     unread: { type: 'unread', room: 'mini-games', count: 3 },
     resize: { type: 'resize', height: 480 },
+    // What the host page sends the chat (EMBED.md "To the chat"; `view` since v0.58.0, K160): the stand-in
+    // keeps it in `window.received` like every host message, for a test to read.
+    view: { type: 'view', view: 'open' },
   },
   call: {
     source: 'seasonal-call',

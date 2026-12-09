@@ -17,7 +17,7 @@ import { el, inked, lined, part, pick, type Pivot } from './figureDraw.js';
 import { beard, CY, hairLayers, HEADS } from './figureHair.js';
 import { glasses, headwear } from './figureHeadwear.js';
 
-export const NECK: Pivot = [60, 54];
+const NECK: Pivot = [60, 54];
 
 const MOUTH = '#7a2630';
 

@@ -434,6 +434,10 @@ The stand-in website's authorize answer carries `X-Acting-User-Figure` for every
 figure; members cycle through four fixed ones by id (same id, same figure). A test passes its own with
 `StandInMember.figure`; `STAND_IN_FIGURES` lists the fixed set.
 
+### The dock's view on the page's root (since v0.58.0, K164)
+
+While any component reads `useDockView` (the dock does), `<html>` carries `data-sk-view="desktop"` or `"phone"`, the kit's one choice of layout (a landscape viewport at least 900 px wide is the desktop), following resize and rotation, and gone when the last reader unmounts. A CSS hook for a game's own rules by layout, `html[data-sk-view="phone"] .x { … }`: it is no second switch point (K155), so a rule there changes a part's look, never a size by window. (The figure's `<svg>` has its own `data-sk-view`, `full` or `bust`; the two are on different elements.)
+
 ### The sweep in parts (since v0.54.0, K145)
 
 A game's full sweep can take about an hour on one runner (Cases: some 300 combinations of screen,
@@ -774,7 +778,7 @@ draws as SVG from a short code: no uploaded picture, no image file, no gender as
   never a throw). Part ids are append-only, so a stored code stays valid; the catalogue (`FIGURE_BODIES`,
   `FIGURE_ITEMS`, `FIGURE_CLOTHING`, …) gives every part's id, key and English name for a picker.
 - **The expression override:** `expression="laugh"` (or `smile`, `wink`, `cool`) shows another expression for a
-  moment, e.g. when the player wins; only the face changes. `pose` is `'default'` only for now.
+  moment, e.g. when the player wins; only the face changes. `pose` is `'default'` or, since v0.58.0 (K164), `'cheer'`: both arms up, static (an item stays in the right hand); moving poses stay BACKLOG 144.
 - **The groups and pivots (built for animation later):** each moving part is its own `<g>` with
   `class="sk-fig-<name>"`, `data-sk-part="<name>"`, its pivot (the joint, in the full view's 120 x 160 units) in
   `data-sk-pivot` and `transform="translate(pivot) rotate(turn)"`, so the group's own drawing has the joint at 0 0.

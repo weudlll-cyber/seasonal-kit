@@ -9,6 +9,8 @@ applies it.
 
 ### Added
 
+- **A cheer pose** (K164): `figureSvg(spec, { view: 'full', pose: 'cheer' })` and `<Figure pose="cheer" />` raise both arms, static.
+- **`<html data-sk-view="desktop|phone">`** (K164): `useDockView` marks the page's root, a CSS hook for a game's own rules by layout.
 - **The chat tells the website its view** (K160; owner decision 2026-12-07). The website chat frame posts
   `{ type: 'view', view: 'strip' | 'open' }` to the embed on connect, on every change and after every `ready`;
   `DockSight` carries `view`, `connectChat` takes `view`. The stand-in website records it.
@@ -20,6 +22,7 @@ applies it.
 
 ### Changed
 
+- **`MID`, `buildOf`, `NECK` and `visuallyHidden` are no longer exported** (K164; used nowhere outside their file, knip clean).
 - **The probe measures in one unit under a page zoom** (K163; Mini Games' night sheet of 2026-12-09). The text tokens are resolved inside the text's own parent, a fitted root's client box is read in the rect's unit, and the 1 px box for screen readers is judged in page px: a game that zooms its root (CSS `zoom`) no longer gets "text size outside the tokens", "clipped fitted root" or a cut text from them. No change for a game without a zoom.
 - **One property for the docked strip's height at every desktop height** (K159; Bingo wishes 5 and c, Mini
   Games). `--sk-dock-strip-height`, 100 to 190 px, on `:root` or any parent of the docked screen (so per

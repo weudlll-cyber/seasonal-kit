@@ -24,7 +24,7 @@ const HIDDEN_OVER_PX = 1;
 // ../css/shell.css): a box a pixel high and wide that clips, by its overflow or its `clip-path`.
 // It hides its content on purpose. A larger box that is clipped away, an entrance about to wipe in,
 // say, still takes its room.
-export function visuallyHidden(e: Element): boolean {
+function visuallyHidden(e: Element): boolean {
   if (e.clientWidth > 1 || e.clientHeight > 1) return false;
   const { overflowY, clipPath } = getComputedStyle(e);
   return overflowY !== 'visible' || clipPath.startsWith('inset(');

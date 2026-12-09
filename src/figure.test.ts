@@ -235,3 +235,24 @@ describe('figureSvg in a wheelchair', () => {
     expect(shin(3)).not.toBe(skin);
   });
 });
+
+describe('the cheer pose', () => {
+  it('the cheer lifts both arms, mirrored, and leaves the rest of the figure as it is (v0.58.0)', () => {
+    const rest = figureSvg({ ...BASE, item: 0 }, { view: 'full' });
+    const cheer = figureSvg({ ...BASE, item: 0 }, { view: 'full', pose: 'cheer' });
+    expect(cheer).toMatch(/data-sk-part="arm-left"[^>]*rotate\(140\)/);
+    expect(cheer).toMatch(/data-sk-part="arm-right"[^>]*rotate\(-140\)/);
+    // Only the two arms' turns differ.
+    expect(
+      cheer.replaceAll('rotate(140)', 'rotate(10)').replaceAll('rotate(-140)', 'rotate(-10)'),
+    ).toBe(rest);
+    // With an item the right hand keeps it, as it does without the cheer.
+    const held = figureSvg({ ...BASE, item: 1 }, { view: 'full', pose: 'cheer' });
+    expect(held).toMatch(/data-sk-part="arm-left"[^>]*rotate\(140\)/);
+    expect(held).toContain('data-sk-part="item"');
+    // The bust has no arms.
+    expect(figureSvg(BASE, { view: 'bust', pose: 'cheer' })).toBe(
+      figureSvg(BASE, { view: 'bust' }),
+    );
+  });
+});

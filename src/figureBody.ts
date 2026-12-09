@@ -31,7 +31,7 @@ import {
   still,
 } from './figureDraw.js';
 
-export const MID = 60;
+const MID = 60;
 
 interface Build {
   readonly shoulder: number;
@@ -45,7 +45,7 @@ const BUILDS: readonly Build[] = [
   { shoulder: 19, waist: 17, hip: 8.5 },
 ];
 
-export const buildOf = (body: number): Build => pick(BUILDS, body);
+const buildOf = (body: number): Build => pick(BUILDS, body);
 
 export function shoulders(body: number): readonly [Pivot, Pivot] {
   const s = buildOf(body).shoulder - 3.5;

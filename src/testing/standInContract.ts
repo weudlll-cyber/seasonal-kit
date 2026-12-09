@@ -9,7 +9,8 @@
  *                   `X-Original-Method`, or for a state-changing one whose `Origin` is not the
  *                   website's; else 204, never 401: a member's six `X-Acting-User*` headers
  *                   (steps as base64url of compact JSON; since v0.50.0 a seventh, `X-Acting-User-
- *                   Can-Test`) or `X-Acting-Guest: true` alone; since v0.52.0 either answer
+ *                   Can-Test`; since v0.58.0 an eighth, `X-Acting-User-Figure`, a fixed figure per role
+ *                   and members cycling through a set, or the member's own `figure`) or `X-Acting-Guest: true` alone; since v0.52.0 either answer
  *                   carries `X-Game-Testers-Only` (the game's card is "Coming soon"), the one place
  *                   the website says it: the game routes are proxied straight to the game;
  *                 - `seasonFeed(now, testersOnly)`: the public season feed, version 1; since
@@ -28,6 +29,8 @@
  *                 server/src/games/openRoundsContract.js (the code decides where the page reads
  *                 differently: an empty `kind` is allowed), all at cc743b9
  */
+import { figureCode } from '../figureCode.js';
+import { randomFigure } from '../figureRandom.js';
 import type { Step } from '../stepShape.js';
 
 export interface StandInMember {
@@ -42,6 +45,26 @@ export interface StandInMember {
   // Whether the website verified their e-mail (since v0.36.0); left out: verified.
   readonly emailVerified?: boolean;
   readonly steps?: readonly Step[];
+  // The figure the website sends for this member as `X-Acting-User-Figure` (since v0.58.0): a figure
+  // code, sent as given (a test may send an invalid one); left out: the stand-in's own (below).
+  readonly figure?: string;
+}
+
+// The stand-in's small fixed set of figures (since v0.58.0, K161): the codes of `randomFigure` for
+// six fixed seeds, so the same on every run and in every game's previews and specs. The admin has the
+// first, the organiser the second, and members cycle through the other four by their id.
+const FIGURE_SEEDS = ['admin', 'organiser', 'member-a', 'member-b', 'member-c', 'member-d'];
+export const STAND_IN_FIGURES: readonly string[] = FIGURE_SEEDS.map((seed) =>
+  figureCode(randomFigure(`stand-in:${seed}`)),
+);
+
+// The figure code the stand-in sends for a member: their own, else one per role, members by id.
+export function standInFigure(member: StandInMember): string {
+  if (member.figure !== undefined) return member.figure;
+  if (member.role === 'admin') return STAND_IN_FIGURES[0] as string;
+  if (member.role === 'organiser') return STAND_IN_FIGURES[1] as string;
+  const members = STAND_IN_FIGURES.slice(2);
+  return members[Math.abs(member.id) % members.length] as string;
 }
 
 export interface AuthorizeRequest {
@@ -90,6 +113,7 @@ export function authorize(
       'x-acting-user-can-host': String(member.role === 'admin' || member.canHost === true),
       'x-acting-user-can-test': String(member.role === 'admin' || member.canTest === true),
       'x-acting-user-steps': Buffer.from(JSON.stringify(member.steps ?? [])).toString('base64url'),
+      'x-acting-user-figure': standInFigure(member),
     },
   };
 }

@@ -13,6 +13,9 @@ applies it.
   `{ type: 'view', view: 'strip' | 'open' }` to the embed on connect, on every change and after every `ready`;
   `DockSight` carries `view`, `connectChat` takes `view`. The stand-in website records it.
 
+- **The stand-in website sends a figure** (K161). Its authorize answer carries `X-Acting-User-Figure` for every
+  member: one fixed figure per role, members cycling through four by id; `StandInMember.figure` overrides it.
+
 ### Changed
 
 - **One property for the docked strip's height at every desktop height** (K159; Bingo wishes 5 and c, Mini

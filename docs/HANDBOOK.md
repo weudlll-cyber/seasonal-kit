@@ -427,6 +427,13 @@ Owner decision of 2026-12-07, built in v0.58.0, for every game that frames the w
   link's option (none: no `view` message, as outside a dock). The stand-in website's chat frame keeps every
   host message in `window.received`, so a test reads it there (`FRAME_MESSAGES.chat.view`).
 
+### The stand-in website sends a figure (since v0.58.0, K161)
+
+The stand-in website's authorize answer carries `X-Acting-User-Figure` for every member, as the website does
+(K153), so `identityFrom` gives `figure` in a game's tests. The admin and the organiser each have one fixed
+figure; members cycle through four fixed ones by id (same id, same figure). A test passes its own with
+`StandInMember.figure`; `STAND_IN_FIGURES` lists the fixed set.
+
 ### The sweep in parts (since v0.54.0, K145)
 
 A game's full sweep can take about an hour on one runner (Cases: some 300 combinations of screen,

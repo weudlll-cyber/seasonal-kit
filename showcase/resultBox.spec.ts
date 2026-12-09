@@ -58,12 +58,18 @@ const measure = (page: Page) =>
     const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
     const bounded =
       result?.getAttribute('data-sk-layout') === 'board' || (result?.clientWidth ?? 0) <= 42 * rem;
+    // The large-text rule of css/frames.css lets the first part grow with its content (an accepted
+    // scroll): under 16 rem, under 21 rem over 340 px, or under 50 rem over 801 px. Since the phone
+    // layout follows the root font (K167) a 32 px root font in a 1280 px window is a phone with it.
+    const grows = (wide: number): boolean =>
+      wide <= 16 * rem || (wide <= 21 * rem && wide > 340) || (wide <= 50 * rem && wide > 801);
     const was = first.style.height;
     first.style.setProperty('height', '0', 'important');
     const floors = first.getBoundingClientRect().height;
     first.style.height = was;
     return {
       bounded,
+      grows: grows(result?.clientWidth ?? 0),
       hasBox: box !== null,
       over: rect.bottom - edge,
       room: edge - rect.top,
@@ -85,7 +91,8 @@ for (const screen of ['boxed-board', 'boxed-list', 'wrapped-board', 'wrapped-lis
         // Within its box, or as tall as its own floors need (the accepted scroll).
         // The docked screen scrolls only in the phone view: wider, a wrapped frame has no box of the
         // kit's to follow, and the game's own wrapper is the one that scrolls.
-        const checked = seen.bounded && (screen.startsWith('boxed') || seen.view === 'phone');
+        const checked =
+          seen.bounded && !seen.grows && (screen.startsWith('boxed') || seen.view === 'phone');
         if (checked) {
           expect(seen.hasBox).toBe(true);
           expect(seen.height).toBeLessThanOrEqual(Math.max(seen.room, seen.floors) + 1);

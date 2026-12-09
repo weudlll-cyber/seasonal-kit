@@ -86,6 +86,11 @@ stops it; on Windows its Vite child outlives a stopped task, so find the process
 by its PID). Chromium only (`playwright.config.ts`). Time: about a minute. Output: a failure prints the
 assertion and the spec line; its trace and pictures go to `test-results/` (git-ignored). Verified 2026-12-09.
 
+A change to the fit or the view marks reaches every spec that sets `html { font-size }` by a style tag
+(`resultBox`, `sheet`, `strip`, `testing`): since v0.60.0 the marks follow such a font, so those specs are
+the phone layout at 32 px. Run them with the change (`pnpm exec playwright test showcase/resultBox.spec.ts
+showcase/sheet.spec.ts showcase/strip.spec.ts showcase/testing.spec.ts --reporter=dot`) before the first push.
+
 If Playwright's server stops with "Found another Vite preview process for this project (PID n)" and nothing
 listens on 4317 (`netstat -ano -p tcp > logs/netstat.txt`, then search the file for `:4317`), the lock is stale
 (Windows reuses the PID for another process): delete the lock file under `node_modules/.vite/lock/` and run again.

@@ -17,16 +17,16 @@ import { expect, test, type Page } from '@playwright/test';
 // A game's root, as Mini Games has it (`#root { height: var(--sk-visible-height, 100dvh) }`): the
 // docked screen's box is as high as the visible height and starts at the top of the window. The
 // root font is 200 %: a large system font.
-const GAME_ROOT_CSS = `
-  html { font-size: 32px; }
+const gameRootCss = (font: number): string => `
+  html { font-size: ${String(font)}px; }
   .showcase-box { position: fixed; top: 0; left: 0; right: 0; z-index: 100;
     height: var(--sk-visible-height); background: Canvas; }
 `;
 
-async function openSheet(page: Page, width: number, height: number, visible: number) {
-  await page.setViewportSize({ width, height });
+async function openSheet(page: Page, window: [number, number], visible: number, font = 32) {
+  await page.setViewportSize({ width: window[0], height: window[1] });
   await page.goto('/?theme=light');
-  await page.addStyleTag({ content: GAME_ROOT_CSS });
+  await page.addStyleTag({ content: gameRootCss(font) });
   // After DockedScreen's own value (set on load), so the test's value stays.
   await page.evaluate((px) => {
     document.documentElement.style.setProperty('--sk-visible-height', `${String(px)}px`);
@@ -59,7 +59,7 @@ for (const [width, height] of [
   }) => {
     // What a keyboard leaves: well under the 60 % the sheet asks for.
     const visible = Math.round(height * 0.55);
-    const m = await openSheet(page, width, height, visible);
+    const m = await openSheet(page, [width, height], visible);
     expect(m.sheet.top, 'the sheet starts inside the visible area').toBeGreaterThanOrEqual(0);
     expect(m.head.top, 'the head is in the sheet').toBeGreaterThanOrEqual(m.sheet.top);
     expect(m.head.bottom).toBeLessThanOrEqual(m.sheet.bottom);
@@ -71,6 +71,15 @@ for (const [width, height] of [
 }
 
 test('with room to spare the sheet keeps its height: 60 % of the window', async ({ page }) => {
-  const m = await openSheet(page, 390, 844, 844);
-  expect(m.content).toBeCloseTo(844 * 0.6, 0);
+  // Tall enough at a 32 px root font (43.75 rem) not to be the low sheet, and under its 30 rem cap.
+  const m = await openSheet(page, [390, 1400], 1400);
+  expect(m.content).toBeCloseTo(1400 * 0.6, 0);
+});
+
+// At a 32 px root font a 390 x 844 window is 26 rem high: the low sheet, 40 % (K167, v0.59.0).
+test('at a 32 px root font the same window has the low sheet: 40 % of the window', async ({
+  page,
+}) => {
+  const m = await openSheet(page, [390, 844], 844);
+  expect(m.content).toBeCloseTo(844 * 0.4, 0);
 });

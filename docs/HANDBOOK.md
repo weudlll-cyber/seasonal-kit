@@ -370,6 +370,27 @@ Owner decisions of 2026-11-28, for every game (K127, K128).
 | The sweep looks at the edges, not at every real window: its five window sizes (K128) and one size just below each width or height where the layout switches — the kit's switch points, since a game adds none (K155) — the tighter side (`edges`, K129).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Between two edges a layout only stretches, and just above a switch it has the room it asks for: more sizes cost time and find the same (Mini Games, 9 switches: 17 extra sizes with two a switch, 9 with one). | `SWEEP_SIZES`; the game's `edges`; review                                                  |
 | A re-check after a fix runs only what the fix can change. Size or spacing: the probe and the floors at the sizes where the finding appeared, plus 1920x950, 1024x600, 320x568 and the 32 px font, without axe (`sizes`, `themes: ['light']`, `checks: ['probe', 'floors']`); where the fix can change a floor, the floor's own size is added, since a narrowed walk leaves a floor of other sizes out and only says so. A colour: contrast only (`checks: ['contrast']`, since v0.47.0). A match needed to reach screens is played once per re-check (`sharedSetup`, since v0.47.0). The full walk stays for the one sweep at the end.                                                                                                                                                                                                                             | A full walk after every fix repeats what the fix cannot have changed.                                                                                                                                          | review                                                                                     |
 
+### The fit grows (since v0.58.0, K158)
+
+Owner release of 2026-12-09, on the wishes of Bingo and Mini Games, for every game. `settle` (`useFitScale`,
+`watchFit`) finds the **largest scale at which the fixed parts fit**: below 1 as before (scale floor 0.6), and
+now above 1 too, up to **one ceiling for every game, 1.5** (`FIT_FLOORS.ceiling`, `--sk-fit-ceiling` in
+`fit.css`, equal in `tests/fit-floors.test.ts`). Why 1.5: a 1920x950 window is 1.32 times a 1280x720 one by
+height, so 1.5 leaves room for wider windows. `FIT_FLOORS` is exported from the package entry.
+
+- **Growing is the default.** A screen that wants the old behaviour (1 at most) passes `grow: false` in the
+  fit options (`useFitScale(game, signature, self, { grow: false })`).
+- **Text grows with the scale, each size capped at the next larger token:** small at body, body at lead, lead
+  at title, title at the ceiling times itself (`--sk-fit-font-size-*`, `css/fit.css`). No game writes a text
+  cap of its own (K14, K155): the kit's cap holds for all. Below 1 nothing changes.
+- **Both axes count.** `settle` measures the height and the width and the tighter one decides, so a card
+  wider than a phone window at a 32 px root font shrinks to it. A part that scrolls sideways by design
+  (`overflow-x` other than visible) counts by its own box.
+- **What a fit changes, and what it never does.** It changes only what the screen's sizes multiply by `--fit`
+  (the kit's scaled text, the ball, the start card's gaps and paddings). It never changes the root font (a
+  reader's larger text is never scaled below what they chose), a pointer target (44 px at every scale, 24 px in
+  a dense list), a size a game wrote in px, or a floor.
+
 ### The sweep in parts (since v0.54.0, K145)
 
 A game's full sweep can take about an hour on one runner (Cases: some 300 combinations of screen,

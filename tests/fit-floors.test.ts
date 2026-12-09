@@ -23,7 +23,15 @@ import { describe, expect, it } from 'vitest';
 
 import { FIT_FLOORS, MIN_POINTER_TARGET, type FitFloors, type FitGame } from '../src/fit.js';
 
-const OWNER: FitFloors = { scale: 0.6, text: 14, display: 24, row: 22, target: 44, badge: 14 };
+const OWNER: FitFloors = {
+  scale: 0.6,
+  ceiling: 1.5,
+  text: 14,
+  display: 24,
+  row: 22,
+  target: 44,
+  badge: 14,
+};
 const GAMES: readonly FitGame[] = ['mini-games', 'bingo', 'seasonal-party', 'cases'];
 const KINDS = ['text', 'display', 'row', 'target', 'badge'] as const;
 const dir = new URL('../css/', import.meta.url);
@@ -80,6 +88,26 @@ describe('the floor guard', () => {
     for (const floors of Object.values(FIT_FLOORS)) {
       expect(floors.target).toBeGreaterThanOrEqual(MIN_POINTER_TARGET);
     }
+  });
+});
+
+describe('the ceiling (K158)', () => {
+  it('is one value for every game, written into fit.css as the title cap', () => {
+    for (const game of GAMES) expect(FIT_FLOORS[game].ceiling).toBe(OWNER.ceiling);
+    expect(Number(/--sk-fit-ceiling:\s*([\d.]+)\s*;/.exec(css)?.[1])).toBe(OWNER.ceiling);
+  });
+
+  it('caps each scaled text size at the next larger token, and the title at the ceiling', () => {
+    const cap = (name: string): string =>
+      (
+        new RegExp(
+          `--sk-fit-font-size-${name}:\\s*max\\([^,]+,\\s*min\\(([\\s\\S]*?)\\)\\s*\\);`,
+        ).exec(css)?.[1] ?? ''
+      ).replace(/\s+/g, ' ');
+    expect(cap('small')).toMatch(/, var\(--sk-font-size-body\)$/);
+    expect(cap('body')).toMatch(/, var\(--sk-font-size-lead\)$/);
+    expect(cap('lead')).toMatch(/, var\(--sk-font-size-title\)$/);
+    expect(cap('title')).toContain('calc(var(--sk-fit-ceiling) * var(--sk-font-size-title))');
   });
 });
 

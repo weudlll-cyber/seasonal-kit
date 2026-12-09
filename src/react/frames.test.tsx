@@ -56,7 +56,7 @@ describe('the start card', () => {
     expect(count.getAttribute('role')).toBe('timer');
     expect(count.getAttribute('aria-live')).toBe('off');
     expect(count.textContent).toBe('Opens in 5 s');
-    expect(card.dataset['skFitScale']).toBe('1');
+    expect(card.dataset['skFitScale']).toBe('1.5');
   });
 
   it('shows a seasonless game without tint, icon, special or facts, never below 0 s', () => {
@@ -188,7 +188,7 @@ describe('the result frame', () => {
     );
     const result = screen.getByTestId('result');
     expect(result.dataset['skLayout']).toBe('board');
-    expect(result.dataset['skFitScale']).toBe('1');
+    expect(result.dataset['skFitScale']).toBe('1.5');
     expect(result.querySelector('.sk-result-proof')).toBeNull();
     expect(result.querySelector('.sk-result-more')).toBeNull();
   });

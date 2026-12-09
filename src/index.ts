@@ -74,7 +74,13 @@ export {
   type CallSlotInput,
 } from './callSlot.js';
 export { lowStripHeight } from './dockStrip.js';
-export { MIN_POINTER_TARGET, type FitGame, type FitOptions } from './fit.js';
+export {
+  FIT_FLOORS,
+  MIN_POINTER_TARGET,
+  type FitFloors,
+  type FitGame,
+  type FitOptions,
+} from './fit.js';
 export type { FrameLink } from './frameMessages.js';
 export { clockText } from './clock.js';
 export {

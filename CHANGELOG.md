@@ -9,6 +9,14 @@ applies it.
 
 ### Changed
 
+- **The fit grows** (K158; Bingo wishes 1, 2 and 6, Mini Games). `settle` finds the largest scale at which the
+  fixed parts fit, now above 1 as well, up to one ceiling for every game, 1.5 (`FIT_FLOORS.ceiling`,
+  `--sk-fit-ceiling`). Growing is the default; `grow: false` in the fit options keeps the old behaviour. Each
+  scaled text size is capped at the next larger token (`css/fit.css`). The width counts as well as the height,
+  the tighter axis deciding (`src/fitMeasure.ts`). `FIT_FLOORS` and `FitFloors` are exported from the entry.
+
+### Changed
+
 - **sk-compare refuses a run that copies nothing into the base** (K157; Seasonal Cases SC-N42). A `--run` that
   names no spec file (itself or in its package script) and comes without `--capture` is refused before
   anything is cloned, naming both ways out.

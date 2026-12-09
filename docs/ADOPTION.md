@@ -1120,6 +1120,18 @@ a game keeps:
   to be searched into it in the same commit, and that a sheet that does not answer is its defect; every doc
   reference in it points to a file that exists.
 
+## The fit grows (every game, since v0.58.0)
+
+The rule is HANDBOOK "The fit grows" (K158). What a game changes:
+
+- **Nothing, to take it:** a screen with `useFitScale` now grows above 1 up to 1.5 where it has room, and its
+  scaled text stops at the next token. Look at every fitted screen at 1920x950 once (the sweep does).
+- **A screen that must stay at 1 at most:** `useFitScale(game, signature, self, { grow: false })`.
+- **A game's own text cap or fit ceiling:** drop it (K14, K155); the kit's holds for all. `FIT_FLOORS` is
+  exported from `@seasonal/kit` for a game that reads the floors or the ceiling.
+- **A card that overflowed the window sideways** now shrinks to it (the width counts); a part that scrolls
+  sideways by design (`overflow-x` auto or scroll) is its own box.
+
 ## knip, nightly (every game, since v0.56.0)
 
 Add `knip` as a devDependency, pinned exactly; copy `docs/templates/knip.json` to the repository's

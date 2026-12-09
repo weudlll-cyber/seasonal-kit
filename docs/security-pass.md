@@ -63,6 +63,19 @@ fails if it breaks:
 
 ## Passes
 
+### 2026-12-10 — before v0.60.1 (branch `kit/v0.60.1`)
+
+| Scan                         | Tool and command                                  | Result                                             |
+| ---------------------------- | ------------------------------------------------- | -------------------------------------------------- |
+| Secrets in the whole history | gitleaks in the pre-commit hook and CI            | No leaks.                                          |
+| Dependencies                 | osv-scanner (CI), `pnpm audit --audit-level high` | No dependency was added; no known vulnerabilities. |
+| Code                         | CodeQL (javascript-typescript)                    | Read on the pull request before the merge.         |
+| The changes                  | review of the diff by the author                  | No finding; the points read are below.             |
+
+**Read:** the header's growth sets `--sk-bar-scale` on the header from numbers the kit computed itself
+(`--sk-fit-page`, `--fit`, the ceiling, clamped and halved); the new `sk-fit-page` event carries no data.
+Nothing from a game's text, a member or a request reaches an attribute or a style.
+
 ### 2026-12-09 — before v0.60.0 (branch `kit/v0.60.0`)
 
 | Scan                         | Tool and command                                  | Result                                             |

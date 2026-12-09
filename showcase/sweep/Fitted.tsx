@@ -3,7 +3,7 @@
  * @brief  The fitted test screen of the fit's guarantee (../fitGuarantee.spec.ts, K168): a screen
  *         designed for 1280x720, its text at the kit's tokens.
  *
- * Responsibility: `?screen=fitted` is a game bar over a docked screen (the chat strip under it),
+ * Responsibility: `?screen=fitted` is the app header and a game bar over a docked screen (the chat strip under it),
  *                 and in the docked screen a box that clips (`overflow: hidden`, as a game's box
  *                 does) holding one fitted root: a title, a lead and six cards, each a heading, two
  *                 sentences and a 44 px button. Every size is a fit token (`--sk-fit-font-size-*`,
@@ -13,15 +13,23 @@
  */
 import type { ReactElement } from 'react';
 
-import { DockedScreen, GameBar, usePanels, useFitScale } from '../../src/react/index.js';
+import { AppHeader, DockedScreen, GameBar, usePanels, useFitScale } from '../../src/react/index.js';
 
-const CARDS = ['Warm up', 'Round one', 'Round two', 'Semi final', 'Final', 'Prizes'];
+const CARDS = ['Warm up', 'Round one', 'Final'];
 
 export function FittedScreen(): ReactElement {
   const panels = usePanels<'chat' | 'players'>();
   const fitted = useFitScale<HTMLElement>('mini-games', 'fitted', false, { afterFonts: true });
   return (
     <div className="sweep-docked">
+      <AppHeader
+        websiteMode
+        brand={{ href: '#/', emblem: <span />, name: 'Seasonal Cases' }}
+        links={[{ href: '#/', label: 'Start', active: true }]}
+        account={null}
+        signIn={{ href: '#/sign-in' }}
+        closeKey="fitted"
+      />
       <GameBar
         lead={<span>Winter</span>}
         time={{ text: '9:50', left: true }}

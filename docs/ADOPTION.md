@@ -1156,7 +1156,8 @@ K168, HANDBOOK "The fit's guarantee". On moving to v0.60.0:
   box** that was there to hide a few px: the fit now leaves no pixel over, and the box of a screen at its floor
   scrolls, whatever `overflow` it has (the kit's rule overrides it).
 - **The bar grows on large windows**: the game bar's and the phase strip's text and spacing grow with the page's
-  fit above 1, up to 1.5 (`--sk-bar-scale`); targets stay 44 px. Look at the screens at 1920 x 1080 once.
+  fit above 1, up to 1.5 (`--sk-bar-scale`); targets stay 44 px. Since v0.60.1 the app header grows the same way
+  (its fold is unchanged). Look at the screens at 1920 x 1080 once.
 - A fitted root now carries `data-sk-fit="fit"` or `"scroll"`; the probe fails a `scroll` at 1024 x 600 or more
   at the default font (`fitScrolls`). Your sweep keeps its sizes and its 32 px case; the kit's own proof
   covers the windows in between.

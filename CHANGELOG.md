@@ -7,6 +7,33 @@ applies it.
 
 ## [Unreleased]
 
+## [0.60.1] - 2026-12-10
+
+The app header grows with the page's fit too (K168; owner decision of 2026-12-09: header and game bar grow on large windows).
+
+### Changed
+
+- **The app header grows by `--sk-bar-scale`** (the variable v0.60.0 added; no second one): padding, gaps, the
+  emblem, the nav pills, the account's buttons and chip, and the text, each text size never past the next larger
+  token. The 44 px targets stay and below a page fit of 1 nothing changes.
+- **The header's fold is decided at scale 1**, so it is the same as before and never depends on the fit; an
+  unfolded header then grows only as far as it keeps one row (`useHeaderFold`, which also measures again when the
+  page's fit changes, the new `sk-fit-page` document event of `src/fitPage.ts`).
+
+### Added
+
+- The fit proof's test screen carries an app header, and `showcase/fitGuarantee.spec.ts` checks the header and the
+  game bar at 1920 x 1080 (scaled) and 800 x 500 (not).
+
+### Fixed
+
+- The "one row" layout spec compares the items' vertical centres, not their tops (a taller brand is no second row).
+
+### Docs
+
+- docs/DELIVERY.md: the v0.58.0 entry (from its night sheet) and the v0.60.0 delivery proof.
+- docs/OPEN.md: from v0.60.1 the kit's sizes and layout are frozen until a game is in production.
+
 ## [0.60.0] - 2026-12-09
 
 The fit's guarantee for every game (K168; owner decision of 2026-12-09, found with Mini Games).
@@ -3420,7 +3447,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.60.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.60.1...HEAD
+[0.60.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.60.0...v0.60.1
 [0.60.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.59.0...v0.60.0
 [0.59.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.58.0...v0.59.0
 [0.58.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.57.1...v0.58.0

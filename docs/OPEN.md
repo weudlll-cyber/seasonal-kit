@@ -2,6 +2,10 @@
 
 The short page over [BACKLOG.md](BACKLOG.md) part one, in order.
 
+**Freeze (owner decision of 2026-12-09, from v0.60.1):** the kit's sizes and layout are frozen until a game is in
+production. A new size or layout wish goes to [BACKLOG.md](BACKLOG.md) marked "after the freeze"; a defect the
+owner sees is still fixed.
+
 - 5\. Adopt the kit: Bingo Royale pins v0.42.1 and is in production (2026-12-01); Mini Games and
   Seasonal Cases are adopted on their branches (v0.44.0 and v0.40.0), their `master` pins v0.18.0
   and v0.11.1; Seasonal Party none, as [ADOPTION.md](ADOPTION.md) plans it.

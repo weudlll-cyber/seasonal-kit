@@ -84,3 +84,4 @@ itself names the hash); what a version changes is in the
 | v0.58.0 | 2026-12-09 | merge of #159 | the collected game wishes and findings of 2026-12-09 (K157 to K166)                                                                                                                 |
 | v0.59.0 | 2026-12-09 | merge of #160 | every shared switch point in root-font steps, marks on `<html>` (K167)                                                                                                              |
 | v0.60.0 | 2026-12-09 | merge of #161 | the fit's guarantee for every game (K168)                                                                                                                                           |
+| v0.60.1 | 2026-12-10 | merge of #162 | the app header grows with the page's fit too (K168), the kit's sizes frozen                                                                                                         |

@@ -167,6 +167,40 @@ test.describe('a screen meant to fit fits, at the default font', () => {
   }
 });
 
+// The app header grows with the page's fit as the game bar does (v0.60.1): body text at the default
+// size where the fit is 1 or less, larger (up to the lead token) where it is above 1.
+test.describe('the app header and the game bar grow together', () => {
+  const fonts = (page: Page): Promise<{ header: number; bar: number }> =>
+    page.evaluate(() => ({
+      header: parseFloat(
+        getComputedStyle(document.querySelector('.sk-header') as Element).fontSize,
+      ),
+      bar: parseFloat(getComputedStyle(document.querySelector('.sk-game-bar') as Element).fontSize),
+    }));
+
+  test.describe('1920x1080', () => {
+    test.use({ viewport: { width: 1920, height: 1080 } });
+
+    test('are both scaled', async ({ page }) => {
+      await open(page);
+      const seen = await fonts(page);
+      expect(seen.header).toBeGreaterThan(16.5);
+      expect(seen.bar).toBeGreaterThan(14.5);
+    });
+  });
+
+  test.describe('800x500, where the screen scrolls at scale 1', () => {
+    test.use({ viewport: { width: 800, height: 500 } });
+
+    test('keep their sizes', async ({ page }) => {
+      await open(page);
+      const seen = await fonts(page);
+      expect(seen.header).toBe(16);
+      expect(seen.bar).toBe(14);
+    });
+  });
+});
+
 test.describe('1280x720 at a larger root font', () => {
   test.use({ viewport: { width: 1280, height: 720 } });
 

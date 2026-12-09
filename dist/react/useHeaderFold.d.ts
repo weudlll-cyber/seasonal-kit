@@ -22,6 +22,10 @@
  *                 in the bar; the fold is the last resort, and the folded menu shows all. A
  *                 render never reads the window: the first one is
  *                 unfolded and the layout effect decides before the paint.
+ *                 The fold is decided with the header at scale 1, so it never depends on the page's fit; an
+ *                 unfolded header then grows with the fit (`--sk-bar-scale`, since v0.60.1, K168) as far as
+ *                 it keeps one row, by that property set on the header itself, and measures again when the
+ *                 page's fit changes (`sk-fit-page`, ../fitPage).
  *                 A game may also pass `foldBelow` (since v0.13.0, Bingo's wish, K40): under that
  *                 window width the header is always folded, on top of the measure; from it up
  *                 the measure decides. Without it nothing changes.

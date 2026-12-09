@@ -29,12 +29,25 @@ function clipsOf(el) {
     }
     return { scroll, hard, scrolls: scroll !== all };
 }
-// Seen by the reader: visible and not a 1 px box for screen readers only.
+// Window px per page px: 1, or the page zoom (CSS `zoom` on the root) where there is one. Read off
+// the nearest box wide enough for the rounding of its layout width not to matter.
+function unit(el) {
+    for (let a = el; a !== null; a = a.parentElement) {
+        const wide = a instanceof HTMLElement ? a.offsetWidth : 0;
+        const ratio = wide >= 50 ? a.getBoundingClientRect().width / wide : 0;
+        if (ratio > 0)
+            return ratio;
+    }
+    return 1;
+}
+// Seen by the reader: visible and not a 1 px box for screen readers only (1 page px, whatever the
+// zoom, since v0.58.0).
 function shown(el) {
     if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
         return false;
     const box = el.getBoundingClientRect();
-    return box.width > 1 && box.height > 1;
+    const page = unit(el);
+    return box.width / page > 1 && box.height / page > 1;
 }
 // The boxes of an element's own text.
 function textBoxes(el) {
@@ -85,6 +98,7 @@ export const BASE = {
     nameOf,
     meet,
     clipsOf,
+    unit,
     shown,
     textBoxes,
     inText,

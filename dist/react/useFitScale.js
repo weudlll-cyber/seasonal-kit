@@ -7,7 +7,8 @@
  *                 game's floors (`FIT_FLOORS`). A new `signature` (the screen's content changed)
  *                 fits from 1 again. `self`: the screen fills a height of its own, so its own box
  *                 is the one to fit. `options.afterFonts` also fits once web fonts have loaded
- *                 (since v0.12.0, off by default).
+ *                 (since v0.12.0, off by default). `options.grow: false` keeps the scale at 1 at
+ *                 most; by default a screen with room grows to the ceiling (since v0.58.0, K158).
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts `useFitScale` at 866df03, its
  *                 work moved to ../fit (reused: watchFit).
  */
@@ -17,11 +18,13 @@ export function useFitScale(game, signature, self = false, options = {}) {
     const ref = useRef(null);
     // The one flag, not the object: a new object each render must not fit again.
     const afterFonts = options.afterFonts === true;
+    // Growing is the default (since v0.58.0); only `grow: false` turns it off.
+    const grow = options.grow !== false;
     useLayoutEffect(() => {
         const root = ref.current;
         if (root === null)
             return undefined;
-        return watchFit(root, game, self, { afterFonts });
-    }, [game, signature, self, afterFonts]);
+        return watchFit(root, game, self, { afterFonts, grow });
+    }, [game, signature, self, afterFonts, grow]);
     return ref;
 }

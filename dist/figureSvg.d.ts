@@ -1,6 +1,6 @@
 import { type FigureExpression, type FigureSpec } from './figureCatalogue.js';
 export type FigureView = 'full' | 'bust';
-export type FigurePose = 'default';
+export type FigurePose = 'default' | 'cheer';
 export interface FigureSvgOptions {
     readonly view: FigureView;
     readonly expression?: FigureExpression;

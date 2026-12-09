@@ -20,13 +20,6 @@
  * Source:         new in the kit (owner decisions of 2026-12-07, K153).
  */
 import { type Pivot } from './figureDraw.js';
-export declare const MID = 60;
-interface Build {
-    readonly shoulder: number;
-    readonly waist: number;
-    readonly hip: number;
-}
-export declare const buildOf: (body: number) => Build;
 export declare function shoulders(body: number): readonly [Pivot, Pivot];
 export declare function topPattern(pattern: number, base: string, second: string, id: string): {
     readonly fill: string;
@@ -45,4 +38,3 @@ export declare function arm(name: 'arm-left' | 'arm-right', pivot: Pivot, look: 
     readonly turn: number;
     readonly item: string;
 }): string;
-export {};

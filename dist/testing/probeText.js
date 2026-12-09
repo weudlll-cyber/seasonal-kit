@@ -15,10 +15,10 @@ function sizeIn(parent, name) {
     box.remove();
     return px;
 }
-// The four tokens in px, smallest first, resolved on the page; none where the page does not set
-// them all.
-function textTokens() {
-    const sizes = ['small', 'body', 'lead', 'title'].map((name) => sizeIn(document.body, `--sk-font-size-${name}`));
+// The four tokens in px, smallest first, resolved inside `parent` (so under the same page zoom as the
+// text judged there, since v0.58.0); none where the page does not set them all.
+function textTokens(parent = document.body) {
+    const sizes = ['small', 'body', 'lead', 'title'].map((name) => sizeIn(parent, `--sk-font-size-${name}`));
     return sizes.includes(0) ? [] : sizes;
 }
 // The sizes an element's text may have: the tokens, and under a fit's scale what the kit's own
@@ -40,9 +40,10 @@ function allowedSizes(el, tokens) {
     ];
 }
 function offScaleText(b, meant = []) {
-    const tokens = textTokens();
-    if (tokens.length === 0)
+    if (textTokens().length === 0)
         return [];
+    // The tokens as each parent resolves them: a page zoom on a root changes both sides alike.
+    const byParent = new Map();
     // The kit's own parts and a game's declared ones, with what they hold.
     const own = [kitSizes(), ...meant].join(', ');
     return [...document.body.querySelectorAll('*')].flatMap((el) => {
@@ -51,6 +52,9 @@ function offScaleText(b, meant = []) {
         }
         if (!b.shown(el) || b.textBoxes(el).length === 0)
             return [];
+        const parent = el.parentElement ?? document.body;
+        const tokens = byParent.get(parent) ?? textTokens(parent);
+        byParent.set(parent, tokens);
         const size = Number.parseFloat(getComputedStyle(el).fontSize);
         if (allowedSizes(el, tokens).some((allowed) => Math.abs(allowed - size) <= 0.5))
             return [];

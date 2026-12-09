@@ -15,8 +15,10 @@
  *                 dock at all, no strip and no sheet, and the content still follows the keyboard
  *                 the same way (Mini Games T416). The box itself never takes the viewport's height:
  *                 it may sit under other parts of the page (v0.7.0, found by the showcase). The
- *                 content's box is one Tab stop, the group "Game screen", so a keyboard can
- *                 scroll it (since v0.27.0; a group, no landmark, since v0.36.0). Its name comes
+ *                 content's box is the group "Game screen", and a Tab stop only while it scrolls
+ *                 (`useScrollTabStop`, since v0.58.0; always before, v0.27.0), so a keyboard can
+ *                 scroll it and a screen at rest has no extra stop (a group, no landmark, since
+ *                 v0.36.0). Its name comes
  *                 from a hidden element (since v0.39.0): axe `region` counts an `aria-label` as
  *                 content of the box itself, outside every landmark, but looks inside a box named
  *                 this way and finds the game's own `main`.

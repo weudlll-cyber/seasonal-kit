@@ -39,15 +39,25 @@ function scriptsOf(dir) {
     return (JSON.parse(readFileSync(file, 'utf8')).scripts ?? {});
 }
 const SCRIPT = /^\s*(?:pnpm|npm|yarn)\s+(?:run\s+)?([A-Za-z0-9:_.-]+)((?:\s.*)?)$/;
-export function baseRun(run, repo, clone) {
+// Where `run` is a package script the adoption has (`pnpm compare`): the script's name and its
+// body with the arguments after the name.
+function adoptionScript(run, repo) {
     const match = SCRIPT.exec(run);
     const name = match?.[1];
     const body = name === undefined ? undefined : scriptsOf(repo)[name];
-    if (name === undefined || body === undefined || scriptsOf(clone)[name] !== undefined) {
+    if (name === undefined || body === undefined)
+        return undefined;
+    // Group 2 always takes part (it may be empty), so it is a string whenever the match is.
+    return { name, command: `${body}${match[2]}` };
+}
+// What `run` comes to in the adoption: a package script's body, else `run` itself.
+export const adoptionRun = (run, repo) => adoptionScript(run, repo)?.command ?? run;
+export function baseRun(run, repo, clone) {
+    const script = adoptionScript(run, repo);
+    if (script === undefined || scriptsOf(clone)[script.name] !== undefined) {
         return { command: run, fromAdoption: false };
     }
-    // Group 2 always takes part (it may be empty), so it is a string whenever the match is.
-    return { command: `${body}${match[2]}`, fromAdoption: true };
+    return { command: script.command, fromAdoption: true };
 }
 export function baseEnv(clone) {
     // Windows spells it `Path`: the key the environment already has is the one that is replaced.

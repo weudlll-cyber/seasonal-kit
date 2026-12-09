@@ -11,7 +11,8 @@ import { jsx as _jsx } from "react/jsx-runtime";
  *                 told whether it is in sight (`visible`), so a hidden view receives no picture.
  *                 The box takes the call slot's forms (../callSlot) and follows `resize`.
  *                 `onCall` gives the live call's id, or null: the game passes it to
- *                 `BackToCall`, a link to `/calls/<id>` it shows after a round's result; it keeps
+ *                 `BackToCall`, a link to `/calls/<id>` (its words are `callLabel`, since v0.58.0)
+ *                 it shows after a round's result; it keeps
  *                 the id nowhere else. There is only ever one shared call. What a member sees
  *                 inside the view (a note, not the picture, when they are in the call elsewhere)
  *                 is the website's. A ./ChatDock given `onSharedCall` puts this slot in its
@@ -85,5 +86,5 @@ export function SharedCallSlot(p) {
 export function BackToCall(p) {
     if (p.callId === null)
         return null;
-    return (_jsx("a", { className: p.className ?? 'sk-bar-button', href: `/calls/${String(p.callId)}`, "data-testid": "back-to-call", children: "Back to the call" }));
+    return (_jsx("a", { className: p.className ?? 'sk-bar-button', href: `/calls/${String(p.callId)}`, "data-testid": "back-to-call", children: p.callLabel ?? 'Back to the call' }));
 }

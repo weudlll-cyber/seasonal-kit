@@ -4,8 +4,8 @@
  *
  * Responsibility: `nameOf` names an element for a report; `meet` is two boxes' common part;
  *                 `clipsOf` what the ancestors let be seen (the scrolling boxes, and the hard
- *                 clips: hidden or clip); `shown` whether a reader sees it (visible, and no 1 px
- *                 box for screen readers only); `textBoxes` the boxes of an element's own text;
+ *                 clips: hidden or clip); `unit` the page zoom, window px per page px (since v0.58.0); `shown` whether a reader sees it
+ *                 (visible, and no 1 px box for screen readers only); `textBoxes` the boxes of an element's own text;
  *                 `inText` WCAG 2.5.8's inline exception; `controls` what can be pressed or typed
  *                 into; `seenBox` what the ancestors leave of an element's box; `windowBox` the
  *                 window; `isEmpty` a box with nothing in it; `inSight` whether any of an element
@@ -31,6 +31,7 @@ declare function clipsOf(el: Element): {
     hard: Rect;
     scrolls: boolean;
 };
+declare function unit(el: Element): number;
 declare function shown(el: Element): boolean;
 declare function textBoxes(el: Element): Rect[];
 declare function inText(el: Element): boolean;
@@ -45,6 +46,7 @@ export declare const BASE: {
     nameOf: typeof nameOf;
     meet: typeof meet;
     clipsOf: typeof clipsOf;
+    unit: typeof unit;
     shown: typeof shown;
     textBoxes: typeof textBoxes;
     inText: typeof inText;

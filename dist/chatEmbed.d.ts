@@ -11,8 +11,12 @@
  *                 `resize` with every field EMBED.md names, and ignores anything else. It sends
  *                 `visible` and `theme`. It tells the frame the current visibility on connect,
  *                 on every change and again on every `ready`, because a frame that loaded or
- *                 reloaded has not heard it yet (GAME-INTEGRATION §5). Nothing the page sends
- *                 is secret: only a flag and a theme name.
+ *                 reloaded has not heard it yet (GAME-INTEGRATION §5). Since v0.58.0 it also sends
+ *                 `view` (K160): `strip` while the chat is the docked strip or the phone's closed
+ *                 bar, `open` while the full chat window or the phone's sheet is open, so the website
+ *                 shows its pin bar only in `open`; sent on connect, on every change and again on every
+ *                 `ready`, once a game gives it (it gives none outside a dock). Nothing the page sends
+ *                 is secret: only flags and a theme name.
  * Source:         seasonal-mini-games apps/web/src/chat/useHostChatFrame.ts and ChatPanel.tsx
  *                 (`withTheme`) at 91b23bc, without React; seasonal-bingo-royale
  *                 apps/web/src/shell/ChatDock.tsx at c3b76c1 for the address (room and theme).
@@ -34,9 +38,13 @@ export type FromChat = {
     readonly type: 'resize';
     readonly height: number;
 };
+export type ChatView = 'strip' | 'open';
 export type ToChat = {
     readonly type: 'visible';
     readonly visible: boolean;
+} | {
+    readonly type: 'view';
+    readonly view: ChatView;
 } | {
     readonly type: 'theme';
     readonly theme: EmbedTheme;
@@ -46,6 +54,7 @@ export declare function parseChat(data: Fields): FromChat | null;
 export interface ChatLinkOptions {
     readonly frame: HTMLIFrameElement;
     readonly visible: boolean;
+    readonly view?: ChatView;
     readonly onMessage: (message: FromChat) => void;
     readonly origin?: string;
 }

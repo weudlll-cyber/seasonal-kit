@@ -63,6 +63,26 @@ fails if it breaks:
 
 ## Passes
 
+### 2026-12-09 — before v0.58.0 (branch `kit/v0.58.0`)
+
+| Scan                         | Tool and command                                  | Result                                             |
+| ---------------------------- | ------------------------------------------------- | -------------------------------------------------- |
+| Secrets in the whole history | gitleaks in the pre-commit hook and CI            | No leaks.                                          |
+| Dependencies                 | osv-scanner (CI), `pnpm audit --audit-level high` | No dependency was added; no known vulnerabilities. |
+| Code                         | CodeQL (javascript-typescript)                    | Read on the pull request before the merge.         |
+| The changes                  | review of the diff by the author                  | No finding; the points read are below.             |
+
+**Read:** the chat's `view` message carries one of two fixed words and goes only to the chat frame's own
+origin (`postMessage` with a target origin, as `visible` does), nothing from a game or a member; the stand-in's
+figure header is a code made from fixed seeds, sent only by the test stand-in, and the server reads it as
+before (`parseFigure` refuses anything but a valid code); `BackToCall`'s `callLabel` is a React text child,
+escaped; the cheer pose is one more word from a fixed list and the arms' turns are numbers from the kit's table;
+the root's `data-sk-view` is one of two fixed words; sk-compare deletes only folders that carry its own marker,
+under its own root, and refuses a run that would copy nothing before it clones; the new workflow
+(`static.yml`) has `contents: read`, only the schedule and a manual start, no secret and no write, every
+`uses:` a full SHA, and each tool is pinned and installed for its run. The probe changes are test tools and
+reach no game's bundle.
+
 ### 2026-12-07 — before v0.57.0 (branch `feat/player-figure`, PR #155)
 
 | Scan                         | Tool and command                                  | Result                                                |

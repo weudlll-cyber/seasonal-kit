@@ -10,7 +10,7 @@
  *                 stands beside it. A code that does not parse falls back to
  *                 `randomFigure(fallbackSeed)` when a seed is given (the website user id), else
  *                 nothing is drawn. `expression` overrides the stored expression for a moment (a
- *                 game shows 'laugh' when the player wins); `pose` is 'default' only for now.
+ *                 game shows 'laugh' when the player wins); `pose` is 'default' or 'cheer' (since v0.58.0).
  *                 It is an <img> of a `data:` URL (the kit's CSP allows `data:` images): no HTML is
  *                 set from a string, and each figure is a document of its own. A later animation
  *                 task, which moves the SVG's groups, draws it inline instead (BACKLOG 144).

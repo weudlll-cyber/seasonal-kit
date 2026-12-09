@@ -9,7 +9,8 @@
  *                   spec file the `--run` command names (a `*.spec.*` or `*.test.*` path) with the
  *                   Playwright config that run uses (`--config`, else the nearest
  *                   `playwright.config.*` up from the spec; since v0.53.0) when there are none;
- *                   where there is nothing to copy the base runs as it is (as before v0.52.1);
+ *                   where there is nothing to copy `requireCapture` refuses the run before
+ *                   anything is cloned (since v0.58.0, SC-N42; it ran as it was before);
  *                 - `copyCapture(repo, clone, files)`: copies each file or folder from the working
  *                   tree (the adoption) into the same place in the clone; a path outside the
  *                   repository, or one that is not there, is an error. The game's own config goes
@@ -31,6 +32,7 @@
  */
 import { cpSync, existsSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { adoptionRun } from './compareScript.js';
 const SPEC = /[^\s"']+\.(?:spec|test)\.[cm]?[jt]sx?/;
 const CONFIG_FLAG = /(?:--config[=\s]|-c\s)\s*["']?([^\s"']+)/;
 const CONFIG_NAMES = ['ts', 'js', 'mjs', 'cjs'].map((ext) => `playwright.config.${ext}`);
@@ -60,6 +62,16 @@ export function captureFiles(run, capture, repo) {
         return named;
     const spec = SPEC.exec(run)?.[0];
     return spec === undefined ? [] : [spec, ...configOf(run, spec, repo)];
+}
+// A run that names no spec file (directly or in its package script's body) and comes without
+// `--capture` copies nothing into the base: a filter by name (`--project=screens compare`) would
+// then run the base's whole project and end with no captures (Seasonal Cases SC-N42). Refused
+// before anything is cloned (since v0.58.0).
+export function requireCapture(run, capture, repo) {
+    if (captureFiles(adoptionRun(run, repo), capture, repo).length > 0)
+        return;
+    throw new Error('--run names no spec file and --capture is not given, so nothing would be copied into the base: ' +
+        'name the capture spec file in --run (a path ending .spec.ts or .test.ts), or pass --capture <files>');
 }
 // A path of the repository, relative to it; never outside it.
 function inside(repo, path) {

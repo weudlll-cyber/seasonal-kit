@@ -16,8 +16,10 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  *                 dock at all, no strip and no sheet, and the content still follows the keyboard
  *                 the same way (Mini Games T416). The box itself never takes the viewport's height:
  *                 it may sit under other parts of the page (v0.7.0, found by the showcase). The
- *                 content's box is one Tab stop, the group "Game screen", so a keyboard can
- *                 scroll it (since v0.27.0; a group, no landmark, since v0.36.0). Its name comes
+ *                 content's box is the group "Game screen", and a Tab stop only while it scrolls
+ *                 (`useScrollTabStop`, since v0.58.0; always before, v0.27.0), so a keyboard can
+ *                 scroll it and a screen at rest has no extra stop (a group, no landmark, since
+ *                 v0.36.0). Its name comes
  *                 from a hidden element (since v0.39.0): axe `region` counts an `aria-label` as
  *                 content of the box itself, outside every landmark, but looks inside a box named
  *                 this way and finds the game's own `main`.
@@ -29,6 +31,7 @@ import { useEffect, useId, useRef } from 'react';
 import { ChatDock } from './ChatDock.js';
 import { DockHandOver } from './dockHandOver.js';
 import { useDockView } from './dockSight.js';
+import { useScrollTabStop } from './useScrollTabStop.js';
 const VISIBLE = '--sk-visible-height';
 // On a phone, the visible viewport's height on <html>: when the on-screen keyboard takes part
 // of it, the game's root shrinks with it.
@@ -56,7 +59,9 @@ export function DockedScreen(p) {
     // The dock puts "open the chat" here; the game's bar calls it (./dockHandOver, v0.13.0).
     const openChat = useRef(null);
     const name = useId();
+    // A Tab stop only while the content scrolls (BACKLOG 34 gave it a stop for keyboard access).
+    const main = useScrollTabStop();
     // Narrowed here: what is left is the dock's own props (and `withoutChat`, which it ignores).
     const dock = p.withoutChat === true ? null : _jsx(ChatDock, { ...p, phone: view === 'phone' });
-    return (_jsx(DockHandOver.Provider, { value: openChat, children: _jsxs("div", { className: "sk-docked", "data-sk-view": view, "data-testid": "docked-screen", children: [_jsx("div", { className: "sk-docked-main", role: "group", "aria-labelledby": name, tabIndex: 0, children: p.children }), _jsx("span", { id: name, hidden: true, children: "Game screen" }), dock] }) }));
+    return (_jsx(DockHandOver.Provider, { value: openChat, children: _jsxs("div", { className: "sk-docked", "data-sk-view": view, "data-testid": "docked-screen", children: [_jsx("div", { ref: main, className: "sk-docked-main", role: "group", "aria-labelledby": name, children: p.children }), _jsx("span", { id: name, hidden: true, children: "Game screen" }), dock] }) }));
 }

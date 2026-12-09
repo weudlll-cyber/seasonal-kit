@@ -64,3 +64,50 @@ test('the scaled text tokens follow the fitted root’s scale and keep their flo
   expect(sizes.title50).toBeCloseTo(Math.max(sizes.display, sizes.title * 0.5), 1);
   expect(sizes.title90).toBeCloseTo(Math.max(sizes.display, sizes.title * 0.9), 1);
 });
+
+test('at a large window the scale grows to the ceiling and each text size stops at the next token (v0.58.0)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 950 });
+  await page.goto('/?theme=light');
+  const sizes = await page.evaluate(() => {
+    const px = (value: string): number => {
+      const probe = document.createElement('p');
+      probe.style.fontSize = value;
+      document.body.append(probe);
+      const size = Number.parseFloat(getComputedStyle(probe).fontSize);
+      probe.remove();
+      return size;
+    };
+    const fitted = (name: string): number => {
+      const root = document.createElement('div');
+      root.dataset['skFitScale'] = '1.5';
+      root.style.setProperty('--fit', '1.5');
+      const child = document.createElement('p');
+      child.style.fontSize = `var(--sk-fit-font-size-${name})`;
+      root.append(child);
+      document.body.append(root);
+      const size = Number.parseFloat(getComputedStyle(child).fontSize);
+      root.remove();
+      return size;
+    };
+    return {
+      ceiling: Number.parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue('--sk-fit-ceiling'),
+      ),
+      small: fitted('small'),
+      body: fitted('body'),
+      lead: fitted('lead'),
+      title: fitted('title'),
+      bodyToken: px('var(--sk-font-size-body)'),
+      leadToken: px('var(--sk-font-size-lead)'),
+      titleToken: px('var(--sk-font-size-title)'),
+    };
+  });
+  expect(sizes.ceiling).toBe(1.5);
+  // 0.875 rem × 1.5 would be 21 px: it stops at the body token.
+  expect(sizes.small).toBeCloseTo(sizes.bodyToken, 1);
+  expect(sizes.body).toBeCloseTo(Math.min(sizes.bodyToken * 1.5, sizes.leadToken), 1);
+  expect(sizes.lead).toBeCloseTo(Math.min(sizes.leadToken * 1.5, sizes.titleToken), 1);
+  expect(sizes.title).toBeCloseTo(sizes.titleToken * 1.5, 1);
+});

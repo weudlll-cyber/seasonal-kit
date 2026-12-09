@@ -10,7 +10,8 @@
  *                 told whether it is in sight (`visible`), so a hidden view receives no picture.
  *                 The box takes the call slot's forms (../callSlot) and follows `resize`.
  *                 `onCall` gives the live call's id, or null: the game passes it to
- *                 `BackToCall`, a link to `/calls/<id>` it shows after a round's result; it keeps
+ *                 `BackToCall`, a link to `/calls/<id>` (its words are `callLabel`, since v0.58.0)
+ *                 it shows after a round's result; it keeps
  *                 the id nowhere else. There is only ever one shared call. What a member sees
  *                 inside the view (a note, not the picture, when they are in the call elsewhere)
  *                 is the website's. A ./ChatDock given `onSharedCall` puts this slot in its
@@ -113,6 +114,9 @@ export interface BackToCallProps {
   // The live shared call's id (`SharedCallSlot`'s `onCall`); null shows nothing.
   readonly callId: number | null;
   readonly className?: string;
+  // The link's words; "Back to the call" by default. A game that sends a member who is not yet in the
+  // call (Bingo: "Join the call", owner choice 2026-12-08) names its own.
+  readonly callLabel?: string;
 }
 
 export function BackToCall(p: BackToCallProps): ReactElement | null {
@@ -123,7 +127,7 @@ export function BackToCall(p: BackToCallProps): ReactElement | null {
       href={`/calls/${String(p.callId)}`}
       data-testid="back-to-call"
     >
-      Back to the call
+      {p.callLabel ?? 'Back to the call'}
     </a>
   );
 }

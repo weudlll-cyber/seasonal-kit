@@ -161,10 +161,20 @@ describe('the fit hook', () => {
   it('sets the scale on its element and stops on unmount', () => {
     vi.stubGlobal('ResizeObserver', undefined);
     const { unmount, rerender } = render(<Screen signature="a" />);
-    expect(screen.getByTestId('screen').dataset['skFitScale']).toBe('1');
+    expect(screen.getByTestId('screen').dataset['skFitScale']).toBe('1.5');
     rerender(<Screen signature="b" />);
-    expect(screen.getByTestId('screen').style.getPropertyValue('--fit')).toBe('1');
+    expect(screen.getByTestId('screen').style.getPropertyValue('--fit')).toBe('1.5');
     unmount();
+  });
+
+  it('keeps the scale at 1 at most with grow: false (v0.58.0)', () => {
+    vi.stubGlobal('ResizeObserver', undefined);
+    function Fixed() {
+      const ref = useFitScale<HTMLDivElement>('mini-games', 'a', true, { grow: false });
+      return <div ref={ref} data-testid="fixed" />;
+    }
+    render(<Fixed />);
+    expect(screen.getByTestId('fixed').dataset['skFitScale']).toBe('1');
   });
 
   it('listens for web fonts only when asked (v0.12.0), and not again on a new options object', () => {

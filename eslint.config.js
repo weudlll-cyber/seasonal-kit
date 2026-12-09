@@ -28,6 +28,10 @@ export default defineConfig(
       'showcase/dist/',
       'test-results/',
       'playwright-report/',
+      // dependency-cruiser's rule files (CommonJS, outside the TypeScript project): Prettier checks
+      // them and tests/static-nightly.test.ts loads them (K165).
+      '.dependency-cruiser.cjs',
+      'docs/templates/*.cjs',
     ],
   },
   js.configs.recommended,

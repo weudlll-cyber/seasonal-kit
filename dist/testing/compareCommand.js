@@ -27,13 +27,14 @@
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { checkedGame, cleanClone, cleanGame, cloneFolder, freshFolder, within, } from './compareFolder.js';
-import { captureFiles, copyCapture, overlayTesting } from './compareBase.js';
+import { checkedGame, cleanClone, cleanGame, cleanMade, cloneFolder, freshFolder, withRoot, within, } from './compareFolder.js';
+import { captureFiles, copyCapture, overlayTesting, requireCapture } from './compareBase.js';
 import { compareCaptures } from './compareRun.js';
 import { baseEnv, baseRun, installCommand } from './compareScript.js';
 export const compareUsage = `usage: sk-compare --game <game> --run "<capture command>" [--build "<build command>"]
                   [--base origin/master] [--repo .] [--capture <files>] [--install "<command>"]
-       sk-compare --clean <game>
+                  [--root <folder>]
+       sk-compare --clean <game> [--root <folder>]
   --game   the game's name (letters, digits and "-")
   --run    the game's capture command: its browser test that calls captureScreens with the
            folder in SK_COMPARE_OUT. It runs in the base clone (old kit), then in the working
@@ -47,10 +48,15 @@ export const compareUsage = `usage: sk-compare --game <game> --run "<capture com
   --capture the capture test file(s) and config, comma separated, copied from the working tree into
            the base clone, which needs no capture test of its own; the base then takes
            captureScreens from the working tree's kit (default: the spec file --run names and the
-           Playwright config it uses)
+           Playwright config it uses). A --run that names no spec file needs --capture: without
+           either the run is refused before anything is cloned
+  --root   the folder that holds the comparisons (default SeasonalCompare in the home folder on
+           Windows, else the temp folder; else the variable SK_COMPARE_ROOT)
   --repo   the game's repository (default: here)
-  --clean  delete that game's comparison folder, SeasonalCompare when it is then empty, and the
-           temporary clone; says what it deleted and ends non-zero naming what is left
+  --clean  delete that game's whole comparison folder (also what is not the tool's own, since the
+           command is explicit), the root when it is then empty, and the temporary clone; says what
+           it deleted and ends non-zero naming what is left. A new run deletes only what the tool
+           made: version folders with a .sk-compare marker
 The images exist until the adoption is merged; run --clean after the merge.`;
 const OPTIONS = {
     game: { type: 'string' },
@@ -61,6 +67,7 @@ const OPTIONS = {
     capture: { type: 'string' },
     install: { type: 'string' },
     clean: { type: 'string' },
+    root: { type: 'string' },
     help: { type: 'boolean' },
 };
 // The kit version a game's working tree has installed: what the adoption brings.
@@ -158,7 +165,7 @@ async function compare(deps, job) {
     }
     catch (error) {
         // What a failed run made is deleted: no half a comparison lies about.
-        cleanGame(deps.places, job.game);
+        cleanMade(deps.places, job.game);
         throw error;
     }
     finally {
@@ -172,19 +179,23 @@ export async function runCompare(argv, deps) {
             deps.say(compareUsage);
             return 0;
         }
+        // `--root` wins over `SK_COMPARE_ROOT` (which the default places already read).
+        const places = withRoot(deps.places, values.root);
         if (values.clean !== undefined)
-            return clean(checkedGame(values.clean), deps);
+            return clean(checkedGame(values.clean), { ...deps, places });
         const [game, run] = [checkedGame(values.game ?? ''), values.run ?? ''];
         if (run === '')
             throw new Error('--run is the game’s capture command');
-        return await compare(deps, {
+        const repo = resolve(values.repo);
+        requireCapture(run, values.capture, repo);
+        return await compare({ ...deps, places }, {
             game,
             run,
             build: values.build,
             base: values.base,
             capture: values.capture,
             install: values.install,
-            repo: resolve(values.repo),
+            repo,
         });
     }
     catch (error) {

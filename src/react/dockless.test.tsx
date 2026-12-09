@@ -31,10 +31,10 @@ const visibleHeight = (): string =>
   document.documentElement.style.getPropertyValue('--sk-visible-height');
 
 describe('the docked screen’s content (v0.27.0)', () => {
-  it('is one Tab stop with a name, so a keyboard can scroll it', () => {
+  it('is a named group, with no Tab stop while it does not scroll (v0.58.0)', () => {
     render(<DockedScreen withoutChat>result</DockedScreen>);
     const main = screen.getByRole('group', { name: 'Game screen' });
-    expect(main.getAttribute('tabindex')).toBe('0');
+    expect(main.hasAttribute('tabindex')).toBe(false);
     expect(main.className).toBe('sk-docked-main');
     // Named from outside, by a hidden element: an own label would be content for axe `region`.
     expect(main.hasAttribute('aria-label')).toBe(false);
@@ -44,6 +44,41 @@ describe('the docked screen’s content (v0.27.0)', () => {
       true,
       false,
     ]);
+  });
+});
+
+describe('the docked screen’s Tab stop follows its scrolling (v0.58.0)', () => {
+  // A desktop's content box scrolls only where a style lets it (the phone's does, css/dock.css).
+  const scrolling = (content: number, overflowY: string): HTMLElement => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe(): void {}
+        disconnect(): void {}
+      },
+    );
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(300);
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(content);
+    const sheet = document.createElement('style');
+    sheet.textContent = `.sk-docked-main { overflow-y: ${overflowY}; }`;
+    document.head.append(sheet);
+    render(<DockedScreen withoutChat>result</DockedScreen>);
+    return screen.getByRole('group', { name: 'Game screen' });
+  };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.head.replaceChildren();
+  });
+
+  it('is a Tab stop while the content is taller than the box and the box scrolls', () => {
+    expect(scrolling(600, 'auto').getAttribute('tabindex')).toBe('0');
+  });
+
+  it('is none where the content fits, or where the box shows its overflow', () => {
+    expect(scrolling(300, 'auto').hasAttribute('tabindex')).toBe(false);
+    cleanup();
+    expect(scrolling(600, 'visible').hasAttribute('tabindex')).toBe(false);
   });
 });
 

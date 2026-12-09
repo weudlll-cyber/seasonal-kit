@@ -124,6 +124,11 @@ export function ChatDock(p) {
     useEffect(() => {
         onUnread?.(unread);
     }, [onUnread, unread]);
-    const value = useMemo(() => ({ visible: sight.visible, arrivals: sight.arrivals }), [sight.visible, sight.arrivals]);
+    const value = useMemo(() => ({
+        visible: sight.visible,
+        // Open only as the phone's sheet: a desktop's chat is always the strip.
+        view: p.phone && sight.visible ? 'open' : 'strip',
+        arrivals: sight.arrivals,
+    }), [sight.visible, sight.arrivals, p.phone]);
     return (_jsx(DockSight.Provider, { value: value, children: _jsxs("section", { className: "sk-chat-dock", "aria-label": "Chat", "data-sk-view": p.phone ? 'phone' : 'desktop', "data-sk-bar": p.bar, "data-sk-open": sheet.open, "data-testid": "chat-dock", onKeyDown: sheet.onKeyDown, children: [_jsx("p", { className: "sk-visually-hidden", role: "status", "aria-live": "polite", "data-testid": "chat-announce", children: announced }), _jsxs("div", { className: "sk-chat-dock-row", children: [p.phone ? (_jsx(PhoneBar, { sheet: sheet, state: sight.state, field: p.bar === 'field' ? (p.field ?? null) : null })) : null, _jsx(Body, { sheet: sheet, phone: p.phone, element: body, children: p.chat })] }), _jsx(DockCall, { phone: p.phone, dock: p })] }) }));
 }

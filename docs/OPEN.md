@@ -11,6 +11,6 @@ The short page over [BACKLOG.md](BACKLOG.md) part one, in order.
 - 142\. Nightly mutation testing: planned for the next release (check tiers, K150).
 - 143\. Player figure (K153): released in v0.57.0; open until the website hands the code to the games
   (`X-Acting-User-Figure`, the website's own task).
-- 144\. Figure animations: wave, cheer, nod, jump, walk; reduced motion stands still.
+- 144\. Figure animations: wave, cheer, nod, jump, walk; reduced motion stands still (the static cheer pose is in v0.58.0).
 - 145\. Season items to win for the figure: the owner decides the rules first.
 - 146\. Season ring around the figure in season games.

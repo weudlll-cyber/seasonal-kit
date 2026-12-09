@@ -26,6 +26,11 @@
  *                 src/fit.ts; tests/fit-floors.test.ts keeps both equal. The scale floor, 0.6, is
  *                 src/fit.ts's alone. `--sk-min-target` is the 24 px every pointer target keeps
  *                 (WCAG 2.5.8, K33).
+ *                 Since v0.58.0 the scale also grows, to the ceiling `--sk-fit-ceiling` (1.5, equal to
+ *                 `FIT_FLOORS`' `ceiling`, K158): each scaled text size is capped at the next
+ *                 larger token (small at body, body at lead, lead at title, title at the ceiling
+ *                 times itself), so text never outgrows its place in the scale; below 1 nothing
+ *                 changes. No game writes a text cap of its own (K14).
  * Source:         seasonal-mini-games apps/web/src/round/roundIntro.css, closest.css,
  *                 resultClosest.css at 866df03 (O111's floors); seasonal-bingo-royale
  *                 apps/web/src/minTextSize.test.ts at a43209a (14 px)
@@ -41,6 +46,8 @@
   /* Every pointer target in every game: 24 px at least (WCAG 2.5.8, DECISIONS K33). The 44 px
      touch-target floor above stays; this is the least anywhere. */
   --sk-min-target: 24px;
+  /* The largest scale a fit reaches (src/fit.ts `FIT_FLOORS.ceiling`, K158). */
+  --sk-fit-ceiling: 1.5;
 }
 
 /* The four text sizes at the screen's scale (since v0.49.0). Declared on the fitted root so that
@@ -48,18 +55,21 @@
 [data-sk-fit-scale] {
   --sk-fit-font-size-small: max(
     var(--sk-floor-text),
-    calc(var(--fit, 1) * var(--sk-font-size-small))
+    min(calc(var(--fit, 1) * var(--sk-font-size-small)), var(--sk-font-size-body))
   );
   --sk-fit-font-size-body: max(
     var(--sk-floor-text),
-    calc(var(--fit, 1) * var(--sk-font-size-body))
+    min(calc(var(--fit, 1) * var(--sk-font-size-body)), var(--sk-font-size-lead))
   );
   --sk-fit-font-size-lead: max(
     var(--sk-floor-text),
-    calc(var(--fit, 1) * var(--sk-font-size-lead))
+    min(calc(var(--fit, 1) * var(--sk-font-size-lead)), var(--sk-font-size-title))
   );
   --sk-fit-font-size-title: max(
     var(--sk-floor-display),
-    calc(var(--fit, 1) * var(--sk-font-size-title))
+    min(
+      calc(var(--fit, 1) * var(--sk-font-size-title)),
+      calc(var(--sk-fit-ceiling) * var(--sk-font-size-title))
+    )
   );
 }

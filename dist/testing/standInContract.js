@@ -1,3 +1,52 @@
+/**
+ * @file   src/testing/standInContract.ts
+ * @brief  What the stand-in website answers: the authorize route's decision, the season feed and
+ *         the check of a game's open rounds, each line of the website's contract in one place.
+ *
+ * Responsibility: pure functions the stand-in server (./websiteStandIn) uses:
+ *                 - `authorize(request, member)`: the website's answer to
+ *                   `GET /api/games/<slug>/authorize`: 405 for another method; 403 without a known
+ *                   `X-Original-Method`, or for a state-changing one whose `Origin` is not the
+ *                   website's; else 204, never 401: a member's six `X-Acting-User*` headers
+ *                   (steps as base64url of compact JSON; since v0.50.0 a seventh, `X-Acting-User-
+ *                   Can-Test`; since v0.58.0 an eighth, `X-Acting-User-Figure`, a fixed figure per role
+ *                   and members cycling through a set, or the member's own `figure`) or `X-Acting-Guest: true` alone; since v0.52.0 either answer
+ *                   carries `X-Game-Testers-Only` (the game's card is "Coming soon"), the one place
+ *                   the website says it: the game routes are proxied straight to the game;
+ *                 - `seasonFeed(now, testersOnly)`: the public season feed, version 1; since
+ *                   v0.52.0 with `testersOnly`, an object from every game slug to a boolean;
+ *                 - `accountFeed(since)` (since v0.46.0): the account-changes feed with nothing in
+ *                   it, in the website's shape, so a game that follows it logs no failure;
+ *                   `sessionMemberId(cookie)`: whose website session a cookie carries;
+ *                 - `checkOpenRounds(page, origin, now)`: reads a game's open-rounds page as the
+ *                   website does: a page that is not the contract's throws; each round that breaks a
+ *                   rule is dropped with the rule it broke, and only the first 20 are read.
+ * Depends on:     ../stepShape
+ * Source:         new in the kit (K74), after seasonal-mini-games and seasonal-cases
+ *                 e2e/websiteStub.ts and seasonal-bingo-royale e2e/websiteStack.ts.
+ * Spec:           website docs/AUTH.md "Embedded games" and server/src/games/embeddedRoutes.js
+ *                 (authorize), docs/GAME-INTEGRATION.md "Season feed", docs/OPEN-ROUNDS.md and
+ *                 server/src/games/openRoundsContract.js (the code decides where the page reads
+ *                 differently: an empty `kind` is allowed), all at cc743b9
+ */
+import { figureCode } from '../figureCode.js';
+import { randomFigure } from '../figureRandom.js';
+// The stand-in's small fixed set of figures (since v0.58.0, K161): the codes of `randomFigure` for
+// six fixed seeds, so the same on every run and in every game's previews and specs. The admin has the
+// first, the organiser the second, and members cycle through the other four by their id.
+const FIGURE_SEEDS = ['admin', 'organiser', 'member-a', 'member-b', 'member-c', 'member-d'];
+export const STAND_IN_FIGURES = FIGURE_SEEDS.map((seed) => figureCode(randomFigure(`stand-in:${seed}`)));
+// The figure code the stand-in sends for a member: their own, else one per role, members by id.
+export function standInFigure(member) {
+    if (member.figure !== undefined)
+        return member.figure;
+    if (member.role === 'admin')
+        return STAND_IN_FIGURES[0];
+    if (member.role === 'organiser')
+        return STAND_IN_FIGURES[1];
+    const members = STAND_IN_FIGURES.slice(2);
+    return members[Math.abs(member.id) % members.length];
+}
 const SAFE = ['GET', 'HEAD', 'OPTIONS'];
 const CHANGING = ['POST', 'PUT', 'PATCH', 'DELETE'];
 export function authorize(request, member) {
@@ -28,6 +77,7 @@ export function authorize(request, member) {
             'x-acting-user-can-host': String(member.role === 'admin' || member.canHost === true),
             'x-acting-user-can-test': String(member.role === 'admin' || member.canTest === true),
             'x-acting-user-steps': Buffer.from(JSON.stringify(member.steps ?? [])).toString('base64url'),
+            'x-acting-user-figure': standInFigure(member),
         },
     };
 }

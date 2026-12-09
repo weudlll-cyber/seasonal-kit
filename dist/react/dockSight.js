@@ -12,7 +12,9 @@
  *                 and count. Outside a dock both are null, and a chat there says and counts
  *                 nothing. `useDockView` is the one choice of layout: a landscape viewport at
  *                 least 900 px wide is the desktop, anything narrower or in portrait the phone,
- *                 followed on resize and rotation.
+ *                 followed on resize and rotation, and marked on the page's root as
+ *                 `data-sk-view="desktop|phone"` while a component reads it (since v0.58.0): a CSS
+ *                 hook, not a second switch point.
  * Source:         seasonal-mini-games apps/web/src/chat/chatArrivals.ts (`ChatArrivals`,
  *                 `HostChatSight`) and apps/web/src/round/useRoundView.ts at 866df03; the counting
  *                 is ../chatArrivals (reused: ChatArrivals).
@@ -31,8 +33,26 @@ export function useDockArrivals() {
 // The desktop needs both the width and a landscape viewport (Mini Games T141).
 const viewOf = (width, height) => width >= 900 && width >= height ? 'desktop' : 'phone';
 const current = () => viewOf(window.innerWidth, window.innerHeight);
+// How many components read the view now: the mark on the page's root stays while any does.
+let readers = 0;
+// The view on `<html data-sk-view="desktop|phone">` (since v0.58.0), a CSS hook for a game's own
+// rules by layout, with no switch point of its own: the kit's one choice, shown.
+function useRootMark(view) {
+    useEffect(() => {
+        document.documentElement.setAttribute('data-sk-view', view);
+    }, [view]);
+    useEffect(() => {
+        readers += 1;
+        return () => {
+            readers -= 1;
+            if (readers === 0)
+                document.documentElement.removeAttribute('data-sk-view');
+        };
+    }, []);
+}
 export function useDockView() {
     const [view, setView] = useState(current);
+    useRootMark(view);
     useEffect(() => {
         const onResize = () => {
             setView(current());

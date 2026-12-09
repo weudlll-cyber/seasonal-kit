@@ -4,10 +4,12 @@
  *         while it has no chat yet.
  *
  * Responsibility: on the dock's desktop view (./dockSight `useDockView`) the docked chat's strip
- *                 height: `CALL_SLOT.height` (190 px), or in a window under `CALL_SLOT.lowBelow`
- *                 (760 px) high the low strip: 100 px, or what the game set as
- *                 `--sk-dock-low-height` (../dockStrip, since v0.54.0; ../callSlot,
- *                 ../../css/dock.css);
+ *                 height (../dockStrip `dockStripHeight`): what the game set as
+ *                 `--sk-dock-strip-height` at any window height (since v0.58.0, 100 to 190 px),
+ *                 else `CALL_SLOT.height` (190 px), or in a window under `CALL_SLOT.lowBelow`
+ *                 (760 px) high the low strip: 100 px, or what the game set as the deprecated
+ *                 `--sk-dock-low-height` (since v0.54.0; ../callSlot, ../../css/dock.css). `from`
+ *                 is the element that holds the token, the page by default (a screen's own);
  *                 on the phone view nothing (the chat bar comes in the layout). It follows the
  *                 window. A game without a chat sets it as its own bottom space, so the dock fits
  *                 later without a new layout (Cases 20). The first render reads the window, as
@@ -16,8 +18,7 @@
  */
 import { useEffect, useState } from 'react';
 
-import { CALL_SLOT } from '../callSlot.js';
-import { lowStripHeight } from '../dockStrip.js';
+import { dockStripHeight } from '../dockStrip.js';
 import { useDockView } from './dockSight.js';
 
 // The window's height in CSS px, followed.
@@ -35,9 +36,8 @@ function useWindowHeight(): number {
   return height;
 }
 
-export function useDockReserve(): number {
+export function useDockReserve(from?: Element): number {
   const view = useDockView();
   const height = useWindowHeight();
-  if (view !== 'desktop') return 0;
-  return height < CALL_SLOT.lowBelow ? lowStripHeight() : CALL_SLOT.height;
+  return view === 'desktop' ? dockStripHeight(height, from) : 0;
 }

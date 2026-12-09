@@ -20,13 +20,13 @@
  * Source:         new in the kit (owner decisions of 2026-12-07, K153).
  */
 import { el, inked, nums, outlinedLine, part, pick, SHOE, still, } from './figureDraw.js';
-export const MID = 60;
+const MID = 60;
 // Slim, broad: by body id.
 const BUILDS = [
     { shoulder: 14, waist: 12, hip: 6.5 },
     { shoulder: 19, waist: 17, hip: 8.5 },
 ];
-export const buildOf = (body) => pick(BUILDS, body);
+const buildOf = (body) => pick(BUILDS, body);
 export function shoulders(body) {
     const s = buildOf(body).shoulder - 3.5;
     return [

@@ -66,6 +66,8 @@ function deps(over: Partial<Deps> = {}): Deps {
     git: (args, cwd) => {
       calls.push(`git ${args.join(' ')} @ ${cwd === repo ? 'repo' : 'clone'}`);
       if (args[0] === 'clone') mkdirSync(args.at(-1) ?? '', { recursive: true });
+      // The base's checkout brings its own installed kit, which the capture then overlays.
+      if (args[0] === 'checkout') baseKit(cwd);
       return args[0] === 'rev-parse' ? 'abc123\n' : '';
     },
     exec: (command, cwd, env) => {
@@ -95,12 +97,23 @@ const kit = (version: string): void => {
   writeFileSync(join(dir, 'package.json'), JSON.stringify({ version }));
 };
 
+// An installed kit with a testing entry: the adoption's (a source of the overlay) and the base's.
+const baseKit = (dir: string): void => {
+  const testing = join(dir, 'node_modules', '@seasonal', 'kit', 'dist', 'testing');
+  mkdirSync(testing, { recursive: true });
+  writeFileSync(join(testing, 'index.js'), 'export {};\n');
+  writeFileSync(join(dir, 'node_modules', '@seasonal', 'kit', 'package.json'), '{}');
+};
+
 beforeEach(() => {
   base = mkdtempSync(join(tmpdir(), 'sk-compare-cmd-'));
   places = { root: join(base, 'SeasonalCompare'), cloneRoot: join(base, 'Clone') };
   repo = join(base, 'game');
   mkdirSync(repo);
+  baseKit(repo);
   kit('0.51.0');
+  mkdirSync(join(repo, 'e2e'));
+  writeFileSync(join(repo, 'e2e', 'capture.spec.ts'), 'the test');
   said = [];
   calls = [];
 });
@@ -116,6 +129,9 @@ const args = (run: string, more: string[] = []): string[] => [
   run,
   '--repo',
   repo,
+  // A run that names no spec needs a capture (since v0.58.0); a test's own --capture comes later.
+  '--capture',
+  join('e2e', 'capture.spec.ts'),
   ...more,
 ];
 
@@ -176,7 +192,7 @@ describe('a first adoption', () => {
       recursive: true,
     });
     writeFileSync(join(repo, entry), 'export const fresh = 1;\n');
-    mkdirSync(join(repo, 'e2e'));
+    mkdirSync(join(repo, 'e2e'), { recursive: true });
     writeFileSync(join(repo, 'e2e', 'capture.spec.ts'), 'the test');
     writeFileSync(join(repo, 'playwright.config.ts'), 'the config');
     let seen: string[] = [];
@@ -271,6 +287,40 @@ describe('the base clone of a first adoption', () => {
     calls = [];
     await runCompare(args('capture ok', ['--install', '']), deps());
     expect(calls.filter((c) => c.includes('install'))).toEqual([]);
+  });
+});
+
+describe('a run that names no spec file (SC-N42)', () => {
+  it('is refused before anything is cloned, naming both ways out', async () => {
+    const code = await runCompare(
+      ['--game', 'cases', '--run', 'pnpm e2e --project=screens compare', '--repo', repo],
+      deps(),
+    );
+    expect(code).toBe(1);
+    expect(calls).toEqual([]);
+    expect(said.join('\n')).toContain('name the capture spec file in --run');
+    expect(said.join('\n')).toContain('pass --capture');
+    expect(existsSync(places.root)).toBe(false);
+  });
+});
+
+describe('the root and a game’s own files', () => {
+  it('--root puts the comparison elsewhere, for the run and for --clean', async () => {
+    const root = join(base, 'Pictures');
+    expect(await runCompare(args('capture ok', ['--root', root]), deps())).toBe(0);
+    expect(existsSync(join(root, 'cases', '0.51.0', 'index.md'))).toBe(true);
+    expect(existsSync(places.root)).toBe(false);
+    said = [];
+    expect(await runCompare(['--clean', 'cases', '--root', root], deps())).toBe(0);
+    expect(said[0]).toBe(`deleted ${join(root, 'cases')}`);
+  });
+
+  it('a failed run deletes what it made and keeps a file of the game’s own', async () => {
+    mkdirSync(join(places.root, 'cases'), { recursive: true });
+    writeFileSync(join(places.root, 'cases', 'owner.txt'), 'mine');
+    expect(await runCompare(args('capture fails'), deps())).toBe(1);
+    expect(existsSync(join(places.root, 'cases', '0.51.0'))).toBe(false);
+    expect(readFileSync(join(places.root, 'cases', 'owner.txt'), 'utf8')).toBe('mine');
   });
 });
 

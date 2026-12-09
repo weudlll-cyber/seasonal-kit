@@ -9,19 +9,30 @@
  * Depends on:     ./compareCommand, ./compareFolder
  * Source:         new in the kit.
  */
+import { parseArgs } from 'node:util';
+
 import { runCompare } from './compareCommand.js';
 import { realDeps, stopStarted } from './compareReal.js';
-import { cleanGame, defaultPlaces } from './compareFolder.js';
+import { cleanMade, defaultPlaces, withRoot } from './compareFolder.js';
 
 const say = (line: string): void => {
   process.stdout.write(`${line}\n`);
 };
 
 const game = /--(?:game|clean)[ =]([a-z0-9-]+)/.exec(process.argv.slice(2).join(' '))?.[1];
+// The same root the run itself uses (`--root`, else SK_COMPARE_ROOT).
+const root = parseArgs({
+  args: process.argv.slice(2),
+  options: { root: { type: 'string' } },
+  strict: false,
+}).values.root;
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {
     stopStarted();
-    if (game !== undefined) cleanGame(defaultPlaces(), game);
+    // Only what the run made: a game's own files in its folder stay.
+    if (game !== undefined) {
+      cleanMade(withRoot(defaultPlaces(), typeof root === 'string' ? root : undefined), game);
+    }
     process.exit(130);
   });
 }

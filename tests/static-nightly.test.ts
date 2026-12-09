@@ -1,0 +1,111 @@
+/**
+ * @file   tests/static-nightly.test.ts
+ * @brief  The static-analysis workflow stays a nightly report (K165, v0.58.0): never a check of a
+ *         change, every tool pinned, and the kit's dependency rules mean what they say.
+ *
+ * Responsibility: the template workflow and the kit's copy start only by hand or on a schedule,
+ *                 read the repository only, run each of the five tools pinned to an exact version,
+ *                 and run in bash with pipefail (a tool that cannot run is not hidden by `tee`);
+ *                 the kit's .dependency-cruiser.cjs and the games' template name their rules, all
+ *                 `warn`, and the kit's patterns forbid exactly the imports they name. Stryker is
+ *                 not here: it was not run under 30 minutes (BACKLOG 142).
+ * Source:         new in the kit.
+ */
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+
+import { describe, expect, it } from 'vitest';
+
+const read = (path: string): string =>
+  readFileSync(new URL(`../${path}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+const load = createRequire(import.meta.url);
+
+interface Rule {
+  name: string;
+  severity: string;
+  from: { path?: string; pathNot?: string };
+  to: { path?: string; circular?: boolean };
+}
+const rulesOf = (file: string): Rule[] => (load(file) as { forbidden: Rule[] }).forbidden;
+
+describe.each(['docs/templates/static.yml', '.github/workflows/static.yml'])(
+  'the workflow %s',
+  (file) => {
+    const text = read(file);
+
+    it('starts only by hand or nightly and reads the repository only', () => {
+      const triggers = /\non:\n((?: .*\n|\n)+)/.exec(text)?.[1] ?? '';
+      expect([...triggers.matchAll(/^ {2}(\w+):/gm)].map((m) => m[1])).toEqual([
+        'workflow_dispatch',
+        'schedule',
+      ]);
+      expect(text).toContain('permissions:\n  contents: read\n');
+      expect(text).toContain('defaults:\n  run:\n    shell: bash\n');
+    });
+
+    it('runs the five tools, each pinned to an exact version', () => {
+      for (const pinned of [
+        /zizmor==\d+\.\d+\.\d+ zizmor/,
+        /actionlint@v\d+\.\d+\.\d+/,
+        /jscpd@\d+\.\d+\.\d+/,
+        /semgrep==\d+\.\d+\.\d+ semgrep scan --config p\/default/,
+        /--package=dependency-cruiser@\d+\.\d+\.\d+ --package=typescript@\d+\.\d+\.\d+ depcruise/,
+      ]) {
+        expect(text).toMatch(pinned);
+      }
+    });
+
+    it('turns the exit code for findings off in each tool that has one', () => {
+      expect(text).toContain('--no-exit-codes');
+      expect(text).toContain('[ "$status" -le 1 ]');
+      const commands = text.replace(/^[ \t]*#.*$/gm, '');
+      expect(commands).not.toMatch(/--error|--threshold/);
+    });
+  },
+);
+
+describe.each(['.dependency-cruiser.cjs', 'docs/templates/dependency-cruiser.cjs'])(
+  'the rules %s',
+  (file) => {
+    const rules = rulesOf(`../${file}`);
+
+    it('are all warnings, so the nightly run stays green', () => {
+      expect(rules.length).toBeGreaterThan(2);
+      for (const rule of rules) expect(rule.severity, rule.name).toBe('warn');
+      expect(rules.find((r) => r.name === 'no-circular')?.to.circular).toBe(true);
+    });
+  },
+);
+
+describe('the kit’s own folder rules', () => {
+  const rules = rulesOf('../.dependency-cruiser.cjs');
+  const rule = (name: string): Rule => rules.find((r) => r.name === name) as Rule;
+  // Whether a rule forbids `from` importing `to`, as dependency-cruiser reads the patterns.
+  const forbids = (name: string, from: string, to: string): boolean => {
+    const r = rule(name);
+    const in_ = (pattern: string | undefined, path: string): boolean =>
+      pattern !== undefined && new RegExp(pattern).test(path);
+    const fromOk =
+      (r.from.path === undefined || in_(r.from.path, from)) && !in_(r.from.pathNot, from);
+    return fromOk && in_(r.to.path, to);
+  };
+
+  it('keep Node-only code out of the page, and the page out of the server', () => {
+    expect(forbids('page-not-server', 'src/fit.ts', 'src/server/steps.ts')).toBe(true);
+    expect(forbids('page-not-server', 'src/react/Figure.tsx', 'src/server/steps.ts')).toBe(true);
+    expect(forbids('page-not-server', 'src/testing/sweep.ts', 'src/server/steps.ts')).toBe(false);
+    expect(forbids('page-not-server', 'src/server/steps.ts', 'src/server/identity.ts')).toBe(false);
+    expect(forbids('server-not-page', 'src/server/steps.ts', 'src/react/Figure.tsx')).toBe(true);
+    expect(forbids('server-not-page', 'src/server/steps.ts', 'src/stepShape.ts')).toBe(false);
+  });
+
+  it('keep the test tools out of the product, and test files out of imports', () => {
+    expect(forbids('product-not-testing', 'src/fit.ts', 'src/testing/probe.ts')).toBe(true);
+    expect(forbids('product-not-testing', 'src/testing/sweep.ts', 'src/testing/probe.ts')).toBe(
+      false,
+    );
+    expect(forbids('product-not-testing', 'src/fit.test.ts', 'src/testing/probe.ts')).toBe(false);
+    expect(forbids('no-test-import', 'src/fit.ts', 'src/fit.test.ts')).toBe(true);
+    expect(forbids('no-test-import', 'tests/x.test.ts', 'src/fit.test.ts')).toBe(false);
+  });
+});

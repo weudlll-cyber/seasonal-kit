@@ -23,8 +23,8 @@ export { chatEmbedUrl, connectChat, type ChatLinkOptions, type EmbedTheme, type 
 export { chatBarText, createChatArrivals, type ChatArrival, type ChatArrivals, type ChatArrivalsState, } from './chatArrivals.js';
 export { callEmbedUrl, connectCall, connectSharedCall, sharedCallEmbedUrl, type CallLinkOptions, type CallStatus, type FromCall, type ToCall, } from './callView.js';
 export { CALL_SLOT, callSlot, type CallSlot, type CallSlotForm, type CallSlotInput, } from './callSlot.js';
-export { lowStripHeight } from './dockStrip.js';
-export { MIN_POINTER_TARGET, type FitGame, type FitOptions } from './fit.js';
+export { dockStripHeight, lowStripHeight } from './dockStrip.js';
+export { FIT_FLOORS, MIN_POINTER_TARGET, type FitFloors, type FitGame, type FitOptions, } from './fit.js';
 export type { FrameLink } from './frameMessages.js';
 export { clockText } from './clock.js';
 export { FIGURE_BEARDS, FIGURE_BODIES, FIGURE_BOTTOMS, FIGURE_CLOTHING, FIGURE_EXPRESSIONS, FIGURE_GLASSES, FIGURE_HAIR_COLOURS, FIGURE_HAIRS, FIGURE_HEADS, FIGURE_HEADWEAR, FIGURE_ITEMS, FIGURE_PATTERNS, FIGURE_SKINS, FIGURE_WHEELCHAIRS, type FigureColour, type FigureExpression, type FigurePart, type FigureSkin, type FigureSpec, } from './figureCatalogue.js';

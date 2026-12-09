@@ -165,4 +165,13 @@ describe('BackToCall', () => {
     view.rerender(<BackToCall callId={7} className="mine" />);
     expect(screen.getByRole('link').className).toBe('mine');
   });
+
+  it('says the words a game gives, and "Back to the call" without them', () => {
+    const view = render(<BackToCall callId={7} callLabel="Join the call" />);
+    expect(screen.getByRole('link', { name: 'Join the call' }).getAttribute('href')).toBe(
+      '/calls/7',
+    );
+    view.rerender(<BackToCall callId={7} />);
+    expect(screen.getByRole('link', { name: 'Back to the call' })).toBeDefined();
+  });
 });

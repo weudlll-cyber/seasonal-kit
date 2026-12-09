@@ -115,7 +115,14 @@
    descenders (since v0.33.0, Bingo). */
 .sk-result-head > :is(h1, h2, h3, h4, h5, h6):first-child {
   margin: 0;
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * clamp(1.25rem, 1rem + 0.6vw, 1.5rem)));
+  /* Never grown past its own size with the fit (since v0.58.0, K158): only shrunk. */
+  font-size: max(
+    var(--sk-floor-text),
+    min(
+      calc(var(--fit, 1) * clamp(1.25rem, 1rem + 0.6vw, 1.5rem)),
+      clamp(1.25rem, 1rem + 0.6vw, 1.5rem)
+    )
+  );
   line-height: 1.3;
   text-wrap: balance;
   display: -webkit-box;

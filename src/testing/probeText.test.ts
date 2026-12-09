@@ -139,6 +139,21 @@ describe('the scaled text tokens (v0.49.0, K136)', () => {
   });
 });
 
+describe('a fitted root grown above 1 (v0.58.0, K158)', () => {
+  const grown = (inside: string): string =>
+    `<main data-sk-fit-scale="1.5"><div>${inside}</div></main>`;
+
+  it('passes each token grown, but never past the next larger one', () => {
+    // At 1.5: small 21 is past body, so 16; body 24 is past lead, so 20; lead 30; title 63.36.
+    expect(read(grown(text('16') + text('20') + text('30') + text('63.36')))).toEqual([]);
+  });
+
+  it('names a size past that, as the uncapped one would be', () => {
+    expect(read(grown(text('24')))).toEqual(['p "words" 24px']);
+    expect(read(grown(text('21')))).toEqual(['p "words" 21px']);
+  });
+});
+
 describe('a declared text size', () => {
   it('leaves a declared component and what it holds, and no other', async () => {
     const page = {

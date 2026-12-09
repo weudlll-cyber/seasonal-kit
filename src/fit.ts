@@ -3,19 +3,22 @@
  * @brief  Fitting a screen to the space it has: its scale `--fit`, and the games' floors.
  *
  * Responsibility: a screen (its root) names its fixed parts (`[data-sk-fit-fixed]`, else all its
- *                 children); text only for screen readers is no part and hides nothing (since
- *                 v0.42.0). The space they have is the nearest box that clips or scrolls, or
- *                 the root's own box (`self`). `settle` finds the largest scale ≤ 1 at which the
- *                 fixed parts fit, never below the game's scale floor. It sets it on the root as
- *                 the CSS custom property `--fit`, which the screen's sizes multiply, each with
- *                 its own readable floor (../css/fit.css), and as `data-sk-fit-scale` for tests.
- *                 Where there is room the scale is 1 and the screen looks as without it.
+ *                 children; ./fitMeasure measures them on both axes, the tighter deciding, since
+ *                 v0.58.0). The space they have is the nearest box that clips or scrolls, or the
+ *                 root's own box (`self`). `settle` finds the largest scale at which the fixed
+ *                 parts fit: below 1 never under the game's scale floor, and since v0.58.0 above 1
+ *                 up to the ceiling, 1.5 for every game (`grow`, on by default; `grow: false` keeps
+ *                 the scale at 1 at most). It sets it on the root as the CSS custom property
+ *                 `--fit`, which the screen's sizes multiply, each with its own readable floor and,
+ *                 above 1, its cap (../css/fit.css), and as `data-sk-fit-scale` for tests. A fit
+ *                 changes only what the screen's sizes multiply by `--fit`: never the root font, a
+ *                 pointer target (44 px at every scale) or a size a game wrote in px.
  *                 `watchFit` fits again when the box's size or the visual viewport changes, and,
  *                 when asked (`afterFonts`, since v0.12.0), once web fonts have loaded, in the
  *                 next frame, never inside the observer's own delivery, so nothing loops.
- *                 `FIT_FLOORS` holds each game's floors: one set for every game, with no value of a
- *                 game's own (the owner, 2026-11-30, DECISIONS K14); the lookup by game stays, so
- *                 callers need no change. tests/fit-floors.test.ts keeps the entries equal and
+ *                 `FIT_FLOORS` holds each game's floors and ceiling: one set for every game, with no
+ *                 value of a game's own (the owner, 2026-11-30, DECISIONS K14); the lookup by game
+ *                 stays, so callers need no change. tests/fit-floors.test.ts keeps the entries equal and
  *                 ../css/fit.css equal to them. `MIN_POINTER_TARGET` is the 24 px every pointer
  *                 target keeps in every game (WCAG 2.5.8, K33).
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (O111: `nextScale`,
@@ -24,6 +27,8 @@
  *                 apps/web/src/minTextSize.test.ts at a43209a.
  * Spec:           Mini Games DECISIONS O111; Bingo docs/concepts/fit-audit.md; kit DECISIONS K14
  */
+
+import { measure } from './fitMeasure.js';
 
 export type FitGame = 'mini-games' | 'bingo' | 'seasonal-party' | 'cases';
 
@@ -36,6 +41,8 @@ export const MIN_POINTER_TARGET = 24;
 export interface FitFloors {
   // The smallest scale; 1 means the game's screens never shrink.
   readonly scale: number;
+  // The largest scale (since v0.58.0); 1 means they never grow.
+  readonly ceiling: number;
   // CSS px at a 16 px root font, each the least its kind of size may become. A larger root font
   // raises text, display, row and badge in proportion (../css/fit.css writes them in rem too,
   // since v0.42.0); the target stays its px at every root font (since v0.42.1).
@@ -49,8 +56,19 @@ export interface FitFloors {
 }
 
 // The one set (the owner, 2026-11-30, K14): 14 px text, 24 px display values, 22 px rows, 44 px
-// touch targets (24 px in a dense list, K117), 14 px badges, and the scale 0.6 (2026-11-28).
-const FLOORS: FitFloors = { scale: 0.6, text: 14, display: 24, row: 22, target: 44, badge: 14 };
+// touch targets (24 px in a dense list, K117), 14 px badges, and the scale 0.6 (2026-11-28). The
+// ceiling, 1.5 (K158, v0.58.0), is one value for every game: a 1920x950 window is 1.32 times a
+// 1280x720 one by height, so 1.5 leaves room for wider windows without a screen ever growing past
+// what its text caps (../css/fit.css) allow.
+const FLOORS: FitFloors = {
+  scale: 0.6,
+  ceiling: 1.5,
+  text: 14,
+  display: 24,
+  row: 22,
+  target: 44,
+  badge: 14,
+};
 
 export const FIT_FLOORS: Readonly<Record<FitGame, FitFloors>> = {
   'mini-games': FLOORS,
@@ -67,9 +85,6 @@ const PASSES = 7;
 //   and rounded at paint, so content that is 0.5 px over is not seen and must not shrink a
 //   screen that has room.
 const FITS_WITHIN_PX = 0.5;
-// - HIDDEN_OVER_PX: what a clipping box may hide before it counts. scrollHeight is rounded
-//   to whole pixels and clientHeight down, so 1 px is rounding, not hidden content.
-const HIDDEN_OVER_PX = 1;
 // - UNDER_BY: how far below the proportional scale the first guess stays, so it lands inside
 //   rather than on the edge.
 const UNDER_BY = 0.005;
@@ -100,80 +115,51 @@ export function boxOf(root: HTMLElement): HTMLElement {
   return document.documentElement;
 }
 
-// Whether a box is there for screen readers only, by the usual pattern (`.sk-visually-hidden`,
-// ../css/shell.css): a box a pixel high and wide that clips, by its overflow or its `clip-path`.
-// It hides its content on purpose. A larger box that is clipped away, an entrance about to wipe in,
-// say, still takes its room.
-function visuallyHidden(e: Element): boolean {
-  if (e.clientWidth > 1 || e.clientHeight > 1) return false;
-  const { overflowY, clipPath } = getComputedStyle(e);
-  return overflowY !== 'visible' || clipPath.startsWith('inset(');
-}
-
-// Whether the element, or a box around it up to the part, is such a box.
-function onPurpose(e: Element, part: Element): boolean {
-  for (let a: Element | null = e; a !== null; a = a === part ? null : a.parentElement) {
-    if (visuallyHidden(a)) return true;
-  }
-  return false;
-}
-
-// What a fixed part holds beyond its own box: the most any box in it (itself included) that
-// clips or scrolls has hidden, text for screen readers apart.
-function hidden(part: Element): number {
-  let most = 0;
-  for (const e of [part, ...part.querySelectorAll('*')]) {
-    const over = e.scrollHeight - e.clientHeight;
-    if (over <= HIDDEN_OVER_PX || getComputedStyle(e).overflowY === 'visible') continue;
-    if (!onPurpose(e, part)) most = Math.max(most, over);
-  }
-  return most;
-}
-
-// How far the fixed parts reach in the box's content, from its top edge, and the box's room.
-function measure(root: HTMLElement, box: HTMLElement): { used: number; room: number } {
-  const marked = root.querySelectorAll<HTMLElement>('[data-sk-fit-fixed]');
-  // A label for screen readers beside the parts takes no room either.
-  const parts =
-    marked.length > 0 ? [...marked] : [...root.children].filter((c) => !visuallyHidden(c));
-  const b = box.getBoundingClientRect();
-  const top = b.top + box.clientTop - box.scrollTop;
-  let low = top;
-  let high = top;
-  for (const part of parts) {
-    const r = part.getBoundingClientRect();
-    low = Math.min(low, r.top);
-    high = Math.max(high, r.bottom + hidden(part));
-  }
-  const pad = parseFloat(getComputedStyle(box).paddingBottom) || 0;
-  return { used: high - low + pad, room: box.clientHeight };
-}
-
-// One fitting, from 1 every time: a proportional first guess, then halving the gap between
-// the largest scale found to fit and the smallest found not to, so the result is the largest
-// that fits (within 1 %) also where some sizes do not shrink. At most nine measurements.
-export function settle(root: HTMLElement, box: HTMLElement, floor: number): number {
+// One fitting, from 1 every time. Without room at 1: a proportional first guess, then halving the
+// gap between the largest scale found to fit and the smallest found not to, so the result is the
+// largest that fits (within 1 %) also where some sizes do not shrink. With room at 1 and a ceiling
+// above it (`grow`, since v0.58.0): the ceiling if that fits, else the same halving between 1 and
+// the ceiling. At most nine measurements.
+export function settle(root: HTMLElement, box: HTMLElement, floor: number, ceiling = 1): number {
   const fits = (scale: number): boolean => {
     root.style.setProperty('--fit', String(scale));
     const { used, room } = measure(root, box);
     return used <= room + FITS_WITHIN_PX;
   };
   let scale = 1;
-  if (floor < 1 && !fits(1)) {
-    const first = measure(root, box);
-    let low = floor;
-    let high = 1;
-    let guess = nextScale(1, first.used, first.room, floor);
-    for (let pass = 0; pass < PASSES && high - low > CLOSE_ENOUGH; pass += 1) {
-      if (fits(guess)) low = guess;
-      else high = guess;
-      guess = rounded((low + high) / 2);
+  // A floor and a ceiling of 1 mean a screen that never changes: nothing is measured for it.
+  if (floor < 1 || ceiling > 1) {
+    if (fits(1)) {
+      scale = ceiling > 1 ? largestFitting(fits, 1, ceiling) : 1;
+    } else if (floor < 1) {
+      const first = measure(root, box);
+      scale = largestFitting(fits, floor, 1, nextScale(1, first.used, first.room, floor));
     }
-    scale = low;
   }
   root.style.setProperty('--fit', String(scale));
   root.dataset['skFitScale'] = String(scale);
   return scale;
+}
+
+// The largest scale in [low, high] at which `fits` holds, to within 1 %, where `low` is known to
+// fit (an assumption of the shrinking search: the floor is taken as fitting) and `high` is tried
+// first (the ceiling when growing) unless a first guess is given.
+function largestFitting(
+  fits: (scale: number) => boolean,
+  low: number,
+  high: number,
+  first?: number,
+): number {
+  // Growing: the whole range fits when its top does; a first guess is the shrinking search's.
+  if (first === undefined && fits(high)) return high;
+  let [fit, over] = [low, high];
+  let guess = first ?? rounded((low + high) / 2);
+  for (let pass = 0; pass < PASSES && over - fit > CLOSE_ENOUGH; pass += 1) {
+    if (fits(guess)) fit = guess;
+    else over = guess;
+    guess = rounded((fit + over) / 2);
+  }
+  return fit;
 }
 
 const sizeOf = (box: HTMLElement): string =>
@@ -185,6 +171,9 @@ export interface FitOptions {
   // box's size changing (a WebKit wrap 32 px over the card, Mini Games T404). Off by default:
   // a game that names nothing is fitted exactly as before (since v0.12.0).
   readonly afterFonts?: boolean;
+  // Grow a screen above 1, up to the ceiling, where it has room (since v0.58.0). On by default,
+  // since every game asked for it; `false` keeps the scale at 1 at most, as before.
+  readonly grow?: boolean;
 }
 
 // Fits the screen now and again on each new size of its box or of the visual viewport (a
@@ -197,9 +186,10 @@ export function watchFit(
   self = false,
   options: FitOptions = {},
 ): () => void {
-  const floor = FIT_FLOORS[game].scale;
+  const { scale: floor, ceiling: top } = FIT_FLOORS[game];
+  const ceiling = options.grow === false ? 1 : top;
   const box = self ? root : boxOf(root);
-  settle(root, box, floor);
+  settle(root, box, floor, ceiling);
   let size = sizeOf(box);
   let frame = 0;
   let live = true;
@@ -207,7 +197,7 @@ export function watchFit(
   const later = (): void => {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
-      settle(root, box, floor);
+      settle(root, box, floor, ceiling);
     });
   };
   const resized = (): void => {

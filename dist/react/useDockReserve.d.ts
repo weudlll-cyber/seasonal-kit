@@ -1,1 +1,1 @@
-export declare function useDockReserve(): number;
+export declare function useDockReserve(from?: Element): number;

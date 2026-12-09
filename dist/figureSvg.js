@@ -18,7 +18,8 @@
  *                 `seated-leg-left` and `seated-leg-right`, and `wheelchair` (seat). With an item
  *                 the right arm (as seen) is raised and holds it; with none both arms hang alike.
  *                 `expression` overrides the stored expression (only the face group changes);
- *                 `pose` is 'default' only for now. The figure reads in light and dark themes:
+ *                 `pose` is 'default' or, since v0.58.0, 'cheer' (both arms up, static; an item stays
+ *                 in the right hand). The figure reads in light and dark themes:
  *                 every shape has a dark outline and the whole figure a light rim.
  * Depends on:     ./figureCatalogue, ./figureCode, ./figureBody, ./figureHead, ./figureItems
  * Source:         new in the kit (owner decisions of 2026-12-07, K153).
@@ -30,7 +31,7 @@ import { part, pick } from './figureDraw.js';
 import { head } from './figureHead.js';
 import { item, wheelchair } from './figureItems.js';
 const VIEW_BOX = { full: '0 0 120 160', bust: '28 6 64 64' };
-const POSES = ['default'];
+const POSES = ['default', 'cheer'];
 // The arms' rest (hanging a little outward) and the raised arm with an item.
 const HANG = 10;
 const RAISED = -140;
@@ -50,12 +51,12 @@ function expressionId(spec, key) {
         throw new RangeError('Not a figure expression');
     return found.id;
 }
-function arms(spec, fill, skin) {
+function arms(spec, fill, skin, pose) {
     const [left, right] = shoulders(spec.body);
     const held = item(spec.item);
-    const raised = held !== '';
-    const inHand = raised ? part('item', HAND, held, -RAISED) : '';
-    return (arm('arm-left', left, { fill, skin, turn: HANG, item: '' }) +
+    const raised = held !== '' || pose === 'cheer';
+    const inHand = held === '' ? '' : part('item', HAND, held, -RAISED);
+    return (arm('arm-left', left, { fill, skin, turn: pose === 'cheer' ? -RAISED : HANG, item: '' }) +
         arm('arm-right', right, { fill, skin, turn: raised ? RAISED : -HANG, item: inHand }));
 }
 export function figureSvg(input, options) {
@@ -90,7 +91,7 @@ export function figureSvg(input, options) {
             headwear: spec.headwear,
             headwearColour: hex(FIGURE_CLOTHING, spec.headwearColour),
         }) +
-        (full ? arms(spec, top.fill, skin.hex) : '');
+        (full ? arms(spec, top.fill, skin.hex, options.pose ?? 'default') : '');
     const rimId = `sk-fig-${code}-rim`;
     return (`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VIEW_BOX[view]}" width="100%" height="100%"` +
         ` aria-hidden="true" focusable="false" data-sk-view="${view}">` +

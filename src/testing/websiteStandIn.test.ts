@@ -14,8 +14,7 @@
  *                   `openRoundsPage`;
  *                 - EMBED.md and §9: every frame message, which the kit's `parseChat` and
  *                   `parseCall` must accept.
- * Depends on:     vitest, node:http
- * Source:         new in the kit.
+ * Depends on:     vitest, node:http. Source: new in the kit.
  */
 import http, { type IncomingHttpHeaders } from 'node:http';
 import { connect, type AddressInfo } from 'node:net';
@@ -86,7 +85,7 @@ const plain = (headers: Headers): Record<string, string> => Object.fromEntries(h
 describe('GET /api/games/<slug>/authorize (AUTH.md "Embedded games")', () => {
   const route = '/api/games/mini-games/authorize';
 
-  it('answers a member 204 with the seven headers the kit reads', async () => {
+  it('answers a member 204 with the eight headers the kit reads', async () => {
     const r = await get(route, { ...asMember, ...original('GET') });
     expect(r.status).toBe(204);
     expect(r.headers.get('cache-control')).toBe('no-store');
@@ -100,6 +99,7 @@ describe('GET /api/games/<slug>/authorize (AUTH.md "Embedded games")', () => {
       'x-acting-user-can-host',
       'x-acting-user-can-test',
       'x-acting-user-email-verified',
+      'x-acting-user-figure',
       'x-acting-user-id',
       'x-acting-user-roles',
       'x-acting-user-steps',

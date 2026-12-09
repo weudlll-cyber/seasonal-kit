@@ -11,8 +11,12 @@
  *                 `resize` with every field EMBED.md names, and ignores anything else. It sends
  *                 `visible` and `theme`. It tells the frame the current visibility on connect,
  *                 on every change and again on every `ready`, because a frame that loaded or
- *                 reloaded has not heard it yet (GAME-INTEGRATION §5). Nothing the page sends
- *                 is secret: only a flag and a theme name.
+ *                 reloaded has not heard it yet (GAME-INTEGRATION §5). Since v0.58.0 it also sends
+ *                 `view` (K160): `strip` while the chat is the docked strip or the phone's closed
+ *                 bar, `open` while the full chat window or the phone's sheet is open, so the website
+ *                 shows its pin bar only in `open`; sent on connect, on every change and again on every
+ *                 `ready`, once a game gives it (it gives none outside a dock). Nothing the page sends
+ *                 is secret: only flags and a theme name.
  * Source:         seasonal-mini-games apps/web/src/chat/useHostChatFrame.ts and ChatPanel.tsx
  *                 (`withTheme`) at 91b23bc, without React; seasonal-bingo-royale
  *                 apps/web/src/shell/ChatDock.tsx at c3b76c1 for the address (room and theme).
@@ -41,12 +45,15 @@ export function parseChat(data) {
 }
 // Only the fields EMBED.md names for each message.
 function encodeChat(message) {
-    return message.type === 'visible'
-        ? { type: 'visible', visible: message.visible }
-        : { type: 'theme', theme: message.theme };
+    if (message.type === 'visible')
+        return { type: 'visible', visible: message.visible };
+    if (message.type === 'view')
+        return { type: 'view', view: message.view };
+    return { type: 'theme', theme: message.theme };
 }
 export function connectChat(options) {
     let visible = options.visible;
+    let view = options.view;
     const link = linkFrame({
         frame: options.frame,
         origin: options.origin ?? window.location.origin,
@@ -55,16 +62,23 @@ export function connectChat(options) {
         parse: parseChat,
         encode: encodeChat,
         onMessage(message) {
-            if (message.type === 'ready')
+            if (message.type === 'ready') {
                 link.post({ type: 'visible', visible });
+                if (view !== undefined)
+                    link.post({ type: 'view', view });
+            }
             options.onMessage(message);
         },
     });
     const post = (message) => {
         if (message.type === 'visible')
             visible = message.visible;
+        if (message.type === 'view')
+            view = message.view;
         link.post(message);
     };
     post({ type: 'visible', visible });
+    if (view !== undefined)
+        post({ type: 'view', view });
     return { post, close: link.close };
 }

@@ -16,7 +16,7 @@
 import { el, inked, lined, part, pick } from './figureDraw.js';
 import { beard, CY, hairLayers, HEADS } from './figureHair.js';
 import { glasses, headwear } from './figureHeadwear.js';
-export const NECK = [60, 54];
+const NECK = [60, 54];
 const MOUTH = '#7a2630';
 // The face in its own space: the head's centre at 0 0, the eyes at y -1, the mouth from y 6.
 function eyes(line) {

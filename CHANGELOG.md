@@ -7,12 +7,88 @@ applies it.
 
 ## [Unreleased]
 
+## [0.58.0] - 2026-12-09
+
+The collected game wishes and findings of the owner's release of 2026-12-09 (K157 to K166).
+
+### Added
+
+- **The chat tells the website its view** (K160; owner decision 2026-12-07). The website chat frame posts
+  `{ type: 'view', view: 'strip' | 'open' }` to the embed on connect, on every change and after every `ready`;
+  `DockSight` carries `view`, `connectChat` takes `view`. The stand-in website records it.
+- **The stand-in website sends a figure** (K161). Its authorize answer carries `X-Acting-User-Figure` for every
+  member: one fixed figure per role, members cycling through four by id; `StandInMember.figure` overrides it.
+- **`BackToCall` takes `callLabel`** (K162), the link's words; default "Back to the call". Bingo passes "Join the
+  call" (owner choice of 2026-12-08).
+- **A cheer pose** (K164): `figureSvg(spec, { view: 'full', pose: 'cheer' })` and `<Figure pose="cheer" />` raise
+  both arms, static.
+- **`<html data-sk-view="desktop|phone">`** (K164): `useDockView` marks the page's root, a CSS hook for a game's
+  own rules by layout.
+- **`FIT_FLOORS` and `FitFloors`** are exported from the entry (K158); `FIT_FLOORS.ceiling` is 1.5.
+- **One nightly static-analysis workflow** (K165): `.github/workflows/static.yml` and the games' templates
+  `docs/templates/static.yml` and `docs/templates/dependency-cruiser.cjs`: zizmor, actionlint, jscpd, Semgrep's
+  default rules and dependency-cruiser, pinned, report only, nightly and by hand, never on a pull request.
+  Stryker is left out (not shown to run under 30 minutes).
+- **`--root <folder>` and `SK_COMPARE_ROOT`** name another root for the sk-compare folders (the option wins).
+
+### Changed
+
+- **The fit grows** (K158; Bingo wishes 1, 2 and 6, Mini Games). `settle` finds the largest scale at which the
+  fixed parts fit, now above 1 as well, up to one ceiling for every game, 1.5. Growing is the default;
+  `grow: false` keeps the old behaviour. Each scaled text size is capped at the next larger token
+  (`css/fit.css`). The width counts as well as the height, the tighter axis deciding (`src/fitMeasure.ts`).
+  The kit's own start card, countdown and result headline use the same capped sizes (the start title and the
+  headline are never grown past their own size), and the probe accepts the grown sizes of a fitted root.
+- **One property for the docked strip's height at every desktop height** (K159; Bingo wishes 5 and c, Mini
+  Games). `--sk-dock-strip-height`, 100 to 190 px, on `:root` or any parent of the docked screen (so per
+  screen); `dockStripHeight` and `useDockReserve(from)` read it. `--sk-dock-low-height` and `lowStripHeight`
+  are deprecated (still working below 760 px high, removed in a later major).
+- **The docked content is a Tab stop only while it scrolls** (K159), not always.
+- **sk-compare refuses a run that copies nothing into the base** (K157; Seasonal Cases SC-N42). A `--run` that
+  names no spec file (itself or in its package script) and comes without `--capture` is refused before
+  anything is cloned, naming both ways out.
+- **sk-compare deletes only what it made** (K157; SC-N43). A new run (and a failed one) deletes the game's
+  version folders that carry a `.sk-compare` marker, never a file of the game's own; the game folder and the
+  root go only when empty. `--clean` still deletes the whole game folder.
+- **The probe measures in one unit under a page zoom** (K163; Mini Games' night sheet of 2026-12-09). The text
+  tokens are resolved inside the text's own parent, a fitted root's client box is read in the rect's unit, and
+  the 1 px box for screen readers is judged in page px: a game that zooms its root (CSS `zoom`) no longer gets
+  "text size outside the tokens", "clipped fitted root" or a cut text from them. No change without a zoom.
+- **`MID`, `buildOf`, `NECK` and `visuallyHidden` are no longer exported** (K164; used nowhere outside their
+  file, knip clean).
+- **Pester runs from `ops/test/run-pester.ps1`** (K166), so CI's call is one plain command.
+
 ### Docs
 
 - No game-own rule for a window size or text size (K155, owner decision 2026-12-08): HANDBOOK and DECISIONS.
 - Every repository keeps `docs/HOW-TO-CHECK.md`, the exact command for every check, read before the first
   check of a task and corrected whenever a check had to be searched (K156, owner decision 2026-12-09):
   HANDBOOK, ADOPTION, DECISIONS, CLAUDE.md, and the kit's own sheet.
+- CLAUDE.md and HOW-TO-CHECK state the command guard's rule on quotes as it is (K166).
+
+### Migration, per game
+
+Every game, on moving to v0.58.0 (ADOPTION.md has the section of each):
+
+- **sk-compare:** a run that names no spec file needs `--capture <files>`, or the run is refused before
+  anything is cloned. A game that kept files of its own in its comparison folder no longer loses them: only
+  folders with a `.sk-compare` marker are deleted (an old folder without one stays until `--clean`).
+- **The fit grows:** a fitted screen now scales up to 1.5 where it has room, and its text up to the next
+  token. Look at the fitted screens again on a large window. To keep the old size, pass `grow: false` in the
+  fit options (`useFitScale`, `watchFit`); a game's own CSS that multiplies `--fit` without the kit's
+  `--sk-fit-font-size-*` is not capped (K158).
+- **The docked strip:** set `--sk-dock-strip-height` (100 to 190 px) instead of `--sk-dock-low-height`, which is
+  deprecated and still works below 760 px high only. The docked content's group has no `tabIndex` of its own
+  now: a test that expects one always must expect it only where the content scrolls.
+- **The view message:** nothing for a game that frames the chat with `WebsiteChatFrame` in the dock: it is
+  sent. A game with its own `connectChat` passes `view` to send it. The website shows its pin bar only in
+  `open` (its own task).
+- **The stand-in's figures:** a game's tests that read the member's figure now get one from the stand-in
+  (`X-Acting-User-Figure`); a test that needs a fixed one passes `figure` in its `StandInMember`.
+- **`BackToCall`:** a game that words the link itself passes `callLabel` (Bingo: "Join the call").
+- **The probe:** a game that zoomed its root and exempted "text size outside the tokens" or "clipped fitted
+  root" at its zoomed sizes can drop the exemption (Mini Games' O214).
+- **Static analysis:** optional; copy the two templates (ADOPTION "Static analysis, nightly").
 
 ## [0.57.1] - 2026-12-08
 
@@ -3274,7 +3350,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.57.1...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.58.0...HEAD
+[0.58.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.57.1...v0.58.0
 [0.57.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.57.0...v0.57.1
 [0.57.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.56.0...v0.57.0
 [0.56.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.55.0...v0.56.0

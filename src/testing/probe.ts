@@ -107,15 +107,17 @@ function ascentRise(el: Element, first: Rect): number {
 // cuts. Content that only runs into the root's own padding is still seen, so it does not count.
 function outsideOf(b: Base, root: Element): string | null {
   const box = root.getBoundingClientRect();
-  const left = box.left + root.clientLeft;
-  const top = box.top + root.clientTop;
+  // The root's client box is in page px, its rect in window px: one unit under a page zoom.
+  const u = b.unit(root);
+  const left = box.left + root.clientLeft * u;
+  const top = box.top + root.clientTop * u;
   for (const el of root.querySelectorAll('*')) {
     if (!b.shown(el)) continue;
     const past = (r: Rect, above = 0): boolean =>
       r.left < left - 1.5 ||
       r.top < top - 1.5 - above ||
-      r.right > left + root.clientWidth + 1.5 ||
-      r.bottom > top + root.clientHeight + 1.5;
+      r.right > left + root.clientWidth * u + 1.5 ||
+      r.bottom > top + root.clientHeight * u + 1.5;
     const [first, ...rest] = b.textBoxes(el);
     const own = el.getBoundingClientRect();
     const rise = first === undefined ? 0 : ascentRise(el, first);

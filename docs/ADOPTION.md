@@ -1120,6 +1120,38 @@ a game keeps:
   to be searched into it in the same commit, and that a sheet that does not answer is its defect; every doc
   reference in it points to a file that exists.
 
+## The fit grows (every game, since v0.58.0)
+
+The rule is HANDBOOK "The fit grows" (K158). What a game changes:
+
+- **Nothing, to take it:** a screen with `useFitScale` now grows above 1 up to 1.5 where it has room, and its
+  scaled text stops at the next token. Look at every fitted screen at 1920x950 once (the sweep does).
+- **A screen that must stay at 1 at most:** `useFitScale(game, signature, self, { grow: false })`.
+- **A game's own text cap or fit ceiling:** drop it (K14, K155); the kit's holds for all. `FIT_FLOORS` is
+  exported from `@seasonal/kit` for a game that reads the floors or the ceiling.
+- **A card that overflowed the window sideways** now shrinks to it (the width counts); a part that scrolls
+  sideways by design (`overflow-x` auto or scroll) is its own box.
+
+## The docked chat strip (every game, since v0.58.0)
+
+The rule is HANDBOOK "The docked chat strip's height" (K159). What a game changes:
+
+- **`--sk-dock-strip-height`:** a game that set `--sk-dock-low-height` moves its value here (it then holds at
+  every desktop height, so look at the screens above 760 px high again), and may set it on a parent of one
+  screen (Bingo: the result page alone) instead of `:root`. The old property still works below 760 px and is
+  deprecated.
+- **In a script:** `dockStripHeight(window.innerHeight, parent)` and `useDockReserve(parent)` answer the real
+  strip; `lowStripHeight` is deprecated with its property.
+- **The content's Tab stop:** a game's own `tabIndex` on the docked content, or a test that expects the
+  group "Game screen" to always have one, goes: it is a stop only while it scrolls.
+
+## The chat's view message (every game with the website's chat, since v0.58.0)
+
+The rule is HANDBOOK "The chat tells the website its view" (K160). A game that frames the chat with
+`WebsiteChatFrame` inside `ChatDock`/`DockedScreen` changes nothing: the message is sent. A game that builds
+its own link with `connectChat` passes `view: 'strip' | 'open'` (and `post({ type: 'view', view })` on a
+change) to send it. The website shows its pin bar only in `open` (its own task).
+
 ## knip, nightly (every game, since v0.56.0)
 
 Add `knip` as a devDependency, pinned exactly; copy `docs/templates/knip.json` to the repository's
@@ -1128,6 +1160,15 @@ minute of its own). Run `pnpm exec knip` once by hand and teach the config what 
 imported (a game's own tool, a file a compose service runs) before reading its findings as dead
 code; then fix the real ones in changes of their own. It never becomes a check of a pull request
 (K151). A game without `apps/*` or `packages/*` workspaces deletes those two keys.
+
+## Static analysis, nightly (every game, since v0.58.0)
+
+Copy `docs/templates/static.yml` to `.github/workflows/static.yml` (a cron minute of its own; `src` in the
+jscpd and dependency-cruiser lines to where the code is) and `docs/templates/dependency-cruiser.cjs` to the
+root as `.dependency-cruiser.cjs` (its two folder rules to the game's own). No devDependency and no lockfile
+change: each tool is pinned in the workflow and installed for the run. Read the first run's summary once, fix
+the real findings in changes of their own, and teach nothing to the rules to hide one without a reason in
+the change. It never becomes a check of a pull request (K165).
 
 ## The player figure (every game, since v0.57.0)
 

@@ -29,7 +29,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { captureFiles, copyCapture, overlayTesting } from './compareBase.js';
+import { captureFiles, copyCapture, overlayTesting, requireCapture } from './compareBase.js';
 
 let base = '';
 let repo = '';
@@ -89,6 +89,39 @@ describe('captureFiles', () => {
     expect(captureFiles('playwright test x.spec.ts', undefined, join(base, 'empty'))).toEqual([
       'x.spec.ts',
     ]);
+  });
+});
+
+describe('requireCapture', () => {
+  it('refuses a run that names no spec file without --capture, and names both ways out', () => {
+    // A filter by name copies nothing into the base (Seasonal Cases SC-N42).
+    expect(() => {
+      requireCapture('pnpm e2e --project=screens compare', undefined, repo);
+    }).toThrow(/name the capture spec file in --run.*or pass --capture/s);
+    expect(() => {
+      requireCapture('pnpm e2e', ' , ', repo);
+    }).toThrow('names no spec file');
+  });
+
+  it('passes a run that names a spec file, a --capture, or a script whose body names one', () => {
+    expect(() => {
+      requireCapture('pnpm exec playwright test e2e/a.spec.ts', undefined, repo);
+    }).not.toThrow();
+    expect(() => {
+      requireCapture('pnpm e2e compare', 'e2e/a.spec.ts', repo);
+    }).not.toThrow();
+    put(
+      join(repo, 'package.json'),
+      JSON.stringify({ scripts: { compare: 'playwright test e2e/c.spec.ts' } }),
+    );
+    expect(() => {
+      requireCapture('pnpm compare', undefined, repo);
+    }).not.toThrow();
+    // A script whose body names none is refused as well.
+    put(join(repo, 'package.json'), JSON.stringify({ scripts: { compare: 'node capture.mjs' } }));
+    expect(() => {
+      requireCapture('pnpm compare', undefined, repo);
+    }).toThrow('names no spec file');
   });
 });
 

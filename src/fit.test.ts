@@ -19,6 +19,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { boxOf, FIT_FLOORS, nextScale, settle, watchFit } from './fit.js';
 
+const CEILING = FIT_FLOORS['mini-games'].ceiling;
+
 const MG = FIT_FLOORS['mini-games'].scale;
 
 afterEach(() => {
@@ -137,6 +139,90 @@ describe('settle', () => {
   });
 });
 
+describe('settle above 1 (the fit grows, v0.58.0)', () => {
+  it('takes the ceiling where the fixed parts fit at the ceiling too', () => {
+    const s = screenOf(200, 0, 400);
+    expect(settle(s.root, s.box, MG, CEILING)).toBe(CEILING);
+    expect(s.root.dataset['skFitScale']).toBe(String(CEILING));
+    // Two measurements: at 1, then at the ceiling.
+    expect(s.reads()).toBe(2);
+  });
+
+  it('finds the largest fitting scale between 1 and the ceiling, within 1 %', () => {
+    const s = screenOf(300, 0, 400);
+    const scale = settle(s.root, s.box, MG, CEILING);
+    expect(300 * scale).toBeLessThanOrEqual(400.5);
+    expect(scale).toBeGreaterThan(1.32);
+    expect(s.reads()).toBeLessThanOrEqual(9);
+  });
+
+  it('does not grow with a ceiling of 1 (grow: false), and keeps shrinking below 1', () => {
+    const s = screenOf(200, 0, 400);
+    expect(settle(s.root, s.box, MG)).toBe(1);
+    expect(settle(s.root, s.box, MG, 1)).toBe(1);
+    expect(settle(screenOf(500, 0, 400).root, s.box, MG, CEILING)).toBeLessThan(1);
+  });
+
+  it('never shrinks at a floor of 1, and still grows to the ceiling', () => {
+    const tight = screenOf(2_000, 0, 400);
+    expect(settle(tight.root, tight.box, 1, CEILING)).toBe(1);
+    const roomy = screenOf(200, 0, 400);
+    expect(settle(roomy.root, roomy.box, 1, CEILING)).toBe(CEILING);
+  });
+});
+
+// A screen whose card is `wide` px wide at scale 1 in a box `across` px wide, 100 px high in 400.
+function wideScreen(wide: number, across: number) {
+  const s = screenOf(100, 0, 400);
+  Object.defineProperty(s.box, 'clientWidth', { value: across });
+  s.part.getBoundingClientRect = () => {
+    const scale = parseFloat(s.root.style.getPropertyValue('--fit')) || 1;
+    return new DOMRect(0, 0, wide * scale, 100 * scale);
+  };
+  return s;
+}
+
+describe('settle counts the width (v0.58.0)', () => {
+  it('shrinks a card wider than its box, the tighter axis deciding', () => {
+    const s = wideScreen(500, 400);
+    const scale = settle(s.root, s.box, MG, CEILING);
+    expect(500 * scale).toBeLessThanOrEqual(400.5);
+    expect(scale).toBeGreaterThan(0.79);
+    expect(scale).toBeLessThan(1);
+  });
+
+  it('grows only as far as the width allows, though the height has more room', () => {
+    const s = wideScreen(300, 360);
+    const scale = settle(s.root, s.box, MG, CEILING);
+    expect(scale).toBeGreaterThan(1.19);
+    expect(300 * scale).toBeLessThanOrEqual(360.5);
+  });
+
+  it('leaves a part that scrolls sideways by design at its own box, and counts what spills out', () => {
+    const scrolling = wideScreen(300, 360);
+    scrolling.part.style.overflowX = 'auto';
+    Object.defineProperty(scrolling.part, 'scrollWidth', { value: 5_000 });
+    expect(settle(scrolling.root, scrolling.box, MG, CEILING)).toBeGreaterThan(1.19);
+    const spilling = wideScreen(300, 360);
+    Object.defineProperty(spilling.part, 'scrollWidth', { value: 500 });
+    expect(settle(spilling.root, spilling.box, MG, CEILING)).toBeLessThan(1);
+  });
+});
+
+describe('watchFit grows by default', () => {
+  it('reaches the ceiling with room, and stays at 1 with grow: false', () => {
+    vi.stubGlobal('ResizeObserver', undefined);
+    const roomy = screenOf(200, 0, 400);
+    roomy.box.style.overflowY = 'auto';
+    watchFit(roomy.root, 'mini-games')();
+    expect(roomy.root.dataset['skFitScale']).toBe(String(CEILING));
+    const kept = screenOf(200, 0, 400);
+    kept.box.style.overflowY = 'auto';
+    watchFit(kept.root, 'mini-games', false, { grow: false })();
+    expect(kept.root.dataset['skFitScale']).toBe('1');
+  });
+});
+
 describe('boxOf', () => {
   it('is the nearest box that clips or scrolls, else the page', () => {
     const outer = document.createElement('div');
@@ -170,7 +256,7 @@ describe('watchFit', () => {
     vi.stubGlobal('cancelAnimationFrame', vi.fn());
     const s = screenOf(300, 0, 400);
     s.box.style.overflowY = 'auto';
-    const stop = watchFit(s.root, 'mini-games');
+    const stop = watchFit(s.root, 'mini-games', false, { grow: false });
     expect(s.root.dataset['skFitScale']).toBe('1');
     const fire = observed as unknown as () => void;
     fire();
@@ -231,7 +317,10 @@ describe('watchFit after web fonts (v0.12.0)', () => {
   it('fits again on loadingdone and on fonts.ready, in the next frame, and stops listening', async () => {
     const fonts = fakeFonts();
     const { s, frames } = lateScreen();
-    const stop = watchFit(s.root, 'mini-games', false, { afterFonts: true });
+    const stop = watchFit(s.root, 'mini-games', false, {
+      afterFonts: true,
+      grow: false,
+    });
     expect(s.root.dataset['skFitScale']).toBe('1');
     // The late font wraps the text: 500 px now, the box still 400 px.
     s.setNatural(500);

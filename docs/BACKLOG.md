@@ -35,20 +35,24 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 - **142. Nightly mutation testing** (check tiers, K150, owner decision of 2026-12-06; planned for the
   next release). Tests that need no sabotage proof are to be covered by a nightly mutation run that
   reports surviving mutants, never a pull request check. Done when: the kit has a nightly workflow
-  and a template for the games, as knip has (K151), and its first report is read.
+  and a template for the games, as knip has (K151), and its first report is read. Stryker (10.1.1) was left out of the static workflow of v0.58.0 (K165): not shown to run under 30 minutes on the kit, so it stays here.
 
 - **143. Player figure** (K153, owner decisions of 2026-12-07). Released in v0.57.0: the catalogue,
   the code, the random figure, the SVG with its groups and pivots, `Figure`, the sign-in header and the showcase's
   Figures screen. The owner looked at it and approved it, and it is released (v0.57.0). Done when: the website hands the code to the
   games (`X-Acting-User-Figure`, the website's own task).
 - **144. Figure animations** (K153). Wave, cheer with both arms, nod, jump and walk, moving only the figure's groups
-  around their pivots (HANDBOOK "The player figure"); `Figure` then draws the SVG inline instead of as an `<img>`.
+  around their pivots (HANDBOOK "The player figure"; the static cheer pose, both arms up, is in v0.58.0, K164); `Figure` then draws the SVG inline instead of as an `<img>`.
   Under `prefers-reduced-motion` the figure stands still. Done when: the owner has decided which motion shows
   when, and the kit has it with tests.
 - **145. Season items to win for the figure.** Items a player wins in a season, shown on the figure. Done when: the
   owner has decided first the rules for who gets what, and the kit draws them with append-only ids.
 - **146. Season ring around the figure in season games.** A ring in the season's colour around the figure in a
   season game. Done when: the owner has decided its look, and the kit has it with tests in both themes.
+- **148. TypeScript 7** (Renovate PR #153, 2026-12-08). Blocked: `typescript-eslint` (8.75.0, the latest) takes
+  TypeScript `>=4.8.4 <6.1.0` and stops the lint at once ("does not support TS 7.0"); dependency-cruiser (K165)
+  reads 5, 6 and 7.1 or later, not 7.0. Done when: a released `typescript-eslint` supports 7, and the PR is
+  rebased and green (the kit's `pnpm verify`).
 
 ## Part two — closed
 

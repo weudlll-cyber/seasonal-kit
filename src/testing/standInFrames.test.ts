@@ -44,4 +44,11 @@ describe('the stand-in frames’ pages', () => {
     expect(call).toContain('<p>call (stand-in)</p>');
     expect(chat).not.toContain("textContent += ', '");
   });
+
+  it('keep every message of the host, a view included, before they look at its type (v0.58.0)', () => {
+    const page = framePage('chat', null);
+    const kept = page.indexOf('window.received.push(event.data)');
+    expect(kept).toBeGreaterThan(0);
+    expect(kept).toBeLessThan(page.indexOf("event.data.type === 'theme'"));
+  });
 });

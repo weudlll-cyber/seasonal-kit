@@ -18,7 +18,8 @@
  *                 `seated-leg-left` and `seated-leg-right`, and `wheelchair` (seat). With an item
  *                 the right arm (as seen) is raised and holds it; with none both arms hang alike.
  *                 `expression` overrides the stored expression (only the face group changes);
- *                 `pose` is 'default' only for now. The figure reads in light and dark themes:
+ *                 `pose` is 'default' or, since v0.58.0, 'cheer' (both arms up, static; an item stays
+ *                 in the right hand). The figure reads in light and dark themes:
  *                 every shape has a dark outline and the whole figure a light rim.
  * Depends on:     ./figureCatalogue, ./figureCode, ./figureBody, ./figureHead, ./figureItems
  * Source:         new in the kit (owner decisions of 2026-12-07, K153).
@@ -39,8 +40,9 @@ import { head } from './figureHead.js';
 import { item, wheelchair } from './figureItems.js';
 
 export type FigureView = 'full' | 'bust';
-// Only the standing (or seated) default today; later poses (wave, cheer) need no API change.
-export type FigurePose = 'default';
+// The standing (or seated) default, and since v0.58.0 the cheer: both arms up, static. Moving poses
+// (wave) need no API change; their animation is BACKLOG 144.
+export type FigurePose = 'default' | 'cheer';
 
 export interface FigureSvgOptions {
   readonly view: FigureView;
@@ -49,7 +51,7 @@ export interface FigureSvgOptions {
 }
 
 const VIEW_BOX: Readonly<Record<FigureView, string>> = { full: '0 0 120 160', bust: '28 6 64 64' };
-const POSES: readonly string[] = ['default'];
+const POSES: readonly string[] = ['default', 'cheer'];
 
 // The arms' rest (hanging a little outward) and the raised arm with an item.
 const HANG = 10;
@@ -74,13 +76,13 @@ function expressionId(spec: FigureSpec, key: FigureExpression | undefined): numb
   return found.id;
 }
 
-function arms(spec: FigureSpec, fill: string, skin: string): string {
+function arms(spec: FigureSpec, fill: string, skin: string, pose: FigurePose): string {
   const [left, right] = shoulders(spec.body);
   const held = item(spec.item);
-  const raised = held !== '';
-  const inHand = raised ? part('item', HAND, held, -RAISED) : '';
+  const raised = held !== '' || pose === 'cheer';
+  const inHand = held === '' ? '' : part('item', HAND, held, -RAISED);
   return (
-    arm('arm-left', left, { fill, skin, turn: HANG, item: '' }) +
+    arm('arm-left', left, { fill, skin, turn: pose === 'cheer' ? -RAISED : HANG, item: '' }) +
     arm('arm-right', right, { fill, skin, turn: raised ? RAISED : -HANG, item: inHand })
   );
 }
@@ -122,7 +124,7 @@ export function figureSvg(input: FigureSpec, options: FigureSvgOptions): string 
       headwear: spec.headwear,
       headwearColour: hex(FIGURE_CLOTHING, spec.headwearColour),
     }) +
-    (full ? arms(spec, top.fill, skin.hex) : '');
+    (full ? arms(spec, top.fill, skin.hex, options.pose ?? 'default') : '');
   const rimId = `sk-fig-${code}-rim`;
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VIEW_BOX[view]}" width="100%" height="100%"` +

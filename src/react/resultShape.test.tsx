@@ -54,7 +54,7 @@ describe('the reveal', () => {
 
   it('the frame fits without a reveal when asked', () => {
     render(<ResultFrame game="bingo" headline="H" placings="p" fitted signature="a" />);
-    expect(screen.getByTestId('result').dataset['skFitScale']).toBe('1');
+    expect(screen.getByTestId('result').dataset['skFitScale']).toBe('1.5');
   });
 });
 

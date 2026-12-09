@@ -16,6 +16,9 @@
  * Source:         seasonal-mini-games apps/web/src/match/chatDock.css at 91b23bc (the strip's
  *                 190 px, `max-height: 759px`)
  * Spec:           Seasonal Entertainment docs/GAME-INTEGRATION.md §9 "Placement and sizes"
+ *
+ * Switch points (since v0.59.0, K167): `data-sk-low-strip`, marks of `<html>` that ../src/viewMarks.ts
+ * sets from the window and the root font size in rem, in place of a media query on a width or height.
  */
 
 /* Desktop, normal window: 338 × 190, the strip's height at 16:9. */
@@ -28,12 +31,10 @@
 
 /* Desktop, a window under 760 px high: 267 × 100, the strip's height; the frame 94 px high, the
    website's one-row view. */
-@media (max-height: 759px) {
-  .sk-call-slot {
-    width: 267px;
-    height: 100px;
-    padding-block: 3px;
-  }
+:where(html[data-sk-low-strip]) .sk-call-slot {
+  width: 267px;
+  height: 100px;
+  padding-block: 3px;
 }
 
 /* Collapsed on a desktop: the 48 px audio-only column at the strip's height. */
@@ -43,10 +44,8 @@
 
 /* A low window has one form: a slot left collapsed when the window was made lower takes the low
    strip's width, since its column would not hold the view's buttons (K126). */
-@media (max-height: 759px) {
-  .sk-call-slot--collapsed {
-    width: 267px;
-  }
+:where(html[data-sk-low-strip]) .sk-call-slot--collapsed {
+  width: 267px;
 }
 
 /* Phone, collapsed: the 48 px audio strip, full width, above the chat bar. */

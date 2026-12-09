@@ -31,7 +31,9 @@ import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { callSlot } from '../callSlot.js';
 import { connectSharedCall, sharedCallEmbedUrl, type ToCall } from '../callView.js';
 import type { FrameLink } from '../frameMessages.js';
+import { viewHeightPx } from '../viewMarks.js';
 import { SANDBOX } from './CallFrame.js';
+import { useViewMarks } from './dockSight.js';
 import { useViewTheme } from './useViewTheme.js';
 
 export interface SharedCallSlotProps {
@@ -79,6 +81,7 @@ function useSharedView(onCollapsed: (collapsed: boolean) => void, callPath: stri
 }
 
 export function SharedCallSlot(p: SharedCallSlotProps): ReactElement {
+  useViewMarks();
   const [collapsed, setCollapsed] = useState(p.phone);
   const { frame, live, src } = useSharedView(setCollapsed, p.callPath);
   const { onCall, phone } = p;
@@ -88,7 +91,7 @@ export function SharedCallSlot(p: SharedCallSlotProps): ReactElement {
   useEffect(() => {
     onCall(live);
   }, [live, onCall]);
-  const slot = callSlot({ callId: live, phone, collapsed, windowHeight: window.innerHeight });
+  const slot = callSlot({ callId: live, phone, collapsed, windowHeight: viewHeightPx() });
   return (
     <div
       className={slot?.className ?? 'sk-call-slot'}

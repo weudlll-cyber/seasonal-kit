@@ -19,18 +19,22 @@
 import { useEffect, useState } from 'react';
 
 import { dockStripHeight } from '../dockStrip.js';
+import { viewHeightPx } from '../viewMarks.js';
 import { useDockView } from './dockSight.js';
 
-// The window's height in CSS px, followed.
+// The window's height in px at a 16 px root font (../viewMarks), followed on a resize and on a
+// root font change.
 function useWindowHeight(): number {
-  const [height, setHeight] = useState(() => window.innerHeight);
+  const [height, setHeight] = useState(viewHeightPx);
   useEffect(() => {
     const resized = (): void => {
-      setHeight(window.innerHeight);
+      setHeight(viewHeightPx());
     };
     window.addEventListener('resize', resized);
+    document.addEventListener('sk-root-font', resized);
     return () => {
       window.removeEventListener('resize', resized);
+      document.removeEventListener('sk-root-font', resized);
     };
   }, []);
   return height;

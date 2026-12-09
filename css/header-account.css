@@ -11,6 +11,9 @@
  * Source:         ./header.css, the account's rules moved here (v0.34.0); the chip's fill and the
  *                 solid "Sign in" are seasonal-bingo-royale apps/web/src/shell/header.css at
  *                 d7d841e.
+ *
+ * Switch points (since v0.59.0, K167): `data-sk-signed-in-as`, marks of `<html>` that ../src/viewMarks.ts
+ * sets from the window and the root font size in rem, in place of a media query on a width or height.
  */
 .sk-header-account {
   display: flex;
@@ -74,13 +77,11 @@
 
 /* "Signed in as" is shown from 1600 px up (owner decision of 2026-11-26, K111); below it is read
    out, not shown, and the name stays (a host's bar stays one row at 1536 px). */
-@media (max-width: 1599px) {
-  .sk-header-chip-prefix {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+:where(html:not([data-sk-signed-in-as])) .sk-header-chip-prefix {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

@@ -31,6 +31,8 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
+import { rootFontPx, viewWidthPx } from '../viewMarks.js';
+
 // A pixel of rounding between a row's bottom and the next item's top is no second row.
 const ROW_SLACK_PX = 1;
 
@@ -64,7 +66,8 @@ function fitsUnfolded(bar: HTMLElement): boolean {
 // laid out for the measure and replaced by the answer before anything is painted. The badges
 // give way before the bar folds; folded, the menu shows them all.
 function decide(bar: HTMLElement, foldBelow: number | undefined): boolean {
-  const forced = foldBelow !== undefined && window.innerWidth < foldBelow;
+  // `foldBelow` is a width in px at a 16 px root font (../viewMarks).
+  const forced = foldBelow !== undefined && viewWidthPx() < foldBelow;
   const folds = forced || !fitsUnfolded(bar);
   if (folds) bar.dataset['skSteps'] = 'all';
   bar.dataset['skFolded'] = String(folds);
@@ -73,7 +76,7 @@ function decide(bar: HTMLElement, foldBelow: number | undefined): boolean {
 
 // What a decision was made for: the window's width and the header's own box.
 const sizeOf = (bar: HTMLElement): string =>
-  [window.innerWidth, bar.offsetWidth, bar.offsetHeight].join(' ');
+  [window.innerWidth, rootFontPx(), bar.offsetWidth, bar.offsetHeight].join(' ');
 
 interface Seen {
   readonly header: HTMLElement | null;
@@ -97,6 +100,7 @@ function useRetry(seen: RefObject<Seen>): void {
       if (header !== null && sizeOf(header) !== size) retry();
     };
     window.addEventListener('resize', resized);
+    document.addEventListener('sk-root-font', resized);
     const box = seen.current.header;
     // Browsers only; a test's DOM may have no ResizeObserver, and no font set.
     const observer =
@@ -110,6 +114,7 @@ function useRetry(seen: RefObject<Seen>): void {
     return () => {
       live = false;
       window.removeEventListener('resize', resized);
+      document.removeEventListener('sk-root-font', resized);
       observer?.disconnect();
       fonts?.removeEventListener('loadingdone', retry);
     };

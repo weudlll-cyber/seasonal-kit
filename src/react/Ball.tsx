@@ -13,6 +13,8 @@
  */
 import type { CSSProperties, ReactElement } from 'react';
 
+import { useViewMarks } from './dockSight.js';
+
 export type BallTone = 'spring' | 'summer' | 'autumn' | 'winter' | 'accent';
 export type BallSize = 'large' | 'medium' | 'small';
 export type BallFace = 'disc' | 'tone';
@@ -32,6 +34,7 @@ export interface BallProps {
 }
 
 export function Ball(p: BallProps): ReactElement {
+  useViewMarks();
   const own = p.color === undefined ? undefined : ({ '--sk-ball-tone': p.color } as CSSProperties);
   return (
     <span

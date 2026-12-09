@@ -1132,6 +1132,22 @@ The rule is HANDBOOK "The fit grows" (K158). What a game changes:
 - **A card that overflowed the window sideways** now shrinks to it (the width counts); a part that scrolls
   sideways by design (`overflow-x` auto or scroll) is its own box.
 
+## The switch points in root-font steps (every game, since v0.59.0)
+
+The rule is HANDBOOK "The view's marks on the page's root" (K167). What a game changes:
+
+- **Nothing, to take it:** the kit's components mark `<html>` themselves; at a 16 px root font every layout is
+  as in v0.58.0. At a large root font (a browser's font setting, or the sweep's 32 px) the phone layout, the
+  low strip and the other switch points now come at a larger window: look at the screens at 1280 x 720 with a
+  32 px root font once (the sweep does).
+- **A px media query for a kit switch point** (900, 760, 640, 600, 400, 360 or 1600 px, which K155 forbids):
+  move it to the marks, `html[data-sk-view="phone"] .x { … }` and the others in the HANDBOOK table. It then
+  follows the root font, as the kit does.
+- **A game that counts the window itself for a kit switch point** (`window.innerWidth` against 900 or 760):
+  use `useDockView`, or read the marks. `foldBelow` is read at a 16 px root font and needs no change.
+- **A game's own root font** set on the page (as the sweep sets it): dispatch `sk-root-font` after setting it,
+  as the sweep and sk-compare do; the kit's marks follow it.
+
 ## The docked chat strip (every game, since v0.58.0)
 
 The rule is HANDBOOK "The docked chat strip's height" (K159). What a game changes:

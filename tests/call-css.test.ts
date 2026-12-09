@@ -36,7 +36,9 @@ function rule(selector: string, from = 0): Record<string, string> {
 }
 
 const px = (n: number): string => `${String(n)}px`;
-const query = `@media (max-height: ${px(CALL_SLOT.lowBelow - 1)})`;
+// The low window: under `CALL_SLOT.lowBelow` px high at a 16 px root font, as the kit's mark
+// `data-sk-low-strip` says it (src/viewMarks.ts, 47.5 rem, K167).
+const query = ':where(html[data-sk-low-strip])';
 
 describe('call.css', () => {
   it('is 338 × 190 by default', () => {

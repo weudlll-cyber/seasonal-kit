@@ -1,5 +1,6 @@
 import type { ChatArrivals } from '../chatArrivals.js';
 import type { ChatView } from '../chatEmbed.js';
+import { type DockView } from '../viewMarks.js';
 export interface DockSightValue {
     readonly visible: boolean;
     readonly view: ChatView;
@@ -8,5 +9,6 @@ export interface DockSightValue {
 export declare const DockSight: import("react").Context<DockSightValue | null>;
 export declare function useDockSight(): DockSightValue | null;
 export declare function useDockArrivals(): ChatArrivals | null;
-export type DockView = 'desktop' | 'phone';
+export type { DockView };
+export declare function useViewMarks(listener?: (view: DockView) => void): void;
 export declare function useDockView(): DockView;

@@ -1,6 +1,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { BackLink } from './BackLink.js';
 import { barButtonClass } from './barButtonClass.js';
+import { useViewMarks } from './dockSight.js';
 // Each icon's strokes on a 24 × 24 grid: the panel icons a game names for its buttons ...
 const PANEL_PATHS = {
     chat: 'M4 5h16v10H9l-4 4v-4H4z',
@@ -52,6 +53,7 @@ function FullscreenButton(p) {
     return (_jsxs("button", { type: "button", className: p.className, "aria-pressed": on, "data-testid": "bar-fullscreen", onClick: toggle, children: [_jsx(BarIcon, { name: on ? 'shrink' : 'expand' }), _jsx("span", { className: "sk-bar-label", children: on ? 'Leave full screen' : 'Full screen' })] }));
 }
 export function GameBar(p) {
+    useViewMarks();
     const className = barButtonClass(p.buttonClassName);
     return (_jsxs("header", { className: "sk-game-bar", "data-testid": "game-bar", children: [p.back === undefined ? null : _jsx(BackLink, { ...p.back }), p.lead, (p.facts ?? []).map((fact, i) => (_jsx("span", { className: fact.desktopOnly === true ? 'sk-bar-fact sk-bar-desktop' : 'sk-bar-fact', children: fact.text }, String(i)))), p.time === null ? null : (_jsxs("span", { className: "sk-bar-fact sk-bar-time", "data-testid": "bar-time", children: [p.time.text, p.time.left ? _jsx("span", { className: "sk-bar-desktop", children: " left" }) : null] })), _jsxs("span", { className: "sk-bar-actions", children: [(p.toggles ?? []).map((toggle) => (_jsx(ToggleButton, { toggle: toggle, className: className }, toggle.id))), (p.presses ?? []).map((press) => (_jsx(PressButton, { press: press, className: className }, press.id))), p.actions.map((action) => (_jsx(BarButton, { action: action, panels: p.panels, className: className }, action.id))), p.fullscreen?.supported === true ? (_jsx(FullscreenButton, { fullscreen: p.fullscreen, className: className })) : null] })] }));
 }

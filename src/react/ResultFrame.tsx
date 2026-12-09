@@ -45,6 +45,7 @@
 import { useCallback, type ReactElement, type ReactNode } from 'react';
 
 import type { FitGame, FitOptions } from '../fit.js';
+import { useViewMarks } from './dockSight.js';
 import { useFitScale } from './useFitScale.js';
 import { usePlacingsFloor } from './usePlacingsFloor.js';
 import { useResultBox } from './useResultBox.js';
@@ -150,6 +151,7 @@ function variants(p: ResultFrameProps, hasReveal: boolean): Record<string, strin
 }
 
 export function ResultFrame(p: ResultFrameProps): ReactElement {
+  useViewMarks();
   // `self` stays false as before; only the game's options are added (T423, as StartCard).
   const fit = useFitScale<HTMLElement>(p.game, p.signature, false, p.fit);
   // The first part is as high as the box the result scrolls in (since v0.52.1, K138).

@@ -23,6 +23,9 @@
  *                 (the 190 px strip, 150 px then in a low window, the bar, the sheet; the 760 px
  *                 query without its 900 px width, which `data-sk-view` carries here)
  * Spec:           Seasonal Entertainment docs/GAME-INTEGRATION.md §9 "Placement and sizes"
+ *
+ * Switch points (since v0.59.0, K167): `data-sk-low-strip` and `data-sk-low-sheet`, marks of `<html>` that ../src/viewMarks.ts
+ * sets from the window and the root font size in rem, in place of a media query on a width or height.
  */
 
 /* The strip's height: 190 px, or what a game sets as `--sk-dock-strip-height` (px, on `:root` or any
@@ -89,18 +92,16 @@
    between 100 and 190 px. Unset it is 100 px, as before. The call slot and the
    result's floor follow it, since both read the real strip. The strip's body keeps 4 px above and
    below, so a field and two messages show whole. After the rules above, which it overrides. */
-@media (max-height: 759px) {
-  .sk-docked {
-    --sk-dock-height: clamp(
-      100px,
-      var(--sk-dock-strip-height, var(--sk-dock-low-height, 100px)),
-      190px
-    );
-  }
+:where(html[data-sk-low-strip]) .sk-docked {
+  --sk-dock-height: clamp(
+    100px,
+    var(--sk-dock-strip-height, var(--sk-dock-low-height, 100px)),
+    190px
+  );
+}
 
-  .sk-chat-dock[data-sk-view='desktop'] .sk-chat-dock-body {
-    padding-block: 4px;
-  }
+:where(html[data-sk-low-strip]) .sk-chat-dock[data-sk-view='desktop'] .sk-chat-dock-body {
+  padding-block: 4px;
 }
 
 .sk-chat-dock-body {
@@ -242,26 +243,29 @@
    partly under the sheet and every one stays reachable. Where that room is not there (a field in
    the bar at large text, parts above the docked screen), the sheet shrinks and its messages
    scroll inside; the bar and its field stay whole (since v0.43.0). */
-@media (max-height: 640px) {
-  .sk-chat-dock[data-sk-view='phone'][data-sk-open='true'],
-  .sk-chat-dock[data-sk-view='phone'][data-sk-open='true'] .sk-chat-dock-row {
-    flex: 0 1 auto;
-    min-height: 0;
-  }
+:where(html[data-sk-low-sheet]) .sk-chat-dock[data-sk-view='phone'][data-sk-open='true'],
+:where(html[data-sk-low-sheet])
+  .sk-chat-dock[data-sk-view='phone'][data-sk-open='true']
+  .sk-chat-dock-row {
+  flex: 0 1 auto;
+  min-height: 0;
+}
 
-  .sk-chat-dock[data-sk-view='phone'] .sk-chat-dock-row > :not(.sk-chat-dock-body) {
-    flex: none;
-  }
+:where(html[data-sk-low-sheet])
+  .sk-chat-dock[data-sk-view='phone']
+  .sk-chat-dock-row
+  > :not(.sk-chat-dock-body) {
+  flex: none;
+}
 
-  .sk-chat-dock[data-sk-view='phone'] .sk-chat-dock-body {
-    position: static;
-    order: -1;
-    flex: 0 1 auto;
-    height: min(40dvh, 20rem);
-    /* The least it keeps: its head (Close is a target high), the gap and one line of a message. */
-    min-height: calc(max(var(--sk-hit-target), 1.5rem) + var(--sk-space-1) + 1.5rem);
-    max-height: calc(var(--sk-visible-height, 100dvh) * 0.5);
-  }
+:where(html[data-sk-low-sheet]) .sk-chat-dock[data-sk-view='phone'] .sk-chat-dock-body {
+  position: static;
+  order: -1;
+  flex: 0 1 auto;
+  height: min(40dvh, 20rem);
+  /* The least it keeps: its head (Close is a target high), the gap and one line of a message. */
+  min-height: calc(max(var(--sk-hit-target), 1.5rem) + var(--sk-space-1) + 1.5rem);
+  max-height: calc(var(--sk-visible-height, 100dvh) * 0.5);
 }
 
 .sk-chat-dock-head {

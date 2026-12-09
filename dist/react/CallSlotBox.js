@@ -17,9 +17,12 @@ import { jsx as _jsx } from "react/jsx-runtime";
  */
 import { useCallback, useEffect, useState } from 'react';
 import { callSlot } from '../callSlot.js';
+import { viewHeightPx } from '../viewMarks.js';
 import { CallFrame } from './CallFrame.js';
+import { useViewMarks } from './dockSight.js';
 export function CallSlotBox(p) {
     // The collapsed form: a phone starts in it, a desktop in the picture; the view moves it.
+    useViewMarks();
     const [collapsed, setCollapsed] = useState(p.phone);
     const [ended, setEnded] = useState(false);
     // Stable, so the frame's link is made once per call, not on every render.
@@ -36,7 +39,7 @@ export function CallSlotBox(p) {
         callId: p.callId,
         phone: p.phone,
         collapsed,
-        windowHeight: window.innerHeight,
+        windowHeight: viewHeightPx(),
     });
     const shown = slot !== null && !ended;
     return (_jsx("div", { className: slot?.className ?? 'sk-call-slot', hidden: !shown, "data-sk-form": slot?.form, "data-testid": "call-slot", children: shown && p.callId !== null ? (_jsx(CallFrame, { callId: p.callId, ...(p.callPath === undefined ? {} : { path: p.callPath }), onCollapsed: setCollapsed, onEnded: end })) : null }));

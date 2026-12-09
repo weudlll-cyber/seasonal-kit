@@ -35,6 +35,7 @@ import type { ReactElement, ReactNode } from 'react';
 
 import type { Step } from '../stepShape.js';
 import { BackLink } from './BackLink.js';
+import { useViewMarks } from './dockSight.js';
 import { MenuFold } from './MenuFold.js';
 import { StepBadges } from './StepBadges.js';
 import { ThemeToggle } from './theme.js';
@@ -144,6 +145,7 @@ function Account(p: Omit<AppHeaderProps, 'brand' | 'links' | 'navExtra' | 'close
 }
 
 export function AppHeader(p: AppHeaderProps): ReactElement {
+  useViewMarks();
   return (
     <header className="sk-header" data-testid="app-header">
       <BackLink websiteMode={p.websiteMode} />

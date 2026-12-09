@@ -53,6 +53,11 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   TypeScript `>=4.8.4 <6.1.0` and stops the lint at once ("does not support TS 7.0"); dependency-cruiser (K165)
   reads 5, 6 and 7.1 or later, not 7.0. Done when: a released `typescript-eslint` supports 7, and the PR is
   rebased and green (the kit's `pnpm verify`).
+- **149. The frames' container steps have px minima** (noticed 2026-12-09, K167). `css/frames.css`'s result
+  container query keeps `(min-width: 340px)` and `(min-width: 801px)` beside its rem maxima, so that it never
+  applies where the wide layout holds; they count the container's px, not the window's, and do not follow a
+  larger root font. Done when: a sweep at a large root font shows a result that needs them in rem, or the owner
+  decides they stay.
 
 ## Part two — closed
 

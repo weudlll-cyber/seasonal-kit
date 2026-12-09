@@ -32,6 +32,7 @@ import type { Fullscreen } from './useFullscreen.js';
 import type { Panels } from './usePanels.js';
 import { BackLink, type BackLinkProps } from './BackLink.js';
 import { barButtonClass } from './barButtonClass.js';
+import { useViewMarks } from './dockSight.js';
 
 // Each icon's strokes on a 24 × 24 grid: the panel icons a game names for its buttons ...
 const PANEL_PATHS = {
@@ -237,6 +238,7 @@ function FullscreenButton(p: { readonly fullscreen: Fullscreen; readonly classNa
 }
 
 export function GameBar<Id extends string>(p: GameBarProps<Id>): ReactElement {
+  useViewMarks();
   const className = barButtonClass(p.buttonClassName);
   return (
     <header className="sk-game-bar" data-testid="game-bar">

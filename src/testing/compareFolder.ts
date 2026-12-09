@@ -10,16 +10,20 @@
  *                 committed or uploaded. The base ref's temporary clone is
  *                 `<temp>/SeasonalCompareClone/<game>`. `freshFolder` first deletes the previous
  *                 comparison of the same game (and a clone that was left), so at most one exists
- *                 per game; `cleanGame` deletes the game's folder, the root when it is then empty,
+ *                 per game, but only what sk-compare made: version folders with a `.sk-compare`
+ *                 marker (version and date), never a file of the game's own (`cleanMade`); `cleanGame` deletes the game's folder, the root when it is then empty,
  *                 and the clone, and says what it deleted and what it could not. A game's name is
  *                 letters, digits and "-"; every path is checked to lie inside its root before
  *                 anything is written or deleted, so nothing leaves the tool's own folders.
  * Depends on:     node:fs, node:os, node:path
  * Source:         new in the kit (K140).
  */
-import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, platform, tmpdir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
+
+// The file sk-compare writes into every version folder it makes: one line, version and date.
+export const MARKER = '.sk-compare';
 
 export interface Places {
   // `SeasonalCompare`, and the folder the clone lives under.
@@ -27,9 +31,17 @@ export interface Places {
   readonly cloneRoot: string;
 }
 
+// Another root for the comparisons (`--root`, else `SK_COMPARE_ROOT`; since v0.58.0).
+export function withRoot(places: Places, root: string | undefined): Places {
+  return root === undefined || root === '' ? places : { ...places, root: resolve(root) };
+}
+
 export function defaultPlaces(): Places {
   const base = platform() === 'win32' ? homedir() : tmpdir();
-  return { root: join(base, 'SeasonalCompare'), cloneRoot: join(tmpdir(), 'SeasonalCompareClone') };
+  return withRoot(
+    { root: join(base, 'SeasonalCompare'), cloneRoot: join(tmpdir(), 'SeasonalCompareClone') },
+    process.env['SK_COMPARE_ROOT'],
+  );
 }
 
 export function checkedGame(game: string): string {
@@ -92,10 +104,27 @@ export function cleanClone(places: Places, game: string): Deleted {
   return report;
 }
 
+// Only what sk-compare made: the version folders of the game that carry the marker, and the
+// game's folder and the root when that leaves them empty. A file or folder of the game's own in
+// there stays (since v0.58.0); `--clean`, being explicit, still deletes the whole game folder.
+export function cleanMade(places: Places, game: string): Deleted {
+  const report = { deleted: [] as string[], left: [] as string[] };
+  const dir = gameFolder(places, game);
+  const made = existsSync(dir)
+    ? readdirSync(dir).filter((name) => existsSync(join(dir, name, MARKER)))
+    : [];
+  for (const name of made) remove(join(dir, name), report);
+  removeIfEmpty(dir, report);
+  removeIfEmpty(resolve(places.root), report);
+  remove(cloneFolder(places, game), report);
+  removeIfEmpty(resolve(places.cloneRoot), report);
+  return report;
+}
+
 // The folder for a new comparison: the previous one of the game is deleted first (and so is a
 // clone that was left); what cannot be deleted stops the run, so two never exist at once.
 export function freshFolder(places: Places, game: string, kitVersion: string): string {
-  const { left } = cleanGame(places, game);
+  const { left } = cleanMade(places, game);
   if (left.length > 0) {
     throw new Error(`the previous comparison could not be deleted: ${left.join('; ')}`);
   }
@@ -105,5 +134,6 @@ export function freshFolder(places: Places, game: string, kitVersion: string): s
     kitVersion.replace(/[^0-9A-Za-z.+-]/g, '_'),
   );
   mkdirSync(folder, { recursive: true });
+  writeFileSync(join(folder, MARKER), `${kitVersion} ${new Date().toISOString().slice(0, 10)}\n`);
   return folder;
 }

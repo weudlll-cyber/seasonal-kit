@@ -150,15 +150,14 @@ adoption"). Touches: a plain temporary clone of `--base` (default `origin/master
 `<temp>/SeasonalCompareClone/<game>`, never a git worktree; the game's stand-in and test database, never its
 development database; pictures in `C:\Users\<owner>\SeasonalCompare\<game>\<kit version>\`. Time: the game's
 build twice plus two capture runs. Output: the folder and the count of changed screens. Name the spec file in
-`--run`: a filter by name (`--project=screens compare`) copies no capture spec into the base, whose run then
-walks the whole project and ends "old has no captures.json" (Seasonal Cases SC-N42); otherwise give
-`--capture <files>`. `--help` prints every option (verified 2026-12-09, `node dist/testing/compareCli.js
+`--run` (or give `--capture <files>`): without either, the run is refused before anything is cloned (since
+v0.58.0). `--root <folder>` (or `SK_COMPARE_ROOT`) puts the pictures elsewhere. `--help` prints every option (verified 2026-12-09, `node dist/testing/compareCli.js
 --help`). After the merge:
 
     pnpm exec sk-compare --clean <game>
 
-It deletes the game's folder (and `SeasonalCompare` when empty) and the clone, and ends non-zero naming what
-is left. Not yet verified.
+It deletes the game's whole folder (and `SeasonalCompare` when empty) and the clone, and ends non-zero
+naming what is left; a new run deletes only the version folders the tool made (they carry `.sk-compare`). Not yet verified.
 
 ## The ops tests
 

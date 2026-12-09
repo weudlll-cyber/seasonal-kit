@@ -45,19 +45,31 @@ function scriptsOf(dir: string): Record<string, string> {
 
 const SCRIPT = /^\s*(?:pnpm|npm|yarn)\s+(?:run\s+)?([A-Za-z0-9:_.-]+)((?:\s.*)?)$/;
 
+// Where `run` is a package script the adoption has (`pnpm compare`): the script's name and its
+// body with the arguments after the name.
+function adoptionScript(run: string, repo: string): { name: string; command: string } | undefined {
+  const match = SCRIPT.exec(run);
+  const name = match?.[1];
+  const body = name === undefined ? undefined : scriptsOf(repo)[name];
+  if (name === undefined || body === undefined) return undefined;
+  // Group 2 always takes part (it may be empty), so it is a string whenever the match is.
+  return { name, command: `${body}${(match as RegExpExecArray)[2] as string}` };
+}
+
+// What `run` comes to in the adoption: a package script's body, else `run` itself.
+export const adoptionRun = (run: string, repo: string): string =>
+  adoptionScript(run, repo)?.command ?? run;
+
 export function baseRun(
   run: string,
   repo: string,
   clone: string,
 ): { command: string; fromAdoption: boolean } {
-  const match = SCRIPT.exec(run);
-  const name = match?.[1];
-  const body = name === undefined ? undefined : scriptsOf(repo)[name];
-  if (name === undefined || body === undefined || scriptsOf(clone)[name] !== undefined) {
+  const script = adoptionScript(run, repo);
+  if (script === undefined || scriptsOf(clone)[script.name] !== undefined) {
     return { command: run, fromAdoption: false };
   }
-  // Group 2 always takes part (it may be empty), so it is a string whenever the match is.
-  return { command: `${body}${(match as RegExpExecArray)[2] as string}`, fromAdoption: true };
+  return { command: script.command, fromAdoption: true };
 }
 
 export function baseEnv(clone: string): Record<string, string> {

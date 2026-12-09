@@ -12,7 +12,14 @@
  * Depends on:     vitest, node:fs, node:os, node:path
  * Source:         new in the kit.
  */
-import { existsSync, mkdirSync, mkdtempSync, rmSync as realRm, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync as realRm,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -22,9 +29,12 @@ import {
   checkedGame,
   cleanClone,
   cleanGame,
+  cleanMade,
   defaultPlaces,
   freshFolder,
+  MARKER,
   within,
+  withRoot,
   type Places,
 } from './compareFolder.js';
 
@@ -58,6 +68,12 @@ const touch = (...parts: string[]): void => {
   writeFileSync(join(...parts, 'a.png'), 'x');
 };
 
+// A comparison the tool made: a version folder with its marker.
+const made = (...parts: string[]): void => {
+  touch(...parts);
+  writeFileSync(join(...parts, MARKER), '0.50.1 2026-12-01\n');
+};
+
 describe('the places', () => {
   it('are in the home folder on Windows and in a temp folder elsewhere, both called SeasonalCompare', () => {
     expect(defaultPlaces().root.endsWith('SeasonalCompare')).toBe(true);
@@ -74,7 +90,7 @@ describe('the places', () => {
 
 describe('freshFolder', () => {
   it('makes <root>/<game>/<kit version> and first deletes the game’s previous comparison and clone', () => {
-    touch(places.root, 'cases', '0.50.1', 'old');
+    made(places.root, 'cases', '0.50.1');
     touch(places.cloneRoot, 'cases');
     touch(places.root, 'bingo', '0.50.1');
     const folder = freshFolder(places, 'cases', '0.51.0');
@@ -86,8 +102,61 @@ describe('freshFolder', () => {
   });
 
   it('stops where the previous comparison cannot be deleted, so two never exist', () => {
-    touch(places.root, 'stuck', '0.50.1');
+    made(places.root, 'stuck', '0.50.1');
     expect(() => freshFolder(places, 'stuck', '0.51.0')).toThrow('could not be deleted');
+  });
+});
+
+describe('what a new comparison deletes (since v0.58.0)', () => {
+  it('writes the marker, one line with the version and the date, into the version folder', () => {
+    const folder = freshFolder(places, 'cases', '0.51.0');
+    expect(readFileSync(join(folder, MARKER), 'utf8')).toMatch(/^0\.51\.0 \d{4}-\d{2}-\d{2}\n$/);
+  });
+
+  it('keeps a file or folder of the game’s own and the folders that hold it', () => {
+    made(places.root, 'cases', '0.50.1');
+    touch(places.root, 'cases', 'notes');
+    writeFileSync(join(places.root, 'cases', 'owner.txt'), 'mine');
+    touch(places.root, 'cases', '0.49.0');
+    freshFolder(places, 'cases', '0.51.0');
+    expect(existsSync(join(places.root, 'cases', '0.50.1'))).toBe(false);
+    expect(existsSync(join(places.root, 'cases', 'notes', 'a.png'))).toBe(true);
+    expect(existsSync(join(places.root, 'cases', 'owner.txt'))).toBe(true);
+    // A version folder without the marker is not the tool's: it stays.
+    expect(existsSync(join(places.root, 'cases', '0.49.0', 'a.png'))).toBe(true);
+  });
+
+  it('removes the game folder and the root once nothing else is in them', () => {
+    made(places.root, 'cases', '0.50.1');
+    expect(cleanMade(places, 'cases').deleted).toEqual([
+      join(places.root, 'cases', '0.50.1'),
+      join(places.root, 'cases'),
+      places.root,
+    ]);
+    expect(existsSync(places.root)).toBe(false);
+    expect(cleanMade(places, 'cases')).toEqual({ deleted: [], left: [] });
+  });
+
+  it('leaves --clean as it is: the whole game folder, a file of the game’s own too', () => {
+    made(places.root, 'cases', '0.50.1');
+    writeFileSync(join(places.root, 'cases', 'owner.txt'), 'mine');
+    expect(cleanGame(places, 'cases').deleted).toContain(join(places.root, 'cases'));
+    expect(existsSync(join(places.root, 'cases'))).toBe(false);
+  });
+});
+
+describe('the root', () => {
+  it('is the folder named, else SK_COMPARE_ROOT, else the default', () => {
+    const named = join(base, 'elsewhere');
+    expect(withRoot(places, named).root).toBe(named);
+    expect(withRoot(places, named).cloneRoot).toBe(places.cloneRoot);
+    expect(withRoot(places, undefined)).toBe(places);
+    expect(withRoot(places, '')).toBe(places);
+    vi.stubEnv('SK_COMPARE_ROOT', named);
+    expect(defaultPlaces().root).toBe(named);
+    vi.stubEnv('SK_COMPARE_ROOT', '');
+    expect(defaultPlaces().root.endsWith('SeasonalCompare')).toBe(true);
+    vi.unstubAllEnvs();
   });
 });
 

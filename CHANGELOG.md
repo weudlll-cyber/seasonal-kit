@@ -7,6 +7,16 @@ applies it.
 
 ## [Unreleased]
 
+### Changed
+
+- **sk-compare refuses a run that copies nothing into the base** (K157; Seasonal Cases SC-N42). A `--run` that
+  names no spec file (itself or in its package script) and comes without `--capture` is refused before
+  anything is cloned, naming both ways out.
+- **sk-compare deletes only what it made** (K157; SC-N43). A new run (and a failed one) deletes the game's
+  version folders that carry a `.sk-compare` marker, never a file of the game's own; the game folder and the
+  root go only when empty. `--clean` still deletes the whole game folder.
+- **`--root <folder>` and `SK_COMPARE_ROOT`** name another root for the comparisons (the option wins).
+
 ### Docs
 
 - No game-own rule for a window size or text size (K155, owner decision 2026-12-08): HANDBOOK and DECISIONS.

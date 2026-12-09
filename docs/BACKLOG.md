@@ -6,6 +6,10 @@ it, and keeps its number. [OPEN.md](OPEN.md) is the short page over part one.
 
 ## Part one — open
 
+**Freeze (owner decision of 2026-12-09, from v0.60.1):** the kit's sizes and layout are frozen until a game is in
+production. A new size or layout wish is added below marked "after the freeze"; a defect the owner sees is still
+fixed (see [OPEN.md](OPEN.md)).
+
 Each item keeps its number for good, so the lists are bullets with the number in bold: a
 numbered Markdown list would be renumbered by the formatter once an item closes.
 

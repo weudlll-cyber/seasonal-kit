@@ -59,3 +59,28 @@ describe('the bars grow with the fit', () => {
     expect(bar).not.toMatch(/--sk-hit-target\)? ?\*|\* ?var\(--sk-hit-target/);
   });
 });
+
+describe('the app header grows with the fit (v0.60.1)', () => {
+  const header = css('header.css');
+  const account = css('header-account.css');
+  const scale = 'var(--sk-bar-scale, 1)';
+
+  it('scales its padding, gaps, emblem and pills, and its text up to the next token', () => {
+    expect(header).toContain(`padding: calc(${scale} * var(--sk-header-pad)) var(--sk-gutter);`);
+    expect(header).toContain(
+      `font-size: min(calc(${scale} * var(--sk-font-size-body)), var(--sk-font-size-lead));`,
+    );
+    expect(header).toContain(`width: calc(${scale} * 42px);`);
+    expect(header).toContain(`padding: 0 calc(${scale} * 0.95rem);`);
+    expect(account).toContain(`padding: 0 calc(${scale} * 0.8rem);`);
+    const capped = `min(calc(${scale} * var(--sk-font-size-small)), var(--sk-font-size-body))`;
+    expect(header.split(capped)).toHaveLength(2);
+    expect(account.split(capped)).toHaveLength(2);
+  });
+
+  it('keeps every target at 44 px and invents no second variable', () => {
+    expect(header).toContain('min-height: var(--sk-hit-target);');
+    expect(account).toContain('min-height: var(--sk-hit-target);');
+    expect(header + account).not.toMatch(/--sk-header-scale|--sk-fit-header/);
+  });
+});

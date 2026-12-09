@@ -34,7 +34,7 @@
  * Spec:           Mini Games DECISIONS O111; Bingo docs/concepts/fit-audit.md; kit DECISIONS K14
  */
 import { measure, ROUNDING_PX } from './fitMeasure.js';
-import { publishFit, retractFit } from './fitPage.js';
+import { announceFit, publishFit, retractFit } from './fitPage.js';
 import { clearFit, markFit } from './fitScroll.js';
 import { watchView } from './viewMarks.js';
 // WCAG 2.5.8 (AA): every pointer target in every game is at least 24 × 24 CSS px, or has that
@@ -134,6 +134,7 @@ export function settle(root, box, floor, ceiling = 1) {
     setScale(root, box, scale);
     root.dataset['skFitScale'] = String(scale);
     markFit(root, box, overflows(measure(root, box)));
+    announceFit();
     return scale;
 }
 // The largest scale in [low, high] at which `fits` holds, to within 1 %, where `low` is known to

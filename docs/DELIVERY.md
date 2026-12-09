@@ -1005,6 +1005,18 @@ keeps a valid `x-acting-user-figure` as `figure` and signs a member with an inva
 (on Windows) and were deleted afterwards. The release asset's checksum is again
 `69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`: the ops bundle did not change.
 
+## v0.58.0, the collected game wishes and findings (2026-12-09, the tag itself)
+
+Recorded afterwards, from its night sheet ([NIGHT-2026-12-09.md](NIGHT-2026-12-09.md)): the release was merged as
+`b74b633` (PR #159) and carried eleven pieces (K157 to K166): `sk-compare` refusing a run with no spec file and
+deleting only marker folders; the fit growing to a ceiling of 1.5 (`grow: false`, `FIT_FLOORS` exported, K158);
+`--sk-dock-strip-height` at every desktop height (K159); the chat's `{type:'view'}` message (K160); the stand-in's
+`X-Acting-User-Figure` (K161); `BackToCall`'s `callLabel` (K162); the probe under zoom (K163); the cheer pose and
+`data-sk-view` on `<html>` (K164); the nightly static analysis (K165); and the ops fixes (K166). The night's
+sheet recorded no install proof of the tag itself (it ended at "merge, tag and delivery: report"), so none is
+claimed here for v0.58.0 alone: its ceiling (`FIT_FLOORS` with `ceiling` 1.5) and its exports were checked in
+the installed package by the next two deliveries below, on top of it, with pnpm and with npm.
+
 ## v0.59.0, with pnpm and npm (2026-12-09, the tag itself)
 
 Two scratch consumers in the system's temp folder, one with pnpm 12.14.0 and one with npm, both with
@@ -1015,6 +1027,20 @@ font of 32 it is `phone` with the marks `data-sk-under-640`, `data-sk-low-strip`
 on a width, height or orientation and `css/bar.css` switches on `html[data-sk-view='phone']`; `useDockView` is
 a function of `@seasonal/kit/react` (`useViewMarks` is not exported). Both passed (on Windows) and were
 deleted afterwards. A TypeScript typecheck in the consumers was not run (an import-and-assert script only).
+
+## v0.60.0, with pnpm and npm (2026-12-09, the tag itself)
+
+Two scratch consumers in the system's temp folder, one with pnpm 12.14.0 and one with npm 11.19.0, both with
+`ignore-scripts=true`, installed `#v0.60.0` (merge `4b6eadf`) with React 19.3.1, Vite 8.4.1, TypeScript 5.9.3,
+`@types/react` 19.3.3, `@playwright/test` 1.65.2 and `@types/node` 22.20.7 (npm reported no `ERESOLVE`) and ran a
+script against the installed package: the version is 0.60.0; `FIT_FLOORS['mini-games']` has the ceiling 1.5 and the
+scale 0.6; `@seasonal/kit/testing` exports `probe`, whose `probe.js` and `probe.d.ts` have `fitScrolls`;
+`dist/fitPage`, `fitScroll` and `scrollMore` exist as `.js` and `.d.ts`; `fitMeasure.js` has `ROUNDING_PX = 1`;
+`fit.js` has `markFit` and `watchView`, and `viewMarks.js` a `ResizeObserver`; `css/fit.css` has
+`[data-sk-fit='scroll']`, `--sk-bar-scale` and `@import './scroll-box.css'`, and `css/bar.css` `--sk-bar-scale`. A
+`tsc` typecheck of `Probe['fitScrolls']` and `FIT_FLOORS` passed in both. Both passed (on Windows) and were deleted
+afterwards. The release asset's checksum is unchanged: the ops bundle did not change. CI (run 48427121288, 5 min
+7 s) and CodeQL (48427120980) were green on the merge commit.
 
 ## What this means for the kit
 

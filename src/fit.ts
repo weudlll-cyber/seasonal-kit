@@ -35,7 +35,7 @@
  */
 
 import { measure, ROUNDING_PX, type Fitting } from './fitMeasure.js';
-import { publishFit, retractFit } from './fitPage.js';
+import { announceFit, publishFit, retractFit } from './fitPage.js';
 import { clearFit, markFit } from './fitScroll.js';
 import { watchView } from './viewMarks.js';
 
@@ -163,6 +163,7 @@ export function settle(root: HTMLElement, box: HTMLElement, floor: number, ceili
   setScale(root, box, scale);
   root.dataset['skFitScale'] = String(scale);
   markFit(root, box, overflows(measure(root, box)));
+  announceFit();
   return scale;
 }
 

@@ -19,7 +19,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem;
+  gap: calc(var(--sk-bar-scale, 1) * 0.4rem);
 }
 
 /* "Sign in" and "Register" are links that look like the bar's buttons; no button label wraps. */
@@ -32,7 +32,7 @@
 .sk-header .sk-bar-button {
   width: auto;
   min-height: var(--sk-hit-target);
-  padding-inline: 0.65rem;
+  padding-inline: calc(var(--sk-bar-scale, 1) * 0.65rem);
   white-space: nowrap;
 }
 
@@ -55,12 +55,15 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--sk-hit-target);
-  padding: 0 0.8rem;
+  padding: 0 calc(var(--sk-bar-scale, 1) * 0.8rem);
   border: 1px solid var(--sk-color-border);
   border-radius: var(--sk-radius-pill);
   background: var(--sk-color-surface-2);
   color: var(--sk-color-text);
-  font-size: max(var(--sk-floor-text), var(--sk-font-size-small));
+  font-size: max(
+    var(--sk-floor-text),
+    min(calc(var(--sk-bar-scale, 1) * var(--sk-font-size-small)), var(--sk-font-size-body))
+  );
   font-weight: var(--sk-font-weight-strong);
   text-decoration: none;
   white-space: nowrap;

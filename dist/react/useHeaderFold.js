@@ -22,6 +22,10 @@
  *                 in the bar; the fold is the last resort, and the folded menu shows all. A
  *                 render never reads the window: the first one is
  *                 unfolded and the layout effect decides before the paint.
+ *                 The fold is decided with the header at scale 1, so it never depends on the page's fit; an
+ *                 unfolded header then grows with the fit (`--sk-bar-scale`, since v0.60.1, K168) as far as
+ *                 it keeps one row, by that property set on the header itself, and measures again when the
+ *                 page's fit changes (`sk-fit-page`, ../fitPage).
  *                 A game may also pass `foldBelow` (since v0.13.0, Bingo's wish, K40): under that
  *                 window width the header is always folded, on top of the measure; from it up
  *                 the measure decides. Without it nothing changes.
@@ -48,9 +52,40 @@ function wraps(header) {
     const firstBottom = Math.min(...items.map((r) => r.bottom));
     return items.some((r) => r.top >= firstBottom - ROW_SLACK_PX);
 }
-// Lays out the unfolded bar with fewer and fewer step badges; true if one of them fits one row,
-// which then stays.
+const SCALE = '--sk-bar-scale';
+// The scale the page asks of the header (../../css/fit.css `--sk-bar-scale`): the fit of the fitted
+// root around it, else of the page, at least 1 and at most the ceiling.
+function askedScale(bar) {
+    // A property that is not there (no stylesheet, no fit) reads as 1: no growth.
+    const read = (el, name) => parseFloat(getComputedStyle(el).getPropertyValue(name)) || 1;
+    const root = document.documentElement;
+    const fitted = bar.closest('[data-sk-fit-scale]');
+    const own = fitted === null ? read(root, '--sk-fit-page') : read(fitted, '--fit');
+    return Math.min(read(root, '--sk-fit-ceiling'), Math.max(1, own));
+}
+// An unfolded header grows with the page's fit (since v0.60.1) only as far as it keeps one row: the
+// asked scale, else the largest of a few halvings between 1 and it that fits. The fold itself was
+// decided at 1, so it never depends on the scale (which the fold changes in turn).
+function grow(bar) {
+    const asked = askedScale(bar);
+    bar.style.setProperty(SCALE, String(asked));
+    if (asked === 1 || !wraps(bar))
+        return;
+    let [low, high] = [1, asked];
+    for (let i = 0; i < 4; i++) {
+        const mid = (low + high) / 2;
+        bar.style.setProperty(SCALE, String(mid));
+        if (wraps(bar))
+            high = mid;
+        else
+            low = mid;
+    }
+    bar.style.setProperty(SCALE, String(low));
+}
+// Lays out the unfolded bar, at scale 1, with fewer and fewer step badges; true if one of them fits
+// one row, which then stays.
 function fitsUnfolded(bar) {
+    bar.style.setProperty(SCALE, '1');
     bar.dataset['skFolded'] = 'false';
     return STEP_LEVELS.some((level) => {
         bar.dataset['skSteps'] = level;
@@ -64,13 +99,23 @@ function decide(bar, foldBelow) {
     // `foldBelow` is a width in px at a 16 px root font (../viewMarks).
     const forced = foldBelow !== undefined && viewWidthPx() < foldBelow;
     const folds = forced || !fitsUnfolded(bar);
-    if (folds)
+    if (folds) {
         bar.dataset['skSteps'] = 'all';
+        bar.style.removeProperty(SCALE);
+    }
+    else
+        grow(bar);
     bar.dataset['skFolded'] = String(folds);
     return folds;
 }
 // What a decision was made for: the window's width and the header's own box.
-const sizeOf = (bar) => [window.innerWidth, rootFontPx(), bar.offsetWidth, bar.offsetHeight].join(' ');
+const sizeOf = (bar) => [
+    window.innerWidth,
+    rootFontPx(),
+    getComputedStyle(document.documentElement).getPropertyValue('--sk-fit-page'),
+    bar.offsetWidth,
+    bar.offsetHeight,
+].join(' ');
 // New sizes and late fonts: mark the decision stale and render again.
 function useRetry(seen) {
     const [, render] = useState(0);
@@ -87,6 +132,8 @@ function useRetry(seen) {
         };
         window.addEventListener('resize', resized);
         document.addEventListener('sk-root-font', resized);
+        // The page's fit grows the header's own items (since v0.60.1, ../fitPage).
+        document.addEventListener('sk-fit-page', resized);
         const box = seen.current.header;
         // Browsers only; a test's DOM may have no ResizeObserver, and no font set.
         const observer = typeof ResizeObserver === 'undefined' || box === null ? null : new ResizeObserver(resized);
@@ -102,6 +149,7 @@ function useRetry(seen) {
             live = false;
             window.removeEventListener('resize', resized);
             document.removeEventListener('sk-root-font', resized);
+            document.removeEventListener('sk-fit-page', resized);
             observer?.disconnect();
             fonts?.removeEventListener('loadingdone', retry);
         };

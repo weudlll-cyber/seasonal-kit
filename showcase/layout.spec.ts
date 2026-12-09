@@ -168,7 +168,7 @@ for (const width of [1280, 1536, 1920, 390]) {
           .filter((c) => !c.classList.contains('sk-back-link'))
           .map((c) => c.getBoundingClientRect())
           .filter((r) => r.height > 0)
-          .map((r) => r.top);
+          .map((r) => r.top + r.height / 2);
         return Math.max(...tops) - Math.min(...tops);
       }),
     );

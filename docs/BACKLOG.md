@@ -35,7 +35,7 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 - **142. Nightly mutation testing** (check tiers, K150, owner decision of 2026-12-06; planned for the
   next release). Tests that need no sabotage proof are to be covered by a nightly mutation run that
   reports surviving mutants, never a pull request check. Done when: the kit has a nightly workflow
-  and a template for the games, as knip has (K151), and its first report is read.
+  and a template for the games, as knip has (K151), and its first report is read. Stryker (10.1.1) was left out of the static workflow of v0.58.0 (K165): not shown to run under 30 minutes on the kit, so it stays here.
 
 - **143. Player figure** (K153, owner decisions of 2026-12-07). Released in v0.57.0: the catalogue,
   the code, the random figure, the SVG with its groups and pivots, `Figure`, the sign-in header and the showcase's

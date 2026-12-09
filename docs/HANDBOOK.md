@@ -122,7 +122,7 @@ The single source the games and the website follow for what runs where (owner de
    `.github/workflows/changes.yml` (outputs `docs_only`, `image`, `files`; inputs `docs`,
    `not-docs`, `image`, `base`), which the kit's own `ci.yml` uses.
 3. **Nightly:** the whole browser suite (K106), the image build and scan, knip
-   (`docs/templates/knip.yml`, report only, K151) and the tools that come later (mutation testing).
+   (`docs/templates/knip.yml`, report only, K151), the static analysis of `docs/templates/static.yml` (zizmor, actionlint, jscpd, Semgrep's default rules and dependency-cruiser with the game's `.dependency-cruiser.cjs`, each pinned, report only, never on a pull request, since v0.58.0, K165) and the tools that come later (mutation testing: Stryker was not run under 30 minutes on the kit, so it is not in the workflow, BACKLOG 142).
 4. **Before any production release:** everything, including the sweep (in parts, K145), the
    before/after images for the owner (`sk-compare`, K140) and ZAP (`scan.yml`).
 

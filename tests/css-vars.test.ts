@@ -31,8 +31,9 @@ const setByCode = readdirSync(reactDir)
     [...readFileSync(new URL(f, reactDir), 'utf8').matchAll(/'(--sk-[\w-]+)'/g)].map((m) => m[1]),
   );
 // A property a game sets on purpose, read by the kit with its own fallback: the docked chat strip's
-// height in a short window (since v0.54.0, K142).
-const setByGames = ['--sk-dock-low-height'];
+// height in a short window (since v0.54.0, K142, deprecated) and at every desktop height (since v0.58.0,
+// K159).
+const setByGames = ['--sk-dock-low-height', '--sk-dock-strip-height'];
 const defined = new Set([
   ...setByGames,
   ...sheets.flatMap((f) => [...text(f).matchAll(/(--sk-[\w-]+)\s*:/g)].map((m) => m[1])),

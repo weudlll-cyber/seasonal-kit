@@ -1161,6 +1161,15 @@ imported (a game's own tool, a file a compose service runs) before reading its f
 code; then fix the real ones in changes of their own. It never becomes a check of a pull request
 (K151). A game without `apps/*` or `packages/*` workspaces deletes those two keys.
 
+## Static analysis, nightly (every game, since v0.58.0)
+
+Copy `docs/templates/static.yml` to `.github/workflows/static.yml` (a cron minute of its own; `src` in the
+jscpd and dependency-cruiser lines to where the code is) and `docs/templates/dependency-cruiser.cjs` to the
+root as `.dependency-cruiser.cjs` (its two folder rules to the game's own). No devDependency and no lockfile
+change: each tool is pinned in the workflow and installed for the run. Read the first run's summary once, fix
+the real findings in changes of their own, and teach nothing to the rules to hide one without a reason in
+the change. It never becomes a check of a pull request (K165).
+
 ## The player figure (every game, since v0.57.0)
 
 The rule is HANDBOOK "The player figure" (K153). What a game changes:

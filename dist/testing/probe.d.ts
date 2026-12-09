@@ -24,6 +24,10 @@
  *                   (a root that scrolls hides nothing, since v0.36.0). The tallest letters of a
  *                   first line may stand above its line box by the font's ascent there, where the
  *                   line height is smaller than the font (since v0.42.0);
+ *                 - `fitScrolls` (since v0.60.0, K168): a screen the fit marked `data-sk-fit="scroll"`
+ *                   (../fitScroll.ts, the last resort at the scale floor) in a window of 1024x600 CSS
+ *                   px or more, at the default root font, in the desktop layout: there it must fit;
+ *                   a phone, a smaller window and a larger font may scroll;
  *                 - `textSizes` (since v0.41.0): visible text in none of the four `--sk-font-size-`
  *                   tokens (./probeText), apart from the components a game declares in
  *                   `intendedTextSizes`, each with its decision's number (since v0.42.0).
@@ -54,6 +58,7 @@ export interface Probe {
     readonly smallTargets: readonly string[];
     readonly overlaps: readonly string[];
     readonly clippedFits: readonly string[];
+    readonly fitScrolls: readonly string[];
     readonly textSizes: readonly string[];
 }
 export interface IntendedOverlap extends Meant {

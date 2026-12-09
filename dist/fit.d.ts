@@ -16,6 +16,12 @@
  *                 `watchFit` fits again when the box's size or the visual viewport changes, and,
  *                 when asked (`afterFonts`, since v0.12.0), once web fonts have loaded, in the
  *                 next frame, never inside the observer's own delivery, so nothing loops.
+ *                 Since v0.60.0 (K168) a fit is never one pixel over its box (1 px is kept back,
+ *                 ./fitMeasure `ROUNDING_PX`), it fits again on every notification of ./viewMarks
+ *                 (load, resize, `sk-root-font`, a change of the root font size), it marks the root
+ *                 `data-sk-fit="fit"` or, at its floor and still over, `"scroll"` (./fitScroll: the
+ *                 box scrolls as a whole), and it publishes its scale for the bars beside it
+ *                 (./fitPage).
  *                 `FIT_FLOORS` holds each game's floors and ceiling: one set for every game, with no
  *                 value of a game's own (the owner, 2026-11-30, DECISIONS K14); the lookup by game
  *                 stays, so callers need no change. tests/fit-floors.test.ts keeps the entries equal and

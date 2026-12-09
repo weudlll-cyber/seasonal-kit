@@ -30,12 +30,12 @@ afterEach(() => {
 
 describe('nextScale', () => {
   it('keeps the scale when the fixed parts fit', () => {
-    expect(nextScale(1, 400, 400, MG)).toBe(1);
+    expect(nextScale(1, 399, 400, MG)).toBe(1);
     expect(nextScale(0.8, 300, 400, MG)).toBe(0.8);
     expect(nextScale(0.8, 0, 0, MG)).toBe(0.8);
-    // Half a pixel over is layout rounding, and still fits; more is not (v0.10.1, named).
-    expect(nextScale(1, 400.5, 400, MG)).toBe(1);
-    expect(nextScale(1, 400.6, 400, MG)).toBeLessThan(1);
+    // Fitting keeps a pixel back for rounding, so content is never over its box (v0.60.0, K168).
+    expect(nextScale(1, 399.1, 400, MG)).toBeLessThan(1);
+    expect(nextScale(1, 400, 400, MG)).toBeLessThan(1);
   });
 
   it('shrinks in proportion to the room, never above 1 or below the floor', () => {
@@ -85,7 +85,7 @@ describe('settle', () => {
     expect(settle(s.root, s.box, MG)).toBe(1);
     expect(s.root.style.getPropertyValue('--fit')).toBe('1');
     expect(s.root.dataset['skFitScale']).toBe('1');
-    expect(s.reads()).toBe(1);
+    expect(s.reads()).toBe(2); // at 1, and the mark's
   });
 
   it('shrinks evenly until the fixed parts fit, to the largest scale within 1 %', () => {
@@ -98,7 +98,7 @@ describe('settle', () => {
   it('finds the largest fitting scale with a part that does not shrink, in few passes', () => {
     const s = screenOf(400, 100, 400);
     const scale = settle(s.root, s.box, MG);
-    expect(100 + 400 * scale).toBeLessThanOrEqual(400.5);
+    expect(100 + 400 * scale).toBeLessThanOrEqual(399);
     expect(scale).toBeGreaterThan(0.74);
     expect(s.reads()).toBeLessThanOrEqual(9);
   });
@@ -110,10 +110,10 @@ describe('settle', () => {
     expect(settle(s.root, s.box, MG)).toBe(MG);
   });
 
-  it('never shrinks at a floor of 1, and measures nothing for it', () => {
+  it('never shrinks at a floor of 1, and measures only to mark it', () => {
     const s = screenOf(2_000, 0, 400);
     expect(settle(s.root, s.box, 1)).toBe(1);
-    expect(s.reads()).toBe(0);
+    expect(s.reads()).toBe(1);
   });
 
   it('counts what a part hides in a box that clips, and measures all children when none is marked', () => {
@@ -144,14 +144,14 @@ describe('settle above 1 (the fit grows, v0.58.0)', () => {
     const s = screenOf(200, 0, 400);
     expect(settle(s.root, s.box, MG, CEILING)).toBe(CEILING);
     expect(s.root.dataset['skFitScale']).toBe(String(CEILING));
-    // Two measurements: at 1, then at the ceiling.
-    expect(s.reads()).toBe(2);
+    // Three measurements: at 1, at the ceiling, and the mark's.
+    expect(s.reads()).toBe(3);
   });
 
   it('finds the largest fitting scale between 1 and the ceiling, within 1 %', () => {
     const s = screenOf(300, 0, 400);
     const scale = settle(s.root, s.box, MG, CEILING);
-    expect(300 * scale).toBeLessThanOrEqual(400.5);
+    expect(300 * scale).toBeLessThanOrEqual(399);
     expect(scale).toBeGreaterThan(1.32);
     expect(s.reads()).toBeLessThanOrEqual(9);
   });

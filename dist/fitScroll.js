@@ -1,0 +1,42 @@
+/**
+ * @file   src/fitScroll.ts
+ * @brief  What a fitted screen says about itself after its fit: `data-sk-fit="fit"` or, as the last
+ *         resort, `data-sk-fit="scroll"` (K168, v0.60.0).
+ *
+ * Responsibility: `markFit(root, box, scrolls)` marks the fitted root `fit` where its fixed parts fit
+ *                 the box, `scroll` where even the scale floor leaves them over it. A scrolling
+ *                 screen scrolls as a whole: the box that must hold it carries the same mark (when
+ *                 it is not the root), ../css/fit.css makes it scroll whatever `overflow` a game
+ *                 gave it, and it is a kit scroll box (`sk-scroll-box`: the thin scrollbar and
+ *                 "More below", ../css/scroll-box.css) watched by ./scrollMore. Nothing is cut and
+ *                 the scale is not shrunk further. `clearFit(root, box)` takes all of it off (a new
+ *                 fitting starts clean, so the box's own size is measured without a scrollbar of
+ *                 the last one; also when the fit stops).
+ * Source:         new in the kit (owner decision of 2026-12-09, K168).
+ */
+import { watchMore } from './scrollMore.js';
+// What a scrolling box holds on to: what to put back when it stops scrolling.
+const held = new WeakMap();
+export function clearFit(root, box) {
+    held.get(box)?.();
+    held.delete(box);
+    delete root.dataset['skFit'];
+    delete box.dataset['skFit'];
+}
+export function markFit(root, box, scrolls) {
+    clearFit(root, box);
+    const state = scrolls ? 'scroll' : 'fit';
+    root.dataset['skFit'] = state;
+    if (!scrolls)
+        return;
+    box.dataset['skFit'] = state;
+    const own = box.classList.contains('sk-scroll-box');
+    box.classList.add('sk-scroll-box');
+    // A box that is a scroll box of a game's already has its own watcher.
+    const stop = own ? () => undefined : watchMore(box);
+    held.set(box, () => {
+        stop();
+        if (!own)
+            box.classList.remove('sk-scroll-box');
+    });
+}

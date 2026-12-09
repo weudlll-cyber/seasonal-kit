@@ -63,6 +63,21 @@ fails if it breaks:
 
 ## Passes
 
+### 2026-12-09 — before v0.60.0 (branch `kit/v0.60.0`)
+
+| Scan                         | Tool and command                                  | Result                                             |
+| ---------------------------- | ------------------------------------------------- | -------------------------------------------------- |
+| Secrets in the whole history | gitleaks in the pre-commit hook and CI            | No leaks.                                          |
+| Dependencies                 | osv-scanner (CI), `pnpm audit --audit-level high` | No dependency was added; no known vulnerabilities. |
+| Code                         | CodeQL (javascript-typescript)                    | Read on the pull request before the merge.         |
+| The changes                  | review of the diff by the author                  | No finding; the points read are below.             |
+
+**Read:** the fit sets fixed attribute values (`data-sk-fit` is `fit` or `scroll`) and numbers it computed
+itself (`--fit`, `--sk-fit-page`) on elements the page already holds; nothing from a game's text, a member or a
+request reaches an attribute or a style. The 1 rem gauge is a fixed `span` with a fixed style string, removed
+with the last watcher. The sweep workflow's new `fit` job has the same read-only permissions, pinned actions and
+no cache as the sweep's, and takes no input.
+
 ### 2026-12-09 — before v0.59.0 (branch `kit/v0.59.0`)
 
 | Scan                         | Tool and command                                  | Result                                             |

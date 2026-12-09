@@ -1,0 +1,61 @@
+/**
+ * @file   tests/fit-guarantee-css.test.ts
+ * @brief  The CSS side of the fit's guarantee (K168, v0.60.0): the last resort scrolls whatever a game
+ *         wrote, and the bars grow with the fit.
+ *
+ * Responsibility: css/fit.css makes a box marked `data-sk-fit="scroll"` scroll with `!important`
+ *                 (a game's `overflow: hidden` never clips a screen, nothing is cut), loads the
+ *                 "More below" sign and the thin scrollbar, and defines `--sk-bar-scale` as max(1,
+ *                 the fit) up to the ceiling, on the page and on a fitted root; css/bar.css grows
+ *                 the game bar's and the phase strip's text and spacing with it, and the 44 px
+ *                 targets with nothing.
+ * Source:         new in the kit (K168).
+ */
+import { readFileSync } from 'node:fs';
+
+import { describe, expect, it } from 'vitest';
+
+const css = (file: string): string =>
+  readFileSync(new URL(`../css/${file}`, import.meta.url), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replaceAll(/\s+/g, ' ');
+
+describe('the last resort', () => {
+  const fit = css('fit.css');
+
+  it('makes the marked box scroll, whatever overflow a game gave it', () => {
+    expect(fit).toContain("[data-sk-fit='scroll'] { overflow-y: auto !important; }");
+  });
+
+  it('brings the "More below" sign and the thin scrollbar with it', () => {
+    expect(fit).toContain("@import './scroll-box.css';");
+    expect(css('scroll-box.css')).toContain("@import './scrollbars.css';");
+  });
+});
+
+describe('the bars grow with the fit', () => {
+  const fit = css('fit.css');
+  const bar = css('bar.css');
+
+  it('defines the bar scale as 1 at least and the ceiling at most, on the page and on a root', () => {
+    expect(fit).toContain(
+      ':root { --sk-bar-scale: min(var(--sk-fit-ceiling), max(1, var(--sk-fit-page, 1))); }',
+    );
+    expect(fit).toContain(
+      '[data-sk-fit-scale] { --sk-bar-scale: min(var(--sk-fit-ceiling), max(1, var(--fit, 1))); }',
+    );
+  });
+
+  it('scales the game bar’s text and spacing and the phase strip’s, never a target', () => {
+    const capped =
+      'min(calc(var(--sk-bar-scale, 1) * var(--sk-font-size-small)), var(--sk-font-size-body))';
+    // The bar's text, the strip's text and its line: each never past the next larger token.
+    expect(bar.split(capped)).toHaveLength(4);
+    expect(bar).toContain('gap: calc(var(--sk-bar-scale, 1) * var(--sk-space-1))');
+    expect(bar).toContain(
+      'padding: calc(var(--sk-bar-scale, 1) * 0.3rem) calc(var(--sk-bar-scale, 1) * 0.6rem);',
+    );
+    expect(bar).toContain('min-height: var(--sk-hit-target);');
+    expect(bar).not.toMatch(/--sk-hit-target\)? ?\*|\* ?var\(--sk-hit-target/);
+  });
+});

@@ -61,13 +61,42 @@ function update() {
     for (const listener of listeners)
         listener(reading.view);
 }
+// A box 1 rem wide that takes no room and shows nothing: a ResizeObserver on it hears the root
+// font size change by a browser's font setting, which fires neither a resize nor `sk-root-font`
+// (K168). Browsers only; a test's DOM may have no ResizeObserver.
+function watchRootFont() {
+    if (typeof ResizeObserver === 'undefined')
+        return () => undefined;
+    const gauge = document.createElement('span');
+    gauge.setAttribute('aria-hidden', 'true');
+    gauge.style.cssText =
+        'position:fixed;top:0;left:0;width:1rem;height:0;visibility:hidden;pointer-events:none';
+    document.body.append(gauge);
+    let width = gauge.getBoundingClientRect().width;
+    // The first delivery only reports the start; a later one with another width is a change.
+    const watch = new ResizeObserver(() => {
+        const now = gauge.getBoundingClientRect().width;
+        if (now === width)
+            return;
+        width = now;
+        update();
+    });
+    watch.observe(gauge);
+    return () => {
+        watch.disconnect();
+        gauge.remove();
+    };
+}
+let stopRootFont = () => undefined;
 // Marks the page now and follows it until the returned function is called; the last one to go
 // takes the marks off. The listener hears the view once at once (the window may have changed since
-// the first render) and on every change.
+// the first render) and on every change: a resize, `sk-root-font` and, since v0.60.0, the root font
+// size changed by the browser's setting.
 export function watchView(listener = () => undefined) {
     if (listeners.size === 0) {
         window.addEventListener('resize', update);
         document.addEventListener('sk-root-font', update);
+        stopRootFont = watchRootFont();
     }
     listeners.add(listener);
     update();
@@ -77,6 +106,7 @@ export function watchView(listener = () => undefined) {
             return;
         window.removeEventListener('resize', update);
         document.removeEventListener('sk-root-font', update);
+        stopRootFont();
         unmark();
     };
 }

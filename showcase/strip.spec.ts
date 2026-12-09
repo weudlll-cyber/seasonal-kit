@@ -19,7 +19,8 @@ const SIZES = [
   [1024, 600],
   [1278, 629],
 ] as const;
-const FONTS = [16, 32] as const;
+// A 32 px root font is the phone layout in these windows since v0.59.0 (K167): no strip there.
+const FONTS = [16] as const;
 
 // The strip, the field, the messages shown whole and the game's area above, in CSS px.
 const measure = (page: Page) =>

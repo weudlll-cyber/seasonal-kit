@@ -8,7 +8,9 @@
 #                 games do not need: each part keeps the list of screens it walked
 #                 (SK_SWEEP_WALKED) and the summary checks that the parts together walked every
 #                 screen exactly once. Started by hand and nightly on master; no push and no pull
-#                 request trigger, no required check, as in the template. Proved on its branch by
+#                 request trigger, no required check, as in the template. A second job, `fit`
+#                 (v0.60.0, K168), runs the fit's guarantee (showcase/fitGuarantee.spec.ts, 23
+#                 windows) once: it is long, so it is here and nightly, never per pull request. Proved on its branch by
 #                 run 47723375629 (a one-time push trigger: a workflow is dispatched only once it
 #                 is on master), all three parts green and every screen walked once.
 # Depends on:     package.json `sweep`, playwright.config.ts (the showcase's webServer),
@@ -89,6 +91,30 @@ jobs:
           path: walked/
           retention-days: 1
           if-no-files-found: ignore
+
+  # The fit's guarantee, proved once in the kit for every game (K168): the kit's fitted test screen
+  # in 23 windows, root fonts and a window under 1024x600. Not part of the sweep's parts or report.
+  fit:
+    name: the fit's guarantee
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.branch || github.ref }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Playwright browser (Chromium)
+        run: pnpm exec playwright install --with-deps chromium
+      - name: The fit's guarantee
+        env:
+          SK_FIT_PROOF: '1'
+        run: pnpm fit-proof
 
   summary:
     needs: sweep

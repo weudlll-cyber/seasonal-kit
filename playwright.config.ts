@@ -16,6 +16,9 @@
  *                 showcase/components.spec.ts (the base components' review page, K78) and
  *                 showcase/large.spec.ts (200 % text on the kit's parts, v0.36.0) and
  *                 showcase/shared.spec.ts (the shared call's slot in the dock, v0.37.0).
+ *                 showcase/fitGuarantee.spec.ts (the fit's guarantee in 23 windows, v0.60.0, K168) is
+ *                 long and runs only where `SK_FIT_PROOF` is set: the sweep workflow's `fit` job
+ *                 and nightly, never in a pull request's `showcase` job.
  *                 ./showcase/global-setup.ts deletes the
  *                 previous run's screens first, so they never pile up (DECISIONS K16); the
  *                 folder is git-ignored and never committed. CI runs it on every PR (job
@@ -28,6 +31,7 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './showcase',
   testMatch: '*.spec.ts',
+  testIgnore: process.env['SK_FIT_PROOF'] === undefined ? '**/fitGuarantee.spec.ts' : [],
   globalSetup: './showcase/global-setup.ts',
   fullyParallel: true,
   forbidOnly: process.env['CI'] !== undefined,

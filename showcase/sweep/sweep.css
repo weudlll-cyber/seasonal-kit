@@ -95,3 +95,56 @@ body {
   overflow: hidden;
   font-size: 16px;
 }
+
+/* The fitted test screen (./Fitted.tsx): a box that clips, as a game's does, holding the fitted root;
+   every size is the fit's scale times a kit token. */
+.sweep-box {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sweep-fitted {
+  display: grid;
+  gap: calc(var(--fit, 1) * var(--sk-space-2));
+  padding: calc(var(--fit, 1) * var(--sk-space-3));
+  font-size: var(--sk-fit-font-size-body);
+}
+
+.sweep-fitted h1 {
+  margin: 0;
+  font-size: var(--sk-fit-font-size-title);
+}
+
+.sweep-fit-lead {
+  margin: 0;
+  font-size: var(--sk-fit-font-size-lead);
+}
+
+.sweep-fit-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: calc(var(--fit, 1) * var(--sk-space-2));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sweep-fit-cards li {
+  display: grid;
+  gap: calc(var(--fit, 1) * var(--sk-space-1));
+  justify-items: start;
+  padding: calc(var(--fit, 1) * var(--sk-space-2));
+  border-radius: var(--sk-radius-card);
+  background: var(--sk-color-card);
+}
+
+.sweep-fit-cards h2 {
+  margin: 0;
+  font-size: var(--sk-fit-font-size-lead);
+}
+
+.sweep-fit-cards p {
+  margin: 0;
+  font-size: var(--sk-fit-font-size-small);
+}

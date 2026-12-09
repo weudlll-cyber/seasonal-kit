@@ -84,7 +84,27 @@ When: only when the change touches what that spec checks; never the whole suite 
 showcase into `showcase/dist/` and serves it on port 4317 (`strictPort`: a preview still running on 4317
 stops it; on Windows its Vite child outlives a stopped task, so find the process on the port and stop it
 by its PID). Chromium only (`playwright.config.ts`). Time: about a minute. Output: a failure prints the
-assertion and the spec line; its trace and pictures go to `test-results/` (git-ignored). Not yet verified.
+assertion and the spec line; its trace and pictures go to `test-results/` (git-ignored). Verified 2026-12-09.
+
+A change to the fit or the view marks reaches every spec that sets `html { font-size }` by a style tag
+(`resultBox`, `sheet`, `strip`, `testing`): since v0.60.0 the marks follow such a font, so those specs are
+the phone layout at 32 px. Run them with the change (`pnpm exec playwright test showcase/resultBox.spec.ts
+showcase/sheet.spec.ts showcase/strip.spec.ts showcase/testing.spec.ts --reporter=dot`) before the first push.
+
+If Playwright's server stops with "Found another Vite preview process for this project (PID n)" and nothing
+listens on 4317 (`netstat -ano -p tcp > logs/netstat.txt`, then search the file for `:4317`), the lock is stale
+(Windows reuses the PID for another process): delete the lock file under `node_modules/.vite/lock/` and run again.
+Verified 2026-12-09.
+
+The fit's proof (K168) is left out of every run unless `SK_FIT_PROOF` is set; one command, as Git Bash takes a
+prefixed variable:
+
+    SK_FIT_PROOF=1 pnpm exec playwright test showcase/fitGuarantee.spec.ts --reporter=dot > logs/fit-proof.log 2>&1
+
+When: only when the fit, the view marks, the bars or the dock change; GitHub's sweep workflow (job `fit`) and the
+nightly run it. Time: under a minute (23 windows, 7 workers). Output: read the log's tail, `grep` it for
+`Expected` and `Received`. Verified 2026-12-09. A debugging spec that prints boxes in the page is the fastest way to
+see why a fit chose a scale: write one in `showcase/`, run it with `--reporter=line`, delete it.
 
 **The showcase to look at**
 

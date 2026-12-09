@@ -28,6 +28,7 @@ const CLEAN = {
   smallTargets: [],
   overlaps: [],
   clippedFits: [],
+  fitScrolls: [],
   textSizes: [],
 };
 

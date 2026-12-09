@@ -1005,6 +1005,17 @@ keeps a valid `x-acting-user-figure` as `figure` and signs a member with an inva
 (on Windows) and were deleted afterwards. The release asset's checksum is again
 `69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`: the ops bundle did not change.
 
+## v0.59.0, with pnpm and npm (2026-12-09, the tag itself)
+
+Two scratch consumers in the system's temp folder, one with pnpm 12.14.0 and one with npm, both with
+`ignore-scripts=true`, installed `#v0.59.0` (merge `927cde9`) with React 19.3.1 and Vite 8.4.1 and ran a script
+against the installed package: the version is 0.59.0; `readView(1280, 720, 16).view` is `desktop`, at a root
+font of 32 it is `phone` with the marks `data-sk-under-640`, `data-sk-low-strip` and `data-sk-low-sheet`;
+`SWITCH_REM.phoneWidth` is 56.25; `dist/viewMarks.d.ts` declares `readView`; `css/shell.css` has no media query
+on a width, height or orientation and `css/bar.css` switches on `html[data-sk-view='phone']`; `useDockView` is
+a function of `@seasonal/kit/react` (`useViewMarks` is not exported). Both passed (on Windows) and were
+deleted afterwards. A TypeScript typecheck in the consumers was not run (an import-and-assert script only).
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

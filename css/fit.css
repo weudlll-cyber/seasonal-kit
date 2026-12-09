@@ -31,10 +31,19 @@
  *                 larger token (small at body, body at lead, lead at title, title at the ceiling
  *                 times itself), so text never outgrows its place in the scale; below 1 nothing
  *                 changes. No game writes a text cap of its own (K14).
+ *                 Since v0.60.0 (K168) `--sk-bar-scale`, max(1, the fit) up to the ceiling, is what
+ *                 the kit's bar, game bar and phase ./bar.css grow by above 1: on a fitted root from
+ *                 its own `--fit`, on the page from the fit of the screen that fills it
+ *                 (`--sk-fit-page`, src/fitPage.ts), since a bar is usually beside the fitted root,
+ *                 not in it. A fitted root marked `data-sk-fit="scroll"` (src/fitScroll.ts, the
+ *                 last resort at the floor) scrolls as a whole whatever `overflow` a game gave it,
+ *                 with the kit's thin scrollbar and "More below" (./scroll-box.css).
  * Source:         seasonal-mini-games apps/web/src/round/roundIntro.css, closest.css,
  *                 resultClosest.css at 866df03 (O111's floors); seasonal-bingo-royale
  *                 apps/web/src/minTextSize.test.ts at a43209a (14 px)
  */
+
+@import './scroll-box.css';
 
 :root,
 [data-sk-game] {
@@ -48,6 +57,22 @@
   --sk-min-target: 24px;
   /* The largest scale a fit reaches (src/fit.ts `FIT_FLOORS.ceiling`, K158). */
   --sk-fit-ceiling: 1.5;
+}
+
+/* What the bars grow by (since v0.60.0, K168): 1 below a fit of 1, the fit above it, never past the
+   ceiling. On the page from the fit of the screen that fills it, on a fitted root from its own. */
+:root {
+  --sk-bar-scale: min(var(--sk-fit-ceiling), max(1, var(--sk-fit-page, 1)));
+}
+
+[data-sk-fit-scale] {
+  --sk-bar-scale: min(var(--sk-fit-ceiling), max(1, var(--fit, 1)));
+}
+
+/* The last resort (since v0.60.0, K168): at its floor the screen is still over its box, so the
+   box scrolls as a whole and nothing is cut, whatever `overflow` the game gave it. */
+[data-sk-fit='scroll'] {
+  overflow-y: auto !important;
 }
 
 /* The four text sizes at the screen's scale (since v0.49.0). Declared on the fitted root so that

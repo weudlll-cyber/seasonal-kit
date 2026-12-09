@@ -53,8 +53,11 @@ function textTokens(parent: Element = document.body): number[] {
 // rules make of them (../../css/fit.css).
 function allowedSizes(el: Element, tokens: readonly number[]): number[] {
   const root = el.closest('[data-sk-fit-scale]');
-  const scale = Number(root?.getAttribute('data-sk-fit-scale') ?? 1);
-  if (root === null || !Number.isFinite(scale) || scale === 1) return [...tokens];
+  // Outside a fitted root (the kit's bars) the scale is the page's fit, `--sk-fit-page` on <html>
+  // (../fitPage.ts, since v0.60.0).
+  const page = getComputedStyle(document.documentElement).getPropertyValue('--sk-fit-page');
+  const scale = root === null ? parseFloat(page) : Number(root.getAttribute('data-sk-fit-scale'));
+  if (!Number.isFinite(scale) || scale === 1) return [...tokens];
   // Below 1 the token times the scale; above 1 (since v0.58.0, K158) the same, but never past the
   // next larger token (the title's is the ceiling's): css/fit.css `--sk-fit-font-size-*`.
   const scaled = tokens.map((size, i) => Math.min(size * scale, tokens[i + 1] ?? Infinity));

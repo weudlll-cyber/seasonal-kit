@@ -16,6 +16,8 @@ applies it.
 - **The stand-in website sends a figure** (K161). Its authorize answer carries `X-Acting-User-Figure` for every
   member: one fixed figure per role, members cycling through four by id; `StandInMember.figure` overrides it.
 
+- **`BackToCall` takes `callLabel`** (K162), the link's words; default "Back to the call". Bingo passes "Join the call" (owner choice of 2026-12-08).
+
 ### Changed
 
 - **One property for the docked strip's height at every desktop height** (K159; Bingo wishes 5 and c, Mini

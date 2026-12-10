@@ -32,6 +32,9 @@ export type Theme = 'light' | 'dark';
 export interface Size {
   readonly width: number;
   readonly height: number;
+  // The device pixel ratio the window has (a display scale of 150 % is 1.5); 1 where not given. Only
+  // the compare tool's pictures use it (./compareCapture, since v0.60.2).
+  readonly scale?: number;
 }
 
 export const DESKTOP: Size = { width: 1280, height: 800 };

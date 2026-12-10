@@ -43,11 +43,35 @@ import { setupGroups, unitsOf } from './sweepShare.js';
 export const COMPARE_INSTANT = '2026-01-15T12:00:00.000Z';
 // The colour an element marked `data-sk-volatile` is painted over with (since v0.52.1).
 const MASK_COLOUR = '#ff00ff';
-// The two sizes of a comparison (K140): a desktop and a phone, at the normal font.
+// The sizes of a comparison (K140): a desktop and a phone, at the normal font, and since v0.60.2 the
+// owner's two windows (rule of 2026-12-09): 1920 x 1080 and 1920 x 1200 screens at a display scale of
+// 150 %, which are 1280 x 630 and 1279 x 663 CSS px at a device pixel ratio of 1.5.
 export const COMPARE_SIZES = [
     { width: 1920, height: 950 },
     { width: 390, height: 844 },
+    { width: 1280, height: 630, scale: 1.5 },
+    { width: 1279, height: 663, scale: 1.5 },
 ];
+// The CDP session that holds a page's pixel ratio: an emulation ends with the session that set it.
+const sessions = new WeakMap();
+// The window's size, at its pixel ratio. Playwright's own `setViewportSize` puts the context's ratio
+// back, so a ratio of 1.5 is set after it, by the protocol (Chromium); a size at 1 needs nothing.
+async function resize(page, size, height = size.height) {
+    await page.setViewportSize({ width: size.width, height });
+    const scale = size.scale ?? 1;
+    const held = sessions.get(page);
+    // A size at 1 needs nothing until the page has had a ratio set; then the ratio is set back to 1.
+    if (scale === 1 && held === undefined)
+        return;
+    const session = held ?? page.context().newCDPSession(page);
+    sessions.set(page, session);
+    await (await session).send('Emulation.setDeviceMetricsOverride', {
+        width: size.width,
+        height,
+        deviceScaleFactor: scale,
+        mobile: false,
+    });
+}
 const sizeName = (size) => `${String(size.width)}x${String(size.height)}`;
 const fileOf = (screen, size) => `${screen
     .toLowerCase()
@@ -55,7 +79,7 @@ const fileOf = (screen, size) => `${screen
     .replace(/^-|-$/g, '')}__${sizeName(size)}.png`;
 async function look(page, screen, size, idleMs) {
     await page.clock.setFixedTime(new Date(COMPARE_INSTANT));
-    await page.setViewportSize(size);
+    await resize(page, size);
     // The requests of the screen are counted from before it opens.
     const network = watchNetwork(page);
     try {
@@ -74,8 +98,8 @@ async function settle(page, screen, size, dataArrived) {
     });
     await applyTheme(page, 'light');
     // A pixel off the height and back: parts that measure on a resize measure again.
-    await page.setViewportSize({ ...size, height: size.height - 1 });
-    await page.setViewportSize(size);
+    await resize(page, size, size.height - 1);
+    await resize(page, size);
     // What the screen fetches after it opened is on it before the first picture (since v0.53.0).
     await dataArrived();
     await motionEnded(page, screen.intendedMotion ?? []);

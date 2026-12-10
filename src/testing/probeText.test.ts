@@ -45,8 +45,13 @@ beforeAll(() => {
     const asked = /var\((--[\w-]+)\)/.exec((el as HTMLElement).style.fontSize)?.[1];
     // A box around the measuring one may set its own text floor (`data-floor`).
     const local = asked === '--sk-floor-text' ? el.parentElement?.getAttribute('data-floor') : null;
-    const px =
-      asked === undefined ? (el.getAttribute('data-px') ?? '16') : (local ?? tokens[asked] ?? '');
+    // The probe's box for the bars' scale: 1000 px times `--sk-bar-scale`, 1 where the page sets none.
+    const bar = (el as HTMLElement).style.fontSize.includes('--sk-bar-scale');
+    const px = bar
+      ? String(Number(tokens['--sk-bar-scale'] ?? 1) * 1000)
+      : asked === undefined
+        ? (el.getAttribute('data-px') ?? '16')
+        : (local ?? tokens[asked] ?? '');
     const { overflowX, overflowY, textOverflow, position, display } = real(el);
     return {
       overflowX,
@@ -151,6 +156,34 @@ describe('a fitted root grown above 1 (v0.58.0, K158)', () => {
   it('names a size past that, as the uncapped one would be', () => {
     expect(read(grown(text('24')))).toEqual(['p "words" 24px']);
     expect(read(grown(text('21')))).toEqual(['p "words" 21px']);
+  });
+});
+
+describe('the kit’s bars grown by --sk-bar-scale (v0.60.2)', () => {
+  const bar = (scale: string, inside: string): string => {
+    tokens = { ...TOKENS, '--sk-bar-scale': scale };
+    return `<header class="sk-header"><div>${inside}</div></header>`;
+  };
+
+  it('passes each token times the bars’ scale, never past the next larger one', () => {
+    // At 1.1: small 15.4, body 17.6, lead 22, title 46.46.
+    expect(read(bar('1.1', text('15.4') + text('17.6') + text('22') + text('46.46')))).toEqual([]);
+    // At 1.5: small 21 is past body, so 16; body 24 is past lead, so 20; lead 30.
+    expect(read(bar('1.5', text('16') + text('20') + text('30')))).toEqual([]);
+  });
+
+  it('passes the scale a header took of its own, between 1 and the page’s', () => {
+    expect(read(bar('1.13', text('18.08')))).toEqual([]);
+  });
+
+  it('names a size that is none of these', () => {
+    expect(read(bar('1.1', text('19')))).toEqual(['p "words" 19px']);
+    expect(read(bar('1.5', text('24')))).toEqual(['p "words" 24px']);
+  });
+
+  it('gives nothing more where the page sets no bar scale', () => {
+    tokens = TOKENS;
+    expect(read(text('17.6'))).toEqual(['p "words" 17.6px']);
   });
 });
 

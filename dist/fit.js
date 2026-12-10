@@ -22,6 +22,9 @@
  *                 `data-sk-fit="fit"` or, at its floor and still over, `"scroll"` (./fitScroll: the
  *                 box scrolls as a whole), and it publishes its scale for the bars beside it
  *                 (./fitPage).
+ *                 Since v0.60.2 the search itself (`settle`, `nextScale`) is ./fitSettle, whose result is
+ *                 the largest scale of a fixed grid, and when a notification asks for a new fitting
+ *                 (and how often the fit's own echoes may) is ./fitFollow; both are exported from here.
  *                 `FIT_FLOORS` holds each game's floors and ceiling: one set for every game, with no
  *                 value of a game's own (the owner, 2026-11-30, DECISIONS K14); the lookup by game
  *                 stays, so callers need no change. tests/fit-floors.test.ts keeps the entries equal and
@@ -33,10 +36,12 @@
  *                 apps/web/src/minTextSize.test.ts at a43209a.
  * Spec:           Mini Games DECISIONS O111; Bingo docs/concepts/fit-audit.md; kit DECISIONS K14
  */
-import { measure, ROUNDING_PX } from './fitMeasure.js';
-import { announceFit, publishFit, retractFit } from './fitPage.js';
-import { clearFit, markFit } from './fitScroll.js';
+import { retractFit } from './fitPage.js';
+import { follow } from './fitFollow.js';
+import { clearFit } from './fitScroll.js';
+import { settle } from './fitSettle.js';
 import { watchView } from './viewMarks.js';
+export { nextScale, settle } from './fitSettle.js';
 // WCAG 2.5.8 (AA): every pointer target in every game is at least 24 × 24 CSS px, or has that
 // much room around it (DECISIONS K33, since v0.11.0). The 44 px touch-target floor below stays;
 // this is the least any target anywhere may be. ../css/fit.css has it as `--sk-min-target`; the
@@ -62,41 +67,6 @@ export const FIT_FLOORS = {
     'seasonal-party': FLOORS,
     cases: FLOORS,
 };
-// The passes of one fitting after the first measurement: each halves the gap left.
-const PASSES = 7;
-// Tolerances, all from Mini Games' useFit.ts (866df03), named since v0.10.1:
-// - ROUNDING_PX (./fitMeasure, since v0.60.0, K168): the room kept back. Fitting means at most this
-//   much less than the box, so the content is never one pixel over it. It used to be 0.5 px over.
-// - UNDER_BY: how far below the proportional scale the first guess stays, so it lands inside
-//   rather than on the edge.
-const UNDER_BY = 0.005;
-// - SCALE_STEP: scales are kept to three decimals (a 1000th), finer than a pixel at any size.
-const SCALE_STEP = 1000;
-// - CLOSE_ENOUGH: the search stops once the largest fitting and the smallest failing scale are
-//   within 1 % (a few pixels at most).
-const CLOSE_ENOUGH = 0.01;
-const rounded = (scale) => Math.round(scale * SCALE_STEP) / SCALE_STEP;
-// Whether the fixed parts fit: within the room less the rounding, or, with no room at all (a
-// test's DOM), taking none.
-const fitsIn = (used, room) => used <= Math.max(room - ROUNDING_PX, 0);
-// The scale on the root and, where the root fills the page, on the page for the bars beside it
-// (their growth changes the room, so each tried scale is published too).
-function setScale(root, box, scale) {
-    root.style.setProperty('--fit', String(scale));
-    publishFit(root, box, scale);
-}
-// Whether the content is over the box at all, by the box's own size, not the margin of `fitsIn`:
-// only a screen that is still over at its floor scrolls (K168).
-const overflows = ({ used, room }) => room > 0 && used > room;
-// The next scale from one measurement: the fixed parts took `used` pixels of `room` at the
-// scale `current`; they shrink about in proportion, so the largest scale ≤ 1 that fits, a
-// little under it to stay inside (never below the floor). Already fitting: `current` stays.
-export function nextScale(current, used, room, floor) {
-    if (fitsIn(used, room) || used <= 0 || room <= 0)
-        return current;
-    const next = Math.min(1, (current * room) / used) - UNDER_BY;
-    return Math.max(floor, rounded(next));
-}
 // The box the screen's fixed parts must fit: the root itself when it clips or scrolls, else
 // the nearest such ancestor.
 export function boxOf(root) {
@@ -107,110 +77,46 @@ export function boxOf(root) {
     }
     return document.documentElement;
 }
-// One fitting, from 1 every time. Without room at 1: a proportional first guess, then halving the
-// gap between the largest scale found to fit and the smallest found not to, so the result is the
-// largest that fits (within 1 %) also where some sizes do not shrink. With room at 1 and a ceiling
-// above it (`grow`, since v0.58.0): the ceiling if that fits, else the same halving between 1 and
-// the ceiling. At most nine measurements.
-export function settle(root, box, floor, ceiling = 1) {
-    const fits = (scale) => {
-        setScale(root, box, scale);
-        const { used, room } = measure(root, box);
-        return fitsIn(used, room);
-    };
-    // A new fitting starts clean: no mark of the last one, no scrollbar in the box's size.
-    clearFit(root, box);
-    let scale = 1;
-    // A floor and a ceiling of 1 mean a screen that never changes: nothing is measured for it.
-    if (floor < 1 || ceiling > 1) {
-        if (fits(1)) {
-            scale = ceiling > 1 ? largestFitting(fits, 1, ceiling) : 1;
-        }
-        else if (floor < 1) {
-            const first = measure(root, box);
-            scale = largestFitting(fits, floor, 1, nextScale(1, first.used, first.room, floor));
-        }
-    }
-    setScale(root, box, scale);
-    root.dataset['skFitScale'] = String(scale);
-    markFit(root, box, overflows(measure(root, box)));
-    announceFit();
-    return scale;
-}
-// The largest scale in [low, high] at which `fits` holds, to within 1 %, where `low` is known to
-// fit (an assumption of the shrinking search: the floor is taken as fitting) and `high` is tried
-// first (the ceiling when growing) unless a first guess is given.
-function largestFitting(fits, low, high, first) {
-    // Growing: the whole range fits when its top does; a first guess is the shrinking search's.
-    if (first === undefined && fits(high))
-        return high;
-    let [fit, over] = [low, high];
-    let guess = first ?? rounded((low + high) / 2);
-    for (let pass = 0; pass < PASSES && over - fit > CLOSE_ENOUGH; pass += 1) {
-        if (fits(guess))
-            fit = guess;
-        else
-            over = guess;
-        guess = rounded((fit + over) / 2);
-    }
-    return fit;
-}
-const sizeOf = (box) => `${String(box.clientWidth)}x${String(box.clientHeight)}`;
 // Fits the screen now and again on each new size of its box or of the visual viewport (a
-// phone's keyboard), and, with `afterFonts`, once web fonts have loaded; the scale's own change
-// of the root's height is not watched. Returns the stop. `self`: the root fills a height of its
-// own, so its own box is the one to fit.
+// phone's keyboard), and, with `afterFonts`, once web fonts have loaded. A size the fitting itself
+// gave the box is not a reason to fit again, and the echoes of one fitting are bounded (./fitFollow).
+// Returns the stop. `self`: the root fills a height of its own, so its own box is the one to fit.
 export function watchFit(root, game, self = false, options = {}) {
     const { scale: floor, ceiling: top } = FIT_FLOORS[game];
     const ceiling = options.grow === false ? 1 : top;
     // A mark of a fitting that was not stopped would make the root its own box.
     clearFit(root, root);
     const box = self ? root : boxOf(root);
-    let frame = 0;
+    const fitting = follow(box, () => settle(root, box, floor, ceiling));
     let live = true;
-    // Always in the next frame, never inside the observer's or the font set's own delivery.
-    const later = () => {
-        cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(() => {
-            settle(root, box, floor, ceiling);
-        });
-    };
     // The same marks and notifications as the layout's (./viewMarks): the first fitting measures the
     // page in its view, and a change of the root font size fits again (K168). The first call of the
     // listener is the watch's own start.
     let started = false;
     const stopView = watchView(() => {
         if (started)
-            later();
+            fitting.reason();
     });
-    settle(root, box, floor, ceiling);
+    fitting.fit();
     started = true;
-    let size = sizeOf(box);
-    const resized = () => {
-        const now = sizeOf(box);
-        if (now === size)
-            return;
-        size = now;
-        later();
-    };
     // Browsers only; a test's DOM may have no ResizeObserver.
-    const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(resized);
+    const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fitting.resized);
     watch?.observe(box);
-    window.visualViewport?.addEventListener('resize', resized);
+    window.visualViewport?.addEventListener('resize', fitting.viewport);
     // Undefined in a DOM without a font set; a late font changes the text, not the box's size, so
     // this fits again whatever the size is.
     const fonts = options.afterFonts === true ? document.fonts : undefined;
-    fonts?.addEventListener('loadingdone', later);
+    fonts?.addEventListener('loadingdone', fitting.reason);
     void fonts?.ready.then(() => {
         if (live)
-            later();
+            fitting.reason();
     });
     return () => {
         live = false;
-        cancelAnimationFrame(frame);
+        fitting.cancel();
         watch?.disconnect();
-        window.visualViewport?.removeEventListener('resize', resized);
-        fonts?.removeEventListener('loadingdone', later);
+        window.visualViewport?.removeEventListener('resize', fitting.viewport);
+        fonts?.removeEventListener('loadingdone', fitting.reason);
         stopView();
         clearFit(root, box);
         retractFit(root);

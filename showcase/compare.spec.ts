@@ -7,7 +7,10 @@
  *                 the changed area outlined in one side-by-side image; a running clock is not
  *                 comparable, with the reason, never changed; a screen that does not open is not
  *                 comparable; a screen's setup runs once per size where asked; only the screens
- *                 given are taken, at 1920x950 and 390x844 and a 16 px root font. Since v0.52.1
+ *                 given are taken, at 1920x950, 390x844 and, since v0.60.2, the owner's two
+ *                 windows 1280x630 and 1279x663 at a device pixel ratio of 1.5 (the page has that ratio; the pictures are
+ *                 their CSS size, and a size after them is at 1 again), and a 16 px root font.
+ *                 Since v0.52.1
  *                 time stands still (a `Date.now()` clock is unchanged), a `data-sk-volatile`
  *                 element is masked, and a second call into one folder adds to it. Everything is
  *                 written to a folder of this test's own, which is deleted at the end.
@@ -71,35 +74,29 @@ test('the same screen twice is unchanged, a moved box is changed and outlined, a
   const before = await captureScreens(page, [box(40), clock, broken], { out: oldDir, ...quick });
   await captureScreens(page, [box(240), clock, broken], { out: newDir, ...quick });
   await captureScreens(page, [box(40)], { out: same, ...quick });
-  // Two sizes for each screen, at the sizes of the comparison.
-  expect(COMPARE_SIZES.map((s) => `${String(s.width)}x${String(s.height)}`)).toEqual([
-    '1920x950',
-    '390x844',
-  ]);
-  expect(before.map((e) => `${e.screen} @ ${e.size}`)).toEqual([
-    'The box @ 1920x950',
-    'The box @ 390x844',
-    'The clock @ 1920x950',
-    'The clock @ 390x844',
-    'The broken one @ 1920x950',
-    'The broken one @ 390x844',
-  ]);
+  // Four sizes for each screen, at the sizes of the comparison.
+  const sizes = ['1920x950', '390x844', '1280x630', '1279x663'];
+  expect(COMPARE_SIZES.map((s) => `${String(s.width)}x${String(s.height)}`)).toEqual(sizes);
+  expect(before.map((e) => `${e.screen} @ ${e.size}`)).toEqual(
+    ['The box', 'The clock', 'The broken one'].flatMap((n) => sizes.map((z) => `${n} @ ${z}`)),
+  );
+  // The pictures are the window's CSS size, the owner's windows' included.
+  const width = (file: string): number => decodePng(readFileSync(join(oldDir, file))).width;
+  expect(sizes.map((z) => width(`the-box__${z}.png`))).toEqual([1920, 390, 1280, 1279]);
+
   // The same screen against itself: nothing changed.
   expect(compareCaptures(oldDir, same, join(base, 'unchanged'), meta).changed).toEqual([]);
 
   const result = compareCaptures(oldDir, newDir, out, meta);
-  expect(result.changed.map((v) => `${v.screen} @ ${v.size}`)).toEqual([
-    'The box @ 1920x950',
-    'The box @ 390x844',
-  ]);
+  expect(result.changed.map((v) => `${v.screen} @ ${v.size}`)).toEqual(
+    sizes.map((z) => `The box @ ${z}`),
+  );
   expect(result.notComparable.map((v) => v.screen)).toEqual([
-    'The clock',
-    'The clock',
-    'The broken one',
-    'The broken one',
+    ...sizes.map(() => 'The clock'),
+    ...sizes.map(() => 'The broken one'),
   ]);
   expect(result.notComparable[0]?.reason).toContain('changes by itself');
-  expect(result.notComparable[2]?.reason).toBe('it did not open: no such page');
+  expect(result.notComparable[4]?.reason).toBe('it did not open: no such page');
   // The side-by-side picture: old and new, the changed area outlined in magenta.
   const both = decodePng(readFileSync(join(out, 'changed', 'the-box__1920x950.png')));
   expect(both.width).toBe(1920 * 2 + 24);
@@ -126,9 +123,32 @@ const dated: SweepScreen = {
     ),
 };
 
+// The window's pixel ratio when the screen opened: the owner's two windows are taken at 1.5, and the
+// size after them (the next screen's first) at 1 again.
+test('the owner’s two windows are at a device pixel ratio of 1.5, the others at 1', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const ratios: number[] = [];
+  const watched = (name: string): SweepScreen => ({
+    ...box(10),
+    name,
+    open: async (p) => {
+      await box(10).open(p);
+      ratios.push(await p.evaluate(() => devicePixelRatio));
+    },
+  });
+  await captureScreens(page, [watched('One'), watched('Two')], {
+    out: join(base, 'ratio'),
+    settleMs: 50,
+  });
+  expect(ratios).toEqual([1, 1, 1.5, 1.5, 1, 1, 1.5, 1.5]);
+});
+
 test('time stands still, a volatile element is masked, and a second call adds to the folder', async ({
   page,
 }) => {
+  test.setTimeout(120_000);
   const [one, two] = [join(base, 'time-1'), join(base, 'time-2')] as const;
   const quick = { settleMs: 300 };
   const first = await captureScreens(page, [dated], { out: one, ...quick });
@@ -142,7 +162,7 @@ test('time stands still, a volatile element is masked, and a second call adds to
   const names = (
     JSON.parse(readFileSync(join(one, 'captures.json'), 'utf8')) as { screen: string }[]
   ).map((e) => e.screen);
-  expect(names).toEqual(['Dated', 'Dated', 'Other', 'Other']);
+  expect(names).toEqual([...Array<string>(4).fill('Dated'), ...Array<string>(4).fill('Other')]);
   await expect(captureScreens(page, [dated], { out: one, ...quick })).rejects.toThrow(
     'screen names given twice: Dated',
   );
@@ -165,7 +185,7 @@ test('data that arrives after the screen opened is on it before the first pictur
   };
   const out = join(base, 'late');
   const entries = await captureScreens(page, [board], { out, settleMs: 300 });
-  expect(entries.map((e) => e.notComparable)).toEqual([undefined, undefined]);
+  expect(entries.map((e) => e.notComparable)).toEqual([undefined, undefined, undefined, undefined]);
   const shot = decodePng(readFileSync(join(out, 'board__1920x950.png')));
   // The rows are painted: without the wait the picture is the empty white page.
   const dark = [...shot.data].filter((v, i) => i % 4 === 0 && v < 100).length;
@@ -186,6 +206,6 @@ test('a setup runs once for each size where asked, and no screens at all is refu
     },
   };
   await captureScreens(page, [screen], { out: join(base, 'setup'), settleMs: 50 });
-  expect(sizes).toHaveLength(2);
+  expect(sizes).toHaveLength(4);
   await expect(captureScreens(page, [], { out: join(base, 'none') })).rejects.toThrow('no screens');
 });

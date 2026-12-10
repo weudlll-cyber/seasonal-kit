@@ -85,3 +85,4 @@ itself names the hash); what a version changes is in the
 | v0.59.0 | 2026-12-09 | merge of #160 | every shared switch point in root-font steps, marks on `<html>` (K167)                                                                                                              |
 | v0.60.0 | 2026-12-09 | merge of #161 | the fit's guarantee for every game (K168)                                                                                                                                           |
 | v0.60.1 | 2026-12-10 | merge of #162 | the app header grows with the page's fit too (K168), the kit's sizes frozen                                                                                                         |
+| v0.60.2 | 2026-12-10 | merge of #163 | defects of the fit's guarantee (K168): a layout that fills its box, a monotone scale, no refit loop, the probe and the bars, sk-compare's 150 % windows                             |

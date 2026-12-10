@@ -31,7 +31,7 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './showcase',
   testMatch: '*.spec.ts',
-  testIgnore: process.env['SK_FIT_PROOF'] === undefined ? '**/fitGuarantee.spec.ts' : [],
+  testIgnore: process.env['SK_FIT_PROOF'] === undefined ? '**/fitGuarantee*.spec.ts' : [],
   globalSetup: './showcase/global-setup.ts',
   fullyParallel: true,
   forbidOnly: process.env['CI'] !== undefined,

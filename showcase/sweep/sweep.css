@@ -111,6 +111,13 @@ body {
   font-size: var(--sk-fit-font-size-body);
 }
 
+/* The root fills its box and its last row takes what is left (a stretching layout, v0.60.2). */
+.sweep-fitted-fill {
+  height: 100%;
+  box-sizing: border-box;
+  grid-template-rows: auto auto 1fr;
+}
+
 .sweep-fitted h1 {
   margin: 0;
   font-size: var(--sk-fit-font-size-title);

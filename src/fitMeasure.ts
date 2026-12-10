@@ -13,7 +13,14 @@
  *                 design (`overflow-x` other than visible) counts by its own box, not by its content.
  *                 Since v0.60.0 the root's own padding and border after its last part count too, where
  *                 the root is not the box (content is never one pixel over the box, K168).
- *                 Used by ./fit `settle`.
+ *                 Since v0.60.2 a part that reaches the box's bottom edge (from the pixel kept back
+ *                 to half a pixel past it) may only be stretched to it, as a grid or flex is that
+ *                 takes the height the docked strip leaves (K127): such a part is as high as the
+ *                 box whatever the scale, so it would never fit. It is measured at its natural
+ *                 height instead (its stretch, height and flex turned off for the measure, then put
+ *                 back): what counts is content that does not fit. A part past the edge is over
+ *                 as it is.
+ *                 Used by ./fitSettle `settle`.
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (the height, moved here
  *                 from ./fit in v0.58.0); the width is new (Bingo wish 2, 2026-12-09).
  */
@@ -64,6 +71,47 @@ function reach(part: Element, right: number, left: number): number {
   return Math.max(right, left + part.scrollWidth);
 }
 
+// How far past the content's bottom edge a part may end and still be taken as flush with it: the
+// box's height is a whole number where the layout's is a fraction (a zoom, a display scale of 150 %).
+const FLUSH_PX = 0.5;
+
+// What turns a part's stretch off: its own height, a flex grow and a grid's or flex's stretch.
+const UNSTRETCH: ReadonlyArray<readonly [string, string]> = [
+  ['height', 'auto'],
+  ['min-height', '0'],
+  ['flex', 'none'],
+  ['align-self', 'start'],
+];
+
+// How far a part reaches down: its bottom and what a clipping box in it has hidden. A part that
+// ends flush with the box's bottom edge is measured at the height its content needs, as it would be
+// were it not stretched (v0.60.2, K168); the style it was given is put back at once.
+function reachDown(part: Element, r: DOMRect, edge: number): number {
+  const bottom = r.bottom + hidden(part);
+  if (
+    !(part instanceof HTMLElement) ||
+    r.bottom <= edge - ROUNDING_PX ||
+    r.bottom > edge + FLUSH_PX
+  ) {
+    return bottom;
+  }
+  const { style } = part;
+  const kept = UNSTRETCH.map(([name]): [string, string, string] => [
+    name,
+    style.getPropertyValue(name),
+    style.getPropertyPriority(name),
+  ]);
+  for (const [name, value] of UNSTRETCH) style.setProperty(name, value, 'important');
+  try {
+    return r.top + part.getBoundingClientRect().height + hidden(part);
+  } finally {
+    for (const [name, value, priority] of kept) {
+      if (value === '') style.removeProperty(name);
+      else style.setProperty(name, value, priority);
+    }
+  }
+}
+
 export interface Fitting {
   readonly used: number;
   readonly room: number;
@@ -92,18 +140,20 @@ export function measure(root: HTMLElement, box: HTMLElement): Fitting {
   const top = b.top + box.clientTop - box.scrollTop;
   const left = b.left + box.clientLeft - box.scrollLeft;
   const y = { low: top, high: top, near: left, far: left };
-  for (const part of parts) {
-    const r = part.getBoundingClientRect();
-    y.low = Math.min(y.low, r.top);
-    y.high = Math.max(y.high, r.bottom + hidden(part));
-    y.near = Math.min(y.near, r.left);
-    y.far = Math.max(y.far, reach(part, r.right, r.left));
-  }
   const style = getComputedStyle(box);
   // The root's own padding and border after its last part are content of the screen too (v0.60.0).
   const own = box === root ? null : getComputedStyle(root);
+  const tail = (parseFloat(style.paddingBottom) || 0) + after(own, 'Bottom');
+  const edge = top + box.clientHeight - tail;
+  for (const part of parts) {
+    const r = part.getBoundingClientRect();
+    y.low = Math.min(y.low, r.top);
+    y.high = Math.max(y.high, reachDown(part, r, edge));
+    y.near = Math.min(y.near, r.left);
+    y.far = Math.max(y.far, reach(part, r.right, r.left));
+  }
   const tall = {
-    used: y.high - y.low + (parseFloat(style.paddingBottom) || 0) + after(own, 'Bottom'),
+    used: y.high - y.low + tail,
     room: box.clientHeight,
   };
   const wide = {

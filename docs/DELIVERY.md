@@ -1055,6 +1055,21 @@ typecheck of `Probe['fitScrolls']` and `FIT_FLOORS` passed in both. Both passed 
 afterwards. The release asset's checksum is unchanged (`69701f77…3dc8`): the ops bundle did not change. CI and
 CodeQL were green on the merge commit.
 
+## v0.60.2, with pnpm and npm (2026-12-10, the tag itself)
+
+Two scratch consumers in the system's temp folder, one with pnpm 12.14.0 and one with npm 11.19.0, both with
+`ignore-scripts=true`, installed `#v0.60.2` (merge `1f0c8b3`) with React 19.3.1, Vite 8.4.1, TypeScript 5.9.3,
+`@types/react` 19.3.3, `@types/node` 22.20.7 and `@playwright/test` 1.65.2 (npm reported no `ERESOLVE`) and ran a
+script against the installed package: the version is 0.60.2; `FIT_FLOORS['mini-games']` has the ceiling 1.5;
+`dist/fitSettle` and `dist/fitFollow` exist as `.js` and `.d.ts`; `fitSettle.js` has the grid (`GRID = 0.01`),
+`fitFollow.js` the bound (`MAX_OWN = 3`), `fit.js` imports `settle` from `fitSettle` and uses `follow`;
+`fitMeasure.js` has the natural-height measure (`UNSTRETCH`, `FLUSH_PX`); `testing/probeText.js` reads
+`--sk-bar-scale`; `testing/compareCapture.js` has the owner's two windows at `scale: 1.5` (1279 x 663 among
+them) and `testing/screens.d.ts` declares `Size.scale`; `css/header.css` and `css/fit.css` keep
+`--sk-bar-scale`. A `tsc` typecheck of `Probe['fitScrolls']` and `FIT_FLOORS` passed in both. Both passed (on
+Windows) and were deleted afterwards. The release asset's checksum is unchanged (`69701f77…3dc8`): the ops bundle
+did not change. CI (run 48524759108) and CodeQL (48524758951) were green on the merge commit.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

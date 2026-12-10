@@ -22,6 +22,9 @@
  *                 `data-sk-fit="fit"` or, at its floor and still over, `"scroll"` (./fitScroll: the
  *                 box scrolls as a whole), and it publishes its scale for the bars beside it
  *                 (./fitPage).
+ *                 Since v0.60.2 the search itself (`settle`, `nextScale`) is ./fitSettle, whose result is
+ *                 the largest scale of a fixed grid, and when a notification asks for a new fitting
+ *                 (and how often the fit's own echoes may) is ./fitFollow; both are exported from here.
  *                 `FIT_FLOORS` holds each game's floors and ceiling: one set for every game, with no
  *                 value of a game's own (the owner, 2026-11-30, DECISIONS K14); the lookup by game
  *                 stays, so callers need no change. tests/fit-floors.test.ts keeps the entries equal and
@@ -33,6 +36,7 @@
  *                 apps/web/src/minTextSize.test.ts at a43209a.
  * Spec:           Mini Games DECISIONS O111; Bingo docs/concepts/fit-audit.md; kit DECISIONS K14
  */
+export { nextScale, settle } from './fitSettle.js';
 export type FitGame = 'mini-games' | 'bingo' | 'seasonal-party' | 'cases';
 export declare const MIN_POINTER_TARGET = 24;
 export interface FitFloors {
@@ -45,9 +49,7 @@ export interface FitFloors {
     readonly badge: number;
 }
 export declare const FIT_FLOORS: Readonly<Record<FitGame, FitFloors>>;
-export declare function nextScale(current: number, used: number, room: number, floor: number): number;
 export declare function boxOf(root: HTMLElement): HTMLElement;
-export declare function settle(root: HTMLElement, box: HTMLElement, floor: number, ceiling?: number): number;
 export interface FitOptions {
     readonly afterFonts?: boolean;
     readonly grow?: boolean;

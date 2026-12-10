@@ -4,6 +4,7 @@ export type Theme = 'light' | 'dark';
 export interface Size {
     readonly width: number;
     readonly height: number;
+    readonly scale?: number;
 }
 export declare const DESKTOP: Size;
 export declare const PHONE: Size;

@@ -8,7 +8,9 @@
  *                 does) holding one fitted root: a title, a lead and six cards, each a heading, two
  *                 sentences and a 44 px button. Every size is a fit token (`--sk-fit-font-size-*`,
  *                 the fit's scale times the kit's spacing), so the screen shrinks, grows and, as the
- *                 last resort, scrolls as a game's does. Never shipped.
+ *                 last resort, scrolls as a game's does. `&fill` makes the root fill its box (a grid whose
+ *                 cards row takes the height that is left, as a game's does under the docked strip, K127):
+ *                 a layout that stretches to its box must fit when its content does (v0.60.2). Never shipped.
  * Source:         new in the kit (K168).
  */
 import type { ReactElement } from 'react';
@@ -18,6 +20,7 @@ import { AppHeader, DockedScreen, GameBar, usePanels, useFitScale } from '../../
 const CARDS = ['Warm up', 'Round one', 'Final'];
 
 export function FittedScreen(): ReactElement {
+  const fill = new URLSearchParams(window.location.search).has('fill');
   const panels = usePanels<'chat' | 'players'>();
   const fitted = useFitScale<HTMLElement>('mini-games', 'fitted', false, { afterFonts: true });
   return (
@@ -50,7 +53,11 @@ export function FittedScreen(): ReactElement {
         callId={null}
       >
         <div className="sweep-box">
-          <main className="sweep-fitted" ref={fitted} data-testid="fitted">
+          <main
+            className={fill ? 'sweep-fitted sweep-fitted-fill' : 'sweep-fitted'}
+            ref={fitted}
+            data-testid="fitted"
+          >
             <h1>Winter cup</h1>
             <p className="sweep-fit-lead">Six rounds, one winner, and a prize for every player.</p>
             <ul className="sweep-fit-cards">

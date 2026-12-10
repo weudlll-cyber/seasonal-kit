@@ -1042,6 +1042,19 @@ scale 0.6; `@seasonal/kit/testing` exports `probe`, whose `probe.js` and `probe.
 afterwards. The release asset's checksum is unchanged: the ops bundle did not change. CI (run 48427121288, 5 min
 7 s) and CodeQL (48427120980) were green on the merge commit.
 
+## v0.60.1, with pnpm and npm (2026-12-10, the tag itself)
+
+Two scratch consumers in the system's temp folder, one with pnpm 12.14.0 and one with npm 11.19.0, both with
+`ignore-scripts=true`, installed `#v0.60.1` (merge `508cbb8`) with React 19.3.1, Vite 8.4.1, TypeScript 5.9.3,
+`@types/react` 19.3.3, `@types/node` 22.20.7 and `@playwright/test` 1.65.2 (npm reported no `ERESOLVE`) and ran a
+script against the installed package: the version is 0.60.1; `FIT_FLOORS['mini-games']` has the ceiling 1.5;
+`@seasonal/kit/react` exports `AppHeader`; `dist/react/useHeaderFold.js` sets `--sk-bar-scale` and
+`dist/fitPage.js` announces `sk-fit-page`; `css/header.css` and `css/header-account.css` grow by
+`var(--sk-bar-scale, 1)` and keep `min-height: var(--sk-hit-target)`; `css/fit.css` has `--sk-bar-scale`. A `tsc`
+typecheck of `Probe['fitScrolls']` and `FIT_FLOORS` passed in both. Both passed (on Windows) and were deleted
+afterwards. The release asset's checksum is unchanged (`69701f77…3dc8`): the ops bundle did not change. CI and
+CodeQL were green on the merge commit.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

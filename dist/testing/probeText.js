@@ -21,25 +21,37 @@ function textTokens(parent = document.body) {
     const sizes = ['small', 'body', 'lead', 'title'].map((name) => sizeIn(parent, `--sk-font-size-${name}`));
     return sizes.includes(0) ? [] : sizes;
 }
-// The sizes an element's text may have: the tokens, and under a fit's scale what the kit's own
-// rules make of them (../../css/fit.css).
-function allowedSizes(el, tokens) {
+// The scale the kit's bars have inside `parent`, `--sk-bar-scale` as the page resolves it there (1
+// where nothing sets it), so a header that took a scale of its own is read as it is.
+function barScale(parent) {
+    const box = document.createElement('span');
+    parent.append(box);
+    box.style.fontSize = 'calc(var(--sk-bar-scale, 1) * 1000px)';
+    const px = Number.parseFloat(getComputedStyle(box).fontSize);
+    box.remove();
+    return px / 1000;
+}
+// The sizes an element's text may have: the tokens, and under a scale what the kit's own rules make
+// of them (../../css/fit.css): the fitted root's, or outside one the page's fit, and the bars' (`bar`,
+// since v0.60.2).
+function allowedSizes(el, tokens, bar = 1) {
     const root = el.closest('[data-sk-fit-scale]');
-    // Outside a fitted root (the kit's bars) the scale is the page's fit, `--sk-fit-page` on <html>
-    // (../fitPage.ts, since v0.60.0).
+    // Outside a fitted root the scale is the page's fit, `--sk-fit-page` on <html> (../fitPage.ts,
+    // since v0.60.0).
     const page = getComputedStyle(document.documentElement).getPropertyValue('--sk-fit-page');
-    const scale = root === null ? parseFloat(page) : Number(root.getAttribute('data-sk-fit-scale'));
-    if (!Number.isFinite(scale) || scale === 1)
-        return [...tokens];
+    const own = root === null ? parseFloat(page) : Number(root.getAttribute('data-sk-fit-scale'));
+    const scales = [own, bar].filter((scale) => Number.isFinite(scale) && scale !== 1);
     // Below 1 the token times the scale; above 1 (since v0.58.0, K158) the same, but never past the
     // next larger token (the title's is the ceiling's): css/fit.css `--sk-fit-font-size-*`.
-    const scaled = tokens.map((size, i) => Math.min(size * scale, tokens[i + 1] ?? Infinity));
+    const scaled = scales.flatMap((scale) => tokens.map((size, i) => Math.min(size * scale, tokens[i + 1] ?? Infinity)));
+    if (scaled.length === 0)
+        return [...tokens];
     return [
         ...tokens,
         ...scaled,
         // The floors as the element has them: a component may set its own.
         ...scaled.map((size) => Math.max(size, sizeIn(el, '--sk-floor-text'))),
-        Math.max(scaled.at(-1) ?? 0, sizeIn(el, '--sk-floor-display')),
+        ...scales.map((_, i) => Math.max(scaled[(i + 1) * tokens.length - 1] ?? 0, sizeIn(el, '--sk-floor-display'))),
     ];
 }
 function offScaleText(b, meant = []) {
@@ -56,13 +68,14 @@ function offScaleText(b, meant = []) {
         if (!b.shown(el) || b.textBoxes(el).length === 0)
             return [];
         const parent = el.parentElement ?? document.body;
-        const tokens = byParent.get(parent) ?? textTokens(parent);
-        byParent.set(parent, tokens);
+        const seen = byParent.get(parent) ?? { tokens: textTokens(parent), bar: barScale(parent) };
+        byParent.set(parent, seen);
         const size = Number.parseFloat(getComputedStyle(el).fontSize);
-        if (allowedSizes(el, tokens).some((allowed) => Math.abs(allowed - size) <= 0.5))
+        if (allowedSizes(el, seen.tokens, seen.bar).some((allowed) => Math.abs(allowed - size) <= 0.5)) {
             return [];
+        }
         return [b.marked(el, `${b.nameOf(el)} ${String(Math.round(size * 10) / 10)}px`)];
     });
 }
 // The rule as one object, in the order the page defines its parts.
-export const TEXT = { kitSizes, sizeIn, textTokens, allowedSizes, offScaleText };
+export const TEXT = { kitSizes, sizeIn, textTokens, barScale, allowedSizes, offScaleText };

@@ -177,7 +177,7 @@ const shipped = (file: string): string =>
 // exports with them (fit.js reads its parts from the modules listed below, v0.60.0).
 const asOneScript = (file: string): string =>
   shipped(file)
-    .replace(/^import .*$/gm, '')
+    .replace(/^(import|export \{).*$/gm, '')
     .replace(/^export /gm, '');
 
 // What dist/fit.js reads, in the order it needs: the scroll marks, the page's fit, the view's marks.
@@ -188,6 +188,8 @@ const FIT_MODULES = [
   'dist/fitPage.js',
   'dist/viewMarks.js',
   'dist/fitMeasure.js',
+  'dist/fitSettle.js',
+  'dist/fitFollow.js',
   'dist/fit.js',
 ];
 

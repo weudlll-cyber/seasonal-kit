@@ -52,6 +52,8 @@ Output: one dot per test; a failure prints the test, the expected and the receiv
 
 **The repo-level tests and the whole-tree lint, once per chain**
 
+Run alone: next to other test files on a busy PC a worker can time out on its start ("Failed to start forks worker") and `tests/command-guard.test.ts` and the font-floor tests in `tests/fit-floors.test.ts` hit their 5 s; that is load, not a failure (run the files again by themselves).
+
     pnpm exec vitest run tests --reporter=dot
 
 When: once at the end of a chain of pieces, before the first push of a release: the per-file runs above miss
@@ -99,11 +101,11 @@ Verified 2026-12-09.
 The fit's proof (K168) is left out of every run unless `SK_FIT_PROOF` is set; one command, as Git Bash takes a
 prefixed variable:
 
-    SK_FIT_PROOF=1 pnpm exec playwright test showcase/fitGuarantee.spec.ts --reporter=dot > logs/fit-proof.log 2>&1
+    SK_FIT_PROOF=1 pnpm exec playwright test showcase/fitGuarantee --reporter=dot > logs/fit-proof.log 2>&1
 
 When: only when the fit, the view marks, the bars or the dock change; GitHub's sweep workflow (job `fit`) and the
 nightly run it. Time: under a minute (23 windows, 7 workers). Output: read the log's tail, `grep` it for
-`Expected` and `Received`. Verified 2026-12-09. A debugging spec that prints boxes in the page is the fastest way to
+`Expected` and `Received`. Verified 2026-12-09. The name `showcase/fitGuarantee` is a filter that takes both files, `fitGuarantee.spec.ts` and `fitGuaranteeFill.spec.ts` (v0.60.2). A debugging spec that prints boxes in the page is the fastest way to
 see why a fit chose a scale: write one in `showcase/`, run it with `--reporter=line`, delete it.
 
 **The showcase to look at**
@@ -223,6 +225,8 @@ When: nightly (`.github/workflows/knip.yml`) and before a release; never as a ch
 finding is fixed in a change of its own, or `knip.json` learns why it is none. Time: under a minute. Output:
 the unused files, exports and dependencies; exit code 1 when there are any. Verified 2026-12-09 (three unused
 exports in `src/figureBody.ts` and `src/figureHead.ts`).
+
+A one-off script that drives Playwright by hand (a debugging page) must live inside the repository (`logs/` is git-ignored): from the scratchpad it cannot resolve `@playwright/test`. `bash scripts/ops-bundle.sh vX.Y.Z <folder>` needs the folder to exist already (`mkdir` it first). Verified 2026-12-10.
 
 **The release** follows [RELEASING.md](RELEASING.md) step by step: version, CHANGELOG, `pnpm build` and
 `dist/`, the PR, `gh pr merge --merge --delete-branch` with the owner's approval, the annotated tag on the

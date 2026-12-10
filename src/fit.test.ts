@@ -88,18 +88,16 @@ describe('settle', () => {
     expect(s.reads()).toBe(2); // at 1, and the mark's
   });
 
-  it('shrinks evenly until the fixed parts fit, to the largest scale within 1 %', () => {
+  it('shrinks evenly until the fixed parts fit, to the largest scale of the hundredths grid', () => {
     const s = screenOf(500, 0, 400);
-    const scale = settle(s.root, s.box, MG);
-    expect(500 * scale).toBeLessThanOrEqual(400);
-    expect(scale).toBeGreaterThan(0.79);
+    // 0.79 * 500 = 395 fits 399; 0.80 * 500 = 400 does not.
+    expect(settle(s.root, s.box, MG)).toBe(0.79);
   });
 
   it('finds the largest fitting scale with a part that does not shrink, in few passes', () => {
     const s = screenOf(400, 100, 400);
-    const scale = settle(s.root, s.box, MG);
-    expect(100 + 400 * scale).toBeLessThanOrEqual(399);
-    expect(scale).toBeGreaterThan(0.74);
+    // 100 + 0.74 * 400 = 396 fits 399; 0.75 gives 400 and does not.
+    expect(settle(s.root, s.box, MG)).toBe(0.74);
     expect(s.reads()).toBeLessThanOrEqual(9);
   });
 

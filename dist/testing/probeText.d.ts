@@ -12,7 +12,12 @@
  *                 scaled, or at the text floor where the scaled one would be under it, and the
  *                 title's also at the display floor: these are the scaled text tokens of
  *                 ../../css/fit.css (`--sk-fit-font-size-*`, since v0.49.0, K136), accepted for
- *                 every game, so none lists its scaled sizes. Left out: the kit's own parts with a size of
+ *                 every game, so none lists its scaled sizes. Since v0.60.2 a size also passes at the
+ *                 scale the page gives the kit's bars (`--sk-bar-scale`, ../../css/fit.css, resolved
+ *                 where the element is: the app header, the game bar and the phase strip grow by it
+ *                 since v0.60.0 and v0.60.1, each size never past the next larger token, and the
+ *                 header may take a scale of its own between 1 and the page's, which the in-page
+ *                 `useHeaderFold` sets so that it keeps one row). Left out: the kit's own parts with a size of
  *                 their own (`kitSizes`), what a game declares (./probe `intendedTextSizes`) and
  *                 what that holds, text drawn in SVG (its size is in the drawing's units),
  *                 and a page that sets no such token. Like ./probeBase they are put into the page
@@ -24,12 +29,14 @@ import type { Base } from './probeBase.js';
 declare function kitSizes(): string;
 declare function sizeIn(parent: Element, name: string): number;
 declare function textTokens(parent?: Element): number[];
-declare function allowedSizes(el: Element, tokens: readonly number[]): number[];
+declare function barScale(parent: Element): number;
+declare function allowedSizes(el: Element, tokens: readonly number[], bar?: number): number[];
 declare function offScaleText(b: Base, meant?: readonly string[]): string[];
 export declare const TEXT: {
     kitSizes: typeof kitSizes;
     sizeIn: typeof sizeIn;
     textTokens: typeof textTokens;
+    barScale: typeof barScale;
     allowedSizes: typeof allowedSizes;
     offScaleText: typeof offScaleText;
 };

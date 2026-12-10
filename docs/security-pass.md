@@ -63,6 +63,20 @@ fails if it breaks:
 
 ## Passes
 
+### 2026-12-10 — before v0.60.2 (branch `kit/v0.60.2`)
+
+| Scan                         | Tool and command                                  | Result                                             |
+| ---------------------------- | ------------------------------------------------- | -------------------------------------------------- |
+| Secrets in the whole history | gitleaks in the pre-commit hook and CI            | No leaks.                                          |
+| Dependencies                 | osv-scanner (CI), `pnpm audit --audit-level high` | No dependency was added; no known vulnerabilities. |
+| Code                         | CodeQL (javascript-typescript)                    | Read on the pull request before the merge.         |
+| The changes                  | review of the diff by the author                  | No finding; the points read are below.             |
+
+**Read:** the measure turns a part's own inline style off for a moment and puts back exactly what it read (name,
+value, priority); nothing from a game's text, a member or a request reaches an attribute or a style. The probe's
+new box (a span with a fixed `font-size`) is removed at once. sk-compare's pixel ratio is a number from the kit's
+own size list, sent to the browser's own protocol on the tool's machine; no input from a game or a member.
+
 ### 2026-12-10 — before v0.60.1 (branch `kit/v0.60.1`)
 
 | Scan                         | Tool and command                                  | Result                                             |

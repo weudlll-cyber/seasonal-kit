@@ -1,0 +1,212 @@
+// @vitest-environment jsdom
+/**
+ * @file   src/fitSettle.test.ts
+ * @brief  What a fitting finds, as properties: the largest scale of a fixed grid, never smaller in a
+ *         larger box; a layout that fills its box fits; a box that answers the scale settles.
+ *
+ * Responsibility: v0.60.2's three fit corrections (K168, Bingo's adoption of v0.60.1, §27):
+ *                 - `settle`'s result is the largest hundredth at which the parts fit, so over
+ *                   seeded boxes from small to large, with a part that shrinks and one that does not,
+ *                   with and without the ceiling, the scale never falls as the box grows and no larger
+ *                   grid scale fits;
+ *                 - a part that is only stretched to the box's bottom edge is measured at its natural
+ *                   height (and its style is put back), a part past the edge or too high at its natural
+ *                   height is still over;
+ *                 - `watchFit` on a box whose size changes after every fitting fits at most three more
+ *                   times in a row, and again at once for a reason from outside (the root font, a later
+ *                   notification).
+ *                 The fixed screens of ./fit.test.ts, ./fitEdges.test.ts and ./fitGuarantee.test.ts
+ *                 carry the rest.
+ * Depends on:     vitest, jsdom
+ */
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { FIT_FLOORS, settle, watchFit } from './fit.js';
+
+const { scale: FLOOR, ceiling: CEILING } = FIT_FLOORS['mini-games'];
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  document.body.replaceChildren();
+});
+
+// A small seeded generator (mulberry32), so a failing box is the same every run.
+function seeded(seed: number): () => number {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// A screen whose one fixed part is `fixed` px that never shrink plus `natural` px at scale 1 that
+// shrink with it, in a box `room` px high. `stretch`: the part is as high as the box unless its
+// height is turned off (a grid or flex that fills).
+function screenOf(natural: number, fixed: number, room: number, stretch = false) {
+  const box = document.createElement('div');
+  const root = document.createElement('div');
+  const part = document.createElement('div');
+  part.dataset['skFitFixed'] = '';
+  root.append(part);
+  box.append(root);
+  document.body.append(box);
+  let height = room;
+  Object.defineProperty(box, 'clientHeight', { get: () => height });
+  part.getBoundingClientRect = () => {
+    const scale = parseFloat(root.style.getPropertyValue('--fit')) || 1;
+    const own = fixed + natural * scale;
+    const stretched = stretch && part.style.getPropertyValue('height') !== 'auto';
+    return new DOMRect(0, 0, 100, stretched ? Math.max(own, height) : own);
+  };
+  return {
+    box,
+    root,
+    part,
+    resize: (h: number) => {
+      height = h;
+    },
+  };
+}
+
+describe('the settled scale is the largest of the grid and never falls as the box grows', () => {
+  const CASES: Array<[string, number, number, number]> = [
+    ['a part that shrinks', 500, 0, CEILING],
+    ['a part that shrinks, no growth', 500, 0, 1],
+    ['a part that does not shrink', 300, 120, CEILING],
+    ['a part that is mostly fixed', 100, 400, CEILING],
+  ];
+  it.each(CASES)('%s', { timeout: 30_000 }, (_name, natural, fixed, ceiling) => {
+    const next = seeded(601);
+    const rooms = Array.from({ length: 40 }, () => 150 + Math.floor(next() * 1_350)).sort(
+      (a, b) => a - b,
+    );
+    let before = 0;
+    for (const room of rooms) {
+      const s = screenOf(natural, fixed, room);
+      const scale = settle(s.root, s.box, FLOOR, ceiling);
+      expect(scale).toBeGreaterThanOrEqual(before);
+      before = scale;
+      // It fits (a pixel kept back) unless it is at its floor, and the next hundredth does not.
+      const used = (at: number): number => fixed + natural * at;
+      if (scale > FLOOR) expect(used(scale)).toBeLessThanOrEqual(room - 1);
+      const larger = Math.round((scale + 0.01) * 1000) / 1000;
+      if (scale < ceiling && scale >= FLOOR) expect(used(larger)).toBeGreaterThan(room - 1);
+    }
+  });
+});
+
+describe('a layout that fills its box fits when its content does (v0.60.2)', () => {
+  it('is measured at its natural height, so it fits and grows where it has room', () => {
+    const s = screenOf(300, 0, 400, true);
+    expect(settle(s.root, s.box, FLOOR)).toBe(1);
+    expect(settle(s.root, s.box, FLOOR, CEILING)).toBeGreaterThan(1);
+    expect(s.root.dataset['skFit']).toBe('fit');
+  });
+
+  it('shrinks to the largest scale its content fits at, as a layout that does not fill does', () => {
+    const filling = screenOf(500, 0, 400, true);
+    const plain = screenOf(500, 0, 400);
+    expect(settle(filling.root, filling.box, FLOOR)).toBe(settle(plain.root, plain.box, FLOOR));
+    expect(settle(filling.root, filling.box, FLOOR)).toBe(0.79);
+  });
+
+  it('still scrolls at the floor where even the natural height is over', () => {
+    const s = screenOf(2_000, 0, 400, true);
+    expect(settle(s.root, s.box, FLOOR)).toBe(FLOOR);
+    expect(s.root.dataset['skFit']).toBe('scroll');
+  });
+
+  it('puts the style it turned off back, an inline one included', () => {
+    const s = screenOf(300, 0, 400, true);
+    s.part.style.height = '50%';
+    s.part.style.setProperty('flex', '1 1 0%', 'important');
+    settle(s.root, s.box, FLOOR);
+    expect(s.part.style.height).toBe('50%');
+    expect(s.part.style.getPropertyValue('flex')).toBe('1 1 0%');
+    expect(s.part.style.getPropertyPriority('flex')).toBe('important');
+    expect(s.part.style.getPropertyValue('align-self')).toBe('');
+    expect(s.part.style.getPropertyValue('min-height')).toBe('');
+  });
+
+  it('leaves a part past the edge as it is: over', () => {
+    const s = screenOf(300, 0, 400);
+    s.part.getBoundingClientRect = () => new DOMRect(0, 0, 100, 401);
+    expect(settle(s.root, s.box, FLOOR)).toBeLessThan(1);
+  });
+});
+
+function watched() {
+  let observed: (() => void) | null = null;
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(cb: () => void) {
+        observed = cb;
+      }
+      observe = vi.fn();
+      disconnect = vi.fn();
+    },
+  );
+  const frames: FrameRequestCallback[] = [];
+  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => frames.push(cb));
+  vi.stubGlobal('cancelAnimationFrame', vi.fn());
+  const s = screenOf(300, 0, 400);
+  s.box.style.overflowY = 'auto';
+  const stop = watchFit(s.root, 'mini-games');
+  return { s, stop, frames, fire: observed as unknown as () => void };
+}
+
+// The box takes a new size after each fitting, as a docked box does under bars that grow.
+const answer = (w: ReturnType<typeof watched>, rounds: number): number => {
+  let requested = 0;
+  for (let i = 0; i < rounds; i += 1) {
+    w.s.resize(401 + i);
+    const before = w.frames.length;
+    w.fire();
+    if (w.frames.length > before) {
+      requested += 1;
+      w.frames.at(-1)?.(0);
+    }
+  }
+  return requested;
+};
+
+describe('a box that answers the fit with a new size settles (v0.60.2)', () => {
+  it('fits at most three more times in a row for sizes it gave the box itself', () => {
+    const w = watched();
+    expect(answer(w, 25)).toBe(3);
+    w.stop();
+  });
+
+  it('fits again for a reason from outside, which starts the count again', () => {
+    const w = watched();
+    expect(answer(w, 10)).toBe(3);
+    document.dispatchEvent(new CustomEvent('sk-root-font', { detail: { fontSize: 16 } }));
+    expect(w.frames.length).toBeGreaterThan(3);
+    w.frames.at(-1)?.(0);
+    expect(answer(w, 10)).toBe(3);
+    w.stop();
+  });
+
+  it('counts a size that comes long after a fitting as a new one', () => {
+    const w = watched();
+    expect(answer(w, 10)).toBe(3);
+    vi.spyOn(performance, 'now').mockReturnValue(performance.now() + 5_000);
+    expect(answer(w, 1)).toBe(1);
+    w.stop();
+  });
+
+  it('ignores the size a fitting gave the box when the observer reports it', () => {
+    const w = watched();
+    w.s.resize(380);
+    w.fire();
+    w.frames.at(-1)?.(0);
+    const frames = w.frames.length;
+    w.fire();
+    expect(w.frames).toHaveLength(frames);
+    w.stop();
+  });
+});

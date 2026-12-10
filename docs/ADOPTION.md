@@ -1162,6 +1162,13 @@ K168, HANDBOOK "The fit's guarantee". On moving to v0.60.0:
   at the default font (`fitScrolls`). Your sweep keeps its sizes and its 32 px case; the kit's own proof
   covers the windows in between.
 
+### Corrections (since v0.60.2)
+
+- **A screen that fills its box** (a grid or flex that takes the height that is left) fits now, where it used to sit at
+  the floor; **a game that measured its own box to avoid a fit loop** may go back to the docked box.
+- The probe no longer reports the kit's grown bars; **sk-compare** takes four pictures per screen, the owner's two 150 %
+  windows (1280 x 630 and 1279 x 663 at a pixel ratio of 1.5) included.
+
 ## The docked chat strip (every game, since v0.58.0)
 
 The rule is HANDBOOK "The docked chat strip's height" (K159). What a game changes:

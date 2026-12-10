@@ -7,6 +7,55 @@ applies it.
 
 ## [Unreleased]
 
+## [0.60.2] - 2026-12-10
+
+Defects of the fit's guarantee (K168), found by Bingo adopting v0.60.1 (its kit-adoption §27). A defect fix under the
+freeze: no new size rule, no change to floors, ceilings or the 14 px text floor.
+
+### Fixed
+
+- **A layout that fills its box fits** (`src/fitMeasure.ts`). A grid or flex that takes the height the docked strip
+  leaves (K127) is as high as the box at every scale, so it left no pixel back and never fitted: it settled at the
+  floor, 0.6. A part that ends flush with the box's bottom edge is now measured at its natural height (its stretch
+  turned off for the measure and put back), so what counts is content that does not fit; a part past the edge, or
+  content too high at its natural height, is over as before, and a reported fit still shows no scrollbar and nothing
+  over.
+- **The settled scale is the largest of a fixed grid and never falls as the window grows** (`src/fitSettle.ts`, moved
+  out of `src/fit.ts`). It is the largest hundredth at which the parts fit, found by halving between a scale that fits
+  and one that does not; the first guess changes the speed, never the result. It was within 1 % of the largest, and
+  where it fell inside that depended on the first guess.
+- **A fit whose result changes its own box settles** (`src/fitFollow.ts`, moved out of `watchFit`). The size the
+  fitting left is noted, so it is not a reason to fit again, and a new size that follows a fitting within a second with
+  nothing from outside to explain it (the window, a font, the view) fits again at most three times in a row. A reason
+  from outside, or a size that comes later, starts the count again.
+- **The probe accepts the kit's own grown bars** (`src/testing/probeText.ts`): a text size also passes at the
+  `--sk-bar-scale` the page resolves where the element is (the app header, the game bar and the phase strip grow by it,
+  each size never past the next larger token; the header may take a scale of its own between 1 and the page's).
+
+### Changed
+
+- **sk-compare takes four pictures per screen** (`COMPARE_SIZES`): 1920 x 950 and 390 x 844 as before, and the owner's
+  two windows, 1280 x 630 and 1279 x 663 at a device pixel ratio of 1.5 (a `Size` has an optional `scale`). The
+  pages of the last two have that ratio; the pictures keep the window's CSS size.
+
+### Added
+
+- The fit's proof has a screen that fills its box (`?screen=fitted&fill`) and a second spec,
+  `showcase/fitGuaranteeFill.spec.ts`: the same scale as the screen that does not fill, never a smaller scale in a
+  larger window (by height and by width), no off-scale text in the probe at 1920 x 1080 and 1280 x 720, and a quiet
+  page after the fit.
+
+### Migration, per game
+
+- **A game that measured its own box to avoid a fit loop** (Bingo's host console against the docked box) may go back to
+  the docked box: the fit settles. Look at the screen once at 1920 x 1080 and 1280 x 630 at 150 %.
+- **A game whose screen fills its box** (a grid or flex that takes the height that is left) now fits: its scale is no
+  longer the floor, so look at it once at 1280 x 720.
+- **The probe's header findings disappear**: the app header, game bar and phase strip text no longer shows as
+  `textSizes`; a game keeps no list for them.
+- **sk-compare makes four pictures per screen** instead of two: the compare folder is twice as large and takes longer,
+  and the owner sees the screens at the two 150 % windows too.
+
 ## [0.60.1] - 2026-12-10
 
 The app header grows with the page's fit too (K168; owner decision of 2026-12-09: header and game bar grow on large windows).
@@ -3447,7 +3496,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.60.1...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.60.2...HEAD
+[0.60.2]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.60.1...v0.60.2
 [0.60.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.60.0...v0.60.1
 [0.60.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.59.0...v0.60.0
 [0.59.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.58.0...v0.59.0

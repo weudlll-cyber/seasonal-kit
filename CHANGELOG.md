@@ -7,6 +7,13 @@ applies it.
 
 ## [Unreleased]
 
+### Docs
+
+- **Working principles for every repository (K169, owner decision of 2026-12-10).** HANDBOOK "Working principles":
+  one solution for everyone, the goal in numbers first, compute do not look, cause before fix, done means frozen;
+  the fit (K155, K156, K168) is the first application. CLAUDE.md names them, ADOPTION asks a game's `CLAUDE.md` to
+  link the section. No source, CSS or test change.
+
 ## [0.60.2] - 2026-12-10
 
 Defects of the fit's guarantee (K168), found by Bingo adopting v0.60.1 (its kit-adoption §27). A defect fix under the

@@ -17,6 +17,10 @@ Everything in this repository is English: code, comments, commit messages, docs.
   `seasonal-entertainment`, `seasonal-spirits` (Seasonal Party) and `seasonal-cases`) are
   read-only from here: read committed state with `git fetch` and `git show origin/<branch>:<path>`,
   never check out or write there. Something there that looks wrong is reported, not changed.
+- Five working principles apply on every topic (docs/HANDBOOK.md "Working principles", K169): one
+  solution for everyone, the goal in numbers first, compute do not look, cause before fix, done
+  means frozen. Read them with the handbook before a task; a need only this repository's game
+  has is reported as a "Kit finding", not built around.
 - Planning for the kit happens in the Seasonal Entertainment planning chat (DECISIONS K25); the
   decisions it makes are recorded here in docs/DECISIONS.md.
 

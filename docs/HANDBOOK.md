@@ -10,6 +10,32 @@ how a game is embedded in the website is the website's own docs, linked in the l
 rules change (K51, [RELEASING.md](RELEASING.md) step 1). **Every rule names its check.** Where
 a test makes no sense, the row says why and that review checks it (K52).
 
+## Working principles (K169)
+
+Five principles that every game, the kit and the website follow, on every topic (owner decision
+of 2026-12-10). On 2026-12-08/09 each game solved the same need (fitting every window) on its
+own, every own solution broke at another size, and fixes were piled on symptoms: it cost days.
+
+1. **One solution for everyone.** A need that more than one project has is solved once, in the
+   kit (or in the website, for the website's own things). No project builds its own workaround;
+   a missing piece is reported as a "Kit finding", not built.
+2. **The goal in numbers first.** A recurring topic first gets a measurable target the owner
+   sets (for example: text at least 14 px; the docked strip 100 to 190 px; fits from 1024 x 600
+   up). Then it is built, and everyone measures against the same target.
+3. **Compute, do not look.** A solution holds by construction. The kit proves it once, with
+   seeded samples and the hard cases; a project only checks that it uses the solution. Ever
+   longer scans of cases are not a fix.
+4. **Cause before fix.** A finding is traced to its cause before anything changes; the same
+   symptom is not patched in several places.
+5. **Done means frozen.** When the target is met and the owner has seen it, the topic is frozen:
+   new wishes are collected, and only a defect the owner sees is fixed.
+
+The first application is the fit: no game-own size rule ([K155](DECISIONS.md)), the check sheet
+([K156](DECISIONS.md), [HOW-TO-CHECK.md](HOW-TO-CHECK.md)) and the fit's guarantee
+([K168](DECISIONS.md), "A screen meant to fit" below). Enforced by review
+(`docs/code-review-checklist.md`) and by the working rule in `CLAUDE.md`; a test cannot say
+whether a need was solved twice.
+
 ## The first day
 
 From an empty repository to a skeleton whose every check is green before the first game feature.

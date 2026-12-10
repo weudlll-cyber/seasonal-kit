@@ -3,6 +3,10 @@
 How each game moves onto the kit. These are plans only: no game repository is changed from here,
 and each step is a game PR the owner approves (DECISIONS K1, K15).
 
+**Working principles** (K169, every game): a game's own `CLAUDE.md` links
+[HANDBOOK.md "Working principles"](HANDBOOK.md#working-principles-k169): one solution for
+everyone, the goal in numbers first, compute do not look, cause before fix, done means frozen.
+
 **After moving the kit pin** (every game): stop the dev server, delete `node_modules/.vite` and
 start it again. A running Vite keeps serving the old pre-bundled kit; a page can stay blank.
 

@@ -10,6 +10,8 @@ export function linesOf(seen) {
         ...named('fitted screen scrolls in a window it should fit', seen.fitScrolls),
         ...named('fixed parts over one another', seen.fixedOverlaps),
         ...named('content in a collapsed box', seen.collapsedFits),
+        ...named('content under the sign', seen.signOverlaps),
+        ...named('a box whose height depends on the sign', seen.signJumps),
         ...named('text size outside the tokens', seen.textSizes),
         ...seen.moving,
     ];

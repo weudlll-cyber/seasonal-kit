@@ -30,6 +30,9 @@
  *                   a phone, a smaller window and a larger font may scroll;
  *                 - `fixedOverlaps` (since v0.60.3, K168): two fixed parts of a fitted root whose boxes
  *                   overlap by more than 1 px (./probeFixed);
+ *                 - `signOverlaps`, `signJumps` (since v0.60.4, K170): content that lies under the "More below"
+ *                   sign's box at rest or at the end of the scroll, and a box whose outer height changes when
+ *                   the sign's marks flip (./probeSign);
  *                 - `moving` (since v0.60.3): set by `probe` itself, which waits up to 2 s for every
  *                   animation and transition that ends before it measures (a list gliding to new places
  *                   is not overlapping), and says so here where something still ran;
@@ -55,6 +58,7 @@
 import type { Page } from '@playwright/test';
 import { type Base } from './probeBase.js';
 import { type Fixed } from './probeFixed.js';
+import { type Sign } from './probeSign.js';
 import { type Meant, type Rules } from './probeRules.js';
 import { type Targets } from './probeTargets.js';
 import { type Text } from './probeText.js';
@@ -69,6 +73,8 @@ export interface Probe {
     readonly fitScrolls: readonly string[];
     readonly fixedOverlaps: readonly string[];
     readonly collapsedFits: readonly string[];
+    readonly signOverlaps: readonly string[];
+    readonly signJumps: readonly string[];
     readonly moving: readonly string[];
     readonly textSizes: readonly string[];
 }
@@ -87,6 +93,6 @@ export interface ProbeDeclarations {
 export interface Declared extends ProbeDeclarations {
     readonly overlaps?: readonly Meant[];
 }
-export declare function runProbe(targetPx: number, b?: Base, r?: Rules & Targets & Text & Fixed, declared?: Declared): Omit<Probe, 'moving'>;
+export declare function runProbe(targetPx: number, b?: Base, r?: Rules & Targets & Text & Fixed & Sign, declared?: Declared): Omit<Probe, 'moving'>;
 export declare function probe(page: Page, targetPx?: number, meant?: readonly IntendedOverlap[], declared?: ProbeDeclarations): Promise<Probe>;
 export declare function wholeCount(page: Page, selector: string, leading?: boolean): Promise<number>;

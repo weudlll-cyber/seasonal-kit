@@ -1173,6 +1173,20 @@ K168, HANDBOOK "The fit's guarantee". On moving to v0.60.0:
 - The probe no longer reports the kit's grown bars; **sk-compare** takes four pictures per screen, the owner's two 150 %
   windows (1280 x 630 and 1279 x 663 at a pixel ratio of 1.5) included.
 
+### Corrections (since v0.60.3)
+
+- **A fit root that is a row of a grid** keeps its content's height in the phone view; **a box that scrolls by design**
+  (`overflow` auto or scroll with its own limit) is not hidden content; **a box with no height around content** (a grid
+  row squeezed to 0 px) is never "fits": the screen goes to the floor and scrolls. Nothing to change in a game; a game
+  that gave a fit root its own row floor to avoid the collapse may drop it.
+- **"More below" has a line of its own**, reserved while the box scrolls: a game that drew its own line under a
+  `ScrollBox` removes it (Mini Games' RoomPanel), and one that set `--sk-scroll-gap` removes that.
+- **The probe's new lines** ("fixed parts over one another", "content in a collapsed box") and its wait for motion
+  (at most 2 s, `intendedMotion` excused) may show what the earlier probe let pass: look at each as a finding of the
+  screen. **Bingo** may drop `self: true` for the standalone spectator once its sweep passes without it.
+- **A scroll box's `data-sk-scrolls`** is set by the kit's `ScrollBox` and by a fit that scrolls; a game does not set
+  or read it.
+
 ## The docked chat strip (every game, since v0.58.0)
 
 The rule is HANDBOOK "The docked chat strip's height" (K159). What a game changes:

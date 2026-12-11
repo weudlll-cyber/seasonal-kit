@@ -72,7 +72,7 @@ afterEach(() => {
 });
 
 // The measurement on the jsdom page, called as the module's own function.
-const look = (html: string): Probe => {
+const look = (html: string): Omit<Probe, 'moving'> => {
   document.body.innerHTML = html;
   return runProbe(44);
 };
@@ -81,7 +81,8 @@ describe('probe', () => {
   it('puts its functions into the page as source and runs them there', async () => {
     // The page's `evaluate` runs the injected source in jsdom, as a browser would.
     const page = {
-      evaluate: (code: string) => Promise.resolve((0, eval)(code) as unknown),
+      evaluate: (code: string | (() => unknown)) =>
+        Promise.resolve(typeof code === 'function' ? null : ((0, eval)(code) as unknown)),
     } as unknown as Page;
     document.body.innerHTML = '<button data-box="0 0 20 20">x</button>';
     expect((await probe(page)).smallTargets).toEqual(['button "x" 20x20']);
@@ -100,6 +101,8 @@ describe('probe', () => {
       overlaps: [],
       clippedFits: [],
       fitScrolls: [],
+      fixedOverlaps: [],
+      collapsedFits: [],
       textSizes: [],
     });
   });
@@ -171,6 +174,9 @@ function walker(seen: Partial<Probe> = {}) {
     overlaps: [],
     clippedFits: [],
     fitScrolls: [],
+    fixedOverlaps: [],
+    collapsedFits: [],
+    moving: [],
     textSizes: [],
   };
   const fake = {

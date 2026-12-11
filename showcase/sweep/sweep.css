@@ -155,3 +155,31 @@ body {
   margin: 0;
   font-size: var(--sk-fit-font-size-small);
 }
+
+/* A fitted root that is a grid row of its screen (./FittedGrid.tsx, v0.60.3). */
+.sweep-grid {
+  display: grid;
+  height: 100%;
+  grid-template-rows: auto minmax(0, max-content) minmax(14.25rem, 1fr);
+}
+
+.sweep-grid-line {
+  margin: 0;
+}
+
+.sweep-grid-list {
+  min-height: 14.25rem;
+  margin: 0;
+  padding: 0 0 0 var(--sk-space-3);
+}
+
+/* The head rows may shrink below their content (v0.60.3): a grid row of auto beside 1fr under a height. */
+.sweep-fitted-squeeze > :is(h1, .sweep-fit-lead) {
+  min-height: 0;
+}
+
+/* A root with a height of its own, below its box's (v0.60.3): its content must stay inside it. */
+.sweep-fitted-short {
+  height: 220px;
+  box-sizing: border-box;
+}

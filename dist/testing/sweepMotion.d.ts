@@ -20,9 +20,9 @@
  *                 report that an animation started while the screen was judged.
  */
 import type { Page } from '@playwright/test';
-export declare const stillMoving: (moving: string) => string;
+export declare const stillMoving: (moving: string, limit?: number) => string;
 export interface IntendedMotion {
     readonly selector: string;
     readonly decision: string;
 }
-export declare function motionEnded(page: Page, meant?: readonly IntendedMotion[]): Promise<string | null>;
+export declare function motionEnded(page: Page, meant?: readonly IntendedMotion[], limit?: number, quiet?: number): Promise<string | null>;

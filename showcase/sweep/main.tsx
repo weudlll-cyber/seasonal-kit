@@ -33,6 +33,7 @@ import { createRoot } from 'react-dom/client';
 
 import { AppHeader, DockedScreen, GameBar, StartCard, usePanels } from '../../src/react/index.js';
 import { FittedScreen } from './Fitted.js';
+import { FittedGridScreen } from './FittedGrid.js';
 
 const query = new URLSearchParams(window.location.search);
 
@@ -161,6 +162,7 @@ const SCREENS = {
   list: ListScreen,
   dock: DockScreen,
   fitted: FittedScreen,
+  'fitted-grid': FittedGridScreen,
   broken: BrokenScreen,
 };
 

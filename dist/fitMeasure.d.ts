@@ -20,6 +20,14 @@
  *                 height instead (its stretch, height and flex turned off for the measure, then put
  *                 back): what counts is content that does not fit. A part past the edge is over
  *                 as it is.
+ *                 Since v0.60.3 (K168): a box that scrolls by design inside a part (overflow auto or
+ *                 scroll) counts by its own box, only what a clipping box (hidden, clip) holds is hidden
+ *                 (Cases' opening card); a root that is not the box is counted at its natural height too, so
+ *                 parts a grid of `auto` beside `1fr` squeezes over one another take their whole height; and
+ *                 a root shorter than its content (a height of its own, below the box's) is its own box: its
+ *                 room is its own height, as with `self`, so content past its edge is over (Bingo §28).
+ *                 A box that is laid out with no height while content stands in it is `collapsed`: it takes
+ *                 no room and decides, so nothing fits in it (Mini Games' scene object at 32 px).
  *                 Used by ./fitSettle `settle`.
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (the height, moved here
  *                 from ./fit in v0.58.0); the width is new (Bingo wish 2, 2026-12-09).
@@ -28,5 +36,6 @@ export declare const ROUNDING_PX = 1;
 export interface Fitting {
     readonly used: number;
     readonly room: number;
+    readonly collapsed?: true;
 }
 export declare function measure(root: HTMLElement, box: HTMLElement): Fitting;

@@ -3,10 +3,14 @@
  * @brief  The preview's own frame: a page with a switch between the test members, and the game
  *         below it (since v0.46.0).
  *
- * Responsibility: `GET /preview/` answers a page of two parts: a bar outside the game with one link
- *                 per test member (keyboard reachable, 44 px high, the current one marked with
- *                 `aria-current`), and the game in a frame filling the rest, opened at its website
- *                 sign-in. A link is `/preview/?as=<id>`: the answer sets that member's website
+ * Responsibility: `GET /preview/` answers a page of two parts: the game in a frame that fills the whole
+ *                 window, opened at its website sign-in, and over it a round button (44 px, bottom left)
+ *                 that opens a bar with one link per test member (keyboard reachable, 44 px high, the
+ *                 current one marked with `aria-current`). The website gives an embedded game its whole
+ *                 window (its GAME-INTEGRATION.md: no game iframe, no bar around it), so the frame is the
+ *                 window's size and the bar only lies over it, closed (since v0.60.3: it used to be a bar of
+ *                 56 px above the frame, and a screen that fitted the website's window was measured
+ *                 smaller in the preview). A link is `/preview/?as=<id>`: the answer sets that member's website
  *                 session cookie and loads the page again, so the game signs the member in anew
  *                 and the preview needs no restart. The cookie is the browser's, so one browser
  *                 is one member at a time; a second member at the same time is a second window

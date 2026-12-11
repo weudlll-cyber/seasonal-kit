@@ -28,8 +28,8 @@ const MOTION_LIMIT_MS = 5000;
 const MOTION_QUIET_MS = 250;
 
 // The words for a screen that did not come to rest, in the sweep's finding and settle's error.
-export const stillMoving = (moving: string): string =>
-  `still moving after ${String(MOTION_LIMIT_MS / 1000)} s: ${moving}`;
+export const stillMoving = (moving: string, limit = MOTION_LIMIT_MS): string =>
+  `still moving after ${String(limit / 1000)} s: ${moving}`;
 
 // So long between two looks at the page.
 const STEP_MS = 50;
@@ -64,10 +64,13 @@ function stillRunning(excused: readonly string[]): string[] | null {
 }
 
 // Null when the screen is still; else what was moving when the limit was reached. The limit, the
-// quiet moment and the steps are measured here, in the test's process.
+// quiet moment (since v0.60.3 both can be given: the probe waits for no quiet moment and at most 2 s)
+// and the steps are measured here, in the test's process.
 export async function motionEnded(
   page: Page,
   meant: readonly IntendedMotion[] = [],
+  limit = MOTION_LIMIT_MS,
+  quiet = MOTION_QUIET_MS,
 ): Promise<string | null> {
   for (const m of meant) {
     needsNumber(`the intended motion of "${m.selector}"`, m.decision);
@@ -80,8 +83,8 @@ export async function motionEnded(
     if (moving === null) return null;
     const now = Date.now();
     if (moving.length > 0) calmSince = now;
-    else if (now - calmSince >= MOTION_QUIET_MS) return null;
-    if (now - start >= MOTION_LIMIT_MS) {
+    else if (now - calmSince >= quiet) return null;
+    if (now - start >= limit) {
       return moving.length > 0 ? moving.join(', ') : 'animations kept starting';
     }
     await new Promise((done) => setTimeout(done, STEP_MS));

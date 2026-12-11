@@ -111,6 +111,9 @@ const clean = {
           overlaps: [],
           clippedFits: [],
           fitScrolls: [],
+          fixedOverlaps: [],
+          collapsedFits: [],
+          moving: [],
           textSizes: [],
         })
       : Promise.resolve((code as (a?: unknown) => unknown)(arg)),

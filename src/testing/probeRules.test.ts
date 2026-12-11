@@ -56,7 +56,7 @@ afterEach(() => {
   document.documentElement.removeAttribute('data-page-height');
 });
 
-const look = (html: string): Probe => {
+const look = (html: string): Omit<Probe, 'moving'> => {
   document.body.innerHTML = html;
   return runProbe(44);
 };
@@ -117,7 +117,9 @@ describe('overlapping controls', () => {
     await expect(probe(page, 44, [bare])).rejects.toThrow(
       'the intended overlap of ".log" over ".board" names no decision number',
     );
-    await expect(probe(page, 44, [{ ...bare, decision: 'O97' }])).resolves.toBeNull();
+    await expect(probe(page, 44, [{ ...bare, decision: 'O97' }])).resolves.toEqual({
+      moving: [],
+    });
   });
 
   it('says nothing of a control in a menu placed over the page', () => {
@@ -254,7 +256,8 @@ describe('a control at a scroll edge', () => {
 
 describe('declared smaller targets', () => {
   const page = {
-    evaluate: (code: string) => Promise.resolve((0, eval)(code) as unknown),
+    evaluate: (code: string | (() => unknown)) =>
+      Promise.resolve(typeof code === 'function' ? null : ((0, eval)(code) as unknown)),
   } as unknown as Page;
   const cell = (size: number, extra = 'class="cell"'): string =>
     `<button ${extra} data-box="0 0 ${String(size)} ${String(size)}">c</button>`;

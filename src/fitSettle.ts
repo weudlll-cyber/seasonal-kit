@@ -19,6 +19,7 @@
  */
 import { measure, ROUNDING_PX, type Fitting } from './fitMeasure.js';
 import { announceFit, publishFit } from './fitPage.js';
+import { growGrid } from './fitGrow.js';
 import { clearFit, markFit } from './fitScroll.js';
 
 // How far below the proportional scale the first guess stays, so it lands inside rather than on
@@ -44,7 +45,8 @@ function setScale(root: HTMLElement, box: HTMLElement, scale: number): void {
 
 // Whether the content is over the box at all, by the box's own size, not the margin of `fitsIn`:
 // only a screen that is still over at its floor scrolls (K168).
-const overflows = ({ used, room }: Fitting): boolean => room > 0 && used > room;
+const overflows = ({ used, room, collapsed }: Fitting): boolean =>
+  collapsed === true || (room > 0 && used > room);
 
 // The next scale from one measurement: the fixed parts took `used` pixels of `room` at the
 // scale `current`; they shrink about in proportion, so the largest scale ≤ 1 that fits, a
@@ -89,6 +91,7 @@ export function settle(root: HTMLElement, box: HTMLElement, floor: number, ceili
   };
   // A new fitting starts clean: no mark of the last one, no scrollbar in the box's size.
   clearFit(root, box);
+  growGrid(root, box);
   let scale = 1;
   // A floor and a ceiling of 1 mean a screen that never changes: nothing is measured for it.
   if (floor < 1 || ceiling > 1) {

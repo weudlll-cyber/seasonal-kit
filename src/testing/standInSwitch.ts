@@ -3,10 +3,14 @@
  * @brief  The preview's own frame: a page with a switch between the test members, and the game
  *         below it (since v0.46.0).
  *
- * Responsibility: `GET /preview/` answers a page of two parts: a bar outside the game with one link
- *                 per test member (keyboard reachable, 44 px high, the current one marked with
- *                 `aria-current`), and the game in a frame filling the rest, opened at its website
- *                 sign-in. A link is `/preview/?as=<id>`: the answer sets that member's website
+ * Responsibility: `GET /preview/` answers a page of two parts: the game in a frame that fills the whole
+ *                 window, opened at its website sign-in, and over it a round button (44 px, bottom left)
+ *                 that opens a bar with one link per test member (keyboard reachable, 44 px high, the
+ *                 current one marked with `aria-current`). The website gives an embedded game its whole
+ *                 window (its GAME-INTEGRATION.md: no game iframe, no bar around it), so the frame is the
+ *                 window's size and the bar only lies over it, closed (since v0.60.3: it used to be a bar of
+ *                 56 px above the frame, and a screen that fitted the website's window was measured
+ *                 smaller in the preview). A link is `/preview/?as=<id>`: the answer sets that member's website
  *                 session cookie and loads the page again, so the game signs the member in anew
  *                 and the preview needs no restart. The cookie is the browser's, so one browser
  *                 is one member at a time; a second member at the same time is a second window
@@ -44,15 +48,20 @@ function switchPage(
   return `<!doctype html><meta charset="utf-8"><title>Preview: ${escaped(slug)}</title>
 <style>
   html, body { height: 100%; margin: 0; font: 16px system-ui, sans-serif; }
-  body { display: grid; grid-template-rows: auto 1fr; }
-  nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 8px; background: #20242b; color: #fff; }
+  details { position: fixed; left: 8px; bottom: 8px; z-index: 2147483647; max-width: calc(100% - 16px); }
+  summary { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 44px; height: 44px; margin-left: 0; color: #fff; background: #20242b; border: 2px solid #8a94a6; border-radius: 50%; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary:focus-visible { outline: 3px solid #ffd54a; outline-offset: 2px; }
+  nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; padding: 4px 8px; background: #20242b; color: #fff; border-radius: 6px; }
   nav a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 12px; color: #fff; border: 2px solid #8a94a6; border-radius: 6px; text-decoration: none; }
   nav a[aria-current] { background: #fff; color: #20242b; border-color: #fff; font-weight: 700; }
   nav button { min-height: 44px; min-width: 44px; padding: 0 12px; margin-left: auto; font: inherit; color: #fff; background: transparent; border: 2px solid #8a94a6; border-radius: 6px; cursor: pointer; }
   nav button[aria-pressed="true"] { background: #ffd54a; color: #20242b; border-color: #ffd54a; font-weight: 700; }
   nav a:focus-visible, nav button:focus-visible { outline: 3px solid #ffd54a; outline-offset: 2px; }
-  iframe { width: 100%; height: 100%; border: 0; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
 </style>
+<details>
+<summary aria-label="Preview: test members" title="Preview: test members">&#9881;</summary>
 <nav aria-label="Test member">
   <span>Seeing the game as:</span>
     ${links}
@@ -60,6 +69,7 @@ function switchPage(
     <button type="submit" aria-pressed="${String(soon)}">Coming soon: ${soon ? 'on' : 'off'} (turn ${soon ? 'off' : 'on'})</button>
   </form>
 </nav>
+</details>
 <iframe name="game" title="${escaped(slug)}" src="/games/${escaped(slug)}/auth/website"></iframe>`;
 }
 

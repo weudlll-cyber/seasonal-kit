@@ -97,6 +97,59 @@ test('the probe and the floors give the same counts with the sign and without it
   expect(withSign).toEqual(without);
 });
 
+test('the strip has a line of its own: the last row scrolls clear above it, and nothing jumps when it goes', async ({
+  page,
+}) => {
+  await open(page);
+  const box = page.locator('#long');
+  await expect(box).toHaveAttribute('data-sk-scrolls', 'true');
+  await expect(page.locator('#short')).toHaveAttribute('data-sk-scrolls', 'false');
+  const seen = await box.evaluate((el) => {
+    const line = Number.parseFloat(getComputedStyle(el, '::after').height);
+    const rows = [...el.querySelectorAll('.row')];
+    el.scrollTop = el.scrollHeight;
+    const last = rows[rows.length - 1]?.getBoundingClientRect().bottom ?? 0;
+    return {
+      line,
+      gap: el.getBoundingClientRect().bottom - last,
+      more: el.dataset['skMore'],
+      height: el.scrollHeight,
+    };
+  });
+  // At the end the last row stands a whole line above the box's bottom edge; the sign is gone but the line stays.
+  expect(seen.line).toBeGreaterThan(20);
+  expect(seen.gap).toBeGreaterThanOrEqual(seen.line - 1);
+  await expect(box).toHaveAttribute('data-sk-more', 'false');
+  expect(await box.evaluate((el) => el.scrollHeight)).toBe(seen.height);
+});
+
+test('a box with only a limit and content a little over it settles: no ResizeObserver notice, no size that changes', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { skLoops: number };
+    w.skLoops = 0;
+    window.addEventListener('error', (e) => {
+      if (e.message.includes('ResizeObserver')) w.skLoops += 1;
+    });
+  });
+  await open(page);
+  const heights = await page.locator('#near').evaluate(
+    (el) =>
+      new Promise<number[]>((done) => {
+        const seen: number[] = [];
+        const tick = (): void => {
+          seen.push(el.clientHeight);
+          if (seen.length < 30) setTimeout(tick, 100);
+          else done(seen);
+        };
+        tick();
+      }),
+  );
+  expect(new Set(heights).size).toBe(1);
+  expect(await page.evaluate(() => (window as unknown as { skLoops: number }).skLoops)).toBe(0);
+});
+
 // WCAG relative luminance of a computed `rgb(r, g, b)` colour.
 function luminance(rgb: string): number {
   const parts = (/rgba?\((\d+), (\d+), (\d+)/.exec(rgb) ?? []).slice(1).map(Number);

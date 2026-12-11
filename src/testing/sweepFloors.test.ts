@@ -29,6 +29,9 @@ const CLEAN = {
   overlaps: [],
   clippedFits: [],
   fitScrolls: [],
+  fixedOverlaps: [],
+  collapsedFits: [],
+  moving: [],
   textSizes: [],
 };
 

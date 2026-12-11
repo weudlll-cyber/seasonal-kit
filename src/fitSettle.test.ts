@@ -119,6 +119,15 @@ describe('a layout that fills its box fits when its content does (v0.60.2)', () 
     expect(s.root.dataset['skFit']).toBe('scroll');
   });
 
+  it('is never "fit" in a box with no height around content: the floor, and it scrolls (v0.60.3)', () => {
+    const s = screenOf(0, 0, 0);
+    Object.defineProperty(s.root, 'scrollHeight', { get: () => 463 });
+    Object.defineProperty(s.root, 'clientHeight', { get: () => 0 });
+    s.root.getClientRects = () => [new DOMRect()] as unknown as DOMRectList;
+    expect(settle(s.root, s.root, FLOOR, CEILING)).toBe(FLOOR);
+    expect(s.root.dataset['skFit']).toBe('scroll');
+  });
+
   it('puts the style it turned off back, an inline one included', () => {
     const s = screenOf(300, 0, 400, true);
     s.part.style.height = '50%';

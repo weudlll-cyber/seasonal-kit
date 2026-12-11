@@ -20,6 +20,14 @@
  *                 height instead (its stretch, height and flex turned off for the measure, then put
  *                 back): what counts is content that does not fit. A part past the edge is over
  *                 as it is.
+ *                 Since v0.60.3 (K168): a box that scrolls by design inside a part (overflow auto or
+ *                 scroll) counts by its own box, only what a clipping box (hidden, clip) holds is hidden
+ *                 (Cases' opening card); a root that is not the box is counted at its natural height too, so
+ *                 parts a grid of `auto` beside `1fr` squeezes over one another take their whole height; and
+ *                 a root shorter than its content (a height of its own, below the box's) is its own box: its
+ *                 room is its own height, as with `self`, so content past its edge is over (Bingo §28).
+ *                 A box that is laid out with no height while content stands in it is `collapsed`: it takes
+ *                 no room and decides, so nothing fits in it (Mini Games' scene object at 32 px).
  *                 Used by ./fitSettle `settle`.
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (the height, moved here
  *                 from ./fit in v0.58.0); the width is new (Bingo wish 2, 2026-12-09).
@@ -50,12 +58,14 @@ function onPurpose(e, part) {
     return false;
 }
 // What a fixed part holds beyond its own box: the most any box in it (itself included) that
-// clips or scrolls has hidden, text for screen readers apart.
+// clips has hidden, text for screen readers apart. A box that scrolls by design (overflow auto or
+// scroll, with a limit of its own, a max-height in % say) counts by its own box: what is in it is
+// reached by scrolling, so it is not hidden (since v0.60.3, K168).
 function hidden(part) {
     let most = 0;
     for (const e of [part, ...part.querySelectorAll('*')]) {
         const over = e.scrollHeight - e.clientHeight;
-        if (over <= HIDDEN_OVER_PX || getComputedStyle(e).overflowY === 'visible')
+        if (over <= HIDDEN_OVER_PX || !/hidden|clip/.test(getComputedStyle(e).overflowY))
             continue;
         if (!onPurpose(e, part))
             most = Math.max(most, over);
@@ -79,16 +89,10 @@ const UNSTRETCH = [
     ['flex', 'none'],
     ['align-self', 'start'],
 ];
-// How far a part reaches down: its bottom and what a clipping box in it has hidden. A part that
-// ends flush with the box's bottom edge is measured at the height its content needs, as it would be
-// were it not stretched (v0.60.2, K168); the style it was given is put back at once.
-function reachDown(part, r, edge) {
-    const bottom = r.bottom + hidden(part);
-    if (!(part instanceof HTMLElement) ||
-        r.bottom <= edge - ROUNDING_PX ||
-        r.bottom > edge + FLUSH_PX) {
-        return bottom;
-    }
+// How far an element reaches down at the height its content needs, as it would be were it not
+// stretched or squeezed by the layout it is in: its stretch, height and flex turned off for the
+// measure, the style it was given put back at once.
+function naturalBottom(part, top) {
     const { style } = part;
     const kept = UNSTRETCH.map(([name]) => [
         name,
@@ -98,7 +102,7 @@ function reachDown(part, r, edge) {
     for (const [name, value] of UNSTRETCH)
         style.setProperty(name, value, 'important');
     try {
-        return r.top + part.getBoundingClientRect().height + hidden(part);
+        return top + part.getBoundingClientRect().height + hidden(part);
     }
     finally {
         for (const [name, value, priority] of kept) {
@@ -109,8 +113,27 @@ function reachDown(part, r, edge) {
         }
     }
 }
-// The share of its room a measurement uses; an axis with no room never decides.
-const share = (f) => (f.room > 0 ? f.used / f.room : -1);
+// How far a part reaches down: its bottom and what a clipping box in it has hidden. A part that
+// ends flush with the box's bottom edge is measured at its natural height (v0.60.2, K168).
+function reachDown(part, r, edge) {
+    if (!(part instanceof HTMLElement) ||
+        r.bottom <= edge - ROUNDING_PX ||
+        r.bottom > edge + FLUSH_PX) {
+        return r.bottom + hidden(part);
+    }
+    return naturalBottom(part, r.top);
+}
+// The share of its room a measurement uses; an axis with no room never decides, but a box that has
+// collapsed around content decides: nothing fits in it.
+const share = (f) => f.room > 0 ? f.used / f.room : f.collapsed === true ? Number.POSITIVE_INFINITY : -1;
+// A box that is on the page and has no height (a grid row squeezed to 0, a flex item shrunk away),
+// while content stands in it, is not a fit however little the parts reach: the content is not seen.
+// A box that is not laid out at all (`display: none`) is no such box.
+function collapsedAround(box) {
+    return (box.clientHeight <= ROUNDING_PX &&
+        box.scrollHeight - box.clientHeight > ROUNDING_PX &&
+        box.getClientRects().length > 0);
+}
 // The padding and border of the root on one side, where the root is not the box itself (then the
 // box's own padding is counted).
 function after(style, side) {
@@ -140,10 +163,21 @@ export function measure(root, box) {
         y.near = Math.min(y.near, r.left);
         y.far = Math.max(y.far, reach(part, r.right, r.left));
     }
-    const tall = {
-        used: y.high - y.low + tail,
-        room: box.clientHeight,
-    };
+    // A root whose layout squeezes its parts under a height it is given (a grid of `auto` beside `1fr`)
+    // shows them over one another and counts them as fitting: at its natural height they stack (v0.60.3).
+    let room = box.clientHeight;
+    if (box !== root) {
+        const r = root.getBoundingClientRect();
+        const natural = naturalBottom(root, r.top);
+        y.high = Math.max(y.high, natural - after(own, 'Bottom'));
+        // A root shorter than its content (a height it is given, below the box's) is its own box: its
+        // content past the root's edge is cut or lies over what is below it, whatever room the box has.
+        if (natural - r.bottom > ROUNDING_PX)
+            room = Math.min(room, r.bottom - y.low);
+    }
+    const tall = collapsedAround(box)
+        ? { used: Math.max(y.high - y.low + tail, box.scrollHeight), room: 0, collapsed: true }
+        : { used: y.high - y.low + tail, room };
     const wide = {
         used: y.far - y.near + (parseFloat(style.paddingRight) || 0) + after(own, 'Right'),
         // A block fills the box's width exactly, which is no overflow: the pixel kept back for rounding

@@ -75,6 +75,14 @@
   overflow-y: auto !important;
 }
 
+/* The grid a fitted root is a row of, in the phone view (since v0.60.3, K168; src/fitGrow.ts marks it):
+   a row of `minmax(0, max-content)` beside a floor that takes the page's height is 0 px high in a grid
+   of the page's height, and the root's content lies over the rows below it. The grid is as high as its
+   rows want instead, and the box that holds it scrolls. */
+[data-sk-fit-grow] {
+  height: auto !important;
+}
+
 /* The four text sizes at the screen's scale (since v0.49.0). Declared on the fitted root so that
    `--fit` is the one it has set; the screen's text inherits the resolved sizes. */
 [data-sk-fit-scale] {

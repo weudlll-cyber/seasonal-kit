@@ -4,8 +4,8 @@
  *         whose outer height depends on it.
  *
  * Responsibility: `signOverlaps(b)` runs in the browser. For each scrolling box the kit marks
- *                 (`data-sk-scrolls="true"`) it takes the sign's box, the bottom `::after` line of the box's
- *                 padding box, and looks, at rest and at the end of the scroll, at points across it with
+ *                 (`data-sk-scrolls="true"`) it takes the sign's box, the strip at its bottom (its bottom border since v0.60.4, before that a sticky
+ *                 `::after` line inside), and looks, at rest and at the end of the scroll, at points across it with
  *                 `elementsFromPoint`: any visible element with text or a picture of its own that lies there and
  *                 is not the box or its ancestor is "content under the sign" (G1: 0 px). `signJumps(b)`
  *                 flips `data-sk-more` and `data-sk-scrolls` of each such box for a moment and reads its outer

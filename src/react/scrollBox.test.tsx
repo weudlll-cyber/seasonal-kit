@@ -44,12 +44,6 @@ function boxWith(metrics: { scrollHeight: number; clientHeight: number }): HTMLE
   return box;
 }
 
-// The two frames after the line came on: the layout that answers it has run.
-const layoutRuns = (): Promise<void> =>
-  act(async () => {
-    await new Promise((done) => setTimeout(done, 80));
-  });
-
 const scrolled = (box: HTMLElement): void => {
   act(() => {
     fireEvent.scroll(box);
@@ -94,96 +88,105 @@ describe('ScrollBox', () => {
   });
 });
 
-// Cases' start card: a box whose height follows its content grows by the strip's line (22 px) when the
-// line comes on, so it no longer overflows; it must still count as scrolling, or the line goes, the box
-// shrinks and scrolls again on every frame (the "ResizeObserver loop" notice, K168, v0.60.3).
+// The sign's strip is the box's bottom border (K170, v0.60.4): the box scrolls when its content is taller
+// than the whole inner height with the strip released, so the answer is the same with the strip on and off.
+// jsdom has no layout: the box's metrics are set by hand, the strip's height is the custom property.
 const metrics = (box: HTMLElement, scrollHeight: number, clientHeight: number): void => {
   for (const [k, v] of Object.entries({ scrollHeight, clientHeight })) {
     Object.defineProperty(box, k, { value: v, configurable: true });
   }
 };
 
-describe('ScrollBox’s line that makes the box grow', () => {
-  it('keeps `data-sk-scrolls` while the box has grown by no more than the line', () => {
-    const box = boxWith({ scrollHeight: 266, clientHeight: 255 });
-    scrolled(box);
-    expect(box.dataset['skScrolls']).toBe('true');
-    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
-      height: '22px',
-    } as CSSStyleDeclaration);
-    // The line is in: the box is 15 px higher and holds everything.
-    metrics(box, 270, 270);
-    scrolled(box);
-    expect(box.dataset['skScrolls']).toBe('true');
-    scrolled(box);
-    expect(box.dataset['skScrolls']).toBe('true');
-  });
+const stripOf = (px: number): void => {
+  vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+    getPropertyValue: () => `${String(px)}px`,
+  } as unknown as CSSStyleDeclaration);
+};
 
-  it('keeps the hold while the box stays at the height the line gave it', () => {
+describe('ScrollBox’s strip', () => {
+  it('scrolls while the content is taller than the box, and says so with the strip on', () => {
     const box = boxWith({ scrollHeight: 340, clientHeight: 290 });
     scrolled(box);
-    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
-      height: '33px',
-    } as CSSStyleDeclaration);
-    metrics(box, 323, 323);
-    for (let i = 0; i < 3; i++) {
-      scrolled(box);
-      expect(box.dataset['skScrolls']).toBe('true');
-    }
+    expect(box.dataset['skScrolls']).toBe('true');
+    stripOf(33);
+    // The strip is in: the border takes 33 px of the inside, the content is the same.
+    metrics(box, 340, 257);
+    scrolled(box);
+    expect(box.dataset['skScrolls']).toBe('true');
   });
 
-  it('takes it off when the content really fits, or the box grew by more than a line', () => {
-    const box = boxWith({ scrollHeight: 266, clientHeight: 255 });
+  // A box that follows its content (Cases' start card): the strip made it 15 px higher and the content fits the
+  // whole inside again; with the strip released it does not overflow, whichever state it is in.
+  it('does not scroll where the content fits the inside with the strip released', () => {
+    const box = boxWith({ scrollHeight: 270, clientHeight: 255 });
     scrolled(box);
-    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
-      height: '22px',
-    } as CSSStyleDeclaration);
-    metrics(box, 270, 255);
+    expect(box.dataset['skScrolls']).toBe('true');
+    stripOf(22);
+    metrics(box, 270, 248);
     scrolled(box);
     expect(box.dataset['skScrolls']).toBe('false');
-  });
-
-  it('takes it off when the box has grown by more than the line', () => {
-    const box = boxWith({ scrollHeight: 266, clientHeight: 255 });
-    scrolled(box);
-    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
-      height: '22px',
-    } as CSSStyleDeclaration);
-    metrics(box, 300, 300);
+    // Off, the answer is the same on every call: no state to flip.
+    metrics(box, 270, 270);
     scrolled(box);
     expect(box.dataset['skScrolls']).toBe('false');
   });
 });
 
-describe('ScrollBox’s line after the window resizes', () => {
-  // Bingo's held match (v0.60.4): the line came on at 1024 x 600 and the box kept its own height; much later the
-  // window grew (630 -> 663 high, +33 = the line): the room came from outside, the rows fit, so the line must
-  // go. The hold covers only the growth the line itself causes, in the frames that answer it.
-  it('takes it off when the window gives the box the line’s height long after the line came on', async () => {
+// Bingo's held match: the strip came on at 1024 x 600; the window then gave the box room (630, then 663 high,
+// +33 = the strip's height). The end is the answer of a fresh load, and no height from before is remembered.
+describe('ScrollBox’s strip after the window resizes', () => {
+  it('ends as a fresh load does', () => {
     const box = boxWith({ scrollHeight: 340, clientHeight: 290 });
     scrolled(box);
+    stripOf(33);
+    metrics(box, 340, 257);
+    scrolled(box);
     expect(box.dataset['skScrolls']).toBe('true');
-    await layoutRuns();
-    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
-      height: '33px',
-    } as CSSStyleDeclaration);
-    metrics(box, 323, 323);
+    // 630 and 663: the inside is 33 px higher each time; at 663 it holds the content with the strip released.
+    metrics(box, 340, 290);
+    scrolled(box);
+    expect(box.dataset['skScrolls']).toBe('true');
+    metrics(box, 340, 323);
     scrolled(box);
     expect(box.dataset['skScrolls']).toBe('false');
+    cleanup();
+    const fresh = boxWith({ scrollHeight: 340, clientHeight: 356 });
+    scrolled(fresh);
+    expect(fresh.dataset['skScrolls']).toBe('false');
+  });
+});
+
+describe('ScrollBox’s writes while the size observer delivers', () => {
+  let deliver: () => void = () => undefined;
+  class Catching {
+    constructor(callback: () => void) {
+      deliver = callback;
+    }
+    observe(): void {}
+    disconnect(): void {}
+  }
+
+  it('writes a change it saw there a frame later, not inside the delivery', async () => {
+    vi.stubGlobal('ResizeObserver', Catching);
+    const box = boxWith({ scrollHeight: 300, clientHeight: 300 });
+    scrolled(box);
+    expect(box.dataset['skScrolls']).toBe('false');
+    metrics(box, 340, 300);
+    deliver();
+    expect(box.dataset['skScrolls']).toBe('false');
+    await waitFor(() => {
+      expect(box.dataset['skScrolls']).toBe('true');
+    });
   });
 
-  it('takes it off when the box takes another height than the one the hold accepted', () => {
-    const box = boxWith({ scrollHeight: 340, clientHeight: 290 });
-    scrolled(box);
-    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
-      height: '33px',
-    } as CSSStyleDeclaration);
-    metrics(box, 323, 323);
-    scrolled(box);
-    expect(box.dataset['skScrolls']).toBe('true');
-    metrics(box, 323, 311);
-    scrolled(box);
-    expect(box.dataset['skScrolls']).toBe('false');
+  it('writes nothing after the box is let go', async () => {
+    vi.stubGlobal('ResizeObserver', Catching);
+    const box = boxWith({ scrollHeight: 300, clientHeight: 300 });
+    metrics(box, 340, 300);
+    deliver();
+    cleanup();
+    await new Promise((done) => setTimeout(done, 60));
+    expect(box.dataset['skScrolls']).toBeUndefined();
   });
 });
 

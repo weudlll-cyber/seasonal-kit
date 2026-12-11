@@ -2,24 +2,24 @@
  * @file   css/scroll-box.css
  * @brief  "More below": the one sign of the kit that a scrolling box's content continues.
  *
- * Responsibility: a box with the class `sk-scroll-box` (./react ScrollBox) that ./react
- *                 useScrollHint marks `data-sk-more="true"` gets a soft fade across its bottom edge
- *                 with the words in it, for as long as more lies below the visible part (K135). Since
- *                 v0.54.0 (K143) it is a fade, not a band: clear at the top, the page's colour
- *                 (`--sk-scroll-fade`, which a box on a surface or card sets to that colour) from
- *                 45 % down where the words are, so no border and no edge cut the rows; the words
- *                 are the muted text colour, 4.5:1 or more on the page, surface and card in both
- *                 themes (tests/contrast.test.ts). It sticks to the visible bottom edge, lets clicks
- *                 through and is empty for a screen reader (the text after the slash is the empty
- *                 alternative; the box says it, ./react ScrollBox). Since v0.60.3 it has a line of
- *                 its own: a box that scrolls (`data-sk-scrolls="true"`, ../src/scrollMore) keeps the
- *                 strip's height free at the end of its content, shown or not, so the last row can be
- *                 scrolled clear above the words and the box never jumps when the strip goes (it
- *                 used to take no room, a negative margin, and lay over the row at the edge: row text,
- *                 Cases' owner banner). Colours and sizes are the kit's tokens. The probe and the
- *                 sweep's floors know this sign and do not count it as a cover (src/testing/probeRules.ts
- *                 `underSign`); a game's own sticky sign still is one.
- * Source:         seasonal-bingo-royale apps/web/src/scrollHint.css at 829864a (the same strip, the
+ * Responsibility: a box with the class `sk-scroll-box` (./react ScrollBox, or a game's own element that
+ *                 ./react useScrollHint marks) that scrolls (`data-sk-scrolls="true"`, ../src/scrollMore)
+ *                 keeps its bottom border as the sign's own strip (since v0.60.4, K170): transparent,
+ *                 as high as the sign's line (`--sk-scroll-fade-height`, rem-based, so it follows the
+ *                 root font), outside the scrolled area, so no row ever lies under the sign and the box's
+ *                 outer height does not change when the strip comes or goes (the box is `border-box`).
+ *                 While more lies below (`data-sk-more="true"`, K135) the words are drawn in that strip
+ *                 by the box's own `::after`: out of flow (`position: fixed`, placed by anchor
+ *                 positioning on the box itself), so they take no height and no cell, and it does not
+ *                 scroll or clip with the content. They are the muted text colour, 4.5:1 or more on the page,
+ *                 surface and card in both themes (tests/contrast.test.ts); clicks go through, and a screen
+ *                 reader gets an empty alternative (the box says it, ./react ScrollBox). Before v0.60.4 the
+ *                 sign was a sticky line inside the scrolled content, which lay over the rows, made a box
+ *                 that follows its content grow and shrink on every frame (the "ResizeObserver loop") and
+ *                 stayed after a resize. A game whose scroll box has its own `border-bottom` or is
+ *                 `content-box` with a fixed height sets what it needs (ADOPTION). Where a browser has no anchor
+ *                 positioning the words are not drawn; the strip stays.
+ * Source:         seasonal-bingo-royale apps/web/src/scrollHint.css at 829864a (the same sign, the
  *                 class and the attribute carrying the kit's prefix, and not limited to the
  *                 docked screen).
  * Spec:           Seasonal Bingo Royale docs/concepts/fit-audit.md §8
@@ -28,35 +28,38 @@
 /* The thin scrollbar that shows only when needed (since v0.53.0, K141). */
 @import './scrollbars.css';
 
+/* A length, so the watcher reads the strip's height in px (src/scrollMore.ts). */
+@property --sk-scroll-fade-height {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 :where(.sk-scroll-box) {
-  /* What the fade ends in: the page's colour. A game whose box sits on a surface or a card sets
-     `--sk-scroll-fade` to that colour on the box. The fade's height, since v0.54.0 (K143). */
-  --sk-scroll-fade: var(--sk-color-background);
+  /* The box's border is the sign's strip: its height counts in the box's own height. */
+  box-sizing: border-box;
   --sk-scroll-fade-height: calc(var(--sk-space-3) * 1.5);
 }
 
-/* The strip's own line at the end of the content: kept free while the box scrolls, so it is there
-   before the sign and after it (src/scrollMore.ts marks `data-sk-scrolls`). */
-.sk-scroll-box[data-sk-scrolls='true']::after {
-  content: '' / '';
-  display: block;
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
-  box-sizing: border-box;
-  height: var(--sk-scroll-fade-height);
-  pointer-events: none;
+/* The strip: the box's bottom border while it scrolls (src/scrollMore.ts marks `data-sk-scrolls`). */
+.sk-scroll-box[data-sk-scrolls='true'] {
+  border-bottom: var(--sk-scroll-fade-height) solid transparent;
 }
 
+/* The words, drawn over the strip: out of flow, anchored to the box's bottom edge. */
 .sk-scroll-box[data-sk-more='true']::after {
   content: '↓ More below' / '';
+  position: fixed;
+  position-anchor: auto;
+  left: anchor(left);
+  width: anchor-size(width);
+  bottom: anchor(bottom);
+  height: var(--sk-scroll-fade-height);
+  box-sizing: border-box;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  padding-bottom: 0.25rem;
-  /* A fade, not a band: clear at the top, the ground's colour from 45 % down, where the words
-     are. No border and no ground of its own beside the fade. */
-  background: linear-gradient(to bottom, transparent, var(--sk-scroll-fade) 45%);
+  pointer-events: none;
   color: var(--sk-color-text-muted);
   font-size: var(--sk-font-size-small);
   line-height: 1;

@@ -43,7 +43,7 @@ function page(line: string, at: (box: Element) => Element[]): Element {
   const box = document.getElementById('box') as Element;
   vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) =>
     pseudo === '::after'
-      ? ({ height: line } as CSSStyleDeclaration)
+      ? ({ height: line, position: 'sticky' } as CSSStyleDeclaration)
       : real(el, pseudo === null ? undefined : pseudo),
   );
   document.elementsFromPoint = () => at(box);
@@ -63,6 +63,20 @@ describe('signOverlaps', () => {
     page('30px', (box) => [box, document.body]);
     expect(runProbe(44).signOverlaps).toEqual([]);
     page('auto', () => [document.getElementById('row') as Element]);
+    expect(runProbe(44).signOverlaps).toEqual([]);
+  });
+
+  // Since v0.60.4 the strip is the box's bottom border and the words are out of flow.
+  it('takes the bottom border as the strip, and finds what lies over it', () => {
+    const box = page('auto', () => [document.getElementById('row') as Element]);
+    (box as HTMLElement).style.borderBottom = '30px solid transparent';
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) =>
+      pseudo === '::after'
+        ? ({ height: 'auto', position: 'fixed' } as CSSStyleDeclaration)
+        : real(el),
+    );
+    expect(runProbe(44).signOverlaps).toHaveLength(2);
+    document.elementsFromPoint = () => [box];
     expect(runProbe(44).signOverlaps).toEqual([]);
   });
 
@@ -87,12 +101,12 @@ describe('signJumps', () => {
 
   it('names a box whose outer height changes when its marks flip, and puts them back', () => {
     const box = jumpy();
-    box.setAttribute('data-sk-more', 'false');
+    box.setAttribute('data-sk-more', 'true');
     const found = runProbe(44).signJumps;
     expect(found).toHaveLength(1);
-    expect(found[0]).toContain('100 px');
     expect(found[0]).toContain('120 px');
-    expect(box.getAttribute('data-sk-more')).toBe('false');
+    expect(found[0]).toContain('100 px');
+    expect(box.getAttribute('data-sk-more')).toBe('true');
     expect(box.getAttribute('data-sk-scrolls')).toBe('true');
   });
 

@@ -124,16 +124,14 @@ describe('the scrollbar that shows only when needed (K141)', () => {
   });
 });
 
-describe('the "More below" fade (K143)', () => {
+describe('the "More below" words (K143, K170)', () => {
   const sign = readFileSync(new URL('../css/scroll-box.css', import.meta.url), 'utf8');
   const rule = sign.slice(sign.indexOf("[data-sk-more='true']::after {"));
 
-  it('is a fade into the page colour, with no band: no border and no ground of its own', () => {
-    expect(rule).toContain('linear-gradient(to bottom, transparent, var(--sk-scroll-fade) 45%)');
-    expect(sign).toContain('--sk-scroll-fade: var(--sk-color-background);');
+  it('is drawn in the box’s own strip with no band: no border and no ground of its own', () => {
+    expect(sign).toContain('border-bottom: var(--sk-scroll-fade-height) solid transparent;');
     const declarations = rule.slice(0, rule.indexOf('}')).replace(/\/\*[\s\S]*?\*\//g, '');
-    expect(declarations).not.toMatch(/^\s*(border[\w-]*|background-color):/m);
-    expect(declarations).not.toMatch(/background:\s*var/);
+    expect(declarations).not.toMatch(/^\s*(border[\w-]*|background[\w-]*):/m);
   });
 
   it('has its words 4.5:1 or more on the page, the surface and the card in both themes', () => {

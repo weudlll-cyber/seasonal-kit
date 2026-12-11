@@ -28,6 +28,10 @@ on v0.60.2. A defect fix under the freeze: no new size rule, no change to floors
 - **"More below" has a line of its own** (`css/scroll-box.css`, `src/scrollMore.ts`): the strip is a line the box
   reserves while it scrolls, so no row lies under the words; the thin scrollbar rule and the fade's look stay.
   `--sk-scroll-gap` is gone.
+- **A scroll box whose height follows its content no longer resizes on every frame** (`src/scrollMore.ts`): the
+  "ResizeObserver loop completed with undelivered notifications" notice, about 40 a second in Cases' start card at a
+  32 px root font. The strip's line made such a box taller, so it read as not scrolling, lost the line, shrank and
+  scrolled again. A box that has grown by no more than the line since it came on keeps `data-sk-scrolls`.
 - **The preview frame takes no window space** (`src/testing/standInSwitch.ts`): the game's frame has the website's size.
 
 ### Added

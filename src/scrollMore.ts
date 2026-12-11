@@ -31,11 +31,21 @@ const lineOf = (box: HTMLElement): number =>
 
 export function watchMore(box: HTMLElement, onChange?: (more: boolean) => void): () => void {
   if (typeof ResizeObserver === 'undefined') return () => undefined;
+  // The box's height when its line came on. A box whose height follows its content (a card in a
+  // column that gives it what is left) grows by the line itself, reads as no longer scrolling, loses
+  // the line, shrinks and scrolls again: a new size on every frame (Cases, "ResizeObserver loop").
+  // A box that has grown by no more than the line since it came on still scrolls.
+  let without = 0;
   const mark = (): void => {
     // The strip's own line (../css/scroll-box.css) ends the content while the box scrolls: it is no content,
     // and it stays when the strip goes, so the box never jumps.
-    const line = box.dataset['skScrolls'] === 'true' ? lineOf(box) : 0;
-    box.dataset['skScrolls'] = String(box.scrollHeight - line - box.clientHeight > 1);
+    const was = box.dataset['skScrolls'] === 'true';
+    const line = was ? lineOf(box) : 0;
+    const grown = box.clientHeight - without;
+    const over = box.scrollHeight - line - box.clientHeight > 1;
+    const scrolls = over || (was && line > 0 && grown > 0 && grown <= line + 1);
+    if (scrolls && !was) without = box.clientHeight;
+    box.dataset['skScrolls'] = String(scrolls);
     const now = hasMore(box);
     box.dataset['skMore'] = String(now);
     onChange?.(now);

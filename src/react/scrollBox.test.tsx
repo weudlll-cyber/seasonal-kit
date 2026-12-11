@@ -31,6 +31,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -84,6 +85,54 @@ describe('ScrollBox', () => {
     scrolled(box);
     cleanup();
     expect(box.dataset['skMore']).toBeUndefined();
+  });
+});
+
+// Cases' start card: a box whose height follows its content grows by the strip's line (22 px) when the
+// line comes on, so it no longer overflows; it must still count as scrolling, or the line goes, the box
+// shrinks and scrolls again on every frame (the "ResizeObserver loop" notice, K168, v0.60.3).
+describe('ScrollBox’s line that makes the box grow', () => {
+  const metrics = (box: HTMLElement, scrollHeight: number, clientHeight: number): void => {
+    for (const [k, v] of Object.entries({ scrollHeight, clientHeight })) {
+      Object.defineProperty(box, k, { value: v, configurable: true });
+    }
+  };
+
+  it('keeps `data-sk-scrolls` while the box has grown by no more than the line', () => {
+    const box = boxWith({ scrollHeight: 266, clientHeight: 255 });
+    scrolled(box);
+    expect(box.dataset['skScrolls']).toBe('true');
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+      height: '22px',
+    } as CSSStyleDeclaration);
+    // The line is in: the box is 15 px higher and holds everything.
+    metrics(box, 270, 270);
+    scrolled(box);
+    expect(box.dataset['skScrolls']).toBe('true');
+    scrolled(box);
+    expect(box.dataset['skScrolls']).toBe('true');
+  });
+
+  it('takes it off when the content really fits, or the box grew by more than a line', () => {
+    const box = boxWith({ scrollHeight: 266, clientHeight: 255 });
+    scrolled(box);
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+      height: '22px',
+    } as CSSStyleDeclaration);
+    metrics(box, 270, 255);
+    scrolled(box);
+    expect(box.dataset['skScrolls']).toBe('false');
+  });
+
+  it('takes it off when the box has grown by more than the line', () => {
+    const box = boxWith({ scrollHeight: 266, clientHeight: 255 });
+    scrolled(box);
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+      height: '22px',
+    } as CSSStyleDeclaration);
+    metrics(box, 300, 300);
+    scrolled(box);
+    expect(box.dataset['skScrolls']).toBe('false');
   });
 });
 

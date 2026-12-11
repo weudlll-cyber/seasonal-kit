@@ -7,12 +7,56 @@ applies it.
 
 ## [Unreleased]
 
+## [0.60.3] - 2026-12-11
+
+Defects of the fit's guarantee (K168) and of its tools, found by Mini Games (rounds 15 and 16), Cases and Bingo (§28)
+on v0.60.2. A defect fix under the freeze: no new size rule, no change to floors, ceilings or the 14 px text floor.
+
+### Fixed
+
+- **A fit root that is a row of a grid keeps its content's height in the phone view** (`src/fitGrow.ts`, `css/fit.css`).
+  While the fit measures and runs, the grid that holds the root has `height: auto` (`data-sk-fit-grow`), so a row of
+  `minmax(0, max-content)` takes its content instead of 0 px; the mark goes with the fit.
+- **A fixed part squeezed by its layout is counted at its natural height** (`src/fitMeasure.ts`), also where a grid
+  or a height the root is given shrinks it, so fixed parts that overlap no longer count as fitting; a root with a
+  height of its own below its box's is measured against that height (Bingo §28: the standalone spectator).
+- **A box that scrolls by design is not hidden content** (`src/fitMeasure.ts`): `overflow` auto or scroll counts by its
+  own box; only `hidden` and `clip` hide.
+- **A box with no height around content is never a fit** (`src/fitMeasure.ts`, `src/fitSettle.ts`): a fitted root laid
+  out 0 px high while content stands in it was measured as 0 and settled at the ceiling (Mini Games' scene object at a
+  32 px root font); it now takes the floor and scrolls, as any screen that does not fit.
+- **"More below" has a line of its own** (`css/scroll-box.css`, `src/scrollMore.ts`): the strip is a line the box
+  reserves while it scrolls, so no row lies under the words; the thin scrollbar rule and the fade's look stay.
+  `--sk-scroll-gap` is gone.
+- **A scroll box whose height follows its content no longer resizes on every frame** (`src/scrollMore.ts`): the
+  "ResizeObserver loop completed with undelivered notifications" notice, about 40 a second in Cases' start card at a
+  32 px root font. The strip's line made such a box taller, so it read as not scrolling, lost the line, shrank and
+  scrolled again. A box that has grown by no more than the line since it came on keeps `data-sk-scrolls`.
+- **The preview frame takes no window space** (`src/testing/standInSwitch.ts`): the game's frame has the website's size.
+
+### Added
+
+- **The probe names fixed parts that overlap** (`fixedOverlaps`) **and content in a collapsed box** (`collapsedFits`),
+  and **waits until no animation or transition runs** (at most 2 s, then measures and says what still moved in
+  `moving`; `intendedMotion` is excused). Sweep lines: "fixed parts over one another", "content in a collapsed box".
+
 ### Docs
 
 - **Working principles for every repository (K169, owner decision of 2026-12-10).** HANDBOOK "Working principles":
   one solution for everyone, the goal in numbers first, compute do not look, cause before fix, done means frozen;
   the fit (K155, K156, K168) is the first application. CLAUDE.md names them, ADOPTION asks a game's `CLAUDE.md` to
   link the section. No source, CSS or test change.
+- K168's corrections of 2026-12-11 (DECISIONS); BACKLOG 151 and 152 (wishes "after the freeze").
+
+### Migration, per game
+
+- **Every game:** no change is needed to take 0.60.3. A fit root's own row floor is not needed any more.
+- **Games with their own "More below" line:** remove it (Mini Games' RoomPanel); the kit's strip has its own line.
+  A game that set `--sk-scroll-gap` removes it.
+- **Bingo:** `self: true` may go for the standalone spectator once its sweep passes without it.
+- **Mini Games:** the scene round's fixed screen in the phone view (`docked.css`, `overflow: hidden` and
+  `container-type: size`) is the game's own size rule (K155) and leaves a 0 px object row; the probe now names it as
+  "content in a collapsed box".
 
 ## [0.60.2] - 2026-12-10
 

@@ -37,13 +37,14 @@
  */
 import type { Page } from '@playwright/test';
 
-import { probe, type IntendedOverlap, type Probe, type ProbeDeclarations } from './probe.js';
+import { probe, type IntendedOverlap, type ProbeDeclarations } from './probe.js';
 import { notVisible } from './probeBase.js';
 import { applyTheme, SWEEP_SIZES, type Size, type Theme } from './screens.js';
 import type { AxeFinder } from './sweepAxe.js';
 import { checksOf, type Check, type Checks } from './sweepChecks.js';
 import { floorLines, leftOut, uncheckedFloors, type VisibleFloor } from './sweepFloors.js';
 import { motionEnded, stillMoving, type IntendedMotion } from './sweepMotion.js';
+import { linesOf } from './sweepLines.js';
 import { shardUnits } from './sweepShard.js';
 import { setupGroups, unitsOf, type SharedSetup } from './sweepShare.js';
 
@@ -99,21 +100,6 @@ export interface SweepOptions extends ProbeDeclarations {
 interface Run {
   readonly options: SweepOptions;
   readonly checks: Checks;
-}
-
-// The probe's answer as report lines.
-function linesOf(seen: Probe): string[] {
-  const named = (l: string, list: readonly string[]): string[] => list.map((i) => `${l}: ${i}`);
-  return [
-    ...(seen.hScroll ? ['the page scrolls sideways'] : []),
-    ...named('outside the window', seen.outside),
-    ...named('cut text', seen.cut),
-    ...named('small control', seen.smallTargets),
-    ...named('overlapping control', seen.overlaps),
-    ...named('clipped fitted root', seen.clippedFits),
-    ...named('fitted screen scrolls in a window it should fit', seen.fitScrolls),
-    ...named('text size outside the tokens', seen.textSizes),
-  ];
 }
 
 interface Look {
@@ -188,7 +174,12 @@ async function findingsOf(
   const found = [
     ...(await motionLines(page, screen.intendedMotion)),
     ...(checks.probe
-      ? linesOf(await probe(page, options.targetPx, screen.intendedOverlaps, options))
+      ? linesOf(
+          await probe(page, options.targetPx, screen.intendedOverlaps, {
+            ...options,
+            intendedMotion: screen.intendedMotion ?? [],
+          }),
+        )
       : []),
     ...(checks.floors ? await floorLines(page, screen.floors ?? [], look) : []),
     ...(await axeLines(page, options.axe, checks.axe, screen.intendedMotion)),

@@ -4,22 +4,9 @@ import { applyTheme, SWEEP_SIZES } from './screens.js';
 import { checksOf } from './sweepChecks.js';
 import { floorLines, leftOut, uncheckedFloors } from './sweepFloors.js';
 import { motionEnded, stillMoving } from './sweepMotion.js';
+import { linesOf } from './sweepLines.js';
 import { shardUnits } from './sweepShard.js';
 import { setupGroups, unitsOf } from './sweepShare.js';
-// The probe's answer as report lines.
-function linesOf(seen) {
-    const named = (l, list) => list.map((i) => `${l}: ${i}`);
-    return [
-        ...(seen.hScroll ? ['the page scrolls sideways'] : []),
-        ...named('outside the window', seen.outside),
-        ...named('cut text', seen.cut),
-        ...named('small control', seen.smallTargets),
-        ...named('overlapping control', seen.overlaps),
-        ...named('clipped fitted root', seen.clippedFits),
-        ...named('fitted screen scrolls in a window it should fit', seen.fitScrolls),
-        ...named('text size outside the tokens', seen.textSizes),
-    ];
-}
 const sizeName = (size) => `${String(size.width)}x${String(size.height)}`;
 // An error's first line: the rest is a call log or a stack.
 const firstLine = (error) => (error instanceof Error ? error.message : String(error)).split('\n')[0] ?? '';
@@ -74,7 +61,10 @@ async function findingsOf(page, screen, look, run) {
     const found = [
         ...(await motionLines(page, screen.intendedMotion)),
         ...(checks.probe
-            ? linesOf(await probe(page, options.targetPx, screen.intendedOverlaps, options))
+            ? linesOf(await probe(page, options.targetPx, screen.intendedOverlaps, {
+                ...options,
+                intendedMotion: screen.intendedMotion ?? [],
+            }))
             : []),
         ...(checks.floors ? await floorLines(page, screen.floors ?? [], look) : []),
         ...(await axeLines(page, options.axe, checks.axe, screen.intendedMotion)),

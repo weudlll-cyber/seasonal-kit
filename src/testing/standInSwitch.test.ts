@@ -69,6 +69,19 @@ describe('the member switch', () => {
     expect(html).toContain('min-height: 44px');
   });
 
+  it('gives the game the whole window, as the website does, and only lies a closed button over it', async () => {
+    const site = await standIn({ framed: 'demo' });
+    const html = await (await fetch(`${site.origin}/preview/`)).text();
+    // The frame is the window's size (v0.60.3): fixed, from edge to edge, and nothing is laid out
+    // beside it (no grid, no bar row above it) that would take part of the window.
+    expect(html).toContain('iframe { position: fixed; inset: 0; width: 100%; height: 100%;');
+    expect(html).not.toContain('grid-template-rows');
+    // The members' bar is behind a closed button that lies over the frame.
+    expect(html).toContain('details { position: fixed;');
+    expect(html).toMatch(/<details>\s*<summary aria-label="Preview: test members"/);
+    expect(html).not.toMatch(/<details[^>]* open/);
+  });
+
   it('shows the cookie’s member, else the first, and refuses nothing for an unknown `as`', async () => {
     const site = await standIn({ framed: 'demo' });
     const withCookie = await fetch(`${site.origin}/preview/`, {

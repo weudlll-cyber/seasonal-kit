@@ -108,6 +108,29 @@ nightly run it. Time: under a minute (23 windows, 7 workers). Output: read the l
 `Expected` and `Received`. Verified 2026-12-09. The name `showcase/fitGuarantee` is a filter that takes both files, `fitGuarantee.spec.ts` and `fitGuaranteeFill.spec.ts` (v0.60.2). A debugging spec that prints boxes in the page is the fastest way to
 see why a fit chose a scale: write one in `showcase/`, run it with `--reporter=line`, delete it.
 
+**The three games' sweeps against the kit branch (before a release that changes the fit or the probe; owner decision
+of 2026-12-11)**
+
+Clone Bingo (`fix/kit-0.57.1`), Mini Games (`fix/scene-faults`) and Cases (`kit/v0.44-adoption`, the branch whose
+HOW-TO-CHECK names `pnpm sweep`; its master has none) into a scratch folder outside every repository, `pnpm install
+--frozen-lockfile --ignore-scripts`, then point each at the kit: `pnpm build` and `pnpm pack --pack-destination
+<scratch>/pack` here, and in each clone's `pnpm-workspace.yaml` under `overrides:` the line `'@seasonal/kit':
+file:<scratch>/pack/seasonal-kit-<version>.tgz`, then `pnpm install --no-frozen-lockfile --ignore-scripts` (`--force`
+after a repack). The workspace-root `pnpm add` does not reach the packages. Change nothing else in a game.
+
+| Game       | Command (one at a time per game, the two others may run beside it)                                                                                                                                              | Time         |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Mini Games | `env SMG_SWEEP=1 PLAYWRIGHT_HTML_OPEN=never pnpm --dir <clone> sweep --reporter=list` (without `SMG_SWEEP=1` it finds no test)                                                                                  | 1.1 to 1.7 h |
+| Bingo      | `env PLAYWRIGHT_HTML_OPEN=never pnpm --dir <clone> sweep --reporter=list`; narrow with `SBR_SWEEP_SCREENS`, `SBR_SWEEP_SIZES`, `SBR_SWEEP_FONTS`, `SBR_FIT_TAG`; findings in `reports/logs/<tag>-kit-sweep.log` | 1.5 to 2.5 h |
+| Cases      | `pnpm --dir <clone> sweep`; its test ports 3980, 5480, 3990, 5485 are held by a developer's own servers: change them in the scratch clone's `e2e/` only                                                         | 0.8 h        |
+
+Both default runs walk 16 px and 32 px; split a count by the font in each finding's line. Two sweeps at once load the
+machine (a Seasonal Target look timed out, and Bingo showed findings that a narrowed re-run did not): re-run what
+differs from the baseline narrowed before calling it a kit cause. A kit finding is traced with a spec in the clone's
+`e2e/` that prints the element chain (`display`, `height`, `overflow`, `data-sk-fit*`) of the root and counts the
+page's `ResizeObserver` deliveries by the stack that built them (wrap `window.ResizeObserver` in
+`addInitScript`); delete it and the clones afterwards.
+
 **The showcase to look at**
 
     pnpm showcase

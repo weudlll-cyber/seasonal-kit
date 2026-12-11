@@ -43,6 +43,9 @@ function counting() {
           overlaps: [],
           clippedFits: [],
           fitScrolls: [],
+          fixedOverlaps: [],
+          collapsedFits: [],
+          moving: [],
           textSizes: [],
         });
       }

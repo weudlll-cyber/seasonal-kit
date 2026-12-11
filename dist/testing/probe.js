@@ -1,8 +1,10 @@
 import { needsNumber } from './decision.js';
 import { BASE } from './probeBase.js';
+import { FIXED } from './probeFixed.js';
 import { RULES } from './probeRules.js';
 import { TARGETS } from './probeTargets.js';
 import { TEXT } from './probeText.js';
+import { motionEnded, stillMoving } from './sweepMotion.js';
 // True when a box between the element and the root, the root included, scrolls: its content is
 // reachable.
 function clipsInside(el, root) {
@@ -66,7 +68,7 @@ function fitScrolls(b) {
     return [...document.querySelectorAll('[data-sk-fit="scroll"]')].map((e) => `${b.nameOf(e)} scrolls`);
 }
 // The whole measurement, as the page runs it (exported for the unit tests, not from the entry).
-export function runProbe(targetPx, b = BASE, r = { ...RULES, ...TARGETS, ...TEXT }, declared = {}) {
+export function runProbe(targetPx, b = BASE, r = { ...RULES, ...TARGETS, ...TEXT, ...FIXED }, declared = {}) {
     const { clientWidth: width, clientHeight: height } = document.documentElement;
     const page = document.scrollingElement ?? document.documentElement;
     const cut = [...document.body.querySelectorAll('*')].flatMap((el) => {
@@ -83,6 +85,8 @@ export function runProbe(targetPx, b = BASE, r = { ...RULES, ...TARGETS, ...TEXT
         overlaps: r.overlaps(b, declared.overlaps ?? []),
         clippedFits: clippedFits(b),
         fitScrolls: fitScrolls(b),
+        fixedOverlaps: r.fixedOverlaps(b),
+        collapsedFits: r.collapsedParts(b),
         textSizes: r.offScaleText(b, (declared.intendedTextSizes ?? []).map((part) => part.selector)),
     };
 }
@@ -91,7 +95,7 @@ export function runProbe(targetPx, b = BASE, r = { ...RULES, ...TARGETS, ...TEXT
 const OWN = [clipsInside, ascentRise, outsideOf, clippedFits, fitScrolls, runProbe];
 // One expression: define the parts in the page, then run `call` there.
 function inPage(call) {
-    const rules = { ...RULES, ...TARGETS, ...TEXT };
+    const rules = { ...RULES, ...TARGETS, ...TEXT, ...FIXED };
     const parts = [...Object.entries(BASE), ...Object.entries(rules)];
     const body = [
         ...parts.map(([name, part]) => `const ${name} = ${part.toString()};`),
@@ -101,11 +105,13 @@ function inPage(call) {
     ].join('\n');
     return `(() => {\n${body}\nreturn ${call};\n})()`;
 }
+// The most the probe waits for a screen to stop moving before it measures it anyway.
+const WAIT_MS = 2000;
 export async function probe(page, targetPx = 44, meant = [], declared = {}) {
     for (const m of meant) {
         needsNumber(`the intended overlap of "${m.control}" over "${m.over}"`, m.decision);
     }
-    const { intendedTextSizes = [], intendedTargets = [] } = declared;
+    const { intendedTextSizes = [], intendedTargets = [], intendedMotion = [] } = declared;
     for (const [what, parts] of [
         ['text size', intendedTextSizes],
         ['target', intendedTargets],
@@ -116,7 +122,11 @@ export async function probe(page, targetPx = 44, meant = [], declared = {}) {
     }
     // Only what the page needs: the sweep hands its options over, functions and all.
     const all = JSON.stringify({ overlaps: meant, intendedTextSizes, intendedTargets });
-    return page.evaluate(inPage(`runProbe(${String(targetPx)}, base, rules, ${all})`));
+    // What glides or fades is measured where it stops, not on its way (Bingo: rows of a ranked list gliding
+    // to new places read as overlapping controls). No quiet moment is waited for: at once where nothing moves.
+    const moving = await motionEnded(page, intendedMotion, WAIT_MS, 0);
+    const seen = await page.evaluate(inPage(`runProbe(${String(targetPx)}, base, rules, ${all})`));
+    return { ...seen, moving: typeof moving === 'string' ? [stillMoving(moving, WAIT_MS)] : [] };
 }
 export async function wholeCount(page, selector, leading = false) {
     return page.evaluate(inPage(`wholeItems(base, ${JSON.stringify(selector)}, ${String(leading)})`));

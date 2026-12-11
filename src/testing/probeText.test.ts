@@ -119,7 +119,8 @@ describe('offScaleText', () => {
 
   it('is part of the probe as the page runs it', async () => {
     const page = {
-      evaluate: (code: string) => Promise.resolve((0, eval)(code) as unknown),
+      evaluate: (code: string | (() => unknown)) =>
+        Promise.resolve(typeof code === 'function' ? null : ((0, eval)(code) as unknown)),
     } as unknown as Page;
     document.body.innerHTML = '<h2 data-px="24">Standings</h2>';
     expect((await probe(page)).textSizes).toEqual(['h2 "Standings" 24px']);
@@ -190,7 +191,8 @@ describe('the kit’s bars grown by --sk-bar-scale (v0.60.2)', () => {
 describe('a declared text size', () => {
   it('leaves a declared component and what it holds, and no other', async () => {
     const page = {
-      evaluate: (code: string) => Promise.resolve((0, eval)(code) as unknown),
+      evaluate: (code: string | (() => unknown)) =>
+        Promise.resolve(typeof code === 'function' ? null : ((0, eval)(code) as unknown)),
     } as unknown as Page;
     document.body.innerHTML = `<div class="ball">${text('30')}</div>${text('31')}`;
     const declared = { intendedTextSizes: [{ selector: '.ball', decision: 'K18' }] };

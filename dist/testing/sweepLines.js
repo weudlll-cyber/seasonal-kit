@@ -1,0 +1,16 @@
+export function linesOf(seen) {
+    const named = (l, list) => list.map((i) => `${l}: ${i}`);
+    return [
+        ...(seen.hScroll ? ['the page scrolls sideways'] : []),
+        ...named('outside the window', seen.outside),
+        ...named('cut text', seen.cut),
+        ...named('small control', seen.smallTargets),
+        ...named('overlapping control', seen.overlaps),
+        ...named('clipped fitted root', seen.clippedFits),
+        ...named('fitted screen scrolls in a window it should fit', seen.fitScrolls),
+        ...named('fixed parts over one another', seen.fixedOverlaps),
+        ...named('content in a collapsed box', seen.collapsedFits),
+        ...named('text size outside the tokens', seen.textSizes),
+        ...seen.moving,
+    ];
+}

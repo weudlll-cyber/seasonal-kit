@@ -1,0 +1,140 @@
+// @vitest-environment jsdom
+/**
+ * @file   src/fitMeasure.test.ts
+ * @brief  What `measure` counts of a part (K168, v0.60.3): a box that scrolls by design, and a root
+ *         whose layout squeezes its parts.
+ *
+ * Responsibility: - a part with a box inside that scrolls by design (`overflow` auto or scroll, its own
+ *                   limit: Cases' opening card, a `max-height` in %) counts by its own box, not by the
+ *                   content inside it; a box that clips (`hidden`, `clip`) still counts what it hides;
+ *                 - a root laid out in a box it does not fill, whose parts a grid of `auto` beside `1fr`
+ *                   squeezes over one another, counts at its natural height (its height turned off for
+ *                   the measure, the style it was given put back); a root that is the box itself does not.
+ *                 jsdom lays nothing out: the boxes and their sizes are stated.
+ * Depends on:     vitest, jsdom
+ */
+import { describe, expect, it } from 'vitest';
+
+import { measure } from './fitMeasure.js';
+
+function size(el: Element, name: 'scrollHeight' | 'clientHeight', value: number): void {
+  Object.defineProperty(el, name, { configurable: true, get: () => value });
+}
+
+// A box 1000 px high holding a root with one part 200 px high; inside the part a card whose content is
+// 500 px high in a box of 200, with the given overflow.
+function cardIn(overflow: string): { root: HTMLElement; box: HTMLElement } {
+  const box = document.createElement('div');
+  const root = document.createElement('div');
+  const part = document.createElement('div');
+  const card = document.createElement('div');
+  card.style.overflowY = overflow;
+  part.append(card);
+  root.append(part);
+  box.append(root);
+  document.body.append(box);
+  size(box, 'clientHeight', 1000);
+  size(card, 'scrollHeight', 500);
+  size(card, 'clientHeight', 200);
+  part.getBoundingClientRect = () => new DOMRect(0, 0, 100, 200);
+  return { root, box };
+}
+
+describe('a part that scrolls by design counts by its own box', () => {
+  it.each(['auto', 'scroll'])('overflow %s: the content inside it is reached, not hidden', (o) => {
+    const { root, box } = cardIn(o);
+    expect(measure(root, box).used).toBe(200);
+  });
+
+  it.each(['hidden', 'clip'])('overflow %s: what it hides still counts', (o) => {
+    const { root, box } = cardIn(o);
+    expect(measure(root, box).used).toBe(500);
+  });
+});
+
+// A root laid out 100 px high (its parts squeezed) that is 300 px high at its natural height.
+function squeezed(): { root: HTMLElement; box: HTMLElement } {
+  const box = document.createElement('div');
+  const root = document.createElement('div');
+  const part = document.createElement('div');
+  root.append(part);
+  box.append(root);
+  document.body.append(box);
+  size(box, 'clientHeight', 1000);
+  part.getBoundingClientRect = () => new DOMRect(0, 0, 100, 100);
+  root.getBoundingClientRect = () =>
+    new DOMRect(0, 0, 100, root.style.getPropertyValue('height') === 'auto' ? 300 : 100);
+  return { root, box };
+}
+
+describe('a root whose layout squeezes its parts counts at its natural height', () => {
+  it('is 300 px, not the 100 px the squeezed parts reach', () => {
+    const { root, box } = squeezed();
+    expect(measure(root, box).used).toBe(300);
+  });
+
+  it('takes the own height of the root as the room where its content is taller (Bingo §28)', () => {
+    const { root, box } = squeezed();
+    expect(measure(root, box).room).toBe(100);
+  });
+
+  it('keeps the room of the box for a root that is as high as its content', () => {
+    const { root, box } = squeezed();
+    root.getBoundingClientRect = () => new DOMRect(0, 0, 100, 300);
+    expect(measure(root, box).room).toBe(1000);
+  });
+
+  it('puts back the style the root was given', () => {
+    const { root, box } = squeezed();
+    root.style.setProperty('height', '100%', 'important');
+    root.style.setProperty('flex', '1');
+    const flex = root.style.getPropertyValue('flex');
+    measure(root, box);
+    expect(root.style.getPropertyValue('height')).toBe('100%');
+    expect(root.style.getPropertyPriority('height')).toBe('important');
+    expect(root.style.getPropertyValue('flex')).toBe(flex);
+    expect(root.style.getPropertyValue('align-self')).toBe('');
+  });
+
+  it('is not asked of a root that is the box itself', () => {
+    const { root } = squeezed();
+    expect(measure(root, root).used).toBe(100);
+  });
+});
+
+// A root that is its own box, laid out 0 px high while 463 px of content stand in it: Mini Games' scene
+// object in a grid row of 0 px, 1280x720 at a 32 px root font. Its one part is squeezed to 0 px as well.
+function collapsedRoot(laidOut: boolean): HTMLElement {
+  const root = document.createElement('div');
+  const part = document.createElement('div');
+  root.append(part);
+  document.body.append(root);
+  size(root, 'clientHeight', 0);
+  size(root, 'scrollHeight', 463);
+  root.getClientRects = () =>
+    laidOut ? ([new DOMRect()] as unknown as DOMRectList) : ([] as never);
+  root.getBoundingClientRect = () => new DOMRect(0, 165, 300, 0);
+  part.getBoundingClientRect = () => new DOMRect(0, 165, 300, 0);
+  return root;
+}
+
+describe('a box with no height around content does not fit', () => {
+  it('counts the content it holds and takes no room, so no scale fits it', () => {
+    const root = collapsedRoot(true);
+    const found = measure(root, root);
+    expect(found.collapsed).toBe(true);
+    expect(found.used).toBe(463);
+    expect(found.room).toBe(0);
+  });
+
+  it('is no such box where nothing is laid out (display: none)', () => {
+    const root = collapsedRoot(false);
+    expect(measure(root, root).collapsed).toBeUndefined();
+  });
+
+  it('is no such box where the content is only a pixel (rounding)', () => {
+    const root = collapsedRoot(true);
+    size(root, 'scrollHeight', 1);
+    expect(measure(root, root).collapsed).toBeUndefined();
+  });
+});

@@ -28,6 +28,11 @@
  *                   (../fitScroll.ts, the last resort at the scale floor) in a window of 1024x600 CSS
  *                   px or more, at the default root font, in the desktop layout: there it must fit;
  *                   a phone, a smaller window and a larger font may scroll;
+ *                 - `fixedOverlaps` (since v0.60.3, K168): two fixed parts of a fitted root whose boxes
+ *                   overlap by more than 1 px (./probeFixed);
+ *                 - `moving` (since v0.60.3): set by `probe` itself, which waits up to 2 s for every
+ *                   animation and transition that ends before it measures (a list gliding to new places
+ *                   is not overlapping), and says so here where something still ran;
  *                 - `textSizes` (since v0.41.0): visible text in none of the four `--sk-font-size-`
  *                   tokens (./probeText), apart from the components a game declares in
  *                   `intendedTextSizes`, each with its decision's number (since v0.42.0).
@@ -39,7 +44,8 @@
  *                 only the first ones, up to the first that is not.
  *                 The in-page functions (./probeBase, ./probeRules, ./probeTargets, ./probeText
  *                 and those below) are put into the page as source text and call each other by name.
- * Depends on:     ./decision, ./probeBase, ./probeRules, ./probeTargets, ./probeText;
+ * Depends on:     ./decision, ./probeBase, ./probeFixed, ./probeRules, ./probeTargets, ./probeText,
+ *                 ./sweepMotion;
  *                 @playwright/test (types)
  * Source:         seasonal-bingo-royale e2e/acceptance/fitProbe.ts at 8d20904 (`clipsOf`,
  *                 `readable`, the text fragments, `cutText`, `wideBoxes`, the injection).
@@ -50,9 +56,11 @@ import type { Page } from '@playwright/test';
 
 import { needsNumber } from './decision.js';
 import { BASE, type Base, type Rect } from './probeBase.js';
+import { FIXED, type Fixed } from './probeFixed.js';
 import { RULES, type Meant, type Rules } from './probeRules.js';
 import { TARGETS, type Targets } from './probeTargets.js';
 import { TEXT, type Text } from './probeText.js';
+import { motionEnded, stillMoving, type IntendedMotion } from './sweepMotion.js';
 
 export interface Probe {
   readonly hScroll: boolean;
@@ -62,6 +70,10 @@ export interface Probe {
   readonly overlaps: readonly string[];
   readonly clippedFits: readonly string[];
   readonly fitScrolls: readonly string[];
+  readonly fixedOverlaps: readonly string[];
+  readonly collapsedFits: readonly string[];
+  // Set by `probe` only: animations or transitions still running when it gave up waiting for them.
+  readonly moving: readonly string[];
   readonly textSizes: readonly string[];
 }
 
@@ -83,6 +95,8 @@ export interface ProbeDeclarations {
   readonly intendedTextSizes?: readonly IntendedPart[];
   // Controls smaller than `targetPx` by design: each passes at 24 px or more, never under it.
   readonly intendedTargets?: readonly IntendedPart[];
+  // Parts an owner decided keep moving (./sweepMotion): the probe does not wait for them (since v0.60.3).
+  readonly intendedMotion?: readonly IntendedMotion[];
 }
 
 // Everything declared, as the page's measurement takes it.
@@ -160,9 +174,9 @@ function fitScrolls(b: Base): string[] {
 export function runProbe(
   targetPx: number,
   b: Base = BASE,
-  r: Rules & Targets & Text = { ...RULES, ...TARGETS, ...TEXT },
+  r: Rules & Targets & Text & Fixed = { ...RULES, ...TARGETS, ...TEXT, ...FIXED },
   declared: Declared = {},
-): Probe {
+): Omit<Probe, 'moving'> {
   const { clientWidth: width, clientHeight: height } = document.documentElement;
   const page = document.scrollingElement ?? document.documentElement;
   const cut = [...document.body.querySelectorAll('*')].flatMap((el) => {
@@ -182,6 +196,8 @@ export function runProbe(
     overlaps: r.overlaps(b, declared.overlaps ?? []),
     clippedFits: clippedFits(b),
     fitScrolls: fitScrolls(b),
+    fixedOverlaps: r.fixedOverlaps(b),
+    collapsedFits: r.collapsedParts(b),
     textSizes: r.offScaleText(
       b,
       (declared.intendedTextSizes ?? []).map((part) => part.selector),
@@ -195,7 +211,7 @@ const OWN = [clipsInside, ascentRise, outsideOf, clippedFits, fitScrolls, runPro
 
 // One expression: define the parts in the page, then run `call` there.
 function inPage(call: string): string {
-  const rules = { ...RULES, ...TARGETS, ...TEXT };
+  const rules = { ...RULES, ...TARGETS, ...TEXT, ...FIXED };
   const parts = [...Object.entries(BASE), ...Object.entries(rules)];
   const body = [
     ...parts.map(([name, part]) => `const ${name} = ${part.toString()};`),
@@ -206,6 +222,9 @@ function inPage(call: string): string {
   return `(() => {\n${body}\nreturn ${call};\n})()`;
 }
 
+// The most the probe waits for a screen to stop moving before it measures it anyway.
+const WAIT_MS = 2000;
+
 export async function probe(
   page: Page,
   targetPx = 44,
@@ -215,7 +234,7 @@ export async function probe(
   for (const m of meant) {
     needsNumber(`the intended overlap of "${m.control}" over "${m.over}"`, m.decision);
   }
-  const { intendedTextSizes = [], intendedTargets = [] } = declared;
+  const { intendedTextSizes = [], intendedTargets = [], intendedMotion = [] } = declared;
   for (const [what, parts] of [
     ['text size', intendedTextSizes],
     ['target', intendedTargets],
@@ -226,7 +245,13 @@ export async function probe(
   }
   // Only what the page needs: the sweep hands its options over, functions and all.
   const all = JSON.stringify({ overlaps: meant, intendedTextSizes, intendedTargets });
-  return page.evaluate(inPage(`runProbe(${String(targetPx)}, base, rules, ${all})`));
+  // What glides or fades is measured where it stops, not on its way (Bingo: rows of a ranked list gliding
+  // to new places read as overlapping controls). No quiet moment is waited for: at once where nothing moves.
+  const moving = await motionEnded(page, intendedMotion, WAIT_MS, 0);
+  const seen: Omit<Probe, 'moving'> = await page.evaluate(
+    inPage(`runProbe(${String(targetPx)}, base, rules, ${all})`),
+  );
+  return { ...seen, moving: typeof moving === 'string' ? [stillMoving(moving, WAIT_MS)] : [] };
 }
 
 export async function wholeCount(page: Page, selector: string, leading = false): Promise<number> {

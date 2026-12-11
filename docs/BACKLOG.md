@@ -68,6 +68,15 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   proof (`showcase/fitGuarantee.spec.ts`) holds the screen in a box that clips, as a game's does. Done when: a
   showcase screen fitted on the page shows the sign and the scrollbar in a window under 1024 x 600, or the
   owner decides games always give their screen a box.
+- **151. A kit anchor for a sheet's height below the bar — after the freeze** (Seasonal Cases, finding 4, owner
+  answer of 2026-12-11). A sheet (a panel that opens under the game bar) has no height the kit gives it: each game
+  works one out from the bar's own height. Done when: the owner has decided the anchor (a custom property or a part
+  of the kit that holds the bar's height), and the kit has it with a test at the bar's folded and unfolded forms.
+- **152. A one-row game bar at 1024 px beside a side panel — after the freeze** (Mini Games, finding 4, owner answer
+  of 2026-12-11). Seasonal Target's bar (Chat, Players, Host and Full screen, a special line) wraps to two rows
+  at 1024 px with the panel open, and its screen then scrolls by 30 px at the fit's floor (`data-sk-fit="scroll"`,
+  the kit's last resort, left as it is until then). Done when: the owner has decided how the bar keeps one row (a
+  narrower form of its buttons, or the special line moved), and the kit has it with a test at 1024 x 600 with a panel.
 
 ## Part two — closed
 

@@ -132,10 +132,8 @@ export function signWords(b: Base): string[] {
       const s = getComputedStyle(n);
       if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
       const c = n.getBoundingClientRect();
-      v.left = Math.max(v.left, c.left);
-      v.right = Math.min(v.right, c.right);
-      v.top = Math.max(v.top, c.top);
-      v.bottom = Math.min(v.bottom, c.bottom);
+      for (const k of ['left', 'top'] as const) v[k] = Math.max(v[k], c[k]);
+      for (const k of ['right', 'bottom'] as const) v[k] = Math.min(v[k], c[k]);
     }
     return v;
   };
@@ -155,11 +153,16 @@ export function signWords(b: Base): string[] {
       rect.right <= o.right + 1 &&
       rect.top >= o.top - 1 &&
       rect.bottom <= o.bottom + 1;
+    const show = visible(box);
     let wrong = '';
     if (!within({ left: r.left, right: r.right, top: r.bottom - strip, bottom: r.bottom }))
       wrong = "lie outside the box's bottom strip";
-    else if (!within(visible(box))) wrong = "show outside the box's visible part";
-    if (wrong !== '') found.push(`${b.nameOf(box)}: the words ${wrong}`);
+    else if (!within(show)) wrong = "show outside the box's visible part";
+    const px = (e: Edges): string => `${String(Math.round(e.top))}-${String(Math.round(e.bottom))}`;
+    if (wrong !== '')
+      found.push(
+        `${b.nameOf(box)}: the words ${wrong} (y: words ${px(rect)}, box ${px(r)}, shows ${px(show)})`,
+      );
   }
   return found;
 }

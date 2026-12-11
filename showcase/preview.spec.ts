@@ -63,7 +63,11 @@ test('the switch changes the member the game sees, and a second window is the ot
   const game = page.frameLocator('iframe[name=game]').locator('body');
   await expect(game).toHaveText('member: Preview Host');
 
-  // Keyboard reachable, 44 px targets: the second link is reached by Tab and pressed with Enter.
+  // The switch is a 44 px button over the window's corner, so the game keeps the whole window (v0.60.3):
+  // it opens with Enter, then the second link is reached by Tab and pressed with Enter (44 px targets).
+  const opener = page.getByLabel('Preview: test members');
+  await opener.focus();
+  await page.keyboard.press('Enter');
   const links = page.getByRole('navigation', { name: 'Test member' }).getByRole('link');
   for (const box of await links.evaluateAll((all) => all.map((a) => a.getBoundingClientRect()))) {
     expect(box.height).toBeGreaterThanOrEqual(44);
@@ -73,6 +77,9 @@ test('the switch changes the member the game sees, and a second window is the ot
   await expect(links.nth(1)).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(game).toHaveText('member: Preview Player');
+  // The page reloaded with the switch closed again: open it to read which member is current.
+  await opener.focus();
+  await page.keyboard.press('Enter');
   await expect(links.nth(1)).toHaveAttribute('aria-current', 'true');
 
   // A second window has cookies of its own: the host, while the first stays the player.

@@ -54,9 +54,10 @@ describe('signOverlaps', () => {
   it('names content at the sign’s box, at rest and at the end', () => {
     page('30px', () => [document.getElementById('row') as Element]);
     const found = runProbe(44).signOverlaps;
-    expect(found).toHaveLength(2);
+    expect(found).toHaveLength(3);
     expect(found[0]).toContain('lies under the sign (rest)');
-    expect(found[1]).toContain('lies under the sign (end)');
+    expect(found[1]).toContain('lies under the sign (mid)');
+    expect(found[2]).toContain('lies under the sign (end)');
   });
 
   it('is empty where only the box or nothing lies there, and where the box has no line', () => {
@@ -75,7 +76,7 @@ describe('signOverlaps', () => {
         ? ({ height: 'auto', position: 'fixed' } as CSSStyleDeclaration)
         : real(el),
     );
-    expect(runProbe(44).signOverlaps).toHaveLength(2);
+    expect(runProbe(44).signOverlaps).toHaveLength(3);
     document.elementsFromPoint = () => [box];
     expect(runProbe(44).signOverlaps).toEqual([]);
   });

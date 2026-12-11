@@ -45,7 +45,10 @@ export function signOverlaps(b) {
         if (!b.shown(box))
             continue;
         const at = box.scrollTop;
-        for (const where of ['rest', 'end']) {
+        const room = box.scrollHeight - box.clientHeight;
+        for (const where of ['rest', 'mid', 'end']) {
+            if (where === 'mid')
+                box.scrollTop = room / 2;
             if (where === 'end')
                 box.scrollTop = box.scrollHeight;
             const sign = signBox(box);

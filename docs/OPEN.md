@@ -21,3 +21,4 @@ owner sees is still fixed.
 - 148\. TypeScript 7: blocked until `typescript-eslint` supports it (Renovate #153).
 - 149\. The frames' container steps keep px minima, not rem.
 - 150\. A fit on the page itself (a box that is `<html>`) is not shown in a browser: the fit's proof holds the screen in a box.
+- 154\. The kit's fit observer (`src/fit.ts:144`) still shows ResizeObserver loop notices with the "More below" watcher off (Cases, Mini Games, Bingo at the small sizes): done when 0 on all three games without a change to fit sizes.

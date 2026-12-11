@@ -1179,8 +1179,10 @@ K168, HANDBOOK "The fit's guarantee". On moving to v0.60.0:
   (`overflow` auto or scroll with its own limit) is not hidden content; **a box with no height around content** (a grid
   row squeezed to 0 px) is never "fits": the screen goes to the floor and scrolls. Nothing to change in a game; a game
   that gave a fit root its own row floor to avoid the collapse may drop it.
-- **"More below" has a line of its own**, reserved while the box scrolls: a game that drew its own line under a
-  `ScrollBox` removes it (Mini Games' RoomPanel), and one that set `--sk-scroll-gap` removes that.
+- **"More below" is the box's own bottom border** while it scrolls (K170, v0.60.4): `--sk-scroll-fade` is gone (delete it
+  where a game sets it), `.sk-scroll-box` is `border-box`, and a `min-height` floor that counts the box's rows adds
+  `var(--sk-scroll-fade-height)`. A game that drew its own line under a `ScrollBox` removes it (Mini Games' RoomPanel),
+  and one that set `--sk-scroll-gap` removes that.
 - **The probe's new lines** ("fixed parts over one another", "content in a collapsed box") and its wait for motion
   (at most 2 s, `intendedMotion` excused) may show what the earlier probe let pass: look at each as a finding of the
   screen. **Bingo** may drop `self: true` for the standalone spectator once its sweep passes without it.

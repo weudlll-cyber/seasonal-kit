@@ -77,6 +77,7 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   at 1024 px with the panel open, and its screen then scrolls by 30 px at the fit's floor (`data-sk-fit="scroll"`,
   the kit's last resort, left as it is until then). Done when: the owner has decided how the bar keeps one row (a
   narrower form of its buttons, or the special line moved), and the kit has it with a test at 1024 x 600 with a panel.
+- **154. The kit fit observer still shows ResizeObserver loop notices** (found 2026-12-11 by the v0.60.4 gate, K170). `src/fit.ts:144` (`new ResizeObserver(fitting.resized)`) and its chain write sizes inside an observer delivery; with the "More below" watcher a no-op the notices stay: Cases at 320 x 568 and 1024 x 600 (stage, lobby), Mini Games at 390 x 844, Bingo at 320 x 568 (the games' own observers add to them, see DELIVERY). Not changed in v0.60.4 (no change to fit sizes in a defect fix). Done when: 0 notices with the watcher off on all three games, without a change to fit sizes.
 
 ## Part two — closed
 

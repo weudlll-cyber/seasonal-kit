@@ -124,7 +124,7 @@ describe('signJumps', () => {
 
 // A 100 x 100 box with a 30 px bottom border and the words as `after` says; `wrap` stands around it.
 const words = (
-  after: { left: string; bottom: string },
+  after: { left: string; bottom: string; content?: string },
   wrap = '',
   blockStyle: Partial<CSSStyleDeclaration> = {},
 ): void => {
@@ -135,7 +135,12 @@ const words = (
   });
   vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
     if (pseudo === '::after') {
-      return { width: '100px', height: '30px', ...after } as CSSStyleDeclaration;
+      return {
+        width: '100px',
+        height: '30px',
+        content: '"More below"',
+        ...after,
+      } as CSSStyleDeclaration;
     }
     const own = real(el);
     if (el.id !== 'wrap') return own;
@@ -164,6 +169,17 @@ describe('signWords', () => {
     // The wrapper cuts the box at 80 px only where it clips.
     document.getElementById('wrap')?.setAttribute('data-box', '0 0 100 100');
     expect(runProbe(44).signWords).toEqual([]);
+  });
+
+  it('has nothing to place where the box is cut off at its bottom edge and draws no words', () => {
+    words({ left: 'auto', bottom: 'auto', content: 'none' });
+    document.getElementById('box')?.setAttribute('data-sk-edge', 'cut');
+    expect(runProbe(44).signWords).toEqual([]);
+  });
+
+  it('still names words that are drawn when the edge is not cut', () => {
+    words({ left: 'auto', bottom: 'auto', content: 'none' });
+    expect(runProbe(44).signWords).toHaveLength(1);
   });
 
   it('names words that lie outside the box’s bottom strip', () => {

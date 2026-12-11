@@ -316,7 +316,9 @@ It runs on the game's stand-in and its test database like its other browser test
   and the fade are gone; a game that set it deletes the line. A game that gives a scroll box a `border-bottom`
   of its own or a fixed content-box height adapts (docs/ADOPTION.md). **The words need CSS anchor positioning**:
   Chrome 125, Firefox 147, Safari 26. Without it the strip stays and the words are not drawn; a screen reader is
-  told by the box's description as before. The probe's `signOverlaps`, `signJumps` and `signWords` (0 each) check
+  told by the box's description as before. The words show only while the box's bottom edge is visible: `watchMore`
+  marks `data-sk-edge` (`cut` or `seen`) from one IntersectionObserver, and a box an ancestor clips shows no words.
+  The probe's `signOverlaps`, `signJumps` and `signWords` (0 each) check
   content under the strip, a box whose height depends on it, and words outside the strip or outside what shows of the box.
 - **A scrollbar shows only when it is needed** (v0.53.0, K141): in `.sk-scroll-box`, the result's reveal
   box (`.sk-result-reveal`) and its placings box (`.sk-result-places`; these two are CSS boxes of

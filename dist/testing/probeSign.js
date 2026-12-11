@@ -91,6 +91,7 @@ export function signJumps(b) {
 // shows. They are `position: fixed`, so an ancestor that makes a containing block (a transform, a filter, a perspective
 // or a `contain` of layout or paint; a `container-type` makes none, as Chromium resolves it) moves them, and no scroll container clips them.
 export function signWords(b) {
+    const num = Number.parseFloat;
     const makesBlock = (s) => [s.transform, s.filter, s.perspective, s.backdropFilter].some((v) => !!v && v !== 'none') ||
         /layout|paint|strict|content/.test(s.contain) ||
         /transform|filter|perspective/.test(s.willChange);
@@ -102,8 +103,8 @@ export function signWords(b) {
                 continue;
             const r = n.getBoundingClientRect();
             return {
-                left: r.left + Number.parseFloat(s.borderLeftWidth),
-                bottom: r.bottom - Number.parseFloat(s.borderBottomWidth),
+                left: r.left + num(s.borderLeftWidth),
+                bottom: r.bottom - num(s.borderBottomWidth),
             };
         }
         return { left: 0, bottom: document.documentElement.clientHeight };
@@ -129,22 +130,22 @@ export function signWords(b) {
         if (!b.shown(box))
             continue;
         const words = getComputedStyle(box, '::after');
+        if (box.getAttribute('data-sk-edge') === 'cut' && words.content === 'none')
+            continue;
         const cb = blockOf(box);
-        const left = cb.left + Number.parseFloat(words.left);
-        const bottom = cb.bottom - Number.parseFloat(words.bottom);
-        const [w, h] = [words.width, words.height].map(Number.parseFloat);
-        const rect = { left, right: left + (w ?? NaN), top: bottom - (h ?? NaN), bottom };
+        const left = cb.left + num(words.left);
+        const bottom = cb.bottom - num(words.bottom);
+        const rect = { left, right: left + num(words.width), top: bottom - num(words.height), bottom };
         const r = box.getBoundingClientRect();
-        const strip = Number.parseFloat(getComputedStyle(box).borderBottomWidth) || 0;
+        const gap = num(getComputedStyle(box).borderBottomWidth) || 0;
         const within = (o) => rect.left >= o.left - 1 &&
             rect.right <= o.right + 1 &&
             rect.top >= o.top - 1 &&
             rect.bottom <= o.bottom + 1;
         const show = visible(box);
-        let wrong = '';
-        if (!within({ left: r.left, right: r.right, top: r.bottom - strip, bottom: r.bottom }))
-            wrong = "lie outside the box's bottom strip";
-        else if (!within(show))
+        const strip = { left: r.left, right: r.right, top: r.bottom - gap, bottom: r.bottom };
+        let wrong = within(strip) ? '' : "lie outside the box's bottom strip";
+        if (wrong === '' && !within(show))
             wrong = "show outside the box's visible part";
         const px = (e) => `${String(Math.round(e.top))}-${String(Math.round(e.bottom))}`;
         if (wrong !== '')

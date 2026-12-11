@@ -1070,6 +1070,19 @@ them) and `testing/screens.d.ts` declares `Size.scale`; `css/header.css` and `cs
 Windows) and were deleted afterwards. The release asset's checksum is unchanged (`69701f77…3dc8`): the ops bundle
 did not change. CI (run 48524759108) and CodeQL (48524758951) were green on the merge commit.
 
+## v0.60.3, with pnpm and npm (2026-12-11, the tag itself)
+
+Two scratch consumers in the system's temp folder, one with pnpm 12.14.0 and one with npm, both with
+`ignore-scripts=true`, installed `#v0.60.3` (merge `5b31c3e`) with React 19.3.1, TypeScript 5.9.3,
+`@types/react` 19.3.3, `@types/node` 22.20.7 and `@playwright/test` 1.65.2 (npm: no `ERESOLVE`, 0
+vulnerabilities) and ran a script against the installed package: the version is 0.60.3; `dist/fitGrow.js` and
+`.d.ts`, `dist/testing/probeFixed.js` and `dist/testing/sweepLines.js` exist; `dist/fitMeasure.js` has the
+collapsed-box flag; `dist/testing/probe.d.ts` declares `collapsedFits`, `fixedOverlaps` and `moving`;
+`css/fit.css` has `data-sk-fit-grow`. A `tsc` typecheck of `Probe['collapsedFits']`, `Probe['fixedOverlaps']` and
+`Probe['moving']`, imported from `@seasonal/kit/testing`, passed in both. Both passed (on Windows) and were
+deleted afterwards. The release asset's checksum is unchanged (`69701f77…3dc8`): the ops bundle did not change.
+CI (run 48782542052) and CodeQL (48782541971) were green on the merge commit.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

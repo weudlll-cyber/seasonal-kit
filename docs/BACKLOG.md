@@ -77,6 +77,11 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   at 1024 px with the panel open, and its screen then scrolls by 30 px at the fit's floor (`data-sk-fit="scroll"`,
   the kit's last resort, left as it is until then). Done when: the owner has decided how the bar keeps one row (a
   narrower form of its buttons, or the special line moved), and the kit has it with a test at 1024 x 600 with a panel.
+- **153. "More below" lets rows pass under its line — after the freeze** (v0.60.3 limit, owner decision of
+  2026-12-11). In a box that scrolls with a single element, the reserved sticky line stays while the box scrolls,
+  so rows still pass under it. A wrapper or sibling line risks layout loops (`scrollMore.ts`, the ResizeObserver
+  loop of K168). Done when: the line takes its own space in a way that does not feed back into the box's height,
+  with a test that scrolls a box and finds no row under the line.
 
 ## Part two — closed
 

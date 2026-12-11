@@ -91,13 +91,13 @@ describe('ScrollBox', () => {
 // Cases' start card: a box whose height follows its content grows by the strip's line (22 px) when the
 // line comes on, so it no longer overflows; it must still count as scrolling, or the line goes, the box
 // shrinks and scrolls again on every frame (the "ResizeObserver loop" notice, K168, v0.60.3).
-describe('ScrollBox’s line that makes the box grow', () => {
-  const metrics = (box: HTMLElement, scrollHeight: number, clientHeight: number): void => {
-    for (const [k, v] of Object.entries({ scrollHeight, clientHeight })) {
-      Object.defineProperty(box, k, { value: v, configurable: true });
-    }
-  };
+const metrics = (box: HTMLElement, scrollHeight: number, clientHeight: number): void => {
+  for (const [k, v] of Object.entries({ scrollHeight, clientHeight })) {
+    Object.defineProperty(box, k, { value: v, configurable: true });
+  }
+};
 
+describe('ScrollBox’s line that makes the box grow', () => {
   it('keeps `data-sk-scrolls` while the box has grown by no more than the line', () => {
     const box = boxWith({ scrollHeight: 266, clientHeight: 255 });
     scrolled(box);
@@ -111,6 +111,40 @@ describe('ScrollBox’s line that makes the box grow', () => {
     expect(box.dataset['skScrolls']).toBe('true');
     scrolled(box);
     expect(box.dataset['skScrolls']).toBe('true');
+  });
+});
+
+describe('ScrollBox’s line after the window resizes', () => {
+  // Bingo's held match (v0.60.4): the line came on at 1024 x 600, the box grew by it and was held; then the
+  // window grew (600 -> 630 -> 663 high, +33 = the line): the box's room came from outside, nothing overflows,
+  // so the line must go. The hold covered only the growth the line itself caused.
+  it('takes it off when the window resizes the box and the content fits', () => {
+    const box = boxWith({ scrollHeight: 340, clientHeight: 290 });
+    scrolled(box);
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+      height: '33px',
+    } as CSSStyleDeclaration);
+    metrics(box, 323, 323);
+    scrolled(box);
+    expect(box.dataset['skScrolls']).toBe('true');
+    // 630: the box is 12 px lower than the held one but still 10 px higher than before the line: the old
+    // hold ("grown by no more than the line since it came on") kept the line here.
+    metrics(box, 323, 311);
+    scrolled(box);
+    expect(box.dataset['skScrolls']).toBe('false');
+  });
+
+  it('keeps the hold while the box stays at the height the line gave it', () => {
+    const box = boxWith({ scrollHeight: 340, clientHeight: 290 });
+    scrolled(box);
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+      height: '33px',
+    } as CSSStyleDeclaration);
+    metrics(box, 323, 323);
+    for (let i = 0; i < 3; i++) {
+      scrolled(box);
+      expect(box.dataset['skScrolls']).toBe('true');
+    }
   });
 
   it('takes it off when the content really fits, or the box grew by more than a line', () => {

@@ -77,14 +77,11 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   at 1024 px with the panel open, and its screen then scrolls by 30 px at the fit's floor (`data-sk-fit="scroll"`,
   the kit's last resort, left as it is until then). Done when: the owner has decided how the bar keeps one row (a
   narrower form of its buttons, or the special line moved), and the kit has it with a test at 1024 x 600 with a panel.
-- **153. "More below" lets rows pass under its line — after the freeze** (v0.60.3 limit, owner decision of
-  2026-12-11). In a box that scrolls with a single element, the reserved sticky line stays while the box scrolls,
-  so rows still pass under it. A wrapper or sibling line risks layout loops (`scrollMore.ts`, the ResizeObserver
-  loop of K168). Done when: the line takes its own space in a way that does not feed back into the box's height,
-  with a test that scrolls a box and finds no row under the line.
+- **154. The kit fit observer still shows ResizeObserver loop notices** (found 2026-12-11 by the v0.60.4 gate, K170). `src/fit.ts:144` (`new ResizeObserver(fitting.resized)`) and its chain write sizes inside an observer delivery; with the "More below" watcher a no-op the notices stay: Cases at 320 x 568 and 1024 x 600 (stage, lobby), Mini Games at 390 x 844, Bingo at 320 x 568 (the games' own observers add to them, see DELIVERY). Not changed in v0.60.4 (no change to fit sizes in a defect fix). Done when: 0 notices with the watcher off on all three games, without a change to fit sizes.
 
 ## Part two — closed
 
+- **153. "More below" let rows pass under its line** (v0.60.3 limit; defect, owner decision of 2026-12-11). Closed by v0.60.4 (K170): the sign's strip is the scrolling box's own bottom border and the words are out of flow, so no row lies under them and the box's height does not depend on the sign.
 - **Delivery proof** (2026-11-20). A git dependency on a tag works with committed `dist/` and no
   install script, in a Vite build, a Vitest test and a typecheck. Closed by v0.0.1 (`07a8484`) and
   [DELIVERY.md](DELIVERY.md).

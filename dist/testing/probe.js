@@ -1,6 +1,7 @@
 import { needsNumber } from './decision.js';
 import { BASE } from './probeBase.js';
 import { FIXED } from './probeFixed.js';
+import { SIGN } from './probeSign.js';
 import { RULES } from './probeRules.js';
 import { TARGETS } from './probeTargets.js';
 import { TEXT } from './probeText.js';
@@ -68,7 +69,7 @@ function fitScrolls(b) {
     return [...document.querySelectorAll('[data-sk-fit="scroll"]')].map((e) => `${b.nameOf(e)} scrolls`);
 }
 // The whole measurement, as the page runs it (exported for the unit tests, not from the entry).
-export function runProbe(targetPx, b = BASE, r = { ...RULES, ...TARGETS, ...TEXT, ...FIXED }, declared = {}) {
+export function runProbe(targetPx, b = BASE, r = { ...RULES, ...TARGETS, ...TEXT, ...FIXED, ...SIGN }, declared = {}) {
     const { clientWidth: width, clientHeight: height } = document.documentElement;
     const page = document.scrollingElement ?? document.documentElement;
     const cut = [...document.body.querySelectorAll('*')].flatMap((el) => {
@@ -87,6 +88,9 @@ export function runProbe(targetPx, b = BASE, r = { ...RULES, ...TARGETS, ...TEXT
         fitScrolls: fitScrolls(b),
         fixedOverlaps: r.fixedOverlaps(b),
         collapsedFits: r.collapsedParts(b),
+        signOverlaps: r.signOverlaps(b),
+        signJumps: r.signJumps(b),
+        signWords: r.signWords(b),
         textSizes: r.offScaleText(b, (declared.intendedTextSizes ?? []).map((part) => part.selector)),
     };
 }
@@ -95,7 +99,7 @@ export function runProbe(targetPx, b = BASE, r = { ...RULES, ...TARGETS, ...TEXT
 const OWN = [clipsInside, ascentRise, outsideOf, clippedFits, fitScrolls, runProbe];
 // One expression: define the parts in the page, then run `call` there.
 function inPage(call) {
-    const rules = { ...RULES, ...TARGETS, ...TEXT, ...FIXED };
+    const rules = { ...RULES, ...TARGETS, ...TEXT, ...FIXED, ...SIGN };
     const parts = [...Object.entries(BASE), ...Object.entries(rules)];
     const body = [
         ...parts.map(([name, part]) => `const ${name} = ${part.toString()};`),

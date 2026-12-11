@@ -7,6 +7,51 @@ applies it.
 
 ## [Unreleased]
 
+## [0.60.4] - 2026-12-12
+
+"More below" no longer lets rows pass under it, and no longer changes the box's size (K170, BACKLOG 153). A defect
+fix under the freeze: no new size, threshold or game rule.
+
+### Changed
+
+- **The sign's strip is the scroll box's own bottom border** (`css/scroll-box.css`). While a box scrolls
+  (`data-sk-scrolls="true"`), it has `border-bottom: var(--sk-scroll-fade-height) solid transparent`
+  (`--sk-scroll-fade-height`, the sign's line height, now a registered length). The kit sets `box-sizing: border-box`
+  on `.sk-scroll-box`, so the outer height is the same with the strip and without it. The words are the box's
+  `::after`, out of flow (`position: fixed`, anchored to the box), drawn over the border: no row lies under them.
+  They need anchor positioning (Chrome 125, Firefox 147, Safari 26); without it the strip stays and the words are not
+  drawn.
+- **The words show only while the box's bottom edge is visible** (`src/scrollMore.ts`): `watchMore` also marks
+  `data-sk-edge` (`cut` or `seen`) from one IntersectionObserver, so a box an ancestor clips in part shows no words
+  outside its visible part.
+- **"Scrolls" is judged with the strip released** (`src/scrollMore.ts`), so the strip cannot decide whether it stays.
+
+### Removed
+
+- The sticky line, the line hold of 0.60.3 and `--sk-scroll-fade` (the colour of the old line fade). A game that set
+  `--sk-scroll-fade` deletes it.
+
+### Fixed
+
+- **A box that gets room after a window resize drops the sign** (Bingo, held match, 1024 x 600 to 1280 x 630 and
+  1279 x 663 at 150 %): the strip is judged by the content alone.
+- **A change seen in a ResizeObserver callback is written a frame later**, and `fitScroll` starts the watcher in a
+  frame, outside the fit's own observer delivery, so the watcher causes no "ResizeObserver loop" notice.
+
+### Added
+
+- **Probe checks** (`src/testing/probeSign.ts`, in `probe`, `sweep` and the lines): `signOverlaps` (content under the
+  strip, at rest, mid and at the end of the scroll), `signJumps` (the outer height changes when the strip shows or
+  hides) and `signWords` (the words' box lies in the box's own strip and in its visible part, also inside a
+  transformed ancestor or a clipped box).
+
+### Migration, per game
+
+- **Every game:** delete `--sk-scroll-fade` where it is set. A game that reads the strip's height keeps using
+  `--sk-scroll-fade-height`. A box with `box-sizing: content-box` of its own, or a `min-height` floor that counts the
+  strip, adds `var(--sk-scroll-fade-height)` to the floor. The exact lines per game are in
+  [docs/DELIVERY.md](docs/DELIVERY.md) and [docs/ADOPTION.md](docs/ADOPTION.md).
+
 ## [0.60.3] - 2026-12-11
 
 Defects of the fit's guarantee (K168) and of its tools, found by Mini Games (rounds 15 and 16), Cases and Bingo (§28)

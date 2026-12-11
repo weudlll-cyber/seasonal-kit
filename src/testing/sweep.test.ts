@@ -103,6 +103,9 @@ describe('probe', () => {
       fitScrolls: [],
       fixedOverlaps: [],
       collapsedFits: [],
+      signOverlaps: [],
+      signJumps: [],
+      signWords: [],
       textSizes: [],
     });
   });
@@ -176,6 +179,9 @@ function walker(seen: Partial<Probe> = {}) {
     fitScrolls: [],
     fixedOverlaps: [],
     collapsedFits: [],
+    signOverlaps: [],
+    signJumps: [],
+    signWords: [],
     moving: [],
     textSizes: [],
   };

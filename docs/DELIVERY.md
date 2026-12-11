@@ -1083,6 +1083,48 @@ collapsed-box flag; `dist/testing/probe.d.ts` declares `collapsedFits`, `fixedOv
 deleted afterwards. The release asset's checksum is unchanged (`69701f77…3dc8`): the ops bundle did not change.
 CI (run 48782542052) and CodeQL (48782541971) were green on the merge commit.
 
+## The v0.60.4 sign (2026-12-12, branch `fix/scroll-more-resize`, K170): what each game changes and finds
+
+The kit was run against the three games on the branch, as scratch clones that are never pushed (the games' own repositories are read-only from here), with the capture's probe after every screen of the compare scripts: Cases 70 screens at seven sizes, Bingo 147 screens at seven sizes, Mini Games 176 screens at four sizes. The sizes of Cases and Bingo are 320x568, 390x844, 1024x600, 1280x720, 1280x630 at 150 %, 1279x663 at 150 % and 1920x950; those of Mini Games are 1920x950, 390x844, 1280x630 at 150 % and 1279x663 at 150 %. A second run with the "More below" watcher swapped for a no-op counts the ResizeObserver loop notices the watcher is not part of.
+
+| Game       | `signOverlaps`                                                          | `signJumps` | `signWords` | Loop notices, watcher on / off                                                                           |
+| ---------- | ----------------------------------------------------------------------- | ----------- | ----------- | -------------------------------------------------------------------------------------------------------- |
+| Cases      | 0                                                                       | 0           | 0           | 11 / 11 at 320x568, 4 / 4 at 1024x600, 0 / 0 elsewhere                                                   |
+| Bingo      | 0                                                                       | 0           | 0           | 0 / 2 at 320x568, 0 / 0 elsewhere                                                                        |
+| Mini Games | 0 at 1920x950, 1280x630, 1279x663; 18 at 390x844 (Mini's layout, below) | 0           | 0           | 3 / 4 at 1920x950, 17 / 14 at 390x844, 2 / 2 at 1280x630, 0 / 0 at 1279x663 (176 screens: 22 on, 20 off) |
+
+### What a game changes
+
+- **Every game:** delete `--sk-scroll-fade` where it is set; it is gone.
+- **Seasonal Cases:** delete `--sk-scroll-fade` in `apps/web/src/shell/shell.css:206`. Nothing else.
+- **Seasonal Bingo Royale:** `apps/web/src/shell/dock.css:67-71` draws no strip outside the dock:
+  `:root:not(:has(.sk-docked)) .sk-scroll-box { --sk-scroll-fade-height: 0px; }`. `useWholeRows.ts:20-41` and
+  `e2e/acceptance/noScroll.ts:207` still read `--sk-scroll-fade-height` and keep working.
+- **Seasonal Mini Games:** delete `--sk-scroll-fade` in `apps/web/src/round/roomResult.css:49`,
+  `games/guess-the-number/web/studioLists.css:29`, `games/mind-games/web/resultScene.css:65`,
+  `packages/ui/src/roomPanel.css:20` and `packages/ui/src/scene/sceneFrame.css:150`; in
+  `apps/web/src/round/roomResultSide.css:148` replace `bottom: var(--sk-scroll-fade-height, 0px)` with `bottom: 0`
+  (the strip is the box's own border now); in `packages/ui/src/scene/sceneFrame.css:151` the rank box's floor
+  counts the strip: `+ var(--sk-scroll-fade-height)`, because the box was `content-box` in effect.
+
+### Findings for the games (not the kit's, not worked around)
+
+- **Cases, ResizeObserver loop notices that remain with the watcher off:** `src/stage/usePlaqueFit.ts:94`,
+  `src/stage/useArenaLayout.ts:255` and `src/shell/useShellHeight.ts:30`, at 320x568 and 1024x600 on the stage screens.
+- **Bingo:** `live-host-console` at 320x568 observes its own size (a notice with the watcher on and off alike). At
+  1024x600 to 1280x630 to 1279x663, a held spectator's rank list is scrolling after the resize (413 px of content in
+  380 px) and fresh it is not (421 px in 421 px): `apps/web/src/components/Standings.tsx:110-135`
+  (`useOwnRowOutOfView`) pins the own row, the pin takes 39 px from the list and stays. It is identical with the sign
+  forced off, so it is not the kit's. The kit's marks match the page's layout in both cases.
+- **Mini Games, at 390x844** (`.smg-scene-rank-box`): the players and chat panels lie over the box's strip
+  (`[players-panel]`, `[chat-input]`, `[chat-panel]` "Send"), and the scene clips the box (`sceneFrame.css:43` and
+  `:86`) by 5 px at the bottom, so its strip is partly out of view; the kit then draws no words, as decided. The
+  loop notices of the screens trace to the game's own observers: `packages/ui/src/RoomPanel.tsx:37`,
+  `src/scene/SceneFrame.tsx:135`, `src/chat/ChatRoom.tsx:193`, `guess-the-number/web/useRowsFloor.ts:47`,
+  `src/round/useComposition.ts:63`, `seasonal-target/web/measure.ts:38`; none of them is the sign's watcher.
+- **Mini Games, the watcher's share:** three screens at 390x844 (`guess-the-number round`, `guess-the-number round, chat`, `bomb-defusal round, players`) have one notice more with the watcher on, one screen at 1920x950 (`seasonal-target result`) has one fewer; earlier runs of the same set on the branch read 10 and 16 on, 14 and 15 off at 390x844. The rows are the rank box: when its strip comes on, the game's own observers above re-measure it inside their delivery. Open for the owner (K170).
+- **The kit's fit observer** (`src/fit.ts:144`) still shows notices with the watcher off: BACKLOG 154.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

@@ -306,13 +306,18 @@ It runs on the game's stand-in and its test database like its other browser test
   which nothing is seen is judged as before. axe's own `target-size` is unchanged.
 - **"More below" is the kit's** (v0.47.0, K135): a box of a game that scrolls and should say so is a
   `ScrollBox` with `@seasonal/kit/scroll-box.css`. The probe and the floors know that sign and do
-  not count it as a cover; a game's own sticky `::before` or `::after` still is one. Since v0.54.0
-  (K143) the sign is a soft fade at the box's bottom edge with the words in it, no band and no
-  border: clear at the top, the page's colour (`--sk-scroll-fade`) from 45 % down. A box that sits
-  on a surface or a card sets `--sk-scroll-fade: var(--sk-color-surface)` (or the card's colour)
-  on itself, so the fade ends in what is behind it; the words are 4.5:1 or more on all three in
-  both themes. Same trigger and the same screen-reader note as before; a game's own copy of the
-  sign (its own band) can go.
+  not count it as a cover; a game's own sticky `::before` or `::after` still is one. **Since v0.60.4 (K170) the sign
+  has its own space**: while a box scrolls, its bottom border is the strip (the height of the sign's line, in the root
+  font, `--sk-scroll-fade-height`), `.sk-scroll-box` is `box-sizing: border-box` (a `:where` rule a game may
+  override), and the box's outer height never changes when the strip comes or goes. The words are the box's
+  `::after`, out of flow (`position: fixed`, anchored to the box's bottom edge), clear on the page, in
+  `--sk-color-text-muted` at the small size, 4.5:1 or more in both themes; nothing lies under them. "Scrolls" is
+  decided with the strip released: content taller than the box's whole inside, strip included. `--sk-scroll-fade`
+  and the fade are gone; a game that set it deletes the line. A game that gives a scroll box a `border-bottom`
+  of its own or a fixed content-box height adapts (docs/ADOPTION.md). **The words need CSS anchor positioning**:
+  Chrome 125, Firefox 147, Safari 26. Without it the strip stays and the words are not drawn; a screen reader is
+  told by the box's description as before. The probe's `signOverlaps`, `signJumps` and `signWords` (0 each) check
+  content under the strip, a box whose height depends on it, and words outside the strip or outside what shows of the box.
 - **A scrollbar shows only when it is needed** (v0.53.0, K141): in `.sk-scroll-box`, the result's reveal
   box (`.sk-result-reveal`) and its placings box (`.sk-result-places`; these two are CSS boxes of
   `ResultFrame`, not ScrollBoxes) the scrollbar is thin and transparent until the pointer is over the

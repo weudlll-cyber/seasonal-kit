@@ -34,9 +34,17 @@ export function markFit(root: HTMLElement, box: HTMLElement, scrolls: boolean): 
   box.dataset['skFit'] = state;
   const own = box.classList.contains('sk-scroll-box');
   box.classList.add('sk-scroll-box');
-  // A box that is a scroll box of a game's already has its own watcher.
-  const stop = own ? () => undefined : watchMore(box);
+  // A box that is a scroll box of a game's already has its own watcher. The fit marks from inside a size
+  // observer's delivery, and the watcher's first mark gives the box its strip (a size change): started a frame
+  // later it is outside that delivery, so the browser has no "loop completed" notice to give (K170, G3).
+  let stop = (): void => undefined;
+  const frame = own
+    ? 0
+    : requestAnimationFrame(() => {
+        stop = watchMore(box);
+      });
   held.set(box, () => {
+    cancelAnimationFrame(frame);
     stop();
     if (!own) box.classList.remove('sk-scroll-box');
   });

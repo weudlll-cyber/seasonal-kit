@@ -16,9 +16,9 @@ A defect fix under the freeze: no new size, threshold or game rule.
 - **"More below" keeps its line after the window grew** (`src/scrollMore.ts`; Bingo, held royale match: load at
   1024 x 600, resize to 1280 x 630 and 1279 x 663 at 150 %). v0.60.3 held `data-sk-scrolls` while the box was taller
   than when the line came on by no more than the line, a height that was stale after a resize: the line stayed, the
-  arena was 33 px short and the page scrolled 99 px. The hold now covers the one growth the line itself causes (the
-  box's first height after the content stopped overflowing) and the height it accepted there; any other height is
-  judged by the content alone. The Cases start card (a box whose height follows its content) still settles.
+  arena was 33 px short and the page scrolled 99 px. The hold now covers the one growth the line itself causes (in
+  the two frames after the line came on) and the height it accepted there; any other height, a window resize at
+  any later time, is judged by the content alone. The Cases start card (a box whose height follows its content) still settles.
 
 ### Migration, per game
 

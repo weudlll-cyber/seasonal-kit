@@ -150,6 +150,25 @@ test('a box with only a limit and content a little over it settles: no ResizeObs
   expect(await page.evaluate(() => (window as unknown as { skLoops: number }).skLoops)).toBe(0);
 });
 
+test('a window that gives the box room long after the line came on takes the line off (v0.60.4)', async ({
+  page,
+}) => {
+  await open(page);
+  const box = page.locator('#long');
+  // The rows' own height, the strip's line not counted; the box 10 px below it, then 1 px above it: a growth
+  // of less than the line that is the window's, not the line's.
+  const rows = await box.evaluate(
+    (el) => el.scrollHeight - Number.parseFloat(getComputedStyle(el, '::after').height),
+  );
+  await box.evaluate((el, h) => (el.style.height = `${String(h)}px`), rows - 10);
+  await expect(box).toHaveAttribute('data-sk-scrolls', 'true');
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
+  await box.evaluate((el, h) => (el.style.height = `${String(h)}px`), rows + 1);
+  await expect(box).toHaveAttribute('data-sk-scrolls', 'false');
+});
+
 // WCAG relative luminance of a computed `rgb(r, g, b)` colour.
 function luminance(rgb: string): number {
   const parts = (/rgba?\((\d+), (\d+), (\d+)/.exec(rgb) ?? []).slice(1).map(Number);

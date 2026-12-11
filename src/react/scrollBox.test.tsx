@@ -44,6 +44,12 @@ function boxWith(metrics: { scrollHeight: number; clientHeight: number }): HTMLE
   return box;
 }
 
+// The two frames after the line came on: the layout that answers it has run.
+const layoutRuns = (): Promise<void> =>
+  act(async () => {
+    await new Promise((done) => setTimeout(done, 80));
+  });
+
 const scrolled = (box: HTMLElement): void => {
   act(() => {
     fireEvent.scroll(box);
@@ -112,27 +118,6 @@ describe('ScrollBox’s line that makes the box grow', () => {
     scrolled(box);
     expect(box.dataset['skScrolls']).toBe('true');
   });
-});
-
-describe('ScrollBox’s line after the window resizes', () => {
-  // Bingo's held match (v0.60.4): the line came on at 1024 x 600, the box grew by it and was held; then the
-  // window grew (600 -> 630 -> 663 high, +33 = the line): the box's room came from outside, nothing overflows,
-  // so the line must go. The hold covered only the growth the line itself caused.
-  it('takes it off when the window resizes the box and the content fits', () => {
-    const box = boxWith({ scrollHeight: 340, clientHeight: 290 });
-    scrolled(box);
-    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
-      height: '33px',
-    } as CSSStyleDeclaration);
-    metrics(box, 323, 323);
-    scrolled(box);
-    expect(box.dataset['skScrolls']).toBe('true');
-    // 630: the box is 12 px lower than the held one but still 10 px higher than before the line: the old
-    // hold ("grown by no more than the line since it came on") kept the line here.
-    metrics(box, 323, 311);
-    scrolled(box);
-    expect(box.dataset['skScrolls']).toBe('false');
-  });
 
   it('keeps the hold while the box stays at the height the line gave it', () => {
     const box = boxWith({ scrollHeight: 340, clientHeight: 290 });
@@ -165,6 +150,38 @@ describe('ScrollBox’s line after the window resizes', () => {
       height: '22px',
     } as CSSStyleDeclaration);
     metrics(box, 300, 300);
+    scrolled(box);
+    expect(box.dataset['skScrolls']).toBe('false');
+  });
+});
+
+describe('ScrollBox’s line after the window resizes', () => {
+  // Bingo's held match (v0.60.4): the line came on at 1024 x 600 and the box kept its own height; much later the
+  // window grew (630 -> 663 high, +33 = the line): the room came from outside, the rows fit, so the line must
+  // go. The hold covers only the growth the line itself causes, in the frames that answer it.
+  it('takes it off when the window gives the box the line’s height long after the line came on', async () => {
+    const box = boxWith({ scrollHeight: 340, clientHeight: 290 });
+    scrolled(box);
+    expect(box.dataset['skScrolls']).toBe('true');
+    await layoutRuns();
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+      height: '33px',
+    } as CSSStyleDeclaration);
+    metrics(box, 323, 323);
+    scrolled(box);
+    expect(box.dataset['skScrolls']).toBe('false');
+  });
+
+  it('takes it off when the box takes another height than the one the hold accepted', () => {
+    const box = boxWith({ scrollHeight: 340, clientHeight: 290 });
+    scrolled(box);
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+      height: '33px',
+    } as CSSStyleDeclaration);
+    metrics(box, 323, 323);
+    scrolled(box);
+    expect(box.dataset['skScrolls']).toBe('true');
+    metrics(box, 323, 311);
     scrolled(box);
     expect(box.dataset['skScrolls']).toBe('false');
   });

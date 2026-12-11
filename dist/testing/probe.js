@@ -90,6 +90,7 @@ export function runProbe(targetPx, b = BASE, r = { ...RULES, ...TARGETS, ...TEXT
         collapsedFits: r.collapsedParts(b),
         signOverlaps: r.signOverlaps(b),
         signJumps: r.signJumps(b),
+        signWords: r.signWords(b),
         textSizes: r.offScaleText(b, (declared.intendedTextSizes ?? []).map((part) => part.selector)),
     };
 }

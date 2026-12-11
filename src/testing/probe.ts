@@ -30,9 +30,10 @@
  *                   a phone, a smaller window and a larger font may scroll;
  *                 - `fixedOverlaps` (since v0.60.3, K168): two fixed parts of a fitted root whose boxes
  *                   overlap by more than 1 px (./probeFixed);
- *                 - `signOverlaps`, `signJumps` (since v0.60.4, K170): content that lies under the "More below"
- *                   sign's box at rest or at the end of the scroll, and a box whose outer height changes when
- *                   the sign's marks flip (./probeSign);
+ *                 - `signOverlaps`, `signJumps`, `signWords` (since v0.60.4, K170): content that lies under the
+ *                   "More below" sign's box at rest, half way or at the end of the scroll, a box whose outer
+ *                   height changes when the sign's marks flip, and words that lie outside the box's bottom
+ *                   strip or outside what of the box shows (./probeSign);
  *                 - `moving` (since v0.60.3): set by `probe` itself, which waits up to 2 s for every
  *                   animation and transition that ends before it measures (a list gliding to new places
  *                   is not overlapping), and says so here where something still ran;
@@ -78,6 +79,7 @@ export interface Probe {
   readonly collapsedFits: readonly string[];
   readonly signOverlaps: readonly string[];
   readonly signJumps: readonly string[];
+  readonly signWords: readonly string[];
   // Set by `probe` only: animations or transitions still running when it gave up waiting for them.
   readonly moving: readonly string[];
   readonly textSizes: readonly string[];
@@ -206,6 +208,7 @@ export function runProbe(
     collapsedFits: r.collapsedParts(b),
     signOverlaps: r.signOverlaps(b),
     signJumps: r.signJumps(b),
+    signWords: r.signWords(b),
     textSizes: r.offScaleText(
       b,
       (declared.intendedTextSizes ?? []).map((part) => part.selector),

@@ -51,6 +51,7 @@
   content: '↓ More below' / '';
   position: fixed;
   position-anchor: auto;
+  position-visibility: anchors-visible;
   left: anchor(left);
   width: anchor-size(width);
   bottom: anchor(bottom);

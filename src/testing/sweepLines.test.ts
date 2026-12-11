@@ -23,6 +23,7 @@ const none: Probe = {
   collapsedFits: [],
   signOverlaps: [],
   signJumps: [],
+  signWords: [],
   moving: [],
   textSizes: [],
 };

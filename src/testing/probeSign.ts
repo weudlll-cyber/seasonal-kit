@@ -101,6 +101,69 @@ export function signJumps(b: Base): string[] {
   return found;
 }
 
-export const SIGN = { signOverlaps, signJumps };
+type Edges = { left: number; right: number; top: number; bottom: number };
+
+// The words ("More below", G6): their box lies inside the scroll box's own bottom strip, and inside what of the box
+// shows. They are `position: fixed`, so an ancestor that makes a containing block (a transform, a filter, a perspective
+// or a `contain` of layout or paint; a `container-type` makes none, as Chromium resolves it) moves them, and no scroll container clips them.
+export function signWords(b: Base): string[] {
+  const makesBlock = (s: CSSStyleDeclaration): boolean =>
+    [s.transform, s.filter, s.perspective, s.backdropFilter].some((v) => !!v && v !== 'none') ||
+    /layout|paint|strict|content/.test(s.contain) ||
+    /transform|filter|perspective/.test(s.willChange);
+  // The padding box of the words' containing block: the viewport unless an ancestor (or the box) makes one.
+  const blockOf = (box: Element) => {
+    for (let n: Element | null = box; n; n = n.parentElement) {
+      const s = getComputedStyle(n);
+      if (!makesBlock(s)) continue;
+      const r = n.getBoundingClientRect();
+      return {
+        left: r.left + Number.parseFloat(s.borderLeftWidth),
+        bottom: r.bottom - Number.parseFloat(s.borderBottomWidth),
+      };
+    }
+    return { left: 0, bottom: document.documentElement.clientHeight };
+  };
+  // What of the box shows: its box cut by every ancestor that clips.
+  const visible = (box: Element): Edges => {
+    const r = box.getBoundingClientRect();
+    const v = { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+    for (let n = box.parentElement; n; n = n.parentElement) {
+      const s = getComputedStyle(n);
+      if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
+      const c = n.getBoundingClientRect();
+      v.left = Math.max(v.left, c.left);
+      v.right = Math.min(v.right, c.right);
+      v.top = Math.max(v.top, c.top);
+      v.bottom = Math.min(v.bottom, c.bottom);
+    }
+    return v;
+  };
+  const found: string[] = [];
+  for (const box of document.body.querySelectorAll('[data-sk-more="true"]')) {
+    if (!b.shown(box)) continue;
+    const words = getComputedStyle(box, '::after');
+    const cb = blockOf(box);
+    const left = cb.left + Number.parseFloat(words.left);
+    const bottom = cb.bottom - Number.parseFloat(words.bottom);
+    const [w, h] = [words.width, words.height].map(Number.parseFloat);
+    const rect = { left, right: left + (w ?? NaN), top: bottom - (h ?? NaN), bottom };
+    const r = box.getBoundingClientRect();
+    const strip = Number.parseFloat(getComputedStyle(box).borderBottomWidth) || 0;
+    const within = (o: Edges): boolean =>
+      rect.left >= o.left - 1 &&
+      rect.right <= o.right + 1 &&
+      rect.top >= o.top - 1 &&
+      rect.bottom <= o.bottom + 1;
+    let wrong = '';
+    if (!within({ left: r.left, right: r.right, top: r.bottom - strip, bottom: r.bottom }))
+      wrong = "lie outside the box's bottom strip";
+    else if (!within(visible(box))) wrong = "show outside the box's visible part";
+    if (wrong !== '') found.push(`${b.nameOf(box)}: the words ${wrong}`);
+  }
+  return found;
+}
+
+export const SIGN = { signOverlaps, signJumps, signWords };
 
 export type Sign = typeof SIGN;

@@ -17,21 +17,25 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { runProbe } from './probe.js';
 
+// A box's rectangle from its `data-box="left top width height"`.
+function fromAttribute(this: Element): DOMRect {
+  const [x = 0, y = 0, w = 0, h = 0] = (this.getAttribute('data-box') ?? '')
+    .split(' ')
+    .filter(Boolean)
+    .map(Number);
+  return { left: x, top: y, right: x + w, bottom: y + h, width: w, height: h } as DOMRect;
+}
+
 beforeAll(() => {
-  Element.prototype.getBoundingClientRect = function box(this: Element) {
-    const [x = 0, y = 0, w = 0, h = 0] = (this.getAttribute('data-box') ?? '')
-      .split(' ')
-      .filter(Boolean)
-      .map(Number);
-    return { left: x, top: y, right: x + w, bottom: y + h, width: w, height: h } as DOMRect;
-  };
   Element.prototype.checkVisibility = () => true;
   Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
 });
 
 const real = window.getComputedStyle.bind(window);
+Element.prototype.getBoundingClientRect = fromAttribute;
 
 afterEach(() => {
+  Element.prototype.getBoundingClientRect = fromAttribute;
   document.body.innerHTML = '';
   vi.restoreAllMocks();
 });
@@ -115,5 +119,69 @@ describe('signJumps', () => {
     const box = page('30px', () => []);
     expect(runProbe(44).signJumps).toEqual([]);
     expect(box.hasAttribute('data-sk-more')).toBe(false);
+  });
+});
+
+// A 100 x 100 box with a 30 px bottom border and the words as `after` says; `wrap` stands around it.
+const words = (
+  after: { left: string; bottom: string },
+  wrap = '',
+  blockStyle: Partial<CSSStyleDeclaration> = {},
+): void => {
+  document.body.innerHTML = `<div id="wrap" data-box="0 0 100 80" style="${wrap}"><div id="box" data-sk-more="true" data-box="0 0 100 100" style="border-bottom: 30px solid transparent"></div></div>`;
+  Object.defineProperty(document.documentElement, 'clientHeight', {
+    value: 600,
+    configurable: true,
+  });
+  vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
+    if (pseudo === '::after') {
+      return { width: '100px', height: '30px', ...after } as CSSStyleDeclaration;
+    }
+    const own = real(el);
+    if (el.id !== 'wrap') return own;
+    // The wrapper: no border of its own, and a containing block only where `blockStyle` makes one.
+    return Object.assign(
+      {
+        transform: 'none',
+        filter: 'none',
+        perspective: 'none',
+        backdropFilter: 'none',
+        contain: '',
+        willChange: '',
+        overflowX: own.overflowX,
+        overflowY: own.overflowY,
+        borderLeftWidth: '0px',
+        borderBottomWidth: '0px',
+      },
+      blockStyle,
+    ) as CSSStyleDeclaration;
+  });
+};
+
+describe('signWords', () => {
+  it('is empty where the words lie in the strip of a box that shows whole', () => {
+    words({ left: '0px', bottom: '500px' });
+    // The wrapper cuts the box at 80 px only where it clips.
+    document.getElementById('wrap')?.setAttribute('data-box', '0 0 100 100');
+    expect(runProbe(44).signWords).toEqual([]);
+  });
+
+  it('names words that lie outside the box’s bottom strip', () => {
+    words({ left: '0px', bottom: '400px' });
+    expect(runProbe(44).signWords[0]).toContain(
+      'lie outside the box’s bottom strip'.replace('’', "'"),
+    );
+  });
+
+  it('names words that show outside the part of the box an ancestor lets show', () => {
+    words({ left: '0px', bottom: '500px' }, 'overflow: hidden');
+    expect(runProbe(44).signWords[0]).toContain('show outside the box');
+  });
+
+  it('measures from an ancestor that makes the containing block, not from the window', () => {
+    // The ancestor's own box starts 50 px down: the same offsets then put the words 50 px lower, off the strip.
+    words({ left: '0px', bottom: '500px' }, '', { transform: 'translate(1px, 2px)' });
+    document.getElementById('wrap')?.setAttribute('data-box', '0 50 100 100');
+    expect(runProbe(44).signWords[0]).toContain('lie outside');
   });
 });

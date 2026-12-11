@@ -25,6 +25,7 @@ export function linesOf(seen: Probe): string[] {
     ...named('content in a collapsed box', seen.collapsedFits),
     ...named('content under the sign', seen.signOverlaps),
     ...named('a box whose height depends on the sign', seen.signJumps),
+    ...named('the sign’s words outside their strip', seen.signWords),
     ...named('text size outside the tokens', seen.textSizes),
     ...seen.moving,
   ];

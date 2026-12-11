@@ -208,3 +208,61 @@ for (const theme of ['light', 'dark']) {
     expect(((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05)).toBeGreaterThanOrEqual(4.5);
   });
 }
+
+// G6: the words are fixed, so what stands around the box must not move them or let them show outside it.
+async function wrapBox(page: Page, style: string): Promise<void> {
+  await page.locator('#long').evaluate((box, css) => {
+    const wrap = document.createElement('div');
+    wrap.id = 'wrap';
+    wrap.style.cssText = css;
+    box.before(wrap);
+    wrap.append(box);
+  }, style);
+}
+
+test('the words stay in the box’s strip inside a container-type ancestor (G6a)', async ({
+  page,
+}) => {
+  await open(page);
+  await wrapBox(page, 'container-type: size; width: 500px; height: 300px; margin: 40px');
+  await expect(page.locator('#long')).toHaveAttribute('data-sk-more', 'true');
+  expect((await probe(page)).signWords).toEqual([]);
+});
+
+test('the words stay in the box’s strip inside a transformed ancestor (G6a)', async ({ page }) => {
+  await open(page);
+  await wrapBox(page, 'transform: translate(10px, 20px); width: 500px; margin: 40px');
+  await expect(page.locator('#long')).toHaveAttribute('data-sk-more', 'true');
+  expect((await probe(page)).signWords).toEqual([]);
+});
+
+// A box that a clipping ancestor has scrolled out of view whole: `position-visibility: anchors-visible` hides the words
+// with it. (A box cut off only in part still shows them outside the cut: the probe's `signWords` names that.)
+test('the words do not show for a box an ancestor has cut off whole (G6b)', async ({ page }) => {
+  await open(page);
+  await wrapBox(page, 'overflow: auto; height: 60px; width: 500px; margin: 40px');
+  await page.locator('#wrap').evaluate((w) => {
+    w.insertAdjacentHTML('afterbegin', '<div style="height: 100px"></div>');
+  });
+  const under = { x: 40, y: 220, width: 300, height: 50 };
+  const shot = (): Promise<Buffer> => page.screenshot({ clip: under });
+  const flip = (more: boolean): Promise<void> =>
+    page.locator('#long').evaluate((box, m) => {
+      box.setAttribute('data-sk-more', String(m));
+    }, more);
+  // Control: with nothing cutting the box off, the words are in the picture.
+  await page.locator('#wrap').evaluate((w) => {
+    w.style.overflow = 'visible';
+  });
+  const shown = await shot();
+  await flip(false);
+  expect(shown.equals(await shot())).toBe(false);
+  // Cut off, they are not.
+  await flip(true);
+  await page.locator('#wrap').evaluate((w) => {
+    w.style.overflow = 'auto';
+  });
+  const cut = await shot();
+  await flip(false);
+  expect(cut.equals(await shot())).toBe(true);
+});

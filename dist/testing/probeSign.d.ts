@@ -17,8 +17,10 @@
 import type { Base } from './probeBase.js';
 export declare function signOverlaps(b: Base): string[];
 export declare function signJumps(b: Base): string[];
+export declare function signWords(b: Base): string[];
 export declare const SIGN: {
     signOverlaps: typeof signOverlaps;
     signJumps: typeof signJumps;
+    signWords: typeof signWords;
 };
 export type Sign = typeof SIGN;

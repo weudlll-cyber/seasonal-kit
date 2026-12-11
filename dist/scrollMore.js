@@ -21,6 +21,9 @@
  *                 watched. The returned function stops it and takes the marks off. Used by
  *                 ./react/useScrollHint (a `ScrollBox`) and ./fitScroll (a fitted screen that scrolls as a
  *                 whole, K168).
+ *                 It marks `data-sk-edge` too (since v0.60.4, K170): `cut` while the box's bottom edge is clipped (by a
+ *                 container, a scrolling ancestor or the window), `seen` while it shows, so ../css/scroll-box.css draws
+ *                 the words (out of flow, on that edge) only where the edge is: one IntersectionObserver.
  * Source:         seasonal-bingo-royale apps/web/src/useScrollHint.ts at 829864a, moved out of
  *                 ./react/useScrollHint.
  */
@@ -30,6 +33,26 @@ const hasMore = (box) => box.scrollHeight - box.scrollTop - box.clientHeight > 1
 // The strip's height: the bottom border a scrolling box has (`--sk-scroll-fade-height`, a length
 // ../css/scroll-box.css registers, so it is read in px), 0 where there is none.
 const stripOf = (box) => Number.parseFloat(getComputedStyle(box).getPropertyValue('--sk-scroll-fade-height')) || 0;
+// Whether the box's bottom edge shows, as `data-sk-edge` ("seen" or "cut"). The words are fixed to that edge, so no
+// container's clip reaches them: they are drawn only while the edge is in view. Fine steps, so a clip that moves a
+// few pixels is heard (1 px of rounding is not a cut).
+function watchEdge(box) {
+    if (typeof IntersectionObserver === 'undefined')
+        return () => undefined;
+    const threshold = Array.from({ length: 201 }, (_, i) => i / 200);
+    const edge = new IntersectionObserver((entries) => {
+        const last = entries.at(-1);
+        if (last === undefined)
+            return;
+        const cut = last.intersectionRect.bottom < last.boundingClientRect.bottom - 1;
+        box.dataset['skEdge'] = cut ? 'cut' : 'seen';
+    }, { threshold });
+    edge.observe(box);
+    return () => {
+        edge.disconnect();
+        delete box.dataset['skEdge'];
+    };
+}
 export function watchMore(box, onChange) {
     if (typeof ResizeObserver === 'undefined')
         return () => undefined;
@@ -80,8 +103,10 @@ export function watchMore(box, onChange) {
     };
     box.addEventListener('scroll', scrolled, { passive: true });
     mark(false);
+    const stopEdge = watchEdge(box);
     return () => {
         stopped = true;
+        stopEdge();
         arrivals.disconnect();
         watch.disconnect();
         box.removeEventListener('scroll', onScroll);

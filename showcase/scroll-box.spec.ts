@@ -266,3 +266,32 @@ test('the words do not show for a box an ancestor has cut off whole (G6b)', asyn
   await flip(false);
   expect(cut.equals(await shot())).toBe(true);
 });
+
+// A box a clipping ancestor cuts off in part: its bottom edge is out of the clip, so no word shows below the cut
+// (G6b; `data-sk-edge`, one IntersectionObserver in ../src/scrollMore).
+test('the words do not show while the box’s bottom edge is cut off by an ancestor, and come back when it shows', async ({
+  page,
+}) => {
+  await open(page);
+  await wrapBox(page, 'overflow: auto; height: 60px; width: 500px; margin: 40px');
+  const box = page.locator('#long');
+  await expect(box).toHaveAttribute('data-sk-edge', 'cut');
+  // The box starts 40 px down and is 120 px high: its strip lies below the 100 px the wrapper shows.
+  const strip = { x: 40, y: 124, width: 300, height: 36 };
+  const flip = async (more: boolean): Promise<Buffer> => {
+    await box.evaluate((el, m) => {
+      el.setAttribute('data-sk-more', String(m));
+    }, more);
+    return page.screenshot({ clip: strip });
+  };
+  const cut = await flip(true);
+  expect(cut.equals(await flip(false))).toBe(true);
+  // Taller wrapper: the edge shows, and so do the words.
+  await flip(true);
+  await page.locator('#wrap').evaluate((w) => {
+    w.style.height = '200px';
+  });
+  await expect(box).toHaveAttribute('data-sk-edge', 'seen');
+  const seen = await flip(true);
+  expect(seen.equals(await flip(false))).toBe(false);
+});

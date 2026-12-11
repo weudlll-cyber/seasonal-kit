@@ -11,7 +11,9 @@
  *                 While more lies below (`data-sk-more="true"`, K135) the words are drawn in that strip
  *                 by the box's own `::after`: out of flow (`position: fixed`, placed by anchor
  *                 positioning on the box itself), so they take no height and no cell, and it does not
- *                 scroll or clip with the content. They are the muted text colour, 4.5:1 or more on the page,
+ *                 scroll or clip with the content, and only while the box's bottom edge shows
+ *                 (`data-sk-edge`, ../src/scrollMore: a container that clips the box hides them with it).
+ *                 They are the muted text colour, 4.5:1 or more on the page,
  *                 surface and card in both themes (tests/contrast.test.ts); clicks go through, and a screen
  *                 reader gets an empty alternative (the box says it, ./react ScrollBox). Before v0.60.4 the
  *                 sign was a sticky line inside the scrolled content, which lay over the rows, made a box
@@ -47,7 +49,7 @@
 }
 
 /* The words, drawn over the strip: out of flow, anchored to the box's bottom edge. */
-.sk-scroll-box[data-sk-more='true']::after {
+.sk-scroll-box[data-sk-more='true']:not([data-sk-edge='cut'])::after {
   content: '↓ More below' / '';
   position: fixed;
   position-anchor: auto;

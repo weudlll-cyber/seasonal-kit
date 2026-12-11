@@ -126,7 +126,7 @@ describe('the scrollbar that shows only when needed (K141)', () => {
 
 describe('the "More below" words (K143, K170)', () => {
   const sign = readFileSync(new URL('../css/scroll-box.css', import.meta.url), 'utf8');
-  const rule = sign.slice(sign.indexOf("[data-sk-more='true']::after {"));
+  const rule = sign.slice(sign.indexOf("[data-sk-more='true']:not([data-sk-edge='cut'])::after {"));
 
   it('is drawn in the box’s own strip with no band: no border and no ground of its own', () => {
     expect(sign).toContain('border-bottom: var(--sk-scroll-fade-height) solid transparent;');

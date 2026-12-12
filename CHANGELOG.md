@@ -7,6 +7,28 @@ applies it.
 
 ## [Unreleased]
 
+## [0.62.0] - 2026-12-13
+
+List boxes that scroll show whole rows only (owner decision of 2026-12-12, K173, BACKLOG 156).
+
+### Added
+
+- **Whole rows in a scrolling list box**: `<ScrollBox wholeRows>`, or `useWholeRows(ref)` on a game's own scroll
+  box, both in `@seasonal/kit/react` (`src/wholeRows.ts`, `src/wholeRowsPlan.ts`; from Bingo's `useWholeRows`).
+  Above the "More below" strip only whole rows show, at rest and after each scroll: the box's transparent bottom
+  border widens by what is left of a row (`--sk-scroll-cut`), so its outer size and everything around it stay.
+  Rows of one or mixed height, grids of cards, groups under headings (a heading is never the last thing shown,
+  `data-sk-row="head"` for a game's own) and sticky heads and rows are handled. Where not one row fits, nothing
+  is cut.
+
+### Migration, per game
+
+- **Mini Games:** `useWholeRows(body)` in `RoomPanel`, `wholeRows` on the ranking, "Just in" and the round log
+  (DELIVERY "v0.62.0").
+- **Bingo:** delete `useWholeRows.ts` and use the kit's in its four places; `data-sk-row="head"` on the group and
+  divider rows.
+- **Cases:** `wholeRows` on the registration board's and the lobby's `ScrollBox`.
+
 ## [0.61.0] - 2026-12-12
 
 Proof by a played match (owner decisions of 2026-12-12, K171, K172): the rule, and its tool sk-play. No visible
@@ -3679,7 +3701,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.61.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.62.0...HEAD
+[0.62.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.61.0...v0.62.0
 [0.61.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.60.6...v0.61.0
 [0.60.6]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.60.5...v0.60.6
 [0.60.5]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.60.4...v0.60.5

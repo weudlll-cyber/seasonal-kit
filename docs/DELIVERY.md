@@ -1245,6 +1245,45 @@ Nothing changes in a game's screens. To use the played match, each game (HANDBOO
 | Seasonal Cases        | the same, with many owned cases (24); `data-sk-motion` on the case opening                      | the same                                                   | its own cron minute                          |
 | Seasonal Party        | when it adopts the kit                                                                          |                                                            |                                              |
 
+## v0.62.0 whole rows (2026-12-13, branch `feat/whole-rows`, K173): what each game changes
+
+A scrolling list box takes `wholeRows` (`ScrollBox`) or `useWholeRows(ref)` (a game's own box), from
+`@seasonal/kit/react`; nothing else changes and no CSS is needed. Line numbers: the branch each game is adopting
+on (Mini Games `fix/scene-faults`, Bingo `fix/kit-0.57.1`, Cases `kit/v0.44-adoption`), read 2026-12-13.
+
+**Mini Games**
+
+| Box                                                         | Where                                       | Change                                      |
+| ----------------------------------------------------------- | ------------------------------------------- | ------------------------------------------- |
+| Every result panel, the waiting area, Mind Games' pre-picks | `packages/ui/src/RoomPanel.tsx:23`, `:49`   | import `useWholeRows`; `useWholeRows(body)` |
+| The scene's ranking                                         | `packages/ui/src/scene/SceneRanking.tsx:86` | `wholeRows`                                 |
+| "Just in"                                                   | `games/guess-the-number/web/JustIn.tsx:53`  | `wholeRows`                                 |
+| The round log                                               | `apps/web/src/round/RoundLog.tsx:174`       | `wholeRows`                                 |
+
+Removed: nothing. `useRowsFloor` (the floor of two rows of "Just in") and `useOwnPin` stay.
+
+**Bingo**
+
+| Box                    | Where                                                          | Change                                                     |
+| ---------------------- | -------------------------------------------------------------- | ---------------------------------------------------------- |
+| Standings              | `apps/web/src/components/Standings.tsx:38-39`, `:66`           | import `useWholeRows` from the kit, not `./useWholeRows`   |
+| Waiting players        | `apps/web/src/components/PlayerPills.tsx:15-19`                | the same                                                   |
+| Lobby                  | `apps/web/src/game/LobbyScroll.tsx:15-18`                      | the same                                                   |
+| Final placement        | `apps/web/src/components/FinalPlacement.tsx:40`, `:97`, `:100` | the hook and its import go; `wholeRows` on the `ScrollBox` |
+| The match log sheet    | `apps/web/src/components/MatchLogLink.tsx:82`                  | `wholeRows`                                                |
+| Group and divider rows | `apps/web/src/components/RankRow.tsx:110`                      | `data-sk-row="head"`                                       |
+
+Removed: `apps/web/src/components/useWholeRows.ts`.
+
+**Cases**
+
+| Box                    | Where                                          | Change      |
+| ---------------------- | ---------------------------------------------- | ----------- |
+| The registration board | `apps/web/src/board/RegistrationBoard.tsx:184` | `wholeRows` |
+| The lobby's shows      | `apps/web/src/screens/Lobby.tsx:58`            | `wholeRows` |
+
+Removed: nothing.
+
 ## v0.61.0, with pnpm and npm (2026-12-12, the release's own branch)
 
 Two scratch consumers, one with pnpm 12.14.0 and one with npm 11.19.0, both with `ignore-scripts=true`, installed the

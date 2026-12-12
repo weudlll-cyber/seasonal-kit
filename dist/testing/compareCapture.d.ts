@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { type Size } from './screens.js';
 import type { SweepScreen } from './sweep.js';
 export declare const COMPARE_INSTANT = "2026-01-15T12:00:00.000Z";
+export declare const instantAfter: (advanceMs: number) => Date;
 export declare const COMPARE_SIZES: readonly Size[];
 export interface CaptureEntry {
     readonly screen: string;

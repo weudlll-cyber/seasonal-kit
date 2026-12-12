@@ -10,7 +10,8 @@
  *                 into; `seenBox` what the ancestors leave of an element's box; `windowBox` the
  *                 window; `isEmpty` a box with nothing in it; `inSight` whether any of an element
  *                 is in the window and unclipped; `marked` adds `notVisible`'s words to a finding
- *                 about an element that is not (since v0.39.0). ./probe puts these functions into the page as
+ *                 about an element that is not (since v0.39.0); `drawnBox` (since v0.60.6) the box of
+ *                 what an element draws, an SVG shape's through its transform and a group's none. ./probe puts these functions into the page as
  *                 source text, where they call each other by name, so they use nothing imported;
  *                 the rules (./probeRules, ./probeTargets) get them as the object `BASE`, since a
  *                 test's or Playwright's own build renames imported names inside a function's
@@ -136,6 +137,37 @@ function marked(el: Element, finding: string): string {
   return inSight(el) ? finding : `${finding}${notVisible()}`;
 }
 
+// The box of what an element draws (since v0.60.6). For HTML it is its own box. For SVG a group (or a
+// nested svg, a link) draws nothing of itself: null, its shapes are measured one by one. A shape's box is
+// its own box (`getBBox`), its four corners put through its transform to the window: a path's control
+// points and the axis-aligned box of a turned group are not content, only what is drawn is.
+function drawnBox(el: Element): Rect | null {
+  const plain = el.getBoundingClientRect();
+  if (!(el instanceof SVGElement) || el.ownerSVGElement === null) return plain;
+  if (['g', 'svg', 'a', 'switch'].includes(el.tagName.toLowerCase())) return null;
+  const shape = el as SVGGraphicsElement;
+  const m = shape.getScreenCTM();
+  if (typeof shape.getBBox !== 'function' || m === null) return plain;
+  const { x, y, width, height } = shape.getBBox();
+  const xs: number[] = [];
+  const ys: number[] = [];
+  for (const [px, py] of [
+    [x, y],
+    [x + width, y],
+    [x, y + height],
+    [x + width, y + height],
+  ] as const) {
+    xs.push(m.a * px + m.c * py + m.e);
+    ys.push(m.b * px + m.d * py + m.f);
+  }
+  return {
+    left: Math.min(...xs),
+    right: Math.max(...xs),
+    top: Math.min(...ys),
+    bottom: Math.max(...ys),
+  };
+}
+
 // The helpers as one object, handed to the rules.
 export const BASE = {
   nameOf,
@@ -152,5 +184,6 @@ export const BASE = {
   inSight,
   notVisible,
   marked,
+  drawnBox,
 };
 export type Base = typeof BASE;

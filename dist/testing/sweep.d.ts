@@ -56,6 +56,7 @@ export interface SweepScreen {
     readonly floors?: readonly VisibleFloor[];
     readonly intendedOverlaps?: readonly IntendedOverlap[];
     readonly intendedMotion?: readonly IntendedMotion[];
+    readonly advanceClockMs?: number;
     readonly allow?: readonly Allowed[];
 }
 export interface SweepOptions extends ProbeDeclarations {

@@ -7,10 +7,10 @@
  *                   scrolling box; `edgeBoxes` (since v0.36.0) the same past the top of the page,
  *                   and past the bottom where nothing scrolls to it (a page that does not
  *                   scroll, or a fixed box);
- *                 - `isCut`: text a hard clip or an ellipsis hides, but for the kit's own
- *                   intended ellipses, listed in `kitEllipses` alone (since v0.36.0), whose
- *                   insides the two rules above leave out as well (since v0.39.0: v0.36.0 told
- *                   only this one, so the chat bar's words were still reported outside);
+ *                 - `isCut`: text a hard clip hides, but for the kit's own intended ellipses,
+ *                   listed in `kitEllipses` (since v0.36.0), whose insides the two rules above leave
+ *                   out as well (since v0.39.0), and, since v0.60.6, text that ends in an ellipsis on
+ *                   purpose (`endsInEllipsis`: the clipping box around it has `text-overflow: ellipsis`);
  *                 - `overlaps` (since v0.36.0): a control in the page's flow lying over, or
  *                   under, a part beside it or beside one of its boxes. Boxes placed out of the
  *                   flow (menus, sheets, badges) are meant to lie over others and are left out,
@@ -44,11 +44,22 @@ function kitEllipses(): string {
   return '.sk-chat-bar-newest';
 }
 
+// True where the text ends in an ellipsis on purpose (since v0.60.6): the nearest box around it (or it
+// itself) that clips with `overflow: hidden` or `clip` has `text-overflow: ellipsis`. The game chose to
+// show the end of the line as dots, which is no cut; a text cut by a clip without one still is.
+function endsInEllipsis(el: Element): boolean {
+  for (let a: Element | null = el; a !== null && a !== document.body; a = a.parentElement) {
+    const style = getComputedStyle(a);
+    if (/hidden|clip/.test(`${style.overflowX} ${style.overflowY}`)) {
+      return style.textOverflow === 'ellipsis';
+    }
+  }
+  return false;
+}
+
 // True when a hard clip takes more than a pixel and a half off a text box that a scroll shows.
 function isCut(b: Base, el: Element, boxes: Rect[]): boolean {
-  if (el.closest(kitEllipses()) !== null) return false;
-  const style = getComputedStyle(el);
-  if (style.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1) return true;
+  if (el.closest(kitEllipses()) !== null || endsInEllipsis(el)) return false;
   const { scroll, hard } = b.clipsOf(el);
   return boxes.some((box) => {
     const seen = b.meet(box, scroll);
@@ -248,6 +259,7 @@ function wholeItems(b: Base, selector: string, leading = false): number {
 // The rules as one object, in the order the page defines them.
 export const RULES = {
   kitEllipses,
+  endsInEllipsis,
   isCut,
   outermost,
   wideBoxes,

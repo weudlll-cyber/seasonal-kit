@@ -168,6 +168,33 @@ test('time stands still, a volatile element is masked, and a second call adds to
   );
 });
 
+// A ceremony that ends 5 s after it started, by the page's clock: with time held it never ends.
+const ceremony = (advanceClockMs?: number): SweepScreen => ({
+  name: 'Ceremony',
+  ...(advanceClockMs === undefined ? {} : { advanceClockMs }),
+  open: (page) =>
+    page.setContent(
+      '<body><p id="s"></p><script>const t0 = Date.now(); setInterval(() => { s.textContent = Date.now() - t0 >= 5000 ? "the end" : "running"; }, 20);</script></body>',
+    ),
+});
+
+test('a screen that advances on time reaches its end where the clock is moved on (v0.60.6)', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const text = async (): Promise<string> => (await page.locator('#s').textContent()) ?? '';
+  await captureScreens(page, [ceremony()], { out: join(base, 'held'), settleMs: 50 });
+  expect(await text()).toBe('running');
+  const moved = await captureScreens(page, [ceremony(6000)], {
+    out: join(base, 'moved'),
+    settleMs: 50,
+  });
+  expect(await text()).toBe('the end');
+  expect(await page.evaluate(() => new Date().toISOString())).toBe('2026-01-15T12:00:06.000Z');
+  // The screen stands still after the move: the two pictures a moment apart are the same.
+  expect(moved.every((e) => e.notComparable === undefined)).toBe(true);
+});
+
 test('data that arrives after the screen opened is on it before the first picture', async ({
   page,
 }) => {

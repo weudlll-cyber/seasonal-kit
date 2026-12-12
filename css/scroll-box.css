@@ -2,7 +2,8 @@
  * @file   css/scroll-box.css
  * @brief  "More below": the one sign of the kit that a scrolling box's content continues.
  *
- * Responsibility: a box with the class `sk-scroll-box` (./react ScrollBox, or a game's own element that
+ * Responsibility: since v0.60.6 `:root` defines `--sk-scroll-fade-height` (it was set on the box itself), so
+ *                 a parent reads it too. A box with the class `sk-scroll-box` (./react ScrollBox, or a game's own element that
  *                 ./react useScrollHint marks) that scrolls (`data-sk-scrolls="true"`, ../src/scrollMore)
  *                 keeps its bottom border as the sign's own strip (since v0.60.4, K170): transparent,
  *                 as high as the words need (`--sk-scroll-fade-height`: the small text's size plus one
@@ -38,11 +39,16 @@
   initial-value: 0px;
 }
 
+/* The strip's height, defined once on the root (since v0.60.6, K170) so a game reads it anywhere, a parent
+   included, and never copies the formula: the words' line (the small text) and one `--sk-space-1`
+   around it, 22 px at a 16 px root. The scroll box inherits it; a game may set another on a container. */
+:root {
+  --sk-scroll-fade-height: calc(var(--sk-font-size-small) + var(--sk-space-1));
+}
+
 :where(.sk-scroll-box) {
   /* The box's border is the sign's strip: its height counts in the box's own height. */
   box-sizing: border-box;
-  /* The words' line (the small text) and one `--sk-space-1` around it: 22 px at a 16 px root. */
-  --sk-scroll-fade-height: calc(var(--sk-font-size-small) + var(--sk-space-1));
 }
 
 /* The strip: the box's bottom border while it scrolls (src/scrollMore.ts marks `data-sk-scrolls`). */

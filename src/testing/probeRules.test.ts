@@ -40,7 +40,16 @@ beforeAll(() => {
     return boxOf(this);
   };
   Element.prototype.checkVisibility = () => true;
-  Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+  // The text's box is `data-text="left top width height"` of the element that holds it; none, no box.
+  Range.prototype.getClientRects = function rects(this: Range) {
+    const holder = this.startContainer as Element;
+    const el = holder.nodeType === Node.TEXT_NODE ? holder.parentElement : holder;
+    const at = el?.getAttribute('data-text');
+    if (at === null || at === undefined) return [] as unknown as DOMRectList;
+    const holderBox = document.createElement('i');
+    holderBox.setAttribute('data-box', at);
+    return [boxOf(holderBox)] as unknown as DOMRectList;
+  };
   for (const [name, get] of Object.entries(sizes)) {
     Object.defineProperty(Element.prototype, name, {
       configurable: true,
@@ -128,15 +137,22 @@ describe('overlapping controls', () => {
   });
 });
 
-describe('the kit’s own ellipsis', () => {
-  const ellipsis = (name: string): string =>
-    `<span class="${name}" style="text-overflow: ellipsis" data-box="0 0 50 20" data-scrollwidth="300"><b data-box="0 0 50 20">m</b>x</span>`;
+describe('the kit’s own ellipsis, and an ellipsis on purpose', () => {
+  const clipped = (name: string, style: string): string =>
+    `<div class="${name}" style="overflow: hidden; ${style}" data-box="0 0 40 20"><span data-box="0 0 40 20" data-text="0 0 80 20">x</span></div>`;
 
-  it('is the chat bar’s newest message and nothing else', () => {
-    Range.prototype.getClientRects = () => [{ width: 20, height: 10 }] as unknown as DOMRectList;
-    const seen = look(ellipsis('sk-chat-bar-newest') + ellipsis('mine'));
-    expect(seen.cut).toEqual(['span.mine "mx"']);
-    Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+  it('is the chat bar’s newest message and a clip that has none', () => {
+    const seen = look(clipped('sk-chat-bar-newest', '') + clipped('mine', ''));
+    expect(seen.cut).toEqual(['span "x"']);
+  });
+
+  it('is no cut where the clipping box ends the line in dots on purpose (v0.60.6)', () => {
+    expect(look(clipped('dots', 'text-overflow: ellipsis')).cut).toEqual([]);
+    // Only the nearest clip counts: a clip inside the dots' box that has none cuts.
+    const inner =
+      '<div style="overflow: hidden" data-box="0 0 20 20"><span data-box="0 0 20 20" data-text="0 0 60 20">y</span></div>';
+    const nested = `<div style="overflow: hidden; text-overflow: ellipsis" data-box="0 0 40 20">${inner}</div>`;
+    expect(look(nested).cut).toEqual(['span "y"']);
   });
 });
 
@@ -157,15 +173,13 @@ describe('boxes inside the kit’s own ellipsis', () => {
 describe('what is not visible', () => {
   // A cut name in a row on the page, and one in a row clipped away.
   const rows = (): string =>
-    '<div style="overflow: hidden" data-box="0 0 90 30">' +
-    '<span class="seen" style="text-overflow: ellipsis" data-box="0 0 50 20" data-scrollwidth="300">a</span>' +
-    '<span class="gone" style="text-overflow: ellipsis" data-box="0 40 50 20" data-scrollwidth="300">b</span>' +
+    '<div style="overflow: hidden" data-box="0 0 40 30">' +
+    '<span class="seen" data-box="0 0 40 20" data-text="0 0 80 20">a</span>' +
+    '<span class="gone" data-box="0 40 40 20" data-text="0 40 80 20">b</span>' +
     '</div>';
 
   it('is said at the end of its finding, and nothing else changes', () => {
-    Range.prototype.getClientRects = () => [{ width: 20, height: 10 }] as unknown as DOMRectList;
     expect(look(rows()).cut).toEqual(['span.seen "a"', 'span.gone "b" (not visible)']);
-    Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
   });
 });
 

@@ -23,6 +23,9 @@
  *                 a counter such as "running for 2 min". A second call into the same `out` adds to
  *                 `captures.json` (a repository with several games calls once for each); a screen
  *                 name given twice, in one call or across calls into one folder, is refused.
+ *                 Since v0.60.6 a screen may carry `advanceClockMs`: after it opened the fixed clock is
+ *                 set that many ms later (`instantAfter`), the same in both runs, so a screen that
+ *                 advances on time (a ceremony) reaches its end.
  *                 Since v0.53.0 a screen's data is on it before the first picture: the page's requests
  *                 are counted from before it opens and the picture waits until none is in flight and none
  *                 has started for half a second (`idleMs`, at most 5 s; ./compareIdle).
@@ -41,6 +44,10 @@ import { motionEnded } from './sweepMotion.js';
 import { setupGroups, unitsOf } from './sweepShare.js';
 // The instant the page's clock stands at in every picture (since v0.52.1), the same in both runs.
 export const COMPARE_INSTANT = '2026-01-15T12:00:00.000Z';
+// The instant the page's clock is moved to after a screen opened, `advanceMs` later than
+// `COMPARE_INSTANT` (since v0.60.6): the same in both runs, so a screen that advances on time
+// reaches its end in both.
+export const instantAfter = (advanceMs) => new Date(Date.parse(COMPARE_INSTANT) + advanceMs);
 // The colour an element marked `data-sk-volatile` is painted over with (since v0.52.1).
 const MASK_COLOUR = '#ff00ff';
 // The sizes of a comparison (K140): a desktop and a phone, at the normal font, and since v0.60.2 the
@@ -84,6 +91,10 @@ async function look(page, screen, size, idleMs) {
     const network = watchNetwork(page);
     try {
         await screen.open(page);
+        // A screen that advances on time (`advanceClockMs`): the fixed clock moves on, once, before the pictures.
+        if (screen.advanceClockMs !== undefined) {
+            await page.clock.setFixedTime(instantAfter(screen.advanceClockMs));
+        }
         await settle(page, screen, size, () => network.quiet(idleMs));
     }
     finally {

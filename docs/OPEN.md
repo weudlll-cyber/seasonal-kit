@@ -31,3 +31,4 @@ owner sees is still fixed.
 - 161\. Fit: stale after a window resize, seen once at 1280 x 630 @ 1.5 (Bingo owner-view scenario), not reproduced: done when reproduced and fixed, or not seen for a release.
 - 162\. After the freeze: `.sk-result`'s `overflow-wrap: anywhere` is inherited by game text in the result panel (Cases' owner names break mid-word): done when the owner decides and the kit has a test.
 - 163\. After the freeze: at a 32 px root on a 320 px window `.sk-result-more`'s padding leaves 158 px of list and Cases' stage area is 93-125 px high at 320 x 568: done when the owner decides the padding there.
+- 164\. The probe counts an open header menu as content under the sign (Bingo `website-header-menu`, 32 px root; cause `src/testing/probeSign.ts:54-56`, the menu `css/header.css:199-213` is meant to overlay): done when `signOverlaps` counts only what the sign covers.

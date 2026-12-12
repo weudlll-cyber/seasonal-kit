@@ -1188,7 +1188,16 @@ crosses the visible bottom. Page scroll is 0 px everywhere a fit root exists. Th
   the drum's spokes are no findings: at 1920 x 950 and 390 x 844 (16 px) every screen came back with none. At 32 px the
   header menu still reports 3 sign findings at 390 x 844 and 3 at 320 x 568: the open menu lies over the docked box's
   strip (BACKLOG 164, a probe rule, not the menu's CSS).
+- **A finding for Bingo, intermittent.** `website-player-royale` at 1280 x 630 @ 1.5: the fitted arena once cut the
+  "Whole match log (1)" link (`div.wide-links`, `apps/web/src/game/WideArena.tsx:247`, `widePanels.css:146`). Seen in one
+  run on this release's kit; not seen in one run of the same screen on v0.60.5 nor in a second on this release's kit. The
+  probe change cannot produce it (an HTML element is measured as before), and Bingo's own note records it as "44 px over
+  once" when the link arrives (`apps/web/src/game/fitSignature.ts:10-11`).
 - **Mini Games.** Nothing to change; not run for this release.
+- **The variable on `:root`, read in the games' code.** Every place that reads it sits on a scroll box itself (Bingo
+  `playerPills.css:20` and `useWholeRows.ts:21-29`, Mini Games `sceneFrame.css:152`), where the value is the same, so no
+  floor changes; Cases reads its own formula. One thing differs: a value a game sets on a container now reaches the boxes
+  inside it (before, the box's own declaration won). No game sets one at the heads named here.
 
 ## What this means for the kit
 

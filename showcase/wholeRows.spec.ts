@@ -125,6 +125,26 @@ for (const size of WINDOWS) {
   });
 }
 
+// A ranking's moved rows rise into place (Bingo's `look-rise`): the rows change while they are
+// still under way, and nothing calls the helper again when they arrive.
+test('rows that are still rising are cut where they will lie', async ({ page }) => {
+  // 30 rows in 420 px: the box scrolls.
+  await page.setViewportSize({ width: 1280, height: 420 });
+  await open(page, true);
+  await expect(page.locator('#even')).toHaveAttribute('data-sk-scrolls', 'true');
+  await page.addStyleTag({
+    content: '@keyframes rise { from { transform: translateY(9px) } to { transform: none } }',
+  });
+  await page.locator('#even').evaluate((box) => {
+    for (const row of box.querySelectorAll('li')) {
+      row.style.animation = 'rise 0.6s linear';
+      row.append('.');
+    }
+  });
+  await page.waitForTimeout(900);
+  expect(await cutPx(page, 'even')).toBe(0);
+});
+
 test('the boxes are cut again after the window changes size', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 630 });
   await open(page, true);

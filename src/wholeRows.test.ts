@@ -182,3 +182,25 @@ describe('watchWholeRows: after a scroll, and what counts as a row', () => {
     expect(frames).toHaveLength(0);
   });
 });
+
+describe('watchWholeRows: rows that move', () => {
+  it('plans a row that is still moving where it will rest', () => {
+    for (const style of [
+      'transform: matrix(1, 0, 0, 1, 0, 9)',
+      'transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 9, 0, 1)',
+      'translate: 0px 9px',
+    ]) {
+      const { box, cut } = boxOf(rows);
+      // Every row is drawn 9 px below its place, as while it rises.
+      for (const row of box.querySelectorAll('li')) {
+        row.setAttribute('style', style);
+        const { top, height } = row.getBoundingClientRect();
+        row.getBoundingClientRect = () => rect(top + 9 - box.scrollTop, height);
+      }
+      const stop = watchWholeRows(box);
+      frame();
+      expect([style, cut()]).toEqual([style, 10]);
+      stop();
+    }
+  });
+});

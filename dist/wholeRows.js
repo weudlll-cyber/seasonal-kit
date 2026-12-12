@@ -8,7 +8,8 @@
  *                 nothing around it moves and the fit sees no change (BACKLOG 156). After a scroll it moves a
  *                 cut top row out of view, in the direction of the scroll. Rows are `li`, `tr`, `[role=row]`
  *                 and `[data-sk-row]`; any other block without blocks inside counts too (a title, a button),
- *                 cards in a grid included. Headings (`h1` to `h6`, a table head's row,
+ *                 cards in a grid included. A row that a transform is still moving
+ *                 (a rank that rises into place) counts where it will rest. Headings (`h1` to `h6`, a table head's row,
  *                 `[data-sk-row="head"]`) are never the last thing shown; `position: sticky` rows are pins
  *                 and cover the view's top or foot. It writes only in a frame, never inside an observer's
  *                 delivery. The box needs ./scrollMore's marks (`ScrollBox` or `useScrollHint`): a box that
@@ -61,6 +62,20 @@ function collect(box, rows, pins) {
             collect(child, rows, pins);
     }
 }
+// How far a transform (a moved row rising or gliding into place) holds the element below where it lies:
+// its own and its wrappers' up to the box. The rows are planned where they will rest, since nothing calls
+// again when the movement ends.
+function shiftY(element, box) {
+    let shift = 0;
+    for (let at = element; at !== null && at !== box; at = at.parentElement) {
+        const { transform, translate } = getComputedStyle(at);
+        // `matrix(a, b, c, d, x, y)` or `matrix3d(…)` with y 14th; `translate` is "x y".
+        const parts = /^matrix(3d)?\((.+)\)$/.exec(transform);
+        shift += Number(parts?.[2]?.split(',')[parts[1] === undefined ? 5 : 13] ?? 0);
+        shift += Number.parseFloat((translate || '').split(' ')[1] ?? '') || 0;
+    }
+    return shift;
+}
 // Where the rows lie in the content, and what the pins cover, in the box's own px (a scaled box included).
 function measure(box, height) {
     const found = [];
@@ -74,9 +89,10 @@ function measure(box, height) {
         const r = element.getBoundingClientRect();
         if (r.height <= 0)
             return [];
+        const rest = box.scrollTop - shiftY(element, box);
         return {
-            top: at(r.top) + box.scrollTop,
-            bottom: at(r.bottom) + box.scrollTop,
+            top: at(r.top) + rest,
+            bottom: at(r.bottom) + rest,
             head: element.matches(HEAD),
         };
     });

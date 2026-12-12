@@ -35,8 +35,10 @@ const hasMore = (box: HTMLElement): boolean =>
 
 // The strip's height: the bottom border a scrolling box has (`--sk-scroll-fade-height`, a length
 // ../css/scroll-box.css registers, so it is read in px), 0 where there is none.
+// A list box cut to whole rows (./wholeRows) adds `--sk-scroll-cut` to that border.
 const stripOf = (box: HTMLElement): number =>
-  Number.parseFloat(getComputedStyle(box).getPropertyValue('--sk-scroll-fade-height')) || 0;
+  (Number.parseFloat(getComputedStyle(box).getPropertyValue('--sk-scroll-fade-height')) || 0) +
+  (Number.parseFloat(box.style.getPropertyValue('--sk-scroll-cut')) || 0);
 
 // Whether the box's bottom edge shows, as `data-sk-edge` ("seen" or "cut"). The words are fixed to that edge, so no
 // container's clip reaches them: they are drawn only while the edge is in view. Fine steps, so a clip that moves a

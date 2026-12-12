@@ -1,0 +1,134 @@
+/**
+ * @file   showcase/wholeRows.spec.ts
+ * @brief  Whole rows in scrolling boxes, in a real browser (v0.62.0, K173, BACKLOG 156).
+ *
+ * Responsibility: on ./WholeRowsScreen at several windows: above the strip no row is cut, at rest and after each
+ *                 scroll step down to the end and back up; the boxes keep the outer height and the screen the fit
+ *                 scale they have without the helper; no "ResizeObserver loop" notice; and the box is still cut
+ *                 right after the window changes size.
+ * Depends on:     @playwright/test, ./screens
+ * Source:         new in the kit.
+ */
+import { expect, test, type Page } from '@playwright/test';
+
+import { settled } from './screens.js';
+
+const BOXES = ['even', 'mixed', 'cards', 'grouped', 'table'] as const;
+const WINDOWS = [
+  { width: 1280, height: 630 },
+  { width: 800, height: 420 },
+  { width: 1024, height: 600 },
+] as const;
+
+async function open(page: Page, whole: boolean): Promise<void> {
+  await page.goto(`/?theme=light&screen=whole-rows&whole=${whole ? '1' : '0'}`);
+  await settled(page);
+  await rest(page);
+}
+
+// Two frames: the helper writes in one, the browser lays out in the next.
+const rest = (page: Page): Promise<void> =>
+  page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        setTimeout(() => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              done();
+            });
+          });
+        }, 250);
+      }),
+  );
+
+// The px of cut rows showing in a box: above the strip, under a sticky head.
+const cutPx = (page: Page, id: string): Promise<number> =>
+  page.locator(`#${id}`).evaluate((box) => {
+    const head = box.querySelector('thead th');
+    const inner = box.getBoundingClientRect().top + box.clientTop;
+    const top = head === null ? inner : head.getBoundingClientRect().bottom;
+    const foot = inner + box.clientHeight;
+    let cut = 0;
+    for (const row of box.querySelectorAll('li, tbody tr, h3')) {
+      const r = row.getBoundingClientRect();
+      for (const line of [top, foot]) {
+        if (r.top < line - 1 && r.bottom > line + 1) {
+          cut = Math.max(cut, line === top ? r.bottom - line : line - r.top);
+        }
+      }
+    }
+    return Math.round(cut);
+  });
+
+const scroll = (page: Page, id: string, by: number): Promise<boolean> =>
+  page.locator(`#${id}`).evaluate((box, step) => {
+    const before = box.scrollTop;
+    box.scrollBy(0, step);
+    return box.scrollTop !== before;
+  }, by);
+
+// Steps through the box in one direction and lists where a row was cut.
+async function walk(page: Page, id: string, by: number): Promise<string[]> {
+  const found: string[] = [];
+  for (let step = 0; step < 60; step += 1) {
+    if (!(await scroll(page, id, by))) break;
+    await rest(page);
+    const cut = await cutPx(page, id);
+    if (cut !== 0) found.push(`${id} step ${String(step)} by ${String(by)}: ${String(cut)} px`);
+  }
+  return found;
+}
+
+const sizes = (page: Page): Promise<{ boxes: number[]; scale: string | null }> =>
+  page.evaluate((ids) => {
+    const boxes = ids.map((id) =>
+      Math.round(document.getElementById(id)?.getBoundingClientRect().height ?? 0),
+    );
+    const root = document.querySelector('[data-testid="fitted"]');
+    return { boxes, scale: root?.getAttribute('data-sk-fit-scale') ?? null };
+  }, BOXES);
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    const seen = window as unknown as { loops: number };
+    seen.loops = 0;
+    window.addEventListener('error', (event) => {
+      if (event.message.includes('ResizeObserver')) seen.loops += 1;
+    });
+  });
+});
+
+for (const size of WINDOWS) {
+  const name = `${String(size.width)} x ${String(size.height)}`;
+
+  test(`no row is cut, at rest and after each step, at ${name}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize(size);
+    await open(page, true);
+    const found: string[] = [];
+    for (const id of BOXES) {
+      const atRest = await cutPx(page, id);
+      if (atRest !== 0) found.push(`${id} at rest: ${String(atRest)} px`);
+      found.push(...(await walk(page, id, 37)));
+      found.push(...(await walk(page, id, -53)));
+    }
+    expect(found).toEqual([]);
+    expect(await page.evaluate(() => (window as unknown as { loops: number }).loops)).toBe(0);
+  });
+
+  test(`boxes and fit scale are as without the helper at ${name}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await open(page, false);
+    const before = await sizes(page);
+    await open(page, true);
+    expect(await sizes(page)).toEqual(before);
+  });
+}
+
+test('the boxes are cut again after the window changes size', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 630 });
+  await open(page, true);
+  await page.setViewportSize({ width: 1280, height: 500 });
+  await rest(page);
+  for (const id of BOXES) expect([id, await cutPx(page, id)]).toEqual([id, 0]);
+});

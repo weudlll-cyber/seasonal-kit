@@ -1,0 +1,34 @@
+/**
+ * @file   src/wholeRowsPlan.ts
+ * @brief  Whole rows in a scrolling box, the arithmetic: how much to cut at the foot and where to rest.
+ *
+ * Responsibility: `planRows(rows, room)` answers, for a box that has scrolled to `room.scrollTop`, how many px
+ *                 more than its strip its bottom border takes (`cut`) and the scroll position whose top edge
+ *                 cuts no row (`scrollTop`). A cut line is good where no row lies across it, so rows of one
+ *                 height, rows of mixed height and grids of cards need no case of their own. A heading is
+ *                 never the last thing shown. Stop point (K172): where not one whole row fits, nothing is
+ *                 cut; a row taller than the view is left to be scrolled through. No DOM: ./wholeRows
+ *                 measures and writes.
+ * Used by:        ./wholeRows
+ * Source:         seasonal-bingo-royale apps/web/src/components/useWholeRows.ts at b1e3c7e (branch
+ *                 fix/kit-0.57.1): the same rule (the last whole row, no heading last), generalised to any
+ *                 layout and to the top edge after a scroll (K173).
+ */
+export interface Row {
+    readonly top: number;
+    readonly bottom: number;
+    readonly head: boolean;
+}
+export interface Room {
+    readonly scrollTop: number;
+    readonly height: number;
+    readonly pinTop: number;
+    readonly pinBottom: number;
+    readonly contentEnd: number;
+    readonly downward: boolean;
+}
+export interface Plan {
+    readonly cut: number;
+    readonly scrollTop: number;
+}
+export declare function planRows(rows: readonly Row[], room: Room): Plan;

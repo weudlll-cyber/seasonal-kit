@@ -129,7 +129,10 @@ describe('the "More below" words (K143, K170)', () => {
   const rule = sign.slice(sign.indexOf("[data-sk-more='true']:not([data-sk-edge='cut'])::after {"));
 
   it('is drawn in the box’s own strip with no band: no border and no ground of its own', () => {
-    expect(sign).toContain('border-bottom: var(--sk-scroll-fade-height) solid transparent;');
+    // The strip, plus what a list box cut to whole rows adds (--sk-scroll-cut, K173): transparent both.
+    expect(sign).toContain(
+      'border-bottom: calc(var(--sk-scroll-fade-height) + var(--sk-scroll-cut)) solid transparent;',
+    );
     const declarations = rule.slice(0, rule.indexOf('}')).replace(/\/\*[\s\S]*?\*\//g, '');
     expect(declarations).not.toMatch(/^\s*(border[\w-]*|background[\w-]*):/m);
   });

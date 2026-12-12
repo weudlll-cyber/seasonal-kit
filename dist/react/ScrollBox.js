@@ -13,16 +13,19 @@ import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-run
  *                 and a name from its caller (WCAG 2.1.1, axe `scrollable-region-focusable`), as
  *                 `.sk-docked-main` does. It needs a height the content can exceed, from the
  *                 caller's style (`overflow-y: auto`). The sweep's probe and floors know the sign
- *                 and do not count it as a cover.
- * Depends on:     react, ./useScrollHint, ../../css/scroll-box.css (a game imports it)
+ *                 and do not count it as a cover. With `wholeRows` (since v0.62.0) the box, a list,
+ *                 shows whole rows only above the strip (./useWholeRows).
+ * Depends on:     react, ./useScrollHint, ./useWholeRows, ../../css/scroll-box.css (a game imports it)
  * Source:         seasonal-bingo-royale apps/web/src/components/ScrollBox.tsx at 829864a, with the
  *                 class, the described-by note and a `ref` of the caller's.
  */
 import { useCallback, useId, useRef, } from 'react';
 import { useScrollHint } from './useScrollHint.js';
-export function ScrollBox({ as: Tag = 'div', boxRef, className, ...props }) {
+import { useWholeRows } from './useWholeRows.js';
+export function ScrollBox({ as: Tag = 'div', boxRef, wholeRows = false, className, ...props }) {
     const box = useRef(null);
     const more = useScrollHint(box);
+    useWholeRows(box, wholeRows);
     // Both the caller's ref and the hook's, one function between renders so neither re-attaches.
     const attach = useCallback((el) => {
         box.current = el;

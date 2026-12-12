@@ -51,9 +51,16 @@
   box-sizing: border-box;
 }
 
+/* What a list box cut to whole rows adds to its strip (src/wholeRows.ts): the box's own, never a child's. */
+@property --sk-scroll-cut {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 /* The strip: the box's bottom border while it scrolls (src/scrollMore.ts marks `data-sk-scrolls`). */
 .sk-scroll-box[data-sk-scrolls='true'] {
-  border-bottom: var(--sk-scroll-fade-height) solid transparent;
+  border-bottom: calc(var(--sk-scroll-fade-height) + var(--sk-scroll-cut)) solid transparent;
 }
 
 /* The words, drawn over the strip: out of flow, anchored to the box's bottom edge. */

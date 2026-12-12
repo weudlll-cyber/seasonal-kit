@@ -7,8 +7,9 @@
  *                 through the toggle), and renders ./Showcase, the result instead of the start
  *                 card with `?screen=result`, or one of ./Fixtures' whole screens
  *                 (`places`, `full-header`, `strip`), ./LargeText's (`bar`, `card`, `round`, `panel`),
- *                 ./SharedScreen (`shared`, `standalone=1`), ./ScrollScreen (`scroll-box`) or
- *                 ./FigureScreen (`figures`, the player figure, K153).
+ *                 ./SharedScreen (`shared`, `standalone=1`), ./ScrollScreen (`scroll-box`),
+ *                 ./WholeRowsScreen (`whole-rows`, K173) or ./FigureScreen (`figures`, the player
+ *                 figure, K153).
  * Source:         new in the kit.
  */
 import '../css/tokens.css';
@@ -40,11 +41,19 @@ import { PlainScreen } from './PlainScreen.js';
 import { ScrollScreen } from './ScrollScreen.js';
 import { SharedScreen } from './SharedScreen.js';
 import { Showcase } from './Showcase.js';
+import { WholeRowsScreen } from './WholeRowsScreen.js';
 
 const params = new URLSearchParams(window.location.search);
 const theme = params.get('theme');
 // The toggle starts from the stored choice, so the page's theme is stored first.
 if (theme === 'light' || theme === 'dark') storeTheme(theme);
+
+// The screens that take nothing from the address.
+const BARE_SCREENS: Readonly<Record<string, () => ReactElement>> = {
+  'scroll-box': ScrollScreen,
+  'whole-rows': WholeRowsScreen,
+  plain: PlainScreen,
+};
 
 // A whole screen of its own (./Fixtures.tsx), or the showcase page.
 function page(screen: string | null): ReactElement {
@@ -52,8 +61,8 @@ function page(screen: string | null): ReactElement {
   if (screen === 'full-header') return <FullHeader />;
   if (screen === 'strip') return <LowStrip />;
   if (screen === 'cases-header') return <CasesRoleHeader role={params.get('role') ?? 'player'} />;
-  if (screen === 'scroll-box') return <ScrollScreen />;
-  if (screen === 'plain') return <PlainScreen />;
+  const Bare = screen === null ? undefined : BARE_SCREENS[screen];
+  if (Bare !== undefined) return <Bare />;
   if (screen === 'figures') {
     // No header applies the theme here: the figures are checked on both grounds.
     applyTheme(resolveTheme());

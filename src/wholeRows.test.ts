@@ -1,0 +1,184 @@
+// @vitest-environment jsdom
+/**
+ * @file   src/wholeRows.test.ts
+ * @brief  The whole-rows watcher on a box (v0.62.0, K173).
+ *
+ * Responsibility: `watchWholeRows` cuts a scrolling box to whole rows by writing `--sk-scroll-cut` only, never a
+ *                 height; writes in a frame and never inside an observer's delivery; cuts again after a resize
+ *                 and new rows; leaves a box that does not scroll alone; moves a cut top row away when a scroll
+ *                 rests (`scrollend`, or a quiet moment without it); finds rows in lists, tables and card
+ *                 grids, sticky pins included; observes the box's outer size, which the cut does not change.
+ *                 jsdom lays nothing out: the boxes' places are set by hand. A real browser:
+ *                 showcase/wholeRows.spec.ts.
+ * Depends on:     vitest, jsdom
+ * Source:         new in the kit (BACKLOG 156).
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { watchWholeRows } from './wholeRows.js';
+
+let frames: (() => void)[] = [];
+let resized: (() => void)[] = [];
+let observedBoxes: (string | undefined)[] = [];
+let room = 100;
+
+const frame = (): void => {
+  const due = frames;
+  frames = [];
+  for (const run of due) run();
+};
+
+const rect = (top: number, height: number): DOMRect =>
+  ({ top, bottom: top + height, height }) as DOMRect;
+
+// A box of `room` px (less its border) over rows of the given heights, laid out top to bottom.
+function boxOf(heights: readonly number[], markup: (i: number) => string = () => '<li></li>') {
+  const box = document.createElement('div');
+  box.innerHTML = `<ul>${heights.map((_, i) => markup(i)).join('')}</ul>`;
+  box.dataset['skScrolls'] = 'true';
+  document.body.append(box);
+  const cut = (): number => Number.parseFloat(box.style.getPropertyValue('--sk-scroll-cut')) || 0;
+  const content = heights.reduce((sum, h) => sum + h, 0);
+  Object.defineProperties(box, {
+    clientHeight: { get: () => room - cut() },
+    scrollHeight: { get: () => content },
+    offsetHeight: { get: () => room },
+    clientTop: { get: () => 0 },
+  });
+  box.getBoundingClientRect = () => rect(0, room);
+  let top = 0;
+  [...box.querySelectorAll('li')].forEach((row, i) => {
+    const at = top;
+    const height = heights[i] ?? 0;
+    row.getBoundingClientRect = () => rect(at - box.scrollTop, height);
+    top += height;
+  });
+  return { box, cut };
+}
+
+beforeEach(() => {
+  frames = [];
+  resized = [];
+  observedBoxes = [];
+  room = 100;
+  vi.stubGlobal('requestAnimationFrame', (run: () => void) => frames.push(run));
+  vi.stubGlobal('cancelAnimationFrame', () => {
+    frames = [];
+  });
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(private readonly cb: () => void) {
+        resized.push(cb);
+      }
+      observe(_: Element, options?: ResizeObserverOptions): void {
+        observedBoxes.push(options?.box);
+      }
+      disconnect(): void {}
+    },
+  );
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+  document.body.innerHTML = '';
+});
+
+const rows = Array.from({ length: 10 }, () => 30);
+
+describe('watchWholeRows: the cut', () => {
+  it('cuts to the last whole row in a frame, writing the cut alone', () => {
+    const { box, cut } = boxOf(rows);
+    const stop = watchWholeRows(box);
+    expect(cut()).toBe(0);
+    frame();
+    expect(cut()).toBe(10);
+    expect(box.style.height + box.style.maxHeight).toBe('');
+    // The box's outer size is what is watched, and the cut does not change it.
+    expect(observedBoxes).toContain('border-box');
+    stop();
+    expect(box.style.getPropertyValue('--sk-scroll-cut')).toBe('');
+  });
+
+  it('writes nothing inside an observer’s delivery, and cuts again after a resize', () => {
+    const { box, cut } = boxOf(rows);
+    watchWholeRows(box);
+    frame();
+    room = 140;
+    for (const deliver of resized) deliver();
+    expect(cut()).toBe(10);
+    frame();
+    expect(cut()).toBe(20);
+  });
+
+  it('cuts again when rows arrive, and takes the cut off when the box stops scrolling', async () => {
+    const { box, cut } = boxOf(rows);
+    watchWholeRows(box);
+    frame();
+    box.querySelector('ul')?.append(document.createElement('li'));
+    await vi.waitFor(() => {
+      expect(frames).toHaveLength(1);
+    });
+    frame();
+    box.dataset['skScrolls'] = 'false';
+    await vi.waitFor(() => {
+      expect(frames).toHaveLength(1);
+    });
+    frame();
+    expect(cut()).toBe(0);
+  });
+});
+
+describe('watchWholeRows: after a scroll, and what counts as a row', () => {
+  it('moves a cut top row away when a scroll rests (`scrollend`)', () => {
+    Object.defineProperty(HTMLElement.prototype, 'onscrollend', {
+      value: null,
+      configurable: true,
+    });
+    const { box } = boxOf(rows);
+    watchWholeRows(box);
+    frame();
+    box.scrollTop = 40;
+    box.dispatchEvent(new Event('scrollend'));
+    frame();
+    expect(box.scrollTop).toBe(60);
+    box.scrollTop = 20;
+    box.dispatchEvent(new Event('scrollend'));
+    frame();
+    expect(box.scrollTop).toBe(0);
+    delete (HTMLElement.prototype as { onscrollend?: null }).onscrollend;
+  });
+
+  it('without `scrollend`, waits for a quiet moment', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { box } = boxOf(rows);
+    const stop = watchWholeRows(box);
+    frame();
+    box.scrollTop = 40;
+    box.dispatchEvent(new Event('scroll'));
+    expect(frames).toHaveLength(0);
+    vi.advanceTimersByTime(200);
+    frame();
+    expect(box.scrollTop).toBe(60);
+    stop();
+  });
+
+  it('finds cards, headings and a sticky head in any layout', () => {
+    const { box, cut } = boxOf([20, 30, 30, 30], (i) =>
+      i === 0 ? '<li style="position: sticky; top: 0px"></li>' : '<li><div><p></p></div></li>',
+    );
+    room = 70;
+    watchWholeRows(box);
+    frame();
+    // The head is a pin, not a row; the view ends after the first card under it.
+    expect(cut()).toBe(20);
+  });
+
+  it('does nothing without a ResizeObserver', () => {
+    vi.stubGlobal('ResizeObserver', undefined);
+    const { box } = boxOf(rows);
+    watchWholeRows(box)();
+    expect(frames).toHaveLength(0);
+  });
+});

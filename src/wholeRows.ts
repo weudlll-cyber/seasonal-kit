@@ -1,0 +1,194 @@
+/**
+ * @file   src/wholeRows.ts
+ * @brief  A scrolling list box that shows whole rows only, without React (v0.62.0, K173).
+ *
+ * Responsibility: `watchWholeRows(box)` keeps the part of a `sk-scroll-box` above its "More below" strip to whole
+ *                 rows, at rest and after each scroll. It writes `--sk-scroll-cut` on the box, which
+ *                 ../css/scroll-box.css adds to the strip's bottom border: the box keeps its outer size, so
+ *                 nothing around it moves and the fit sees no change (BACKLOG 156). After a scroll it moves a
+ *                 cut top row out of view, in the direction of the scroll. Rows are `li`, `tr`, `[role=row]`
+ *                 and `[data-sk-row]`; any other block without blocks inside counts too (a title, a button),
+ *                 cards in a grid included. Headings (`h1` to `h6`, a table head's row,
+ *                 `[data-sk-row="head"]`) are never the last thing shown; `position: sticky` rows are pins
+ *                 and cover the view's top or foot. It writes only in a frame, never inside an observer's
+ *                 delivery. The box needs ./scrollMore's marks (`ScrollBox` or `useScrollHint`): a box that
+ *                 does not scroll is left alone. Without a ResizeObserver (a test's DOM) nothing is watched.
+ *                 The returned function stops it and takes its property off.
+ * Depends on:     ./wholeRowsPlan
+ * Used by:        ./react/useWholeRows
+ * Source:         seasonal-bingo-royale apps/web/src/components/useWholeRows.ts at b1e3c7e (branch
+ *                 fix/kit-0.57.1): its measuring and its frame-deferred write; the cut is now the strip's own
+ *                 border instead of the box's `max-height`.
+ */
+import { planRows, type Row } from './wholeRowsPlan.js';
+
+const ROW = 'li, tr, [role="row"], [data-sk-row]';
+const BLOCK = `${ROW}, p, h1, h2, h3, h4, h5, h6, div, ul, ol, table, section, header, footer`;
+const HEAD = 'h1, h2, h3, h4, h5, h6, thead tr, [data-sk-row="head"]';
+const CUT = '--sk-scroll-cut';
+// Where the browser has no `scrollend`, a scroll has ended when it is this long quiet.
+const REST_MS = 150;
+
+interface Pin {
+  readonly element: Element;
+  readonly edge: 'top' | 'bottom';
+  readonly offset: number;
+}
+
+// The pin an element is, or, for a table row, its sticky head cells.
+function pinOf(element: Element): Pin | null {
+  const cell = element.matches('tr') ? element.firstElementChild : null;
+  for (const part of [element, cell]) {
+    if (part === null) continue;
+    const style = getComputedStyle(part);
+    if (style.position !== 'sticky') continue;
+    const top = Number.parseFloat(style.top);
+    if (!Number.isNaN(top)) return { element: part, edge: 'top', offset: top };
+    return { element: part, edge: 'bottom', offset: Number.parseFloat(style.bottom) || 0 };
+  }
+  return null;
+}
+
+// The rows and the pins of the box, in the order of the document.
+function collect(box: Element, rows: Element[], pins: Pin[]): void {
+  for (const child of box.children) {
+    const style = getComputedStyle(child);
+    if (style.position === 'absolute' || style.position === 'fixed') continue;
+    const pin = pinOf(child);
+    if (pin !== null) {
+      pins.push(pin);
+      continue;
+    }
+    const inner = child.matches(ROW) ? ROW : BLOCK;
+    if (child.querySelector(inner) === null) rows.push(child);
+    else collect(child, rows, pins);
+  }
+}
+
+interface View {
+  readonly rows: readonly Row[];
+  readonly pinTop: number;
+  readonly pinBottom: number;
+}
+
+// Where the rows lie in the content, and what the pins cover, in the box's own px (a scaled box included).
+function measure(box: HTMLElement, height: number): View {
+  const found: Element[] = [];
+  const pins: Pin[] = [];
+  collect(box, found, pins);
+  const outer = box.getBoundingClientRect();
+  const scale = box.offsetHeight > 0 && outer.height > 0 ? outer.height / box.offsetHeight : 1;
+  const viewTop = outer.top + box.clientTop * scale;
+  const at = (y: number): number => (y - viewTop) / scale;
+  const rows = found.flatMap((element) => {
+    const r = element.getBoundingClientRect();
+    if (r.height <= 0) return [];
+    return {
+      top: at(r.top) + box.scrollTop,
+      bottom: at(r.bottom) + box.scrollTop,
+      head: element.matches(HEAD),
+    };
+  });
+  let pinTop = 0;
+  let pinBottom = 0;
+  for (const pin of pins) {
+    const r = pin.element.getBoundingClientRect();
+    if (pin.edge === 'top' && at(r.top) <= pin.offset + 0.5) {
+      pinTop = Math.max(pinTop, at(r.bottom));
+    }
+    const current = Number.parseFloat(box.style.getPropertyValue(CUT)) || 0;
+    if (pin.edge === 'bottom' && at(r.bottom) >= height - current - pin.offset - 0.5) {
+      pinBottom = Math.max(pinBottom, r.height / scale + pin.offset);
+    }
+  }
+  return { rows, pinTop, pinBottom };
+}
+
+function setCut(box: HTMLElement, cut: number): void {
+  const current = Number.parseFloat(box.style.getPropertyValue(CUT)) || 0;
+  if (Math.abs(current - cut) < 0.5) return;
+  if (cut === 0) box.style.removeProperty(CUT);
+  else box.style.setProperty(CUT, `${String(cut)}px`);
+}
+
+// One pass: cuts the foot to the last whole row and, after a scroll, moves a cut top row away.
+function fit(box: HTMLElement, downward: boolean): void {
+  if (box.dataset['skScrolls'] !== 'true') {
+    setCut(box, 0);
+    return;
+  }
+  const height = box.clientHeight + (Number.parseFloat(box.style.getPropertyValue(CUT)) || 0);
+  const view = measure(box, height);
+  const plan = planRows(view.rows, {
+    ...view,
+    height,
+    scrollTop: box.scrollTop,
+    contentEnd: box.scrollHeight,
+    downward,
+  });
+  setCut(box, plan.cut);
+  if (Math.abs(box.scrollTop - plan.scrollTop) >= 0.5) box.scrollTop = plan.scrollTop;
+}
+
+// Calls `rest` when a scroll has come to rest; the returned function stops listening.
+function watchRest(box: HTMLElement, rest: () => void): () => void {
+  if ('onscrollend' in box) {
+    box.addEventListener('scrollend', rest, { passive: true });
+    return () => {
+      box.removeEventListener('scrollend', rest);
+    };
+  }
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const moved = (): void => {
+    clearTimeout(timer);
+    timer = setTimeout(rest, REST_MS);
+  };
+  (box as HTMLElement).addEventListener('scroll', moved, { passive: true });
+  return () => {
+    clearTimeout(timer);
+    (box as HTMLElement).removeEventListener('scroll', moved);
+  };
+}
+
+export function watchWholeRows(box: HTMLElement): () => void {
+  if (typeof ResizeObserver === 'undefined') return () => undefined;
+  let frame = 0;
+  let last = box.scrollTop;
+  let downward = true;
+  const run = (): void => {
+    frame = 0;
+    fit(box, downward);
+    last = box.scrollTop;
+  };
+  // One pass per frame, whatever called for it, and never inside an observer's delivery.
+  const soon = (): void => {
+    if (frame === 0) frame = requestAnimationFrame(run);
+  };
+  const stopRest = watchRest(box, () => {
+    if (box.scrollTop !== last) downward = box.scrollTop > last;
+    soon();
+  });
+  const size = new ResizeObserver(soon);
+  const observe = (): void => {
+    // The box's outer size: the cut itself does not change it.
+    size.observe(box, { box: 'border-box' });
+    for (const child of box.children) size.observe(child);
+  };
+  observe();
+  const content = new MutationObserver(() => {
+    observe();
+    soon();
+  });
+  content.observe(box, { childList: true, subtree: true, characterData: true });
+  const marks = new MutationObserver(soon);
+  marks.observe(box, { attributeFilter: ['data-sk-scrolls'] });
+  soon();
+  return () => {
+    cancelAnimationFrame(frame);
+    stopRest();
+    size.disconnect();
+    content.disconnect();
+    marks.disconnect();
+    box.style.removeProperty(CUT);
+  };
+}

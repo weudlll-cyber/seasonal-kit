@@ -88,4 +88,4 @@ itself names the hash); what a version changes is in the
 | v0.60.2 | 2026-12-10 | merge of #163 | defects of the fit's guarantee (K168): a layout that fills its box, a monotone scale, no refit loop, the probe and the bars, sk-compare's 150 % windows                             |
 | v0.60.3 | 2026-12-11 | merge of #166 | defects of the fit's guarantee (K168): a grid-row root, collapsed boxes never fit, "More below" has a line of its own, the scroll strip's size loop, the probe waits for motion     |
 | v0.60.4 | 2026-12-12 | merge of #168 | "More below" is the scroll box's own bottom border and its words are out of flow, shown only while the box's bottom edge is visible (K170)                                          |
-| v0.60.5 | 2026-12-12 | merge of #N   | the "More below" strip is as high as the words need, 1.375rem instead of 2.25rem (K170)                                                                                             |
+| v0.60.5 | 2026-12-12 | merge of #169 | the "More below" strip is as high as the words need, 1.375rem instead of 2.25rem (K170)                                                                                             |

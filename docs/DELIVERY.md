@@ -1179,6 +1179,17 @@ crosses the visible bottom. Page scroll is 0 px everywhere a fit root exists. Th
 | quicktest-royale-result, fit scale  |                                         |                                         |                                         |
 | live-player-result, fit scale       | 0.99                                    | 1.34                                    | 0.6                                     |
 
+## The v0.60.6 tools and the strip variable (2026-12-12, branch `fix/tools-and-strip-var`): what each game changes and finds
+
+- **Cases.** It replaces its mirrored strip formula with `var(--sk-scroll-fade-height)`, now on `:root`. It captures its ceremony
+  with `advanceClockMs` on that compare entry, so the picture shows its end. The words are absent while
+  `data-sk-edge="cut"`: measure the box's bottom border.
+- **Bingo** (`fix/kit-0.57.1` 4399db7, probe on the kit of this release). The watched-card heads with an ellipsis and
+  the drum's spokes are no findings: at 1920 x 950 and 390 x 844 (16 px) every screen came back with none. At 32 px the
+  header menu still reports 3 sign findings at 390 x 844 and 3 at 320 x 568: the open menu lies over the docked box's
+  strip (BACKLOG 164, a probe rule, not the menu's CSS).
+- **Mini Games.** Nothing to change; not run for this release.
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

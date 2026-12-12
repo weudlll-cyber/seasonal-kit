@@ -7,6 +7,36 @@ applies it.
 
 ## [Unreleased]
 
+## [0.60.6] - 2026-12-12
+
+Findings of Cases and Bingo on v0.60.5: tools and one variable. No visible change in the games, no change to any size;
+the freeze stays.
+
+### Added
+
+- **A compare screen may advance the clock** (`SweepScreen.advanceClockMs`, `src/testing/compareCapture.ts`): after the
+  screen opened, the page's fixed clock is set that many ms past `COMPARE_INSTANT`, the same in both runs, so a screen
+  that advances on time (a ceremony) reaches its end. The sweep ignores it; unset, the clock does not move.
+
+### Changed
+
+- **`--sk-scroll-fade-height` is defined on `:root`** (`css/scroll-box.css`), not on `.sk-scroll-box`: the same formula,
+  the same strip, readable by a parent of the box too (it read 0px there).
+
+### Fixed
+
+- **The probe no longer reports text that ends in an ellipsis on purpose** as cut: where the nearest clipping box has
+  `text-overflow: ellipsis`, it is no cut. An element with `text-overflow` and no clip is no longer reported either (it
+  draws no dots and cuts nothing).
+- **The probe bounds SVG content by what is drawn** in a fitted root: a shape's own box through its transform; a group
+  draws nothing of itself, so a turned group's box is no content.
+
+### Migration
+
+- **Cases:** replace the mirrored formula of the strip with `var(--sk-scroll-fade-height)`; a screen that runs on time
+  may set `advanceClockMs`.
+- **Bingo, Mini Games:** nothing to change.
+
 ## [0.60.5] - 2026-12-12
 
 The "More below" strip is as high as the words need (K170, owner decision of 2026-12-12, `docs/notes/strip-room.md`). A

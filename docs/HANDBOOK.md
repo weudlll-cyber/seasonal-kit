@@ -307,8 +307,9 @@ It runs on the game's stand-in and its test database like its other browser test
 - **"More below" is the kit's** (v0.47.0, K135): a box of a game that scrolls and should say so is a
   `ScrollBox` with `@seasonal/kit/scroll-box.css`. The probe and the floors know that sign and do
   not count it as a cover; a game's own sticky `::before` or `::after` still is one. **Since v0.60.4 (K170) the sign
-  has its own space**: while a box scrolls, its bottom border is the strip (the height of the sign's line, in the root
-  font, `--sk-scroll-fade-height`), `.sk-scroll-box` is `box-sizing: border-box` (a `:where` rule a game may
+  has its own space**: while a box scrolls, its bottom border is the strip (as high as the words need, in the root
+  font: `--sk-scroll-fade-height` is the small text plus one `--sk-space-1`, 1.375rem, 22 px at a 16 px root; 2.25rem
+  up to v0.60.4), `.sk-scroll-box` is `box-sizing: border-box` (a `:where` rule a game may
   override), and the box's outer height never changes when the strip comes or goes. The words are the box's
   `::after`, out of flow (`position: fixed`, anchored to the box's bottom edge), clear on the page, in
   `--sk-color-text-muted` at the small size, 4.5:1 or more in both themes; nothing lies under them. "Scrolls" is

@@ -7,6 +7,26 @@ applies it.
 
 ## [Unreleased]
 
+## [0.60.5] - 2026-12-12
+
+The "More below" strip is as high as the words need (K170, owner decision of 2026-12-12, `docs/notes/strip-room.md`). A
+size change inside the K170 fix: nothing else changes, the freeze stays.
+
+### Changed
+
+- **`--sk-scroll-fade-height` is `calc(var(--sk-font-size-small) + var(--sk-space-1))`** (`css/scroll-box.css`): 1.375rem,
+  22 px at a 16 px root, instead of `calc(var(--sk-space-3) * 1.5)` (2.25rem, 36 px). The words stay centred in the strip,
+  at the small text size, in the muted colour. A box with the strip shows more rows (Bingo's final placement at
+  1280 x 630: 8 of 13 whole rows, 7 before).
+
+### Migration
+
+- A `min-height` floor that adds `var(--sk-scroll-fade-height)` follows with no edit; one that wrote 2.25rem or 36 px for
+  the strip writes the variable instead.
+- **Bingo:** remove the result page's `--sk-scroll-fade-height: 0px` override (`dock.css:67-72`), so the hint shows.
+- **Mini Games:** nothing to change for the strip; "Next round" has 0 whole rows from its own layout
+  (`roomResultSide.css:44-70`), a finding for Mini. **Cases:** nothing.
+
 ## [0.60.4] - 2026-12-12
 
 "More below" no longer lets rows pass under it, and no longer changes the box's size (K170, BACKLOG 153). A defect

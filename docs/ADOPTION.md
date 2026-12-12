@@ -1183,6 +1183,10 @@ K168, HANDBOOK "The fit's guarantee". On moving to v0.60.0:
   where a game sets it), `.sk-scroll-box` is `border-box`, and a `min-height` floor that counts the box's rows adds
   `var(--sk-scroll-fade-height)`. A game that drew its own line under a `ScrollBox` removes it (Mini Games' RoomPanel),
   and one that set `--sk-scroll-gap` removes that.
+- **The strip is 1.375rem, not 2.25rem** (K170, v0.60.5): `--sk-scroll-fade-height` is the small text plus one
+  `--sk-space-1`, so a floor that adds `var(--sk-scroll-fade-height)` follows it with no edit, and one that wrote
+  `2.25rem` or `36px` for it writes the variable instead. A game that set the height to `0px` only to win rows back
+  (Bingo's result-page override, `dock.css:67-72`) may drop that and show the hint.
 - **The probe's new lines** ("fixed parts over one another", "content in a collapsed box") and its wait for motion
   (at most 2 s, `intendedMotion` excused) may show what the earlier probe let pass: look at each as a finding of the
   screen. **Bingo** may drop `self: true` for the standalone spectator once its sweep passes without it.

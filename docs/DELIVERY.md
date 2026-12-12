@@ -1125,6 +1125,60 @@ The kit was run against the three games on the branch, as scratch clones that ar
 - **Mini Games, the watcher's share:** three screens at 390x844 (`guess-the-number round`, `guess-the-number round, chat`, `bomb-defusal round, players`) have one notice more with the watcher on, one screen at 1920x950 (`seasonal-target result`) has one fewer; earlier runs of the same set on the branch read 10 and 16 on, 14 and 15 off at 390x844. The rows are the rank box: when its strip comes on, the game's own observers above re-measure it inside their observer's delivery. Accepted for this release by the owner as a finding for Mini Games (K170): 17 against 14 at 390x844 and 22 against 20 over the 176 screens, within the run-to-run spread of 10 to 16 on and 14 to 15 off, and every traced notice names a Mini observer (the six files above, with their lines). Mini's observers must write sizes outside the observer's delivery (in a frame), as the kit's watcher does.
 - **The kit's fit observer** (`src/fit.ts:144`) still shows notices with the watcher off: BACKLOG 154.
 
+## The v0.60.5 strip (2026-12-12, branch `fix/strip-height`, K170): what each game changes and finds
+
+The strip is 1.375rem (22 px at a 16 px root) instead of 2.25rem. Measured on Mini Games (`fix/scene-faults` 7923ccb)
+and Bingo (`fix/kit-0.57.1` 8f0f15b), once, with the kit's tarball of v0.60.4 CSS against v0.60.5 CSS. A cell reads
+"whole rows with the 2.25rem strip → whole rows with the 1.375rem strip of all rows in the box"; "(cut)" is a row that
+crosses the visible bottom. Page scroll is 0 px everywhere a fit root exists. The fit scale is the same in both runs
+(the games' floors are px, not the strip), so one scale per screen is given.
+
+- **The kit probe** on every screen with a scroll box, at 1920 x 950, 390 x 844, 1280 x 630 and 1279 x 663 (@1.5):
+  `signOverlaps` 0, `signJumps` 0, `signWords` 0 on Mini Games (44 screens a size) and on Bingo (22 a size).
+- **Bingo.** Its result-page override (`--sk-scroll-fade-height: 0px` outside the dock, `dock.css:67-72`) is no longer
+  needed for rows, and it removes it so the hint shows. With the override taken out, the player's final placement at
+  1280 x 630 shows 8 of 13 whole rows with the new strip (7 of 13 with the old; the strip is 24 px at the fit scale
+  1.34). Measured on this head: 8, not the 9 of the earlier note, which was on another head (`b3e113e`, scale 1.28).
+- **Mini Games.** "Next round" stays at 0 of 9 whole rows in every option and now: the cause is Mini's layout
+  (`roomResultSide.css:44-70`), a finding for Mini. Mini pins its own row at the top edge (BACKLOG 157 until the kit
+  has a slot). The Match standings box, with its sticky own row, drops from 4 to 3 whole rows at 1024 x 600 in Guess,
+  Safecracker and Bomb although its box gained 14 px: the sticky row covers the last row, a count that moves with it
+  (Mini's `resultOwn.css:126`).
+- **Cases.** Nothing to change.
+
+| box                                               | 1279x663@1.5                           | 1280x630@1.5                           | 1024x600@1.5                           |
+| ------------------------------------------------- | -------------------------------------- | -------------------------------------- | -------------------------------------- |
+| guess-the-number, Placings                        | 1 (cut) → 2 (cut) of 3                 | 1 (cut) → 2 (cut) of 3                 | 1 (cut) → 1 (cut) of 3                 |
+| guess-the-number, Closest to winning              | 2 (cut) → 2 (cut) of 8                 | 2 (cut) → 2 (cut) of 8                 | 2 (cut) → 2 (cut) of 8                 |
+| guess-the-number, Next round                      | 0 (cut) → 0 (cut) of 9                 | 0 (cut) → 0 (cut) of 9                 | 0 (cut) → 0 (cut) of 9                 |
+| guess-the-number, Match standings and team result | 4 (cut) → 4 (cut) of 12                | 4 (cut) → 4 (cut) of 12                | 4 (cut) → 3 (cut) of 12                |
+| safecracker, Placings                             | 1 (cut) → 2 (cut) of 3                 | 1 (cut) → 2 (cut) of 3                 | 1 (cut) → 1 (cut) of 3                 |
+| safecracker, Closest to winning                   | 4 (cut) → 4 (cut) of 8                 | 4 (cut) → 4 (cut) of 8                 | 2 (cut) → 2 (cut) of 8                 |
+| safecracker, Next round                           | 0 (cut) → 0 (cut) of 9                 | 0 (cut) → 0 (cut) of 9                 | 0 (cut) → 0 (cut) of 9                 |
+| safecracker, Match standings and team result      | 4 (cut) → 4 (cut) of 12                | 4 (cut) → 4 (cut) of 12                | 4 (cut) → 3 (cut) of 12                |
+| bomb-defusal, Placings                            | 1 (cut) → 2 (cut) of 3                 | 1 (cut) → 2 (cut) of 3                 | 1 (cut) → 1 (cut) of 3                 |
+| bomb-defusal, Closest to winning                  | 4 (cut) → 4 (cut) of 8                 | 4 (cut) → 4 (cut) of 8                 | 2 (cut) → 2 (cut) of 8                 |
+| bomb-defusal, Next round                          | 0 (cut) → 0 (cut) of 9                 | 0 (cut) → 0 (cut) of 9                 | 0 (cut) → 0 (cut) of 9                 |
+| bomb-defusal, Match standings and team result     | 4 (cut) → 4 (cut) of 12                | 4 (cut) → 4 (cut) of 12                | 4 (cut) → 3 (cut) of 12                |
+| seasonal-target, Placings                         | all (no scroll) → all (no scroll) of 3 | all (no scroll) → all (no scroll) of 3 | all (no scroll) → all (no scroll) of 3 |
+| seasonal-target, Closest to winning               | 4 → 4 (cut) of 9                       | 3 (cut) → 4 (cut) of 9                 | 3 (cut) → 4 (cut) of 9                 |
+| seasonal-target, Next round                       | 2 (cut) → 3 (cut) of 10                | 2 → 3 (cut) of 10                      | 2 → 3 of 10                            |
+| seasonal-target, Match standings and team result  | 2 (cut) → 2 (cut) of 12                | 2 (cut) → 2 (cut) of 12                | 2 (cut) → 2 (cut) of 12                |
+| mind-games, Standings                             | 0 (cut) → 2 (cut) of 3                 | all (no scroll) → all (no scroll) of 3 | 0 → 0 (cut) of 3                       |
+| mind-games, Pre-picks                             | 1 (cut) → 1 (cut) of 9                 | 1 (cut) → 1 (cut) of 9                 | 1 (cut) → 2 (cut) of 9                 |
+| guess-the-number, fit scale                       | 0.99                                   | 0.86                                   | 0.73                                   |
+| safecracker, fit scale                            | 0.93                                   | 0.81                                   | 0.69                                   |
+| bomb-defusal, fit scale                           | 0.9                                    | 0.78                                   | 0.67                                   |
+| seasonal-target, fit scale                        | 0.76                                   | 0.7                                    | 0.64                                   |
+| mind-games, fit scale                             | 1.09                                   | 1.05                                   | 0.75                                   |
+
+| box                                 | 1279x663@1.5                            | 1280x630@1.5                            | 1024x600@1.5                            |
+| ----------------------------------- | --------------------------------------- | --------------------------------------- | --------------------------------------- |
+| quicktest-royale-result, Standings  | all (no scroll) → all (no scroll) of 15 | all (no scroll) → all (no scroll) of 15 | all (no scroll) → all (no scroll) of 15 |
+| live-player-result, Final placement | all (no scroll) → all (no scroll) of 13 | 7 → 8 of 13                             | all (no scroll) → all (no scroll) of 13 |
+| quicktest-royale-result, fit scale  |                                         |                                         |                                         |
+| live-player-result, fit scale       | 0.99                                    | 1.34                                    | 0.6                                     |
+
 ## What this means for the kit
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise

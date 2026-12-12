@@ -1,6 +1,6 @@
 {
   "name": "@seasonal/kit",
-  "version": "0.60.4",
+  "version": "0.60.5",
   "description": "Shared shell, UI and platform parts of the Seasonal games.",
   "private": true,
   "license": "AGPL-3.0-or-later",

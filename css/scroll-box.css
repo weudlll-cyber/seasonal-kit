@@ -5,8 +5,9 @@
  * Responsibility: a box with the class `sk-scroll-box` (./react ScrollBox, or a game's own element that
  *                 ./react useScrollHint marks) that scrolls (`data-sk-scrolls="true"`, ../src/scrollMore)
  *                 keeps its bottom border as the sign's own strip (since v0.60.4, K170): transparent,
- *                 as high as the sign's line (`--sk-scroll-fade-height`, rem-based, so it follows the
- *                 root font), outside the scrolled area, so no row ever lies under the sign and the box's
+ *                 as high as the words need (`--sk-scroll-fade-height`: the small text's size plus one
+ *                 `--sk-space-1`, 1.375rem, 22 px at a 16 px root, so it follows the root font; 2.25rem
+ *                 up to v0.60.4), outside the scrolled area, so no row ever lies under the sign and the box's
  *                 outer height does not change when the strip comes or goes (the box is `border-box`).
  *                 While more lies below (`data-sk-more="true"`, K135) the words are drawn in that strip
  *                 by the box's own `::after`: out of flow (`position: fixed`, placed by anchor
@@ -40,7 +41,8 @@
 :where(.sk-scroll-box) {
   /* The box's border is the sign's strip: its height counts in the box's own height. */
   box-sizing: border-box;
-  --sk-scroll-fade-height: calc(var(--sk-space-3) * 1.5);
+  /* The words' line (the small text) and one `--sk-space-1` around it: 22 px at a 16 px root. */
+  --sk-scroll-fade-height: calc(var(--sk-font-size-small) + var(--sk-space-1));
 }
 
 /* The strip: the box's bottom border while it scrolls (src/scrollMore.ts marks `data-sk-scrolls`). */

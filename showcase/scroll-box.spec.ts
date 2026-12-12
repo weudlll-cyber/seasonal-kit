@@ -59,13 +59,15 @@ test("the words lie out of flow over the box's border strip and take no room (G2
     const outer = (): number => box.getBoundingClientRect().height;
     const strip = Number.parseFloat(getComputedStyle(box).borderBottomWidth);
     const sizing = getComputedStyle(box).boxSizing;
+    const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
     const withStrip = outer();
     box.setAttribute('data-sk-scrolls', 'false');
     box.setAttribute('data-sk-more', 'false');
-    return { ...words, strip, sizing, withStrip, without: outer() };
+    return { ...words, strip, rem, sizing, withStrip, without: outer() };
   });
   expect([seen.position, seen.events, seen.sizing]).toEqual(['fixed', 'none', 'border-box']);
-  expect(seen.strip).toBeGreaterThan(20);
+  // The words' need (v0.60.5): the small text, 0.875rem, and one --sk-space-1, 0.5rem: 1.375rem (2.25rem before).
+  expect(seen.strip).toBeCloseTo(1.375 * seen.rem, 1);
   // G2: the outer height is the same with the strip and without it.
   expect(seen.withStrip).toBe(seen.without);
   expect(seen.ground).toMatch(/rgba\(0, 0, 0, 0\)$/);

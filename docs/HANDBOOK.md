@@ -264,7 +264,9 @@ the previous one, and only a folder sk-play made or an empty one is touched.
 
 **What it costs on GitHub** (read 2026-12-12). The kit's and the games' repositories are **public**:
 standard runners are free and unlimited there (4 vCPU, 16 GB), so every game plays nightly. The
-pictures are artifacts kept one day. (In a private repository on the Free plan, 2,000 Linux minutes
+pictures are artifacts kept one day: the kit's own proof run (two roles, two windows) was a 39 s job with 1.4 MB.
+A game's night is four such jobs, each the setup and one whole match: about 45 runner minutes with a match of ten
+minutes (an estimate), some 1,400 a month. (In a private repository on the Free plan, 2,000 Linux minutes
 and 500 MB a month, a nightly match of three games would not fit; then each game would take a night
 of its own.) No paid setting is used or needed.
 

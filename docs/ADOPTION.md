@@ -1195,6 +1195,13 @@ K168, HANDBOOK "The fit's guarantee". On moving to v0.60.0:
 - **A scroll box's `data-sk-scrolls`** is set by the kit's `ScrollBox` and by a fit that scrolls; a game does not set
   or read it.
 
+## The played match (every game, since v0.61.0)
+
+HANDBOOK "A played match proves it" and "The played match" (K171, K172). A game adds: the demo match with the hard
+cases and its start button on the test server, `e2e/play.spec.ts` with the script `"play"`, `data-sk-motion` on moving
+parts, the nightly workflow that calls `play.yml`, and in its `CLAUDE.md` and check sheet the rule and the command. It
+states where each of its own shrinking or growing parts stops. Nothing changes in a screen.
+
 ## The docked chat strip (every game, since v0.58.0)
 
 The rule is HANDBOOK "The docked chat strip's height" (K159). What a game changes:

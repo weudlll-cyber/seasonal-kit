@@ -138,6 +138,17 @@ page's `ResizeObserver` deliveries by the stack that built them (wrap `window.Re
 When: to look at a part by hand, not as a check. Touches: a Vite dev server (it prints its address). Time:
 runs until stopped; stop only this process. Not yet verified.
 
+**The played match (sk-play, K172)**
+
+    pnpm exec playwright test showcase/play.spec.ts --reporter=dot
+
+When: a change to `src/testing/play*.ts` or to the probe. Touches: the showcase on port 4317; writes
+its report into a temp folder that it deletes. Time: under a minute. Its unit tests:
+`pnpm exec vitest run src/testing/playLoop.test.ts src/testing/play.test.ts --reporter=dot` (the
+rhythm runs on a fake clock). The reusable workflow `.github/workflows/play.yml` cannot run locally;
+a branch proves it with a one-off caller on `push`, removed before the merge (v0.61.0). Verified
+2026-12-12.
+
 ## On GitHub
 
 **Waiting for the pull request's checks**
@@ -255,7 +266,7 @@ A one-off script that drives Playwright by hand (a debugging page) must live ins
 `dist/`, the PR, `gh pr merge --merge --delete-branch` with the owner's approval, the annotated tag on the
 merge commit (`git tag -a vX.Y.Z <merge commit> -m "vX.Y.Z: <one line>"`, `git push origin vX.Y.Z`), the
 ops bundle (`bash scripts/ops-bundle.sh vX.Y.Z <folder>`) attached with `gh release create`, CI and
-CodeQL on the merge commit, and the delivery proof (DELIVERY.md). Not yet verified as a whole.
+CodeQL on the merge commit. The delivery proof (DELIVERY.md) runs before the merge, on the branch (K171). Not yet verified as a whole.
 
 **Only `master` is left on origin** after a merge:
 

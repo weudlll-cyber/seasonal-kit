@@ -1212,3 +1212,44 @@ crosses the visible bottom. Page scroll is 0 px everywhere a fit root exists. Th
 - A game's lockfile pins the commit, not just the tag. A tag moved after the fact would not reach
   a game unnoticed: the integrity hash would no longer match. Tags are never moved
   (docs/RELEASING.md).
+
+## v0.60.4, with pnpm and npm (2026-12-12, the tag itself)
+
+Recorded with v0.61.0. Two scratch consumers, one with pnpm 12.14.0 and one with npm 11.19.0, both with
+`ignore-scripts=true`, installed `#v0.60.4` (merge `ec3fdd6`) with React 19.3.1, Vite 8.4.1, TypeScript 5.9.3,
+`@types/react` 19.3.3, `@types/node` 22.20.7 and `@playwright/test` 1.65.2 (npm: no `ERESOLVE`) and ran a script
+against the installed package: the version is 0.60.4; `dist/testing/probeSign.js` and `.d.ts` exist;
+`dist/scrollMore.js` writes the edge mark; `css/scroll-box.css` draws the strip as the box's border with
+`box-sizing: border-box` and shows the words by `data-sk-edge`; the probe declares `signWords`. A `tsc` typecheck of
+`Probe['signWords']`, `signOverlaps` and `signJumps` passed in both. Both passed (on Windows) and were deleted
+afterwards. CI (run 48935941357) was green on the merge commit.
+
+## v0.60.6, with pnpm and npm (2026-12-12, the tag itself)
+
+Recorded with v0.61.0. Two scratch consumers, one with pnpm 12.14.0 and one with npm 11.19.0, both with
+`ignore-scripts=true`, installed `#v0.60.6` (merge `3ee61a1`) with the same peers and tools (npm: no `ERESOLVE`) and
+ran a script against the installed package: the version is 0.60.6; `css/scroll-box.css` has
+`--sk-scroll-fade-height` on `:root`; `dist/testing/sweep.d.ts` declares `advanceClockMs`;
+`dist/testing/compareCapture.js` moves the clock (`instantAfter`); `dist/testing/probeRules.js` has
+`endsInEllipsis`. A `tsc` typecheck of `SweepScreen['advanceClockMs']` passed in both. Both passed (on Windows) and
+were deleted afterwards. CI (run 49021891752) and CodeQL (49021891699) were green on the merge commit.
+
+## v0.61.0 sk-play (2026-12-12, K171, K172): what each game provides
+
+Nothing changes in a game's screens. To use the played match, each game (HANDBOOK "The played match" has the code):
+
+| Game                  | Demo match with the hard cases, and its button on the test server                               | Play script (`e2e/play.spec.ts`, `pnpm play`)              | Nightly call (`play.yml@v0.61.0`)            |
+| --------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | -------------------------------------------- |
+| Seasonal Bingo Royale | about 30 players, longest names, own row last, full feed; `data-sk-motion` on the drum and ball | host, player, player out, spectator; lobby to final result | its own cron minute; its database in `start` |
+| Seasonal Mini Games   | the same, for a game night with several rounds; `data-sk-motion` on each round's moving part    | the same                                                   | its own cron minute                          |
+| Seasonal Cases        | the same, with many owned cases (24); `data-sk-motion` on the case opening                      | the same                                                   | its own cron minute                          |
+| Seasonal Party        | when it adopts the kit                                                                          |                                                            |                                              |
+
+## v0.61.0, with pnpm and npm (2026-12-12, the release's own branch)
+
+Two scratch consumers, one with pnpm 12.14.0 and one with npm 11.19.0, both with `ignore-scripts=true`, installed the
+branch's last code commit `bdeead5` (K171: before the merge) with the peers and tools above (npm: no `ERESOLVE`) and
+ran a script against the installed package: the version is 0.61.0; `@seasonal/kit/testing` exports `playMatch`,
+`PLAY_DAY` (3 windows) and `PLAY_NIGHT` (13); `dist/testing/probeText.js` measures in one pass. A `tsc` typecheck of
+a `PlayScript` passed in both. Both passed (on Windows) and were deleted afterwards. The release can alter no screen
+of a game (testing entry, workflow and docs only), so no game played a match for it.

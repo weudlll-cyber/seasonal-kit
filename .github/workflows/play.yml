@@ -1,0 +1,88 @@
+# @file   .github/workflows/play.yml
+# @brief  The played match every game calls on its nightly schedule: sk-play with the nightly
+#         windows, the picture pages as artifacts, a summary on the run page. Report only.
+#
+# Responsibility: a reusable workflow (`on: workflow_call`), since v0.61.0 (K172). In the caller's
+#                 checkout it installs, runs `start` (optional: what the game's test server needs
+#                 first, a database for one) and then the game's play command, whose Playwright
+#                 configuration starts the test server, as its browser tests do. The command reads
+#                 `SK_PLAY_SET` (night), `SK_PLAY_PART` and `SK_PLAY_OUT` through the kit's
+#                 `playMatch`. The windows are split in `parts`, each a job with a demo match of
+#                 its own and a picture page of its own, uploaded as `play-pictures-<n>` and kept
+#                 one day, so only the last nightly run is there. It never fails for what the match
+#                 shows, or for a match that did not run: that is a warning and the run page says so.
+#                 No pull request calls it and no check requires it. It needs no secret and writes
+#                 nothing but the artifacts. The repositories are public, so the pictures can be
+#                 downloaded by anyone with a GitHub account: demo data only.
+#                 Call it with `uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@<tag>`
+#                 (docs/HANDBOOK.md "The played match").
+# Depends on:     the caller's play command and its Playwright configuration
+# Source:         new in the kit (owner decision of 2026-12-12); the job shape of ./sweep.yml
+name: Played match
+
+on:
+  workflow_call:
+    inputs:
+      command:
+        description: The game's play command (its test that calls playMatch).
+        default: pnpm play
+        type: string
+      start:
+        description: A command to run first, for what the game's test server needs; empty, none.
+        default: ''
+        type: string
+      parts:
+        description: The nightly windows' parts, a JSON list of i/n; each a job with its own match.
+        default: '["1/4", "2/4", "3/4", "4/4"]'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  play:
+    name: played match (part ${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(inputs.parts) }}
+    # The inputs reach the scripts as variables only, never as text inside a command.
+    env:
+      START: ${{ inputs.start }}
+      PLAY: ${{ inputs.command }}
+      SK_PLAY_SET: night
+      SK_PLAY_PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Playwright browser (Chromium)
+        run: pnpm exec playwright install --with-deps chromium
+      - name: The demo match
+        run: |
+          export SK_PLAY_OUT="$RUNNER_TEMP/sk-play"
+          if [ -n "$START" ]; then
+            bash -c "$START" || echo '::warning::the start command failed'
+          fi
+          bash -c "$PLAY" || echo '::warning::the played match did not run to its end (see this log)'
+      - name: Summary
+        run: |
+          if [ -s "$RUNNER_TEMP/sk-play/summary.md" ]; then
+            cat "$RUNNER_TEMP/sk-play/summary.md" >>"$GITHUB_STEP_SUMMARY"
+          else
+            echo 'The match left no report: see the log of the step "The demo match".' >>"$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: play-pictures-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/sk-play/
+          retention-days: 1
+          if-no-files-found: warn

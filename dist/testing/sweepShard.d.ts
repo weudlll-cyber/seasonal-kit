@@ -21,4 +21,5 @@
  *                 one hour on one runner); the count across calls from Seasonal Cases' finding
  *                 SC-N35 of 2026-12-07.
  */
+export declare function partOf<U>(units: readonly U[], text: string | undefined, first?: number): readonly U[];
 export declare function shardUnits<U>(units: readonly U[], text: string | undefined): readonly U[];

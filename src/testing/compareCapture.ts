@@ -92,6 +92,13 @@ async function resize(page: Page, size: Size, height = size.height): Promise<voi
   });
 }
 
+// The one screenshot of the testing entry's tools (the compare pictures and, since v0.61.0, the played
+// match's): the caret hidden, everything else as the caller says.
+export const pictureOf = (
+  page: Page,
+  options: Parameters<Page['screenshot']>[0] = {},
+): Promise<Buffer> => page.screenshot({ caret: 'hide', ...options });
+
 export interface CaptureEntry {
   readonly screen: string;
   readonly size: string;
@@ -175,9 +182,8 @@ async function takeOne(
   }
   // What is marked volatile is painted over, the same in both runs (since v0.52.1).
   const shot = (): Promise<Buffer> =>
-    page.screenshot({
+    pictureOf(page, {
       animations: 'disabled',
-      caret: 'hide',
       mask: [page.locator('[data-sk-volatile]')],
       maskColor: MASK_COLOUR,
     });

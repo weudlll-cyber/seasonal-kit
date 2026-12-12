@@ -98,7 +98,7 @@ export function runProbe(targetPx, b = BASE, r = { ...RULES, ...TARGETS, ...TEXT
 // constant of its own name.
 const OWN = [clipsInside, ascentRise, outsideOf, clippedFits, fitScrolls, runProbe];
 // One expression: define the parts in the page, then run `call` there.
-function inPage(call) {
+export function inPage(call) {
     const rules = { ...RULES, ...TARGETS, ...TEXT, ...FIXED, ...SIGN };
     const parts = [...Object.entries(BASE), ...Object.entries(rules)];
     const body = [
@@ -111,11 +111,12 @@ function inPage(call) {
 }
 // The most the probe waits for a screen to stop moving before it measures it anyway.
 const WAIT_MS = 2000;
-export async function probe(page, targetPx = 44, meant = [], declared = {}) {
+// What a game declares, checked (every decision has its number) and as the text the page takes.
+export function declaredText(meant, declared) {
     for (const m of meant) {
         needsNumber(`the intended overlap of "${m.control}" over "${m.over}"`, m.decision);
     }
-    const { intendedTextSizes = [], intendedTargets = [], intendedMotion = [] } = declared;
+    const { intendedTextSizes = [], intendedTargets = [] } = declared;
     for (const [what, parts] of [
         ['text size', intendedTextSizes],
         ['target', intendedTargets],
@@ -125,7 +126,11 @@ export async function probe(page, targetPx = 44, meant = [], declared = {}) {
         }
     }
     // Only what the page needs: the sweep hands its options over, functions and all.
-    const all = JSON.stringify({ overlaps: meant, intendedTextSizes, intendedTargets });
+    return JSON.stringify({ overlaps: meant, intendedTextSizes, intendedTargets });
+}
+export async function probe(page, targetPx = 44, meant = [], declared = {}) {
+    const all = declaredText(meant, declared);
+    const { intendedMotion = [] } = declared;
     // What glides or fades is measured where it stops, not on its way (Bingo: rows of a ranked list gliding
     // to new places read as overlapping controls). No quiet moment is waited for: at once where nothing moves.
     const moving = await motionEnded(page, intendedMotion, WAIT_MS, 0);

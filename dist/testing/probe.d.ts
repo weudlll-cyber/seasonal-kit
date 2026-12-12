@@ -97,5 +97,7 @@ export interface Declared extends ProbeDeclarations {
     readonly overlaps?: readonly Meant[];
 }
 export declare function runProbe(targetPx: number, b?: Base, r?: Rules & Targets & Text & Fixed & Sign, declared?: Declared): Omit<Probe, 'moving'>;
+export declare function inPage(call: string): string;
+export declare function declaredText(meant: readonly IntendedOverlap[], declared: ProbeDeclarations): string;
 export declare function probe(page: Page, targetPx?: number, meant?: readonly IntendedOverlap[], declared?: ProbeDeclarations): Promise<Probe>;
 export declare function wholeCount(page: Page, selector: string, leading?: boolean): Promise<number>;

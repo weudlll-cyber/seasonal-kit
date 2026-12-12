@@ -5,7 +5,7 @@ and each step is a game PR the owner approves (DECISIONS K1, K15).
 
 **Working principles** (K169, every game): a game's own `CLAUDE.md` links
 [HANDBOOK.md "Working principles"](HANDBOOK.md#working-principles-k169): one solution for
-everyone, the goal in numbers first, compute do not look, cause before fix, done means frozen.
+everyone, the goal in numbers first, compute and look (K171), cause before fix, done means frozen.
 
 **After moving the kit pin** (every game): stop the dev server, delete `node_modules/.vite` and
 start it again. A running Vite keeps serving the old pre-bundled kit; a page can stay blank.
@@ -1194,6 +1194,13 @@ K168, HANDBOOK "The fit's guarantee". On moving to v0.60.0:
   screen. **Bingo** may drop `self: true` for the standalone spectator once its sweep passes without it.
 - **A scroll box's `data-sk-scrolls`** is set by the kit's `ScrollBox` and by a fit that scrolls; a game does not set
   or read it.
+
+## The played match (every game, since v0.61.0)
+
+HANDBOOK "A played match proves it" and "The played match" (K171, K172). A game adds: the demo match with the hard
+cases and its start button on the test server, `e2e/play.spec.ts` with the script `"play"`, `data-sk-motion` on moving
+parts, the nightly workflow that calls `play.yml`, and in its `CLAUDE.md` and check sheet the rule and the command. It
+states where each of its own shrinking or growing parts stops. Nothing changes in a screen.
 
 ## The docked chat strip (every game, since v0.58.0)
 

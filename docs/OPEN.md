@@ -32,3 +32,6 @@ owner sees is still fixed.
 - 162\. After the freeze: `.sk-result`'s `overflow-wrap: anywhere` is inherited by game text in the result panel (Cases' owner names break mid-word): done when the owner decides and the kit has a test.
 - 163\. After the freeze: at a 32 px root on a 320 px window `.sk-result-more`'s padding leaves 158 px of list and Cases' stage area is 93-125 px high at 320 x 568: done when the owner decides the padding there.
 - 164\. The probe counts an open header menu as content under the sign (Bingo `website-header-menu`, 32 px root; cause `src/testing/probeSign.ts:54-56`, the menu `css/header.css:199-213` is meant to overlay): done when `signOverlaps` counts only what the sign covers.
+- 165\. Parts that shrink without a stop point (the scroll box's height, the glossy ball, the tall phone's open chat, the chat bar's newest line): done when the owner has decided each (K171).
+- 166\. The sweep does not reach played states: done when the owner decides to build it.
+- 167\. A probe pass on a large page takes more than 50 ms (sk-play; 324 ms median on the full showcase page): done when a game reports it disturbs its match and it is under 50 ms there.

@@ -1244,3 +1244,12 @@ Nothing changes in a game's screens. To use the played match, each game (HANDBOO
 | Seasonal Mini Games   | the same, for a game night with several rounds; `data-sk-motion` on each round's moving part    | the same                                                   | its own cron minute                          |
 | Seasonal Cases        | the same, with many owned cases (24); `data-sk-motion` on the case opening                      | the same                                                   | its own cron minute                          |
 | Seasonal Party        | when it adopts the kit                                                                          |                                                            |                                              |
+
+## v0.61.0, with pnpm and npm (2026-12-12, the release's own branch)
+
+Two scratch consumers, one with pnpm 12.14.0 and one with npm 11.19.0, both with `ignore-scripts=true`, installed the
+branch's last code commit `bdeead5` (K171: before the merge) with the peers and tools above (npm: no `ERESOLVE`) and
+ran a script against the installed package: the version is 0.61.0; `@seasonal/kit/testing` exports `playMatch`,
+`PLAY_DAY` (3 windows) and `PLAY_NIGHT` (13); `dist/testing/probeText.js` measures in one pass. A `tsc` typecheck of
+a `PlayScript` passed in both. Both passed (on Windows) and were deleted afterwards. The release can alter no screen
+of a game (testing entry, workflow and docs only), so no game played a match for it.

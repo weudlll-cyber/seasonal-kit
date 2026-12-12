@@ -40,11 +40,11 @@ function outsideOf(b, root) {
             r.right > left + root.clientWidth * u + 1.5 ||
             r.bottom > top + root.clientHeight * u + 1.5;
         const [first, ...rest] = b.textBoxes(el);
-        const own = el.getBoundingClientRect();
+        const own = b.drawnBox(el);
         const rise = first === undefined ? 0 : ascentRise(el, first);
         // An inline element's own box is as high as its font, like its first line's.
         const inline = getComputedStyle(el).display === 'inline';
-        const over = past(own, inline ? rise : 0) ||
+        const over = (own !== null && past(own, inline ? rise : 0)) ||
             rest.some((r) => past(r)) ||
             (first !== undefined && past(first, rise));
         if (over && !clipsInside(el, root))

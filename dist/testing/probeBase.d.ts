@@ -10,7 +10,8 @@
  *                 into; `seenBox` what the ancestors leave of an element's box; `windowBox` the
  *                 window; `isEmpty` a box with nothing in it; `inSight` whether any of an element
  *                 is in the window and unclipped; `marked` adds `notVisible`'s words to a finding
- *                 about an element that is not (since v0.39.0). ./probe puts these functions into the page as
+ *                 about an element that is not (since v0.39.0); `drawnBox` (since v0.60.6) the box of
+ *                 what an element draws, an SVG shape's through its transform and a group's none. ./probe puts these functions into the page as
  *                 source text, where they call each other by name, so they use nothing imported;
  *                 the rules (./probeRules, ./probeTargets) get them as the object `BASE`, since a
  *                 test's or Playwright's own build renames imported names inside a function's
@@ -42,6 +43,7 @@ declare function isEmpty(box: Rect): boolean;
 declare function inSight(el: Element): boolean;
 export declare function notVisible(): string;
 declare function marked(el: Element, finding: string): string;
+declare function drawnBox(el: Element): Rect | null;
 export declare const BASE: {
     nameOf: typeof nameOf;
     meet: typeof meet;
@@ -57,6 +59,7 @@ export declare const BASE: {
     inSight: typeof inSight;
     notVisible: typeof notVisible;
     marked: typeof marked;
+    drawnBox: typeof drawnBox;
 };
 export type Base = typeof BASE;
 export {};

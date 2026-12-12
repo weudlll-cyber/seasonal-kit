@@ -7,10 +7,10 @@
  *                   scrolling box; `edgeBoxes` (since v0.36.0) the same past the top of the page,
  *                   and past the bottom where nothing scrolls to it (a page that does not
  *                   scroll, or a fixed box);
- *                 - `isCut`: text a hard clip or an ellipsis hides, but for the kit's own
- *                   intended ellipses, listed in `kitEllipses` alone (since v0.36.0), whose
- *                   insides the two rules above leave out as well (since v0.39.0: v0.36.0 told
- *                   only this one, so the chat bar's words were still reported outside);
+ *                 - `isCut`: text a hard clip hides, but for the kit's own intended ellipses,
+ *                   listed in `kitEllipses` (since v0.36.0), whose insides the two rules above leave
+ *                   out as well (since v0.39.0), and, since v0.60.6, text that ends in an ellipsis on
+ *                   purpose (`endsInEllipsis`: the clipping box around it has `text-overflow: ellipsis`);
  *                 - `overlaps` (since v0.36.0): a control in the page's flow lying over, or
  *                   under, a part beside it or beside one of its boxes. Boxes placed out of the
  *                   flow (menus, sheets, badges) are meant to lie over others and are left out,
@@ -37,6 +37,7 @@ export interface Meant {
     readonly over: string;
 }
 declare function kitEllipses(): string;
+declare function endsInEllipsis(el: Element): boolean;
 declare function isCut(b: Base, el: Element, boxes: Rect[]): boolean;
 declare function outermost(b: Base, past: (el: Element, r: DOMRect) => string | null): string[];
 declare function wideBoxes(b: Base, width: number): string[];
@@ -54,6 +55,7 @@ declare function isWhole(b: Base, el: Element): boolean;
 declare function wholeItems(b: Base, selector: string, leading?: boolean): number;
 export declare const RULES: {
     kitEllipses: typeof kitEllipses;
+    endsInEllipsis: typeof endsInEllipsis;
     isCut: typeof isCut;
     outermost: typeof outermost;
     wideBoxes: typeof wideBoxes;

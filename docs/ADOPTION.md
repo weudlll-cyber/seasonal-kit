@@ -1187,6 +1187,8 @@ K168, HANDBOOK "The fit's guarantee". On moving to v0.60.0:
   `--sk-space-1`, so a floor that adds `var(--sk-scroll-fade-height)` follows it with no edit, and one that wrote
   `2.25rem` or `36px` for it writes the variable instead. A game that set the height to `0px` only to win rows back
   (Bingo's result-page override, `dock.css:67-72`) may drop that and show the hint.
+- **The strip's variable is on `:root`** (v0.60.6): a floor or a parent of a scroll box reads
+  `var(--sk-scroll-fade-height)`; a game that copied the formula (Cases) uses the variable.
 - **The probe's new lines** ("fixed parts over one another", "content in a collapsed box") and its wait for motion
   (at most 2 s, `intendedMotion` excused) may show what the earlier probe let pass: look at each as a finding of the
   screen. **Bingo** may drop `self: true` for the standalone spectator once its sweep passes without it.

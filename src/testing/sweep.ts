@@ -68,6 +68,11 @@ export interface SweepScreen {
   readonly intendedOverlaps?: readonly IntendedOverlap[];
   // Parts an owner decided keep moving, each with its decision's number.
   readonly intendedMotion?: readonly IntendedMotion[];
+  // The compare tool only (since v0.60.6): how far the page's clock moves, in ms, after the screen
+  // opened and before its pictures, for a screen that advances on time (a ceremony that ends after
+  // some seconds). The page's clock stands at `COMPARE_INSTANT` while it opens, so what the screen
+  // starts counts from there; the sweep ignores this. Default: the clock does not move.
+  readonly advanceClockMs?: number;
   // Findings this screen is known to have and accepts.
   readonly allow?: readonly Allowed[];
 }

@@ -2,13 +2,22 @@
 function kitEllipses() {
     return '.sk-chat-bar-newest';
 }
+// True where the text ends in an ellipsis on purpose (since v0.60.6): the nearest box around it (or it
+// itself) that clips with `overflow: hidden` or `clip` has `text-overflow: ellipsis`. The game chose to
+// show the end of the line as dots, which is no cut; a text cut by a clip without one still is.
+function endsInEllipsis(el) {
+    for (let a = el; a !== null && a !== document.body; a = a.parentElement) {
+        const style = getComputedStyle(a);
+        if (/hidden|clip/.test(`${style.overflowX} ${style.overflowY}`)) {
+            return style.textOverflow === 'ellipsis';
+        }
+    }
+    return false;
+}
 // True when a hard clip takes more than a pixel and a half off a text box that a scroll shows.
 function isCut(b, el, boxes) {
-    if (el.closest(kitEllipses()) !== null)
+    if (el.closest(kitEllipses()) !== null || endsInEllipsis(el))
         return false;
-    const style = getComputedStyle(el);
-    if (style.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1)
-        return true;
     const { scroll, hard } = b.clipsOf(el);
     return boxes.some((box) => {
         const seen = b.meet(box, scroll);
@@ -198,6 +207,7 @@ function wholeItems(b, selector, leading = false) {
 // The rules as one object, in the order the page defines them.
 export const RULES = {
     kitEllipses,
+    endsInEllipsis,
     isCut,
     outermost,
     wideBoxes,

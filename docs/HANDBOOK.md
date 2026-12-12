@@ -259,6 +259,8 @@ It runs on the game's stand-in and its test database like its other browser test
 
 **The limit:** the base must still build and serve the same screens as the capture test opens; a screen the base cannot open is "not comparable", with the reason. A run command that names no spec file (itself or in its package script's body) and comes without `--capture` is **refused before anything is cloned**, naming both ways out (since v0.58.0, Seasonal Cases SC-N42: a filter by name such as `--project=screens compare` copied nothing into the base, whose run then walked the whole project for 45 minutes and ended "old has no captures.json"). A game whose base has a capture of its own passes `--capture`.
 
+**A screen that advances on time (since v0.60.6).** The capture holds the page's clock at one instant, so a screen whose end depends on time (Cases' ceremony, which ends some seconds after it starts) never reaches it. Give that screen `advanceClockMs`: after `open` the fixed clock is set that many ms later, the same in both runs, then the pictures are taken. Example: `{ name: "Ceremony end", advanceClockMs: 6000, open: openCeremony }` shows the ceremony as it stands 6 s after it began. The sweep ignores the field; without it the clock does not move.
+
 **A screen's data is on it before the first picture.** After a screen opens, `captureScreens` waits until the page has no request in flight and has had none for half a second (at most 5 s, `idleMs`; an event stream is not counted), and then for the motion to end, and only then takes the two pictures. A screen's `open` must leave it showing its data: what the screen asks for after a longer time than that (a poll, a delay of its own) is not in the picture, and the screen is "not comparable" where its two pictures then differ. **The first compare after a game adds `data-sk-volatile`** shows that text once as a change (the base has no attribute, so it is the old text against a flat colour): that is expected, and the owner is told so.
 
 **The adoption step, in this order:**
@@ -310,7 +312,9 @@ It runs on the game's stand-in and its test database like its other browser test
   has its own space**: while a box scrolls, its bottom border is the strip (as high as the words need, in the root
   font: `--sk-scroll-fade-height` is the small text plus one `--sk-space-1`, 1.375rem, 22 px at a 16 px root; 2.25rem
   up to v0.60.4), `.sk-scroll-box` is `box-sizing: border-box` (a `:where` rule a game may
-  override), and the box's outer height never changes when the strip comes or goes. The words are the box's
+  override), and the box's outer height never changes when the strip comes or goes. **Since v0.60.6 the variable is
+  defined once, on `:root`** (it was set on the box, so a parent read 0px): a game reads `var(--sk-scroll-fade-height)`
+  anywhere, a floor part or a parent of the box included, and never copies the formula. The words are the box's
   `::after`, out of flow (`position: fixed`, anchored to the box's bottom edge), clear on the page, in
   `--sk-color-text-muted` at the small size, 4.5:1 or more in both themes; nothing lies under them. "Scrolls" is
   decided with the strip released: content taller than the box's whole inside, strip included. `--sk-scroll-fade`
@@ -319,6 +323,8 @@ It runs on the game's stand-in and its test database like its other browser test
   Chrome 125, Firefox 147, Safari 26. Without it the strip stays and the words are not drawn; a screen reader is
   told by the box's description as before. The words show only while the box's bottom edge is visible: `watchMore`
   marks `data-sk-edge` (`cut` or `seen`) from one IntersectionObserver, and a box an ancestor clips shows no words.
+  While the edge is cut (`data-sk-edge="cut"`) the words are absent, so a measurement of the strip reads the box's
+  bottom border (`border-bottom-width`, or `--sk-scroll-fade-height`), never the words' box.
   The probe's `signOverlaps`, `signJumps` and `signWords` (0 each) check
   content under the strip, a box whose height depends on it, and words outside the strip or outside what shows of the box.
 - **A scrollbar shows only when it is needed** (v0.53.0, K141): in `.sk-scroll-box`, the result's reveal

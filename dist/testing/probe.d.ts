@@ -9,8 +9,8 @@
  *                 - `hScroll`: the page scrolls sideways;
  *                 - `outside`: the outermost boxes reaching past the window's sides, and (since
  *                   v0.36.0) past its top, or past its bottom where nothing scrolls to them;
- *                 - `cut`: visible text an ancestor's `overflow: hidden` or `clip` cuts, or an
- *                   ellipsis hides (the kit's own intended ones apart, since v0.36.0);
+ *                 - `cut`: visible text an ancestor's `overflow: hidden` or `clip` cuts (an
+ *                   ellipsis on purpose is no cut, since v0.60.6; ./probeRules `endsInEllipsis`);
  *                 - `smallTargets`: a control (link, button, field, summary, button role) under
  *                   `targetPx` (44) in either direction. A link inside running text is exempt, as
  *                   WCAG 2.5.8 exempts it; a checkbox or radio in a label is measured by the
@@ -23,7 +23,8 @@
  *                   outside its padding box, where it is cut: even at its floor it does not fit
  *                   (a root that scrolls hides nothing, since v0.36.0). The tallest letters of a
  *                   first line may stand above its line box by the font's ascent there, where the
- *                   line height is smaller than the font (since v0.42.0);
+ *                   line height is smaller than the font (since v0.42.0). SVG content counts by what
+ *                   is drawn (since v0.60.6: a shape's own box through its transform, a group none);
  *                 - `fitScrolls` (since v0.60.0, K168): a screen the fit marked `data-sk-fit="scroll"`
  *                   (../fitScroll.ts, the last resort at the scale floor) in a window of 1024x600 CSS
  *                   px or more, at the default root font, in the desktop layout: there it must fit;

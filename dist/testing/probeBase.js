@@ -97,6 +97,39 @@ export function notVisible() {
 function marked(el, finding) {
     return inSight(el) ? finding : `${finding}${notVisible()}`;
 }
+// The box of what an element draws (since v0.60.6). For HTML it is its own box. For SVG a group (or a
+// nested svg, a link) draws nothing of itself: null, its shapes are measured one by one. A shape's box is
+// its own box (`getBBox`), its four corners put through its transform to the window: a path's control
+// points and the axis-aligned box of a turned group are not content, only what is drawn is.
+function drawnBox(el) {
+    const plain = el.getBoundingClientRect();
+    if (!(el instanceof SVGElement) || el.ownerSVGElement === null)
+        return plain;
+    if (['g', 'svg', 'a', 'switch'].includes(el.tagName.toLowerCase()))
+        return null;
+    const shape = el;
+    const m = shape.getScreenCTM();
+    if (typeof shape.getBBox !== 'function' || m === null)
+        return plain;
+    const { x, y, width, height } = shape.getBBox();
+    const xs = [];
+    const ys = [];
+    for (const [px, py] of [
+        [x, y],
+        [x + width, y],
+        [x, y + height],
+        [x + width, y + height],
+    ]) {
+        xs.push(m.a * px + m.c * py + m.e);
+        ys.push(m.b * px + m.d * py + m.f);
+    }
+    return {
+        left: Math.min(...xs),
+        right: Math.max(...xs),
+        top: Math.min(...ys),
+        bottom: Math.max(...ys),
+    };
+}
 // The helpers as one object, handed to the rules.
 export const BASE = {
     nameOf,
@@ -113,4 +146,5 @@ export const BASE = {
     inSight,
     notVisible,
     marked,
+    drawnBox,
 };

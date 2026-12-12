@@ -120,13 +120,13 @@ describe('probe', () => {
     expect(seen.outside).toEqual(['div.wide "x" 0..500']);
   });
 
-  it('reports text a hidden box cuts, and text an ellipsis hides', () => {
+  it('reports text a hidden box cuts, but not text a box ends in dots on purpose (v0.60.6)', () => {
     const seen = look(
       '<div style="overflow: hidden" data-box="0 0 40 20"><span data-testid="a" data-text="0 0 80 20">long words</span></div>' +
-        '<div style="text-overflow: ellipsis" data-scrollwidth="300">dots</div>' +
+        '<div style="overflow: hidden; text-overflow: ellipsis" data-box="0 0 40 20"><span data-text="0 0 80 20">dots</span></div>' +
         '<div style="overflow: auto" data-box="0 0 40 20"><span data-text="0 0 80 20">scrolls</span></div>',
     );
-    expect(seen.cut).toEqual(['[a] span "long words"', 'div "dots"']);
+    expect(seen.cut).toEqual(['[a] span "long words"']);
   });
 });
 

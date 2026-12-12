@@ -1,0 +1,235 @@
+// @vitest-environment jsdom
+/**
+ * @file   src/testing/play.test.ts
+ * @brief  sk-play's window sets, output folder, report page and run, with a fake browser (K172).
+ *
+ * Responsibility: the day and night sets and their parts; a new run deletes the previous output and
+ *                 a folder sk-play did not make is refused; the page has the findings first, then
+ *                 the phase pictures by phase, role and window, with the game's words escaped; the
+ *                 summary counts per window; `playMatch` opens every role in every window with
+ *                 animations on, the window's ratio and font, and closes them; the page's
+ *                 scrollbars are noted. In a real browser: showcase/play.spec.ts.
+ * Depends on:     vitest, ./play, ./playPage, ./playProbe, ./playWindows; node:fs
+ * Source:         new in the kit.
+ */
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import type { Browser, Page } from '@playwright/test';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { playFolder, playMatch, type PlayScript } from './play.js';
+import type { PlayRecord } from './playLoop.js';
+import { costLine, playPage, playSummary } from './playPage.js';
+import { findingsOf, passSource, scrollbars } from './playProbe.js';
+import { PLAY_DAY, PLAY_NIGHT, playWindows, windowName } from './playWindows.js';
+import { BASE } from './probeBase.js';
+
+let base = '';
+beforeEach(() => {
+  base = mkdtempSync(join(tmpdir(), 'sk-play-test-'));
+});
+afterEach(() => {
+  rmSync(base, { recursive: true, force: true });
+  vi.unstubAllEnvs();
+});
+
+describe('the windows', () => {
+  it('are the owner’s two and the phone by day, more and two large fonts by night', () => {
+    expect(PLAY_DAY.map(windowName)).toEqual(['1280x630 @1.5', '1279x663 @1.5', '390x844']);
+    expect(PLAY_NIGHT).toHaveLength(13);
+    expect(PLAY_NIGHT.map(windowName)).toContain('1279x663 @1.5 32px');
+    expect(playWindows('day', undefined)).toEqual(PLAY_DAY);
+    expect(() => playWindows('dusk', undefined)).toThrow('not "day" or "night"');
+  });
+
+  it('are split in parts that together hold each once', () => {
+    const parts = ['1/2', '2/2'].flatMap((part) => playWindows('night', part));
+    expect(parts.map(windowName).sort()).toEqual(PLAY_NIGHT.map(windowName).sort());
+  });
+});
+
+describe('the run’s folder', () => {
+  it('deletes the previous run’s output', () => {
+    const out = join(base, 'out');
+    playFolder('demo', out);
+    writeFileSync(join(out, 'index.html'), 'old');
+    playFolder('demo', out);
+    expect(existsSync(join(out, 'index.html'))).toBe(false);
+    expect(existsSync(join(out, '.sk-play'))).toBe(true);
+  });
+
+  it('refuses a folder sk-play did not make, and deletes nothing in it', () => {
+    const out = join(base, 'mine');
+    mkdirSync(out);
+    writeFileSync(join(out, 'notes.txt'), 'mine');
+    expect(() => playFolder('demo', out)).toThrow('not made by sk-play');
+    expect(readFileSync(join(out, 'notes.txt'), 'utf8')).toBe('mine');
+  });
+});
+
+const picture = Buffer.from('jpeg');
+const finding = (over: Partial<PlayRecord['findings'][number]>) => ({
+  role: 'host',
+  window: '390x844',
+  phase: 'round',
+  at: 65_000,
+  kind: 'cut',
+  what: 'li "<b>x</b>"',
+  moving: false,
+  picture,
+  ...over,
+});
+
+const record: PlayRecord = {
+  findings: [finding({ what: 'glide', moving: true }), finding({})],
+  pictures: ['lobby', 'round'].flatMap((phase) =>
+    (['change', 'end'] as const).map((when) => ({
+      role: 'host',
+      window: '390x844',
+      phase,
+      when,
+      at: 1000,
+      picture,
+    })),
+  ),
+  frames: [{ role: 'host', window: '390x844', phase: 'round', at: 2000, pictures: [picture] }],
+  costs: [
+    { window: '390x844', ms: 10, slowest: 'isCut 4 ms' },
+    { window: '390x844', ms: 70, slowest: 'overlaps 60 ms' },
+  ],
+  phases: ['lobby', 'round'],
+};
+
+describe('the picture page', () => {
+  const page = playPage('demo', record);
+
+  it('has the findings first, those at rest before those only while moving', () => {
+    expect(page.indexOf('Findings (2)')).toBeLessThan(page.indexOf('<h2>lobby</h2>'));
+    expect(page.indexOf('&#60;b&#62;x')).toBeLessThan(page.indexOf('glide'));
+    expect(page).toContain('1:05 · host · 390x844 · round');
+    expect(page).not.toContain('<b>x</b>');
+  });
+
+  it('holds every picture itself, grouped by phase, role and window', () => {
+    expect(page.indexOf('<h2>lobby</h2>')).toBeLessThan(page.indexOf('<h2>round</h2>'));
+    expect(page).toContain(`data:image/jpeg;base64,${picture.toString('base64')}`);
+    expect(page).toContain('390x844 · motion · 0:02');
+    expect(page).not.toMatch(/src="(?!data:)/);
+  });
+
+  it('summarises the findings per window and the probe’s cost', () => {
+    expect(playSummary('demo', record)).toContain('| 390x844 | 1 | 1 |');
+    expect(costLine(record.costs)).toBe(
+      'The probe: 2 passes, median 70 ms, worst 70 ms, 1 over 50 ms (slowest part: 390x844: overlaps 60 ms).',
+    );
+    expect(costLine(record.costs.slice(0, 1))).toContain('0 over 50 ms.');
+    expect(costLine([])).toBe('The probe made no pass.');
+    expect(playPage('demo', { ...record, findings: [] })).toContain('<p>None.</p>');
+  });
+});
+
+describe('the page’s own part', () => {
+  it('notes the page’s and a box’s scrollbar', () => {
+    document.body.innerHTML = '<ul style="overflow-y:auto" data-testid="feed"></ul><p></p>';
+    const list = document.querySelector('ul') as HTMLElement;
+    Object.defineProperty(list, 'scrollHeight', { value: 200 });
+    Object.defineProperty(list, 'clientHeight', { value: 100 });
+    const found = scrollbars({ ...BASE, shown: () => true });
+    expect(found).toEqual(['[feed] ul has a scrollbar']);
+    expect(passSource('{}')).toContain('runProbe(44, base, timed, {})');
+  });
+
+  it('turns the probe’s answer into findings', () => {
+    const found = { hScroll: true, cut: ['p'], outside: [] };
+    expect(findingsOf({ found: found as never, bars: ['b has a scrollbar'] })).toEqual([
+      { kind: 'hScroll', what: 'the page scrolls sideways' },
+      { kind: 'cut', what: 'p' },
+      { kind: 'scrollbar', what: 'b has a scrollbar' },
+    ]);
+  });
+});
+
+// A browser that answers the probe with one cut line and remembers what was asked of it.
+function fakeBrowser(log: string[]): Browser {
+  const session = {
+    send: (method: string) => {
+      log.push(method);
+      return Promise.resolve();
+    },
+  };
+  const page = {
+    evaluate: (what: unknown, arg?: unknown) => {
+      if (typeof what === 'string') {
+        return Promise.resolve({ found: { cut: ['p'] }, bars: [], parts: {}, ms: 1 });
+      }
+      return Promise.resolve(arg === undefined ? false : []);
+    },
+    screenshot: () => Promise.resolve(picture),
+  } as unknown as Page;
+  return {
+    newContext: (options: { reducedMotion: string; deviceScaleFactor: number }) => {
+      log.push(`context ${options.reducedMotion} @${String(options.deviceScaleFactor)}`);
+      return Promise.resolve({
+        newPage: () => Promise.resolve(page),
+        newCDPSession: () => Promise.resolve(session),
+        close: () => {
+          log.push('closed');
+          return Promise.resolve();
+        },
+      });
+    },
+  } as unknown as Browser;
+}
+
+describe('playMatch', () => {
+  const script = (log: string[]): PlayScript => ({
+    game: 'demo',
+    roles: ['host', 'player'].map((name) => ({
+      name,
+      open: () => {
+        log.push(`open ${name}`);
+        return Promise.resolve();
+      },
+    })),
+    phases: ['final'],
+    start: (pages) => {
+      log.push(`start ${Object.keys(pages).join('+')}`);
+      return Promise.resolve();
+    },
+    phase: () => Promise.resolve('final'),
+  });
+  const timing = { tickMs: 1, endMs: 1, holdMs: 1, probeMs: 2 };
+
+  it('plays every role in every window and writes the report', async () => {
+    const log: string[] = [];
+    vi.stubEnv('SK_PLAY_OUT', join(base, 'run'));
+    const result = await playMatch(fakeBrowser(log), script(log), {
+      windows: [{ width: 1280, height: 630, scale: 1.5, font: 24 }],
+      timing,
+    });
+    expect(log.filter((l) => l === 'context no-preference @1.5')).toHaveLength(2);
+    expect(log).toEqual(
+      expect.arrayContaining(['Page.setFontSizes', 'open player', 'start host+player']),
+    );
+    expect(log.filter((l) => l === 'closed')).toHaveLength(2);
+    expect(result.findings.map((f) => `${f.role} ${f.window} ${f.kind}`)).toEqual([
+      'host 1280x630 @1.5 24px cut',
+      'player 1280x630 @1.5 24px cut',
+    ]);
+    for (const file of ['index.html', 'summary.md', 'findings.json']) {
+      expect(existsSync(join(result.folder, file))).toBe(true);
+    }
+    expect(readFileSync(join(result.folder, 'findings.json'), 'utf8')).not.toContain('picture');
+  });
+
+  it('takes the daytime set where no window is given, and refuses an empty script', async () => {
+    const log: string[] = [];
+    await playMatch(fakeBrowser(log), script(log), { out: join(base, 'day'), timing });
+    expect(log.filter((l) => l.startsWith('open '))).toHaveLength(2 * PLAY_DAY.length);
+    await expect(playMatch(fakeBrowser(log), { ...script(log), phases: [] })).rejects.toThrow(
+      'at least one role and one phase',
+    );
+  });
+});

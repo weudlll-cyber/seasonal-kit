@@ -3,38 +3,45 @@
 function kitSizes() {
     return '.sk-start-head h1, .sk-result-head > :is(h1, h2, h3, h4, h5, h6):first-child, .sk-bar-badge';
 }
-// A custom property's size in px as the page resolves it inside `parent` (a floor is an
-// expression, `max(14px, 0.875rem)`), 0 where it is not set there.
-function sizeIn(parent, name) {
-    if (getComputedStyle(parent).getPropertyValue(name).trim() === '')
-        return 0;
-    const box = document.createElement('span');
-    parent.append(box);
-    box.style.fontSize = `var(${name})`;
-    const px = Number.parseFloat(getComputedStyle(box).fontSize);
-    box.remove();
-    return px;
+// The size in px of each CSS size inside its element (a floor is an expression, `max(14px, 0.875rem)`).
+// All the measuring spans are put in before the first is read (since v0.61.0): one style pass for the
+// page, where one a span made a pass of the probe take most of a second on a large screen.
+function resolved(asks) {
+    const boxes = asks.map(([parent, size]) => {
+        const box = document.createElement('span');
+        box.style.fontSize = size;
+        parent.append(box);
+        return box;
+    });
+    const sizes = boxes.map((box) => Number.parseFloat(getComputedStyle(box).fontSize));
+    for (const box of boxes)
+        box.remove();
+    return sizes;
 }
-// The four tokens in px, smallest first, resolved inside `parent` (so under the same page zoom as the
-// text judged there, since v0.58.0); none where the page does not set them all.
-function textTokens(parent = document.body) {
-    const sizes = ['small', 'body', 'lead', 'title'].map((name) => sizeIn(parent, `--sk-font-size-${name}`));
-    return sizes.includes(0) ? [] : sizes;
+// True where the page sets all four tokens inside `parent`.
+function hasTokens(parent) {
+    const style = getComputedStyle(parent);
+    return ['small', 'body', 'lead', 'title'].every((name) => style.getPropertyValue(`--sk-font-size-${name}`).trim() !== '');
 }
-// The scale the kit's bars have inside `parent`, `--sk-bar-scale` as the page resolves it there (1
-// where nothing sets it), so a header that took a scale of its own is read as it is.
-function barScale(parent) {
-    const box = document.createElement('span');
-    parent.append(box);
-    box.style.fontSize = 'calc(var(--sk-bar-scale, 1) * 1000px)';
-    const px = Number.parseFloat(getComputedStyle(box).fontSize);
-    box.remove();
-    return px / 1000;
+// What each parent resolves: the four tokens, smallest first (so under the same page zoom as the text
+// judged there, since v0.58.0), and the kit bars' scale there, `--sk-bar-scale` (1 where nothing sets
+// it), so a header that took a scale of its own is read as it is.
+function inParents(parents) {
+    const sizes = [
+        ...['small', 'body', 'lead', 'title'].map((name) => `var(--sk-font-size-${name})`),
+        'calc(var(--sk-bar-scale, 1) * 1000px)',
+    ];
+    const px = resolved(parents.flatMap((parent) => sizes.map((size) => [parent, size])));
+    return new Map(parents.map((parent, i) => {
+        const at = i * sizes.length;
+        return [parent, { tokens: px.slice(at, at + 4), bar: (px[at + 4] ?? 1000) / 1000 }];
+    }));
 }
 // The sizes an element's text may have: the tokens, and under a scale what the kit's own rules make
 // of them (../../css/fit.css): the fitted root's, or outside one the page's fit, and the bars' (`bar`,
 // since v0.60.2).
-function allowedSizes(el, tokens, bar = 1) {
+// `floors`: the text and display floor as the element has them (a component may set its own).
+function allowedSizes(el, tokens, bar, floors) {
     const root = el.closest('[data-sk-fit-scale]');
     // Outside a fitted root the scale is the page's fit, `--sk-fit-page` on <html> (../fitPage.ts,
     // since v0.60.0).
@@ -49,33 +56,33 @@ function allowedSizes(el, tokens, bar = 1) {
     return [
         ...tokens,
         ...scaled,
-        // The floors as the element has them: a component may set its own.
-        ...scaled.map((size) => Math.max(size, sizeIn(el, '--sk-floor-text'))),
-        ...scales.map((_, i) => Math.max(scaled[(i + 1) * tokens.length - 1] ?? 0, sizeIn(el, '--sk-floor-display'))),
+        ...scaled.map((size) => Math.max(size, floors[0] ?? 0)),
+        ...scales.map((_, i) => Math.max(scaled[(i + 1) * tokens.length - 1] ?? 0, floors[1] ?? 0)),
     ];
 }
 function offScaleText(b, meant = []) {
-    if (textTokens().length === 0)
+    if (!hasTokens(document.body))
         return [];
-    // The tokens as each parent resolves them: a page zoom on a root changes both sides alike.
-    const byParent = new Map();
     // The kit's own parts and a game's declared ones, with what they hold.
     const own = [kitSizes(), ...meant].join(', ');
-    return [...document.body.querySelectorAll('*')].flatMap((el) => {
-        if (el.namespaceURI !== 'http://www.w3.org/1999/xhtml' || el.closest(own) !== null) {
-            return [];
-        }
-        if (!b.shown(el) || b.textBoxes(el).length === 0)
-            return [];
-        const parent = el.parentElement ?? document.body;
-        const seen = byParent.get(parent) ?? { tokens: textTokens(parent), bar: barScale(parent) };
-        byParent.set(parent, seen);
+    const texts = [...document.body.querySelectorAll('*')].filter((el) => el.namespaceURI === 'http://www.w3.org/1999/xhtml' &&
+        el.closest(own) === null &&
+        b.shown(el) &&
+        b.textBoxes(el).length > 0);
+    const parentOf = (el) => el.parentElement ?? document.body;
+    // The tokens as each parent resolves them: a page zoom on a root changes both sides alike.
+    const parents = [...new Set(texts.map(parentOf))].filter(hasTokens);
+    const byParent = inParents(parents);
+    const floorSizes = ['var(--sk-floor-text)', 'var(--sk-floor-display)'];
+    const floors = resolved(texts.flatMap((el) => floorSizes.map((size) => [el, size])));
+    return texts.flatMap((el, i) => {
+        const seen = byParent.get(parentOf(el)) ?? { tokens: [], bar: 1 };
         const size = Number.parseFloat(getComputedStyle(el).fontSize);
-        if (allowedSizes(el, seen.tokens, seen.bar).some((allowed) => Math.abs(allowed - size) <= 0.5)) {
+        const may = allowedSizes(el, seen.tokens, seen.bar, floors.slice(i * 2, i * 2 + 2));
+        if (may.some((allowed) => Math.abs(allowed - size) <= 0.5))
             return [];
-        }
         return [b.marked(el, `${b.nameOf(el)} ${String(Math.round(size * 10) / 10)}px`)];
     });
 }
 // The rule as one object, in the order the page defines its parts.
-export const TEXT = { kitSizes, sizeIn, textTokens, barScale, allowedSizes, offScaleText };
+export const TEXT = { kitSizes, resolved, hasTokens, inParents, allowedSizes, offScaleText };

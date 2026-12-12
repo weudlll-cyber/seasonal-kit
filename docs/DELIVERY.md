@@ -1233,3 +1233,14 @@ ran a script against the installed package: the version is 0.60.6; `css/scroll-b
 `dist/testing/compareCapture.js` moves the clock (`instantAfter`); `dist/testing/probeRules.js` has
 `endsInEllipsis`. A `tsc` typecheck of `SweepScreen['advanceClockMs']` passed in both. Both passed (on Windows) and
 were deleted afterwards. CI (run 49021891752) and CodeQL (49021891699) were green on the merge commit.
+
+## v0.61.0 sk-play (2026-12-12, K171, K172): what each game provides
+
+Nothing changes in a game's screens. To use the played match, each game (HANDBOOK "The played match" has the code):
+
+| Game                  | Demo match with the hard cases, and its button on the test server                               | Play script (`e2e/play.spec.ts`, `pnpm play`)              | Nightly call (`play.yml@v0.61.0`)            |
+| --------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | -------------------------------------------- |
+| Seasonal Bingo Royale | about 30 players, longest names, own row last, full feed; `data-sk-motion` on the drum and ball | host, player, player out, spectator; lobby to final result | its own cron minute; its database in `start` |
+| Seasonal Mini Games   | the same, for a game night with several rounds; `data-sk-motion` on each round's moving part    | the same                                                   | its own cron minute                          |
+| Seasonal Cases        | the same, with many owned cases (24); `data-sk-motion` on the case opening                      | the same                                                   | its own cron minute                          |
+| Seasonal Party        | when it adopts the kit                                                                          |                                                            |                                              |

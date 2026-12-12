@@ -1,0 +1,36 @@
+/**
+ * @file   src/testing/playWindows.ts
+ * @brief  The windows a played match is watched in (K171, K172): the daytime set and the nightly set.
+ *
+ * Responsibility: `PLAY_DAY` is the owner's two windows at 150 % (from the compare sizes) and the
+ *                 phone; it takes minutes and is run locally after a change. `PLAY_NIGHT` adds more
+ *                 windows and a 24 and a 32 px root font at the owner's windows; it runs on GitHub.
+ *                 `playWindows(set, part)` is the set's windows, or part `i/n` of them (the sweep's
+ *                 parts, ./sweepShard), so a nightly run can be split over jobs, each with a match of
+ *                 its own. `windowName` words a window for the report.
+ * Depends on:     ./compareCapture, ./screens (types), ./sweepShard
+ * Source:         new in the kit (owner decision of 2026-12-12).
+ */
+import { COMPARE_SIZES } from './compareCapture.js';
+import { partOf } from './sweepShard.js';
+const OWNER = COMPARE_SIZES.filter((size) => size.scale === 1.5);
+export const PLAY_DAY = [...OWNER, { width: 390, height: 844 }];
+export const PLAY_NIGHT = [
+    ...PLAY_DAY,
+    { width: 1024, height: 600, scale: 1.5 },
+    { width: 1366, height: 768 },
+    { width: 1920, height: 1080 },
+    { width: 1920, height: 950 },
+    { width: 360, height: 800 },
+    { width: 320, height: 568 },
+    ...OWNER.flatMap((size) => [24, 32].map((font) => ({ ...size, font }))),
+];
+export const windowName = (w) => `${String(w.width)}x${String(w.height)}` +
+    (w.scale === undefined ? '' : ` @${String(w.scale)}`) +
+    (w.font === undefined ? '' : ` ${String(w.font)}px`);
+export function playWindows(set, part) {
+    if (set !== 'day' && set !== 'night') {
+        throw new Error(`the window set "${set}" is not "day" or "night"`);
+    }
+    return partOf(set === 'day' ? PLAY_DAY : PLAY_NIGHT, part);
+}

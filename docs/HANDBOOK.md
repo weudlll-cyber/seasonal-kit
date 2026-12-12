@@ -178,6 +178,96 @@ that appears later.
   the 150 % windows run only nightly.)
 - A docs-only change, or one that cannot alter a screen, needs no match; the report says why.
 
+### The played match: sk-play (since v0.61.0, K172)
+
+The tool for the rule above. A game's own browser test calls `playMatch` (`@seasonal/kit/testing`)
+with a play script; sk-play opens every role in every window with animations on, follows the match
+and writes one picture page. It reports and never fails for a finding.
+
+**What a game provides.**
+
+1. **A demo match on its test server** with the hard cases built in: every seat taken (about 30
+   players, the others as bots or scripted players), the longest allowed names, the viewer's own row
+   last so that it is pinned, a full live feed. Made-up names and data only (the repositories are
+   public, so are a run's pictures).
+2. **One button on its test server that starts that match**, so the owner watches a whole match on
+   their laptop and phone. The play script presses the same button.
+3. **The play script and its spec** (`e2e/play.spec.ts`), and the script `"play"` in
+   `package.json` that runs that spec alone under Playwright, whose `webServer` starts the test
+   server:
+
+```ts
+import { test } from '@playwright/test';
+import { playMatch, type PlayScript } from '@seasonal/kit/testing';
+
+const script: PlayScript = {
+  game: 'bingo',
+  // host, player, player out, spectator: `open` signs the role in and brings it to the lobby.
+  roles: [
+    {
+      name: 'host',
+      open: async (page) => {
+        await page.goto('/demo?as=host');
+      },
+    },
+  ],
+  // Lobby to final result, as `phase` names them; the last one ends the match.
+  phases: ['lobby', 'draw', 'final'],
+  start: async (pages) => {
+    await pages['host']?.getByTestId('start-demo').click();
+  },
+  phase: async (pages) => (await pages['host']?.getByTestId('phase').textContent()) ?? '',
+  // As the sweep's: intendedMotion, overlaps, intendedTextSizes, intendedTargets.
+  declared: {},
+};
+
+test('the demo match', async ({ browser, baseURL }) => {
+  test.setTimeout(900_000);
+  await playMatch(browser, script, { context: { baseURL: baseURL ?? '' } });
+});
+```
+
+4. **`data-sk-motion`** on a part while it moves (a ball rolling, a drum turning, a reveal): sk-play
+   takes a short frame sequence when it appears. A motion under half a second may be missed.
+5. **The nightly call**, a workflow of its own:
+
+```yaml
+name: Played match
+on:
+  schedule:
+    - cron: '7 1 * * *' # its own minute, apart from the other games
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  play:
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.61.0
+    # with: { start: 'docker compose up -d db' }
+```
+
+**What a run does.** The probe (the sweep's, without its wait for motion) runs before the start, at
+every change of phase and every 5 seconds; a finding seen only while something moved says so. A page
+or box scrollbar is noted. A finding is kept once per role, window, kind and place, with its match
+time and a full-size picture. Pictures are taken at every change of phase and at the end of each
+phase (the last one before the change, at most about a second earlier). The page lists the findings
+first, then the pictures by phase, role and window, and says what the probe cost per pass and, over
+50 ms, in which rule. It and `summary.md` and `findings.json` are in `SK_PLAY_OUT`, else
+`SeasonalPlay/<game>` in the home folder on Windows (the temp folder elsewhere); a new run deletes
+the previous one, and only a folder sk-play made or an empty one is touched.
+
+**The windows** (`PLAY_DAY`, `PLAY_NIGHT`):
+
+| Set                         | Windows                                                                                                                                         | Where                                        |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| day (`pnpm play`)           | 1280x630 and 1279x663 at 150 %, 390x844                                                                                                         | locally, after a change that alters a screen |
+| night (`SK_PLAY_SET=night`) | the day's; 1024x600 at 150 %, 1366x768, 1920x1080, 1920x950, 360x800, 320x568; a 24 px and a 32 px font at the owner's two windows (13 windows) | GitHub, in four parts, each its own match    |
+
+**What it costs on GitHub** (read 2026-12-12). The kit's and the games' repositories are **public**:
+standard runners are free and unlimited there (4 vCPU, 16 GB), so every game plays nightly. The
+pictures are artifacts kept one day. (In a private repository on the Free plan, 2,000 Linux minutes
+and 500 MB a month, a nightly match of three games would not fit; then each game would take a night
+of its own.) No paid setting is used or needed.
+
 ### Check tiers (since v0.56.0, K150)
 
 The single source the games and the website follow for what runs where (owner decisions of

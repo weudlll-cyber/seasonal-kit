@@ -63,6 +63,23 @@ fails if it breaks:
 
 ## Passes
 
+### 2026-12-12 — before v0.61.0 (branch `feat/v0.61.0`)
+
+| Scan                         | Tool and command                                  | Result                                             |
+| ---------------------------- | ------------------------------------------------- | -------------------------------------------------- |
+| Secrets in the whole history | gitleaks in the pre-commit hook and CI            | No leaks.                                          |
+| Dependencies                 | osv-scanner (CI), `pnpm audit --audit-level high` | No dependency was added; no known vulnerabilities. |
+| Code                         | CodeQL (javascript-typescript)                    | Read on the pull request before the merge.         |
+| The changes                  | review of the diff by the author                  | No finding; the points read are below.             |
+
+**Read:** `playMatch` deletes a folder only when it carries sk-play's marker or is empty, and refuses any other
+(tested); every text a game's page gives the report (element names, phases, roles) is HTML-escaped, pictures are
+`data:` URIs and the page has no script. The reusable workflow `play.yml` has `contents: read` only, needs no
+secret, hands its inputs to the shell as variables (never as text inside a command) and keeps its artifacts one
+day. The caller's `command` and `start` run as the caller wrote them, in the caller's own checkout. The
+repositories are public, so a run's pictures can be downloaded by anyone with a GitHub account: HANDBOOK
+requires made-up names and data in a demo match.
+
 ### 2026-12-10 — before v0.60.2 (branch `kit/v0.60.2`)
 
 | Scan                         | Tool and command                                  | Result                                             |

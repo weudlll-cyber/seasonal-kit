@@ -1,0 +1,162 @@
+/**
+ * @file   showcase/play.spec.ts
+ * @brief  sk-play end to end in a real browser (v0.61.0, K172): a small fake match on the kit's
+ *         showcase, played by two roles in two windows.
+ *
+ * Responsibility: every role in every window starts on the sweep's list screen, where a script
+ *                 plays a match: lobby, round, final. A part moves in the round, and late in it a
+ *                 line is cut. sk-play must find the cut line soon after its time, take the phase
+ *                 pictures and a frame sequence, write the report with every picture at the
+ *                 window's full size, and leave a scrolled box where the match had it. The report
+ *                 goes to a folder of this test's own, deleted at the end.
+ * Depends on:     @playwright/test, ../src/testing/play, the showcase's sweep page
+ * Source:         new in the kit.
+ */
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+import { expect, test, type Page } from '@playwright/test';
+
+import { playMatch, type PlayScript } from '../src/testing/play.js';
+
+// The fake match in the page: the phase on <html>, a part that moves, and a line that is cut late.
+function runMatch(): void {
+  const phase = (name: string): void => {
+    document.documentElement.dataset['skPhase'] = name;
+  };
+  const box = (style: string, words: string): HTMLElement => {
+    const made = document.createElement('div');
+    made.setAttribute('style', style);
+    made.textContent = words;
+    document.body.prepend(made);
+    return made;
+  };
+  phase('round');
+  setTimeout(() => {
+    const ball = box('width:40px;height:40px;background:#c60', '');
+    ball.setAttribute('data-sk-motion', '');
+    setTimeout(() => {
+      ball.removeAttribute('data-sk-motion');
+    }, 800);
+  }, 500);
+  setTimeout(() => {
+    box('height:10px;overflow:hidden;font-size:20px', 'the last line of the feed').setAttribute(
+      'data-testid',
+      'feed',
+    );
+  }, 1500);
+  setTimeout(() => {
+    phase('final');
+  }, 3000);
+}
+
+const FAULT_MS = 1500;
+const PROBE_MS = 1000;
+
+// The folder `SK_PLAY_OUT` names (the played-match workflow's, which keeps it), else one of its own.
+const given = process.env['SK_PLAY_OUT'] ?? '';
+let out = given;
+test.beforeAll(() => {
+  if (given === '') out = join(mkdtempSync(join(tmpdir(), 'sk-play-spec-')), 'run');
+});
+test.afterAll(() => {
+  if (given === '') rmSync(join(out, '..'), { recursive: true, force: true });
+});
+
+// One role on the sweep's list screen, with a scrolled box whose place the probe must not change.
+async function openScreen(page: Page): Promise<void> {
+  await page.goto('/sweep/?screen=list');
+  await page.locator('#root > *').first().waitFor();
+  await page.evaluate(() => {
+    document.documentElement.dataset['skPhase'] = 'lobby';
+    const list = document.createElement('div');
+    list.id = 'scrolled';
+    list.dataset['skScrolls'] = 'true';
+    list.setAttribute('style', 'height:40px;overflow:auto;border-bottom:8px solid');
+    list.innerHTML = '<div>one</div><div>two</div><div>three</div><div>four</div>';
+    document.body.append(list);
+    list.scrollTop = 20;
+  });
+}
+
+// The fake match as a game's play script gives it; `scrolled` collects where the boxes stand.
+function fakeScript(scrolled: Set<number>): PlayScript {
+  const pages: Page[] = [];
+  return {
+    game: 'demo',
+    phases: ['lobby', 'round', 'final'],
+    roles: ['host', 'player'].map((name) => ({
+      name,
+      open: async (on: Page) => {
+        pages.push(on);
+        await openScreen(on);
+      },
+    })),
+    start: async () => {
+      await Promise.all(pages.map((p) => p.evaluate(runMatch)));
+    },
+    // Read while the probe passes go on: where each page's scrolled box stands goes with the phase.
+    phase: async (by) => {
+      for (const p of pages) {
+        scrolled.add(await p.evaluate(() => document.getElementById('scrolled')?.scrollTop ?? -1));
+      }
+      return (await by['host']?.evaluate(() => document.documentElement.dataset['skPhase'])) ?? '';
+    },
+  };
+}
+
+// The report as a reader opens it: its order, and every picture at the window's own pixels.
+async function checkReport(page: Page): Promise<void> {
+  await page.goto(pathToFileURL(join(out, 'index.html')).href);
+  await expect(page.locator('h2')).toHaveText([/^Findings/, 'lobby', 'round', 'final']);
+  await expect(page.locator('figcaption', { hasText: 'motion' }).first()).toBeAttached();
+  const widths = await page.locator('img').evaluateAll(async (images) => {
+    const all = images as HTMLImageElement[];
+    await Promise.all(
+      all.map((image) => {
+        image.loading = 'eager';
+        return image.decode();
+      }),
+    );
+    return [...new Set(all.map((image) => image.naturalWidth))].sort();
+  });
+  expect(widths).toEqual([1920, 390]);
+  expect(readFileSync(join(out, 'summary.md'), 'utf8')).toContain('| 390x844 |');
+}
+
+test('a fake match is followed to its end and every finding and picture reported', async ({
+  browser,
+  baseURL,
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const scrolled = new Set<number>();
+  const result = await playMatch(browser, fakeScript(scrolled), {
+    out,
+    context: { baseURL: baseURL ?? '' },
+    windows: [
+      { width: 1280, height: 630, scale: 1.5, font: 24 },
+      { width: 390, height: 844 },
+    ],
+    timing: { probeMs: PROBE_MS, tickMs: 200, holdMs: 400, endMs: 600 },
+  });
+  const cut = result.findings.filter((f) => f.kind === 'cut' && f.what.includes('[feed]'));
+  // Once for each role in each window.
+  expect(cut.map((f) => `${f.role} ${f.window}`).sort()).toEqual([
+    'host 1280x630 @1.5 24px',
+    'host 390x844',
+    'player 1280x630 @1.5 24px',
+    'player 390x844',
+  ]);
+  for (const found of cut) {
+    expect(found.at).toBeGreaterThanOrEqual(FAULT_MS - 200);
+    // Within one probe's gap of its time, and the time a pass of four viewers takes.
+    expect(found.at).toBeLessThanOrEqual(FAULT_MS + PROBE_MS + 1500);
+  }
+  expect(result.findings.filter((f) => f.kind === 'match').map((f) => f.what)).toEqual([]);
+  // The probe scrolls a scrolling box to look under its sign, and puts it back.
+  expect([...scrolled]).toEqual([20]);
+  await checkReport(page);
+});

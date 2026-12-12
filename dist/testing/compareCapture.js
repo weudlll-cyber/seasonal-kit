@@ -79,6 +79,9 @@ async function resize(page, size, height = size.height) {
         mobile: false,
     });
 }
+// The one screenshot of the testing entry's tools (the compare pictures and, since v0.61.0, the played
+// match's): the caret hidden, everything else as the caller says.
+export const pictureOf = (page, options = {}) => page.screenshot({ caret: 'hide', ...options });
 const sizeName = (size) => `${String(size.width)}x${String(size.height)}`;
 const fileOf = (screen, size) => `${screen
     .toLowerCase()
@@ -126,9 +129,8 @@ async function takeOne(page, screen, size, options) {
         return { ...entry, notComparable: `it did not open: ${why}` };
     }
     // What is marked volatile is painted over, the same in both runs (since v0.52.1).
-    const shot = () => page.screenshot({
+    const shot = () => pictureOf(page, {
         animations: 'disabled',
-        caret: 'hide',
         mask: [page.locator('[data-sk-volatile]')],
         maskColor: MASK_COLOUR,
     });

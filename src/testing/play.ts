@@ -1,0 +1,173 @@
+/**
+ * @file   src/testing/play.ts
+ * @brief  sk-play: a game's demo match played in every role and window, watched all the way through
+ *         (K171, K172). The game's own browser test calls it.
+ *
+ * Responsibility: `playMatch(browser, script, options)` opens one context for each role in each
+ *                 window of the set (`day`, or `night`; `SK_PLAY_SET`, a part of it by
+ *                 `SK_PLAY_PART`), with animations on and the window's pixel ratio and font size,
+ *                 lets the script open each role, follows the match the script starts (./playLoop) and
+ *                 writes `index.html`, `summary.md` and `findings.json` into the run's folder. That
+ *                 is `SK_PLAY_OUT`, else `SeasonalPlay/<game>` in the user's home on Windows and in
+ *                 the temp folder elsewhere; a new run deletes the previous one, and only a folder
+ *                 sk-play made (it carries `.sk-play`) or an empty one is ever touched. It reports
+ *                 and never fails for a finding.
+ * Depends on:     ./compareFolder, ./playLoop, ./playPage, ./playProbe,
+ *                 ./playWindows; node:fs, node:os, node:path; @playwright/test (types)
+ * Source:         new in the kit (owner decision of 2026-12-12).
+ */
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir, platform, tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+import type { Browser, BrowserContext, BrowserContextOptions, Page } from '@playwright/test';
+
+import { checkedGame } from './compareFolder.js';
+import {
+  playLoop,
+  TIMING,
+  type Clock,
+  type Finding,
+  type Timing,
+  type Viewer,
+} from './playLoop.js';
+import { playPage, playSummary } from './playPage.js';
+import { viewerOf, type PlayDeclared } from './playProbe.js';
+import { playWindows, windowName, type PlayWindow } from './playWindows.js';
+
+// The pages of the first window, by role: what the script starts and reads the match with.
+export type PlayPages = Readonly<Record<string, Page>>;
+
+export interface PlayRole {
+  readonly name: string;
+  // Signs the role in and brings it to the demo match's lobby (a game's own server and stand-in).
+  open(page: Page, window: PlayWindow): Promise<void>;
+}
+
+export interface PlayScript {
+  // The game's name: letters, digits and "-".
+  readonly game: string;
+  // Host, player, player out, spectator.
+  readonly roles: readonly PlayRole[];
+  // The phases the match goes through, in order, lobby to final result; the last one ends it.
+  readonly phases: readonly string[];
+  // Starts the demo match: called once every role is open and the lobby has been looked at.
+  start(pages: PlayPages): Promise<void>;
+  // The phase the match is in now, as one of `phases`.
+  phase(pages: PlayPages): Promise<string>;
+  readonly declared?: PlayDeclared;
+}
+
+export interface PlayOptions {
+  readonly windows?: readonly PlayWindow[];
+  // The options of every context, a `baseURL` for one.
+  readonly context?: BrowserContextOptions;
+  readonly out?: string;
+  readonly timing?: Partial<Timing>;
+}
+
+export interface PlayResult {
+  readonly folder: string;
+  readonly findings: readonly Finding[];
+}
+
+const MARKER = '.sk-play';
+
+const env = (name: string): string | undefined => process.env[name] || undefined;
+
+// The run's folder, empty: the previous run's is deleted, a folder of somebody else is refused.
+export function playFolder(game: string, out: string | undefined): string {
+  const home = platform() === 'win32' ? homedir() : tmpdir();
+  const folder = resolve(out ?? join(home, 'SeasonalPlay', checkedGame(game)));
+  if (existsSync(folder)) {
+    if (readdirSync(folder).length > 0 && !existsSync(join(folder, MARKER))) {
+      throw new Error(`${folder} is not empty and was not made by sk-play: nothing is deleted`);
+    }
+    rmSync(folder, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+  }
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(join(folder, MARKER), `${game} ${new Date().toISOString().slice(0, 10)}\n`);
+  return folder;
+}
+
+const realClock: Clock = {
+  now: () => Date.now(),
+  sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
+};
+
+async function openRole(
+  context: BrowserContext,
+  role: PlayRole,
+  window: PlayWindow,
+): Promise<Page> {
+  const page = await context.newPage();
+  if (window.font !== undefined) {
+    // The browser's own font setting, as a player sets it; the page's styles are not touched.
+    const session = await context.newCDPSession(page);
+    await session.send('Page.enable');
+    await session.send('Page.setFontSizes', { fontSizes: { standard: window.font } });
+  }
+  await role.open(page, window);
+  return page;
+}
+
+interface Opened {
+  readonly viewers: Viewer[];
+  readonly pages: Record<string, Page>;
+}
+
+async function openAll(
+  browser: Browser,
+  script: PlayScript,
+  options: PlayOptions,
+  contexts: BrowserContext[],
+): Promise<Opened> {
+  const windows = options.windows ?? playWindows(env('SK_PLAY_SET') ?? 'day', env('SK_PLAY_PART'));
+  const opened: Opened = { viewers: [], pages: {} };
+  for (const window of windows) {
+    for (const role of script.roles) {
+      const context = await browser.newContext({
+        ...options.context,
+        viewport: { width: window.width, height: window.height },
+        // The window's own ratio: its pictures have the pixels the player's screen has.
+        deviceScaleFactor: window.scale ?? 1,
+        reducedMotion: 'no-preference',
+      });
+      contexts.push(context);
+      const page = await openRole(context, role, window);
+      opened.pages[role.name] ??= page;
+      const at = { role: role.name, window: windowName(window) };
+      opened.viewers.push(viewerOf(page, at, script.declared));
+    }
+  }
+  return opened;
+}
+
+export async function playMatch(
+  browser: Browser,
+  script: PlayScript,
+  options: PlayOptions = {},
+): Promise<PlayResult> {
+  if (script.roles.length === 0 || script.phases.length === 0) {
+    throw new Error('a play script names at least one role and one phase');
+  }
+  const folder = playFolder(script.game, options.out ?? env('SK_PLAY_OUT'));
+  const contexts: BrowserContext[] = [];
+  try {
+    const { viewers, pages } = await openAll(browser, script, options, contexts);
+    const match = {
+      phases: script.phases,
+      start: () => script.start(pages),
+      phase: () => script.phase(pages),
+    };
+    const record = await playLoop(viewers, match, { ...TIMING, ...options.timing }, realClock);
+    writeFileSync(join(folder, 'index.html'), playPage(script.game, record));
+    writeFileSync(join(folder, 'summary.md'), playSummary(script.game, record));
+    // The findings without their pictures, for a script to read.
+    const plain = record.findings.map(({ picture: _picture, ...finding }) => finding);
+    writeFileSync(join(folder, 'findings.json'), JSON.stringify(plain, null, 2));
+    return { folder, findings: record.findings };
+  } finally {
+    await Promise.all(contexts.map((context) => context.close()));
+  }
+}

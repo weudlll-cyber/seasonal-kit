@@ -7,9 +7,15 @@ applies it.
 
 ## [Unreleased]
 
-Proof by a played match (owner decisions of 2026-12-12, K171). Docs; no visible change in the games.
+## [0.61.0] - 2026-12-12
+
+Proof by a played match (owner decisions of 2026-12-12, K171, K172): the rule, and its tool sk-play. No visible
+change in the games.
 
 ### Changed
+
+- **The probe's text-size rule measures in one style pass** (`src/testing/probeText.ts`): the same findings; on a
+  large page the rule took about 330 ms a pass and now 60 to 100 ms.
 
 - **K169's "compute, do not look" is now "compute and look"**: numbers say whether a rule holds, a person looking at
   the full-size picture says whether it makes sense.
@@ -23,6 +29,11 @@ Proof by a played match (owner decisions of 2026-12-12, K171). Docs; no visible 
 
 ### Added
 
+- **sk-play** (`playMatch`, `PLAY_DAY`, `PLAY_NIGHT` in `@seasonal/kit/testing`; `src/testing/play*.ts`): a game's
+  demo match played in every role and window and watched all the way through, the probe every 5 seconds and at every
+  change of phase, one self-contained picture page (HANDBOOK "The played match").
+- **A reusable workflow `.github/workflows/play.yml`**: the nightly windows on a game's schedule, report only, the
+  pictures kept one day.
 - DELIVERY: the delivery records of v0.60.4 and v0.60.6.
 - BACKLOG 165 (parts without a stop point), 166 (the sweep does not reach played states); 158 notes Bingo's fix of the
   drum stall at its cause.
@@ -30,7 +41,8 @@ Proof by a played match (owner decisions of 2026-12-12, K171). Docs; no visible 
 ### Migration, per game
 
 - **Every game:** take "A played match proves it" and the stop-point rule into its `CLAUDE.md` and check sheet; write
-  the demo match with the hard cases.
+  the demo match with the hard cases and its start button on the test server, the play script, `data-sk-motion` on
+  moving parts and the nightly call.
 
 ## [0.60.6] - 2026-12-12
 
@@ -3667,7 +3679,12 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.60.2...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.61.0...HEAD
+[0.61.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.60.6...v0.61.0
+[0.60.6]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.60.5...v0.60.6
+[0.60.5]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.60.4...v0.60.5
+[0.60.4]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.60.3...v0.60.4
+[0.60.3]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.60.2...v0.60.3
 [0.60.2]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.60.1...v0.60.2
 [0.60.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.60.0...v0.60.1
 [0.60.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.59.0...v0.60.0

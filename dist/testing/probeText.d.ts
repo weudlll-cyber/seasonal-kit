@@ -27,16 +27,19 @@
  */
 import type { Base } from './probeBase.js';
 declare function kitSizes(): string;
-declare function sizeIn(parent: Element, name: string): number;
-declare function textTokens(parent?: Element): number[];
-declare function barScale(parent: Element): number;
-declare function allowedSizes(el: Element, tokens: readonly number[], bar?: number): number[];
+declare function resolved(asks: readonly (readonly [Element, string])[]): number[];
+declare function hasTokens(parent: Element): boolean;
+declare function inParents(parents: readonly Element[]): Map<Element, {
+    tokens: number[];
+    bar: number;
+}>;
+declare function allowedSizes(el: Element, tokens: readonly number[], bar: number, floors: readonly number[]): number[];
 declare function offScaleText(b: Base, meant?: readonly string[]): string[];
 export declare const TEXT: {
     kitSizes: typeof kitSizes;
-    sizeIn: typeof sizeIn;
-    textTokens: typeof textTokens;
-    barScale: typeof barScale;
+    resolved: typeof resolved;
+    hasTokens: typeof hasTokens;
+    inParents: typeof inParents;
     allowedSizes: typeof allowedSizes;
     offScaleText: typeof offScaleText;
 };

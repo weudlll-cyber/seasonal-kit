@@ -28,8 +28,9 @@ const MOST_PARTS = 256;
 // The units of the parted walk this process has handed in so far, over every sweep call.
 let counted = 0;
 
-// The units of part `text`, in the order of the walk.
-export function shardUnits<U>(units: readonly U[], text: string | undefined): readonly U[] {
+// The units of part `text`, the first of them counted as number `first`; all of them where no part is
+// named. Without a count of its own: ./playWindows splits its windows with it (since v0.61.0).
+export function partOf<U>(units: readonly U[], text: string | undefined, first = 0): readonly U[] {
   if (text === undefined || text === '') return units;
   const match = SHARD.exec(text);
   const part = Number(match?.[1]);
@@ -39,7 +40,13 @@ export function shardUnits<U>(units: readonly U[], text: string | undefined): re
       `the sweep part "${text}" is not i/n with 1 <= i <= n <= ${String(MOST_PARTS)}`,
     );
   }
-  const first = counted;
-  counted += units.length;
   return units.filter((_unit, index) => (first + index) % parts === part - 1);
+}
+
+// The units of part `text`, in the order of the walk, counted over every call of the process.
+export function shardUnits<U>(units: readonly U[], text: string | undefined): readonly U[] {
+  const found = partOf(units, text, counted);
+  // A walk that is not parted is not counted.
+  if (text !== undefined && text !== '') counted += units.length;
+  return found;
 }

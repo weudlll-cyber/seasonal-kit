@@ -1212,3 +1212,24 @@ crosses the visible bottom. Page scroll is 0 px everywhere a fit root exists. Th
 - A game's lockfile pins the commit, not just the tag. A tag moved after the fact would not reach
   a game unnoticed: the integrity hash would no longer match. Tags are never moved
   (docs/RELEASING.md).
+
+## v0.60.4, with pnpm and npm (2026-12-12, the tag itself)
+
+Recorded with v0.61.0. Two scratch consumers, one with pnpm 12.14.0 and one with npm 11.19.0, both with
+`ignore-scripts=true`, installed `#v0.60.4` (merge `ec3fdd6`) with React 19.3.1, Vite 8.4.1, TypeScript 5.9.3,
+`@types/react` 19.3.3, `@types/node` 22.20.7 and `@playwright/test` 1.65.2 (npm: no `ERESOLVE`) and ran a script
+against the installed package: the version is 0.60.4; `dist/testing/probeSign.js` and `.d.ts` exist;
+`dist/scrollMore.js` writes the edge mark; `css/scroll-box.css` draws the strip as the box's border with
+`box-sizing: border-box` and shows the words by `data-sk-edge`; the probe declares `signWords`. A `tsc` typecheck of
+`Probe['signWords']`, `signOverlaps` and `signJumps` passed in both. Both passed (on Windows) and were deleted
+afterwards. CI (run 48935941357) was green on the merge commit.
+
+## v0.60.6, with pnpm and npm (2026-12-12, the tag itself)
+
+Recorded with v0.61.0. Two scratch consumers, one with pnpm 12.14.0 and one with npm 11.19.0, both with
+`ignore-scripts=true`, installed `#v0.60.6` (merge `3ee61a1`) with the same peers and tools (npm: no `ERESOLVE`) and
+ran a script against the installed package: the version is 0.60.6; `css/scroll-box.css` has
+`--sk-scroll-fade-height` on `:root`; `dist/testing/sweep.d.ts` declares `advanceClockMs`;
+`dist/testing/compareCapture.js` moves the clock (`instantAfter`); `dist/testing/probeRules.js` has
+`endsInEllipsis`. A `tsc` typecheck of `SweepScreen['advanceClockMs']` passed in both. Both passed (on Windows) and
+were deleted afterwards. CI (run 49021891752) and CodeQL (49021891699) were green on the merge commit.

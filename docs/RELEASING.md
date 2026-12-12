@@ -29,10 +29,18 @@ it reports in the same push. It is not a hook: the pre-commit hook stays fast an
 2. Before a minor or major version, a security pass ([security-pass.md](security-pass.md)).
 3. Open the PR. Every required check must be green: `verify`, `osv-scanner`, `gitleaks`, `docs`,
    `analyze` (CodeQL), `showcase` (DECISIONS K19).
-4. With the owner's approval, merge with a merge commit (`gh pr merge --merge --delete-branch`),
+4. **A release that can alter a screen is proven in the games before it is tagged** (K171):
+   each game that uses the changed part plays its demo match on the release branch (HANDBOOK "A
+   played match proves it"). A docs-only or tool-only release is exempt; the PR says which.
+5. **The delivery proof**, in the release's own PR (K171): two scratch consumers outside every
+   repository, one installed with pnpm and one with npm (whose peer check is strict), with
+   `ignore-scripts=true`, install the branch's last code commit (`#<sha>`), typecheck and test what
+   the version added, and are deleted afterwards. The npm one takes a later patch of a peer than
+   the kit's own where there is one. Record both in [DELIVERY.md](DELIVERY.md).
+6. With the owner's approval, merge with a merge commit (`gh pr merge --merge --delete-branch`),
    so the tag sits on a commit of `master`. Then delete the local branch too; only `master` stays
    on origin.
-5. Tag the merge commit and push the tag:
+7. Tag the merge commit and push the tag:
 
    ```sh
    git fetch origin
@@ -42,8 +50,7 @@ it reports in the same push. It is not a hook: the pre-commit hook stays fast an
 
    The tag's line in [TAGS.md](TAGS.md) is written in the release's own pull request (since
    v0.56.0, owner decision 2026-12-07: no second pull request only for it), its commit given as
-   "merge of #N"; the tag names the hash. The delivery record (step 7) goes into the next
-   release's pull request.
+   "merge of #N"; the tag names the hash.
 
    Attach the ops bundle to the tag's GitHub release (since v0.48.0, docs/OPERATIONS.md "The ops
    bundle"): build it on the tag, check that the checksum is the one the PR's tests used, and
@@ -54,14 +61,9 @@ it reports in the same push. It is not a hook: the pre-commit hook stays fast an
    gh release create vX.Y.Z --verify-tag --title "vX.Y.Z" --notes "<one line>"      <folder>/seasonal-kit-ops-vX.Y.Z.tar.gz <folder>/seasonal-kit-ops-vX.Y.Z.tar.gz.sha256
    ```
 
-6. Check CI and CodeQL on the merge commit (`gh run list -R weudlll-cyber/seasonal-kit --branch
+8. Check CI and CodeQL on the merge commit (`gh run list -R weudlll-cyber/seasonal-kit --branch
 master`). Check that `git ls-remote origin` lists only `master` and the tags (and, during an
    unattended night, its sheet branch until the sheet's PR merges).
-7. Prove the delivery on the tag: a scratch consumer outside every repository, with
-   `ignore-scripts=true`, installs `#vX.Y.Z`, typechecks and tests what the version added, and is
-   deleted afterwards. Since v0.11.1 there are two, one installed with pnpm and one with npm
-   (whose peer check is strict), the npm one on a later patch of a peer than the kit's own.
-   Record both in [DELIVERY.md](DELIVERY.md).
 
 The one tag not on a merge commit is v0.0.1, the delivery probe on the root commit (07a8484),
 cut before master was protected.

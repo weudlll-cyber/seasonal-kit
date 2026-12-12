@@ -7,6 +7,31 @@ applies it.
 
 ## [Unreleased]
 
+Proof by a played match (owner decisions of 2026-12-12, K171). Docs; no visible change in the games.
+
+### Changed
+
+- **K169's "compute, do not look" is now "compute and look"**: numbers say whether a rule holds, a person looking at
+  the full-size picture says whether it makes sense.
+- **A change that can alter a screen is proven by one played demo match** (HANDBOOK "A played match proves it"):
+  animations on, every role, three windows, the hard cases forced, the probe following the whole match, pictures looked
+  at by the author and then the planner. The full sweep runs only at night; only the last run's pictures are kept.
+- **Every rule that lets a part shrink or grow states where it stops** (HANDBOOK "Where a part stops shrinking or
+  growing", with the kit's rules; four without a stop point are BACKLOG 165).
+- **Releasing** (RELEASING.md): a release that can alter a screen is proven in each game before it is tagged; the
+  delivery proof runs on the branch and is recorded in the release's own PR.
+
+### Added
+
+- DELIVERY: the delivery records of v0.60.4 and v0.60.6.
+- BACKLOG 165 (parts without a stop point), 166 (the sweep does not reach played states); 158 notes Bingo's fix of the
+  drum stall at its cause.
+
+### Migration, per game
+
+- **Every game:** take "A played match proves it" and the stop-point rule into its `CLAUDE.md` and check sheet; write
+  the demo match with the hard cases.
+
 ## [0.60.6] - 2026-12-12
 
 Findings of Cases and Bingo on v0.60.5: tools and one variable. No visible change in the games, no change to any size;

@@ -18,7 +18,7 @@ Everything in this repository is English: code, comments, commit messages, docs.
   read-only from here: read committed state with `git fetch` and `git show origin/<branch>:<path>`,
   never check out or write there. Something there that looks wrong is reported, not changed.
 - Five working principles apply on every topic (docs/HANDBOOK.md "Working principles", K169): one
-  solution for everyone, the goal in numbers first, compute do not look, cause before fix, done
+  solution for everyone, the goal in numbers first, compute and look, cause before fix, done
   means frozen. Read them with the handbook before a task; a need only this repository's game
   has is reported as a "Kit finding", not built around.
 - Planning for the kit happens in the Seasonal Entertainment planning chat (DECISIONS K25); the
@@ -86,8 +86,9 @@ And:
   it is not a hook.
 - Long logs (an install, a delivery proof, CI job logs) go to a file under `logs/` (git-ignored);
   read only the failing part (grep or tail), never the whole log.
-- Screenshots are taken for the owner, not for checking: check with assertions, and open an image
-  yourself only when an assertion cannot decide it. The showcase's `showcase/screens/` is
+- A change that can alter a screen is also looked at: its pictures at full size, by the author,
+  before the owner tests (K171). Elsewhere check with assertions, and open an image only when an
+  assertion cannot decide it. The showcase's `showcase/screens/` is
   git-ignored and never committed.
 - When waiting for CI, use one blocking command (`gh pr checks <n> --watch`, or `gh run watch <id>`
   with its output in a file), not by polling.

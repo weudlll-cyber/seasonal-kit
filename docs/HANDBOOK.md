@@ -22,9 +22,11 @@ own, every own solution broke at another size, and fixes were piled on symptoms:
 2. **The goal in numbers first.** A recurring topic first gets a measurable target the owner
    sets (for example: text at least 14 px; the docked strip 100 to 190 px; fits from 1024 x 600
    up). Then it is built, and everyone measures against the same target.
-3. **Compute, do not look.** A solution holds by construction. The kit proves it once, with
-   seeded samples and the hard cases; a project only checks that it uses the solution. Ever
-   longer scans of cases are not a fix.
+3. **Compute and look** (amended 2026-12-12, K171). A solution holds by construction: numbers
+   say whether a rule holds. The kit proves it once, with seeded samples and the hard cases; a
+   project checks that it uses the solution. A person looking at the full-size picture says
+   whether it makes sense, and a green measurement never replaces that look ("A played match
+   proves it" below). Ever longer scans of cases are not a fix.
 4. **Cause before fix.** A finding is traced to its cause before anything changes; the same
    symptom is not patched in several places.
 5. **Done means frozen.** When the target is met and the owner has seen it, the topic is frozen:
@@ -35,6 +37,35 @@ The first application is the fit: no game-own size rule ([K155](DECISIONS.md)), 
 ([K168](DECISIONS.md), "A screen meant to fit" below). Enforced by review
 (`docs/code-review-checklist.md`) and by the working rule in `CLAUDE.md`; a test cannot say
 whether a need was solved twice.
+
+### Where a part stops shrinking or growing (K171)
+
+Every rule that lets a part shrink or grow (a fit, a floor, a strip, a dock, a canvas-like part)
+states the point where it stops: big enough to read as itself, or not shown. A rule without a
+stop point is a defect of the rule. A game states it for each of its own parts; the kit's rules:
+
+| Part                                                      | Shrinks or grows                | Stops at                                                                                                  |
+| --------------------------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Screen fit (`--fit`, `src/fit.ts`)                        | down and up                     | 0.6 to 1.5; at 0.6 and still over, the screen scrolls as a whole (K168)                                   |
+| Scaled text (`--sk-fit-font-size-*`, `css/fit.css`)       | with the fit                    | never under 14 px (display 24 px), never past the next larger size                                        |
+| Rows, badges, targets (`css/fit.css`)                     | floors                          | rows 22 px, badges 14 px, touch targets 44 px (24 px in a dense list)                                     |
+| Game bar, phase strip, app header (`--sk-bar-scale`)      | up only                         | 1 to 1.5                                                                                                  |
+| App header's steps and items (`useHeaderFold`)            | give way                        | step badges: all, the first, none (still read out), then the Menu; the brand never under its longest word |
+| Phone game bar and back link (`css/bar.css`, `shell.css`) | words give way                  | the words are not shown (still read out); the buttons stay 44 px                                          |
+| Phase strip's parts (`css/bar.css`)                       | wrap                            | a part never under its own words; a second row                                                            |
+| Docked chat strip (`--sk-dock-strip-height`, K159)        | a game's choice                 | 100 to 190 px                                                                                             |
+| Call slot (`src/callSlot.ts`)                             | fixed forms                     | 338 x 190, 267 x 100, a 48 px column or bar, 16:9 on a phone; hidden without a call                       |
+| Phone's open chat on a short window (`css/dock.css`)      | shrinks                         | its head, a gap and one line of a message                                                                 |
+| "More below" (`css/scroll-box.css`, K170)                 | strip 1.375rem                  | the words whole in the strip, or not drawn (bottom edge out of view, or no anchor positioning)            |
+| Result's placings and reveal (K138)                       | the reveal gives way first      | header and 3 rows whole; the reveal at least 4rem; then the result scrolls                                |
+| Result headline (`css/frames.css`)                        | two lines, shrinks with the fit | 14 px; shown whole in a head under 16rem                                                                  |
+| Start card (`css/frames-start.css`)                       | with the fit and the window     | icon at least 2.5rem, title at least 16 px                                                                |
+
+**Without a stop point today** (BACKLOG 165): a `.sk-scroll-box`'s own height (it can become a
+sliver), the glossy ball (the phone's small one is about 14 px at a fit of 0.6, with 14 px
+words), the phone's open chat on a tall window (no least height above an on-screen keyboard), and
+the closed chat bar's newest line (ellipsis, it can shrink to nothing). The figure's size is the
+game's own number, so the game states its stop.
 
 ## The first day
 
@@ -124,6 +155,29 @@ piece with its own check" was read as a full check after every piece, and "the f
 on GitHub" does not mean waiting for GitHub after each push. Without an explicit rule a session
 checks too much. **"Done" for a piece means built, pushed and quick-checked.**
 
+### A played match proves it (K171)
+
+Owner decision of 2026-12-12, for the kit and every game. A change that can alter a screen is
+proven by **one played demo match that is watched all the way through and looked at**, not by
+measurements of single screens at chosen moments: a fixed moment is a sample and can miss a fault
+that appears later.
+
+- **The match.** Animations on (reduced motion only as a case of its own), lobby to final result,
+  in every role (player, player out, spectator, host), at 1280 x 630 at 150 %, 1279 x 663 at
+  150 % and 390 x 844, captured as the page really renders there.
+- **The demo match forces the hard cases** instead of hoping for them: every seat taken (about 30
+  players), the longest allowed names, the viewer's own row last so that it is pinned, a full
+  live feed.
+- **The probe follows the whole match:** every 5 seconds and at every change of phase. Every
+  finding comes with its match time and a picture.
+- **Pictures for the eye** at every change of phase and at the end of each phase (when lists are
+  fullest), plus a short frame sequence for anything that moves. Every picture is looked at at
+  full size by the author, then by the planner, before the owner tests.
+- **Only the last run's pictures are kept:** a new run deletes the earlier ones, on GitHub and on
+  the owner's disk. The full sweep runs only at night. (This replaces the rule of 2026-12-10 that
+  the 150 % windows run only nightly.)
+- A docs-only change, or one that cannot alter a screen, needs no match; the report says why.
+
 ### Check tiers (since v0.56.0, K150)
 
 The single source the games and the website follow for what runs where (owner decisions of
@@ -135,7 +189,8 @@ The single source the games and the website follow for what runs where (owner de
    of the touched packages with a quiet reporter (dot); a browser spec only when the change touches
    what that spec checks (a UI text, test id, route, event wording), that one spec in one browser.
    The dependency audit (`pnpm audit --audit-level high`, K132) before a task's first push and after
-   a red security job. **Never a full local run** (`verify`, the whole browser suite, the showcase,
+   a red security job. A change that can alter a screen is also proven by the played demo match
+   above (K171). **Never a full local run** (`verify`, the whole browser suite, the showcase,
    full coverage), unless a GitHub run is red and its log cannot explain why.
 2. **On GitHub, per pull request:** the full `verify`; the browser specs of what changed only (the
    kit's own showcase stays on every pull request, K113); the container image build and scan only
@@ -149,7 +204,8 @@ The single source the games and the website follow for what runs where (owner de
    `not-docs`, `image`, `base`), which the kit's own `ci.yml` uses.
 3. **Nightly:** the whole browser suite (K106), the image build and scan, knip
    (`docs/templates/knip.yml`, report only, K151), the static analysis of `docs/templates/static.yml` (zizmor, actionlint, jscpd, Semgrep's default rules and dependency-cruiser with the game's `.dependency-cruiser.cjs`, each pinned, report only, never on a pull request, since v0.58.0, K165) and the tools that come later (mutation testing: Stryker was not run under 30 minutes on the kit, so it is not in the workflow, BACKLOG 142).
-4. **Before any production release:** everything, including the sweep (in parts, K145), the
+4. **Before any production release:** everything, including the sweep (in parts, K145; the last
+   night's run of the release commit, since the full sweep runs only at night, K171), the
    before/after images for the owner (`sk-compare`, K140) and ZAP (`scan.yml`).
 
 **Sabotage proofs** (break the behaviour once, see the test go red, restore) only for the tests that
@@ -187,6 +243,8 @@ Owner decision of 2026-12-09, for every Seasonal game and the kit: **every repos
 (preview, sign-in as host or player, test rounds, one spec, the sweep, `sk-compare`, screenshots, waiting
 for CI) and met doc references to files that did not exist.
 
+- The sheet of a game has the played demo match (K171): the command, the button that starts the
+  match for the owner, the windows and roles, and where the last run's pictures are.
 - The sheet holds the exact, copyable command for every check and helper the repository uses, one per
   line, no chaining, each with when to use it, what it touches (database, port), its rough duration,
   where its output goes and how to read a failure.
@@ -212,16 +270,16 @@ The kit's own sheet is [HOW-TO-CHECK.md](HOW-TO-CHECK.md).
 A kit adoption, a migration, or a task of many known changes. Its task block says this order in one
 line.
 
-| Rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Enforced by |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| 1. Build all changes first. Between them run only the typecheck, the lint of the touched files and the unit tests of the touched package. Then one round of the real checks, each once: the browser specs that cover the changes, the sweep, a rehearsal where ops changed, the draft PR's CI. A fault is fixed and only what the fix can have changed is checked again.                                                                                                                                                                                        | review      |
-| 2. The sweep runs once, at the end; none before it. It runs in a workflow of its own ([templates/sweep.yml](templates/sweep.yml), K130): started by hand on the branch, and nightly on `master`, never in a push's or a pull request's run. What it finds is fixed together, and only this is checked again: for a colour change, the contrast check of the screens concerned; for a size or spacing change of a shared part (fit, base component, token, shared stylesheet), the screens that show it; for anything else, the one screen. No further full run. | review      |
-| 3. No walks or measurements between the pieces. A walk of its own only for what the sweep cannot check, named with its reason.                                                                                                                                                                                                                                                                                                                                                                                                                                  | review      |
-| 4. The report says how many full runs there were and why. An exemption names its reason: a kit part (`file:line` in the kit) or an owner decision (its number). Anything else is fixed.                                                                                                                                                                                                                                                                                                                                                                         | review      |
-| 5. Line counts (before and after per file, removed, moved out, noticed but left) come once, at the hand-over, for the whole branch against `master`.                                                                                                                                                                                                                                                                                                                                                                                                            | review      |
-| 6. One written report: the night sheet or the branch's report file holds the fixes, exemptions, decisions and kit findings once. The final message gives only the pushed commits, the CI result, the open questions with a proposal, new kit findings and the report's path.                                                                                                                                                                                                                                                                                    | review      |
-| 7. A rehearsal covers only what the change can have altered: first list what changed in those paths (the CHANGELOG and the diff, `file:line`), then rehearse those. Nothing changed there: no rehearsal.                                                                                                                                                                                                                                                                                                                                                        | review      |
-| 8. **A kit adoption makes before/after images and deletes them after the merge** (K140, owner decision of 2026-12-03, every game): `sk-compare` shows what changed visibly, old kit against new, before the game's release goes to the server; the owner looks; after the merge `sk-compare --clean <game>`. An adoption is not done until its report says "comparison folder deleted" (or what is left); `sk-compare --clean <game>` exits 0.                                                                                                                  |
+| Rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Enforced by |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 1. Build all changes first. Between them run only the typecheck, the lint of the touched files and the unit tests of the touched package. Then one round of the real checks, each once: the browser specs that cover the changes, the sweep, a rehearsal where ops changed, the draft PR's CI. A fault is fixed and only what the fix can have changed is checked again.                                                                                                                                                                                                                      | review      |
+| 2. The full sweep runs at night only (K171), never between the pieces. It runs in a workflow of its own ([templates/sweep.yml](templates/sweep.yml), K130): nightly on `master`, never in a push's or a pull request's run (started by hand only for the re-check below). What it finds is fixed together, and only this is checked again: for a colour change, the contrast check of the screens concerned; for a size or spacing change of a shared part (fit, base component, token, shared stylesheet), the screens that show it; for anything else, the one screen. No further full run. | review      |
+| 3. No walks or measurements between the pieces. A walk of its own only for what the sweep cannot check, named with its reason.                                                                                                                                                                                                                                                                                                                                                                                                                                                                | review      |
+| 4. The report says how many full runs there were and why. An exemption names its reason: a kit part (`file:line` in the kit) or an owner decision (its number). Anything else is fixed.                                                                                                                                                                                                                                                                                                                                                                                                       | review      |
+| 5. Line counts (before and after per file, removed, moved out, noticed but left) come once, at the hand-over, for the whole branch against `master`.                                                                                                                                                                                                                                                                                                                                                                                                                                          | review      |
+| 6. One written report: the night sheet or the branch's report file holds the fixes, exemptions, decisions and kit findings once. The final message gives only the pushed commits, the CI result, the open questions with a proposal, new kit findings and the report's path.                                                                                                                                                                                                                                                                                                                  | review      |
+| 7. A rehearsal covers only what the change can have altered: first list what changed in those paths (the CHANGELOG and the diff, `file:line`), then rehearse those. Nothing changed there: no rehearsal.                                                                                                                                                                                                                                                                                                                                                                                      | review      |
+| 8. **A kit adoption makes before/after images and deletes them after the merge** (K140, owner decision of 2026-12-03, every game): `sk-compare` shows what changed visibly, old kit against new, before the game's release goes to the server; the owner looks; after the merge `sk-compare --clean <game>`. An adoption is not done until its report says "comparison folder deleted" (or what is left); `sk-compare --clean <game>` exits 0.                                                                                                                                                |
 
 ### Before/after images of a kit adoption (K140)
 
@@ -539,7 +597,7 @@ sweep can be walked in parts that run side by side:
 | CI cancels a run that a newer push to the same work branch has replaced (`concurrency` with `cancel-in-progress` except on `master`), as the kit, Bingo Royale, Mini Games and Seasonal Cases do.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `ci.yml`                                                                                                                  |
 | Never re-run a check on an unchanged tree.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | review                                                                                                                    |
 | **A game's full browser suite runs nightly** (`schedule`) and on `workflow_dispatch`, not on every pull request (K106). A pull request runs the unit tests, the static checks and the browser specs of what it changed. A red nightly run is fixed before the next merge. The kit's own browser specs keep running on every pull request (K113): they take about two minutes and a kit defect reaches every game.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | the game's workflows (`browsers.yml` in Mini Games and Cases); the kit's `ci.yml`; review                                 |
-| Long logs (an install, a delivery proof, CI job logs) go to a git-ignored folder (the kit's `logs/`, Bingo's `reports/logs/`) and only the failing part is read. Screenshots are for the owner, not for checking: check with assertions. When it waits for CI, with one blocking command (`gh pr checks <n> --watch`, `gh run watch <id>`), not by polling. Read large files by searching first. A flaky test is fixed at its cause the first time it flakes.                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `.gitignore` (the folders); CLAUDE.md "Working cheaply"; review for the rest: reading and waiting habits cannot be tested |
+| Long logs (an install, a delivery proof, CI job logs) go to a git-ignored folder (the kit's `logs/`, Bingo's `reports/logs/`) and only the failing part is read. Pictures of a change that can alter a screen are looked at at full size (K171); elsewhere, check with assertions. When it waits for CI, with one blocking command (`gh pr checks <n> --watch`, `gh run watch <id>`), not by polling. Read large files by searching first. A flaky test is fixed at its cause the first time it flakes.                                                                                                                                                                                                                                                                                                                                                                                                        | `.gitignore` (the folders); CLAUDE.md "Working cheaply"; review for the rest: reading and waiting habits cannot be tested |
 
 ## The repository and the kit
 

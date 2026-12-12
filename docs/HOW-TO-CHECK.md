@@ -255,7 +255,7 @@ A one-off script that drives Playwright by hand (a debugging page) must live ins
 `dist/`, the PR, `gh pr merge --merge --delete-branch` with the owner's approval, the annotated tag on the
 merge commit (`git tag -a vX.Y.Z <merge commit> -m "vX.Y.Z: <one line>"`, `git push origin vX.Y.Z`), the
 ops bundle (`bash scripts/ops-bundle.sh vX.Y.Z <folder>`) attached with `gh release create`, CI and
-CodeQL on the merge commit, and the delivery proof (DELIVERY.md). Not yet verified as a whole.
+CodeQL on the merge commit. The delivery proof (DELIVERY.md) runs before the merge, on the branch (K171). Not yet verified as a whole.
 
 **Only `master` is left on origin** after a merge:
 

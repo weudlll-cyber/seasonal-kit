@@ -121,6 +121,11 @@ as its journeys do (`e2e/helpers.ts`). Mini Games has none: a Quick Test on its 
 preview:website`; in the clone move the ports 3965 and 4410, take out `startDevPostgres()`, and set `DATABASE_URL`
 to a scratch PostgreSQL, so an owner's preview and its `smg_preview` database stay untouched). Run one game at a
 time: beside a running match the preview's server did not answer within its 90 s. Verified 2026-12-13.
+Measuring list rows in a running game: a row still rising or gliding reads as cut, so switch animations and
+transitions off while measuring. To find a box that two parties keep scrolling, count its `scroll` events while
+nothing changes, and leave your own walk's scrolls out. A picture page of a long match is over GitHub's 100 MB a
+file (Bingo: 406 MB): write its pictures out as files beside the HTML and push them on an orphan branch
+`shots/<date>-<topic>` from a repository of its own in the scratch folder. Verified 2026-12-13.
 
 **The three games' sweeps against the kit branch (before a release that changes the fit or the probe; owner decision
 of 2026-12-11)**

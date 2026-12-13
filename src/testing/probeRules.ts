@@ -31,11 +31,10 @@
  *                 kit (findings of Mini Games, Cases and Bingo at v0.34.0). The small controls are
  *                 ./probeTargets since v0.39.0.
  */
-import type { Base, Rect } from './probeBase.js';
+import type { Base, Rect, Steps } from './probeBase.js';
 
-// Two selectors of an intended overlap (./probe `IntendedOverlap` carries the decision too).
 export interface Meant {
-  readonly control: string;
+  readonly control: string; // two selectors of an intended overlap (./probe has the decision too)
   readonly over: string;
 }
 
@@ -72,21 +71,25 @@ function isCut(b: Base, el: Element, boxes: Rect[]): boolean {
 }
 
 // Every element whose own text a hard clip cuts.
-function cutText(b: Base): string[] {
-  return [...document.body.querySelectorAll('*')].flatMap((el) => {
+function* cutText(b: Base): Steps<string[]> {
+  const found: string[] = [];
+  for (const el of document.body.querySelectorAll('*')) {
+    yield;
     // Its own text first: most elements have none, and `shown` walks up the tree.
     const boxes = b.textBoxes(el);
-    return boxes.length > 0 && b.shown(el) && isCut(b, el, boxes)
-      ? [b.marked(el, b.nameOf(el))]
-      : [];
-  });
+    if (boxes.length > 0 && b.shown(el) && isCut(b, el, boxes)) {
+      found.push(b.marked(el, b.nameOf(el)));
+    }
+  }
+  return found;
 }
 
 // The outermost of the boxes that `past` names, each with where it reaches.
-function outermost(b: Base, past: (el: Element, r: DOMRect) => string | null): string[] {
+function* outermost(b: Base, past: (el: Element, r: DOMRect) => string | null): Steps<string[]> {
   const marked = new Set<Element>();
   const out: string[] = [];
   for (const el of document.body.querySelectorAll('*')) {
+    yield;
     // What runs on inside one of the kit's ellipses is hidden by it: only the ellipsis box
     // itself can lie outside.
     if (el.parentElement !== null && el.parentElement.closest(kitEllipses()) !== null) continue;
@@ -104,7 +107,7 @@ function outermost(b: Base, past: (el: Element, r: DOMRect) => string | null): s
   return out;
 }
 
-function wideBoxes(b: Base, width: number): string[] {
+function wideBoxes(b: Base, width: number): Steps<string[]> {
   return outermost(b, (_el, r) =>
     r.right <= width + 1 && r.left >= -1
       ? null
@@ -113,7 +116,7 @@ function wideBoxes(b: Base, width: number): string[] {
 }
 
 // A box lying across the top or the bottom edge; one wholly outside is put away on purpose.
-function edgeBoxes(b: Base, height: number): string[] {
+function edgeBoxes(b: Base, height: number): Steps<string[]> {
   const page = document.scrollingElement ?? document.documentElement;
   const still = page.scrollHeight <= height + 1;
   return outermost(b, (el, r) => {
@@ -165,14 +168,17 @@ function overlapOf(b: Base, control: Element, meant: readonly Meant[]): Element 
   return null;
 }
 
-function overlaps(b: Base, meant: readonly Meant[]): string[] {
-  return b.controls().flatMap((control) => {
-    if (!b.shown(control) || b.inText(control)) return [];
+function* overlaps(b: Base, meant: readonly Meant[]): Steps<string[]> {
+  const found: string[] = [];
+  for (const control of b.controls()) {
+    yield;
+    if (!b.shown(control) || b.inText(control)) continue;
     const other = overlapOf(b, control, meant);
-    return other === null
-      ? []
-      : [b.marked(control, `${b.nameOf(control)} over ${b.nameOf(other)}`)];
-  });
+    if (other !== null) {
+      found.push(b.marked(control, `${b.nameOf(control)} over ${b.nameOf(other)}`));
+    }
+  }
+  return found;
 }
 
 // What a scrolling box's sticky ::before or ::after takes of its visible area: a strip at the

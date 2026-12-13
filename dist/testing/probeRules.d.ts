@@ -31,7 +31,7 @@
  *                 kit (findings of Mini Games, Cases and Bingo at v0.34.0). The small controls are
  *                 ./probeTargets since v0.39.0.
  */
-import type { Base, Rect } from './probeBase.js';
+import type { Base, Rect, Steps } from './probeBase.js';
 export interface Meant {
     readonly control: string;
     readonly over: string;
@@ -39,15 +39,15 @@ export interface Meant {
 declare function kitEllipses(): string;
 declare function endsInEllipsis(el: Element): boolean;
 declare function isCut(b: Base, el: Element, boxes: Rect[]): boolean;
-declare function cutText(b: Base): string[];
-declare function outermost(b: Base, past: (el: Element, r: DOMRect) => string | null): string[];
-declare function wideBoxes(b: Base, width: number): string[];
-declare function edgeBoxes(b: Base, height: number): string[];
+declare function cutText(b: Base): Steps<string[]>;
+declare function outermost(b: Base, past: (el: Element, r: DOMRect) => string | null): Steps<string[]>;
+declare function wideBoxes(b: Base, width: number): Steps<string[]>;
+declare function edgeBoxes(b: Base, height: number): Steps<string[]>;
 declare function inFlow(el: Element): boolean;
 declare function crosses(b: Base, one: Rect, two: Rect): boolean;
 declare function isMeant(meant: readonly Meant[], control: Element, other: Element): boolean;
 declare function overlapOf(b: Base, control: Element, meant: readonly Meant[]): Element | null;
-declare function overlaps(b: Base, meant: readonly Meant[]): string[];
+declare function overlaps(b: Base, meant: readonly Meant[]): Steps<string[]>;
 declare function stickyStrip(b: Base, box: Element, pseudo: string): Rect | null;
 declare function underSign(b: Base, el: Element, seen: Rect): boolean;
 declare function paintedOver(el: Element, box: Rect): boolean;

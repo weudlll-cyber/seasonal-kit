@@ -19,13 +19,13 @@
  * Source:         ./probeRules, moved here (v0.39.0); the neighbours' fix from Bingo Royale's
  *                 report on v0.38.0.
  */
-import type { Base } from './probeBase.js';
+import type { Base, Steps } from './probeBase.js';
 declare function seenTogether(b: Base, one: Element, other: Element): boolean;
 declare function denseEnough(b: Base, el: Element, r: DOMRect): boolean;
 declare function missingStyle(el: Element): string;
 declare function declared(el: Element, target: Element, r: DOMRect, meant: readonly string[]): boolean;
 declare function partlySeen(b: Base, el: Element, r: DOMRect): boolean;
-declare function smallTargets(b: Base, least: number, meant?: readonly string[]): string[];
+declare function smallTargets(b: Base, least: number, meant?: readonly string[]): Steps<string[]>;
 export declare const TARGETS: {
     seenTogether: typeof seenTogether;
     denseEnough: typeof denseEnough;

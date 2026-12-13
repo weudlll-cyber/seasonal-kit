@@ -31,10 +31,11 @@
  *                   a phone, a smaller window and a larger font may scroll;
  *                 - `fixedOverlaps` (since v0.60.3, K168): two fixed parts of a fitted root whose boxes
  *                   overlap by more than 1 px (./probeFixed);
- *                 - `signOverlaps`, `signJumps`, `signWords` (since v0.60.4, K170): content that lies under the
- *                   "More below" sign's box at rest, half way or at the end of the scroll, a box whose outer
- *                   height changes when the sign's marks flip, and words that lie outside the box's bottom
- *                   strip or outside what of the box shows (./probeSign);
+ *                 - `signOverlaps`, `signJumps`, `signWords` (since v0.60.4, K170): a box's own content
+ *                   that lies under its "More below" sign's strip (an overlay from outside is not, since
+ *                   v0.63.0), a box whose outer height changes when the sign's marks flip, and words that
+ *                   lie outside the box's bottom strip or outside what of the box shows (./probeSign);
+ *                   the probe scrolls nothing (since v0.63.0);
  *                 - `moving` (since v0.60.3): set by `probe` itself, which waits up to 2 s for every
  *                   animation and transition that ends before it measures (a list gliding to new places
  *                   is not overlapping), and says so here where something still ran;
@@ -58,7 +59,7 @@
  *                 cells stay in the game.
  */
 import type { Page } from '@playwright/test';
-import { type Base } from './probeBase.js';
+import { type Base, type Steps } from './probeBase.js';
 import { type Clipped } from './probeClipped.js';
 import { type Fixed } from './probeFixed.js';
 import { type Sign } from './probeSign.js';
@@ -84,7 +85,7 @@ export interface Probe {
 }
 export type Found = Omit<Probe, 'moving'>;
 export type Checks = {
-    readonly [Name in keyof Found]: () => Found[Name];
+    readonly [Name in keyof Found]: () => Found[Name] | Steps<Found[Name]>;
 };
 type InPage = Rules & Targets & Text & Fixed & Sign & Clipped;
 export interface IntendedOverlap extends Meant {
@@ -102,6 +103,7 @@ export interface ProbeDeclarations {
 export interface Declared extends ProbeDeclarations {
     readonly overlaps?: readonly Meant[];
 }
+export declare function finished<T>(value: T | Steps<T>): T;
 export declare function checksOf(targetPx: number, b: Base, r: InPage, declared: Declared): Checks;
 export declare function runProbe(targetPx: number, b?: Base, r?: InPage, declared?: Declared): Found;
 export declare function inPage(call: string): string;

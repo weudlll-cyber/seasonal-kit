@@ -19,7 +19,7 @@
  * Source:         ./probeRules, moved here (v0.39.0); the neighbours' fix from Bingo Royale's
  *                 report on v0.38.0.
  */
-import type { Base, Rect } from './probeBase.js';
+import type { Base, Rect, Steps } from './probeBase.js';
 
 // True when two controls can be seen at the same time: neither hidden or scrolled out of its
 // box, and both in the window or both past it (they come into it together).
@@ -79,19 +79,22 @@ function partlySeen(b: Base, el: Element, r: DOMRect): boolean {
   );
 }
 
-function smallTargets(b: Base, least: number, meant: readonly string[] = []): string[] {
-  return b.controls().flatMap((el) => {
+function* smallTargets(b: Base, least: number, meant: readonly string[] = []): Steps<string[]> {
+  const found: string[] = [];
+  for (const el of b.controls()) {
+    yield;
     const boxed = el.matches('input[type=checkbox], input[type=radio]');
     const target = (boxed ? el.closest('label') : null) ?? el;
     // Its size first: most controls are large enough, and seeing one walks up the tree.
     const r = target.getBoundingClientRect();
-    if (Math.min(r.width, r.height) >= least - 0.5) return [];
-    if (!b.shown(target) || b.inText(el) || partlySeen(b, target, r)) return [];
-    if (denseEnough(b, target, r)) return [];
-    if (declared(el, target, r, meant)) return [];
+    if (Math.min(r.width, r.height) >= least - 0.5) continue;
+    if (!b.shown(target) || b.inText(el) || partlySeen(b, target, r)) continue;
+    if (denseEnough(b, target, r)) continue;
+    if (declared(el, target, r, meant)) continue;
     const size = `${String(Math.round(r.width))}x${String(Math.round(r.height))}`;
-    return [b.marked(target, `${b.nameOf(target)} ${size}${missingStyle(target)}`)];
-  });
+    found.push(b.marked(target, `${b.nameOf(target)} ${size}${missingStyle(target)}`));
+  }
+  return found;
 }
 
 // The rules as one object, in the order the page defines them.

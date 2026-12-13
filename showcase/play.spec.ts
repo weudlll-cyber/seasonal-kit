@@ -148,13 +148,15 @@ test('a fake match is followed to its end and every finding and picture reported
     'player 390x844',
   ]);
   for (const found of cut) {
-    expect(found.at).toBeGreaterThanOrEqual(FAULT_MS - 200);
+    // A finding carries the time its pass began, and a pass lets the page go on between its parts: the
+    // line may come while it runs.
+    expect(found.at).toBeGreaterThanOrEqual(FAULT_MS - PROBE_MS);
     // Within one probe's gap of its time, and the time a pass and the pictures of four viewers
     // take on a busy machine.
     expect(found.at).toBeLessThanOrEqual(FAULT_MS + PROBE_MS + 3000);
   }
   expect(result.findings.filter((f) => f.kind === 'match').map((f) => f.what)).toEqual([]);
-  // The probe scrolls a scrolling box to look under its sign, and puts it back.
+  // The probe scrolls nothing: the box stands where the match had it in every look.
   expect([...scrolled]).toEqual([20]);
   await checkReport(page);
 });

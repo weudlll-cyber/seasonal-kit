@@ -17,11 +17,11 @@
 import type { Page } from '@playwright/test';
 import type { Seen, Viewer } from './playLoop.js';
 import { type Found, type IntendedOverlap, type ProbeDeclarations } from './probe.js';
-import type { Base } from './probeBase.js';
+import type { Base, Steps } from './probeBase.js';
 export interface PlayDeclared extends ProbeDeclarations {
     readonly overlaps?: readonly IntendedOverlap[];
 }
-export declare function scrollbars(b: Base): string[];
+export declare function scrollbars(b: Base): Steps<string[]>;
 export declare function passSource(declared: string): string;
 interface Pass {
     readonly found: Found;

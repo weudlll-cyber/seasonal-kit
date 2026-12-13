@@ -250,8 +250,9 @@ jobs:
 
 **What a run does.** The probe (the sweep's, without its wait for motion) runs before the start, at
 every change of phase and every 5 seconds; a finding seen only while something moved says so. Its
-checks run in slices with the page free between them, so a pass does not stall the match it
-measures. A page or box scrollbar is noted. A finding is kept once per role, window, kind and place, with its match
+checks run in slices with the page free between them, inside a check that goes through many elements
+too (since v0.63.0), so a pass does not stall the match it measures. It scrolls no list (since
+v0.63.0), so every picture is the page as the player sees it. A page or box scrollbar is noted. A finding is kept once per role, window, kind and place, with its match
 time and a full-size picture. Pictures are taken at every change of phase and at the end of each
 phase (the last one before the change, at most about a second earlier). The page lists the findings
 first, then the pictures by phase, role and window, and says what the probe cost: the longest

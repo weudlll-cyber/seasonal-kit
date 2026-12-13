@@ -53,23 +53,26 @@ function partlySeen(b, el, r) {
         r.bottom - seen.bottom > 0.5 ||
         r.right - seen.right > 0.5);
 }
-function smallTargets(b, least, meant = []) {
-    return b.controls().flatMap((el) => {
+function* smallTargets(b, least, meant = []) {
+    const found = [];
+    for (const el of b.controls()) {
+        yield;
         const boxed = el.matches('input[type=checkbox], input[type=radio]');
         const target = (boxed ? el.closest('label') : null) ?? el;
         // Its size first: most controls are large enough, and seeing one walks up the tree.
         const r = target.getBoundingClientRect();
         if (Math.min(r.width, r.height) >= least - 0.5)
-            return [];
+            continue;
         if (!b.shown(target) || b.inText(el) || partlySeen(b, target, r))
-            return [];
+            continue;
         if (denseEnough(b, target, r))
-            return [];
+            continue;
         if (declared(el, target, r, meant))
-            return [];
+            continue;
         const size = `${String(Math.round(r.width))}x${String(Math.round(r.height))}`;
-        return [b.marked(target, `${b.nameOf(target)} ${size}${missingStyle(target)}`)];
-    });
+        found.push(b.marked(target, `${b.nameOf(target)} ${size}${missingStyle(target)}`));
+    }
+    return found;
 }
 // The rules as one object, in the order the page defines them.
 export const TARGETS = {

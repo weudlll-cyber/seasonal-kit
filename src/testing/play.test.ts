@@ -24,6 +24,7 @@ import type { PlayRecord } from './playLoop.js';
 import { costLine, playPage, playSummary } from './playPage.js';
 import { findingsOf, scrollbars } from './playProbe.js';
 import { PLAY_DAY, PLAY_NIGHT, playWindows, windowName } from './playWindows.js';
+import { finished } from './probe.js';
 import { BASE } from './probeBase.js';
 
 let base = '';
@@ -139,7 +140,7 @@ describe('the page’s own part', () => {
     const list = document.querySelector('ul') as HTMLElement;
     Object.defineProperty(list, 'scrollHeight', { value: 200 });
     Object.defineProperty(list, 'clientHeight', { value: 100 });
-    const found = scrollbars({ ...BASE, shown: () => true });
+    const found = finished(scrollbars({ ...BASE, shown: () => true }));
     expect(found).toEqual(['[feed] ul has a scrollbar']);
   });
 

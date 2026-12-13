@@ -83,15 +83,23 @@ function allowedSizes(el, tokens, bar, floors) {
         ...scales.map((_, i) => Math.max(scaled[(i + 1) * tokens.length - 1] ?? 0, floors[1] ?? 0)),
     ];
 }
-function offScaleText(b, meant = []) {
+// The HTML elements with text of their own that a reader sees, `own` and what it holds left out.
+function* seenTexts(b, own) {
+    const texts = [];
+    for (const el of document.body.querySelectorAll('*')) {
+        yield;
+        const html = el.namespaceURI === 'http://www.w3.org/1999/xhtml' && el.closest(own) === null;
+        if (html && b.textBoxes(el).length > 0 && b.shown(el))
+            texts.push(el);
+    }
+    return texts;
+}
+function* offScaleText(b, meant = []) {
     if (!hasTokens(document.body))
         return [];
     // The kit's own parts and a game's declared ones, with what they hold.
     const own = [kitSizes(), ...meant].join(', ');
-    const texts = [...document.body.querySelectorAll('*')].filter((el) => el.namespaceURI === 'http://www.w3.org/1999/xhtml' &&
-        el.closest(own) === null &&
-        b.textBoxes(el).length > 0 &&
-        b.shown(el));
+    const texts = yield* seenTexts(b, own);
     const parentOf = (el) => el.parentElement ?? document.body;
     // The tokens as each parent resolves them: a page zoom on a root changes both sides alike.
     const parents = [...new Set(texts.map(parentOf))].filter(hasTokens);
@@ -102,18 +110,28 @@ function offScaleText(b, meant = []) {
         const may = allowedSizes(el, seen.tokens, seen.bar, floors);
         return may.some((allowed) => Math.abs(allowed - size) <= 0.5);
     };
-    const sizeOf = new Map(texts.map((el) => [el, Number.parseFloat(getComputedStyle(el).fontSize)]));
     // Floors are resolved only for what no size fits without them: most text needs none.
-    const odd = texts.filter((el) => !fits(el, sizeOf.get(el) ?? 0, []));
+    const sizeOf = new Map();
+    const odd = [];
+    for (const el of texts) {
+        yield;
+        const size = Number.parseFloat(getComputedStyle(el).fontSize);
+        sizeOf.set(el, size);
+        if (!fits(el, size, []))
+            odd.push(el);
+    }
     const names = ['--sk-floor-text', '--sk-floor-display'];
     const sizes = names.map((name) => `var(${name})`);
     const floors = resolvedAlike(b, odd, names, sizes);
-    return odd.flatMap((el) => {
+    const found = [];
+    for (const el of odd) {
+        yield;
         const size = sizeOf.get(el) ?? 0;
         if (fits(el, size, floors.get(el) ?? []))
-            return [];
-        return [b.marked(el, `${b.nameOf(el)} ${String(Math.round(size * 10) / 10)}px`)];
-    });
+            continue;
+        found.push(b.marked(el, `${b.nameOf(el)} ${String(Math.round(size * 10) / 10)}px`));
+    }
+    return found;
 }
 // The rule as one object, in the order the page defines its parts.
 export const TEXT = {
@@ -124,5 +142,6 @@ export const TEXT = {
     resolvedAlike,
     inParents,
     allowedSizes,
+    seenTexts,
     offScaleText,
 };

@@ -15,7 +15,7 @@ import type { Page } from '@playwright/test';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { findingsOf, passSource } from './playProbe.js';
-import { declaredText, probe } from './probe.js';
+import { declaredText, finished, probe } from './probe.js';
 import { BASE } from './probeBase.js';
 import { TEXT } from './probeText.js';
 
@@ -78,7 +78,7 @@ beforeEach(() => {
 
 const read = (html: string): string[] => {
   document.body.innerHTML = html;
-  return TEXT.offScaleText(BASE);
+  return finished(TEXT.offScaleText(BASE));
 };
 const text = (px: string, extra = ''): string => `<p data-px="${px}" ${extra}>words</p>`;
 
@@ -205,7 +205,7 @@ describe('a declared text size', () => {
     const declared = { intendedTextSizes: [{ selector: '.ball', decision: 'K18' }] };
     const seen = await probe(page, 44, [], declared);
     expect(seen.textSizes).toEqual(['p "words" 31px']);
-    expect(TEXT.offScaleText(BASE, ['.ball'])).toEqual(['p "words" 31px']);
+    expect(finished(TEXT.offScaleText(BASE, ['.ball']))).toEqual(['p "words" 31px']);
     const bare = { intendedTextSizes: [{ selector: '.ball', decision: 'the ball' }] };
     await expect(probe(page, 44, [], bare)).rejects.toThrow(
       'the intended text size of ".ball" names no decision number',
@@ -218,7 +218,7 @@ describe('sizes measured once for those that resolve them alike', () => {
   const spans = (html: string): number => {
     document.body.innerHTML = html;
     const append = vi.spyOn(Element.prototype, 'append');
-    TEXT.offScaleText(BASE);
+    finished(TEXT.offScaleText(BASE));
     const made = append.mock.calls.length;
     append.mockRestore();
     return made;
@@ -272,9 +272,9 @@ describe('the pass a played match runs', () => {
     expect(Object.keys(pass.parts)).toContain('bars');
   });
 
-  // A pass on a clock of its own, each check taking `ms`; whether the page's other work got a turn
-  // before the pass was over, and what the pass held the page for.
-  const paced = async (ms: number): Promise<{ first: string; held: number }> => {
+  // A pass on a clock of its own, each reading of it `ms` later, over a page of `texts` lines; whether
+  // the page's other work got a turn before the pass was over, and what the pass measured.
+  const paced = async (ms: number, texts: number): Promise<Pass & { first: string }> => {
     let now = 0;
     const clock = vi.spyOn(performance, 'now').mockImplementation(() => (now += ms));
     const other = new Promise<string>((done) => {
@@ -285,18 +285,23 @@ describe('the pass a played match runs', () => {
       };
       channel.port2.postMessage(0);
     });
-    document.body.innerHTML = text('16');
+    document.body.innerHTML = text('16').repeat(texts);
     const running = (0, eval)(source()) as Promise<Pass>;
     const first = await Promise.race([other, running.then(() => 'the pass')]);
-    const { ms: held } = await running;
+    const pass = await running;
     clock.mockRestore();
-    return { first, held: Math.round(held * 10) / 10 };
+    return { ...pass, first };
   };
 
-  it('frees the page between slices, and holds it for the longest one', async () => {
-    // Checks of 2 ms: three of them make a slice of 6, past the 5 it may run on.
-    expect(await paced(2)).toEqual({ first: 'the page', held: 6 });
+  it('frees the page between slices, inside a check too, and holds it for the longest one', async () => {
+    // A check over 200 lines takes some 200 ms; a slice is left as soon as it has run 10.
+    const long = await paced(1, 200);
+    expect(long.first).toBe('the page');
+    expect(long.parts['cut']).toBeGreaterThan(100);
+    expect(long.ms).toBeLessThanOrEqual(12);
     // Checks that take next to nothing are run in one go.
-    expect(await paced(0.1)).toEqual({ first: 'the pass', held: 1.4 });
+    const short = await paced(0.01, 1);
+    expect(short.first).toBe('the pass');
+    expect(short.ms).toBeLessThan(10);
   });
 });

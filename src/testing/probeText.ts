@@ -25,7 +25,7 @@
  * Depends on:     ./probeBase
  * Source:         new in the kit: the handbook asked for the four sizes and nothing checked it.
  */
-import type { Base } from './probeBase.js';
+import type { Base, Steps } from './probeBase.js';
 
 // The kit's parts whose size is their own: the start card's title, the result frame's headline
 // and the game bar's count (its badge floor).
@@ -137,17 +137,22 @@ function allowedSizes(
   ];
 }
 
-function offScaleText(b: Base, meant: readonly string[] = []): string[] {
+// The HTML elements with text of their own that a reader sees, `own` and what it holds left out.
+function* seenTexts(b: Base, own: string): Steps<Element[]> {
+  const texts: Element[] = [];
+  for (const el of document.body.querySelectorAll('*')) {
+    yield;
+    const html = el.namespaceURI === 'http://www.w3.org/1999/xhtml' && el.closest(own) === null;
+    if (html && b.textBoxes(el).length > 0 && b.shown(el)) texts.push(el);
+  }
+  return texts;
+}
+
+function* offScaleText(b: Base, meant: readonly string[] = []): Steps<string[]> {
   if (!hasTokens(document.body)) return [];
   // The kit's own parts and a game's declared ones, with what they hold.
   const own = [kitSizes(), ...meant].join(', ');
-  const texts = [...document.body.querySelectorAll('*')].filter(
-    (el) =>
-      el.namespaceURI === 'http://www.w3.org/1999/xhtml' &&
-      el.closest(own) === null &&
-      b.textBoxes(el).length > 0 &&
-      b.shown(el),
-  );
+  const texts = yield* seenTexts(b, own);
   const parentOf = (el: Element): Element => el.parentElement ?? document.body;
   // The tokens as each parent resolves them: a page zoom on a root changes both sides alike.
   const parents = [...new Set(texts.map(parentOf))].filter(hasTokens);
@@ -158,19 +163,26 @@ function offScaleText(b: Base, meant: readonly string[] = []): string[] {
     const may = allowedSizes(el, seen.tokens, seen.bar, floors);
     return may.some((allowed) => Math.abs(allowed - size) <= 0.5);
   };
-  const sizeOf = new Map(
-    texts.map((el) => [el, Number.parseFloat(getComputedStyle(el).fontSize)] as const),
-  );
   // Floors are resolved only for what no size fits without them: most text needs none.
-  const odd = texts.filter((el) => !fits(el, sizeOf.get(el) ?? 0, []));
+  const sizeOf = new Map<Element, number>();
+  const odd: Element[] = [];
+  for (const el of texts) {
+    yield;
+    const size = Number.parseFloat(getComputedStyle(el).fontSize);
+    sizeOf.set(el, size);
+    if (!fits(el, size, [])) odd.push(el);
+  }
   const names = ['--sk-floor-text', '--sk-floor-display'];
   const sizes = names.map((name) => `var(${name})`);
   const floors = resolvedAlike(b, odd, names, sizes);
-  return odd.flatMap((el) => {
+  const found: string[] = [];
+  for (const el of odd) {
+    yield;
     const size = sizeOf.get(el) ?? 0;
-    if (fits(el, size, floors.get(el) ?? [])) return [];
-    return [b.marked(el, `${b.nameOf(el)} ${String(Math.round(size * 10) / 10)}px`)];
-  });
+    if (fits(el, size, floors.get(el) ?? [])) continue;
+    found.push(b.marked(el, `${b.nameOf(el)} ${String(Math.round(size * 10) / 10)}px`));
+  }
+  return found;
 }
 
 // The rule as one object, in the order the page defines its parts.
@@ -182,6 +194,7 @@ export const TEXT = {
   resolvedAlike,
   inParents,
   allowedSizes,
+  seenTexts,
   offScaleText,
 };
 export type Text = typeof TEXT;

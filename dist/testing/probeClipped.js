@@ -23,15 +23,17 @@ function unseenSvg(b, el) {
 }
 // The first part of a fitted root that reaches outside its padding box, where `overflow: hidden`
 // cuts. Content that only runs into the root's own padding is still seen, so it does not count.
-function outsideOf(b, root) {
-    const box = root.getBoundingClientRect();
+function* outsideOf(b, root) {
     // The root's client box is in page px, its rect in window px: one unit under a page zoom.
     const u = b.unit(root);
-    const left = box.left + root.clientLeft * u;
-    const top = box.top + root.clientTop * u;
     for (const el of root.querySelectorAll('*')) {
+        yield;
         if (unseenSvg(b, el))
             continue;
+        // Read for each part: the page may have moved since the last one.
+        const box = root.getBoundingClientRect();
+        const left = box.left + root.clientLeft * u;
+        const top = box.top + root.clientTop * u;
         const past = (r, above = 0) => r.left < left - 1.5 ||
             r.top < top - 1.5 - above ||
             r.right > left + root.clientWidth * u + 1.5 ||
@@ -50,11 +52,14 @@ function outsideOf(b, root) {
     }
     return null;
 }
-export function clippedFits(b) {
-    return [...document.body.querySelectorAll('[data-sk-fit-scale]')].flatMap((root) => {
-        const part = b.shown(root) ? outsideOf(b, root) : null;
-        return part === null ? [] : [`${b.nameOf(root)} cuts ${part}`];
-    });
+export function* clippedFits(b) {
+    const found = [];
+    for (const root of document.body.querySelectorAll('[data-sk-fit-scale]')) {
+        const part = b.shown(root) ? yield* outsideOf(b, root) : null;
+        if (part !== null)
+            found.push(`${b.nameOf(root)} cuts ${part}`);
+    }
+    return found;
 }
 // Fitted screens that scroll where the guarantee says they fit: a desktop window of 1024x600 or
 // more at the default root font (K168). Counted by the box that scrolls, the page's included.

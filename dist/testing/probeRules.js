@@ -30,20 +30,24 @@ function isCut(b, el, boxes) {
     });
 }
 // Every element whose own text a hard clip cuts.
-function cutText(b) {
-    return [...document.body.querySelectorAll('*')].flatMap((el) => {
+function* cutText(b) {
+    const found = [];
+    for (const el of document.body.querySelectorAll('*')) {
+        yield;
         // Its own text first: most elements have none, and `shown` walks up the tree.
         const boxes = b.textBoxes(el);
-        return boxes.length > 0 && b.shown(el) && isCut(b, el, boxes)
-            ? [b.marked(el, b.nameOf(el))]
-            : [];
-    });
+        if (boxes.length > 0 && b.shown(el) && isCut(b, el, boxes)) {
+            found.push(b.marked(el, b.nameOf(el)));
+        }
+    }
+    return found;
 }
 // The outermost of the boxes that `past` names, each with where it reaches.
-function outermost(b, past) {
+function* outermost(b, past) {
     const marked = new Set();
     const out = [];
     for (const el of document.body.querySelectorAll('*')) {
+        yield;
         // What runs on inside one of the kit's ellipses is hidden by it: only the ellipsis box
         // itself can lie outside.
         if (el.parentElement !== null && el.parentElement.closest(kitEllipses()) !== null)
@@ -114,15 +118,18 @@ function overlapOf(b, control, meant) {
     }
     return null;
 }
-function overlaps(b, meant) {
-    return b.controls().flatMap((control) => {
+function* overlaps(b, meant) {
+    const found = [];
+    for (const control of b.controls()) {
+        yield;
         if (!b.shown(control) || b.inText(control))
-            return [];
+            continue;
         const other = overlapOf(b, control, meant);
-        return other === null
-            ? []
-            : [b.marked(control, `${b.nameOf(control)} over ${b.nameOf(other)}`)];
-    });
+        if (other !== null) {
+            found.push(b.marked(control, `${b.nameOf(control)} over ${b.nameOf(other)}`));
+        }
+    }
+    return found;
 }
 // What a scrolling box's sticky ::before or ::after takes of its visible area: a strip at the
 // box's top or bottom, over whatever scrolls there. Null where there is none.

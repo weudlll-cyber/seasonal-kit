@@ -7,6 +7,16 @@ applies it.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A played match is no longer moved by the probe.** The "content under the sign" rule scrolled each list to
+  look half way and at its end; it now looks once, which covers all three (the strip lies outside what
+  scrolls), and the height check puts back every scroll position it moved. Its findings no longer carry
+  "(rest)", "(mid)" or "(end)".
+- **A pass holds the page in short slices**: the checks that go through many elements pause between two of them,
+  not only between checks.
+- **An open header menu is no longer "content under the sign"** (BACKLOG 164): only the box's own content counts.
+
 ## [0.62.1] - 2026-12-13
 
 Fixes to the played-match tool sk-play (BACKLOG 167, 169). No change to any screen or size.

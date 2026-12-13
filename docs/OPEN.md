@@ -34,3 +34,5 @@ owner sees is still fixed.
 - 165\. Parts that shrink without a stop point (the scroll box's height, the glossy ball, the tall phone's open chat, the chat bar's newest line): done when the owner has decided each (K171).
 - 166\. The sweep does not reach played states: done when the owner decides to build it.
 - 168\. In a list with a sticky row, rows arriving above the reader move the list: done when the owner decides.
+- 170\. The fit misses a part with a set height that ends at the box's edge (1 px past Mini Games' result
+  frame): done when the owner decides (a fix moves the scale by 0.01 there).

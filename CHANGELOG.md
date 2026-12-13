@@ -16,7 +16,8 @@ Fixes to the played-match tool sk-play (BACKLOG 167, 169). No change to any scre
 - **A probe pass no longer stalls the match** (BACKLOG 167): the text-size rule adds far fewer measuring boxes,
   two other rules do less work for the same findings, and sk-play runs the checks in slices with the page free
   between them. On the kit's showcase page at 1280 x 630 @ 1.5 the page was held 349 ms at once before and
-  56 ms now, a whole pass 113 ms.
+  56 ms now, a whole pass 113 ms. In Bingo's demo match, on a loaded machine: 772 ms before, a longest slice of
+  50 ms in the median now (99 ms at the 90th percentile).
 - **The probe's cost line** now gives the longest unbroken slice of a pass and the whole pass, and names every
   check, the cut texts and the fitted roots included (they were not timed, so "slowest part" could mislead).
 

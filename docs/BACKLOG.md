@@ -96,12 +96,24 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 - **160. A docked main box that is over by a few px takes its 22 px strip and scrolls more** (Bingo `fix/kit-0.57.1` 4399db7, kit v0.60.5, 2026-12-12). By design of K170 (a box that scrolls keeps its strip); the question is the few px over: whether the fit should give them back before the box scrolls. Done when: the owner has decided, or the fit leaves no box over by a few px that then scrolls, measured on Bingo's docked screens.
 - **161. The fit was stale after a window resize** (Bingo `fix/kit-0.57.1` 4399db7, kit v0.60.5, owner-view scenario at 1280 x 630 @ 1.5, 2026-12-12). Seen once, not reproduced. Done when: reproduced and fixed, or not seen in the three games' sweeps for a release.
 
+- **170. The fit does not count a part with a set height that ends at the box's edge** (v0.62.0's finding,
+  cause found 2026-12-13; Mini Games' Guess The Number result at 1280 x 630 and 1279 x 663 @ 1.5: the lists'
+  panels end 1.27 and 0.99 px past the room's frame, which scrolls them). A part that ends between 1 px above
+  and 0.5 px below the box's bottom edge is measured at its natural height (`src/fitMeasure.ts:119-128`), and
+  that sets `height: auto` (`src/fitMeasure.ts:89-94`): a part whose height is its own, not a stretch (Mini
+  Games' empty `.room-result-floor`, the lists' least row), shrinks to nothing and drops out of the measure
+  (on a minimal page a part ending at 396.69 of 397 px counts as its neighbour's 100 px). So the fit keeps a
+  scale at which the frame is overrun. Not fixed in v0.62.1: a fit that sees it settles 0.01 lower on those
+  screens, which is a size change (freeze). Done when: the owner has decided, the measure keeps a part's own
+  height there, with a test, and the games' sweeps show what else moves.
+
 ## Part two — closed
 
 - **167. A probe pass stalled the match it measured** (K172, K174; Bingo median 722 ms, worst 2643 ms).
   Closed by v0.62.1: the text-size rule measures a size once for all boxes that resolve it alike instead of
   once per element, two rules ask for the geometry before the costly style walk (same findings), and a played
-  match runs the checks in slices with the page free between them (DELIVERY "v0.62.1").
+  match runs the checks in slices with the page free between them. On Bingo under a loaded machine the longest
+  slice is 50 ms in the median (released 772 ms), 99 ms at the 90th percentile (DELIVERY "v0.62.1").
 - **169. False findings drown the real ones in a played match** (K174; Bingo 444 findings, 255 `textSizes`).
   Closed by v0.62.1 with no change to the rule: the numbers came from the kit's own proof script of v0.62.0,
   which did not pass the game's `declared`. With Bingo's own play script the released v0.62.0 reports 0

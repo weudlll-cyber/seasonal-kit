@@ -178,7 +178,9 @@ that). `SK_PLAY_PART=1/3` is the first window alone. Verified 2026-12-13.
 `logs/`) in turn on the same page, on `pnpm showcase:build` with `pnpm exec vite preview --config
 showcase/vite.config.ts`. Times taken one run after the other are not comparable while other work runs on
 the machine (the same match: 12 and 20 minutes). Stopping the preview's task can leave its Vite process on
-port 4317: find it and end it by its id. Verified 2026-12-13.
+port 4317: find it and end it by its id. In a match, two passes run back to back disturb each other (the first
+scrolls the lists): rotate the order and compare totals, never one look. A change to what a rule measures first
+is proven on a game, not on the unit tests alone (an SVG gradient stop threw only there). Verified 2026-12-13.
 
 **A loaded machine** (other sessions' builds and browser runs): unit-test workers fail to start (`Failed
 to start forks worker`; run with `--maxWorkers=3 --testTimeout=30000`), ESLint over `src` passes 300 s

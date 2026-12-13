@@ -16,6 +16,11 @@ function ascentRise(el, first) {
     const line = Number.parseFloat(getComputedStyle(el).lineHeight);
     return line > 0 ? Math.max(0, (first.bottom - first.top - line) / 2) : 0;
 }
+// An SVG element that is not seen: asked first, since one that draws nothing (a gradient's stop) has
+// no box or transform to ask for.
+function unseenSvg(b, el) {
+    return el instanceof SVGElement && !b.shown(el);
+}
 // The first part of a fitted root that reaches outside its padding box, where `overflow: hidden`
 // cuts. Content that only runs into the root's own padding is still seen, so it does not count.
 function outsideOf(b, root) {
@@ -25,6 +30,8 @@ function outsideOf(b, root) {
     const left = box.left + root.clientLeft * u;
     const top = box.top + root.clientTop * u;
     for (const el of root.querySelectorAll('*')) {
+        if (unseenSvg(b, el))
+            continue;
         const past = (r, above = 0) => r.left < left - 1.5 ||
             r.top < top - 1.5 - above ||
             r.right > left + root.clientWidth * u + 1.5 ||
@@ -60,4 +67,11 @@ export function fitScrolls(b) {
     return [...document.querySelectorAll('[data-sk-fit="scroll"]')].map((e) => `${b.nameOf(e)} scrolls`);
 }
 // The in-page parts this file puts into the probe, by name (./probe injects them with the others).
-export const CLIPPED = { clipsInside, ascentRise, outsideOf, clippedFits, fitScrolls };
+export const CLIPPED = {
+    clipsInside,
+    ascentRise,
+    unseenSvg,
+    outsideOf,
+    clippedFits,
+    fitScrolls,
+};

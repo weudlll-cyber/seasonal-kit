@@ -71,6 +71,25 @@ describe('SVG content in a fitted root', () => {
     expect(cuts(spoke(80))).toEqual(['cuts path']);
   });
 
+  it('asks nothing of an SVG element that is not seen: one that draws nothing has no box', () => {
+    const own = Object.getOwnPropertyDescriptor(SVGElement.prototype, 'getScreenCTM');
+    const seen = Object.getOwnPropertyDescriptor(Element.prototype, 'checkVisibility');
+    Object.defineProperty(SVGElement.prototype, 'getScreenCTM', {
+      configurable: true,
+      value: undefined,
+    });
+    Element.prototype.checkVisibility = function visible(this: Element) {
+      // As a browser has it: what `defs` holds draws nothing and has no box.
+      return this.closest('defs') === null;
+    };
+    try {
+      expect(cuts('<svg><defs><stop></stop></defs></svg>')).toEqual([]);
+    } finally {
+      Object.defineProperty(SVGElement.prototype, 'getScreenCTM', own as PropertyDescriptor);
+      Object.defineProperty(Element.prototype, 'checkVisibility', seen as PropertyDescriptor);
+    }
+  });
+
   it('measures the outer svg by its own box, as any element', () => {
     expect(cuts('<svg data-box="0 0 130 100"></svg>')).toEqual(['cuts svg']);
   });

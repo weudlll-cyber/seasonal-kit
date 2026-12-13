@@ -29,6 +29,12 @@ function ascentRise(el: Element, first: Rect): number {
   return line > 0 ? Math.max(0, (first.bottom - first.top - line) / 2) : 0;
 }
 
+// An SVG element that is not seen: asked first, since one that draws nothing (a gradient's stop) has
+// no box or transform to ask for.
+function unseenSvg(b: Base, el: Element): boolean {
+  return el instanceof SVGElement && !b.shown(el);
+}
+
 // The first part of a fitted root that reaches outside its padding box, where `overflow: hidden`
 // cuts. Content that only runs into the root's own padding is still seen, so it does not count.
 function outsideOf(b: Base, root: Element): string | null {
@@ -38,6 +44,7 @@ function outsideOf(b: Base, root: Element): string | null {
   const left = box.left + root.clientLeft * u;
   const top = box.top + root.clientTop * u;
   for (const el of root.querySelectorAll('*')) {
+    if (unseenSvg(b, el)) continue;
     const past = (r: Rect, above = 0): boolean =>
       r.left < left - 1.5 ||
       r.top < top - 1.5 - above ||
@@ -78,6 +85,13 @@ export function fitScrolls(b: Base): string[] {
 }
 
 // The in-page parts this file puts into the probe, by name (./probe injects them with the others).
-export const CLIPPED = { clipsInside, ascentRise, outsideOf, clippedFits, fitScrolls };
+export const CLIPPED = {
+  clipsInside,
+  ascentRise,
+  unseenSvg,
+  outsideOf,
+  clippedFits,
+  fitScrolls,
+};
 
 export type Clipped = typeof CLIPPED;

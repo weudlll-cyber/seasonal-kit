@@ -114,8 +114,12 @@ function* offScaleText(b, meant = []) {
     const parentOf = (el) => el.parentElement ?? document.body;
     // The tokens as each parent resolves them: a page zoom on a root changes both sides alike.
     const parents = [];
+    // What a parent's sizes rest on, as it is before they are read (a header may take another scale).
+    const stamp = (parent) => sizeKey(b, parent, ['--sk-font-size-small', '--sk-font-size-title', '--sk-bar-scale']);
+    const stamps = new Map();
     for (const parent of new Set(texts.map(parentOf))) {
         yield;
+        stamps.set(parent, stamp(parent));
         if (hasTokens(parent))
             parents.push(parent);
     }
@@ -146,7 +150,10 @@ function* offScaleText(b, meant = []) {
     for (const el of odd) {
         yield;
         const size = sizeOf.get(el) ?? 0;
-        if (fits(el, size, floors.get(el) ?? []))
+        // What changed during the check is judged in the next one: a finding rests on one moment.
+        const same = () => stamps.get(parentOf(el)) === stamp(parentOf(el)) &&
+            Number.parseFloat(getComputedStyle(el).fontSize) === size;
+        if (fits(el, size, floors.get(el) ?? []) || !same())
             continue;
         found.push(b.marked(el, `${b.nameOf(el)} ${String(Math.round(size * 10) / 10)}px`));
     }

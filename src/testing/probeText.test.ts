@@ -12,7 +12,7 @@
  * Source:         new in the kit.
  */
 import type { Page } from '@playwright/test';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { findingsOf, passSource } from './playProbe.js';
 import { declaredText, finished, probe } from './probe.js';
@@ -320,6 +320,26 @@ describe('text that goes in a pause', () => {
       const found = turn.value.join(' / ');
       expect(found, `removed at pause ${String(at)}`).toContain('stays');
       expect(found).not.toContain('NaN');
+    }
+  });
+});
+
+// Bingo's app header takes another scale when its items change, between two pauses of the check.
+describe('a header that takes another scale in a pause', () => {
+  afterEach(() => {
+    tokens = TOKENS;
+  });
+  it('is judged by what it is at one moment, whichever pause it changes in', () => {
+    for (let at = 1; at <= 24; at += 1) {
+      tokens = TOKENS;
+      document.body.innerHTML = '<header><p>title</p></header>';
+      const steps = TEXT.offScaleText(BASE);
+      let turn = steps.next();
+      for (let n = 1; n < at && turn.done !== true; n += 1) turn = steps.next();
+      tokens = { ...TOKENS, '--sk-bar-scale': '1.2' };
+      document.querySelector('p')?.setAttribute('data-px', '19.2');
+      while (turn.done !== true) turn = steps.next();
+      expect(turn.value, `changed at pause ${String(at)}`).toEqual([]);
     }
   });
 });

@@ -183,7 +183,18 @@ describe('watchWholeRows: after a scroll, and what counts as a row', () => {
   });
 });
 
-describe('watchWholeRows: rows that move', () => {
+describe('watchWholeRows: rows that move or stick', () => {
+  it('counts a sticky row that is not stuck as a row like the others', () => {
+    // An own row, sticky under a head of 0 px, standing third in the list.
+    const { box, cut } = boxOf([30, 30, 30, 30, 30], (i) =>
+      i === 2 ? '<li style="position: sticky; top: 0px"></li>' : '<li></li>',
+    );
+    watchWholeRows(box);
+    frame();
+    // The view ends with it (at 90); left out, the cut would hide it too.
+    expect(cut()).toBe(10);
+  });
+
   it('plans a row that is still moving where it will rest', () => {
     for (const style of [
       'transform: matrix(1, 0, 0, 1, 0, 9)',

@@ -100,6 +100,21 @@ function measure(box) {
     collect(box, found, pins);
     const { viewTop, scale, height } = frameOf(box);
     const at = (y) => (y - viewTop) / scale;
+    let pinTop = 0;
+    let pinBottom = 0;
+    for (const pin of pins) {
+        const r = pin.element.getBoundingClientRect();
+        if (pin.edge === 'top' && at(r.top) <= pin.offset + 0.5) {
+            pinTop = Math.max(pinTop, at(r.bottom));
+        }
+        else if (pin.edge === 'bottom' && at(r.bottom) >= height - cutOf(box) - pin.offset - 0.5) {
+            pinBottom = Math.max(pinBottom, r.height / scale + pin.offset);
+        }
+        else {
+            // A sticky row that is not stuck lies in the list as any other (an own row on its way up).
+            found.push(pin.element);
+        }
+    }
     const rows = found.flatMap((element) => {
         const r = element.getBoundingClientRect();
         if (r.height <= 0)
@@ -108,20 +123,9 @@ function measure(box) {
         return {
             top: at(r.top) + rest,
             bottom: at(r.bottom) + rest,
-            head: element.matches(HEAD),
+            head: element.matches(HEAD) || element.closest('thead') !== null,
         };
     });
-    let pinTop = 0;
-    let pinBottom = 0;
-    for (const pin of pins) {
-        const r = pin.element.getBoundingClientRect();
-        if (pin.edge === 'top' && at(r.top) <= pin.offset + 0.5) {
-            pinTop = Math.max(pinTop, at(r.bottom));
-        }
-        if (pin.edge === 'bottom' && at(r.bottom) >= height - cutOf(box) - pin.offset - 0.5) {
-            pinBottom = Math.max(pinBottom, r.height / scale + pin.offset);
-        }
-    }
     return { height, rows, pinTop, pinBottom };
 }
 function setCut(box, cut) {

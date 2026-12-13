@@ -70,6 +70,8 @@ const Table = (): ReactElement => (
   </table>
 );
 
+const OWN: CSSProperties = { ...HEAD, top: 22, bottom: 0 };
+
 // A result panel as Mini Games builds it: a titled table with a sticky head, then titled cards.
 const Panel = (): ReactElement => (
   <>
@@ -83,8 +85,9 @@ const Panel = (): ReactElement => (
         </thead>
         <tbody>
           {list(8).map((i) => (
-            <tr key={i}>
-              <td>player {i}</td>
+            <tr key={i} data-own={i === 4 ? '' : undefined}>
+              {/* The viewer's own row stays in sight: under the head, or at the foot. */}
+              <td style={i === 4 ? OWN : undefined}>player {i}</td>
             </tr>
           ))}
         </tbody>

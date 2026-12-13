@@ -177,24 +177,32 @@ test('a box of a fractional height is cut to the pixel', async ({ page }) => {
   expect(worst).toBeLessThan(0.75);
 });
 
-// The px of a row that fits the room below the sticky head, yet shows only in part.
+// The px of a row that fits the room below the sticky head, yet shows only in part. The viewer's
+// own row, stuck under the head, covers what passes beneath it.
 const partly = (page: Page): Promise<number> =>
   page.locator('#panel').evaluate((box) => {
-    const style = getComputedStyle(box);
-    const outer = box.getBoundingClientRect();
-    const inner = outer.top + parseFloat(style.borderTopWidth);
-    const foot = outer.bottom - parseFloat(style.borderBottomWidth);
-    const head = box.querySelector('thead')?.getBoundingClientRect();
-    const top = head !== undefined && head.top <= inner + 1 ? Math.max(inner, head.bottom) : inner;
-    let most = 0;
-    for (const row of box.querySelectorAll('tbody tr, li')) {
-      const r = row.getBoundingClientRect();
+    const room = (): { top: number; foot: number; own: Element | null } => {
+      const style = getComputedStyle(box);
+      const outer = box.getBoundingClientRect();
+      const inner = outer.top + parseFloat(style.borderTopWidth);
+      const foot = outer.bottom - parseFloat(style.borderBottomWidth);
+      const head = box.querySelector('thead')?.getBoundingClientRect() ?? null;
+      const top = head !== null && head.top <= inner + 1 ? Math.max(inner, head.bottom) : inner;
+      const cell = box.querySelector('[data-own] td');
+      const own = cell?.getBoundingClientRect() ?? null;
+      if (own === null || own.top > top + 1 || own.bottom <= top) return { top, foot, own: null };
+      return { top: own.bottom, foot, own: cell?.parentElement ?? null };
+    };
+    const { top, foot, own } = room();
+    const missing = (r: DOMRect): number => {
       // The stop point: a row higher than the room is left to be scrolled through.
-      if (r.height > foot - top) continue;
-      if (r.top < foot - 1 && r.bottom > foot + 1) most = Math.max(most, r.bottom - foot);
-      if (r.top < top - 1 && r.bottom > top + 1) most = Math.max(most, top - r.top);
-    }
-    return Math.round(most);
+      if (r.height > foot - top) return 0;
+      const below = r.top < foot - 1 && r.bottom > foot + 1 ? r.bottom - foot : 0;
+      const under = r.top < top - 1 && r.bottom > top + 1 ? top - r.top : 0;
+      return Math.max(below, under);
+    };
+    const rows = [...box.querySelectorAll('tbody tr, li')].filter((row) => row !== own);
+    return Math.round(Math.max(0, ...rows.map((row) => missing(row.getBoundingClientRect()))));
   });
 
 test('a small panel of a table and cards shows whole rows after each scroll', async ({ page }) => {

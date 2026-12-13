@@ -85,11 +85,7 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 - **165. Kit parts that shrink without a stop point** (found 2026-12-12 listing the kit's rules, K171; after the freeze unless the owner sees it). A `.sk-scroll-box`'s own height can become a sliver; the glossy ball has no least size (the phone's small one is about 14 px at a fit of 0.6, with 14 px words); the phone's open chat on a tall window has no least height above an on-screen keyboard (`css/dock.css:222-239`); the closed chat bar's newest line can shrink to nothing (`css/dock.css:189-195`). Done when: the owner has decided each stop point, the kit has it with a test, and HANDBOOK "Where a part stops shrinking or growing" lists it.
 - **166. The sweep does not reach played states** (K171). The sweep opens each screen at the start of a state; faults that appear later in a match are not seen by it. Done when: the owner decides to build it.
 
-- **167. A probe pass on a large page takes more than 50 ms** (measured 2026-12-12 with sk-play, K172; the kit's full showcase page, three windows, four roles). Median 324 ms, worst 735 ms; the slowest rules are the text sizes (60 to 100 ms) and the overlaps (about 65 ms). The list screen: median 16 ms. The 5-second rhythm holds, but the page stands still for a pass. Done when: a game reports a pass that disturbs its match, and it is under 50 ms there. **The next kit order** (K174): in the played matches of 2026-12-13 a pass is long enough to stall the match it measures (Bingo: 468 passes, median 722 ms, worst 2643 ms, 448 over 50 ms; Mini Games: 837, median 441 ms, worst 1965 ms, 819 over 50 ms; slowest part named: `offScaleText`).
-
 - **168. Rows arriving above the reader move a list with a sticky row** (v0.62.0, K174). Such a box is taken out of the browser's scroll anchoring (`overflow-anchor: none`, `src/wholeRows.ts`), because anchoring and the helper moved Mini Games' standings without end. So a row that arrives above the reader's place shifts what they read. Done when: the owner decides.
-
-- **169. False findings drown the real ones in a played match** (2026-12-13; **the next kit order**, K174). Bingo: 444 findings, 255 of them `textSizes`, many on text that is allowed (15 px body text, a 24 px `h1`). Done when: a played match of each game reports no allowed text size, and a test would fail if one did.
 
 ### Fit: measured defects
 
@@ -102,6 +98,15 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 
 ## Part two — closed
 
+- **167. A probe pass stalled the match it measured** (K172, K174; Bingo median 722 ms, worst 2643 ms).
+  Closed by v0.62.1: the text-size rule measures a size once for all boxes that resolve it alike instead of
+  once per element, two rules ask for the geometry before the costly style walk (same findings), and a played
+  match runs the checks in slices with the page free between them (DELIVERY "v0.62.1").
+- **169. False findings drown the real ones in a played match** (K174; Bingo 444 findings, 255 `textSizes`).
+  Closed by v0.62.1 with no change to the rule: the numbers came from the kit's own proof script of v0.62.0,
+  which did not pass the game's `declared`. With Bingo's own play script the released v0.62.0 reports 0
+  `textSizes`. A test now fails if a declared or a kit size is reported, and HANDBOOK says what a script
+  must declare.
 - **156. Whole rows in scrolling list boxes** (option E of `docs/notes/strip-room.md`; first "not now", then built for every game, owner decision of 2026-12-12). Closed by v0.62.0 (K173): `useWholeRows` and `ScrollBox wholeRows` show whole rows only above the strip. The floor mode sketched there (`floor: n`, a root property for the strip) was not built: a game's floor reads `--sk-scroll-fade-height` (v0.60.6), and no game asked for more.
 - **153. "More below" let rows pass under its line** (v0.60.3 limit; defect, owner decision of 2026-12-11). Closed by v0.60.4 (K170): the sign's strip is the scrolling box's own bottom border and the words are out of flow, so no row lies under them and the box's height does not depend on the sign.
 - **Delivery proof** (2026-11-20). A git dependency on a tag works with committed `dist/` and no

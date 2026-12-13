@@ -4,9 +4,9 @@
  *
  * Responsibility: `viewerOf(page, at, declared)` is ./playLoop's `Viewer` on a real page. A pass is
  *                 the sweep's probe (./probe, the same in-page source) without its wait for motion,
- *                 so the match is not held up: it says whether something moved instead. It is one
- *                 synchronous step in the page that puts back what it flips, so no frame is painted
- *                 in between. The pass is timed in the page, rule by rule. A page or box scrollbar is
+ *                 so the match is not held up: it says whether something moved instead. Its checks
+ *                 run in slices with the page free between them (since v0.62.1); each check puts
+ *                 back what it flips before the next, and is timed in the page. A page or box scrollbar is
  *                 noted as a finding of its own. A picture is the page as it renders, animations
  *                 running, nothing masked, at the window's pixel ratio (the compare tool's
  *                 screenshot).
@@ -16,7 +16,7 @@
  */
 import type { Page } from '@playwright/test';
 import type { Seen, Viewer } from './playLoop.js';
-import { type IntendedOverlap, type Probe, type ProbeDeclarations } from './probe.js';
+import { type Found, type IntendedOverlap, type ProbeDeclarations } from './probe.js';
 import type { Base } from './probeBase.js';
 export interface PlayDeclared extends ProbeDeclarations {
     readonly overlaps?: readonly IntendedOverlap[];
@@ -24,7 +24,7 @@ export interface PlayDeclared extends ProbeDeclarations {
 export declare function scrollbars(b: Base): string[];
 export declare function passSource(declared: string): string;
 interface Pass {
-    readonly found: Omit<Probe, 'moving'>;
+    readonly found: Found;
     readonly bars: readonly string[];
     readonly parts: Record<string, number>;
     readonly ms: number;

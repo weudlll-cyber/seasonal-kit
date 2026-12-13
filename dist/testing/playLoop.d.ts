@@ -71,6 +71,7 @@ export interface Frames extends At {
 export interface Cost {
     readonly window: string;
     readonly ms: number;
+    readonly total: number;
     readonly slowest: string;
 }
 export interface PlayRecord {

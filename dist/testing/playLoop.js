@@ -23,7 +23,13 @@ const where = (s, w, at = since(s)) => ({
 async function probeOne(s, w) {
     const at = since(s);
     const look = await w.viewer.look();
-    s.record.costs.push({ window: w.viewer.window, ms: look.ms, slowest: slowest(look.parts) });
+    const total = Object.values(look.parts).reduce((sum, ms) => sum + ms, 0);
+    s.record.costs.push({
+        window: w.viewer.window,
+        ms: look.ms,
+        total,
+        slowest: slowest(look.parts),
+    });
     let shot;
     for (const seen of look.findings) {
         const key = `${seen.kind}|${placeOf(seen.what)}`;

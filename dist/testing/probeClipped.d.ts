@@ -1,0 +1,26 @@
+/**
+ * @file   src/testing/probeClipped.ts
+ * @brief  The probe's findings about a fitted screen as a whole: a root that cuts a part
+ *         (`clippedFits`) and one that scrolls where it has to fit (`fitScrolls`).
+ *
+ * Responsibility: in-page functions ./probe runs, given ./probeBase's helpers (`b`); what each
+ *                 finds is said there. Like ./probeBase they are put into the page as source text.
+ * Depends on:     ./probeBase
+ * Source:         ./probe.ts, moved here unchanged (v0.62.1); `clippedFits` from
+ *                 seasonal-bingo-royale e2e/acceptance/fitProbe.ts at 8d20904's idea, K168.
+ */
+import type { Base, Rect } from './probeBase.js';
+declare function clipsInside(el: Element, root: Element): boolean;
+declare function ascentRise(el: Element, first: Rect): number;
+declare function outsideOf(b: Base, root: Element): string | null;
+export declare function clippedFits(b: Base): string[];
+export declare function fitScrolls(b: Base): string[];
+export declare const CLIPPED: {
+    clipsInside: typeof clipsInside;
+    ascentRise: typeof ascentRise;
+    outsideOf: typeof outsideOf;
+    clippedFits: typeof clippedFits;
+    fitScrolls: typeof fitScrolls;
+};
+export type Clipped = typeof CLIPPED;
+export {};

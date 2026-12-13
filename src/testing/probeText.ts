@@ -56,19 +56,53 @@ function hasTokens(parent: Element): boolean {
   );
 }
 
+// What decides how a `var()` size resolves inside an element: the variables' own text, the font and
+// the page zoom there. Empty where one is in container units, which depend on the box itself.
+function sizeKey(b: Base, el: Element, names: readonly string[]): string {
+  const style = getComputedStyle(el);
+  const values = names.map((name) => style.getPropertyValue(name));
+  if (values.some((value) => /\dcq/.test(value))) return '';
+  const zoom = (el as { currentCSSZoom?: number }).currentCSSZoom ?? b.unit(el);
+  return [...values, style.fontSize, style.fontFamily, zoom].join('|');
+}
+
+// The `sizes` in px inside each element, measured once for all that resolve them alike (since
+// v0.62.1: a box a size for every element made a pass of the probe stall a played match).
+function resolvedAlike(
+  b: Base,
+  els: readonly Element[],
+  names: readonly string[],
+  sizes: readonly string[],
+): Map<Element, number[]> {
+  const first = new Map<string | Element, Element>();
+  const like = els.map((el) => {
+    const key = sizeKey(b, el, names) || el;
+    const one = first.get(key) ?? el;
+    first.set(key, one);
+    return one;
+  });
+  const asked = [...first.values()];
+  const px = resolved(asked.flatMap((el) => sizes.map((size) => [el, size] as const)));
+  const measured = new Map(
+    asked.map((el, i) => [el, px.slice(i * sizes.length, (i + 1) * sizes.length)]),
+  );
+  return new Map(els.map((el, i) => [el, measured.get(like[i] ?? el) ?? []]));
+}
+
 // What each parent resolves: the four tokens, smallest first (so under the same page zoom as the text
 // judged there, since v0.58.0), and the kit bars' scale there, `--sk-bar-scale` (1 where nothing sets
 // it), so a header that took a scale of its own is read as it is.
-function inParents(parents: readonly Element[]): Map<Element, { tokens: number[]; bar: number }> {
-  const sizes = [
-    ...['small', 'body', 'lead', 'title'].map((name) => `var(--sk-font-size-${name})`),
-    'calc(var(--sk-bar-scale, 1) * 1000px)',
-  ];
-  const px = resolved(parents.flatMap((parent) => sizes.map((size) => [parent, size] as const)));
+function inParents(
+  b: Base,
+  parents: readonly Element[],
+): Map<Element, { tokens: number[]; bar: number }> {
+  const names = ['small', 'body', 'lead', 'title'].map((name) => `--sk-font-size-${name}`);
+  const sizes = [...names.map((name) => `var(${name})`), 'calc(var(--sk-bar-scale, 1) * 1000px)'];
+  const px = resolvedAlike(b, parents, [...names, '--sk-bar-scale'], sizes);
   return new Map(
-    parents.map((parent, i) => {
-      const at = i * sizes.length;
-      return [parent, { tokens: px.slice(at, at + 4), bar: (px[at + 4] ?? 1000) / 1000 }];
+    parents.map((parent) => {
+      const at = px.get(parent) ?? [];
+      return [parent, { tokens: at.slice(0, 4), bar: (at[4] ?? 1000) / 1000 }];
     }),
   );
 }
@@ -117,18 +151,28 @@ function offScaleText(b: Base, meant: readonly string[] = []): string[] {
   const parentOf = (el: Element): Element => el.parentElement ?? document.body;
   // The tokens as each parent resolves them: a page zoom on a root changes both sides alike.
   const parents = [...new Set(texts.map(parentOf))].filter(hasTokens);
-  const byParent = inParents(parents);
-  const floorSizes = ['var(--sk-floor-text)', 'var(--sk-floor-display)'];
-  const floors = resolved(texts.flatMap((el) => floorSizes.map((size) => [el, size] as const)));
-  return texts.flatMap((el, i) => {
+  const byParent = inParents(b, parents);
+  const names = ['--sk-floor-text', '--sk-floor-display'];
+  const sizes = names.map((name) => `var(${name})`);
+  const floors = resolvedAlike(b, texts, names, sizes);
+  return texts.flatMap((el) => {
     const seen = byParent.get(parentOf(el)) ?? { tokens: [], bar: 1 };
     const size = Number.parseFloat(getComputedStyle(el).fontSize);
-    const may = allowedSizes(el, seen.tokens, seen.bar, floors.slice(i * 2, i * 2 + 2));
+    const may = allowedSizes(el, seen.tokens, seen.bar, floors.get(el) ?? []);
     if (may.some((allowed) => Math.abs(allowed - size) <= 0.5)) return [];
     return [b.marked(el, `${b.nameOf(el)} ${String(Math.round(size * 10) / 10)}px`)];
   });
 }
 
 // The rule as one object, in the order the page defines its parts.
-export const TEXT = { kitSizes, resolved, hasTokens, inParents, allowedSizes, offScaleText };
+export const TEXT = {
+  kitSizes,
+  resolved,
+  hasTokens,
+  sizeKey,
+  resolvedAlike,
+  inParents,
+  allowedSizes,
+  offScaleText,
+};
 export type Text = typeof TEXT;

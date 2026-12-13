@@ -49,8 +49,8 @@
  *                 only the first ones, up to the first that is not.
  *                 The in-page functions (./probeBase, ./probeRules, ./probeTargets, ./probeText
  *                 and those below) are put into the page as source text and call each other by name.
- * Depends on:     ./decision, ./probeBase, ./probeFixed, ./probeRules, ./probeTargets, ./probeText,
- *                 ./sweepMotion;
+ * Depends on:     ./decision, ./probeBase, ./probeClipped, ./probeFixed, ./probeRules, ./probeSign,
+ *                 ./probeTargets, ./probeText, ./sweepMotion;
  *                 @playwright/test (types)
  * Source:         seasonal-bingo-royale e2e/acceptance/fitProbe.ts at 8d20904 (`clipsOf`,
  *                 `readable`, the text fragments, `cutText`, `wideBoxes`, the injection).
@@ -60,7 +60,8 @@
 import type { Page } from '@playwright/test';
 
 import { needsNumber } from './decision.js';
-import { BASE, type Base, type Rect } from './probeBase.js';
+import { BASE, type Base } from './probeBase.js';
+import { CLIPPED, type Clipped } from './probeClipped.js';
 import { FIXED, type Fixed } from './probeFixed.js';
 import { SIGN, type Sign } from './probeSign.js';
 import { RULES, type Meant, type Rules } from './probeRules.js';
@@ -85,6 +86,15 @@ export interface Probe {
   readonly moving: readonly string[];
   readonly textSizes: readonly string[];
 }
+
+// What one measurement finds, but for what still moved.
+export type Found = Omit<Probe, 'moving'>;
+
+export type Checks = { readonly [Name in keyof Found]: () => Found[Name] };
+
+// The rules the measurement runs, by name.
+type InPage = Rules & Targets & Text & Fixed & Sign & Clipped;
+const IN_PAGE: InPage = { ...RULES, ...TARGETS, ...TEXT, ...FIXED, ...SIGN, ...CLIPPED };
 
 // An overlap a game's owner decided on, with the decision's number.
 export interface IntendedOverlap extends Meant {
@@ -113,117 +123,48 @@ export interface Declared extends ProbeDeclarations {
   readonly overlaps?: readonly Meant[];
 }
 
-// True when a box between the element and the root, the root included, scrolls: its content is
-// reachable.
-function clipsInside(el: Element, root: Element): boolean {
-  for (let a = el.parentElement; a !== null; a = a.parentElement) {
-    const style = getComputedStyle(a);
-    if (/auto|scroll/.test(`${style.overflowX} ${style.overflowY}`)) return true;
-    if (a === root) break;
-  }
-  return false;
-}
-
-// How far the font of a first line stands above its line box: half of what the text's box is
-// taller than the line height. None where the line height is `normal`.
-function ascentRise(el: Element, first: Rect): number {
-  const line = Number.parseFloat(getComputedStyle(el).lineHeight);
-  return line > 0 ? Math.max(0, (first.bottom - first.top - line) / 2) : 0;
-}
-
-// The first part of a fitted root that reaches outside its padding box, where `overflow: hidden`
-// cuts. Content that only runs into the root's own padding is still seen, so it does not count.
-function outsideOf(b: Base, root: Element): string | null {
-  const box = root.getBoundingClientRect();
-  // The root's client box is in page px, its rect in window px: one unit under a page zoom.
-  const u = b.unit(root);
-  const left = box.left + root.clientLeft * u;
-  const top = box.top + root.clientTop * u;
-  for (const el of root.querySelectorAll('*')) {
-    if (!b.shown(el)) continue;
-    const past = (r: Rect, above = 0): boolean =>
-      r.left < left - 1.5 ||
-      r.top < top - 1.5 - above ||
-      r.right > left + root.clientWidth * u + 1.5 ||
-      r.bottom > top + root.clientHeight * u + 1.5;
-    const [first, ...rest] = b.textBoxes(el);
-    const own = b.drawnBox(el);
-    const rise = first === undefined ? 0 : ascentRise(el, first);
-    // An inline element's own box is as high as its font, like its first line's.
-    const inline = getComputedStyle(el).display === 'inline';
-    const over =
-      (own !== null && past(own, inline ? rise : 0)) ||
-      rest.some((r) => past(r)) ||
-      (first !== undefined && past(first, rise));
-    if (over && !clipsInside(el, root)) return b.nameOf(el);
-  }
-  return null;
-}
-
-function clippedFits(b: Base): string[] {
-  return [...document.body.querySelectorAll('[data-sk-fit-scale]')].flatMap((root) => {
-    const part = b.shown(root) ? outsideOf(b, root) : null;
-    return part === null ? [] : [`${b.nameOf(root)} cuts ${part}`];
-  });
-}
-
-// Fitted screens that scroll where the guarantee says they fit: a desktop window of 1024x600 or
-// more at the default root font (K168). Counted by the box that scrolls, the page's included.
-function fitScrolls(b: Base): string[] {
-  const html = document.documentElement;
-  const plain = parseFloat(getComputedStyle(html).fontSize) <= 16;
-  const room = window.innerWidth >= 1024 && window.innerHeight >= 600;
-  if (!plain || !room || html.getAttribute('data-sk-view') === 'phone') return [];
-  return [...document.querySelectorAll('[data-sk-fit="scroll"]')].map(
-    (e) => `${b.nameOf(e)} scrolls`,
-  );
+// Each finding of the measurement as a step of its own: run at once by `runProbe`, and one by one
+// by a played match (./playProbe), which lets the page paint between them (since v0.62.1).
+export function checksOf(targetPx: number, b: Base, r: InPage, declared: Declared): Checks {
+  const { clientWidth: width, clientHeight: height } = document.documentElement;
+  const page = document.scrollingElement ?? document.documentElement;
+  const selectors = (parts: readonly IntendedPart[] = []): string[] =>
+    parts.map((part) => part.selector);
+  return {
+    hScroll: () => page.scrollWidth > width + 1,
+    outside: () => [...r.wideBoxes(b, width), ...r.edgeBoxes(b, height)],
+    cut: () => r.cutText(b),
+    smallTargets: () => r.smallTargets(b, targetPx, selectors(declared.intendedTargets)),
+    overlaps: () => r.overlaps(b, declared.overlaps ?? []),
+    clippedFits: () => r.clippedFits(b),
+    fitScrolls: () => r.fitScrolls(b),
+    fixedOverlaps: () => r.fixedOverlaps(b),
+    collapsedFits: () => r.collapsedParts(b),
+    signOverlaps: () => r.signOverlaps(b),
+    signJumps: () => r.signJumps(b),
+    signWords: () => r.signWords(b),
+    textSizes: () => r.offScaleText(b, selectors(declared.intendedTextSizes)),
+  };
 }
 
 // The whole measurement, as the page runs it (exported for the unit tests, not from the entry).
 export function runProbe(
   targetPx: number,
   b: Base = BASE,
-  r: Rules & Targets & Text & Fixed & Sign = { ...RULES, ...TARGETS, ...TEXT, ...FIXED, ...SIGN },
+  r: InPage = IN_PAGE,
   declared: Declared = {},
-): Omit<Probe, 'moving'> {
-  const { clientWidth: width, clientHeight: height } = document.documentElement;
-  const page = document.scrollingElement ?? document.documentElement;
-  const cut = [...document.body.querySelectorAll('*')].flatMap((el) => {
-    if (!b.shown(el)) return [];
-    const boxes = b.textBoxes(el);
-    return boxes.length > 0 && r.isCut(b, el, boxes) ? [b.marked(el, b.nameOf(el))] : [];
-  });
-  return {
-    hScroll: page.scrollWidth > width + 1,
-    outside: [...r.wideBoxes(b, width), ...r.edgeBoxes(b, height)],
-    cut,
-    smallTargets: r.smallTargets(
-      b,
-      targetPx,
-      (declared.intendedTargets ?? []).map((part) => part.selector),
-    ),
-    overlaps: r.overlaps(b, declared.overlaps ?? []),
-    clippedFits: clippedFits(b),
-    fitScrolls: fitScrolls(b),
-    fixedOverlaps: r.fixedOverlaps(b),
-    collapsedFits: r.collapsedParts(b),
-    signOverlaps: r.signOverlaps(b),
-    signJumps: r.signJumps(b),
-    signWords: r.signWords(b),
-    textSizes: r.offScaleText(
-      b,
-      (declared.intendedTextSizes ?? []).map((part) => part.selector),
-    ),
-  };
+): Found {
+  const checks = Object.entries(checksOf(targetPx, b, r, declared));
+  return Object.fromEntries(checks.map(([name, check]) => [name, check()])) as unknown as Found;
 }
 
 // Every function the page needs, in one place: their source is what is injected, each as a
 // constant of its own name.
-const OWN = [clipsInside, ascentRise, outsideOf, clippedFits, fitScrolls, runProbe];
+const OWN = [checksOf, runProbe];
 
 // One expression: define the parts in the page, then run `call` there.
 export function inPage(call: string): string {
-  const rules = { ...RULES, ...TARGETS, ...TEXT, ...FIXED, ...SIGN };
+  const rules = IN_PAGE;
   const parts = [...Object.entries(BASE), ...Object.entries(rules)];
   const body = [
     ...parts.map(([name, part]) => `const ${name} = ${part.toString()};`),
@@ -269,7 +210,7 @@ export async function probe(
   // What glides or fades is measured where it stops, not on its way (Bingo: rows of a ranked list gliding
   // to new places read as overlapping controls). No quiet moment is waited for: at once where nothing moves.
   const moving = await motionEnded(page, intendedMotion, WAIT_MS, 0);
-  const seen: Omit<Probe, 'moving'> = await page.evaluate(
+  const seen: Found = await page.evaluate(
     inPage(`runProbe(${String(targetPx)}, base, rules, ${all})`),
   );
   return { ...seen, moving: typeof moving === 'string' ? [stillMoving(moving, WAIT_MS)] : [] };

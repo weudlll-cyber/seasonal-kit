@@ -163,6 +163,11 @@ describe('a match’s pictures and costs', () => {
   it('counts the cost of every pass and keeps the rhythm with a slow one', async () => {
     const { record, looked } = await play({ phaseAt: match, passMs: 80 });
     expect(record.costs).toHaveLength(looked.length);
-    expect(record.costs[0]).toEqual({ window: '390x844', ms: 80, slowest: 'isCut 2 ms' });
+    expect(record.costs[0]).toEqual({
+      window: '390x844',
+      ms: 80,
+      total: 3,
+      slowest: 'isCut 2 ms',
+    });
   });
 });

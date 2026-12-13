@@ -33,6 +33,4 @@ owner sees is still fixed.
 - 164\. The probe counts an open header menu as content under the sign (Bingo `website-header-menu`, 32 px root; cause `src/testing/probeSign.ts:54-56`, the menu `css/header.css:199-213` is meant to overlay): done when `signOverlaps` counts only what the sign covers.
 - 165\. Parts that shrink without a stop point (the scroll box's height, the glossy ball, the tall phone's open chat, the chat bar's newest line): done when the owner has decided each (K171).
 - 166\. The sweep does not reach played states: done when the owner decides to build it.
-- 167\. Next kit order: a probe pass is long enough to stall a played match (Bingo median 722 ms, worst 2643 ms): done when it is under 50 ms there.
 - 168\. In a list with a sticky row, rows arriving above the reader move the list: done when the owner decides.
-- 169\. Next kit order: a played match's false findings (Bingo 255 of 444 are `textSizes`, many on allowed text): done when no allowed size is reported.

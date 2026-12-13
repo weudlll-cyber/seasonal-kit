@@ -7,6 +7,24 @@ applies it.
 
 ## [Unreleased]
 
+## [0.62.1] - 2026-12-13
+
+Fixes to the played-match tool sk-play (BACKLOG 167, 169). No change to any screen or size.
+
+### Fixed
+
+- **A probe pass no longer stalls the match** (BACKLOG 167): the text-size rule adds far fewer measuring boxes,
+  two other rules do less work for the same findings, and sk-play runs the checks in slices with the page free
+  between them. On the kit's showcase page at 1280 x 630 @ 1.5 the page was held 349 ms at once before and
+  56 ms now, a whole pass 113 ms.
+- **The probe's cost line** now gives the longest unbroken slice of a pass and the whole pass, and names every
+  check, the cut texts and the fitted roots included (they were not timed, so "slowest part" could mislead).
+
+### Notes
+
+- BACKLOG 169 needed no change of the rule: a play script that leaves out `declared` reports the game's decided
+  sizes as findings. Pass what the game's sweep is given.
+
 ## [0.62.0] - 2026-12-13
 
 List boxes that scroll show whole rows only (owner decision of 2026-12-12, K173, BACKLOG 156).
@@ -3704,7 +3722,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.62.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.62.1...HEAD
+[0.62.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.62.0...v0.62.1
 [0.62.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.61.0...v0.62.0
 [0.61.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.60.6...v0.61.0
 [0.60.6]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.60.5...v0.60.6

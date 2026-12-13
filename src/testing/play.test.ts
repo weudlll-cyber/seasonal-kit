@@ -22,7 +22,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { playFolder, playMatch, type PlayScript } from './play.js';
 import type { PlayRecord } from './playLoop.js';
 import { costLine, playPage, playSummary } from './playPage.js';
-import { findingsOf, passSource, scrollbars } from './playProbe.js';
+import { findingsOf, scrollbars } from './playProbe.js';
 import { PLAY_DAY, PLAY_NIGHT, playWindows, windowName } from './playWindows.js';
 import { BASE } from './probeBase.js';
 
@@ -96,8 +96,8 @@ const record: PlayRecord = {
   ),
   frames: [{ role: 'host', window: '390x844', phase: 'round', at: 2000, pictures: [picture] }],
   costs: [
-    { window: '390x844', ms: 10, slowest: 'isCut 4 ms' },
-    { window: '390x844', ms: 70, slowest: 'overlaps 60 ms' },
+    { window: '390x844', ms: 10, total: 30, slowest: 'isCut 4 ms' },
+    { window: '390x844', ms: 70, total: 120, slowest: 'overlaps 60 ms' },
   ],
   phases: ['lobby', 'round'],
 };
@@ -122,9 +122,12 @@ describe('the picture page', () => {
   it('summarises the findings per window and the probe’s cost', () => {
     expect(playSummary('demo', record)).toContain('| 390x844 | 1 | 1 |');
     expect(costLine(record.costs)).toBe(
-      'The probe: 2 passes, median 70 ms, worst 70 ms, 1 over 50 ms (slowest part: 390x844: overlaps 60 ms).',
+      'The probe: 2 passes. Longest unbroken slice of a pass: median 70 ms, worst 70 ms, 1 over 50 ms ' +
+        '(slowest part: 390x844: overlaps 60 ms). A whole pass: median 120 ms, worst 120 ms.',
     );
-    expect(costLine(record.costs.slice(0, 1))).toContain('0 over 50 ms.');
+    expect(costLine(record.costs.slice(0, 1))).toContain(
+      '0 over 50 ms. A whole pass: median 30 ms',
+    );
     expect(costLine([])).toBe('The probe made no pass.');
     expect(playPage('demo', { ...record, findings: [] })).toContain('<p>None.</p>');
   });
@@ -138,7 +141,6 @@ describe('the page’s own part', () => {
     Object.defineProperty(list, 'clientHeight', { value: 100 });
     const found = scrollbars({ ...BASE, shown: () => true });
     expect(found).toEqual(['[feed] ul has a scrollbar']);
-    expect(passSource('{}')).toContain('runProbe(44, base, timed, {})');
   });
 
   it('turns the probe’s answer into findings', () => {

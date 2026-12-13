@@ -15,20 +15,40 @@ export function scrollbars(b) {
     }
     return found;
 }
-// The expression the page runs: the probe with every rule timed, and the scrollbars.
+// How long checks may run on before the page gets its turn: short enough that a slice stays little
+// over its longest check, long enough that a small screen is measured in one go.
+const SLICE_MS = 5;
+// The expression the page runs: the probe's checks (./probe `checksOf`) and the scrollbars, one
+// after another, each timed; once they have held the page for `SLICE_MS` it paints and answers
+// before the next. What a pass holds the page for is its longest slice, not their sum (since
+// v0.62.1, BACKLOG 167).
 export function passSource(declared) {
-    return inPage(`(() => {
+    return inPage(`(async () => {
+const steps = { ...checksOf(44, base, rules, ${declared}), bars: () => (${scrollbars.toString()})(base) };
+const found = {};
 const parts = {};
-const timed = Object.fromEntries(Object.entries(rules).map(([name, rule]) => [name, (...args) => {
+// A task of its own, so the page paints and answers in between. By a message and no timer: a timer
+// waits a few ms each time, and a test clock a game installs would never let it fire.
+const free = () => new Promise((done) => {
+  const channel = new MessageChannel();
+  channel.port1.onmessage = () => { channel.port1.close(); done(); };
+  channel.port2.postMessage(0);
+});
+let held = 0;
+let longest = 0;
+for (const [name, step] of Object.entries(steps)) {
+  if (held >= ${String(SLICE_MS)}) {
+    await free();
+    held = 0;
+  }
   const from = performance.now();
-  const value = rule(...args);
-  parts[name] = (parts[name] ?? 0) + performance.now() - from;
-  return value;
-}]));
-const from = performance.now();
-const found = runProbe(44, base, timed, ${declared});
-const bars = (${scrollbars.toString()})(base);
-return { found, bars, parts, ms: performance.now() - from };
+  found[name] = step();
+  parts[name] = performance.now() - from;
+  held += parts[name];
+  longest = Math.max(longest, held);
+}
+const { bars, ...rest } = found;
+return { found: rest, bars, parts, ms: longest };
 })()`);
 }
 export function findingsOf(pass) {

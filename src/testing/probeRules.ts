@@ -71,6 +71,15 @@ function isCut(b: Base, el: Element, boxes: Rect[]): boolean {
   });
 }
 
+// Every element whose own text a hard clip cuts.
+function cutText(b: Base): string[] {
+  return [...document.body.querySelectorAll('*')].flatMap((el) => {
+    if (!b.shown(el)) return [];
+    const boxes = b.textBoxes(el);
+    return boxes.length > 0 && isCut(b, el, boxes) ? [b.marked(el, b.nameOf(el))] : [];
+  });
+}
+
 // The outermost of the boxes that `past` names, each with where it reaches.
 function outermost(b: Base, past: (el: Element, r: DOMRect) => string | null): string[] {
   const marked = new Set<Element>();
@@ -80,8 +89,9 @@ function outermost(b: Base, past: (el: Element, r: DOMRect) => string | null): s
     // itself can lie outside.
     if (el.parentElement !== null && el.parentElement.closest(kitEllipses()) !== null) continue;
     const r = el.getBoundingClientRect();
-    const where = r.width < 1 || !b.shown(el) ? null : past(el, r);
-    if (where === null) continue;
+    // Where it reaches first: most boxes reach nowhere, and `shown` walks up the tree.
+    const where = r.width < 1 ? null : past(el, r);
+    if (where === null || !b.shown(el)) continue;
     if (el.parentElement !== null && marked.has(el.parentElement)) {
       marked.add(el);
     } else if (!b.clipsOf(el).scrolls) {
@@ -139,6 +149,8 @@ function overlapOf(b: Base, control: Element, meant: readonly Meant[]): Element 
     const found = [...node.parentElement.children].find(
       (other) =>
         other !== node &&
+        // Its whole box first, which holds what is seen of it: most lie apart.
+        crosses(b, mine, other.getBoundingClientRect()) &&
         b.shown(other) &&
         inFlow(other) &&
         getComputedStyle(other).display !== 'inline' &&
@@ -261,6 +273,7 @@ export const RULES = {
   kitEllipses,
   endsInEllipsis,
   isCut,
+  cutText,
   outermost,
   wideBoxes,
   edgeBoxes,

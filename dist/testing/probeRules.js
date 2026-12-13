@@ -32,10 +32,11 @@ function isCut(b, el, boxes) {
 // Every element whose own text a hard clip cuts.
 function cutText(b) {
     return [...document.body.querySelectorAll('*')].flatMap((el) => {
-        if (!b.shown(el))
-            return [];
+        // Its own text first: most elements have none, and `shown` walks up the tree.
         const boxes = b.textBoxes(el);
-        return boxes.length > 0 && isCut(b, el, boxes) ? [b.marked(el, b.nameOf(el))] : [];
+        return boxes.length > 0 && b.shown(el) && isCut(b, el, boxes)
+            ? [b.marked(el, b.nameOf(el))]
+            : [];
     });
 }
 // The outermost of the boxes that `past` names, each with where it reaches.

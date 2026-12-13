@@ -38,7 +38,6 @@ function outsideOf(b: Base, root: Element): string | null {
   const left = box.left + root.clientLeft * u;
   const top = box.top + root.clientTop * u;
   for (const el of root.querySelectorAll('*')) {
-    if (!b.shown(el)) continue;
     const past = (r: Rect, above = 0): boolean =>
       r.left < left - 1.5 ||
       r.top < top - 1.5 - above ||
@@ -53,7 +52,8 @@ function outsideOf(b: Base, root: Element): string | null {
       (own !== null && past(own, inline ? rise : 0)) ||
       rest.some((r) => past(r)) ||
       (first !== undefined && past(first, rise));
-    if (over && !clipsInside(el, root)) return b.nameOf(el);
+    // Whether it is seen is asked last: most parts lie inside, and `shown` walks up the tree.
+    if (over && b.shown(el) && !clipsInside(el, root)) return b.nameOf(el);
   }
   return null;
 }

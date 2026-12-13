@@ -226,8 +226,9 @@ describe('sizes measured once for those that resolve them alike', () => {
   const many = Array.from({ length: 30 }, () => `<div>${text('16')}</div>`).join('');
 
   it('adds a box a size once, not once for every element', () => {
-    // Five for the parents (four tokens and the bars' scale) and two floors.
-    expect(spans(many)).toBe(7);
+    // Five for the parents (four tokens and the bars' scale); floors only for a text no size fits.
+    expect(spans(many)).toBe(5);
+    expect(spans(many + `<div>${text('9')}</div>`.repeat(30))).toBe(7);
   });
 
   it('judges each parent by its own tokens', () => {
@@ -237,7 +238,7 @@ describe('sizes measured once for those that resolve them alike', () => {
 
   it('measures a size in container units in every box, and a page zoom apart', () => {
     tokens = { ...TOKENS, '--sk-font-size-title': '2cqi' };
-    expect(spans(`<div>${text('16')}</div><div>${text('16')}</div>`)).toBe(12);
+    expect(spans(`<div>${text('16')}</div><div>${text('16')}</div>`)).toBe(10);
     tokens = TOKENS;
     Object.defineProperty(HTMLElement.prototype, 'currentCSSZoom', {
       configurable: true,
@@ -245,7 +246,7 @@ describe('sizes measured once for those that resolve them alike', () => {
         return this.closest('.zoomed') === null ? 1 : 2;
       },
     });
-    expect(spans(`<div>${text('16')}</div><div class="zoomed">${text('16')}</div>`)).toBe(14);
+    expect(spans(`<div>${text('16')}</div><div class="zoomed">${text('16')}</div>`)).toBe(10);
     delete (HTMLElement.prototype as { currentCSSZoom?: number }).currentCSSZoom;
   });
 });

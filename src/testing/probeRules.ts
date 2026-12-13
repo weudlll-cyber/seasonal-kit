@@ -74,9 +74,11 @@ function isCut(b: Base, el: Element, boxes: Rect[]): boolean {
 // Every element whose own text a hard clip cuts.
 function cutText(b: Base): string[] {
   return [...document.body.querySelectorAll('*')].flatMap((el) => {
-    if (!b.shown(el)) return [];
+    // Its own text first: most elements have none, and `shown` walks up the tree.
     const boxes = b.textBoxes(el);
-    return boxes.length > 0 && isCut(b, el, boxes) ? [b.marked(el, b.nameOf(el))] : [];
+    return boxes.length > 0 && b.shown(el) && isCut(b, el, boxes)
+      ? [b.marked(el, b.nameOf(el))]
+      : [];
   });
 }
 

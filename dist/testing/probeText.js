@@ -90,20 +90,27 @@ function offScaleText(b, meant = []) {
     const own = [kitSizes(), ...meant].join(', ');
     const texts = [...document.body.querySelectorAll('*')].filter((el) => el.namespaceURI === 'http://www.w3.org/1999/xhtml' &&
         el.closest(own) === null &&
-        b.shown(el) &&
-        b.textBoxes(el).length > 0);
+        b.textBoxes(el).length > 0 &&
+        b.shown(el));
     const parentOf = (el) => el.parentElement ?? document.body;
     // The tokens as each parent resolves them: a page zoom on a root changes both sides alike.
     const parents = [...new Set(texts.map(parentOf))].filter(hasTokens);
     const byParent = inParents(b, parents);
+    // Whether an element's size is one it may have, with these floors.
+    const fits = (el, size, floors) => {
+        const seen = byParent.get(parentOf(el)) ?? { tokens: [], bar: 1 };
+        const may = allowedSizes(el, seen.tokens, seen.bar, floors);
+        return may.some((allowed) => Math.abs(allowed - size) <= 0.5);
+    };
+    const sizeOf = new Map(texts.map((el) => [el, Number.parseFloat(getComputedStyle(el).fontSize)]));
+    // Floors are resolved only for what no size fits without them: most text needs none.
+    const odd = texts.filter((el) => !fits(el, sizeOf.get(el) ?? 0, []));
     const names = ['--sk-floor-text', '--sk-floor-display'];
     const sizes = names.map((name) => `var(${name})`);
-    const floors = resolvedAlike(b, texts, names, sizes);
-    return texts.flatMap((el) => {
-        const seen = byParent.get(parentOf(el)) ?? { tokens: [], bar: 1 };
-        const size = Number.parseFloat(getComputedStyle(el).fontSize);
-        const may = allowedSizes(el, seen.tokens, seen.bar, floors.get(el) ?? []);
-        if (may.some((allowed) => Math.abs(allowed - size) <= 0.5))
+    const floors = resolvedAlike(b, odd, names, sizes);
+    return odd.flatMap((el) => {
+        const size = sizeOf.get(el) ?? 0;
+        if (fits(el, size, floors.get(el) ?? []))
             return [];
         return [b.marked(el, `${b.nameOf(el)} ${String(Math.round(size * 10) / 10)}px`)];
     });

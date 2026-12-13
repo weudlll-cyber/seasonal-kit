@@ -1262,6 +1262,31 @@ on (Mini Games `fix/scene-faults`, Bingo `fix/kit-0.57.1`, Cases `kit/v0.44-adop
 
 Removed: nothing. `useRowsFloor` (the floor of two rows of "Just in") and `useOwnPin` stay.
 
+Found in the played match (kit 857c12e, 2026-12-13; Mini's own layout, not the helper; a picture number names
+a picture of that run's pages; lengths are CSS px):
+
+- **Result cards end on the frame's edge** (`mini/img/0061.jpg`, `0029.jpg`; Guess The Number result, 1280 x 630
+  and 1279 x 663 at 150 %). "Placings", "Closest to winning" and "Match standings" have no air below them and
+  are cut at the foot. Measured with the helper running and with its writes blocked from page load: identical in
+  all 16 list boxes (host and player, both windows).
+
+  | Window     | Frame `.round-result--room` height, padding top / bottom, content | Card heights      | Card past the frame | Card padding under the strip, of it visible |
+  | ---------- | ----------------------------------------------------------------- | ----------------- | ------------------- | ------------------------------------------- |
+  | 1280 x 630 | 395.4, 6.9 / 0, 397                                               | 204.8, 204.8, 156 | 1.3                 | 5.2, 3.9                                    |
+  | 1279 x 663 | 428.4, 7.9 / 0, 429                                               | 215.2, 215.2, 156 | 1.0                 | 5.9, 4.9                                    |
+
+  Cause: the frame's bottom padding is 0 (`apps/web/src/round/roomResult.css:186`); the lists' row is at its least
+  height `--room-floor` (`:253-256`), so head, stage, gaps and that floor are taller than the frame, which clips
+  (`overflow-y: auto`, `:189`; `roomResultFit.css:28` leaves 2 px under the room). Why the kit's fit keeps that
+  scale was not looked into. To change: give the frame a bottom padding and let the rows fit into what is left.
+
+- **A large empty area above "More below"** in a result's "Next round" and in the lobby's player figures: the
+  helper is right (no row is cut), the figure rows are too tall for their box
+  (`apps/web/src/match/WaitingArea.tsx:213`, `waiting.css:25`, `:72`). To change: a smaller figure size for figure
+  rows in small boxes, with a stated stop point (a smallest size), so the box shows whole rows without a large gap.
+- **A ranking row under the docked call strip** (`mini/img/0030.jpg`; Guess The Number round, 390 x 844): the
+  row is cut by the strip.
+
 **Bingo**
 
 | Box                    | Where                                                          | Change                                                     |
@@ -1275,6 +1300,10 @@ Removed: nothing. `useRowsFloor` (the floor of two rows of "Just in") and `useOw
 
 Removed: `apps/web/src/components/useWholeRows.ts`.
 
+To check in Bingo's adoption run, against v0.61.0: two player pictures at "Next round in 8 s"
+(`bingo/img/0616.jpg`, `0698.jpg`, 2026-12-13) show the four watched cards overlapping. The helper does not
+work on the cards, and the planner did not find it in the pictures looked at.
+
 **Cases**
 
 | Box                    | Where                                          | Change      |
@@ -1283,6 +1312,20 @@ Removed: `apps/web/src/components/useWholeRows.ts`.
 | The lobby's shows      | `apps/web/src/screens/Lobby.tsx:58`            | `wholeRows` |
 
 Removed: nothing.
+
+Found in the played journeys (not the helper): on the winners screen at 1280 x 630 at 150 %
+(`cases/img/0033.jpg`, 2026-12-13) the case grid and the prize list are cut at the bottom. Cases' own layout
+(its SC-N57 canvas work).
+
+## v0.62.0, with pnpm and npm (2026-12-13, the release's own branch)
+
+Two scratch consumers outside every repository, one with pnpm 12.26.0 and one with npm 11.19.0, both with
+`ignore-scripts=true`, installed the branch's last code commit `857c12e` (K171: before the merge) with react and
+react-dom 19.3.1, the newest their range gave (npm: no `ERESOLVE`). In both: a `tsc` typecheck of `useWholeRows`
+and `ScrollBox wholeRows` passed, and a script found version 0.62.0, rendered the box with `react-dom/server`, and
+found `--sk-scroll-cut` in `scroll-box.css` and the built helper. Both passed (on Windows) and were deleted
+afterwards. The played matches of the three games are in the section above and in BACKLOG 156: Bingo's demo
+match, Mini Games and Cases driven (they have none).
 
 ## v0.61.0, with pnpm and npm (2026-12-12, the release's own branch)
 

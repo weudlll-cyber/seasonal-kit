@@ -9,10 +9,13 @@
  *                 lets the script open each role, follows the match the script starts (./playLoop) and
  *                 writes `index.html`, `summary.md` and `findings.json` into the run's folder. That
  *                 is `SK_PLAY_OUT`, else `SeasonalPlay/<game>` in the user's home on Windows and in
- *                 the temp folder elsewhere; a new run deletes the previous one, and only a folder
- *                 sk-play made (it carries `.sk-play`) or an empty one is ever touched. It reports
- *                 and never fails for a finding.
- * Depends on:     ./compareFolder, ./playLoop, ./playPage, ./playProbe,
+ *                 the temp folder elsewhere; a new run deletes the previous one's pictures and keeps
+ *                 its findings (`history/`, ./playCompare), and only a folder sk-play made (it carries
+ *                 `.sk-play`) or an empty one is ever touched. Each run is compared with the previous
+ *                 one of the same branch (since v0.63.0): it writes `compare.md` and
+ *                 `previous-findings.json`, prints the table, and, once everything is written, throws
+ *                 where there is a NEW finding.
+ * Depends on:     ./compareFolder, ./playCompare, ./playLoop, ./playPage, ./playProbe,
  *                 ./playWindows; node:fs, node:os, node:path; @playwright/test (types)
  * Source:         new in the kit (owner decision of 2026-12-12).
  */
@@ -23,6 +26,15 @@ import { join, resolve } from 'node:path';
 import type { Browser, BrowserContext, BrowserContextOptions, Page } from '@playwright/test';
 
 import { checkedGame } from './compareFolder.js';
+import {
+  branchOf,
+  compareRuns,
+  compareText,
+  HISTORY,
+  runsIn,
+  viewerKey,
+  type Run,
+} from './playCompare.js';
 import {
   playLoop,
   TIMING,
@@ -75,7 +87,8 @@ const MARKER = '.sk-play';
 
 const env = (name: string): string | undefined => process.env[name] || undefined;
 
-// The run's folder, empty: the previous run's is deleted, a folder of somebody else is refused.
+// The run's folder, empty but for the earlier runs' findings: the previous run's report is deleted,
+// a folder of somebody else is refused.
 export function playFolder(game: string, out: string | undefined): string {
   const home = platform() === 'win32' ? homedir() : tmpdir();
   const folder = resolve(out ?? join(home, 'SeasonalPlay', checkedGame(game)));
@@ -83,7 +96,9 @@ export function playFolder(game: string, out: string | undefined): string {
     if (readdirSync(folder).length > 0 && !existsSync(join(folder, MARKER))) {
       throw new Error(`${folder} is not empty and was not made by sk-play: nothing is deleted`);
     }
-    rmSync(folder, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+    for (const entry of readdirSync(folder).filter((name) => name !== HISTORY)) {
+      rmSync(join(folder, entry), { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+    }
   }
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, MARKER), `${game} ${new Date().toISOString().slice(0, 10)}\n`);
@@ -143,6 +158,26 @@ async function openAll(
   return opened;
 }
 
+// Writes the comparison with the previous run of this branch, keeps this one for the next, and says
+// what is new.
+function compare(folder: string, run: Run): void {
+  const branch = branchOf(process.cwd());
+  const runs = runsIn(folder, branch);
+  const last = runs.last();
+  const comparison = compareRuns(last ?? run, run);
+  const text = compareText(comparison, branch, last !== undefined);
+  writeFileSync(join(folder, 'compare.md'), text);
+  if (last !== undefined) {
+    writeFileSync(join(folder, 'previous-findings.json'), JSON.stringify(last.findings, null, 2));
+  }
+  runs.keep(run);
+  process.stdout.write(`${text}\n`);
+  const fresh = comparison.new.length;
+  if (fresh > 0) {
+    throw new Error(`sk-play: ${String(fresh)} new finding(s), see ${join(folder, 'compare.md')}`);
+  }
+}
+
 export async function playMatch(
   browser: Browser,
   script: PlayScript,
@@ -166,6 +201,7 @@ export async function playMatch(
     // The findings without their pictures, for a script to read.
     const plain = record.findings.map(({ picture: _picture, ...finding }) => finding);
     writeFileSync(join(folder, 'findings.json'), JSON.stringify(plain, null, 2));
+    compare(folder, { watched: viewers.map(viewerKey), phases: record.phases, findings: plain });
     return { folder, findings: record.findings };
   } finally {
     await Promise.all(contexts.map((context) => context.close()));

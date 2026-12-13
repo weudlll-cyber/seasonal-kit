@@ -168,6 +168,12 @@ rhythm runs on a fake clock). The reusable workflow `.github/workflows/play.yml`
 a branch proves it with a one-off caller on `push`, removed before the merge (v0.61.0). Verified
 2026-12-12.
 
+**The comparison with the previous run** (K175). Every run of a game's match prints it and writes
+`compare.md` into the run's folder; a NEW finding fails the run. It compares with the last run on the
+same branch in the same folder, so keep `SK_PLAY_OUT` for both runs: to compare against a release,
+run the released kit first, then the branch, on the same branch of the game's clone. Verified
+2026-12-13 (unit tests).
+
 **A played match of a game, for its numbers.** Run the game's own `e2e/play.spec.ts` (Bingo and Mini Games:
 `-c e2e/play.config.ts`; Cases: `-c e2e/playwright.config.ts --project=play`), never a script of your own:
 only theirs passes their `declared`, and without it the decided sizes come out as findings (v0.62.0's 255

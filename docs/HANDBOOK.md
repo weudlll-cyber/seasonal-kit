@@ -178,12 +178,20 @@ that appears later.
   the owner's disk. The full sweep runs only at night. (This replaces the rule of 2026-12-10 that
   the 150 % windows run only nightly.)
 - A docs-only change, or one that cannot alter a screen, needs no match; the report says why.
+- **A repair must not create a new fault** (owner decision of 2026-12-13, K175). Every played-match run is
+  compared with the previous run of the same game and branch (sk-play does it). A NEW finding counts
+  as caused by a change since that run: the author names the commit and line and reworks that change
+  so that the old fault and the new one are both fixed, with no second patch on top. The report of
+  every run that can alter a screen carries the table, the causes of the NEW findings and the counts by
+  kind. The owner tests only a state whose last run has no NEW finding and no known fault at the
+  owner's windows.
 
 ### The played match: sk-play (since v0.61.0, K172)
 
 The tool for the rule above. A game's own browser test calls `playMatch` (`@seasonal/kit/testing`)
 with a play script; sk-play opens every role in every window with animations on, follows the match
-and writes one picture page. It reports and never fails for a finding.
+and writes one picture page. It never fails for what one run shows; since v0.63.0 it compares the run
+with the previous one of the same branch and fails for a NEW finding.
 
 **What a game provides.**
 
@@ -258,7 +266,16 @@ phase (the last one before the change, at most about a second earlier). The page
 first, then the pictures by phase, role and window, and says what the probe cost: the longest
 unbroken slice of a pass (and over 50 ms in which check) and a whole pass. It and `summary.md` and `findings.json` are in `SK_PLAY_OUT`, else
 `SeasonalPlay/<game>` in the home folder on Windows (the temp folder elsewhere); a new run deletes
-the previous one, and only a folder sk-play made or an empty one is touched.
+the previous one's pictures, and only a folder sk-play made or an empty one is touched.
+
+**The comparison** (since v0.63.0). The run's folder keeps each branch's last findings in `history/`. At
+the end of a run sk-play prints, and writes to `compare.md` (with `previous-findings.json` beside it),
+a NEW / GONE / STAYED table, each finding with its phase, role, window and match time, and the counts
+by kind (text size, overlap, cut, sign, other). With a NEW finding `playMatch` then throws, so the
+game's test fails; the reports are written before that. Two findings are the same where the screen
+they name (or the phase), the role, the window, the kind and the element are the same: names and
+numbers are not compared, so a part that moved a few px STAYED. Only what both runs watched is
+compared. A play script's spec that goes on after a failed match keeps the error's message.
 
 **The windows** (`PLAY_DAY`, `PLAY_NIGHT`):
 
@@ -341,7 +358,10 @@ Owner decision of 2026-12-09, for every Seasonal game and the kit: **every repos
 for CI) and met doc references to files that did not exist.
 
 - The sheet of a game has the played demo match (K171): the command, the button that starts the
-  match for the owner, the windows and roles, and where the last run's pictures are.
+  match for the owner, the windows and roles, and where the last run's pictures are. It says that each
+  run is compared with the previous one of the same branch (K175): where `compare.md` is, that a NEW
+  finding fails the run and is traced to its commit and line and reworked, and that the owner tests
+  only a state with no NEW finding and no known fault at the owner's windows.
 - The sheet holds the exact, copyable command for every check and helper the repository uses, one per
   line, no chaining, each with when to use it, what it touches (database, port), its rough duration,
   where its output goes and how to read a failure.

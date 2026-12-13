@@ -21,7 +21,7 @@ const escape = (text: string): string =>
 const image = (picture: Buffer, alt: string): string =>
   `<img loading="lazy" alt="${escape(alt)}" src="data:image/jpeg;base64,${picture.toString('base64')}">`;
 
-const time = (ms: number): string => {
+export const matchTime = (ms: number): string => {
   const s = Math.round(ms / 1000);
   return `${String(Math.floor(s / 60))}:${String(s % 60).padStart(2, '0')}`;
 };
@@ -47,7 +47,7 @@ export function costLine(costs: readonly Cost[]): string {
 }
 
 const row = (f: Finding): string =>
-  `<article><h3>${time(f.at)} · ${escape(f.role)} · ${escape(f.window)} · ${escape(f.phase)}</h3>` +
+  `<article><h3>${matchTime(f.at)} · ${escape(f.role)} · ${escape(f.window)} · ${escape(f.phase)}</h3>` +
   `<p><b>${escape(f.kind)}</b> ${escape(f.what)}${f.moving ? ' <i>(only while moving)</i>' : ''}</p>` +
   `${image(f.picture, f.what)}</article>`;
 
@@ -64,14 +64,14 @@ function phaseBlock(record: PlayRecord, phase: string): string {
           .filter(same)
           .map(
             (p) =>
-              `<figure><figcaption>${escape(window)} · ${p.when} · ${time(p.at)}</figcaption>` +
+              `<figure><figcaption>${escape(window)} · ${p.when} · ${matchTime(p.at)}</figcaption>` +
               `${image(p.picture, `${phase} ${role} ${window} ${p.when}`)}</figure>`,
           );
         const moving = record.frames
           .filter(same)
           .map(
             (f) =>
-              `<figure><figcaption>${escape(window)} · motion · ${time(f.at)}</figcaption>` +
+              `<figure><figcaption>${escape(window)} · motion · ${matchTime(f.at)}</figcaption>` +
               `<div class="frames">${f.pictures.map((p) => image(p, 'frame')).join('')}</div></figure>`,
           );
         return `<div class="row">${stills.join('')}</div>${moving.join('')}`;

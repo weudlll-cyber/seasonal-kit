@@ -7,6 +7,14 @@ applies it.
 
 ## [Unreleased]
 
+### Added
+
+- **sk-play compares each run with the previous one of the same branch** (owner decision of 2026-12-13: a
+  repair must not create a new fault): a NEW / GONE / STAYED table with phase, role, window and match time and
+  the counts by kind, in the output and in `compare.md`; `playMatch` throws where a finding is NEW, after it
+  has written its reports. A game whose play spec caught every error as "the match did not run" shows the
+  message instead.
+
 ### Fixed
 
 - **Parts that could shrink to nothing have a least size** (BACKLOG 165): a box that scrolls keeps one row and
@@ -22,6 +30,9 @@ applies it.
 - **The fit counts an empty part's own height** (BACKLOG 170): a part with nothing in it and a set height that
   ends at the box's edge (Mini Games' least row of a list) was measured at no height and dropped out, so its
   screen was 1 to 1.3 px over. Such a screen now settles a step (0.01) lower.
+- **The fit sees content past the edge of a root narrower than its box** (BACKLOG 159): where a part's content
+  spills past the fitted root's right edge, the root's width is the room (Bingo's standings column in the
+  standalone game, up to 46 px past it). A game no longer needs `self: true` for that.
 - **A screen is no longer painted over its box when a part appears beside it** (BACKLOG 155): the fit waited
   for the next frame, so the over screen stayed painted while the fitting ran. A new size that comes with a
   change of the page's content is now fitted before the paint.

@@ -1,0 +1,146 @@
+/**
+ * @file   src/testing/playCompare.ts
+ * @brief  A played match against the previous one of the same game and branch: what is NEW, GONE
+ *         and STAYED (owner decision of 2026-12-13: a repair must not create a new fault).
+ *
+ * Responsibility: `compareRuns(before, now)` matches findings by their role, window, kind and place:
+ *                 the words without names and numbers (./playLoop `placeOf`), so a part that moved
+ *                 by some px stays the same finding, and the screen they name (`[testid]`), or the
+ *                 phase where they name none. Only what both runs watched is compared: the roles and
+ *                 windows, and the phases, so a run of one window or one cut short calls nothing
+ *                 gone that it never looked at. `compareText(comparison)` is the table and the
+ *                 counts by kind, as Markdown. `runsIn(folder)` keeps the last run of each branch in
+ *                 `history/` under the run's folder, which a new run leaves standing;
+ *                 `branchOf(folder)` reads the checked-out branch.
+ * Depends on:     ./playLoop, ./playPage; node:fs, node:path
+ * Source:         new in the kit.
+ */
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+
+import { placeOf, type Finding } from './playLoop.js';
+import { matchTime } from './playPage.js';
+
+export type Known = Omit<Finding, 'picture'>;
+
+export interface Run {
+  // `role|window` of every viewer that was watched.
+  readonly watched: readonly string[];
+  readonly phases: readonly string[];
+  readonly findings: readonly Known[];
+}
+
+export interface Comparison {
+  readonly new: readonly Known[];
+  readonly gone: readonly Known[];
+  readonly stayed: readonly Known[];
+}
+
+export const viewerKey = (f: { readonly role: string; readonly window: string }): string =>
+  `${f.role}|${f.window}`;
+
+// The screen a finding names (`[testid] ...`), else the phase it was first seen in.
+const screenOf = (f: Known): string => /^\[[^\]]+\]/.exec(f.what)?.[0] ?? f.phase;
+
+const keyOf = (f: Known): string => [screenOf(f), viewerKey(f), f.kind, placeOf(f.what)].join('|');
+
+export function compareRuns(before: Run, now: Run): Comparison {
+  const both = (f: Known): boolean =>
+    [before, now].every(
+      (run) => run.watched.includes(viewerKey(f)) && run.phases.includes(f.phase),
+    );
+  const byKey = (run: Run): Map<string, Known> =>
+    new Map(run.findings.filter(both).map((f) => [keyOf(f), f]));
+  const old = byKey(before);
+  const current = byKey(now);
+  return {
+    new: [...current].filter(([key]) => !old.has(key)).map(([, f]) => f),
+    gone: [...old].filter(([key]) => !current.has(key)).map(([, f]) => f),
+    stayed: [...current].filter(([key]) => old.has(key)).map(([, f]) => f),
+  };
+}
+
+const GROUPS: ReadonlyArray<readonly [string, readonly string[]]> = [
+  ['text size', ['textSizes']],
+  ['overlap', ['overlaps', 'fixedOverlaps']],
+  ['cut', ['cut', 'clippedFits', 'outside']],
+  ['sign', ['signOverlaps', 'signJumps', 'signWords']],
+];
+
+const groupOf = (kind: string): string =>
+  GROUPS.find(([, kinds]) => kinds.includes(kind))?.[0] ?? 'other';
+
+const cell = (text: string): string => text.replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+
+const rows = (state: string, list: readonly Known[]): string[] =>
+  list.map(
+    (f) =>
+      `| ${state} | ${cell(f.phase)} | ${f.role} | ${f.window} | ${matchTime(f.at)} | ` +
+      `${f.kind} | ${cell(f.what)}${f.moving ? ' (only while moving)' : ''} |`,
+  );
+
+function counts(c: Comparison): string[] {
+  const of = (list: readonly Known[], group: string): string =>
+    String(list.filter((f) => groupOf(f.kind) === group).length);
+  return [
+    '| Kind | NEW | GONE | STAYED |',
+    '| --- | --- | --- | --- |',
+    ...[...GROUPS.map(([group]) => group), 'other'].map(
+      (group) =>
+        `| ${group} | ${of(c.new, group)} | ${of(c.gone, group)} | ${of(c.stayed, group)} |`,
+    ),
+  ];
+}
+
+// The report of a comparison; `previous` is false where there was no run to compare with.
+export function compareText(c: Comparison, branch: string, previous: boolean): string {
+  const head = `## Against the previous run of this branch (${branch})`;
+  if (!previous) return `${head}\n\nThere is none: nothing is compared.\n`;
+  const table = [...rows('NEW', c.new), ...rows('GONE', c.gone), ...rows('STAYED', c.stayed)];
+  return [
+    head,
+    '',
+    `NEW ${String(c.new.length)}, GONE ${String(c.gone.length)}, STAYED ${String(c.stayed.length)}.`,
+    '',
+    ...counts(c),
+    '',
+    '| | Phase | Role | Window | Match time | Kind | What |',
+    '| --- | --- | --- | --- | --- | --- | --- |',
+    ...table,
+    '',
+  ].join('\n');
+}
+
+export function branchOf(from: string): string {
+  for (let dir = resolve(from); ; dir = dirname(dir)) {
+    const dot = join(dir, '.git');
+    if (existsSync(dot)) {
+      // A linked checkout has a file that names its folder.
+      const at = statSync(dot).isDirectory()
+        ? dot
+        : resolve(
+            dir,
+            readFileSync(dot, 'utf8')
+              .replace(/^gitdir:/, '')
+              .trim(),
+          );
+      const head = readFileSync(join(at, 'HEAD'), 'utf8').trim();
+      return head.startsWith('ref: refs/heads/') ? head.slice(16) : 'detached';
+    }
+    if (dirname(dir) === dir) return 'no-branch';
+  }
+}
+
+export const HISTORY = 'history';
+
+export function runsIn(folder: string, branch: string) {
+  const file = join(folder, HISTORY, `${branch.replace(/[^A-Za-z0-9._-]/g, '_')}.json`);
+  return {
+    last: (): Run | undefined =>
+      existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Run) : undefined,
+    keep: (run: Run): void => {
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, JSON.stringify(run));
+    },
+  };
+}

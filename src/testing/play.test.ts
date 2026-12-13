@@ -155,7 +155,7 @@ describe('the page’s own part', () => {
 });
 
 // A browser that answers the probe with one cut line and remembers what was asked of it.
-function fakeBrowser(log: string[]): Browser {
+function fakeBrowser(log: string[], cut = 'p'): Browser {
   const session = {
     send: (method: string) => {
       log.push(method);
@@ -165,7 +165,7 @@ function fakeBrowser(log: string[]): Browser {
   const page = {
     evaluate: (what: unknown, arg?: unknown) => {
       if (typeof what === 'string') {
-        return Promise.resolve({ found: { cut: ['p'] }, bars: [], parts: {}, ms: 1 });
+        return Promise.resolve({ found: { cut: [cut] }, bars: [], parts: {}, ms: 1 });
       }
       return Promise.resolve(arg === undefined ? false : []);
     },
@@ -186,24 +186,32 @@ function fakeBrowser(log: string[]): Browser {
   } as unknown as Browser;
 }
 
-describe('playMatch', () => {
-  const script = (log: string[]): PlayScript => ({
-    game: 'demo',
-    roles: ['host', 'player'].map((name) => ({
-      name,
-      open: () => {
-        log.push(`open ${name}`);
-        return Promise.resolve();
-      },
-    })),
-    phases: ['final'],
-    start: (pages) => {
-      log.push(`start ${Object.keys(pages).join('+')}`);
+const script = (log: string[]): PlayScript => ({
+  game: 'demo',
+  roles: ['host', 'player'].map((name) => ({
+    name,
+    open: () => {
+      log.push(`open ${name}`);
       return Promise.resolve();
     },
-    phase: () => Promise.resolve('final'),
+  })),
+  phases: ['final'],
+  start: (pages) => {
+    log.push(`start ${Object.keys(pages).join('+')}`);
+    return Promise.resolve();
+  },
+  phase: () => Promise.resolve('final'),
+});
+const timing = { tickMs: 1, endMs: 1, holdMs: 1, probeMs: 2 };
+
+describe('playMatch', () => {
+  // The table each run prints stays out of the test's output.
+  beforeEach(() => {
+    vi.spyOn(process.stdout, 'write').mockReturnValue(true);
   });
-  const timing = { tickMs: 1, endMs: 1, holdMs: 1, probeMs: 2 };
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
 
   it('plays every role in every window and writes the report', async () => {
     const log: string[] = [];
@@ -234,5 +242,30 @@ describe('playMatch', () => {
     await expect(playMatch(fakeBrowser(log), { ...script(log), phases: [] })).rejects.toThrow(
       'at least one role and one phase',
     );
+  });
+});
+
+describe('playMatch and the run before (K175)', () => {
+  // The table each run prints stays out of the test's output.
+  beforeEach(() => {
+    vi.spyOn(process.stdout, 'write').mockReturnValue(true);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('compares each run with the one before and fails for a new finding, its report written', async () => {
+    const out = join(base, 'twice');
+    const options = { out, timing, windows: [{ width: 1280, height: 630 }] };
+    await playMatch(fakeBrowser([]), script([]), options);
+    expect(readFileSync(join(out, 'compare.md'), 'utf8')).toContain('There is none');
+    // The same match again: nothing is new, and the earlier findings lie beside the report.
+    await playMatch(fakeBrowser([]), script([]), options);
+    expect(readFileSync(join(out, 'compare.md'), 'utf8')).toContain('NEW 0, GONE 0, STAYED 2.');
+    expect(existsSync(join(out, 'previous-findings.json'))).toBe(true);
+    await expect(playMatch(fakeBrowser([], 'h1'), script([]), options)).rejects.toThrow(
+      '2 new finding(s)',
+    );
+    expect(existsSync(join(out, 'index.html'))).toBe(true);
   });
 });

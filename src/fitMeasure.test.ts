@@ -174,3 +174,50 @@ describe('a box with no height around content does not fit', () => {
     expect(measure(root, root).collapsed).toBeUndefined();
   });
 });
+
+// A root 100 px wide in a box 160 px wide, whose one part's content is `content` px wide (v0.63.0,
+// BACKLOG 159: Bingo's standings column).
+function narrowRoot(
+  content: number,
+  overflow = 'visible',
+  partWide = 100,
+  marked = false,
+): Fitting {
+  const box = document.createElement('div');
+  const root = document.createElement('div');
+  const part = document.createElement('div');
+  root.append(part);
+  box.append(root);
+  document.body.append(box);
+  part.style.overflowX = overflow;
+  if (marked) part.dataset['skFitFixed'] = '';
+  size(box, 'clientHeight', 400);
+  Object.defineProperty(box, 'clientWidth', { value: 160 });
+  Object.defineProperty(part, 'clientWidth', { value: partWide });
+  Object.defineProperty(part, 'scrollWidth', { value: content });
+  root.getBoundingClientRect = () => new DOMRect(0, 0, 100, 50);
+  part.getBoundingClientRect = () => new DOMRect(0, 0, partWide, 50);
+  const fitting = measure(root, box);
+  box.remove();
+  return fitting;
+}
+
+describe('content past the edge of a root narrower than its box', () => {
+  it('has the root’s width for its room, not the box’s', () => {
+    expect(narrowRoot(130)).toMatchObject({ used: 130, room: 101 });
+  });
+
+  it('is not one for content that ends at the root’s edge, nor for a part that scrolls', () => {
+    expect(narrowRoot(100).used / narrowRoot(100).room).toBeLessThan(1);
+    expect(narrowRoot(130, 'auto').used / narrowRoot(130, 'auto').room).toBeLessThan(1);
+  });
+
+  it('counts a marked part by its own box too: the mark says it must fit', () => {
+    expect(narrowRoot(130, 'visible', 130, true)).toMatchObject({ used: 130, room: 101 });
+  });
+
+  it('is not one for a part that is wider by its own box, a deliberate bleed', () => {
+    const bleed = narrowRoot(130, 'visible', 130);
+    expect(bleed.used / bleed.room).toBeLessThan(1);
+  });
+});

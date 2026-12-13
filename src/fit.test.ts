@@ -278,6 +278,36 @@ describe('watchFit', () => {
   });
 });
 
+describe('watchFit after a change of the page (v0.63.0, BACKLOG 155)', () => {
+  it('fits at once, before any frame, when a change of the page gave the box a new size', async () => {
+    vi.stubGlobal('ResizeObserver', undefined);
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => frames.push(cb));
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    const s = screenOf(300, 0, 400);
+    s.box.style.overflowY = 'auto';
+    const stop = watchFit(s.root, 'mini-games', false, { grow: false });
+    // A change that leaves the box as it is fits nothing again.
+    s.setNatural(500);
+    document.body.append(document.createElement('p'));
+    await Promise.resolve();
+    expect(s.root.dataset['skFitScale']).toBe('1');
+    // A part appears beside the box and takes some of its height.
+    s.setNatural(300);
+    s.resize(200);
+    document.body.append(document.createElement('p'));
+    await Promise.resolve();
+    expect(Number(s.root.dataset['skFitScale'])).toBeLessThan(1);
+    expect(frames).toHaveLength(0);
+    stop();
+    const left = s.root.dataset['skFitScale'];
+    s.resize(100);
+    document.body.append(document.createElement('p'));
+    await Promise.resolve();
+    expect(s.root.dataset['skFitScale']).toBe(left);
+  });
+});
+
 // A font set that a test settles by hand: `loadingdone` as on the real one, `ready` a promise.
 function fakeFonts() {
   const target = new EventTarget();

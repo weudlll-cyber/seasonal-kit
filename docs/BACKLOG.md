@@ -87,26 +87,24 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 
 ### Fit: measured defects
 
-- **154. The kit fit observer still shows ResizeObserver loop notices** (found 2026-12-11 by the v0.60.4 gate, K170). `src/fit.ts:144` (`new ResizeObserver(fitting.resized)`) and its chain write sizes inside an observer delivery; with the "More below" watcher a no-op the notices stay: Cases at 320 x 568 and 1024 x 600 (stage, lobby), Mini Games at 390 x 844, Bingo at 320 x 568 (the games' own observers add to them, see DELIVERY). Not changed in v0.60.4 (no change to fit sizes in a defect fix). Done when: 0 notices with the watcher off on all three games, without a change to fit sizes. Cases (`kit/v0.44-adoption` b127fcb, kit v0.60.5, 2026-12-12): one loop notice at "start player registration", 390 x 844, 16 px root, depending on the order the screens run in.
-- **155. The fit's first pass starts at the ceiling** (found 2026-12-12, Mini Games `fix/scene-faults` 7923ccb). Mini Games, Bomb round at 1920 x 950 (ceiling 1.5): 5 px over its box (stage 507, scene 511.5) for about 300 ms after a fresh load, then 1.48 with 0 overflow; the probe samples after the settle and misses it. Done when: no overflow at any moment after load on the three games, measured from the first frame, without a change to fit sizes.
 - **158. A refit costs about 300-600 ms of style work and stalls the drum** (Bingo `fix/kit-0.57.1` 4399db7, kit v0.60.5, 2026-12-12). About 32 ms per `--fit` step and about ten steps; a signature change that arrives during the ball draw stalls the drum's requestAnimationFrame loop and the CSS animations for that time. Done when: a signature change during the ball draw costs no frame of the drum, measured on Bingo, without a change to fit sizes. Bingo fixed its drum stall at its cause (`fix/kit-0.57.1` 8f0f15b, `apps/web/src/game/fitSignature.ts`: the signature no longer changes with the server's `seq`, so a draw no longer refits). The refit's cost (about 300-600 ms of style work) stays open; no kit hold is built.
 - **159. The fit misses a standings column past the fitted root's right edge** (Bingo `fix/kit-0.57.1` 4399db7, kit v0.60.5, standalone spectator screen, 2026-12-12). Measuring the docked box, the fit does not see the column; with `self: true` it does. Done when: the fit finds the column without `self: true`, measured on Bingo's standalone spectator, without a change to fit sizes.
 - **160. A docked main box that is over by a few px takes its 22 px strip and scrolls more** (Bingo `fix/kit-0.57.1` 4399db7, kit v0.60.5, 2026-12-12). By design of K170 (a box that scrolls keeps its strip); the question is the few px over: whether the fit should give them back before the box scrolls. Done when: the owner has decided, or the fit leaves no box over by a few px that then scrolls, measured on Bingo's docked screens.
 - **161. The fit was stale after a window resize** (Bingo `fix/kit-0.57.1` 4399db7, kit v0.60.5, owner-view scenario at 1280 x 630 @ 1.5, 2026-12-12). Seen once, not reproduced. Done when: reproduced and fixed, or not seen in the three games' sweeps for a release.
 
-- **170. The fit does not count a part with a set height that ends at the box's edge** (v0.62.0's finding,
-  cause found 2026-12-13; Mini Games' Guess The Number result at 1280 x 630 and 1279 x 663 @ 1.5: the lists'
-  panels end 1.27 and 0.99 px past the room's frame, which scrolls them). A part that ends between 1 px above
-  and 0.5 px below the box's bottom edge is measured at its natural height (`src/fitMeasure.ts:119-128`), and
-  that sets `height: auto` (`src/fitMeasure.ts:89-94`): a part whose height is its own, not a stretch (Mini
-  Games' empty `.room-result-floor`, the lists' least row), shrinks to nothing and drops out of the measure
-  (on a minimal page a part ending at 396.69 of 397 px counts as its neighbour's 100 px). So the fit keeps a
-  scale at which the frame is overrun. Not fixed in v0.62.1: a fit that sees it settles 0.01 lower on those
-  screens, which is a size change (freeze). Done when: the owner has decided, the measure keeps a part's own
-  height there, with a test, and the games' sweeps show what else moves.
-
 ## Part two — closed
 
+- **154. Loop notices from the fit's chain.** Closed by v0.63.0. Cause, seen in Mini Games' played match: the
+  scroll box's tab stop (`src/react/useScrollTabStop.ts`) added a scrolling ancestor to its size observer inside
+  that observer's delivery; it does so in the next frame. 3 to 4 notices a match before, 0 after.
+- **155. A screen painted over its box** (Mini Games, Bomb round, 1920 x 950). Closed by v0.63.0. Cause: a part
+  appearing beside the stage shrank it, and the fit waited for the next frame, so the over screen (5 px, at the
+  old scale) stayed painted while the fitting ran (0.2 to 1.2 s on a loaded machine). `watchFit` now also fits at
+  once after a change of the page's content that gave the box a new size (`src/fitFollow.ts` `mutated`). No over
+  state in the replayed matches; the same scales.
+- **170. A part with a set height at the box's edge dropped out of the measure** (Mini Games' `.room-result-floor`).
+  Closed by v0.63.0: an empty part keeps its own height in the natural measure (`src/fitMeasure.ts` `ownHeight`).
+  Mini Games' result at 1279 x 663 @ 1.5 settles 0.88 to 0.87 and 0.96 to 0.95, without the scrollbar.
 - **164. The probe counted an open header menu as content under the sign** (Bingo, 32 px root). Closed by v0.63.0:
   `signOverlaps` (`src/testing/probeSign.ts`) counts only a descendant of the scrolling box, with a unit test of
   an open menu over a strip and a row under it. The same release stops it scrolling the box.

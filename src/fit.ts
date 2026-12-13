@@ -15,7 +15,9 @@
  *                 pointer target (44 px at every scale) or a size a game wrote in px.
  *                 `watchFit` fits again when the box's size or the visual viewport changes, and,
  *                 when asked (`afterFonts`, since v0.12.0), once web fonts have loaded, in the
- *                 next frame, never inside the observer's own delivery, so nothing loops.
+ *                 next frame, never inside the observer's own delivery, so nothing loops; a new size
+ *                 that came with a change of the page's content is fitted before the paint (since
+ *                 v0.63.0, ./fitFollow).
  *                 Since v0.60.0 (K168) a fit is never one pixel over its box (1 px is kept back,
  *                 ./fitMeasure `ROUNDING_PX`), it fits again on every notification of ./viewMarks
  *                 (load, resize, `sk-root-font`, a change of the root font size), it marks the root
@@ -39,7 +41,7 @@
 
 import { releaseGrid } from './fitGrow.js';
 import { retractFit } from './fitPage.js';
-import { follow } from './fitFollow.js';
+import { follow, type Follow } from './fitFollow.js';
 import { clearFit } from './fitScroll.js';
 import { settle } from './fitSettle.js';
 import { watchView } from './viewMarks.js';
@@ -114,6 +116,34 @@ export interface FitOptions {
   readonly grow?: boolean;
 }
 
+// Hears what may give the box a new room: its size, a change of the page's content, the visual
+// viewport and, with `afterFonts`, late fonts. Returns the stop.
+function listen(box: HTMLElement, fitting: Follow, afterFonts: boolean): () => void {
+  let live = true;
+  // Browsers only; a test's DOM may have no ResizeObserver.
+  const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fitting.resized);
+  watch?.observe(box);
+  // A part that appears beside the box is seen here before the paint, and outside any delivery.
+  const content =
+    typeof MutationObserver === 'undefined' ? null : new MutationObserver(fitting.mutated);
+  content?.observe(document.body, { childList: true, subtree: true });
+  window.visualViewport?.addEventListener('resize', fitting.viewport);
+  // Undefined in a DOM without a font set; a late font changes the text, not the box's size, so
+  // this fits again whatever the size is.
+  const fonts: FontFaceSet | undefined = afterFonts ? document.fonts : undefined;
+  fonts?.addEventListener('loadingdone', fitting.reason);
+  void fonts?.ready.then(() => {
+    if (live) fitting.reason();
+  });
+  return () => {
+    live = false;
+    watch?.disconnect();
+    content?.disconnect();
+    window.visualViewport?.removeEventListener('resize', fitting.viewport);
+    fonts?.removeEventListener('loadingdone', fitting.reason);
+  };
+}
+
 // Fits the screen now and again on each new size of its box or of the visual viewport (a
 // phone's keyboard), and, with `afterFonts`, once web fonts have loaded. A size the fitting itself
 // gave the box is not a reason to fit again, and the echoes of one fitting are bounded (./fitFollow).
@@ -130,7 +160,6 @@ export function watchFit(
   clearFit(root, root);
   const box = self ? root : boxOf(root);
   const fitting = follow(box, () => settle(root, box, floor, ceiling));
-  let live = true;
   // The same marks and notifications as the layout's (./viewMarks): the first fitting measures the
   // page in its view, and a change of the root font size fits again (K168). The first call of the
   // listener is the watch's own start.
@@ -140,23 +169,10 @@ export function watchFit(
   });
   fitting.fit();
   started = true;
-  // Browsers only; a test's DOM may have no ResizeObserver.
-  const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fitting.resized);
-  watch?.observe(box);
-  window.visualViewport?.addEventListener('resize', fitting.viewport);
-  // Undefined in a DOM without a font set; a late font changes the text, not the box's size, so
-  // this fits again whatever the size is.
-  const fonts: FontFaceSet | undefined = options.afterFonts === true ? document.fonts : undefined;
-  fonts?.addEventListener('loadingdone', fitting.reason);
-  void fonts?.ready.then(() => {
-    if (live) fitting.reason();
-  });
+  const unheard = listen(box, fitting, options.afterFonts === true);
   return () => {
-    live = false;
     fitting.cancel();
-    watch?.disconnect();
-    window.visualViewport?.removeEventListener('resize', fitting.viewport);
-    fonts?.removeEventListener('loadingdone', fitting.reason);
+    unheard();
     stopView();
     clearFit(root, box);
     releaseGrid(root);

@@ -19,6 +19,11 @@ applies it.
 - **The fit counts an empty part's own height** (BACKLOG 170): a part with nothing in it and a set height that
   ends at the box's edge (Mini Games' least row of a list) was measured at no height and dropped out, so its
   screen was 1 to 1.3 px over. Such a screen now settles a step (0.01) lower.
+- **A screen is no longer painted over its box when a part appears beside it** (BACKLOG 155): the fit waited
+  for the next frame, so the over screen stayed painted while the fitting ran. A new size that comes with a
+  change of the page's content is now fitted before the paint.
+- **No "ResizeObserver loop" notice from a scroll box's tab stop** (BACKLOG 154): it added a scrolling
+  ancestor to its size observer inside that observer's own delivery; it does so in the next frame.
 
 ## [0.62.1] - 2026-12-13
 

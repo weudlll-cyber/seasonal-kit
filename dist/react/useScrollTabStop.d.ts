@@ -12,6 +12,9 @@
  *                 a ref callback (since v0.40.0): put it on a box that may render later, and it
  *                 watches from the moment the box is there until it leaves. With a ref of the
  *                 caller's instead, it watches the box that ref holds when the component mounts.
+ *                 A scrolling ancestor is added to the size observer in the next frame (since v0.63.0,
+ *                 BACKLOG 154): an observation added inside the observer's own delivery is the browser's
+ *                 "ResizeObserver loop" notice.
  *                 Without a ResizeObserver (a test's DOM) it does nothing. The box names itself
  *                 and draws its focus ring.
  *                 Exported for games since v0.39.0. A second argument, a name (since v0.48.1,

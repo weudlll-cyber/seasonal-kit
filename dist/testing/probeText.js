@@ -35,26 +35,34 @@ function sizeKey(b, el, names) {
 }
 // The `sizes` in px inside each element, measured once for all that resolve them alike (since
 // v0.62.1: a box a size for every element made a pass of the probe stall a played match).
-function resolvedAlike(b, els, names, sizes) {
+function* resolvedAlike(b, els, names, sizes) {
     const first = new Map();
-    const like = els.map((el) => {
+    const like = [];
+    for (const el of els) {
+        yield;
         const key = sizeKey(b, el, names) || el;
         const one = first.get(key) ?? el;
         first.set(key, one);
-        return one;
-    });
+        like.push(one);
+    }
+    // A few elements' boxes at a time, so a large page is not held for all of them at once.
     const asked = [...first.values()];
-    const px = resolved(asked.flatMap((el) => sizes.map((size) => [el, size])));
+    const px = [];
+    for (let i = 0; i < asked.length; i += 4) {
+        yield;
+        const some = asked.slice(i, i + 4);
+        px.push(...resolved(some.flatMap((el) => sizes.map((size) => [el, size]))));
+    }
     const measured = new Map(asked.map((el, i) => [el, px.slice(i * sizes.length, (i + 1) * sizes.length)]));
     return new Map(els.map((el, i) => [el, measured.get(like[i] ?? el) ?? []]));
 }
 // What each parent resolves: the four tokens, smallest first (so under the same page zoom as the text
 // judged there, since v0.58.0), and the kit bars' scale there, `--sk-bar-scale` (1 where nothing sets
 // it), so a header that took a scale of its own is read as it is.
-function inParents(b, parents) {
+function* inParents(b, parents) {
     const names = ['small', 'body', 'lead', 'title'].map((name) => `--sk-font-size-${name}`);
     const sizes = [...names.map((name) => `var(${name})`), 'calc(var(--sk-bar-scale, 1) * 1000px)'];
-    const px = resolvedAlike(b, parents, [...names, '--sk-bar-scale'], sizes);
+    const px = yield* resolvedAlike(b, parents, [...names, '--sk-bar-scale'], sizes);
     return new Map(parents.map((parent) => {
         const at = px.get(parent) ?? [];
         return [parent, { tokens: at.slice(0, 4), bar: (at[4] ?? 1000) / 1000 }];
@@ -102,8 +110,13 @@ function* offScaleText(b, meant = []) {
     const texts = yield* seenTexts(b, own);
     const parentOf = (el) => el.parentElement ?? document.body;
     // The tokens as each parent resolves them: a page zoom on a root changes both sides alike.
-    const parents = [...new Set(texts.map(parentOf))].filter(hasTokens);
-    const byParent = inParents(b, parents);
+    const parents = [];
+    for (const parent of new Set(texts.map(parentOf))) {
+        yield;
+        if (hasTokens(parent))
+            parents.push(parent);
+    }
+    const byParent = yield* inParents(b, parents);
     // Whether an element's size is one it may have, with these floors.
     const fits = (el, size, floors) => {
         const seen = byParent.get(parentOf(el)) ?? { tokens: [], bar: 1 };
@@ -122,7 +135,7 @@ function* offScaleText(b, meant = []) {
     }
     const names = ['--sk-floor-text', '--sk-floor-display'];
     const sizes = names.map((name) => `var(${name})`);
-    const floors = resolvedAlike(b, odd, names, sizes);
+    const floors = yield* resolvedAlike(b, odd, names, sizes);
     const found = [];
     for (const el of odd) {
         yield;

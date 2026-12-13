@@ -5,13 +5,13 @@
  *
  * Responsibility: `signOverlaps(b)` runs in the browser. For each scrolling box the kit marks
  *                 (`data-sk-scrolls="true"`) it takes the sign's box, the box's bottom border (the strip a
- *                 box that scrolls keeps since v0.60.4), and looks at points across it with
- *                 `elementsFromPoint`: a visible element of the box's own content (a descendant with text or
- *                 a picture) that lies there is "content under the sign" (G1: 0 px). An overlay laid over
- *                 the box from outside, an open header menu, is not the box's content (since v0.63.0).
- *                 It looks once and scrolls nothing (since v0.63.0): the strip lies outside the
- *                 scrollport, so no row the box scrolls can reach it half way or at the end, and what
- *                 escapes the clip does not move with the scroll, so it is there now too.
+ *                 box that scrolls keeps since v0.60.4): a visible element of the box's own content (a
+ *                 descendant with text or a picture) painted there is "content under the sign" (G1: 0 px).
+ *                 An overlay laid over the box from outside, an open header menu, is not the box's content
+ *                 (since v0.63.0). It is worked out from the layout and scrolls nothing (since v0.63.0):
+ *                 the strip lies outside the scrollport, which cuts everything in the box's flow at every
+ *                 scroll position, so only what is positioned out of that flow is looked at, and it is
+ *                 where it is whatever the box is scrolled to.
  *                 `signJumps(b)` flips `data-sk-more` and `data-sk-scrolls` of each such box for a moment
  *                 and reads its outer height: a box that changes height is one whose size depends on the
  *                 sign, which is how a box that follows its content resized on every frame (G2: 0 px).
@@ -43,29 +43,36 @@ export function* signOverlaps(b: Base): Steps<string[]> {
       right: r.right - Number.parseFloat(s.borderRightWidth),
     };
   };
-  // The box's content elements at points across the sign's box.
-  function* under(box: Element, sign: NonNullable<ReturnType<typeof signBox>>): Steps<Element[]> {
-    const found = new Set<Element>();
-    for (const fx of [0.05, 0.25, 0.5, 0.75, 0.95]) {
-      for (const fy of [0.15, 0.5, 0.85]) {
-        yield;
-        const x = sign.left + (sign.right - sign.left) * fx;
-        const y = sign.top + (sign.bottom - sign.top) * fy;
-        if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight) continue;
-        for (const el of document.elementsFromPoint(x, y)) {
-          if (el !== box && box.contains(el) && isContent(el)) found.add(el);
-        }
-      }
+  // What of the box's content its clip may not hold back: what is positioned out of its flow, and
+  // what that holds. Everything else is cut at the scrollport, above the strip.
+  function* loose(box: Element): Steps<Element[]> {
+    const out = new Set<Element>();
+    for (const el of box.querySelectorAll('*')) {
+      yield;
+      const held = el.parentElement !== null && out.has(el.parentElement);
+      if (held || /absolute|fixed/.test(getComputedStyle(el).position)) out.add(el);
     }
-    return [...found];
+    return [...out];
   }
+  // True where the element is painted in the sign's box: by the layout first, and only for one that
+  // reaches it by asking what lies there.
+  const reaches = (el: Element, sign: NonNullable<ReturnType<typeof signBox>>): boolean => {
+    const both = b.meet(el.getBoundingClientRect(), sign);
+    if (both.right - both.left < 1 || both.bottom - both.top < 1) return false;
+    const x = (both.left + both.right) / 2;
+    const y = (both.top + both.bottom) / 2;
+    return b.shown(el) && document.elementsFromPoint(x, y).includes(el);
+  };
   const found: string[] = [];
   for (const box of document.body.querySelectorAll('[data-sk-scrolls="true"]')) {
     if (!b.shown(box)) continue;
     const sign = signBox(box);
     if (sign === null) continue;
-    for (const el of yield* under(box, sign)) {
-      found.push(`${b.nameOf(box)}: ${b.nameOf(el)} lies under the sign`);
+    for (const el of yield* loose(box)) {
+      yield;
+      if (isContent(el) && reaches(el, sign)) {
+        found.push(`${b.nameOf(box)}: ${b.nameOf(el)} lies under the sign`);
+      }
     }
   }
   return found;

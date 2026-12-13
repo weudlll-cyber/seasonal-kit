@@ -30,11 +30,11 @@ declare function kitSizes(): string;
 declare function resolved(asks: readonly (readonly [Element, string])[]): number[];
 declare function hasTokens(parent: Element): boolean;
 declare function sizeKey(b: Base, el: Element, names: readonly string[]): string;
-declare function resolvedAlike(b: Base, els: readonly Element[], names: readonly string[], sizes: readonly string[]): Map<Element, number[]>;
-declare function inParents(b: Base, parents: readonly Element[]): Map<Element, {
+declare function resolvedAlike(b: Base, els: readonly Element[], names: readonly string[], sizes: readonly string[]): Steps<Map<Element, number[]>>;
+declare function inParents(b: Base, parents: readonly Element[]): Steps<Map<Element, {
     tokens: number[];
     bar: number;
-}>;
+}>>;
 declare function allowedSizes(el: Element, tokens: readonly number[], bar: number, floors: readonly number[]): number[];
 declare function seenTexts(b: Base, own: string): Steps<Element[]>;
 declare function offScaleText(b: Base, meant?: readonly string[]): Steps<string[]>;

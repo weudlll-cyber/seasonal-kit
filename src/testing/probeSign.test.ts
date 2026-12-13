@@ -40,13 +40,18 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-// A 100 x 100 box at the window's top left with a bottom border of `strip` px (the sign's box) and one
-// row of its own, a header's menu beside it; `at` says what lies at the strip's points.
-function page(strip: number, at: (box: Element) => Element[]): Element {
+// A 100 x 100 box at the window's top left with a bottom border of `strip` px (the sign's box). Its
+// rows: one in the flow, one positioned over the strip, one positioned above it; a header's menu lies
+// beside the box. `at` says what lies at a point.
+function page(strip: number, at: (box: Element) => Element[] = () => []): Element {
   document.body.innerHTML =
-    `<div id="box" data-sk-scrolls="true" data-box="0 0 100 100" style="border-bottom: ${String(strip)}px solid transparent"><p id="row">row</p></div>` +
-    '<nav><a id="menu">Sign out</a></nav>';
+    `<div id="box" data-sk-scrolls="true" data-box="0 0 100 100" style="border-bottom: ${String(strip)}px solid transparent">` +
+    '<p id="flow" data-box="0 80 100 20">row</p>' +
+    '<p id="row" data-box="0 80 100 20" style="position: absolute"><b id="name">Anna</b></p>' +
+    '<p id="above" data-box="0 0 100 20" style="position: absolute">badge</p></div>' +
+    '<nav><a id="menu" data-box="0 80 100 20" style="position: absolute">Sign out</a></nav>';
   const box = document.getElementById('box') as Element;
+  document.getElementById('name')?.setAttribute('data-box', '0 80 50 20');
   document.elementsFromPoint = () => at(box);
   return box;
 }
@@ -54,14 +59,15 @@ function page(strip: number, at: (box: Element) => Element[]): Element {
 const byId = (id: string): Element => document.getElementById(id) as Element;
 
 describe('signOverlaps', () => {
-  it('names content of the box at the sign’s box, once', () => {
-    page(30, () => [byId('row')]);
+  it('names content of the box painted in the sign’s box, what a positioned row holds too', () => {
+    page(30, () => [byId('name'), byId('row')]);
     const found = runProbe(44).signOverlaps;
     expect(found).toHaveLength(1);
+    expect(found[0]).toContain('Anna');
     expect(found[0]).toContain('lies under the sign');
   });
 
-  it('is empty where only the box or nothing lies there, and where the box has no strip', () => {
+  it('is empty where the box cuts it there, and where the box has no strip', () => {
     page(30, (box) => [box, document.body]);
     expect(runProbe(44).signOverlaps).toEqual([]);
     page(0, () => [byId('row')]);
@@ -69,11 +75,19 @@ describe('signOverlaps', () => {
   });
 
   // BACKLOG 164: an open header menu lies over the box, not under its sign.
-  it('does not count an overlay from outside the box, and still counts a row under it', () => {
+  it('does not count an overlay from outside the box', () => {
     page(30, () => [byId('menu')]);
     expect(runProbe(44).signOverlaps).toEqual([]);
-    page(30, () => [byId('menu'), byId('row')]);
-    expect(runProbe(44).signOverlaps).toHaveLength(1);
+  });
+
+  // The strip lies outside the scrollport: what is in the box's flow is cut above it wherever it is
+  // scrolled to, so it is not even asked about.
+  it('asks what lies at a point only for positioned content that reaches the strip', () => {
+    page(30);
+    const asked = vi.fn(() => []);
+    document.elementsFromPoint = asked;
+    runProbe(44);
+    expect(asked).toHaveBeenCalledTimes(1);
   });
 
   // The match is measured while it is played: a moved list is not the page the player sees.

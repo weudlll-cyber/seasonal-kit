@@ -17,24 +17,28 @@ export function* signOverlaps(b) {
             right: r.right - Number.parseFloat(s.borderRightWidth),
         };
     };
-    // The box's content elements at points across the sign's box.
-    function* under(box, sign) {
-        const found = new Set();
-        for (const fx of [0.05, 0.25, 0.5, 0.75, 0.95]) {
-            for (const fy of [0.15, 0.5, 0.85]) {
-                yield;
-                const x = sign.left + (sign.right - sign.left) * fx;
-                const y = sign.top + (sign.bottom - sign.top) * fy;
-                if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight)
-                    continue;
-                for (const el of document.elementsFromPoint(x, y)) {
-                    if (el !== box && box.contains(el) && isContent(el))
-                        found.add(el);
-                }
-            }
+    // What of the box's content its clip may not hold back: what is positioned out of its flow, and
+    // what that holds. Everything else is cut at the scrollport, above the strip.
+    function* loose(box) {
+        const out = new Set();
+        for (const el of box.querySelectorAll('*')) {
+            yield;
+            const held = el.parentElement !== null && out.has(el.parentElement);
+            if (held || /absolute|fixed/.test(getComputedStyle(el).position))
+                out.add(el);
         }
-        return [...found];
+        return [...out];
     }
+    // True where the element is painted in the sign's box: by the layout first, and only for one that
+    // reaches it by asking what lies there.
+    const reaches = (el, sign) => {
+        const both = b.meet(el.getBoundingClientRect(), sign);
+        if (both.right - both.left < 1 || both.bottom - both.top < 1)
+            return false;
+        const x = (both.left + both.right) / 2;
+        const y = (both.top + both.bottom) / 2;
+        return b.shown(el) && document.elementsFromPoint(x, y).includes(el);
+    };
     const found = [];
     for (const box of document.body.querySelectorAll('[data-sk-scrolls="true"]')) {
         if (!b.shown(box))
@@ -42,8 +46,11 @@ export function* signOverlaps(b) {
         const sign = signBox(box);
         if (sign === null)
             continue;
-        for (const el of yield* under(box, sign)) {
-            found.push(`${b.nameOf(box)}: ${b.nameOf(el)} lies under the sign`);
+        for (const el of yield* loose(box)) {
+            yield;
+            if (isContent(el) && reaches(el, sign)) {
+                found.push(`${b.nameOf(box)}: ${b.nameOf(el)} lies under the sign`);
+            }
         }
     }
     return found;

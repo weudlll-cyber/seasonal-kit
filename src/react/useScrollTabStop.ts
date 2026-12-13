@@ -12,6 +12,9 @@
  *                 a ref callback (since v0.40.0): put it on a box that may render later, and it
  *                 watches from the moment the box is there until it leaves. With a ref of the
  *                 caller's instead, it watches the box that ref holds when the component mounts.
+ *                 A scrolling ancestor is added to the size observer in the next frame (since v0.63.0,
+ *                 BACKLOG 154): an observation added inside the observer's own delivery is the browser's
+ *                 "ResizeObserver loop" notice.
  *                 Without a ResizeObserver (a test's DOM) it does nothing. The box names itself
  *                 and draws its focus ring.
  *                 Exported for games since v0.39.0. A second argument, a name (since v0.48.1,
@@ -33,6 +36,7 @@ import { clearScrolling, markScrolling } from './scrollingMark.js';
 // Watches one box until the returned function is called.
 function watch(el: HTMLElement, name: () => string | undefined): (() => void) | undefined {
   if (typeof ResizeObserver === 'undefined') return undefined;
+  let live = true;
   const update = (): void => {
     // A pixel of rounding is no scrolling; nor is content a box cuts or lets show. A box scrolls
     // on either axis (since v0.49.3): sideways only, a wide table in a narrow box, is a stop too.
@@ -46,7 +50,9 @@ function watch(el: HTMLElement, name: () => string | undefined): (() => void) | 
     for (const ancestor of settleAncestors(el)) {
       if (watchedAncestors.has(ancestor)) continue;
       watchedAncestors.add(ancestor);
-      sizes.observe(ancestor);
+      requestAnimationFrame(() => {
+        if (live) sizes.observe(ancestor);
+      });
     }
     // A box given a name is a named region only while it is a stop (a stop with no role and no
     // name is read as nothing); the attributes are not in the watched filter, so no loop.
@@ -79,6 +85,7 @@ function watch(el: HTMLElement, name: () => string | undefined): (() => void) | 
   el.addEventListener('scroll', scrolled, { passive: true });
   update();
   return () => {
+    live = false;
     el.removeEventListener('scroll', scrolled);
     clearScrolling(el);
     sizes.disconnect();

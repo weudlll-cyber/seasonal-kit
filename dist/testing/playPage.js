@@ -1,7 +1,7 @@
 const SLOW_MS = 50;
 const escape = (text) => text.replace(/[&<>"]/g, (c) => `&#${String(c.charCodeAt(0))};`);
 const image = (picture, alt) => `<img loading="lazy" alt="${escape(alt)}" src="data:image/jpeg;base64,${picture.toString('base64')}">`;
-const time = (ms) => {
+export const matchTime = (ms) => {
     const s = Math.round(ms / 1000);
     return `${String(Math.floor(s / 60))}:${String(s % 60).padStart(2, '0')}`;
 };
@@ -22,7 +22,7 @@ export function costLine(costs) {
         (slow.length === 0 ? '' : ` (slowest part: ${where.join('; ')})`) +
         `. A whole pass: median ${median(whole)} ms, worst ${(whole.at(-1) ?? 0).toFixed(0)} ms.`);
 }
-const row = (f) => `<article><h3>${time(f.at)} · ${escape(f.role)} · ${escape(f.window)} · ${escape(f.phase)}</h3>` +
+const row = (f) => `<article><h3>${matchTime(f.at)} · ${escape(f.role)} · ${escape(f.window)} · ${escape(f.phase)}</h3>` +
     `<p><b>${escape(f.kind)}</b> ${escape(f.what)}${f.moving ? ' <i>(only while moving)</i>' : ''}</p>` +
     `${image(f.picture, f.what)}</article>`;
 const unique = (names) => [...new Set(names)];
@@ -33,11 +33,11 @@ function phaseBlock(record, phase) {
             const same = (p) => p.role === role && p.window === window && p.phase === phase;
             const stills = pictures
                 .filter(same)
-                .map((p) => `<figure><figcaption>${escape(window)} · ${p.when} · ${time(p.at)}</figcaption>` +
+                .map((p) => `<figure><figcaption>${escape(window)} · ${p.when} · ${matchTime(p.at)}</figcaption>` +
                 `${image(p.picture, `${phase} ${role} ${window} ${p.when}`)}</figure>`);
             const moving = record.frames
                 .filter(same)
-                .map((f) => `<figure><figcaption>${escape(window)} · motion · ${time(f.at)}</figcaption>` +
+                .map((f) => `<figure><figcaption>${escape(window)} · motion · ${matchTime(f.at)}</figcaption>` +
                 `<div class="frames">${f.pictures.map((p) => image(p, 'frame')).join('')}</div></figure>`);
             return `<div class="row">${stills.join('')}</div>${moving.join('')}`;
         });

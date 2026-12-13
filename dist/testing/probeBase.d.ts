@@ -25,6 +25,7 @@ export interface Rect {
     bottom: number;
     right: number;
 }
+export type Steps<T> = Generator<undefined, T>;
 declare function nameOf(el: Element): string;
 declare function meet(a: Rect, b: Rect): Rect;
 declare function clipsOf(el: Element): {

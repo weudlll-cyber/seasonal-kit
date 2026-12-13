@@ -9,12 +9,12 @@
  * Source:         ./probe.ts, moved here unchanged (v0.62.1); `clippedFits` from
  *                 seasonal-bingo-royale e2e/acceptance/fitProbe.ts at 8d20904's idea, K168.
  */
-import type { Base, Rect } from './probeBase.js';
+import type { Base, Rect, Steps } from './probeBase.js';
 declare function clipsInside(el: Element, root: Element): boolean;
 declare function ascentRise(el: Element, first: Rect): number;
 declare function unseenSvg(b: Base, el: Element): boolean;
-declare function outsideOf(b: Base, root: Element): string | null;
-export declare function clippedFits(b: Base): string[];
+declare function outsideOf(b: Base, root: Element): Steps<string | null>;
+export declare function clippedFits(b: Base): Steps<string[]>;
 export declare function fitScrolls(b: Base): string[];
 export declare const CLIPPED: {
     clipsInside: typeof clipsInside;

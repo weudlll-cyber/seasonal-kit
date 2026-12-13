@@ -12,6 +12,7 @@
  * Source:         new in the kit (owner decision of 2026-12-12).
  */
 import type { Cost, PlayRecord } from './playLoop.js';
+export declare const matchTime: (ms: number) => string;
 export declare function costLine(costs: readonly Cost[]): string;
 export declare function playPage(game: string, record: PlayRecord): string;
 export declare function playSummary(game: string, record: PlayRecord): string;

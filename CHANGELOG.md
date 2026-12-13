@@ -7,6 +7,46 @@ applies it.
 
 ## [Unreleased]
 
+## [0.63.0] - 2026-12-13
+
+The size and layout freeze ends (K176). This release fixes the open defects and adds the run comparison (K175).
+
+### Added
+
+- **sk-play compares each run with the previous one of the same branch** (owner decision of 2026-12-13: a
+  repair must not create a new fault; a list's rows, whose test ids carry the item, are matched as one row):
+  a NEW / GONE / STAYED table with phase, role, window and match time and
+  the counts by kind, in the output and in `compare.md`; `playMatch` throws where a finding is NEW, after it
+  has written its reports. A game whose play spec caught every error as "the match did not run" shows the
+  message instead.
+
+### Fixed
+
+- **Parts that could shrink to nothing have a least size** (BACKLOG 165): a box that scrolls and has no least
+  height of its own (or 0) keeps one row and its strip (`data-sk-floor`; a game's own floor stands), the glossy ball 24 px, the open chat of a tall phone its head and one line above a keyboard, the
+  closed chat bar's newest line 6em or 60 % of the bar. A part above its least is as before.
+- **In a browser without `computedStyleMap` (Firefox) an empty part is measured as before**, so a part whose
+  height is in % is not taken for a height of its own and the screen can still fit.
+- **A played match is no longer moved by the probe.** The "content under the sign" rule scrolled each list to
+  look half way and at its end; it now looks once, which covers all three (the strip lies outside what
+  scrolls), and the height check puts back every scroll position it moved. Its findings no longer carry
+  "(rest)", "(mid)" or "(end)".
+- **A pass holds the page in short slices**: the checks that go through many elements pause between two of them,
+  not only between checks. In the release gate the median of a pass's longest slice is 14 to 21 ms (v0.62.1: 38
+  to 123 ms); a few passes still have a slice over 50 ms (BACKLOG 171).
+- **An open header menu is no longer "content under the sign"** (BACKLOG 164): only the box's own content counts.
+- **The fit counts an empty part's own height** (BACKLOG 170): a part with nothing in it and a set height that
+  ends at the box's edge (Mini Games' least row of a list) was measured at no height and dropped out, so its
+  screen was 1 to 1.3 px over. Such a screen now settles a step (0.01) lower.
+- **The fit sees content past the edge of a root narrower than its box** (BACKLOG 159): where a part's content
+  spills past the fitted root's right edge, the root's width is the room (Bingo's standings column in the
+  standalone game, up to 46 px past it). A game no longer needs `self: true` for that.
+- **A screen is no longer painted over its box when a part appears beside it** (BACKLOG 155): the fit waited
+  for the next frame, so the over screen stayed painted while the fitting ran. A new size that comes with a
+  change of the page's content is now fitted before the paint.
+- **No "ResizeObserver loop" notice from a scroll box's tab stop** (BACKLOG 154): it added a scrolling
+  ancestor to its size observer inside that observer's own delivery; it does so in the next frame.
+
 ## [0.62.1] - 2026-12-13
 
 Fixes to the played-match tool sk-play (BACKLOG 167, 169). No change to any screen or size.
@@ -3723,7 +3763,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.62.1...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.63.0...HEAD
+[0.63.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.62.1...v0.63.0
 [0.62.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.62.0...v0.62.1
 [0.62.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.61.0...v0.62.0
 [0.61.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.60.6...v0.61.0

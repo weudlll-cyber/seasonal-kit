@@ -13,7 +13,12 @@
  *                 again at most three times in a row. A reason from outside, or a size that comes
  *                 later, starts the count again (since v0.60.2, K168: a box that answers the scale with
  *                 a new size every time ran a fit for 30 minutes at full CPU in Bingo's host console).
- *                 Every fitting runs in the next frame, never inside an observer's own delivery.
+ *                 A fitting runs in the next frame, never inside a size observer's own delivery, with one
+ *                 exception that is no delivery: after a change of the page's content that gave the box a
+ *                 new size, it runs at once (`mutated`, since v0.63.0, BACKLOG 155), before the browser
+ *                 paints, so a box that shrinks because a part appeared beside it is never shown with the
+ *                 screen over it. The next frame came too late: the over screen stayed painted for as long
+ *                 as the fitting took.
  * Source:         new in the kit (K168, Bingo §27), moved out of ./fit `watchFit`.
  */
 // How many fittings in a row the fit's own echoes may ask for, and how long after a fitting a new
@@ -40,14 +45,22 @@ export function follow(box, run) {
         cancelAnimationFrame(frame);
         frame = requestAnimationFrame(fit);
     };
-    const resized = () => {
+    const atOnce = () => {
+        cancelAnimationFrame(frame);
+        fit();
+    };
+    // A new size of the box: `run` says when to fit; the fit's own echoes are bounded.
+    const changed = (run) => {
         const now = sizeOf(box);
         if (now === size)
             return;
         size = now;
         streak = !outside && performance.now() - lastFit < OWN_MS ? streak + 1 : 0;
         if (streak <= MAX_OWN)
-            later();
+            run();
+    };
+    const resized = () => {
+        changed(later);
     };
     return {
         fit,
@@ -56,6 +69,9 @@ export function follow(box, run) {
             later();
         },
         resized,
+        mutated: () => {
+            changed(atOnce);
+        },
         viewport: () => {
             if (sizeOf(box) !== size)
                 outside = true;

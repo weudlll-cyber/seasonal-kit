@@ -25,18 +25,19 @@
  * Depends on:     ./probeBase
  * Source:         new in the kit: the handbook asked for the four sizes and nothing checked it.
  */
-import type { Base } from './probeBase.js';
+import type { Base, Steps } from './probeBase.js';
 declare function kitSizes(): string;
 declare function resolved(asks: readonly (readonly [Element, string])[]): number[];
 declare function hasTokens(parent: Element): boolean;
 declare function sizeKey(b: Base, el: Element, names: readonly string[]): string;
-declare function resolvedAlike(b: Base, els: readonly Element[], names: readonly string[], sizes: readonly string[]): Map<Element, number[]>;
-declare function inParents(b: Base, parents: readonly Element[]): Map<Element, {
+declare function resolvedAlike(b: Base, els: readonly Element[], names: readonly string[], sizes: readonly string[]): Steps<Map<Element, number[]>>;
+declare function inParents(b: Base, parents: readonly Element[]): Steps<Map<Element, {
     tokens: number[];
     bar: number;
-}>;
+}>>;
 declare function allowedSizes(el: Element, tokens: readonly number[], bar: number, floors: readonly number[]): number[];
-declare function offScaleText(b: Base, meant?: readonly string[]): string[];
+declare function seenTexts(b: Base, own: string): Steps<Element[]>;
+declare function offScaleText(b: Base, meant?: readonly string[]): Steps<string[]>;
 export declare const TEXT: {
     kitSizes: typeof kitSizes;
     resolved: typeof resolved;
@@ -45,6 +46,7 @@ export declare const TEXT: {
     resolvedAlike: typeof resolvedAlike;
     inParents: typeof inParents;
     allowedSizes: typeof allowedSizes;
+    seenTexts: typeof seenTexts;
     offScaleText: typeof offScaleText;
 };
 export type Text = typeof TEXT;

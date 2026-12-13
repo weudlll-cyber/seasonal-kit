@@ -24,10 +24,13 @@
  *                 It marks `data-sk-edge` too (since v0.60.4, K170): `cut` while the box's bottom edge is clipped (by a
  *                 container, a scrolling ancestor or the window), `seen` while it shows, so ../css/scroll-box.css draws
  *                 the words (out of flow, on that edge) only where the edge is: one IntersectionObserver.
+ *                 Which box takes the kit's least height (`data-sk-floor`, since v0.63.0) is ./scrollFloor.
+ * Depends on:     ./react/scrollingMark, ./scrollFloor
  * Source:         seasonal-bingo-royale apps/web/src/useScrollHint.ts at 829864a, moved out of
  *                 ./react/useScrollHint.
  */
 import { clearScrolling, markScrolling } from './react/scrollingMark.js';
+import { floorIsOff, keepFloor } from './scrollFloor.js';
 // Less than a pixel of rounding is not "more".
 const hasMore = (box) => box.scrollHeight - box.scrollTop - box.clientHeight > 1;
 // The strip's height: the bottom border a scrolling box has (`--sk-scroll-fade-height`, a length
@@ -55,6 +58,21 @@ function watchEdge(box) {
         delete box.dataset['skEdge'];
     };
 }
+// Whether the content is taller than the box's inner height with the strip released.
+function taller(box) {
+    const strip = box.dataset['skScrolls'] === 'true' ? stripOf(box) : 0;
+    return box.scrollHeight - (box.clientHeight + strip) > 1;
+}
+// Writes whether the box scrolls, and whether it takes the kit's least height (./scrollFloor).
+function writeScrolls(box) {
+    box.dataset['skScrolls'] = String(taller(box));
+    // A floored box that still scrolls keeps it: taking it off to look would move the page.
+    const floor = box.dataset['skFloor'];
+    keepFloor(box, () => taller(box));
+    // Where the floor came or went, the box has another height: the answer is read again.
+    if (box.dataset['skFloor'] !== floor)
+        box.dataset['skScrolls'] = String(taller(box));
+}
 export function watchMore(box, onChange) {
     if (typeof ResizeObserver === 'undefined')
         return () => undefined;
@@ -63,11 +81,11 @@ export function watchMore(box, onChange) {
     // `seen`: called by the size observer, whose delivery must not change the box's size.
     const mark = (seen) => {
         const was = box.dataset['skScrolls'] === 'true';
-        const scrolls = box.scrollHeight - (box.clientHeight + (was ? stripOf(box) : 0)) > 1;
+        const scrolls = taller(box);
         if (!seen) {
-            box.dataset['skScrolls'] = String(scrolls);
+            writeScrolls(box);
         }
-        else if (scrolls !== was && !later) {
+        else if ((scrolls !== was || (scrolls && floorIsOff(box))) && !later) {
             later = true;
             requestAnimationFrame(() => {
                 later = false;
@@ -116,5 +134,6 @@ export function watchMore(box, onChange) {
         clearScrolling(box);
         delete box.dataset['skMore'];
         delete box.dataset['skScrolls'];
+        delete box.dataset['skFloor'];
     };
 }

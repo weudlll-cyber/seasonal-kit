@@ -2,11 +2,12 @@ import { pictureOf } from './compareCapture.js';
 import { declaredText, inPage, } from './probe.js';
 import { motionEnded } from './sweepMotion.js';
 // In the page: the scrollbars there are now, the page's and every box's.
-export function scrollbars(b) {
+export function* scrollbars(b) {
     const over = (el, x, y) => (y && el.scrollHeight > el.clientHeight + 1) || (x && el.scrollWidth > el.clientWidth + 1);
     const page = document.scrollingElement ?? document.documentElement;
     const found = over(page, true, true) ? ['the page has a scrollbar'] : [];
     for (const el of document.body.querySelectorAll('*')) {
+        yield;
         const style = getComputedStyle(el);
         const x = /auto|scroll/.test(style.overflowX);
         const y = /auto|scroll/.test(style.overflowY);
@@ -15,12 +16,13 @@ export function scrollbars(b) {
     }
     return found;
 }
-// How long checks may run on before the page gets its turn: short enough that a slice stays little
-// over its longest check, long enough that a small screen is measured in one go.
-const SLICE_MS = 5;
+// How long the checks may run on before the page gets its turn: little beside the 50 ms a slice may
+// not pass, long enough that a small screen is measured in one go.
+const SLICE_MS = 10;
 // The expression the page runs: the probe's checks (./probe `checksOf`) and the scrollbars, one
 // after another, each timed; once they have held the page for `SLICE_MS` it paints and answers
-// before the next. What a pass holds the page for is its longest slice, not their sum (since
+// before they go on, between two checks or, in a check that goes through many elements, between two
+// of them (since v0.63.0). What a pass holds the page for is its longest slice, not the sum (since
 // v0.62.1, BACKLOG 167).
 export function passSource(declared) {
     return inPage(`(async () => {
@@ -34,19 +36,37 @@ const free = () => new Promise((done) => {
   channel.port1.onmessage = () => { channel.port1.close(); done(); };
   channel.port2.postMessage(0);
 });
-let held = 0;
+// The slice that is running since began, and the check that is running since at.
 let longest = 0;
+let began = performance.now();
+let at = began;
+let own = 0;
+const pause = async () => {
+  const now = performance.now();
+  if (now - began < ${String(SLICE_MS)}) return;
+  longest = Math.max(longest, now - began);
+  own += now - at;
+  await free();
+  began = performance.now();
+  at = began;
+};
 for (const [name, step] of Object.entries(steps)) {
-  if (held >= ${String(SLICE_MS)}) {
-    await free();
-    held = 0;
+  await pause();
+  own = 0;
+  at = performance.now();
+  let value = step();
+  if (typeof value?.next === 'function') {
+    let turn = value.next();
+    while (!turn.done) {
+      await pause();
+      turn = value.next();
+    }
+    value = turn.value;
   }
-  const from = performance.now();
-  found[name] = step();
-  parts[name] = performance.now() - from;
-  held += parts[name];
-  longest = Math.max(longest, held);
+  found[name] = value;
+  parts[name] = own + performance.now() - at;
 }
+longest = Math.max(longest, performance.now() - began);
 const { bars, ...rest } = found;
 return { found: rest, bars, parts, ms: longest };
 })()`);

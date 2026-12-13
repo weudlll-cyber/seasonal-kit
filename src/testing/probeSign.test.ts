@@ -40,63 +40,74 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-// A 100 x 100 box at the window's top left whose line is `line` px; `at` says what lies at its bottom edge.
-function page(line: string, at: (box: Element) => Element[]): Element {
+// A 100 x 100 box at the window's top left with a bottom border of `strip` px (the sign's box). Its
+// rows: one in the flow, one positioned over the strip, one positioned above it; a header's menu lies
+// beside the box. `at` says what lies at a point.
+function page(strip: number, at: (box: Element) => Element[] = () => []): Element {
   document.body.innerHTML =
-    '<div id="box" data-sk-scrolls="true" data-box="0 0 100 100"><p id="row">row</p></div>';
+    `<div id="box" data-sk-scrolls="true" data-box="0 0 100 100" style="border-bottom: ${String(strip)}px solid transparent">` +
+    '<p id="flow" data-box="0 80 100 20">row</p>' +
+    '<p id="row" data-box="0 80 100 20" style="position: absolute"><b id="name">Anna</b></p>' +
+    '<p id="above" data-box="0 0 100 20" style="position: absolute">badge</p></div>' +
+    '<nav><a id="menu" data-box="0 80 100 20" style="position: absolute">Sign out</a></nav>';
   const box = document.getElementById('box') as Element;
-  vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) =>
-    pseudo === '::after'
-      ? ({ height: line, position: 'sticky' } as CSSStyleDeclaration)
-      : real(el, pseudo === null ? undefined : pseudo),
-  );
+  document.getElementById('name')?.setAttribute('data-box', '0 80 50 20');
   document.elementsFromPoint = () => at(box);
   return box;
 }
 
+const byId = (id: string): Element => document.getElementById(id) as Element;
+
 describe('signOverlaps', () => {
-  it('names content at the sign’s box, at rest and at the end', () => {
-    page('30px', () => [document.getElementById('row') as Element]);
+  it('names content of the box painted in the sign’s box, what a positioned row holds too', () => {
+    page(30, () => [byId('name'), byId('row')]);
     const found = runProbe(44).signOverlaps;
-    expect(found).toHaveLength(3);
-    expect(found[0]).toContain('lies under the sign (rest)');
-    expect(found[1]).toContain('lies under the sign (mid)');
-    expect(found[2]).toContain('lies under the sign (end)');
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain('Anna');
+    expect(found[0]).toContain('lies under the sign');
   });
 
-  it('is empty where only the box or nothing lies there, and where the box has no line', () => {
-    page('30px', (box) => [box, document.body]);
+  it('is empty where the box cuts it there, and where the box has no strip', () => {
+    page(30, (box) => [box, document.body]);
     expect(runProbe(44).signOverlaps).toEqual([]);
-    page('auto', () => [document.getElementById('row') as Element]);
-    expect(runProbe(44).signOverlaps).toEqual([]);
-  });
-
-  // Since v0.60.4 the strip is the box's bottom border and the words are out of flow.
-  it('takes the bottom border as the strip, and finds what lies over it', () => {
-    const box = page('auto', () => [document.getElementById('row') as Element]);
-    (box as HTMLElement).style.borderBottom = '30px solid transparent';
-    vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) =>
-      pseudo === '::after'
-        ? ({ height: 'auto', position: 'fixed' } as CSSStyleDeclaration)
-        : real(el),
-    );
-    expect(runProbe(44).signOverlaps).toHaveLength(3);
-    document.elementsFromPoint = () => [box];
+    page(0, () => [byId('row')]);
     expect(runProbe(44).signOverlaps).toEqual([]);
   });
 
-  it('puts the scroll position back', () => {
-    const box = page('30px', () => []);
-    box.scrollTop = 7;
+  // BACKLOG 164: an open header menu lies over the box, not under its sign.
+  it('does not count an overlay from outside the box', () => {
+    page(30, () => [byId('menu')]);
+    expect(runProbe(44).signOverlaps).toEqual([]);
+  });
+
+  // The strip lies outside the scrollport: what is in the box's flow is cut above it wherever it is
+  // scrolled to, so it is not even asked about.
+  it('asks what lies at a point only for positioned content that reaches the strip', () => {
+    page(30);
+    const asked = vi.fn(() => []);
+    document.elementsFromPoint = asked;
     runProbe(44);
-    expect(box.scrollTop).toBe(7);
+    expect(asked).toHaveBeenCalledTimes(1);
+  });
+
+  // The match is measured while it is played: a moved list is not the page the player sees.
+  it('scrolls nothing', () => {
+    const box = page(30, () => [byId('row')]);
+    const moved: number[] = [];
+    Object.defineProperty(box, 'scrollTop', {
+      get: () => 7,
+      set: (top: number) => moved.push(top),
+    });
+    Object.defineProperty(box, 'scrollHeight', { get: () => 400 });
+    runProbe(44);
+    expect(moved).toEqual([]);
   });
 });
 
 describe('signJumps', () => {
   // A box that is 20 px higher while its sign shows: its size depends on the sign.
   const jumpy = (): Element => {
-    const box = page('30px', () => []);
+    const box = page(30, () => []);
     Element.prototype.getBoundingClientRect = function sized(this: Element) {
       const h = this === box && (this as HTMLElement).dataset['skMore'] === 'true' ? 120 : 100;
       return { left: 0, top: 0, right: 100, bottom: h, width: 100, height: h } as DOMRect;
@@ -115,8 +126,21 @@ describe('signJumps', () => {
     expect(box.getAttribute('data-sk-scrolls')).toBe('true');
   });
 
+  // Without its strip a box scrolled to its end can show more, so the browser pulls it back.
+  it('puts a scroll position back that the flip moved', () => {
+    const box = jumpy();
+    box.scrollTop = 7;
+    const read = box.getBoundingClientRect.bind(box);
+    box.getBoundingClientRect = () => {
+      if ((box as HTMLElement).dataset['skScrolls'] === 'false') box.scrollTop = 0;
+      return read();
+    };
+    runProbe(44);
+    expect(box.scrollTop).toBe(7);
+  });
+
   it('is empty for a box whose height stays, and removes a mark it added', () => {
-    const box = page('30px', () => []);
+    const box = page(30, () => []);
     expect(runProbe(44).signJumps).toEqual([]);
     expect(box.hasAttribute('data-sk-more')).toBe(false);
   });

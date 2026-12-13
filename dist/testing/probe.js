@@ -8,15 +8,28 @@ import { TARGETS } from './probeTargets.js';
 import { TEXT } from './probeText.js';
 import { motionEnded, stillMoving } from './sweepMotion.js';
 const IN_PAGE = { ...RULES, ...TARGETS, ...TEXT, ...FIXED, ...SIGN, ...CLIPPED };
-// Each finding of the measurement as a step of its own: run at once by `runProbe`, and one by one
-// by a played match (./playProbe), which lets the page paint between them (since v0.62.1).
+// A check's finding, its steps run through without a break.
+export function finished(value) {
+    if (typeof value?.next !== 'function')
+        return value;
+    const steps = value;
+    let turn = steps.next();
+    while (turn.done !== true)
+        turn = steps.next();
+    return turn.value;
+}
+// Each finding of the measurement as a check of its own: run at once by `runProbe`, and one by one
+// by a played match (./playProbe), which lets the page paint between and inside them (since v0.62.1).
 export function checksOf(targetPx, b, r, declared) {
     const { clientWidth: width, clientHeight: height } = document.documentElement;
     const page = document.scrollingElement ?? document.documentElement;
     const selectors = (parts = []) => parts.map((part) => part.selector);
     return {
         hScroll: () => page.scrollWidth > width + 1,
-        outside: () => [...r.wideBoxes(b, width), ...r.edgeBoxes(b, height)],
+        outside: function* () {
+            const wide = yield* r.wideBoxes(b, width);
+            return [...wide, ...(yield* r.edgeBoxes(b, height))];
+        },
         cut: () => r.cutText(b),
         smallTargets: () => r.smallTargets(b, targetPx, selectors(declared.intendedTargets)),
         overlaps: () => r.overlaps(b, declared.overlaps ?? []),
@@ -33,11 +46,12 @@ export function checksOf(targetPx, b, r, declared) {
 // The whole measurement, as the page runs it (exported for the unit tests, not from the entry).
 export function runProbe(targetPx, b = BASE, r = IN_PAGE, declared = {}) {
     const checks = Object.entries(checksOf(targetPx, b, r, declared));
-    return Object.fromEntries(checks.map(([name, check]) => [name, check()]));
+    const found = checks.map(([name, check]) => [name, finished(check())]);
+    return Object.fromEntries(found);
 }
 // Every function the page needs, in one place: their source is what is injected, each as a
 // constant of its own name.
-const OWN = [checksOf, runProbe];
+const OWN = [finished, checksOf, runProbe];
 // One expression: define the parts in the page, then run `call` there.
 export function inPage(call) {
     const rules = IN_PAGE;

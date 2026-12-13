@@ -63,6 +63,22 @@ fails if it breaks:
 
 ## Passes
 
+### 2026-12-13 — before v0.63.0 (branch `fix/v0.63.0`)
+
+| Scan                         | Tool and command                                  | Result                                             |
+| ---------------------------- | ------------------------------------------------- | -------------------------------------------------- |
+| Secrets in the whole history | gitleaks in the pre-commit hook and CI            | No leaks.                                          |
+| Dependencies                 | osv-scanner (CI), `pnpm audit --audit-level high` | No dependency was added; no known vulnerabilities. |
+| Code                         | CodeQL (javascript-typescript)                    | One high finding on the pull request, fixed.       |
+| The changes                  | review of the diff by the author                  | No further finding; the points read are below.     |
+
+**CodeQL:** the comparison table escaped a `|` of a game's text but not a backslash before it, so a finding's text
+could break its row in `compare.md`. Both are escaped now, with a test (1c4f528). **Read:** sk-play now keeps
+`history/<branch>.json` in its own folder: the branch name, read from the checkout's `.git`, has every character but
+letters, digits, `.`, `_` and `-` replaced before it names the file, and a new run still deletes only inside a folder
+that carries sk-play's marker or is empty. The scroll floor sets one fixed attribute; the fit's new reads are sizes.
+Nothing from a game or a member reaches an attribute, a style or a command.
+
 ### 2026-12-12 — before v0.61.0 (branch `feat/v0.61.0`)
 
 | Scan                         | Tool and command                                  | Result                                             |

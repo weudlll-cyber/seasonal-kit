@@ -35,26 +35,37 @@ function sizeKey(b, el, names) {
 }
 // The `sizes` in px inside each element, measured once for all that resolve them alike (since
 // v0.62.1: a box a size for every element made a pass of the probe stall a played match).
-function resolvedAlike(b, els, names, sizes) {
-    const first = new Map();
-    const like = els.map((el) => {
+function* resolvedAlike(b, els, names, sizes) {
+    const alike = new Map();
+    for (const el of els) {
+        yield;
         const key = sizeKey(b, el, names) || el;
-        const one = first.get(key) ?? el;
-        first.set(key, one);
-        return one;
-    });
-    const asked = [...first.values()];
-    const px = resolved(asked.flatMap((el) => sizes.map((size) => [el, size])));
-    const measured = new Map(asked.map((el, i) => [el, px.slice(i * sizes.length, (i + 1) * sizes.length)]));
-    return new Map(els.map((el, i) => [el, measured.get(like[i] ?? el) ?? []]));
+        alike.set(key, [...(alike.get(key) ?? []), el]);
+    }
+    // A few elements' boxes at a time, so a large page is not held for all of them at once. The one
+    // measured for the others is one still on the page: it may have gone in a pause.
+    const groups = [...alike.values()];
+    const measured = new Map();
+    for (let i = 0; i < groups.length; i += 4) {
+        yield;
+        const some = groups.slice(i, i + 4);
+        const ones = some.map((group) => group.find((el) => el.isConnected) ?? document.body);
+        const px = resolved(ones.flatMap((el) => sizes.map((size) => [el, size])));
+        some.forEach((group, n) => {
+            const own = px.slice(n * sizes.length, (n + 1) * sizes.length);
+            for (const el of group)
+                measured.set(el, own);
+        });
+    }
+    return measured;
 }
 // What each parent resolves: the four tokens, smallest first (so under the same page zoom as the text
 // judged there, since v0.58.0), and the kit bars' scale there, `--sk-bar-scale` (1 where nothing sets
 // it), so a header that took a scale of its own is read as it is.
-function inParents(b, parents) {
+function* inParents(b, parents) {
     const names = ['small', 'body', 'lead', 'title'].map((name) => `--sk-font-size-${name}`);
     const sizes = [...names.map((name) => `var(${name})`), 'calc(var(--sk-bar-scale, 1) * 1000px)'];
-    const px = resolvedAlike(b, parents, [...names, '--sk-bar-scale'], sizes);
+    const px = yield* resolvedAlike(b, parents, [...names, '--sk-bar-scale'], sizes);
     return new Map(parents.map((parent) => {
         const at = px.get(parent) ?? [];
         return [parent, { tokens: at.slice(0, 4), bar: (at[4] ?? 1000) / 1000 }];
@@ -83,37 +94,70 @@ function allowedSizes(el, tokens, bar, floors) {
         ...scales.map((_, i) => Math.max(scaled[(i + 1) * tokens.length - 1] ?? 0, floors[1] ?? 0)),
     ];
 }
-function offScaleText(b, meant = []) {
+// The HTML elements with text of their own that a reader sees, `own` and what it holds left out.
+function* seenTexts(b, own) {
+    const texts = [];
+    for (const el of document.body.querySelectorAll('*')) {
+        yield;
+        const html = el.namespaceURI === 'http://www.w3.org/1999/xhtml' && el.closest(own) === null;
+        if (html && b.textBoxes(el).length > 0 && b.shown(el))
+            texts.push(el);
+    }
+    return texts;
+}
+function* offScaleText(b, meant = []) {
     if (!hasTokens(document.body))
         return [];
     // The kit's own parts and a game's declared ones, with what they hold.
     const own = [kitSizes(), ...meant].join(', ');
-    const texts = [...document.body.querySelectorAll('*')].filter((el) => el.namespaceURI === 'http://www.w3.org/1999/xhtml' &&
-        el.closest(own) === null &&
-        b.textBoxes(el).length > 0 &&
-        b.shown(el));
+    const texts = yield* seenTexts(b, own);
     const parentOf = (el) => el.parentElement ?? document.body;
     // The tokens as each parent resolves them: a page zoom on a root changes both sides alike.
-    const parents = [...new Set(texts.map(parentOf))].filter(hasTokens);
-    const byParent = inParents(b, parents);
+    const parents = [];
+    // What a parent's sizes rest on, as it is before they are read (a header may take another scale).
+    const stamp = (parent) => sizeKey(b, parent, ['--sk-font-size-small', '--sk-font-size-title', '--sk-bar-scale']);
+    const stamps = new Map();
+    for (const parent of new Set(texts.map(parentOf))) {
+        yield;
+        stamps.set(parent, stamp(parent));
+        if (hasTokens(parent))
+            parents.push(parent);
+    }
+    const byParent = yield* inParents(b, parents);
     // Whether an element's size is one it may have, with these floors.
     const fits = (el, size, floors) => {
+        // Gone in a pause (a list drawn anew): there is no size to judge.
+        if (!el.isConnected)
+            return true;
         const seen = byParent.get(parentOf(el)) ?? { tokens: [], bar: 1 };
         const may = allowedSizes(el, seen.tokens, seen.bar, floors);
         return may.some((allowed) => Math.abs(allowed - size) <= 0.5);
     };
-    const sizeOf = new Map(texts.map((el) => [el, Number.parseFloat(getComputedStyle(el).fontSize)]));
     // Floors are resolved only for what no size fits without them: most text needs none.
-    const odd = texts.filter((el) => !fits(el, sizeOf.get(el) ?? 0, []));
+    const sizeOf = new Map();
+    const odd = [];
+    for (const el of texts) {
+        yield;
+        const size = Number.parseFloat(getComputedStyle(el).fontSize);
+        sizeOf.set(el, size);
+        if (!fits(el, size, []))
+            odd.push(el);
+    }
     const names = ['--sk-floor-text', '--sk-floor-display'];
     const sizes = names.map((name) => `var(${name})`);
-    const floors = resolvedAlike(b, odd, names, sizes);
-    return odd.flatMap((el) => {
+    const floors = yield* resolvedAlike(b, odd, names, sizes);
+    const found = [];
+    for (const el of odd) {
+        yield;
         const size = sizeOf.get(el) ?? 0;
-        if (fits(el, size, floors.get(el) ?? []))
-            return [];
-        return [b.marked(el, `${b.nameOf(el)} ${String(Math.round(size * 10) / 10)}px`)];
-    });
+        // What changed during the check is judged in the next one: a finding rests on one moment.
+        const same = () => stamps.get(parentOf(el)) === stamp(parentOf(el)) &&
+            Number.parseFloat(getComputedStyle(el).fontSize) === size;
+        if (fits(el, size, floors.get(el) ?? []) || !same())
+            continue;
+        found.push(b.marked(el, `${b.nameOf(el)} ${String(Math.round(size * 10) / 10)}px`));
+    }
+    return found;
 }
 // The rule as one object, in the order the page defines its parts.
 export const TEXT = {
@@ -124,5 +168,6 @@ export const TEXT = {
     resolvedAlike,
     inParents,
     allowedSizes,
+    seenTexts,
     offScaleText,
 };

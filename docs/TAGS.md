@@ -93,3 +93,4 @@ itself names the hash); what a version changes is in the
 | v0.61.0 | 2026-12-12 | merge of #171 | proof by a played match (K171), sk-play and the nightly played-match workflow (K172)                                                                                                |
 | v0.62.0 | 2026-12-13 | merge of #172 | a scrolling list box shows whole rows only above the "More below" strip (K173, K174)                                                                                                |
 | v0.62.1 | 2026-12-13 | merge of #173 | sk-play: a probe pass no longer stalls the played match (BACKLOG 167, 169)                                                                                                          |
+| v0.63.0 | 2026-12-13 | merge of #174 | the size freeze ends; the probe no longer moves the game, the fit's measured defects, a least size for shrinking parts, sk-play compares runs (K175, K176)                          |

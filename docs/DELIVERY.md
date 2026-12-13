@@ -1347,6 +1347,75 @@ and the cut texts; the worst was one `signOverlaps` of 2.3 s. Two passes run bac
 first scrolls Bingo's lists, and the next can catch their rows moving: twice the small targets and overlaps); with
 released, unsliced and sliced passes rotated on 324 looks, released found 130 of the two and sliced 128.
 
+## v0.63.0 open defects (2026-12-13, branch `fix/v0.63.0`, K175, K176): what each game changes
+
+**Every game.** No code change is needed to take it. Two things behave differently:
+
+- `playMatch` compares each run with the one before and **throws where a finding is NEW**, after it has written
+  its reports (K175). A play spec that catches every error as "the match did not run" shows the message
+  instead. `SK_PLAY_OUT` keeps a folder `history/` between runs.
+- A scroll box's least height (one row above its strip) applies only where the game gives the box no
+  `min-height` of its own, or 0. A game's own floor stands.
+
+**Bingo: check the 11 NEW findings of the release gate in the adoption run** (rule of 2026-12-13). They are on
+the standings while rows reorder (9 of them marked "only while moving"), likely seen now because the probe no
+longer scrolls the lists; that is not proven. Bingo compares its adoption run with its own previous run. If they
+are only the reorder animation, Bingo says so; if not, it is a finding of Bingo's or of the kit.
+
+**Cases: choosing the strip height before a plan** (its finding of 2026-12-13, BACKLOG 116 there). The kit
+already allows it, with no new API: [HANDBOOK.md](HANDBOOK.md#choosing-the-strip-height-before-a-plan-since-v0580-stated-in-v0630).
+Line numbers: `kit/v0.44-adoption` 3639cdc, read 2026-12-13.
+
+| What                                       | Where                                          | Change                                                                               |
+| ------------------------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------ |
+| The room with the strip at its full height | `apps/web/src/stage/useArenaLayout.ts:100`     | `scroller.offsetHeight - (CHAT_FULL - dockStripHeight(window.innerHeight, shell))`   |
+| The game's own count of what the chat gave | `apps/web/src/stage/stageMarks.ts:30`, `:34`   | `chatGiven` and `data-chat-give` go; `giveChat` writes or removes the property alone |
+| The one write and the plan                 | `apps/web/src/stage/useArenaLayout.ts:261`     | stays: written in the same task as the plan, outside any observer's delivery         |
+| The look after the write                   | `apps/web/src/stage/useArenaLayout.ts:279-280` | stays: it reads the same room, its key is equal and nothing is planned               |
+
+Not proven: that this look is a source of Cases' "ResizeObserver loop" notices. The kit removed one source of
+its own in this release (BACKLOG 154); Cases' demo show counted 2 notices on v0.62.1 and 0 on the branch (one
+run of each).
+
+**The release gate** (K172, K175): on scratch clones of Bingo (`fix/kit-0.57.1` 0f592fb), Mini Games
+(`fix/scene-faults` 01de984) and Cases (`kit/v0.44-adoption` 3639cdc), each game's own demo match, all roles, at
+1280 x 630 @ 1.5, 1279 x 663 @ 1.5 and 390 x 844, once on v0.62.1 and once on the branch (on Windows).
+
+| Game                       | NEW | GONE | STAYED | Loop notices | Longest slice over 50 ms: passes, worst     |
+| -------------------------- | --: | ---: | -----: | ------------ | ------------------------------------------- |
+| Bingo                      |  11 |   13 |     57 | 0 to 0       | 286 of 540, 717 ms to 10 of 456, 172 ms     |
+| Mini Games, the five games |   5 |   51 |    343 | 5 to 0       | 1040 of 1944, 7291 ms to 59 of 1992, 327 ms |
+| Cases                      |   0 |    0 |     33 | 2 to 0       | 97 of 180, 1278 ms to 6 of 180, 681 ms      |
+
+The NEW findings, by cause:
+
+- **Mini Games, 5** (Mind Games, the next-round panel scrolls in the reveal): not from the branch. Replayed and
+  measured on both kits, the panel holds 147 px in 48 px on v0.62.1 and in 46-48 px on the branch at 1279 x 663 in
+  the same state; its pre-picks are meant to scroll (their O221). The released gate run did not look then.
+- **Bingo, 11**, all on the standings while the list reorders: rows over each other or a small link in a sliding
+  row (9), and the list's scrollbar at 390 x 844 only while rows move (2). The same kinds are in the released run
+  for other rows and windows (the list's scrollbar 8 times, on desktop). Two runs do not draw the same match, and
+  no same-state pair was taken for these.
+
+GONE are the probe's scrolled "sign" looks (Mini Games, 38), Bingo's "Start next round now" clipped in the host
+console and its arena's right column, and rows of the lists.
+
+**Fit scales.** Cases: the same in every window. Mini Games: the result screen settles 0.01 to 0.02 lower
+(BACKLOG 170; 1279 x 663: 0.88 to 0.87, 0.96 to 0.95, 1 is the highest on both; 1280 x 630: 0.82 to 0.80), and
+the round stage at 1279 x 663 passed 0.6 in the released run only; every other fitted screen took the same values.
+Bingo: the arena and the host console took different values in the two runs (arena 0.66-1.16 against
+0.66-1.25 at 1279 x 663, 0.66-1.29 against 0.60-1.25 at 1280 x 630), with no box over in any of them; the states
+differ, so they are not compared.
+
+## v0.63.0, with pnpm and npm (2026-12-13, the release's own branch)
+
+Two scratch consumers outside every repository, one with pnpm 12.14.0 and one with npm 11.19.0, both with
+`ignore-scripts=true`, installed the branch's last code commit `1c4f528` (K171: before the merge) with react and
+`@playwright/test` from their ranges (npm: no `ERESOLVE`). In both: a `tsc` typecheck of `playMatch` with a
+`PlayScript` passed, and a script found version 0.63.0, compared two runs with `dist/testing/playCompare.js` (one
+NEW, its backslash and pipe escaped), and found `dist/scrollFloor.js` and `data-sk-floor` in `scroll-box.css`. Both
+passed (on Windows) and were deleted afterwards. The games' demo matches are in the section above.
+
 ## v0.62.1, with pnpm and npm (2026-12-13, the release's own branch)
 
 Two scratch consumers outside every repository, one with pnpm 12.14.0 and one with npm 11.19.0, both with

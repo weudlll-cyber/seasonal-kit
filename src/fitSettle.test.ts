@@ -50,6 +50,7 @@ function screenOf(natural: number, fixed: number, room: number, stretch = false)
   const root = document.createElement('div');
   const part = document.createElement('div');
   part.dataset['skFitFixed'] = '';
+  part.textContent = 'content';
   root.append(part);
   box.append(root);
   document.body.append(box);

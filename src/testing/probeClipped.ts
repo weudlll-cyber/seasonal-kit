@@ -9,7 +9,7 @@
  * Source:         ./probe.ts, moved here unchanged (v0.62.1); `clippedFits` from
  *                 seasonal-bingo-royale e2e/acceptance/fitProbe.ts at 8d20904's idea, K168.
  */
-import type { Base, Rect } from './probeBase.js';
+import type { Base, Rect, Steps } from './probeBase.js';
 
 // True when a box between the element and the root, the root included, scrolls: its content is
 // reachable.
@@ -37,14 +37,16 @@ function unseenSvg(b: Base, el: Element): boolean {
 
 // The first part of a fitted root that reaches outside its padding box, where `overflow: hidden`
 // cuts. Content that only runs into the root's own padding is still seen, so it does not count.
-function outsideOf(b: Base, root: Element): string | null {
-  const box = root.getBoundingClientRect();
+function* outsideOf(b: Base, root: Element): Steps<string | null> {
   // The root's client box is in page px, its rect in window px: one unit under a page zoom.
   const u = b.unit(root);
-  const left = box.left + root.clientLeft * u;
-  const top = box.top + root.clientTop * u;
   for (const el of root.querySelectorAll('*')) {
+    yield;
     if (unseenSvg(b, el)) continue;
+    // Read for each part: the page may have moved since the last one.
+    const box = root.getBoundingClientRect();
+    const left = box.left + root.clientLeft * u;
+    const top = box.top + root.clientTop * u;
     const past = (r: Rect, above = 0): boolean =>
       r.left < left - 1.5 ||
       r.top < top - 1.5 - above ||
@@ -65,11 +67,13 @@ function outsideOf(b: Base, root: Element): string | null {
   return null;
 }
 
-export function clippedFits(b: Base): string[] {
-  return [...document.body.querySelectorAll('[data-sk-fit-scale]')].flatMap((root) => {
-    const part = b.shown(root) ? outsideOf(b, root) : null;
-    return part === null ? [] : [`${b.nameOf(root)} cuts ${part}`];
-  });
+export function* clippedFits(b: Base): Steps<string[]> {
+  const found: string[] = [];
+  for (const root of document.body.querySelectorAll('[data-sk-fit-scale]')) {
+    const part = b.shown(root) ? yield* outsideOf(b, root) : null;
+    if (part !== null) found.push(`${b.nameOf(root)} cuts ${part}`);
+  }
+  return found;
 }
 
 // Fitted screens that scroll where the guarantee says they fit: a desktop window of 1024x600 or

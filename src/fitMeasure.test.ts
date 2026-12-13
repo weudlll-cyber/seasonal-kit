@@ -13,9 +13,9 @@
  *                 jsdom lays nothing out: the boxes and their sizes are stated.
  * Depends on:     vitest, jsdom
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
-import { measure } from './fitMeasure.js';
+import { measure, type Fitting } from './fitMeasure.js';
 
 function size(el: Element, name: 'scrollHeight' | 'clientHeight', value: number): void {
   Object.defineProperty(el, name, { configurable: true, get: () => value });
@@ -49,6 +49,54 @@ describe('a part that scrolls by design counts by its own box', () => {
   it.each(['hidden', 'clip'])('overflow %s: what it hides still counts', (o) => {
     const { root, box } = cardIn(o);
     expect(measure(root, box).used).toBe(500);
+  });
+});
+
+// A box 200 px high: a part of 100 px with text, then an empty part that ends at the box's edge and is
+// as high as `high` says while its style is as given.
+function floored(high: (style: CSSStyleDeclaration) => number): Fitting {
+  const box = document.createElement('div');
+  box.innerHTML = '<div><p>words</p><span></span></div>';
+  document.body.append(box);
+  const root = box.firstElementChild as HTMLElement;
+  const [words, floor] = [...root.children] as [HTMLElement, HTMLElement];
+  size(box, 'clientHeight', 200);
+  words.getBoundingClientRect = () => new DOMRect(0, 0, 100, 100);
+  floor.getBoundingClientRect = () => new DOMRect(0, 100, 100, high(floor.style));
+  root.getBoundingClientRect = () => new DOMRect(0, 0, 100, 100);
+  return measure(root, box);
+}
+
+// BACKLOG 170: Mini Games' `.room-result-floor`, the least row its lists need.
+describe('an empty part at the box’s edge', () => {
+  // What the browser says the part's height is set to.
+  const set = (height: string): void => {
+    Object.defineProperty(HTMLElement.prototype, 'computedStyleMap', {
+      configurable: true,
+      value: () => ({ get: () => height }),
+    });
+  };
+  afterEach(() => {
+    delete (HTMLElement.prototype as { computedStyleMap?: unknown }).computedStyleMap;
+  });
+  const high = (style: CSSStyleDeclaration): number => (style.height === 'auto' ? 0 : 100);
+
+  it('counts with its own height, which the measure leaves it', () => {
+    set('100px');
+    expect(floored(high).used).toBe(200);
+  });
+
+  it('of a height in % is measured without it, as the box\x27s own height', () => {
+    set('100%');
+    expect(floored(high).used).toBe(100);
+  });
+
+  it('is measured as before where the browser cannot say what the height is set to', () => {
+    expect(floored(high).used).toBe(100);
+  });
+
+  it('that only a flex layout stretches counts as the nothing it holds', () => {
+    expect(floored((style) => (style.getPropertyValue('flex') !== '' ? 0 : 100)).used).toBe(100);
   });
 });
 
@@ -136,5 +184,52 @@ describe('a box with no height around content does not fit', () => {
     const root = collapsedRoot(true);
     size(root, 'scrollHeight', 1);
     expect(measure(root, root).collapsed).toBeUndefined();
+  });
+});
+
+// A root 100 px wide in a box 160 px wide, whose one part's content is `content` px wide (v0.63.0,
+// BACKLOG 159: Bingo's standings column).
+function narrowRoot(
+  content: number,
+  overflow = 'visible',
+  partWide = 100,
+  marked = false,
+): Fitting {
+  const box = document.createElement('div');
+  const root = document.createElement('div');
+  const part = document.createElement('div');
+  root.append(part);
+  box.append(root);
+  document.body.append(box);
+  part.style.overflowX = overflow;
+  if (marked) part.dataset['skFitFixed'] = '';
+  size(box, 'clientHeight', 400);
+  Object.defineProperty(box, 'clientWidth', { value: 160 });
+  Object.defineProperty(part, 'clientWidth', { value: partWide });
+  Object.defineProperty(part, 'scrollWidth', { value: content });
+  root.getBoundingClientRect = () => new DOMRect(0, 0, 100, 50);
+  part.getBoundingClientRect = () => new DOMRect(0, 0, partWide, 50);
+  const fitting = measure(root, box);
+  box.remove();
+  return fitting;
+}
+
+describe('content past the edge of a root narrower than its box', () => {
+  it('has the root’s width for its room, not the box’s', () => {
+    expect(narrowRoot(130)).toMatchObject({ used: 130, room: 101 });
+  });
+
+  it('is not one for content that ends at the root’s edge, nor for a part that scrolls', () => {
+    expect(narrowRoot(100).used / narrowRoot(100).room).toBeLessThan(1);
+    expect(narrowRoot(130, 'auto').used / narrowRoot(130, 'auto').room).toBeLessThan(1);
+  });
+
+  it('counts a marked part by its own box too: the mark says it must fit', () => {
+    expect(narrowRoot(130, 'visible', 130, true)).toMatchObject({ used: 130, room: 101 });
+  });
+
+  it('is not one for a part that is wider by its own box, a deliberate bleed', () => {
+    const bleed = narrowRoot(130, 'visible', 130);
+    expect(bleed.used / bleed.room).toBeLessThan(1);
   });
 });

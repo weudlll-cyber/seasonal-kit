@@ -61,12 +61,12 @@ stop point is a defect of the rule. A game states it for each of its own parts; 
 | Result's placings and reveal (K138)                       | the reveal gives way first      | header and 3 rows whole; the reveal at least 4rem; then the result scrolls                                |
 | Result headline (`css/frames.css`)                        | two lines, shrinks with the fit | 14 px; shown whole in a head under 16rem                                                                  |
 | Start card (`css/frames-start.css`)                       | with the fit and the window     | icon at least 2.5rem, title at least 16 px                                                                |
+| A box that scrolls (`css/scroll-box.css`)                 | the game's layout               | one row and its "More below" strip (44 px), where the box has no `min-height` of its own (or 0)           |
+| Glossy ball (`css/ball.css`)                              | with the fit                    | 1.5rem (24 px), the phone's small ball                                                                    |
+| Phone's open chat on a tall window (`css/dock.css`)       | shrinks above a keyboard        | its head, a gap and one line of a message                                                                 |
+| Closed chat bar's newest line (`css/dock.css`)            | ellipsis                        | 6em, or 60 % of the bar where that is less                                                                |
 
-**Without a stop point today** (BACKLOG 165): a `.sk-scroll-box`'s own height (it can become a
-sliver), the glossy ball (the phone's small one is about 14 px at a fit of 0.6, with 14 px
-words), the phone's open chat on a tall window (no least height above an on-screen keyboard), and
-the closed chat bar's newest line (ellipsis, it can shrink to nothing). The figure's size is the
-game's own number, so the game states its stop.
+The figure's size is the game's own number, so the game states its stop.
 
 ## The first day
 
@@ -178,12 +178,20 @@ that appears later.
   the owner's disk. The full sweep runs only at night. (This replaces the rule of 2026-12-10 that
   the 150 % windows run only nightly.)
 - A docs-only change, or one that cannot alter a screen, needs no match; the report says why.
+- **A repair must not create a new fault** (owner decision of 2026-12-13, K175). Every played-match run is
+  compared with the previous run of the same game and branch (sk-play does it). A NEW finding counts
+  as caused by a change since that run: the author names the commit and line and reworks that change
+  so that the old fault and the new one are both fixed, with no second patch on top. The report of
+  every run that can alter a screen carries the table, the causes of the NEW findings and the counts by
+  kind. The owner tests only a state whose last run has no NEW finding and no known fault at the
+  owner's windows.
 
 ### The played match: sk-play (since v0.61.0, K172)
 
 The tool for the rule above. A game's own browser test calls `playMatch` (`@seasonal/kit/testing`)
 with a play script; sk-play opens every role in every window with animations on, follows the match
-and writes one picture page. It reports and never fails for a finding.
+and writes one picture page. It never fails for what one run shows; since v0.63.0 it compares the run
+with the previous one of the same branch and fails for a NEW finding.
 
 **What a game provides.**
 
@@ -250,14 +258,24 @@ jobs:
 
 **What a run does.** The probe (the sweep's, without its wait for motion) runs before the start, at
 every change of phase and every 5 seconds; a finding seen only while something moved says so. Its
-checks run in slices with the page free between them, so a pass does not stall the match it
-measures. A page or box scrollbar is noted. A finding is kept once per role, window, kind and place, with its match
+checks run in slices with the page free between them, inside a check that goes through many elements
+too (since v0.63.0), so a pass does not stall the match it measures. It scrolls no list (since
+v0.63.0), so every picture is the page as the player sees it. A page or box scrollbar is noted. A finding is kept once per role, window, kind and place, with its match
 time and a full-size picture. Pictures are taken at every change of phase and at the end of each
 phase (the last one before the change, at most about a second earlier). The page lists the findings
 first, then the pictures by phase, role and window, and says what the probe cost: the longest
 unbroken slice of a pass (and over 50 ms in which check) and a whole pass. It and `summary.md` and `findings.json` are in `SK_PLAY_OUT`, else
 `SeasonalPlay/<game>` in the home folder on Windows (the temp folder elsewhere); a new run deletes
-the previous one, and only a folder sk-play made or an empty one is touched.
+the previous one's pictures, and only a folder sk-play made or an empty one is touched.
+
+**The comparison** (since v0.63.0). The run's folder keeps each branch's last findings in `history/`. At
+the end of a run sk-play prints, and writes to `compare.md` (with `previous-findings.json` beside it),
+a NEW / GONE / STAYED table, each finding with its phase, role, window and match time, and the counts
+by kind (text size, overlap, cut, sign, other). With a NEW finding `playMatch` then throws, so the
+game's test fails; the reports are written before that. Two findings are the same where the screen
+they name (or the phase), the role, the window, the kind and the element are the same: names and
+numbers are not compared, so a part that moved a few px STAYED. Only what both runs watched is
+compared. A play script's spec that goes on after a failed match keeps the error's message.
 
 **The windows** (`PLAY_DAY`, `PLAY_NIGHT`):
 
@@ -340,7 +358,10 @@ Owner decision of 2026-12-09, for every Seasonal game and the kit: **every repos
 for CI) and met doc references to files that did not exist.
 
 - The sheet of a game has the played demo match (K171): the command, the button that starts the
-  match for the owner, the windows and roles, and where the last run's pictures are.
+  match for the owner, the windows and roles, and where the last run's pictures are. It says that each
+  run is compared with the previous one of the same branch (K175): where `compare.md` is, that a NEW
+  finding fails the run and is traced to its commit and line and reworked, and that the owner tests
+  only a state with no NEW finding and no known fault at the owner's windows.
 - The sheet holds the exact, copyable command for every check and helper the repository uses, one per
   line, no chaining, each with when to use it, what it touches (database, port), its rough duration,
   where its output goes and how to read a failure.
@@ -614,6 +635,33 @@ only where the new property is unset; it is **deprecated** and goes in a later m
 and the result's floor follow the real strip height, which `dockStripHeight(windowHeight, element)` and
 `useDockReserve(from)` answer in a script (`from`: the parent that holds the property, the page by default).
 This is one of the two choices the kit offers a game (K155): no game-own number.
+
+#### Choosing the strip height before a plan (since v0.58.0, stated in v0.63.0)
+
+For a screen that plans its own layout (Cases' stage) and lets the chat give way first. The strip takes
+exactly its change from the content above it, so the game knows the room for every height before it plans:
+read, choose, write and draw in one task, before the paint. There is no second plan.
+
+1. **Read** the room as the page is now, and the strip's height now: `dockStripHeight(window.innerHeight, shell)`.
+2. **Work out** the room with the strip at the screen's own height (`full`): `room - (full - now)`. It does
+   not depend on what was chosen last time, so the next look reads the same number.
+3. **Choose** one height from 100 to `full` for that room (pure: nothing is written yet).
+4. **Write** `--sk-dock-strip-height` on a parent of the docked screen and draw the plan, in the same task:
+   in a `useLayoutEffect`, or in an animation frame's callback. Never inside a `ResizeObserver`'s own
+   callback: a size changed there is the browser's "ResizeObserver loop" notice.
+
+```ts
+const now = dockStripHeight(window.innerHeight, shell);
+const room = arena.offsetHeight - (FULL - now); // the arena's height with the strip at FULL
+const strip = chooseStrip(room); // the game's own, 100 to FULL
+shell.style.setProperty('--sk-dock-strip-height', `${String(strip)}px`);
+draw(plan(room + (FULL - strip)));
+```
+
+Where the planned box is observed, the write makes the observer look once more; it reads the same room and
+plans nothing. This holds for a box that takes all the room the strip leaves, on a desktop (a phone has
+no strip). A screen fitted with `useFitScale` around the planned box may still settle on another scale after
+the write: plan for the scale as a reading of its own.
 
 **The docked content's Tab stop.** The content box (`.sk-docked-main`, the group "Game screen") is a Tab stop
 only **while it scrolls** (`useScrollTabStop`), not always (v0.27.0 gave it one for keyboard access; that stays

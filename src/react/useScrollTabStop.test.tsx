@@ -147,6 +147,63 @@ describe('useScrollTabStop', () => {
   });
 });
 
+describe('useScrollTabStop and a scrolling ancestor (v0.63.0, BACKLOG 154)', () => {
+  // The callbacks of the size observers, what was observed, and the frames asked for.
+  function staged() {
+    const callbacks: (() => void)[] = [];
+    const observed: Element[] = [];
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(cb: () => void) {
+          callbacks.push(cb);
+        }
+        observe(el: Element): void {
+          observed.push(el);
+        }
+        disconnect(): void {
+          observers.dropped += 1;
+        }
+      },
+    );
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => frames.push(cb));
+    const view = render(
+      <div data-testid="outer" style={{ overflowY: 'auto' }}>
+        <Late shown content={100} />
+      </div>,
+    );
+    // The ancestor starts to scroll and the size observer reports.
+    const grown = (): HTMLElement => {
+      const outer = screen.getByTestId('outer');
+      outer.setAttribute('data-content', '300');
+      callbacks.at(-1)?.();
+      return outer;
+    };
+    return { view, observed, frames, grown };
+  }
+
+  it('observes the ancestor in the next frame, not inside the delivery', () => {
+    const s = staged();
+    const outer = s.grown();
+    expect(s.observed).not.toContain(outer);
+    s.frames.forEach((frame) => {
+      frame(0);
+    });
+    expect(s.observed).toContain(outer);
+  });
+
+  it('observes nothing once the box has gone', () => {
+    const s = staged();
+    const outer = s.grown();
+    s.view.unmount();
+    s.frames.forEach((frame) => {
+      frame(0);
+    });
+    expect(s.observed).not.toContain(outer);
+  });
+});
+
 // A box whose content is only wider than it: 100 px wide, its content `data-wide` (v0.49.3).
 function Sideways(p: { readonly overflowX: string; readonly wide: number }): ReactElement {
   const box = useScrollTabStop();

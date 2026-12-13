@@ -26,6 +26,10 @@ export interface Rect {
   right: number;
 }
 
+// A check that goes through many elements, one at a time: it offers a break after each (`yield`), so a
+// played match can let the page paint inside a check, and returns what it found (since v0.63.0).
+export type Steps<T> = Generator<undefined, T>;
+
 // A short name for a report: the nearest test id, the tag and its first two classes.
 function nameOf(el: Element): string {
   const classes = [...el.classList].slice(0, 2).map((c) => `.${c}`);

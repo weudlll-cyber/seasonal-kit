@@ -63,7 +63,8 @@ const GROUPS = [
     ['sign', ['signOverlaps', 'signJumps', 'signWords']],
 ];
 const groupOf = (kind) => GROUPS.find(([, kinds]) => kinds.includes(kind))?.[0] ?? 'other';
-const cell = (text) => text.replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+// A table cell: a game's own backslash must not free the `|` after it.
+const cell = (text) => text.replace(/[\\|]/g, '\\$&').replace(/\s+/g, ' ');
 const rows = (state, list) => list.map((f) => `| ${state} | ${cell(f.phase)} | ${f.role} | ${f.window} | ${matchTime(f.at)} | ` +
     `${f.kind} | ${cell(f.what)}${f.moving ? ' (only while moving)' : ''} |`);
 function counts(c) {

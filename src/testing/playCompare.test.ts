@@ -89,6 +89,11 @@ describe('compareText', () => {
     expect(text).toContain('| other | 0 | 0 | 0 |');
   });
 
+  it("keeps a row whole where a game's text holds a backslash before a pipe", () => {
+    const c = compareRuns(run([]), run([found('[c] a\\|b')]));
+    expect(compareText(c, 'fix/x', true)).toContain('| [c] a\\\\\\|b |');
+  });
+
   it('says so where there is no run to compare with', () => {
     expect(compareText({ new: [], gone: [], stayed: [] }, 'main', false)).toContain(
       'There is none',

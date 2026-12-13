@@ -94,7 +94,8 @@ const GROUPS: ReadonlyArray<readonly [string, readonly string[]]> = [
 const groupOf = (kind: string): string =>
   GROUPS.find(([, kinds]) => kinds.includes(kind))?.[0] ?? 'other';
 
-const cell = (text: string): string => text.replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+// A table cell: a game's own backslash must not free the `|` after it.
+const cell = (text: string): string => text.replace(/[\\|]/g, '\\$&').replace(/\s+/g, ' ');
 
 const rows = (state: string, list: readonly Known[]): string[] =>
   list.map(

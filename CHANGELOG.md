@@ -7,6 +7,10 @@ applies it.
 
 ## [Unreleased]
 
+## [0.63.0] - 2026-12-13
+
+The size and layout freeze ends (K176). This release fixes the open defects and adds the run comparison (K175).
+
 ### Added
 
 - **sk-play compares each run with the previous one of the same branch** (owner decision of 2026-12-13: a
@@ -3755,7 +3759,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.62.1...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.63.0...HEAD
+[0.63.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.62.1...v0.63.0
 [0.62.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.62.0...v0.62.1
 [0.62.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.61.0...v0.62.0
 [0.61.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.60.6...v0.61.0

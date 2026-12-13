@@ -29,7 +29,9 @@ import type { Base } from './probeBase.js';
 declare function kitSizes(): string;
 declare function resolved(asks: readonly (readonly [Element, string])[]): number[];
 declare function hasTokens(parent: Element): boolean;
-declare function inParents(parents: readonly Element[]): Map<Element, {
+declare function sizeKey(b: Base, el: Element, names: readonly string[]): string;
+declare function resolvedAlike(b: Base, els: readonly Element[], names: readonly string[], sizes: readonly string[]): Map<Element, number[]>;
+declare function inParents(b: Base, parents: readonly Element[]): Map<Element, {
     tokens: number[];
     bar: number;
 }>;
@@ -39,6 +41,8 @@ export declare const TEXT: {
     kitSizes: typeof kitSizes;
     resolved: typeof resolved;
     hasTokens: typeof hasTokens;
+    sizeKey: typeof sizeKey;
+    resolvedAlike: typeof resolvedAlike;
     inParents: typeof inParents;
     allowedSizes: typeof allowedSizes;
     offScaleText: typeof offScaleText;

@@ -1317,6 +1317,45 @@ Found in the played journeys (not the helper): on the winners screen at 1280 x 6
 (`cases/img/0033.jpg`, 2026-12-13) the case grid and the prize list are cut at the bottom. Cases' own layout
 (its SC-N57 canvas work).
 
+## v0.62.1 the probe's cost (2026-12-13, branch `fix/probe-cost-findings`): what a game does
+
+Nothing: the testing entry only. A play script passes what the game's sweep declares (`declared`); Bingo's and Mini
+Games' own scripts already do. BACKLOG 169's numbers (Bingo 444 findings, 255 `textSizes`) came from the kit's
+v0.62.0 proof script, which did not: with Bingo's own script the released v0.62.0 reports 478 findings in the
+three day windows, 0 `textSizes`, 154 at 1280 x 630 @ 1.5.
+
+**The showcase page** (453 elements; released and new pass in turn on the same page, median of 9):
+
+| Window          | Released, held at once | New, held at once | New, whole pass | Findings  |
+| --------------- | ---------------------- | ----------------- | --------------- | --------- |
+| 1280 x 630 @1.5 | 349 ms                 | 56 ms             | 113 ms          | identical |
+| 1279 x 663 @1.5 | 131 ms                 | 25 ms             | 52 ms           | identical |
+| 390 x 844       | 100 ms                 | 14 ms             | 39 ms           | identical |
+
+**Bingo's demo match** at 1280 x 630 @ 1.5 (its own script; each look ran both passes on the same page, 364
+looks, the machine about 90 % busy with other sessions):
+
+| Pass                   | Median | 90th percentile | Worst   |
+| ---------------------- | ------ | --------------- | ------- |
+| Released, held at once | 772 ms | 1274 ms         | 2254 ms |
+| New, longest slice     | 50 ms  | 99 ms           | 2293 ms |
+| New, whole pass        | 197 ms | 312 ms          | 2486 ms |
+
+The new code's report of that run has 150 findings, 0 `textSizes`. **The goal of under 50 ms is met in the median
+only** under that load: 184 of 364 passes had a slice over it, the largest checks being the text sizes, `clippedFits`
+and the cut texts; the worst was one `signOverlaps` of 2.3 s. Two passes run back to back disturb each other (the
+first scrolls Bingo's lists, and the next can catch their rows moving: twice the small targets and overlaps); with
+released, unsliced and sliced passes rotated on 324 looks, released found 130 of the two and sliced 128.
+
+## v0.62.1, with pnpm and npm (2026-12-13, the release's own branch)
+
+Two scratch consumers outside every repository, one with pnpm 12.14.0 and one with npm 11.19.0, both with
+`ignore-scripts=true`, installed the branch's last code commit `c061d01` (K171: before the merge). In both: a `tsc`
+typecheck of `playMatch` with a `PlayScript` passed, and a script found version 0.62.1 and the in-page pass with
+its new parts. Both passed (on Windows) and were deleted afterwards. The release can alter no screen of a game
+(testing entry only), so RELEASING asks for no played match; Bingo's and Mini Games' were played for the numbers
+above and BACKLOG 170.
+
 ## v0.62.0, with pnpm and npm (2026-12-13, the release's own branch)
 
 Two scratch consumers outside every repository, one with pnpm 12.26.0 and one with npm 11.19.0, both with

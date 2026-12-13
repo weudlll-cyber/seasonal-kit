@@ -12,9 +12,10 @@
  * Source:         new in the kit.
  */
 import type { Page } from '@playwright/test';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { probe } from './probe.js';
+import { findingsOf, passSource } from './playProbe.js';
+import { declaredText, probe } from './probe.js';
 import { BASE } from './probeBase.js';
 import { TEXT } from './probeText.js';
 
@@ -41,10 +42,16 @@ beforeAll(() => {
   Range.prototype.getClientRects = () =>
     [{ left: 0, top: 0, right: 50, bottom: 10, width: 50, height: 10 }] as unknown as DOMRectList;
   const real = window.getComputedStyle.bind(window);
+  // A box may set its own text floor (`data-floor`), and one and what it holds their own lead size
+  // (`data-lead`).
+  const own = (el: Element | null, name: string): string | null | undefined => {
+    if (name === '--sk-floor-text') return el?.getAttribute('data-floor');
+    if (name !== '--sk-font-size-lead') return null;
+    return el?.closest('[data-lead]')?.getAttribute('data-lead');
+  };
   window.getComputedStyle = (el: Element) => {
     const asked = /var\((--[\w-]+)\)/.exec((el as HTMLElement).style.fontSize)?.[1];
-    // A box around the measuring one may set its own text floor (`data-floor`).
-    const local = asked === '--sk-floor-text' ? el.parentElement?.getAttribute('data-floor') : null;
+    const local = asked === undefined ? null : own(el.parentElement, asked);
     // The probe's box for the bars' scale: 1000 px times `--sk-bar-scale`, 1 where the page sets none.
     const bar = (el as HTMLElement).style.fontSize.includes('--sk-bar-scale');
     const px = bar
@@ -60,7 +67,7 @@ beforeAll(() => {
       position,
       display,
       fontSize: `${px}px`,
-      getPropertyValue: (name: string) => tokens[name] ?? '',
+      getPropertyValue: (name: string) => own(el, name) ?? tokens[name] ?? '',
     } as CSSStyleDeclaration;
   };
 });
@@ -203,5 +210,93 @@ describe('a declared text size', () => {
     await expect(probe(page, 44, [], bare)).rejects.toThrow(
       'the intended text size of ".ball" names no decision number',
     );
+  });
+});
+
+// One measurement for all that resolve a size alike (v0.62.1, BACKLOG 167).
+describe('sizes measured once for those that resolve them alike', () => {
+  const spans = (html: string): number => {
+    document.body.innerHTML = html;
+    const append = vi.spyOn(Element.prototype, 'append');
+    TEXT.offScaleText(BASE);
+    const made = append.mock.calls.length;
+    append.mockRestore();
+    return made;
+  };
+  const many = Array.from({ length: 30 }, () => `<div>${text('16')}</div>`).join('');
+
+  it('adds a box a size once, not once for every element', () => {
+    // Five for the parents (four tokens and the bars' scale); floors only for a text no size fits.
+    expect(spans(many)).toBe(5);
+    expect(spans(many + `<div>${text('9')}</div>`.repeat(30))).toBe(7);
+  });
+
+  it('judges each parent by its own tokens', () => {
+    const html = `<div>${text('20')}</div><div data-lead="30">${text('30')}${text('20')}</div>`;
+    expect(read(html)).toEqual(['p "words" 20px']);
+  });
+
+  it('measures a size in container units in every box, and a page zoom apart', () => {
+    tokens = { ...TOKENS, '--sk-font-size-title': '2cqi' };
+    expect(spans(`<div>${text('16')}</div><div>${text('16')}</div>`)).toBe(10);
+    tokens = TOKENS;
+    Object.defineProperty(HTMLElement.prototype, 'currentCSSZoom', {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.closest('.zoomed') === null ? 1 : 2;
+      },
+    });
+    expect(spans(`<div>${text('16')}</div><div class="zoomed">${text('16')}</div>`)).toBe(10);
+    delete (HTMLElement.prototype as { currentCSSZoom?: number }).currentCSSZoom;
+  });
+});
+
+describe('the pass a played match runs', () => {
+  interface Pass {
+    found: Parameters<typeof findingsOf>[0]['found'];
+    bars: string[];
+    parts: Record<string, number>;
+    ms: number;
+  }
+  const declared = { intendedTextSizes: [{ selector: '.ball', decision: 'K18' }] };
+  const source = (): string => passSource(declaredText([], declared));
+
+  it('reports no declared and no allowed size, and still the others', async () => {
+    const allowed = ['14', '16', '20', '42.24'].map((px) => text(px)).join('');
+    const fitted = `<section data-sk-fit-scale="0.8">${text('12.8') + text('14')}</section>`;
+    document.body.innerHTML = `${allowed}${fitted}<div class="ball">${text('30')}</div>${text('31')}`;
+    const pass = (await (0, eval)(source())) as Pass;
+    const sizes = findingsOf(pass).filter((found) => found.kind === 'textSizes');
+    expect(sizes.map((found) => found.what)).toEqual(['p "words" 31px']);
+    expect(Object.keys(pass.parts)).toContain('textSizes');
+    expect(Object.keys(pass.parts)).toContain('bars');
+  });
+
+  // A pass on a clock of its own, each check taking `ms`; whether the page's other work got a turn
+  // before the pass was over, and what the pass held the page for.
+  const paced = async (ms: number): Promise<{ first: string; held: number }> => {
+    let now = 0;
+    const clock = vi.spyOn(performance, 'now').mockImplementation(() => (now += ms));
+    const other = new Promise<string>((done) => {
+      const channel = new MessageChannel();
+      channel.port1.onmessage = () => {
+        channel.port1.close();
+        done('the page');
+      };
+      channel.port2.postMessage(0);
+    });
+    document.body.innerHTML = text('16');
+    const running = (0, eval)(source()) as Promise<Pass>;
+    const first = await Promise.race([other, running.then(() => 'the pass')]);
+    const { ms: held } = await running;
+    clock.mockRestore();
+    return { first, held: Math.round(held * 10) / 10 };
+  };
+
+  it('frees the page between slices, and holds it for the longest one', async () => {
+    // Checks of 2 ms: three of them make a slice of 6, past the 5 it may run on.
+    expect(await paced(2)).toEqual({ first: 'the page', held: 6 });
+    // Checks that take next to nothing are run in one go.
+    expect(await paced(0.1)).toEqual({ first: 'the pass', held: 1.4 });
   });
 });

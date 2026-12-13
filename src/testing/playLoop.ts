@@ -26,7 +26,7 @@ export interface Look {
   readonly findings: readonly Seen[];
   // True where an animation or transition that ends was running while the page was measured.
   readonly moving: boolean;
-  // How long the measurement held the page's thread, and its parts, in ms.
+  // The longest the measurement held the page's thread at once, and what each check took, in ms.
   readonly ms: number;
   readonly parts: Readonly<Record<string, number>>;
 }
@@ -94,7 +94,9 @@ export interface Frames extends At {
 
 export interface Cost {
   readonly window: string;
+  // The longest slice of the pass, and all its checks together.
   readonly ms: number;
+  readonly total: number;
   readonly slowest: string;
 }
 
@@ -149,7 +151,13 @@ const where = (s: State, w: Watch, at = since(s)): At => ({
 async function probeOne(s: State, w: Watch): Promise<void> {
   const at = since(s);
   const look = await w.viewer.look();
-  s.record.costs.push({ window: w.viewer.window, ms: look.ms, slowest: slowest(look.parts) });
+  const total = Object.values(look.parts).reduce((sum, ms) => sum + ms, 0);
+  s.record.costs.push({
+    window: w.viewer.window,
+    ms: look.ms,
+    total,
+    slowest: slowest(look.parts),
+  });
   let shot: Buffer | undefined;
   for (const seen of look.findings) {
     const key = `${seen.kind}|${placeOf(seen.what)}`;

@@ -26,18 +26,23 @@ const time = (ms: number): string => {
   return `${String(Math.floor(s / 60))}:${String(s % 60).padStart(2, '0')}`;
 };
 
-// The probe's cost over the run: passes, the median and the worst, and where a slow one spent it.
+// The probe's cost over the run: passes, what a pass held the page for at once (its longest slice:
+// median and worst), where the slowest ones spent it, and what a whole pass took.
 export function costLine(costs: readonly Cost[]): string {
   const sorted = [...costs].sort((a, b) => a.ms - b.ms);
   const worst = sorted.at(-1);
   if (worst === undefined) return 'The probe made no pass.';
-  const median = sorted[Math.floor(sorted.length / 2)]?.ms ?? 0;
-  const slow = sorted.filter((c) => c.ms > SLOW_MS);
+  const median = (list: readonly number[]): string =>
+    (list[Math.floor(list.length / 2)] ?? 0).toFixed(0);
+  const whole = costs.map((c) => c.total).sort((a, b) => a - b);
+  const slow = sorted.filter((c) => c.ms > SLOW_MS).reverse();
   const where = [...new Set(slow.map((c) => `${c.window}: ${c.slowest}`))].slice(0, 5);
   return (
-    `The probe: ${String(sorted.length)} passes, median ${median.toFixed(0)} ms, ` +
-    `worst ${worst.ms.toFixed(0)} ms, ${String(slow.length)} over ${String(SLOW_MS)} ms` +
-    (slow.length === 0 ? '.' : ` (slowest part: ${where.join('; ')}).`)
+    `The probe: ${String(sorted.length)} passes. Longest unbroken slice of a pass: median ` +
+    `${median(sorted.map((c) => c.ms))} ms, worst ${worst.ms.toFixed(0)} ms, ` +
+    `${String(slow.length)} over ${String(SLOW_MS)} ms` +
+    (slow.length === 0 ? '' : ` (slowest part: ${where.join('; ')})`) +
+    `. A whole pass: median ${median(whole)} ms, worst ${(whole.at(-1) ?? 0).toFixed(0)} ms.`
   );
 }
 

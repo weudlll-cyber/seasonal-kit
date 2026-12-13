@@ -39,6 +39,7 @@ export interface Meant {
 declare function kitEllipses(): string;
 declare function endsInEllipsis(el: Element): boolean;
 declare function isCut(b: Base, el: Element, boxes: Rect[]): boolean;
+declare function cutText(b: Base): string[];
 declare function outermost(b: Base, past: (el: Element, r: DOMRect) => string | null): string[];
 declare function wideBoxes(b: Base, width: number): string[];
 declare function edgeBoxes(b: Base, height: number): string[];
@@ -57,6 +58,7 @@ export declare const RULES: {
     kitEllipses: typeof kitEllipses;
     endsInEllipsis: typeof endsInEllipsis;
     isCut: typeof isCut;
+    cutText: typeof cutText;
     outermost: typeof outermost;
     wideBoxes: typeof wideBoxes;
     edgeBoxes: typeof edgeBoxes;

@@ -14,14 +14,15 @@ function denseEnough(b, el, r) {
     }
     if (Math.min(r.width, r.height) < 23.5)
         return false;
+    const clear = (o) => o.top - r.bottom >= 3.5 ||
+        r.top - o.bottom >= 3.5 ||
+        o.left - r.right >= 3.5 ||
+        r.left - o.right >= 3.5;
     return b.controls().every((other) => {
-        if (other === el || !seenTogether(b, el, other))
+        // Its whole box first, which holds what is seen of it: most are far off, and seeing walks up the tree.
+        if (other === el || clear(other.getBoundingClientRect()))
             return true;
-        const o = b.seenBox(other);
-        return (o.top - r.bottom >= 3.5 ||
-            r.top - o.bottom >= 3.5 ||
-            o.left - r.right >= 3.5 ||
-            r.left - o.right >= 3.5);
+        return !seenTogether(b, el, other) || clear(b.seenBox(other));
     });
 }
 // A game can name the class without the stylesheet and get no error: the finding says which.
@@ -56,12 +57,13 @@ function smallTargets(b, least, meant = []) {
     return b.controls().flatMap((el) => {
         const boxed = el.matches('input[type=checkbox], input[type=radio]');
         const target = (boxed ? el.closest('label') : null) ?? el;
-        if (!b.shown(target) || b.inText(el))
-            return [];
+        // Its size first: most controls are large enough, and seeing one walks up the tree.
         const r = target.getBoundingClientRect();
-        if (partlySeen(b, target, r))
+        if (Math.min(r.width, r.height) >= least - 0.5)
             return [];
-        if (Math.min(r.width, r.height) >= least - 0.5 || denseEnough(b, target, r))
+        if (!b.shown(target) || b.inText(el) || partlySeen(b, target, r))
+            return [];
+        if (denseEnough(b, target, r))
             return [];
         if (declared(el, target, r, meant))
             return [];

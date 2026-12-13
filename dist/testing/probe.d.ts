@@ -49,8 +49,8 @@
  *                 only the first ones, up to the first that is not.
  *                 The in-page functions (./probeBase, ./probeRules, ./probeTargets, ./probeText
  *                 and those below) are put into the page as source text and call each other by name.
- * Depends on:     ./decision, ./probeBase, ./probeFixed, ./probeRules, ./probeTargets, ./probeText,
- *                 ./sweepMotion;
+ * Depends on:     ./decision, ./probeBase, ./probeClipped, ./probeFixed, ./probeRules, ./probeSign,
+ *                 ./probeTargets, ./probeText, ./sweepMotion;
  *                 @playwright/test (types)
  * Source:         seasonal-bingo-royale e2e/acceptance/fitProbe.ts at 8d20904 (`clipsOf`,
  *                 `readable`, the text fragments, `cutText`, `wideBoxes`, the injection).
@@ -59,6 +59,7 @@
  */
 import type { Page } from '@playwright/test';
 import { type Base } from './probeBase.js';
+import { type Clipped } from './probeClipped.js';
 import { type Fixed } from './probeFixed.js';
 import { type Sign } from './probeSign.js';
 import { type Meant, type Rules } from './probeRules.js';
@@ -81,6 +82,11 @@ export interface Probe {
     readonly moving: readonly string[];
     readonly textSizes: readonly string[];
 }
+export type Found = Omit<Probe, 'moving'>;
+export type Checks = {
+    readonly [Name in keyof Found]: () => Found[Name];
+};
+type InPage = Rules & Targets & Text & Fixed & Sign & Clipped;
 export interface IntendedOverlap extends Meant {
     readonly decision: string;
 }
@@ -96,8 +102,10 @@ export interface ProbeDeclarations {
 export interface Declared extends ProbeDeclarations {
     readonly overlaps?: readonly Meant[];
 }
-export declare function runProbe(targetPx: number, b?: Base, r?: Rules & Targets & Text & Fixed & Sign, declared?: Declared): Omit<Probe, 'moving'>;
+export declare function checksOf(targetPx: number, b: Base, r: InPage, declared: Declared): Checks;
+export declare function runProbe(targetPx: number, b?: Base, r?: InPage, declared?: Declared): Found;
 export declare function inPage(call: string): string;
 export declare function declaredText(meant: readonly IntendedOverlap[], declared: ProbeDeclarations): string;
 export declare function probe(page: Page, targetPx?: number, meant?: readonly IntendedOverlap[], declared?: ProbeDeclarations): Promise<Probe>;
 export declare function wholeCount(page: Page, selector: string, leading?: boolean): Promise<number>;
+export {};

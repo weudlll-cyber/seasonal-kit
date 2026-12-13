@@ -4,9 +4,9 @@
  *
  * Responsibility: `viewerOf(page, at, declared)` is ./playLoop's `Viewer` on a real page. A pass is
  *                 the sweep's probe (./probe, the same in-page source) without its wait for motion,
- *                 so the match is not held up: it says whether something moved instead. It is one
- *                 synchronous step in the page that puts back what it flips, so no frame is painted
- *                 in between. The pass is timed in the page, rule by rule. A page or box scrollbar is
+ *                 so the match is not held up: it says whether something moved instead. Its checks
+ *                 run in slices with the page free between them (since v0.62.1); each check puts
+ *                 back what it flips before the next, and is timed in the page. A page or box scrollbar is
  *                 noted as a finding of its own. A picture is the page as it renders, animations
  *                 running, nothing masked, at the window's pixel ratio (the compare tool's
  *                 screenshot).
@@ -21,8 +21,8 @@ import type { Look, Seen, Viewer } from './playLoop.js';
 import {
   declaredText,
   inPage,
+  type Found,
   type IntendedOverlap,
-  type Probe,
   type ProbeDeclarations,
 } from './probe.js';
 import type { Base } from './probeBase.js';
@@ -48,25 +48,46 @@ export function scrollbars(b: Base): string[] {
   return found;
 }
 
-// The expression the page runs: the probe with every rule timed, and the scrollbars.
+// How long checks may run on before the page gets its turn: short enough that a slice stays little
+// over its longest check, long enough that a small screen is measured in one go.
+const SLICE_MS = 5;
+
+// The expression the page runs: the probe's checks (./probe `checksOf`) and the scrollbars, one
+// after another, each timed; once they have held the page for `SLICE_MS` it paints and answers
+// before the next. What a pass holds the page for is its longest slice, not their sum (since
+// v0.62.1, BACKLOG 167).
 export function passSource(declared: string): string {
-  return inPage(`(() => {
+  return inPage(`(async () => {
+const steps = { ...checksOf(44, base, rules, ${declared}), bars: () => (${scrollbars.toString()})(base) };
+const found = {};
 const parts = {};
-const timed = Object.fromEntries(Object.entries(rules).map(([name, rule]) => [name, (...args) => {
+// A task of its own, so the page paints and answers in between. By a message and no timer: a timer
+// waits a few ms each time, and a test clock a game installs would never let it fire.
+const free = () => new Promise((done) => {
+  const channel = new MessageChannel();
+  channel.port1.onmessage = () => { channel.port1.close(); done(); };
+  channel.port2.postMessage(0);
+});
+let held = 0;
+let longest = 0;
+for (const [name, step] of Object.entries(steps)) {
+  if (held >= ${String(SLICE_MS)}) {
+    await free();
+    held = 0;
+  }
   const from = performance.now();
-  const value = rule(...args);
-  parts[name] = (parts[name] ?? 0) + performance.now() - from;
-  return value;
-}]));
-const from = performance.now();
-const found = runProbe(44, base, timed, ${declared});
-const bars = (${scrollbars.toString()})(base);
-return { found, bars, parts, ms: performance.now() - from };
+  found[name] = step();
+  parts[name] = performance.now() - from;
+  held += parts[name];
+  longest = Math.max(longest, held);
+}
+const { bars, ...rest } = found;
+return { found: rest, bars, parts, ms: longest };
 })()`);
 }
 
 interface Pass {
-  readonly found: Omit<Probe, 'moving'>;
+  readonly found: Found;
   readonly bars: readonly string[];
   readonly parts: Record<string, number>;
   readonly ms: number;

@@ -19,7 +19,7 @@
  * Source:         ./probeRules, moved here (v0.39.0); the neighbours' fix from Bingo Royale's
  *                 report on v0.38.0.
  */
-import type { Base } from './probeBase.js';
+import type { Base, Rect } from './probeBase.js';
 
 // True when two controls can be seen at the same time: neither hidden or scrolled out of its
 // box, and both in the window or both past it (they come into it together).
@@ -36,15 +36,15 @@ function denseEnough(b: Base, el: Element, r: DOMRect): boolean {
     return false;
   }
   if (Math.min(r.width, r.height) < 23.5) return false;
+  const clear = (o: Rect): boolean =>
+    o.top - r.bottom >= 3.5 ||
+    r.top - o.bottom >= 3.5 ||
+    o.left - r.right >= 3.5 ||
+    r.left - o.right >= 3.5;
   return b.controls().every((other) => {
-    if (other === el || !seenTogether(b, el, other)) return true;
-    const o = b.seenBox(other);
-    return (
-      o.top - r.bottom >= 3.5 ||
-      r.top - o.bottom >= 3.5 ||
-      o.left - r.right >= 3.5 ||
-      r.left - o.right >= 3.5
-    );
+    // Its whole box first, which holds what is seen of it: most are far off, and seeing walks up the tree.
+    if (other === el || clear(other.getBoundingClientRect())) return true;
+    return !seenTogether(b, el, other) || clear(b.seenBox(other));
   });
 }
 
@@ -83,10 +83,11 @@ function smallTargets(b: Base, least: number, meant: readonly string[] = []): st
   return b.controls().flatMap((el) => {
     const boxed = el.matches('input[type=checkbox], input[type=radio]');
     const target = (boxed ? el.closest('label') : null) ?? el;
-    if (!b.shown(target) || b.inText(el)) return [];
+    // Its size first: most controls are large enough, and seeing one walks up the tree.
     const r = target.getBoundingClientRect();
-    if (partlySeen(b, target, r)) return [];
-    if (Math.min(r.width, r.height) >= least - 0.5 || denseEnough(b, target, r)) return [];
+    if (Math.min(r.width, r.height) >= least - 0.5) return [];
+    if (!b.shown(target) || b.inText(el) || partlySeen(b, target, r)) return [];
+    if (denseEnough(b, target, r)) return [];
     if (declared(el, target, r, meant)) return [];
     const size = `${String(Math.round(r.width))}x${String(Math.round(r.height))}`;
     return [b.marked(target, `${b.nameOf(target)} ${size}${missingStyle(target)}`)];

@@ -92,3 +92,4 @@ itself names the hash); what a version changes is in the
 | v0.60.6 | 2026-12-12 | merge of #170 | a compare screen may advance the clock, the strip's height is on `:root`, the probe no longer reports an ellipsis on purpose or a turned SVG group (K170)                           |
 | v0.61.0 | 2026-12-12 | merge of #171 | proof by a played match (K171), sk-play and the nightly played-match workflow (K172)                                                                                                |
 | v0.62.0 | 2026-12-13 | merge of #172 | a scrolling list box shows whole rows only above the "More below" strip (K173, K174)                                                                                                |
+| v0.62.1 | 2026-12-13 | merge of #173 | sk-play: a probe pass no longer stalls the played match (BACKLOG 167, 169)                                                                                                          |

@@ -168,6 +168,24 @@ rhythm runs on a fake clock). The reusable workflow `.github/workflows/play.yml`
 a branch proves it with a one-off caller on `push`, removed before the merge (v0.61.0). Verified
 2026-12-12.
 
+**A played match of a game, for its numbers.** Run the game's own play script (Bingo: `e2e/play.spec.ts`
+with `e2e/play.config.ts`; Mini Games: `e2e/play.spec.ts`), never a script of your own: only theirs passes
+their `declared`, and without it the decided sizes come out as findings (v0.62.0's 255 `textSizes` were
+that). `SK_PLAY_PART=1/3` is the first window alone. Verified 2026-12-13.
+
+**What a probe pass costs** (BACKLOG 167): time the released and the new in-page source
+(`passSource('{}')` of `dist/testing/playProbe.js`; the released one from its packed tarball unpacked into
+`logs/`) in turn on the same page, on `pnpm showcase:build` with `pnpm exec vite preview --config
+showcase/vite.config.ts`. Times taken one run after the other are not comparable while other work runs on
+the machine (the same match: 12 and 20 minutes). Stopping the preview's task can leave its Vite process on
+port 4317: find it and end it by its id. In a match, two passes run back to back disturb each other (the first
+scrolls the lists): rotate the order and compare totals, never one look. A change to what a rule measures first
+is proven on a game, not on the unit tests alone (an SVG gradient stop threw only there). Verified 2026-12-13.
+
+**A loaded machine** (other sessions' builds and browser runs): unit-test workers fail to start (`Failed
+to start forks worker`; run with `--maxWorkers=3 --testTimeout=30000`), ESLint over `src` passes 300 s
+(lint the changed folder), and a browser spec that counts on wall time can fail. Verified 2026-12-13.
+
 ## On GitHub
 
 **Waiting for the pull request's checks**

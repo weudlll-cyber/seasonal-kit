@@ -32,7 +32,8 @@ The size and layout freeze ends (K176). This release fixes the open defects and 
   scrolls), and the height check puts back every scroll position it moved. Its findings no longer carry
   "(rest)", "(mid)" or "(end)".
 - **A pass holds the page in short slices**: the checks that go through many elements pause between two of them,
-  not only between checks.
+  not only between checks. In the release gate the median of a pass's longest slice is 14 to 21 ms (v0.62.1: 38
+  to 123 ms); a few passes still have a slice over 50 ms (BACKLOG 171).
 - **An open header menu is no longer "content under the sign"** (BACKLOG 164): only the box's own content counts.
 - **The fit counts an empty part's own height** (BACKLOG 170): a part with nothing in it and a set height that
   ends at the box's edge (Mini Games' least row of a list) was measured at no height and dropped out, so its

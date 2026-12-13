@@ -174,6 +174,13 @@ same branch in the same folder, so keep `SK_PLAY_OUT` for both runs: to compare 
 run the released kit first, then the branch, on the same branch of the game's clone. Verified
 2026-12-13 (unit tests).
 
+**Against a release that writes no history** (v0.62.1 and older): play the released kit and the branch into two
+folders, then give `compareRuns` of `dist/testing/playCompare.js` the released `findings.json` and the branch's
+`history/<branch>.json`. Drop the released sign rule's ` (rest|mid|end)` from its texts first. Mini Games writes one
+folder per mini game, and each is compared alone. Two runs of a game do not play the same match (draws,
+standings, who is where), so a NEW or GONE finding on a row of a list, or a different fit scale, is not a change of
+the kit until the same state shows it on both. Verified 2026-12-13.
+
 **A played match of a game, for its numbers.** Run the game's own `e2e/play.spec.ts` (Bingo and Mini Games:
 `-c e2e/play.config.ts`; Cases: `-c e2e/playwright.config.ts --project=play`), never a script of your own:
 only theirs passes their `declared`, and without it the decided sizes come out as findings (v0.62.0's 255

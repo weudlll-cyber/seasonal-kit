@@ -636,6 +636,33 @@ and the result's floor follow the real strip height, which `dockStripHeight(wind
 `useDockReserve(from)` answer in a script (`from`: the parent that holds the property, the page by default).
 This is one of the two choices the kit offers a game (K155): no game-own number.
 
+#### Choosing the strip height before a plan (since v0.58.0, stated in v0.63.0)
+
+For a screen that plans its own layout (Cases' stage) and lets the chat give way first. The strip takes
+exactly its change from the content above it, so the game knows the room for every height before it plans:
+read, choose, write and draw in one task, before the paint. There is no second plan.
+
+1. **Read** the room as the page is now, and the strip's height now: `dockStripHeight(window.innerHeight, shell)`.
+2. **Work out** the room with the strip at the screen's own height (`full`): `room - (full - now)`. It does
+   not depend on what was chosen last time, so the next look reads the same number.
+3. **Choose** one height from 100 to `full` for that room (pure: nothing is written yet).
+4. **Write** `--sk-dock-strip-height` on a parent of the docked screen and draw the plan, in the same task:
+   in a `useLayoutEffect`, or in an animation frame's callback. Never inside a `ResizeObserver`'s own
+   callback: a size changed there is the browser's "ResizeObserver loop" notice.
+
+```ts
+const now = dockStripHeight(window.innerHeight, shell);
+const room = arena.offsetHeight - (FULL - now); // the arena's height with the strip at FULL
+const strip = chooseStrip(room); // the game's own, 100 to FULL
+shell.style.setProperty('--sk-dock-strip-height', `${String(strip)}px`);
+draw(plan(room + (FULL - strip)));
+```
+
+Where the planned box is observed, the write makes the observer look once more; it reads the same room and
+plans nothing. This holds for a box that takes all the room the strip leaves, on a desktop (a phone has
+no strip). A screen fitted with `useFitScale` around the planned box may still settle on another scale after
+the write: plan for the scale as a reading of its own.
+
 **The docked content's Tab stop.** The content box (`.sk-docked-main`, the group "Game screen") is a Tab stop
 only **while it scrolls** (`useScrollTabStop`), not always (v0.27.0 gave it one for keyboard access; that stays
 where it scrolls: axe `scrollable-region-focusable`).

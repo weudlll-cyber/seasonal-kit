@@ -6,9 +6,11 @@
  *                 more than its strip its bottom border takes (`cut`) and the scroll position whose top edge
  *                 cuts no row (`scrollTop`). A cut line is good where no row lies across it, so rows of one
  *                 height, rows of mixed height and grids of cards need no case of their own. A heading is
- *                 never the last thing shown. Stop point (K172): where not one whole row fits, nothing is
- *                 cut; a row taller than the view is left to be scrolled through. No DOM: ./wholeRows
- *                 measures and writes.
+ *                 never the last thing shown, and only a row that shows whole ends the view. Where the
+ *                 position would show none but a heading with a card too high to follow it, the box
+ *                 rests at the next position that shows a whole row. Stop point (K172): where not one
+ *                 whole row fits, nothing is cut; a row taller than the view is left to be scrolled
+ *                 through. No DOM: ./wholeRows measures and writes.
  * Used by:        ./wholeRows
  * Source:         seasonal-bingo-royale apps/web/src/components/useWholeRows.ts at b1e3c7e (branch
  *                 fix/kit-0.57.1): the same rule (the last whole row, no heading last), generalised to any

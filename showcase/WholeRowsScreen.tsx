@@ -2,11 +2,11 @@
  * @file   showcase/WholeRowsScreen.tsx
  * @brief  List boxes of every shape, with and without whole rows (v0.62.0, K173).
  *
- * Responsibility: `?screen=whole-rows` shows, in one fitted screen as high as the window, five list boxes of the
+ * Responsibility: `?screen=whole-rows` shows, in one fitted screen as high as the window, six list boxes of the
  *                 kit's `ScrollBox`: rows of one height (`#even`), rows of one and two lines (`#mixed`), a grid
  *                 of cards (`#cards`), groups under headings (`#grouped`) and a table with a sticky head
- *                 (`#table`). `&whole=0` leaves the rows as the kit had them before. ./wholeRows.spec.ts reads
- *                 it. Never shipped.
+ *                 (`#table`), and a result panel of a titled table and titled cards (`#panel`). `&whole=0`
+ *                 leaves the rows as the kit had them before. ./wholeRows.spec.ts reads it. Never shipped.
  * Source:         new in the kit.
  */
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
@@ -70,6 +70,39 @@ const Table = (): ReactElement => (
   </table>
 );
 
+// A result panel as Mini Games builds it: a titled table with a sticky head, then titled cards.
+const Panel = (): ReactElement => (
+  <>
+    <section>
+      <h3 style={{ margin: 0 }}>Match standings</h3>
+      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <thead style={HEAD}>
+          <tr>
+            <th>Player</th>
+          </tr>
+        </thead>
+        <tbody>
+          {list(8).map((i) => (
+            <tr key={i}>
+              <td>player {i}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+    <section>
+      <h3 style={{ margin: 0 }}>Team result</h3>
+      <ul style={GRID}>
+        {list(4).map((i) => (
+          <li key={i} style={{ height: 57 }}>
+            team {i}
+          </li>
+        ))}
+      </ul>
+    </section>
+  </>
+);
+
 export function WholeRowsScreen(): ReactElement {
   const whole = new URLSearchParams(window.location.search).get('whole') !== '0';
   const root = useFitScale<HTMLDivElement>('mini-games', 'whole-rows', true);
@@ -110,6 +143,9 @@ export function WholeRowsScreen(): ReactElement {
       </Box>
       <Box id="table" whole={whole}>
         <Table />
+      </Box>
+      <Box id="panel" whole={whole}>
+        <Panel />
       </Box>
     </div>
   );

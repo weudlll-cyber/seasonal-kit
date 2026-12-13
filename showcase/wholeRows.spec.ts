@@ -145,6 +145,84 @@ test('rows that are still rising are cut where they will lie', async ({ page }) 
   expect(await cutPx(page, 'even')).toBe(0);
 });
 
+// A fitted screen gives boxes heights with fractions; `clientHeight` and `offsetHeight` round them.
+test('a box of a fractional height is cut to the pixel', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 630 });
+  await open(page, true);
+  const worst = await page.locator('#even').evaluate(async (box) => {
+    const frames = (): Promise<void> =>
+      new Promise((done) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            done();
+          });
+        });
+      });
+    let most = 0;
+    box.style.flex = 'none';
+    for (let height = 200; height < 225; height += 1.3) {
+      box.style.height = `${String(height)}px`;
+      await new Promise((done) => setTimeout(done, 60));
+      await frames();
+      const style = getComputedStyle(box);
+      const foot = box.getBoundingClientRect().bottom - parseFloat(style.borderBottomWidth);
+      for (const row of box.querySelectorAll('li')) {
+        const r = row.getBoundingClientRect();
+        if (r.top < foot && r.bottom > foot)
+          most = Math.max(most, Math.min(r.bottom - foot, foot - r.top));
+      }
+    }
+    return most;
+  });
+  expect(worst).toBeLessThan(0.75);
+});
+
+// The px of a row that fits the room below the sticky head, yet shows only in part.
+const partly = (page: Page): Promise<number> =>
+  page.locator('#panel').evaluate((box) => {
+    const style = getComputedStyle(box);
+    const outer = box.getBoundingClientRect();
+    const inner = outer.top + parseFloat(style.borderTopWidth);
+    const foot = outer.bottom - parseFloat(style.borderBottomWidth);
+    const head = box.querySelector('thead')?.getBoundingClientRect();
+    const top = head !== undefined && head.top <= inner + 1 ? Math.max(inner, head.bottom) : inner;
+    let most = 0;
+    for (const row of box.querySelectorAll('tbody tr, li')) {
+      const r = row.getBoundingClientRect();
+      // The stop point: a row higher than the room is left to be scrolled through.
+      if (r.height > foot - top) continue;
+      if (r.top < foot - 1 && r.bottom > foot + 1) most = Math.max(most, r.bottom - foot);
+      if (r.top < top - 1 && r.bottom > top + 1) most = Math.max(most, top - r.top);
+    }
+    return Math.round(most);
+  });
+
+test('a small panel of a table and cards shows whole rows after each scroll', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize({ width: 1280, height: 630 });
+  await open(page, true);
+  const found: string[] = [];
+  for (const room of [90, 106, 115, 135]) {
+    await page.locator('#panel').evaluate((box, height) => {
+      box.style.flex = 'none';
+      box.style.height = `${String(height)}px`;
+      box.scrollTop = 0;
+    }, room);
+    await rest(page);
+    for (const by of [23, -31]) {
+      for (let step = 0; step < 40; step += 1) {
+        if (!(await scroll(page, 'panel', by))) break;
+        await rest(page);
+        const cut = await partly(page);
+        const at = await page.locator('#panel').evaluate((box) => box.scrollTop);
+        if (cut !== 0)
+          found.push(`room ${String(room)} by ${String(by)} at ${String(at)}: ${String(cut)}`);
+      }
+    }
+  }
+  expect(found).toEqual([]);
+});
+
 test('the boxes are cut again after the window changes size', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 630 });
   await open(page, true);

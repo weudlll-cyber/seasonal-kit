@@ -19,7 +19,8 @@ List boxes that scroll show whole rows only (owner decision of 2026-12-12, K173,
   border widens by what is left of a row (`--sk-scroll-cut`), so its outer size and everything around it stay.
   Rows of one or mixed height, grids of cards, groups under headings (a heading is never the last thing shown,
   `data-sk-row="head"` for a game's own) and sticky heads and rows are handled. A row that a transform is still
-  moving (a rank rising into place) counts where it will rest. Where not one row fits, nothing is cut.
+  moving (a rank rising into place) counts where it will rest. Under a heading whose card is too high to
+  follow it the box rests a step further, on the card. Where not one row fits, nothing is cut.
 
 ### Migration, per game
 

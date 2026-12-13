@@ -102,6 +102,23 @@ describe('after a scroll', () => {
     expect(planRows(tall, room(tall, { scrollTop: 80 })).scrollTop).toBe(80);
   });
 
+  it('scrolls past a heading whose card is too high to follow it, either way', () => {
+    // A heading of 20, a card of 57 that fits the view of 68 alone, a second card.
+    const cards = stack([30, 20, 57, 57], [1]);
+    expect(planRows(cards, room(cards, { height: 68, scrollTop: 30 })).scrollTop).toBe(50);
+    const up = room(cards, { height: 68, scrollTop: 30, downward: false });
+    expect(planRows(cards, up).scrollTop).toBe(0);
+  });
+
+  it('never cuts down to the end of a row that is half out at the top', () => {
+    // The first row is higher than the view and scrolled into; its rest is no whole row.
+    const tall = stack([38, 38, 38]);
+    expect(planRows(tall, room(tall, { height: 36, scrollTop: 24 }))).toEqual({
+      scrollTop: 24,
+      cut: 0,
+    });
+  });
+
   it('counts what sticky rows cover at the top and the foot', () => {
     const at = room(rows, { scrollTop: 30, pinTop: 20, pinBottom: 15 });
     const plan = planRows(rows, at);

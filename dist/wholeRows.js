@@ -76,14 +76,29 @@ function shiftY(element, box) {
     }
     return shift;
 }
+// The box's own frame in exact px. `offsetHeight` and `clientHeight` are whole numbers, and a fitted
+// screen's boxes have fractions: only a difference beyond that rounding is a scale or a sideways scrollbar.
+function frameOf(box) {
+    const outer = box.getBoundingClientRect();
+    const whole = box.offsetHeight;
+    const scale = whole > 0 && outer.height > 0 && Math.abs(outer.height - whole) > 1 ? outer.height / whole : 1;
+    const style = getComputedStyle(box);
+    const top = Number.parseFloat(style.borderTopWidth) || 0;
+    const borders = top + (Number.parseFloat(style.borderBottomWidth) || 0);
+    const bar = whole - box.clientHeight - borders;
+    return {
+        viewTop: outer.top + top * scale,
+        scale,
+        height: outer.height / scale - borders - (bar > 2 ? bar : 0) + cutOf(box),
+    };
+}
+const cutOf = (box) => Number.parseFloat(box.style.getPropertyValue(CUT)) || 0;
 // Where the rows lie in the content, and what the pins cover, in the box's own px (a scaled box included).
-function measure(box, height) {
+function measure(box) {
     const found = [];
     const pins = [];
     collect(box, found, pins);
-    const outer = box.getBoundingClientRect();
-    const scale = box.offsetHeight > 0 && outer.height > 0 ? outer.height / box.offsetHeight : 1;
-    const viewTop = outer.top + box.clientTop * scale;
+    const { viewTop, scale, height } = frameOf(box);
     const at = (y) => (y - viewTop) / scale;
     const rows = found.flatMap((element) => {
         const r = element.getBoundingClientRect();
@@ -103,16 +118,14 @@ function measure(box, height) {
         if (pin.edge === 'top' && at(r.top) <= pin.offset + 0.5) {
             pinTop = Math.max(pinTop, at(r.bottom));
         }
-        const current = Number.parseFloat(box.style.getPropertyValue(CUT)) || 0;
-        if (pin.edge === 'bottom' && at(r.bottom) >= height - current - pin.offset - 0.5) {
+        if (pin.edge === 'bottom' && at(r.bottom) >= height - cutOf(box) - pin.offset - 0.5) {
             pinBottom = Math.max(pinBottom, r.height / scale + pin.offset);
         }
     }
-    return { rows, pinTop, pinBottom };
+    return { height, rows, pinTop, pinBottom };
 }
 function setCut(box, cut) {
-    const current = Number.parseFloat(box.style.getPropertyValue(CUT)) || 0;
-    if (Math.abs(current - cut) < 0.5)
+    if (Math.abs(cutOf(box) - cut) < 0.5)
         return;
     if (cut === 0)
         box.style.removeProperty(CUT);
@@ -125,11 +138,9 @@ function fit(box, downward) {
         setCut(box, 0);
         return;
     }
-    const height = box.clientHeight + (Number.parseFloat(box.style.getPropertyValue(CUT)) || 0);
-    const view = measure(box, height);
+    const view = measure(box);
     const plan = planRows(view.rows, {
         ...view,
-        height,
         scrollTop: box.scrollTop,
         contentEnd: box.scrollHeight,
         downward,

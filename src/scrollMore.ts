@@ -66,19 +66,19 @@ function watchEdge(box: HTMLElement): () => void {
 }
 
 // Whether the content is taller than the box's inner height with the strip released.
-function overflows(box: HTMLElement): boolean {
+function taller(box: HTMLElement): boolean {
   const strip = box.dataset['skScrolls'] === 'true' ? stripOf(box) : 0;
   return box.scrollHeight - (box.clientHeight + strip) > 1;
 }
 
 // Writes whether the box scrolls, and whether it takes the kit's least height (./scrollFloor).
-function write(box: HTMLElement): void {
-  box.dataset['skScrolls'] = String(overflows(box));
+function writeScrolls(box: HTMLElement): void {
+  box.dataset['skScrolls'] = String(taller(box));
   // A floored box that still scrolls keeps it: taking it off to look would move the page.
   const floor = box.dataset['skFloor'];
-  keepFloor(box, () => overflows(box));
+  keepFloor(box, () => taller(box));
   // Where the floor came or went, the box has another height: the answer is read again.
-  if (box.dataset['skFloor'] !== floor) box.dataset['skScrolls'] = String(overflows(box));
+  if (box.dataset['skFloor'] !== floor) box.dataset['skScrolls'] = String(taller(box));
 }
 
 export function watchMore(box: HTMLElement, onChange?: (more: boolean) => void): () => void {
@@ -88,9 +88,9 @@ export function watchMore(box: HTMLElement, onChange?: (more: boolean) => void):
   // `seen`: called by the size observer, whose delivery must not change the box's size.
   const mark = (seen: boolean): void => {
     const was = box.dataset['skScrolls'] === 'true';
-    const scrolls = overflows(box);
+    const scrolls = taller(box);
     if (!seen) {
-      write(box);
+      writeScrolls(box);
     } else if ((scrolls !== was || (scrolls && floorIsOff(box))) && !later) {
       later = true;
       requestAnimationFrame(() => {

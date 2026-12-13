@@ -66,7 +66,8 @@ beforeAll(() => {
       textOverflow,
       position,
       display,
-      fontSize: `${px}px`,
+      // As a browser: an element that is off the page has no style.
+      fontSize: el.isConnected ? `${px}px` : '',
       getPropertyValue: (name: string) => own(el, name) ?? tokens[name] ?? '',
     } as CSSStyleDeclaration;
   };
@@ -303,5 +304,22 @@ describe('the pass a played match runs', () => {
     const short = await paced(0.01, 1);
     expect(short.first).toBe('the pass');
     expect(short.ms).toBeLessThan(10);
+  });
+});
+
+// A played match pauses inside the check, and a game draws its list anew in the pause.
+describe('text that goes in a pause', () => {
+  it('is not judged, whichever pause it goes in', () => {
+    for (let at = 1; at <= 24; at += 1) {
+      document.body.innerHTML = '<div><p data-px="24">goes</p></div><p data-px="24">stays</p>';
+      const steps = TEXT.offScaleText(BASE);
+      let turn = steps.next();
+      for (let n = 1; n < at && turn.done !== true; n += 1) turn = steps.next();
+      document.querySelector('div')?.remove();
+      while (turn.done !== true) turn = steps.next();
+      const found = turn.value.join(' / ');
+      expect(found, `removed at pause ${String(at)}`).toContain('stays');
+      expect(found).not.toContain('NaN');
+    }
   });
 });

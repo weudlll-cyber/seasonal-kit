@@ -58,28 +58,32 @@ function watchEdge(box) {
         delete box.dataset['skEdge'];
     };
 }
+// Whether the content is taller than the box's inner height with the strip released.
+function taller(box) {
+    const strip = box.dataset['skScrolls'] === 'true' ? stripOf(box) : 0;
+    return box.scrollHeight - (box.clientHeight + strip) > 1;
+}
+// Writes whether the box scrolls, and whether it takes the kit's least height (./scrollFloor).
+function writeScrolls(box) {
+    box.dataset['skScrolls'] = String(taller(box));
+    // A floored box that still scrolls keeps it: taking it off to look would move the page.
+    const floor = box.dataset['skFloor'];
+    keepFloor(box, () => taller(box));
+    // Where the floor came or went, the box has another height: the answer is read again.
+    if (box.dataset['skFloor'] !== floor)
+        box.dataset['skScrolls'] = String(taller(box));
+}
 export function watchMore(box, onChange) {
     if (typeof ResizeObserver === 'undefined')
         return () => undefined;
     let later = false;
     let stopped = false;
-    // Whether the content is taller than the box's inner height with the strip released.
-    const overflows = () => {
-        const strip = box.dataset['skScrolls'] === 'true' ? stripOf(box) : 0;
-        return box.scrollHeight - (box.clientHeight + strip) > 1;
-    };
     // `seen`: called by the size observer, whose delivery must not change the box's size.
     const mark = (seen) => {
         const was = box.dataset['skScrolls'] === 'true';
-        const scrolls = overflows();
+        const scrolls = taller(box);
         if (!seen) {
-            box.dataset['skScrolls'] = String(scrolls);
-            // A floored box that still scrolls keeps it: taking it off to look would move the page.
-            const floor = box.dataset['skFloor'];
-            keepFloor(box, overflows);
-            // Where the floor came or went, the box has another height: the answer is read again.
-            if (box.dataset['skFloor'] !== floor)
-                box.dataset['skScrolls'] = String(overflows());
+            writeScrolls(box);
         }
         else if ((scrolls !== was || (scrolls && floorIsOff(box))) && !later) {
             later = true;

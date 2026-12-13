@@ -43,12 +43,13 @@ export function* signOverlaps(b) {
     for (const box of document.body.querySelectorAll('[data-sk-scrolls="true"]')) {
         if (!b.shown(box))
             continue;
-        const sign = signBox(box);
-        if (sign === null)
+        if (signBox(box) === null)
             continue;
         for (const el of yield* loose(box)) {
             yield;
-            if (isContent(el) && reaches(el, sign)) {
+            // Read for each part: the box may have moved in the pause before it.
+            const sign = signBox(box);
+            if (sign !== null && isContent(el) && reaches(el, sign)) {
                 found.push(`${b.nameOf(box)}: ${b.nameOf(el)} lies under the sign`);
             }
         }

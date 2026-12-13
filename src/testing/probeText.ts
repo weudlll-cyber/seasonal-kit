@@ -74,27 +74,27 @@ function* resolvedAlike(
   names: readonly string[],
   sizes: readonly string[],
 ): Steps<Map<Element, number[]>> {
-  const first = new Map<string | Element, Element>();
-  const like: Element[] = [];
+  const alike = new Map<string | Element, Element[]>();
   for (const el of els) {
     yield;
     const key = sizeKey(b, el, names) || el;
-    const one = first.get(key) ?? el;
-    first.set(key, one);
-    like.push(one);
+    alike.set(key, [...(alike.get(key) ?? []), el]);
   }
-  // A few elements' boxes at a time, so a large page is not held for all of them at once.
-  const asked = [...first.values()];
-  const px: number[] = [];
-  for (let i = 0; i < asked.length; i += 4) {
+  // A few elements' boxes at a time, so a large page is not held for all of them at once. The one
+  // measured for the others is one still on the page: it may have gone in a pause.
+  const groups = [...alike.values()];
+  const measured = new Map<Element, number[]>();
+  for (let i = 0; i < groups.length; i += 4) {
     yield;
-    const some = asked.slice(i, i + 4);
-    px.push(...resolved(some.flatMap((el) => sizes.map((size) => [el, size] as const))));
+    const some = groups.slice(i, i + 4);
+    const ones = some.map((group) => group.find((el) => el.isConnected) ?? document.body);
+    const px = resolved(ones.flatMap((el) => sizes.map((size) => [el, size] as const)));
+    some.forEach((group, n) => {
+      const own = px.slice(n * sizes.length, (n + 1) * sizes.length);
+      for (const el of group) measured.set(el, own);
+    });
   }
-  const measured = new Map(
-    asked.map((el, i) => [el, px.slice(i * sizes.length, (i + 1) * sizes.length)]),
-  );
-  return new Map(els.map((el, i) => [el, measured.get(like[i] ?? el) ?? []]));
+  return measured;
 }
 
 // What each parent resolves: the four tokens, smallest first (so under the same page zoom as the text
@@ -171,6 +171,8 @@ function* offScaleText(b: Base, meant: readonly string[] = []): Steps<string[]> 
   const byParent = yield* inParents(b, parents);
   // Whether an element's size is one it may have, with these floors.
   const fits = (el: Element, size: number, floors: readonly number[]): boolean => {
+    // Gone in a pause (a list drawn anew): there is no size to judge.
+    if (!el.isConnected) return true;
     const seen = byParent.get(parentOf(el)) ?? { tokens: [], bar: 1 };
     const may = allowedSizes(el, seen.tokens, seen.bar, floors);
     return may.some((allowed) => Math.abs(allowed - size) <= 0.5);

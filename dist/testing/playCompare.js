@@ -6,7 +6,7 @@
  * Responsibility: `compareRuns(before, now)` matches findings by their role, window, kind and place:
  *                 the words without names and numbers (./playLoop `placeOf`), so a part that moved
  *                 by some px stays the same finding, and the screen they name (`[testid]`), or the
- *                 phase where they name none. Only what both runs watched is compared: the roles and
+ *                 phase where they name none. A list's rows, whose test ids carry the item, are one row. Only what both runs watched is compared: the roles and
  *                 windows, and the phases, so a run of one window or one cut short calls nothing
  *                 gone that it never looked at. `compareText(comparison)` is the table and the
  *                 counts by kind, as Markdown. `runsIn(folder)` keeps the last run of each branch in
@@ -22,10 +22,32 @@ import { matchTime } from './playPage.js';
 export const viewerKey = (f) => `${f.role}|${f.window}`;
 // The screen a finding names (`[testid] ...`), else the phase it was first seen in.
 const screenOf = (f) => /^\[[^\]]+\]/.exec(f.what)?.[0] ?? f.phase;
-const keyOf = (f) => [screenOf(f), viewerKey(f), f.kind, placeOf(f.what)].join('|');
+// A test id and the element it names, as ./probeBase writes them: `[standing-Anna] li.rank-row`.
+const NAMED = /\[([^\]-]+)-([^\]]+)\]( [a-z][\w.-]*)?/g;
+const family = (prefix, element = '') => `[${prefix}-*]${element}`;
+// The rows of a list carry their item in the test id, and another run plays other items: three or more
+// ids of one start on the same element are taken as one row, `[standing-*] li.rank-row`.
+function rowsOf(findings) {
+    const ids = new Map();
+    for (const f of findings) {
+        for (const [, prefix = '', rest = '', element] of f.what.matchAll(NAMED)) {
+            const name = family(prefix, element);
+            ids.set(name, (ids.get(name) ?? new Set()).add(rest));
+        }
+    }
+    return new Set([...ids].filter(([, set]) => set.size >= 3).map(([name]) => name));
+}
+function keyOf(f, rows) {
+    const what = f.what.replace(NAMED, (all, prefix, _rest, element) => {
+        const name = family(prefix, element);
+        return rows.has(name) ? name : all;
+    });
+    return [screenOf({ ...f, what }), viewerKey(f), f.kind, placeOf(what)].join('|');
+}
 export function compareRuns(before, now) {
     const both = (f) => [before, now].every((run) => run.watched.includes(viewerKey(f)) && run.phases.includes(f.phase));
-    const byKey = (run) => new Map(run.findings.filter(both).map((f) => [keyOf(f), f]));
+    const rows = rowsOf([...before.findings, ...now.findings]);
+    const byKey = (run) => new Map(run.findings.filter(both).map((f) => [keyOf(f, rows), f]));
     const old = byKey(before);
     const current = byKey(now);
     return {

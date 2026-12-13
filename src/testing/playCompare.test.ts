@@ -122,3 +122,30 @@ describe('the run kept for each branch', () => {
     expect(runsIn(base, 'fix/b').last()).toBeUndefined();
   });
 });
+
+// Bingo's standings: a row's test id carries the player, and another run moves other players.
+describe('a list’s rows', () => {
+  const run = (...names: readonly string[]): Run => ({
+    watched: ['player|390x844'],
+    phases: ['round'],
+    findings: names.map((name) => ({
+      phase: 'round',
+      role: 'player',
+      window: '390x844',
+      at: 0,
+      kind: 'overlaps',
+      what: `[standing-${name}] button.rank-name "${name}" over [standing-${name}] li.rank-row`,
+      moving: false,
+    })),
+  });
+
+  it('are one row where three or more names stand on the same element', () => {
+    const found = compareRuns(run('Anna', 'Ben'), run('Cleo'));
+    expect([found.new.length, found.gone.length, found.stayed.length]).toEqual([0, 0, 1]);
+  });
+
+  it('keep their names where there are fewer, as two different parts would', () => {
+    const found = compareRuns(run('Anna'), run('Ben'));
+    expect([found.new.length, found.gone.length, found.stayed.length]).toEqual([1, 1, 0]);
+  });
+});

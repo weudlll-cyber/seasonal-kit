@@ -14,7 +14,8 @@ The size and layout freeze ends (K176). This release fixes the open defects and 
 ### Added
 
 - **sk-play compares each run with the previous one of the same branch** (owner decision of 2026-12-13: a
-  repair must not create a new fault): a NEW / GONE / STAYED table with phase, role, window and match time and
+  repair must not create a new fault; a list's rows, whose test ids carry the item, are matched as one row):
+  a NEW / GONE / STAYED table with phase, role, window and match time and
   the counts by kind, in the output and in `compare.md`; `playMatch` throws where a finding is NEW, after it
   has written its reports. A game whose play spec caught every error as "the match did not run" shows the
   message instead.

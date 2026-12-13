@@ -186,18 +186,40 @@
   cursor: pointer;
 }
 
+/* The line's parts side by side; an author's first characters (src/react/ChatBarLine.tsx) take the
+   next line where this one has no room for them (the name rule, since v0.63.1, K177). */
 .sk-chat-bar-newest {
   flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
   /* Never squeezed to nothing: "Chat" and some of the message before the ellipsis (since v0.63.0,
      BACKLOG 165). */
   min-width: min(6em, 60%);
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  white-space: pre;
 }
 
+.sk-chat-bar-mark,
+.sk-chat-bar-name,
 .sk-chat-bar-last {
   color: var(--sk-color-text-muted);
+}
+
+/* Never cut: it breaks inside itself only where even a whole line cannot hold it. */
+.sk-chat-bar-name {
+  flex: none;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* What gives way, down to its dots. */
+.sk-chat-bar-last {
+  flex: 1 1 0;
+  min-width: 1em;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sk-chat-bar-badge {

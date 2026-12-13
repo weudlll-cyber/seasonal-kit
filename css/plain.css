@@ -83,6 +83,8 @@ ol:not([class], [role]):not(nav *) {
   --sk-list-row-gap-now: var(--sk-list-row-gap);
 
   display: grid;
+  /* A row is never wider than the list: an automatic column took a long word's width (v0.63.1). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sk-list-row-gap-now);
   margin: 0;
   padding: 0;
@@ -94,8 +96,9 @@ ol:not([class], [role]):not(nav *) {
   --sk-list-row-gap-now: var(--sk-list-row-gap-dense);
 }
 
-/* A row: a line of its own, no box, no ground; the divider is a thin line above it. A name never
-   breaks inside a word, with no hyphen and no ellipsis (the row grows and the name moves down). */
+/* A row: a line of its own, no box, no ground; the divider is a thin line above it. A name breaks
+   inside a word only where the word cannot fit a line, with no hyphen and no ellipsis (the row
+   grows and the name moves down). */
 .sk-plain-list > li {
   display: flex;
   box-sizing: border-box;
@@ -115,4 +118,13 @@ ol:not([class], [role]):not(nav *) {
 
 .sk-plain-list > li > * {
   min-width: 0;
+  /* A word longer than a whole line breaks, as it would otherwise be cut (the name rule, since
+     v0.63.1, K177). */
+  overflow-wrap: break-word;
+}
+
+/* Not the value at a row's end, nor the rank before a name: their digits stay together. */
+.sk-plain-list > li > :last-child:not(:first-child),
+.sk-plain-list > li > :first-child:nth-last-child(n + 3) {
+  overflow-wrap: normal;
 }

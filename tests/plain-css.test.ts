@@ -115,14 +115,14 @@ describe('the plain list (K148)', () => {
     expect(rule(plain, '.sk-plain-list')).not.toMatch(box);
   });
 
-  it('never breaks a name inside a word: no hyphens, no ellipsis, no break anywhere', () => {
+  it('breaks a name only where its word cannot fit a line: no hyphens, no ellipsis (K177)', () => {
     const row = rule(plain, '.sk-plain-list > li');
     expect(row).toContain('overflow-wrap: normal;');
     expect(row).toContain('word-break: normal;');
     expect(row).toContain('hyphens: none;');
-    expect(plain).not.toMatch(
-      /text-overflow|overflow-wrap: (anywhere|break-word)|word-break: break/,
-    );
+    expect(rule(plain, '.sk-plain-list > li > *')).toContain('overflow-wrap: break-word;');
+    expect(rule(plain, '.sk-plain-list')).toContain('grid-template-columns: minmax(0, 1fr);');
+    expect(plain).not.toMatch(/text-overflow|overflow-wrap: anywhere|word-break: break/);
   });
 });
 

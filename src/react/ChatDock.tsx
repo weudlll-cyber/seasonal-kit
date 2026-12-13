@@ -28,7 +28,7 @@
  * Source:         seasonal-mini-games apps/web/src/match/ChatDock.tsx and chatDock.css at 866df03
  *                 (`useArrivals`, `PhoneBar`, `Body`); Bingo's chat is a side panel instead
  *                 (apps/web/src/shell/ChatDock.tsx at a43209a). Built on ../chatArrivals
- *                 (createChatArrivals, chatBarText), ./CallSlotBox, ./SharedCall and
+ *                 (createChatArrivals), ./ChatBarLine, ./CallSlotBox, ./SharedCall and
  *                 ./useDisclosure.
  * Spec:           Seasonal Entertainment docs/GAME-INTEGRATION.md §5 and §9 (at e7b995c)
  */
@@ -43,8 +43,9 @@ import {
   type RefObject,
 } from 'react';
 
-import { chatBarText, createChatArrivals, type ChatArrivalsState } from '../chatArrivals.js';
+import { createChatArrivals, type ChatArrivalsState } from '../chatArrivals.js';
 import { CallSlotBox } from './CallSlotBox.js';
+import { ChatBarLine, chatBarLabel } from './ChatBarLine.js';
 import { DockHandOver } from './dockHandOver.js';
 import { DockSight, useViewMarks, type DockSightValue } from './dockSight.js';
 import { SharedCallSlot, type SharedCallSlotProps } from './SharedCall.js';
@@ -105,7 +106,6 @@ function PhoneBar(p: {
   readonly state: ChatArrivalsState;
   readonly field: ReactNode;
 }): ReactElement {
-  const newest = chatBarText(p.state.newest);
   return (
     <>
       <button
@@ -113,14 +113,12 @@ function PhoneBar(p: {
         type="button"
         className="sk-chat-bar"
         aria-expanded={p.sheet.open}
+        aria-label={chatBarLabel(p.state.newest, p.state.unread)}
         aria-controls={p.sheet.panelId}
         data-testid="chat-bar"
         onClick={p.sheet.toggle}
       >
-        <span className="sk-chat-bar-newest">
-          <strong>Chat</strong>
-          {newest === null ? null : <span className="sk-chat-bar-last"> · {newest}</span>}
-        </span>
+        <ChatBarLine newest={p.state.newest} />
         {p.state.unread === 0 ? null : (
           <span className="sk-chat-bar-badge" data-testid="chat-unread">
             {p.state.unread}

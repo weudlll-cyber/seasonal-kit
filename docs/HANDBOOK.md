@@ -38,6 +38,16 @@ The first application is the fit: no game-own size rule ([K155](DECISIONS.md)), 
 (`docs/code-review-checklist.md`) and by the working rule in `CLAUDE.md`; a test cannot say
 whether a need was solved twice.
 
+### A player's name (K177)
+
+Where a player's name is shortened for lack of room, **at least its first 10 characters are always
+visible**. A name of 10 characters or fewer is always whole. Past 10 characters an ellipsis may
+follow, with the full name as tooltip and accessible name. A game holds this for its own parts; the
+kit holds it for the header's account chip, a plain list's row and the closed chat bar
+(`showcase/names.spec.ts`, a 30-character name from 320 px upwards, also with 32 px text). One limit
+the kit cannot close: the result headline shows two lines of the game's words, so a game puts the
+name within them.
+
 ### Where a part stops shrinking or growing (K171)
 
 Every rule that lets a part shrink or grow (a fit, a floor, a strip, a dock, a canvas-like part)

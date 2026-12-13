@@ -7,6 +7,25 @@ applies it.
 
 ## [Unreleased]
 
+## [0.63.1] - 2026-12-14
+
+The name rule (K177). Not released until the planner has looked: the closed chat bar and a plain
+list's row look different with a long name.
+
+### Changed
+
+- **A shortened name keeps at least its first 10 characters** (K177). The closed chat bar's newest
+  line shows an author's first 10 characters as a part of their own, which is never cut; the rest
+  takes the ellipsis, the whole name is the line's tooltip and the button is named with it in one
+  piece. The line's words are as before.
+- **A plain list's row is never wider than its list**: a word of a name longer than a whole line
+  breaks, where it was cut before (it amends K148). Values and ranks stay in one piece.
+
+### Migration, per game
+
+- Nothing to change. Look at a long name in the closed chat bar and in your plain lists; the result
+  headline shows two lines, so put the winner's name within them.
+
 ## [0.63.0] - 2026-12-13
 
 The size and layout freeze ends (K176). This release fixes the open defects and adds the run comparison (K175).

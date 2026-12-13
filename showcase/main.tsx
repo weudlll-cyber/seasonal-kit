@@ -37,6 +37,7 @@ import { applyTheme, resolveTheme, storeTheme } from '../src/theme.js';
 import { FigureScreen } from './FigureScreen.js';
 import { CasesRoleHeader, FullHeader, LowStrip, Places } from './Fixtures.js';
 import { LARGE_SCREENS } from './LargeText.js';
+import { NamesScreen } from './NamesScreen.js';
 import { PlainScreen } from './PlainScreen.js';
 import { ScrollScreen } from './ScrollScreen.js';
 import { SharedScreen } from './SharedScreen.js';
@@ -53,6 +54,7 @@ const BARE_SCREENS: Readonly<Record<string, () => ReactElement>> = {
   'scroll-box': ScrollScreen,
   'whole-rows': WholeRowsScreen,
   plain: PlainScreen,
+  names: NamesScreen,
 };
 
 // A whole screen of its own (./Fixtures.tsx), or the showcase page.

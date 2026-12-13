@@ -1357,6 +1357,11 @@ released, unsliced and sliced passes rotated on 324 looks, released found 130 of
 - A scroll box's least height (one row above its strip) applies only where the game gives the box no
   `min-height` of its own, or 0. A game's own floor stands.
 
+**Bingo: check the 11 NEW findings of the release gate in the adoption run** (rule of 2026-12-13). They are on
+the standings while rows reorder (9 of them marked "only while moving"), likely seen now because the probe no
+longer scrolls the lists; that is not proven. Bingo compares its adoption run with its own previous run. If they
+are only the reorder animation, Bingo says so; if not, it is a finding of Bingo's or of the kit.
+
 **Cases: choosing the strip height before a plan** (its finding of 2026-12-13, BACKLOG 116 there). The kit
 already allows it, with no new API: [HANDBOOK.md](HANDBOOK.md#choosing-the-strip-height-before-a-plan-since-v0580-stated-in-v0630).
 Line numbers: `kit/v0.44-adoption` 3639cdc, read 2026-12-13.
@@ -1401,6 +1406,15 @@ the round stage at 1279 x 663 passed 0.6 in the released run only; every other f
 Bingo: the arena and the host console took different values in the two runs (arena 0.66-1.16 against
 0.66-1.25 at 1279 x 663, 0.66-1.29 against 0.60-1.25 at 1280 x 630), with no box over in any of them; the states
 differ, so they are not compared.
+
+## v0.63.0, with pnpm and npm (2026-12-13, the release's own branch)
+
+Two scratch consumers outside every repository, one with pnpm 12.14.0 and one with npm 11.19.0, both with
+`ignore-scripts=true`, installed the branch's last code commit `1c4f528` (K171: before the merge) with react and
+`@playwright/test` from their ranges (npm: no `ERESOLVE`). In both: a `tsc` typecheck of `playMatch` with a
+`PlayScript` passed, and a script found version 0.63.0, compared two runs with `dist/testing/playCompare.js` (one
+NEW, its backslash and pipe escaped), and found `dist/scrollFloor.js` and `data-sk-floor` in `scroll-box.css`. Both
+passed (on Windows) and were deleted afterwards. The games' demo matches are in the section above.
 
 ## v0.62.1, with pnpm and npm (2026-12-13, the release's own branch)
 

@@ -108,6 +108,25 @@ nightly run it. Time: under a minute (23 windows, 7 workers). Output: read the l
 `Expected` and `Received`. Verified 2026-12-09. The name `showcase/fitGuarantee` is a filter that takes both files, `fitGuarantee.spec.ts` and `fitGuaranteeFill.spec.ts` (v0.60.2). A debugging spec that prints boxes in the page is the fastest way to
 see why a fit chose a scale: write one in `showcase/`, run it with `--reporter=line`, delete it.
 
+**Whole rows in list boxes** (`src/wholeRows*.ts`, `css/scroll-box.css`; v0.62.0, K173): `pnpm exec vitest run
+src/wholeRows.test.ts src/wholeRowsPlan.test.ts --reporter=dot` and the spec `showcase/wholeRows.spec.ts` (about
+half a minute). A test that moves rows needs a box that scrolls at its window (`data-sk-scrolls="true"`; at 1280 x
+630 `#even` does not) and an offset that is not one row high, or it passes without the helper doing anything.
+Verified 2026-12-13.
+
+**A played match of each game against the kit branch** (K172, a release that can alter a screen): clones and
+pointing as for the sweeps below, then one `playMatch` script per game in the clone's `e2e/`, never pushed. Bingo
+has a demo match (`POST /api/v1/dev/demo-match`, about 8 min per run of three windows). Cases has none: drive a show
+as its journeys do (`e2e/helpers.ts`). Mini Games has none: a Quick Test on its website preview (`pnpm
+preview:website`; in the clone move the ports 3965 and 4410, take out `startDevPostgres()`, and set `DATABASE_URL`
+to a scratch PostgreSQL, so an owner's preview and its `smg_preview` database stay untouched). Run one game at a
+time: beside a running match the preview's server did not answer within its 90 s. Verified 2026-12-13.
+Measuring list rows in a running game: a row still rising or gliding reads as cut, so switch animations and
+transitions off while measuring. To find a box that two parties keep scrolling, count its `scroll` events while
+nothing changes, and leave your own walk's scrolls out. A picture page of a long match is over GitHub's 100 MB a
+file (Bingo: 406 MB): write its pictures out as files beside the HTML and push them on an orphan branch
+`shots/<date>-<topic>` from a repository of its own in the scratch folder. Verified 2026-12-13.
+
 **The three games' sweeps against the kit branch (before a release that changes the fit or the probe; owner decision
 of 2026-12-11)**
 

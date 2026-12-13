@@ -75,6 +75,7 @@ export { useFitScale } from './useFitScale.js';
 export { ScrollBox } from './ScrollBox.js';
 export { useScrollHint } from './useScrollHint.js';
 export { useScrollTabStop } from './useScrollTabStop.js';
+export { useWholeRows } from './useWholeRows.js';
 export {
   OriginChatFrame,
   WebsiteChatFrame,

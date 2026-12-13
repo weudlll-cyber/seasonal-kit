@@ -1,0 +1,75 @@
+/**
+ * @file   src/wholeRowsPlan.ts
+ * @brief  Whole rows in a scrolling box, the arithmetic: how much to cut at the foot and where to rest.
+ *
+ * Responsibility: `planRows(rows, room)` answers, for a box that has scrolled to `room.scrollTop`, how many px
+ *                 more than its strip its bottom border takes (`cut`) and the scroll position whose top edge
+ *                 cuts no row (`scrollTop`). A cut line is good where no row lies across it, so rows of one
+ *                 height, rows of mixed height and grids of cards need no case of their own. A heading is
+ *                 never the last thing shown, and only a row that shows whole ends the view. Where the
+ *                 position would show none but a heading with a card too high to follow it, the box
+ *                 rests at the next position that shows a whole row. Stop point (K172): where not one
+ *                 whole row fits, nothing is cut; a row taller than the view is left to be scrolled
+ *                 through. No DOM: ./wholeRows measures and writes.
+ * Used by:        ./wholeRows
+ * Source:         seasonal-bingo-royale apps/web/src/components/useWholeRows.ts at b1e3c7e (branch
+ *                 fix/kit-0.57.1): the same rule (the last whole row, no heading last), generalised to any
+ *                 layout and to the top edge after a scroll (K173).
+ */
+// Less than this is a rounding, not a cut row.
+const SLACK = 0.75;
+// The rows that lie across the line `y`.
+const across = (rows, y) => rows.filter((row) => row.top < y - SLACK && row.bottom > y + SLACK);
+// The view's foot in the content, and whether all that follows fits above it.
+const limitOf = (room, scrollTop) => scrollTop + room.height - room.pinBottom;
+const allFits = (rows, room, scrollTop) => rows.every((row) => row.bottom <= limitOf(room, scrollTop) + SLACK);
+// Where the last row that shows whole ends, a heading aside; undefined where not one does.
+function lastEnd(rows, room, scrollTop) {
+    const limit = limitOf(room, scrollTop);
+    const start = scrollTop + room.pinTop;
+    const ends = rows
+        .filter((row) => !row.head && row.top >= start - SLACK && row.bottom <= limit + SLACK)
+        .map((row) => row.bottom)
+        .filter((end) => across(rows, end).length === 0);
+    return ends.length === 0 ? undefined : Math.max(...ends);
+}
+// The scroll position to rest at: this one, unless its top edge cuts a row or nothing whole shows
+// below it (a heading with a card too high to follow it); then the next row's start in the scroll's
+// direction from which a whole row shows.
+function alignTop(rows, room) {
+    if (room.scrollTop <= SLACK)
+        return room.scrollTop;
+    const edge = room.scrollTop + room.pinTop;
+    const cutRows = across(rows, edge);
+    const view = room.height - room.pinTop - room.pinBottom;
+    const shows = (at) => allFits(rows, room, at) || lastEnd(rows, room, at) !== undefined;
+    // A row higher than the view is scrolled through.
+    if (cutRows.some((row) => row.bottom - row.top > view))
+        return room.scrollTop;
+    if (cutRows.length === 0 && shows(room.scrollTop))
+        return room.scrollTop;
+    const tops = rows
+        .map((row) => row.top)
+        .filter((top) => across(rows, top).length === 0 && shows(top - room.pinTop));
+    const after = tops.filter((top) => top > edge);
+    const before = tops.filter((top) => top < edge);
+    const next = after.length > 0 ? Math.min(...after) : undefined;
+    const prev = before.length > 0 ? Math.max(...before) : undefined;
+    const pick = room.downward ? (next ?? prev) : (prev ?? next);
+    return pick === undefined ? room.scrollTop : Math.max(0, pick - room.pinTop);
+}
+// How far above the view's foot the last whole row ends.
+function footCut(rows, room, scrollTop) {
+    if (allFits(rows, room, scrollTop))
+        return 0;
+    const end = lastEnd(rows, room, scrollTop);
+    return end === undefined ? 0 : Math.max(0, limitOf(room, scrollTop) - end);
+}
+export function planRows(rows, room) {
+    const scrollTop = alignTop(rows, room);
+    // A position near the end stays reachable only while the view is short enough for it: without this
+    // the browser would pull the scroll back and the top row would be cut again.
+    const reach = scrollTop > SLACK ? scrollTop + room.height - room.contentEnd : 0;
+    const cut = Math.max(footCut(rows, room, scrollTop), reach, 0);
+    return { cut: Math.round(cut * 100) / 100, scrollTop };
+}

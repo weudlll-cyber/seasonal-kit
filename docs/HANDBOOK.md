@@ -57,6 +57,7 @@ stop point is a defect of the rule. A game states it for each of its own parts; 
 | Call slot (`src/callSlot.ts`)                             | fixed forms                     | 338 x 190, 267 x 100, a 48 px column or bar, 16:9 on a phone; hidden without a call                       |
 | Phone's open chat on a short window (`css/dock.css`)      | shrinks                         | its head, a gap and one line of a message                                                                 |
 | "More below" (`css/scroll-box.css`, K170)                 | strip 1.375rem                  | the words whole in the strip, or not drawn (bottom edge out of view, or no anchor positioning)            |
+| Whole rows in a list box (`src/wholeRows.ts`, K173)       | the view ends at a whole row    | at least one whole row; if not one fits, nothing is cut and the box scrolls                               |
 | Result's placings and reveal (K138)                       | the reveal gives way first      | header and 3 rows whole; the reveal at least 4rem; then the result scrolls                                |
 | Result headline (`css/frames.css`)                        | two lines, shrinks with the fit | 14 px; shown whole in a head under 16rem                                                                  |
 | Start card (`css/frames-start.css`)                       | with the fit and the window     | icon at least 2.5rem, title at least 16 px                                                                |
@@ -477,6 +478,20 @@ It runs on the game's stand-in and its test database like its other browser test
   bottom border (`border-bottom-width`, or `--sk-scroll-fade-height`), never the words' box.
   The probe's `signOverlaps`, `signJumps` and `signWords` (0 each) check
   content under the strip, a box whose height depends on it, and words outside the strip or outside what shows of the box.
+- **A list box shows whole rows only** (v0.62.0, K173): a box whose content is a list, a table, a grid of cards
+  or groups of them takes `<ScrollBox wholeRows>`, or `useWholeRows(ref)` from `@seasonal/kit/react` beside
+  `useScrollHint` on a game's own scroll box. A page or a column that scrolls as a whole does not. Above the
+  strip only whole rows show, at rest and after each scroll (a cut top row moves out of view in the scroll's
+  direction); the box keeps its outer size, its bottom border takes the rest (`--sk-scroll-cut`, beside
+  `--sk-scroll-fade-height`; a game never copies or overrides it). A row is an `li`, a `tr`, a `[role=row]` or a
+  `[data-sk-row]`, and any other block without blocks inside (a title, a button): a game marks a card that is
+  none of the first three `data-sk-row`, and a group or divider row `data-sk-row="head"`, so it is never the
+  last thing shown. Headings and a table head's row count so by themselves; `position: sticky` heads and rows
+  are pins and are not rows. Where a heading would stand over a card too high to follow it, the box rests a step
+  further, on the card. Stop point: where not one whole row fits, nothing is cut. A box with sticky rows is
+  taken out of the browser's scroll anchoring (`overflow-anchor: none`), so a head that grows with the scroll
+  position (a pinned own row) cannot set it jumping; new rows above the reader's place move the list there (accepted
+  2026-12-13, K174; the owner decides what comes of it, BACKLOG 168).
 - **A scrollbar shows only when it is needed** (v0.53.0, K141): in `.sk-scroll-box`, the result's reveal
   box (`.sk-result-reveal`) and its placings box (`.sk-result-places`; these two are CSS boxes of
   `ResultFrame`, not ScrollBoxes) the scrollbar is thin and transparent until the pointer is over the

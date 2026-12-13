@@ -16,6 +16,9 @@ applies it.
 - **A pass holds the page in short slices**: the checks that go through many elements pause between two of them,
   not only between checks.
 - **An open header menu is no longer "content under the sign"** (BACKLOG 164): only the box's own content counts.
+- **The fit counts an empty part's own height** (BACKLOG 170): a part with nothing in it and a set height that
+  ends at the box's edge (Mini Games' least row of a list) was measured at no height and dropped out, so its
+  screen was 1 to 1.3 px over. Such a screen now settles a step (0.01) lower.
 
 ## [0.62.1] - 2026-12-13
 

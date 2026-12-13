@@ -20,6 +20,9 @@
  *                 height instead (its stretch, height and flex turned off for the measure, then put
  *                 back): what counts is content that does not fit. A part past the edge is over
  *                 as it is.
+ *                 Since v0.63.0 (BACKLOG 170) a part with nothing in it keeps its own height in that
+ *                 measure, unless it is one in %: its height is no stretch, and `auto` would take it to
+ *                 nothing and out of the measure.
  *                 Since v0.60.3 (K168): a box that scrolls by design inside a part (overflow auto or
  *                 scroll) counts by its own box, only what a clipping box (hidden, clip) holds is hidden
  *                 (Cases' opening card); a root that is not the box is counted at its natural height too, so
@@ -89,17 +92,29 @@ const UNSTRETCH = [
     ['flex', 'none'],
     ['align-self', 'start'],
 ];
+// The height of an element with nothing in it is the one it is given (Mini Games' least row of a list,
+// since v0.63.0, BACKLOG 170): only what a layout stretches it with is turned off. Not so a height in %,
+// which is the box's own (a canvas filling it).
+const ownHeight = (part) => {
+    const styles = part
+        .computedStyleMap;
+    if (part.childNodes.length > 0)
+        return false;
+    return !String(styles?.call(part).get('height')).includes('%');
+};
+const UNGROW = UNSTRETCH.filter(([name]) => name === 'flex' || name === 'align-self');
 // How far an element reaches down at the height its content needs, as it would be were it not
 // stretched or squeezed by the layout it is in: its stretch, height and flex turned off for the
 // measure, the style it was given put back at once.
 function naturalBottom(part, top) {
     const { style } = part;
-    const kept = UNSTRETCH.map(([name]) => [
+    const off = ownHeight(part) ? UNGROW : UNSTRETCH;
+    const kept = off.map(([name]) => [
         name,
         style.getPropertyValue(name),
         style.getPropertyPriority(name),
     ]);
-    for (const [name, value] of UNSTRETCH)
+    for (const [name, value] of off)
         style.setProperty(name, value, 'important');
     try {
         return top + part.getBoundingClientRect().height + hidden(part);

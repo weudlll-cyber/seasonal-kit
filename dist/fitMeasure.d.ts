@@ -20,6 +20,9 @@
  *                 height instead (its stretch, height and flex turned off for the measure, then put
  *                 back): what counts is content that does not fit. A part past the edge is over
  *                 as it is.
+ *                 Since v0.63.0 (BACKLOG 170) a part with nothing in it keeps its own height in that
+ *                 measure, unless it is one in %: its height is no stretch, and `auto` would take it to
+ *                 nothing and out of the measure.
  *                 Since v0.60.3 (K168): a box that scrolls by design inside a part (overflow auto or
  *                 scroll) counts by its own box, only what a clipping box (hidden, clip) holds is hidden
  *                 (Cases' opening card); a root that is not the box is counted at its natural height too, so

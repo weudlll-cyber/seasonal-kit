@@ -168,10 +168,15 @@ rhythm runs on a fake clock). The reusable workflow `.github/workflows/play.yml`
 a branch proves it with a one-off caller on `push`, removed before the merge (v0.61.0). Verified
 2026-12-12.
 
-**A played match of a game, for its numbers.** Run the game's own play script (Bingo: `e2e/play.spec.ts`
-with `e2e/play.config.ts`; Mini Games: `e2e/play.spec.ts`), never a script of your own: only theirs passes
-their `declared`, and without it the decided sizes come out as findings (v0.62.0's 255 `textSizes` were
-that). `SK_PLAY_PART=1/3` is the first window alone. Verified 2026-12-13.
+**A played match of a game, for its numbers.** Run the game's own `e2e/play.spec.ts` (Bingo and Mini Games:
+`-c e2e/play.config.ts`; Cases: `-c e2e/playwright.config.ts --project=play`), never a script of your own:
+only theirs passes their `declared`, and without it the decided sizes come out as findings (v0.62.0's 255
+`textSizes` were that). `SK_PLAY_PART=1/3` is the first window alone. Verified 2026-12-13.
+
+**Slow slices: the probe or the machine?** A single element read over 50 ms is rarely the probe's work. Time a
+fixed 10 ms loop 3000 times in a blank headless page at the same moment: what goes over 50 ms there is the
+machine. Also time a forced layout where a slice resumes, to tell the game's own waiting restyle apart.
+Verified 2026-12-13.
 
 **What a probe pass costs** (BACKLOG 167): time the released and the new in-page source
 (`passSource('{}')` of `dist/testing/playProbe.js`; the released one from its packed tarball unpacked into
@@ -184,7 +189,8 @@ is proven on a game, not on the unit tests alone (an SVG gradient stop threw onl
 
 **A loaded machine** (other sessions' builds and browser runs): unit-test workers fail to start (`Failed
 to start forks worker`; run with `--maxWorkers=3 --testTimeout=30000`), ESLint over `src` passes 300 s
-(lint the changed folder), and a browser spec that counts on wall time can fail. Verified 2026-12-13.
+(lint the changed folder), a commit's pre-commit hook can pass 300 s (give the call 10 minutes), and a browser
+spec that counts on wall time can fail. Verified 2026-12-13.
 
 ## On GitHub
 

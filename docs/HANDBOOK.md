@@ -61,7 +61,7 @@ stop point is a defect of the rule. A game states it for each of its own parts; 
 | Result's placings and reveal (K138)                       | the reveal gives way first      | header and 3 rows whole; the reveal at least 4rem; then the result scrolls                                |
 | Result headline (`css/frames.css`)                        | two lines, shrinks with the fit | 14 px; shown whole in a head under 16rem                                                                  |
 | Start card (`css/frames-start.css`)                       | with the fit and the window     | icon at least 2.5rem, title at least 16 px                                                                |
-| A box that scrolls (`css/scroll-box.css`)                 | the game's layout               | one row and its "More below" strip (44 px)                                                                |
+| A box that scrolls (`css/scroll-box.css`)                 | the game's layout               | one row and its "More below" strip (44 px), where the box has no `min-height` of its own (or 0)           |
 | Glossy ball (`css/ball.css`)                              | with the fit                    | 1.5rem (24 px), the phone's small ball                                                                    |
 | Phone's open chat on a tall window (`css/dock.css`)       | shrinks above a keyboard        | its head, a gap and one line of a message                                                                 |
 | Closed chat bar's newest line (`css/dock.css`)            | ellipsis                        | 6em, or 60 % of the bar where that is less                                                                |

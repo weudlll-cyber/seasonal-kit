@@ -99,6 +99,8 @@ const metrics = (box: HTMLElement, scrollHeight: number, clientHeight: number): 
 
 const stripOf = (px: number): void => {
   vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+    // The box has no least height of its own (src/scrollFloor.ts).
+    minHeight: '0px',
     getPropertyValue: () => `${String(px)}px`,
   } as unknown as CSSStyleDeclaration);
 };

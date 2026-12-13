@@ -33,6 +33,46 @@ test('a box that scrolls keeps one row and its strip, though its layout leaves i
   expect((await box.boundingBox())?.height).toBeGreaterThanOrEqual(44);
 });
 
+test('a box with a least height of its own keeps it, the kit\x27s does not replace it', async ({
+  page,
+}) => {
+  await open(page, 1280, 720);
+  const box = page.locator('.sk-scroll-box[data-sk-scrolls="true"]').first();
+  await page.addStyleTag({ content: '.sk-scroll-box { min-height: 120px; flex: none; }' });
+  await box.evaluate((el: HTMLElement) => {
+    el.style.height = '4px';
+  });
+  await expect.poll(async () => (await box.boundingBox())?.height).toBeCloseTo(120, 0);
+});
+
+test('a box squeezed over one short row settles, without switching its floor on and off', async ({
+  page,
+}) => {
+  await open(page, 1280, 720);
+  const box = page.locator('.sk-scroll-box[data-sk-scrolls="true"]').first();
+  const changes = await box.evaluate(async (el: HTMLElement) => {
+    const row = document.createElement('p');
+    row.style.cssText = 'height: 30px; margin: 0';
+    el.replaceChildren(row);
+    el.style.cssText = 'height: 4px; min-height: 0; flex: none';
+    const frames = async (count: number): Promise<void> => {
+      for (let i = 0; i < count; i += 1) await new Promise(requestAnimationFrame);
+    };
+    await frames(10);
+    let seen = 0;
+    const watch = new MutationObserver((records) => {
+      seen += records.filter(
+        (r) => (r.target as Element).getAttribute(r.attributeName ?? '') !== r.oldValue,
+      ).length;
+    });
+    watch.observe(el, { attributes: true, attributeOldValue: true });
+    await frames(20);
+    watch.disconnect();
+    return seen;
+  });
+  expect(changes).toBe(0);
+});
+
 test('the glossy ball is never under 24 px', async ({ page }) => {
   await open(page, 1280, 720);
   const ball = page.locator('.sk-ball').first();

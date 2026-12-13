@@ -121,12 +121,13 @@ const UNSTRETCH: ReadonlyArray<readonly [string, string]> = [
 
 // The height of an element with nothing in it is the one it is given (Mini Games' least row of a list,
 // since v0.63.0, BACKLOG 170): only what a layout stretches it with is turned off. Not so a height in %,
-// which is the box's own (a canvas filling it).
+// which is the box's own (a canvas filling it). A browser that cannot say (no `computedStyleMap`,
+// Firefox) measures as before: a % height there must not be taken for the part's own.
 const ownHeight = (part: HTMLElement): boolean => {
   const styles = (part as { computedStyleMap?: () => { get: (name: string) => unknown } })
     .computedStyleMap;
-  if (part.childNodes.length > 0) return false;
-  return !String(styles?.call(part).get('height')).includes('%');
+  if (part.childNodes.length > 0 || styles === undefined) return false;
+  return !String(styles.call(part).get('height')).includes('%');
 };
 const UNGROW = UNSTRETCH.filter(([name]) => name === 'flex' || name === 'align-self');
 

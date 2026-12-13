@@ -96,7 +96,7 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   the arena's last column hung 38 to 46 px past it, its marked part `fit-gauge` with it, and `measure` had the
   box's width as the room. Where a marked part, or the content of an unmarked one, reaches past such a root, the
   root's width is the room (`src/fitMeasure.ts` `pastRoot`): the column then stands 0 to 1 px past it at rest.
-- **165. Kit parts that shrank without a stop point** (K171). Closed by v0.63.0: a box that scrolls
+- **165. Kit parts that shrank without a stop point** (K171). Closed by v0.63.0: a box that scrolls The box's floor is set by `src/scrollFloor.ts`, only where the box has no `min-height` of its own: the first form, one CSS rule, would have replaced a game's larger floor (Mini Games' ranking) and could switch on and off over content shorter than a row.
   (`css/scroll-box.css`), the glossy ball (`css/ball.css`), the open chat of a tall phone and the closed chat
   bar's newest line (`css/dock.css`) each have a least size, held by `showcase/stopPoints.spec.ts` and listed
   in HANDBOOK "Where a part stops shrinking or growing".
@@ -108,7 +108,7 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   old scale) stayed painted while the fitting ran (0.2 to 1.2 s on a loaded machine). `watchFit` now also fits at
   once after a change of the page's content that gave the box a new size (`src/fitFollow.ts` `mutated`). No over
   state in the replayed matches; the same scales.
-- **170. A part with a set height at the box's edge dropped out of the measure** (Mini Games' `.room-result-floor`).
+- **170. A part with a set height at the box's edge dropped out of the measure** (Mini Games' `.room-result-floor`). In a browser without `computedStyleMap` (Firefox) such a part is measured as before.
   Closed by v0.63.0: an empty part keeps its own height in the natural measure (`src/fitMeasure.ts` `ownHeight`).
   Mini Games' result at 1279 x 663 @ 1.5 settles 0.88 to 0.87 and 0.96 to 0.95, without the scrollbar.
 - **164. The probe counted an open header menu as content under the sign** (Bingo, 32 px root). Closed by v0.63.0:

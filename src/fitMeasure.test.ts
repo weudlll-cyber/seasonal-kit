@@ -13,7 +13,7 @@
  *                 jsdom lays nothing out: the boxes and their sizes are stated.
  * Depends on:     vitest, jsdom
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { measure, type Fitting } from './fitMeasure.js';
 
@@ -69,18 +69,30 @@ function floored(high: (style: CSSStyleDeclaration) => number): Fitting {
 
 // BACKLOG 170: Mini Games' `.room-result-floor`, the least row its lists need.
 describe('an empty part at the box’s edge', () => {
+  // What the browser says the part's height is set to.
+  const set = (height: string): void => {
+    Object.defineProperty(HTMLElement.prototype, 'computedStyleMap', {
+      configurable: true,
+      value: () => ({ get: () => height }),
+    });
+  };
+  afterEach(() => {
+    delete (HTMLElement.prototype as { computedStyleMap?: unknown }).computedStyleMap;
+  });
+  const high = (style: CSSStyleDeclaration): number => (style.height === 'auto' ? 0 : 100);
+
   it('counts with its own height, which the measure leaves it', () => {
-    expect(floored((style) => (style.height === 'auto' ? 0 : 100)).used).toBe(200);
+    set('100px');
+    expect(floored(high).used).toBe(200);
   });
 
   it('of a height in % is measured without it, as the box\x27s own height', () => {
-    const map = () => ({ get: () => '100%' });
-    Object.defineProperty(HTMLElement.prototype, 'computedStyleMap', {
-      configurable: true,
-      value: map,
-    });
-    expect(floored((style) => (style.height === 'auto' ? 0 : 100)).used).toBe(100);
-    delete (HTMLElement.prototype as { computedStyleMap?: unknown }).computedStyleMap;
+    set('100%');
+    expect(floored(high).used).toBe(100);
+  });
+
+  it('is measured as before where the browser cannot say what the height is set to', () => {
+    expect(floored(high).used).toBe(100);
   });
 
   it('that only a flex layout stretches counts as the nothing it holds', () => {

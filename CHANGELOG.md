@@ -21,9 +21,11 @@ The size and layout freeze ends (K176). This release fixes the open defects and 
 
 ### Fixed
 
-- **Parts that could shrink to nothing have a least size** (BACKLOG 165): a box that scrolls keeps one row and
-  its strip, the glossy ball 24 px, the open chat of a tall phone its head and one line above a keyboard, the
+- **Parts that could shrink to nothing have a least size** (BACKLOG 165): a box that scrolls and has no least
+  height of its own (or 0) keeps one row and its strip (`data-sk-floor`; a game's own floor stands), the glossy ball 24 px, the open chat of a tall phone its head and one line above a keyboard, the
   closed chat bar's newest line 6em or 60 % of the bar. A part above its least is as before.
+- **In a browser without `computedStyleMap` (Firefox) an empty part is measured as before**, so a part whose
+  height is in % is not taken for a height of its own and the screen can still fit.
 - **A played match is no longer moved by the probe.** The "content under the sign" rule scrolled each list to
   look half way and at its end; it now looks once, which covers all three (the strip lies outside what
   scrolls), and the height check puts back every scroll position it moved. Its findings no longer carry

@@ -20,7 +20,9 @@ List boxes that scroll show whole rows only (owner decision of 2026-12-12, K173,
   Rows of one or mixed height, grids of cards, groups under headings (a heading is never the last thing shown,
   `data-sk-row="head"` for a game's own) and sticky heads and rows are handled. A row that a transform is still
   moving (a rank rising into place) counts where it will rest. Under a heading whose card is too high to
-  follow it the box rests a step further, on the card. Where not one row fits, nothing is cut.
+  follow it the box rests a step further, on the card. Where not one row fits, nothing is cut. A box with sticky
+  rows no longer takes part in the browser's scroll anchoring: a head that grows with the scroll position (Mini
+  Games' pinned own row) otherwise set the box jumping without end.
 
 ### Migration, per game
 

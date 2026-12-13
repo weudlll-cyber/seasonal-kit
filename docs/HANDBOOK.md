@@ -488,7 +488,9 @@ It runs on the game's stand-in and its test database like its other browser test
   none of the first three `data-sk-row`, and a group or divider row `data-sk-row="head"`, so it is never the
   last thing shown. Headings and a table head's row count so by themselves; `position: sticky` heads and rows
   are pins and are not rows. Where a heading would stand over a card too high to follow it, the box rests a step
-  further, on the card. Stop point: where not one whole row fits, nothing is cut.
+  further, on the card. Stop point: where not one whole row fits, nothing is cut. A box with sticky rows is
+  taken out of the browser's scroll anchoring (`overflow-anchor: none`), so a head that grows with the scroll
+  position (a pinned own row) cannot set it jumping; new rows above the reader's place move the list there.
 - **A scrollbar shows only when it is needed** (v0.53.0, K141): in `.sk-scroll-box`, the result's reveal
   box (`.sk-result-reveal`) and its placings box (`.sk-result-places`; these two are CSS boxes of
   `ResultFrame`, not ScrollBoxes) the scrollbar is thin and transparent until the pointer is over the

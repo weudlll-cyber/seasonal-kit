@@ -11,8 +11,8 @@
  *                 cards in a grid included. A row that a transform is still moving
  *                 (a rank that rises into place) counts where it will rest. Headings (`h1` to `h6`, a table head's row,
  *                 `[data-sk-row="head"]`) are never the last thing shown; `position: sticky` rows are pins
- *                 and cover the view's top or foot. It writes only in a frame, never inside an observer's
- *                 delivery. The box needs ./scrollMore's marks (`ScrollBox` or `useScrollHint`): a box that
+ *                 and cover the view's top or foot; a box that has any is taken out of the browser's scroll
+ *                 anchoring. It writes only in a frame, never inside an observer's delivery. The box needs ./scrollMore's marks (`ScrollBox` or `useScrollHint`): a box that
  *                 does not scroll is left alone. Without a ResizeObserver (a test's DOM) nothing is watched.
  *                 The returned function stops it and takes its property off.
  * Depends on:     ./wholeRowsPlan
@@ -106,6 +106,8 @@ interface View {
   readonly rows: readonly Row[];
   readonly pinTop: number;
   readonly pinBottom: number;
+  // The box has sticky rows, stuck or not.
+  readonly sticky: boolean;
 }
 
 // Where the rows lie in the content, and what the pins cover, in the box's own px (a scaled box included).
@@ -138,7 +140,7 @@ function measure(box: HTMLElement): View {
       head: element.matches(HEAD) || element.closest('thead') !== null,
     };
   });
-  return { height, rows, pinTop, pinBottom };
+  return { height, rows, pinTop, pinBottom, sticky: pins.length > 0 };
 }
 
 function setCut(box: HTMLElement, cut: number): void {
@@ -154,6 +156,10 @@ function fit(box: HTMLElement, downward: boolean): void {
     return;
   }
   const view = measure(box);
+  // A game's sticky head may grow with the scroll position (a pinned own row). The browser's scroll
+  // anchoring would then move the box, this would move it back, and so on without end: here only one
+  // of the two places the box.
+  if (view.sticky) box.style.setProperty('overflow-anchor', 'none');
   const plan = planRows(view.rows, {
     ...view,
     scrollTop: box.scrollTop,
@@ -224,5 +230,6 @@ export function watchWholeRows(box: HTMLElement): () => void {
     content.disconnect();
     marks.disconnect();
     box.style.removeProperty(CUT);
+    box.style.removeProperty('overflow-anchor');
   };
 }

@@ -231,6 +231,48 @@ test('a small panel of a table and cards shows whole rows after each scroll', as
   expect(found).toEqual([]);
 });
 
+// A game's head that grows with the scroll position, as Mini Games pins the viewer's row in it. The
+// browser's scroll anchoring answers each change by moving the box, and the helper moved it back.
+test('a head that changes with the scroll does not set the box jumping', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 630 });
+  await open(page, true);
+  const panel = page.locator('#panel');
+  await panel.evaluate((box) => {
+    box.style.flex = 'none';
+    box.style.height = '135px';
+    const head = box.querySelector('thead');
+    head?.insertAdjacentHTML(
+      'beforeend',
+      '<tr id="copy" hidden><th style="height: 42px"></th></tr>',
+    );
+    box.addEventListener('scroll', () => {
+      requestAnimationFrame(() => {
+        const copy = box.querySelector<HTMLElement>('#copy');
+        if (copy !== null) copy.hidden = box.scrollTop >= 90;
+      });
+    });
+  });
+  await rest(page);
+  let most = 0;
+  for (let at = 140; at >= 40; at -= 7) {
+    const moves = await panel.evaluate(async (box, to) => {
+      let count = 0;
+      const moved = (): void => {
+        count += 1;
+      };
+      box.addEventListener('scroll', moved);
+      box.scrollTop = to;
+      await new Promise((done) => setTimeout(done, 500));
+      box.removeEventListener('scroll', moved);
+      return count;
+    }, at);
+    most = Math.max(most, moves);
+  }
+  // The scroll itself, the helper's step to a whole row, and one more where the head grew under it.
+  // Without the fix the box moved some 60 times a second and never rested.
+  expect(most).toBeLessThanOrEqual(3);
+});
+
 test('the boxes are cut again after the window changes size', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 630 });
   await open(page, true);

@@ -195,6 +195,86 @@ describe('watchWholeRows: rows that move or stick', () => {
     expect(cut()).toBe(10);
   });
 
+  it('lets a row stuck at the foot cover the view, and leaves out what is taken out of the flow', () => {
+    // Rows of 30 in a box of 100; the last one is pinned to the foot, a badge floats over the first.
+    const { box, cut } = boxOf([30, 30, 30, 30, 30], (i) =>
+      i === 4 ? '<li style="position: sticky; bottom: 0px"></li>' : '<li></li>',
+    );
+    box.querySelector('ul')?.insertAdjacentHTML('beforeend', '<p style="position: absolute"></p>');
+    const own = box.querySelectorAll('li')[4];
+    if (own !== undefined) own.getBoundingClientRect = () => rect(70, 30);
+    watchWholeRows(box);
+    frame();
+    // 70 px are left above the own row: two rows, and 10 px cut.
+    expect(cut()).toBe(10);
+  });
+});
+
+describe('watchWholeRows: how a box is measured', () => {
+  it('takes a box with sticky rows out of scroll anchoring, and no other', () => {
+    const plain = boxOf(rows).box;
+    const { box } = boxOf(rows, (i) =>
+      i === 0 ? '<li style="position: sticky; top: 0px"></li>' : '<li></li>',
+    );
+    const stops = [watchWholeRows(plain), watchWholeRows(box)];
+    frame();
+    expect(box.style.getPropertyValue('overflow-anchor')).toBe('none');
+    expect(plain.style.getPropertyValue('overflow-anchor')).toBe('');
+    for (const stop of stops) stop();
+    expect(box.style.getPropertyValue('overflow-anchor')).toBe('');
+  });
+
+  it('pins a table row by its head cells, which are never the last thing shown', () => {
+    const box = document.createElement('div');
+    box.innerHTML =
+      '<table><tbody><tr><th style="position: sticky; top: 0px"></th></tr>' +
+      '<tr><td></td></tr>'.repeat(4) +
+      '</tbody></table>';
+    box.dataset['skScrolls'] = 'true';
+    Object.defineProperties(box, {
+      scrollHeight: { value: 150 },
+      offsetHeight: { value: 100 },
+      clientHeight: { value: 100 },
+    });
+    box.getBoundingClientRect = () => rect(0, 100);
+    [...box.querySelectorAll('tr')].forEach((row, i) => {
+      const where = (): DOMRect => rect(i * 30, 30);
+      row.getBoundingClientRect = where;
+      (row.firstElementChild as HTMLElement).getBoundingClientRect = where;
+    });
+    watchWholeRows(box);
+    frame();
+    expect(box.style.getPropertyValue('--sk-scroll-cut')).toBe('10px');
+  });
+});
+
+describe('watchWholeRows: scale, frames and movement', () => {
+  it('measures a scaled box in its own px', () => {
+    const { box, cut } = boxOf(rows);
+    // Drawn at half size: every place on screen is halved, the box's own px are not.
+    box.getBoundingClientRect = () => rect(0, room / 2);
+    for (const row of box.querySelectorAll('li')) {
+      const { top, height } = row.getBoundingClientRect();
+      row.getBoundingClientRect = () => rect(top / 2, height / 2);
+    }
+    watchWholeRows(box);
+    frame();
+    expect(cut()).toBe(10);
+  });
+
+  it('runs one pass a frame, and keeps the direction where a scroll ends where it began', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { box } = boxOf(rows);
+    watchWholeRows(box);
+    for (const deliver of resized) deliver();
+    expect(frames).toHaveLength(1);
+    frame();
+    box.dispatchEvent(new Event('scroll'));
+    vi.advanceTimersByTime(200);
+    frame();
+    expect(box.scrollTop).toBe(0);
+  });
+
   it('plans a row that is still moving where it will rest', () => {
     for (const style of [
       'transform: matrix(1, 0, 0, 1, 0, 9)',

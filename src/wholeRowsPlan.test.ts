@@ -101,6 +101,10 @@ describe('after a scroll', () => {
     const tall = stack([30, 200, 30]);
     expect(planRows(tall, room(tall, { scrollTop: 80 })).scrollTop).toBe(80);
   });
+});
+
+describe('where a box rests', () => {
+  const rows = stack(Array.from({ length: 20 }, () => 30));
 
   it('scrolls past a heading whose card is too high to follow it, either way', () => {
     // A heading of 20, a card of 57 that fits the view of 68 alone, a second card.
@@ -117,6 +121,22 @@ describe('after a scroll', () => {
       scrollTop: 24,
       cut: 0,
     });
+  });
+
+  it('takes the other way where no row starts in the scroll’s own direction', () => {
+    const four = stack([30, 30, 30, 30]);
+    // Scrolled into the last row going down: the row above is the only place to rest.
+    const last = room(four, { height: 40, scrollTop: 100, contentEnd: 140 });
+    expect(planRows(four, last).scrollTop).toBe(90);
+    // Going up from the heading at the top, with nothing above it that shows a whole row.
+    const under = stack([20, 57, 30], [0]);
+    const up = room(under, { height: 40, scrollTop: 10, downward: false });
+    expect(planRows(under, up).scrollTop).toBe(77);
+  });
+
+  it('stays where no position would show a whole row', () => {
+    const tall = stack([30, 30]);
+    expect(planRows(tall, room(tall, { height: 20, scrollTop: 10 })).scrollTop).toBe(10);
   });
 
   it('counts what sticky rows cover at the top and the foot', () => {

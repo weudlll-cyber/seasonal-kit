@@ -1347,6 +1347,15 @@ and the cut texts; the worst was one `signOverlaps` of 2.3 s. Two passes run bac
 first scrolls Bingo's lists, and the next can catch their rows moving: twice the small targets and overlaps); with
 released, unsliced and sliced passes rotated on 324 looks, released found 130 of the two and sliced 128.
 
+## v0.62.1, with pnpm and npm (2026-12-13, the release's own branch)
+
+Two scratch consumers outside every repository, one with pnpm 12.14.0 and one with npm 11.19.0, both with
+`ignore-scripts=true`, installed the branch's last code commit `c061d01` (K171: before the merge). In both: a `tsc`
+typecheck of `playMatch` with a `PlayScript` passed, and a script found version 0.62.1 and the in-page pass with
+its new parts. Both passed (on Windows) and were deleted afterwards. The release can alter no screen of a game
+(testing entry only), so RELEASING asks for no played match; Bingo's and Mini Games' were played for the numbers
+above and BACKLOG 170.
+
 ## v0.62.0, with pnpm and npm (2026-12-13, the release's own branch)
 
 Two scratch consumers outside every repository, one with pnpm 12.26.0 and one with npm 11.19.0, both with

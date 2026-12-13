@@ -80,7 +80,6 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 - **157. A pinned-row slot in the scroll box** (owner decision 2026-12-12: not now, `docs/notes/strip-room.md` question 2). `<ScrollBox pin={…} pinEdge="top" | "bottom">`: a `.sk-scroll-frame` grid gives the pin its own cell, so it takes its own space like the strip and covers nothing; `data-sk-pin` is set by `watchMore`, and "scrolls" is decided with the pin released. About 4 days (kit 2.5, Bingo 0.5, Mini 1). Until then Mini Games pins the own row at the top edge and Bingo fixes its own pin (`Standings.tsx:110-135`). Done when: the owner decides to build it.
 - **162. `.sk-result`'s `overflow-wrap: anywhere` is inherited by game text inside the result panel — after the freeze** (Cases `kit/v0.44-adoption` b127fcb, kit v0.60.5, 2026-12-12). Cases' owner names break mid-word. Done when: the owner has decided whether the rule stays on the kit's own parts only, and the kit has it with a test of a long name in a result panel.
 - **163. A result's "more" part leaves little room at a 32 px root on a 320 px window — after the freeze** (Cases `kit/v0.44-adoption` b127fcb, kit v0.60.5, 2026-12-12). `.sk-result-more`'s padding leaves 158 px of list, and Cases' stage area is 93-125 px high at 320 x 568. Done when: the owner has decided the padding at that size, and the kit has it with a test at 320 x 568 and a 32 px root.
-- **165. Kit parts that shrink without a stop point** (found 2026-12-12 listing the kit's rules, K171; after the freeze unless the owner sees it). A `.sk-scroll-box`'s own height can become a sliver; the glossy ball has no least size (the phone's small one is about 14 px at a fit of 0.6, with 14 px words); the phone's open chat on a tall window has no least height above an on-screen keyboard (`css/dock.css:222-239`); the closed chat bar's newest line can shrink to nothing (`css/dock.css:189-195`). Done when: the owner has decided each stop point, the kit has it with a test, and HANDBOOK "Where a part stops shrinking or growing" lists it.
 - **166. The sweep does not reach played states** (K171). The sweep opens each screen at the start of a state; faults that appear later in a match are not seen by it. Done when: the owner decides to build it.
 
 - **168. Rows arriving above the reader move a list with a sticky row** (v0.62.0, K174). Such a box is taken out of the browser's scroll anchoring (`overflow-anchor: none`, `src/wholeRows.ts`), because anchoring and the helper moved Mini Games' standings without end. So a row that arrives above the reader's place shifts what they read. Done when: the owner decides.
@@ -94,6 +93,10 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 
 ## Part two — closed
 
+- **165. Kit parts that shrank without a stop point** (K171). Closed by v0.63.0: a box that scrolls
+  (`css/scroll-box.css`), the glossy ball (`css/ball.css`), the open chat of a tall phone and the closed chat
+  bar's newest line (`css/dock.css`) each have a least size, held by `showcase/stopPoints.spec.ts` and listed
+  in HANDBOOK "Where a part stops shrinking or growing".
 - **154. Loop notices from the fit's chain.** Closed by v0.63.0. Cause, seen in Mini Games' played match: the
   scroll box's tab stop (`src/react/useScrollTabStop.ts`) added a scrolling ancestor to its size observer inside
   that observer's delivery; it does so in the next frame. 3 to 4 notices a match before, 0 after.

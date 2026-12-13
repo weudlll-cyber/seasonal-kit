@@ -55,8 +55,10 @@
   flex: none;
   box-sizing: border-box;
   place-items: center;
-  width: var(--sk-ball-size);
-  height: var(--sk-ball-size);
+  /* Never under 1.5rem, the phone's small ball, so its label stays inside (since v0.63.0,
+     BACKLOG 165). */
+  width: max(var(--sk-ball-size), 1.5rem);
+  height: max(var(--sk-ball-size), 1.5rem);
   border-radius: 50%;
   background: var(--sk-ball-light), var(--sk-ball-body);
   box-shadow:

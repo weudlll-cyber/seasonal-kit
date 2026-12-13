@@ -188,7 +188,9 @@
 
 .sk-chat-bar-newest {
   flex: 1;
-  min-width: 0;
+  /* Never squeezed to nothing: "Chat" and some of the message before the ellipsis (since v0.63.0,
+     BACKLOG 165). */
+  min-width: min(6em, 60%);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -230,6 +232,10 @@
     var(--sk-visible-height, 100dvh) - 100% - var(--sk-dock-margin) - var(--sk-sheet-gap) -
       var(--sk-space-2) - 2 * var(--sk-sheet-border)
   );
+  /* The least it keeps, however little is left above a keyboard (since v0.63.0, BACKLOG 165; the
+     short phone's since v0.43.0): its head (Close is a target high), the gap and one line of a
+     message. */
+  min-height: calc(max(var(--sk-hit-target), 1.5rem) + var(--sk-space-1) + 1.5rem);
   gap: var(--sk-space-1);
   padding: 0 var(--sk-space-2) var(--sk-space-2);
   border: var(--sk-sheet-border) solid var(--sk-color-border);
@@ -263,8 +269,6 @@
   order: -1;
   flex: 0 1 auto;
   height: min(40dvh, 20rem);
-  /* The least it keeps: its head (Close is a target high), the gap and one line of a message. */
-  min-height: calc(max(var(--sk-hit-target), 1.5rem) + var(--sk-space-1) + 1.5rem);
   max-height: calc(var(--sk-visible-height, 100dvh) * 0.5);
 }
 

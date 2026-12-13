@@ -61,12 +61,12 @@ stop point is a defect of the rule. A game states it for each of its own parts; 
 | Result's placings and reveal (K138)                       | the reveal gives way first      | header and 3 rows whole; the reveal at least 4rem; then the result scrolls                                |
 | Result headline (`css/frames.css`)                        | two lines, shrinks with the fit | 14 px; shown whole in a head under 16rem                                                                  |
 | Start card (`css/frames-start.css`)                       | with the fit and the window     | icon at least 2.5rem, title at least 16 px                                                                |
+| A box that scrolls (`css/scroll-box.css`)                 | the game's layout               | one row and its "More below" strip (44 px)                                                                |
+| Glossy ball (`css/ball.css`)                              | with the fit                    | 1.5rem (24 px), the phone's small ball                                                                    |
+| Phone's open chat on a tall window (`css/dock.css`)       | shrinks above a keyboard        | its head, a gap and one line of a message                                                                 |
+| Closed chat bar's newest line (`css/dock.css`)            | ellipsis                        | 6em, or 60 % of the bar where that is less                                                                |
 
-**Without a stop point today** (BACKLOG 165): a `.sk-scroll-box`'s own height (it can become a
-sliver), the glossy ball (the phone's small one is about 14 px at a fit of 0.6, with 14 px
-words), the phone's open chat on a tall window (no least height above an on-screen keyboard), and
-the closed chat bar's newest line (ellipsis, it can shrink to nothing). The figure's size is the
-game's own number, so the game states its stop.
+The figure's size is the game's own number, so the game states its stop.
 
 ## The first day
 

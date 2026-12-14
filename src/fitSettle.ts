@@ -19,7 +19,7 @@
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (O111: `nextScale`,
  *                 `settle`), moved here from ./fit in v0.60.2.
  */
-import { measure, ROUNDING_PX, type Fitting } from './fitMeasure.js';
+import { limitOf, measure, type Fitting } from './fitMeasure.js';
 import { announceFit, publishFit } from './fitPage.js';
 import { growGrid } from './fitGrow.js';
 import { forget, keep, recall, type Recalled } from './fitMemory.js';
@@ -35,9 +35,9 @@ const GRID = 0.01;
 
 const rounded = (scale: number): number => Math.round(scale * SCALE_STEP) / SCALE_STEP;
 
-// Whether the fixed parts fit: within the room less the rounding (./fitMeasure `ROUNDING_PX`, K168),
-// or, with no room at all (a test's DOM), taking none.
-const fitsIn = (used: number, room: number): boolean => used <= Math.max(room - ROUNDING_PX, 0);
+// Whether the fixed parts fit: within the room, with the rounding of its axis (./fitMeasure
+// `limitOf`, K168), or, with no room at all (a test's DOM), taking none.
+const fitsIn = (f: Fitting): boolean => f.used <= limitOf(f);
 
 // The scale on the root and, where the root fills the page, on the page for the bars beside it
 // (their growth changes the room, so each tried scale is published too). The page first: it reads
@@ -56,7 +56,7 @@ const overflows = ({ used, room, collapsed }: Fitting): boolean =>
 // scale `current`; they shrink about in proportion, so the largest scale ≤ 1 that fits, a
 // little under it to stay inside (never below the floor). Already fitting: `current` stays.
 export function nextScale(current: number, used: number, room: number, floor: number): number {
-  if (fitsIn(used, room) || used <= 0 || room <= 0) return current;
+  if (fitsIn({ used, room }) || used <= 0 || room <= 0) return current;
   const next = Math.min(1, (current * room) / used) - UNDER_BY;
   return Math.max(floor, rounded(next));
 }
@@ -93,24 +93,24 @@ type Probe = (scale?: number) => Fitting;
 
 const fitting =
   (probe: Probe) =>
-  (scale: number): boolean => {
-    const { used, room } = probe(scale);
-    return fitsIn(used, room);
-  };
+  (scale: number): boolean =>
+    fitsIn(probe(scale));
 
 // The scale of a fitting: the search starts where the last one ended (./fitMemory), else at 1.
 function search(probe: Probe, last: Recalled | null, floor: number, ceiling: number): number {
   const from = last?.scale ?? 1;
-  const { used, room } = probe(last === null ? from : undefined);
-  if (fitsIn(used, room)) {
+  const first = probe(last === null ? from : undefined);
+  const { used, room } = first;
+  if (fitsIn(first)) {
     // Nothing is smaller than when this scale was the largest: it still is, and nothing is written.
     if (from >= ceiling || last?.holds(used, ceiling) === true) return Math.min(from, ceiling);
     // A new screen: where its parts grow with the scale, about to fill the room. Nothing to
     // measure (a box not shown) takes the ceiling: 0 of 0 is no number.
     const filling = used > 0 ? (from * room) / used : ceiling;
     const predicted = Math.min(ceiling, Math.max(from + GRID, filling));
-    const first = last === null ? predicted : from + GRID;
-    return largestFitting(fitting(probe), { low: from, high: ceiling + GRID, first, near: true });
+    const tried = last === null ? predicted : from + GRID;
+    const above = { low: from, high: ceiling + GRID, first: tried, near: true };
+    return largestFitting(fitting(probe), above);
   }
   if (from <= floor) return floor;
   // Where the parts shrink with the scale, about in proportion to it.

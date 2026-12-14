@@ -31,6 +31,10 @@ applies it.
 
 ### Fixed
 
+- A width a fraction of a pixel past its box no longer shrinks a screen: the fit's width check takes
+  the same 1 px rounding its height check does (a Bingo classic result at 1279x663 was drawn at the
+  floor, 0.61, for a column ending 0.28 px past the edge). A width more than 1 px over still shrinks,
+  and the height is judged as before, even where the width uses more of its room.
 - The probe clips at a box's padding box, as a browser does: a row under the "More below" strip or
   the whole-row cut is no longer counted as seen ("the same row twice" with one row in sight) or as
   cut text.

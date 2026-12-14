@@ -299,6 +299,26 @@ describe('content past the edge of a root narrower than its box', () => {
   });
 });
 
+describe('the axis that decides', () => {
+  it('is the height where it does not fit, though a wider width uses more of its own room', () => {
+    const root = document.createElement('div');
+    const box = document.createElement('div');
+    root.innerHTML = '<div></div>';
+    box.append(root);
+    document.body.append(box);
+    size(box, 'clientHeight', 400);
+    Object.defineProperty(box, 'clientWidth', { value: 1282 });
+    const part = root.firstElementChild as HTMLElement;
+    // Half a pixel short of the box's height, a pixel past its width: only the width still fits.
+    part.getBoundingClientRect = () => new DOMRect(0, 0, 1283, 399.5);
+    expect(measure(root, box)).toEqual({ used: 399.5, room: 400 });
+    // With the height a pixel under its box, the width is the tighter one and still fits.
+    part.getBoundingClientRect = () => new DOMRect(0, 0, 1283, 398);
+    expect(measure(root, box)).toEqual({ used: 1283, room: 1283, wide: true });
+    box.remove();
+  });
+});
+
 // Since v0.64.0 the docked screen's content box scrolls and is what a screen in it is fitted to.
 describe('a box that scrolls and is fitted to', () => {
   function scrolling(): { root: HTMLElement; box: HTMLElement } {

@@ -13,7 +13,7 @@
  *                 jsdom lays nothing out: the boxes and their sizes are stated.
  * Depends on:     vitest, jsdom
  */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { measure, spilledOver, type Fitting } from './fitMeasure.js';
 
@@ -127,6 +127,35 @@ describe('a part that grows into the room a column leaves counts without that gr
   it('keeps it where it holds a box that scrolls by design: its content is reached there', () => {
     const { root, box } = column('<ul style="overflow-y: auto"></ul>');
     expect(measure(root, box).used).toBe(600);
+  });
+
+  it('leaves a drawing as it is, which has no layout style of this kind to turn off', () => {
+    const { root, box } = column();
+    const drawing = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    drawing.style.flexGrow = '1';
+    drawing.getBoundingClientRect = () => new DOMRect(0, 0, 100, 0);
+    box.prepend(drawing);
+    expect(measure(root, box).used).toBe(250);
+  });
+
+  it('puts a scrolled box back where it was, though shorter content moved it', () => {
+    const { root, box, stage } = column();
+    let at = 40;
+    Object.defineProperty(box, 'scrollTop', {
+      configurable: true,
+      get: () => (stage.style.getPropertyValue('flex') === '' ? at : 0),
+      set: (value: number) => {
+        at = value;
+      },
+    });
+    const set = vi.spyOn(stage.style, 'removeProperty').mockImplementation((name) => {
+      // The browser clamps a scroll position past shorter content.
+      at = 0;
+      set.mockRestore();
+      return stage.style.removeProperty(name);
+    });
+    measure(root, box);
+    expect(at).toBe(40);
   });
 
   it('is left alone outside a column', () => {

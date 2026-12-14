@@ -44,7 +44,7 @@ beforeAll(() => {
   const real = window.getComputedStyle.bind(window);
   window.getComputedStyle = (el: Element, pseudo?: string | null) => {
     if (!pseudo) return real(el);
-    const [height, side] = (el.getAttribute('data-sign') ?? '').split(' ');
+    const [height, side, model] = (el.getAttribute('data-sign') ?? '').split(' ');
     const shown = pseudo === '::after' && height !== '';
     return {
       content: shown ? '"More below"' : 'none',
@@ -52,7 +52,12 @@ beforeAll(() => {
       visibility: 'visible',
       position: 'sticky',
       height: `${height ?? ''}px`,
-      boxSizing: 'border-box',
+      boxSizing: model ?? 'border-box',
+      // Only a content-box sign adds these to its height.
+      paddingTop: '10px',
+      paddingBottom: '10px',
+      borderTopWidth: '1px',
+      borderBottomWidth: '1px',
       top: side === 'top' ? '0px' : 'auto',
       bottom: side === 'top' ? 'auto' : '0px',
     } as CSSStyleDeclaration;
@@ -127,10 +132,21 @@ describe('wholeCount', () => {
     // A hidden row is not one of the list's items.
     await expect(wholeCount(page, 'li', true)).resolves.toBe(2);
   });
+});
 
+describe('wholeCount under a scrolling box’s sticky sign', () => {
   it('takes a sticky sign off its scrolling box, at the bottom or the top', async () => {
     await expect(count(list('data-sign="12 bottom"'))).resolves.toBe(2);
     await expect(count(list('data-sign="30 top"'))).resolves.toBe(1);
+  });
+
+  it('adds a content-box sign’s padding and borders, and takes a sign of no height as none', async () => {
+    // 2 px of its own and 22 px around them: the last row and part of the second.
+    await expect(count(list('data-sign="2 bottom content-box"'))).resolves.toBe(1);
+    await expect(count(list('data-sign="0 bottom"'))).resolves.toBe(3);
+    // With every item whole, the leading count is all of them.
+    await expect(wholeCount(page, 'li', true)).resolves.toBe(3);
+    expect(WHOLE.wholeItems(BASE, 'li', true)).toBe(3);
   });
 
   it('takes none off for the kit’s own "More below", which covers no row (v0.47.0, K135)', async () => {

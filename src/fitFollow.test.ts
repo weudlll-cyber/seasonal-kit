@@ -39,6 +39,19 @@ describe('the look after a reason from outside', () => {
     expect(run).toHaveBeenCalledTimes(3);
   });
 
+  it('takes a new size with a change of the visual viewport as a reason from outside', () => {
+    const box = document.createElement('div');
+    let high = 500;
+    Object.defineProperty(box, 'clientHeight', { get: () => high });
+    const run = vi.fn();
+    const fitting = follow(box, run, () => 0);
+    fitting.fit();
+    high = 300;
+    fitting.viewport();
+    vi.advanceTimersByTime(1000);
+    expect(run).toHaveBeenCalledTimes(3);
+  });
+
   it('does not look again once stopped', () => {
     const { run, fitting } = started();
     fitting.reason();

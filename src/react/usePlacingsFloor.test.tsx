@@ -171,3 +171,21 @@ describe('usePlacingsFloor, what the box keeps in sight (v0.64.0)', () => {
     expect(box?.style.getPropertyValue('--sk-scroll-keep')).toBe('');
   });
 });
+
+describe('usePlacingsFloor, rows that go and a browser that cannot watch', () => {
+  it('takes the floor and what is kept back when the last row goes', async () => {
+    const view = render(<Box>{rows([30, 60, 90])}</Box>);
+    view.rerender(<Box>{rows([])}</Box>);
+    await Promise.resolve();
+    expect(floor()).toBe('');
+    const box = document.querySelector<HTMLElement>('[data-testid="first"] > div');
+    expect(box?.style.getPropertyValue('--sk-scroll-keep')).toBe('');
+  });
+
+  it('measures once without a ResizeObserver', () => {
+    vi.stubGlobal('ResizeObserver', undefined);
+    const view = render(<Box>{rows([30, 60, 90])}</Box>);
+    expect(floor()).toBe('90px');
+    view.unmount();
+  });
+});

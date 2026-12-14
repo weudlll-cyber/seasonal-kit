@@ -50,6 +50,12 @@ nothing; tests never write the development database (K125). Time: seconds (two f
 Output: one dot per test; a failure prints the test, the expected and the received value. Verified
 2026-12-09. The full run with coverage (`pnpm test`) is GitHub's (`verify`), never local.
 
+When `verify` fails only on the coverage threshold, the log gives the total and not the lines. Find them
+with the tests of the changed files:
+`pnpm exec vitest run <test files> --coverage --coverage.include=<changed source files> --coverage.reporter=json --coverage.reportsDirectory=logs/cov --reporter=dot`,
+then list the zero counts of `b` (branches, with their line in `branchMap`) in
+`logs/cov/coverage-final.json`. Verified 2026-12-14.
+
 **The repo-level tests and the whole-tree lint, once per chain**
 
 Run alone: next to other test files on a busy PC a worker can time out on its start ("Failed to start forks worker") and `tests/command-guard.test.ts` and the font-floor tests in `tests/fit-floors.test.ts` hit their 5 s; that is load, not a failure (run the files again by themselves).

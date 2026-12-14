@@ -54,7 +54,7 @@ beforeEach(() => {
         paddingBottom: `${String(number(el, 'data-padding'))}px`,
         marginBottom: `${String(number(el, 'data-margin'))}px`,
         borderBottomWidth: `${String(number(el, 'data-border'))}px`,
-        position: 'static',
+        position: el.getAttribute('data-position') ?? 'static',
         getPropertyValue: () => '22px',
       }) as unknown as CSSStyleDeclaration,
   );
@@ -225,5 +225,21 @@ describe('useResultBox, what else is in the box (v0.64.0)', () => {
     if (box !== null) box.dataset['skScrolls'] = 'true';
     sizes.fire();
     expect(value()).toBe('438px');
+  });
+
+  it.each([
+    ['lies over the box', { 'data-position': 'absolute', 'data-top': '600', 'data-tall': '30' }],
+    ['stands beside the part', { 'data-top': '40', 'data-tall': '30' }],
+    ['takes no height', { 'data-top': '600' }],
+  ])('leaves no room for a strip for what %s', (_, attributes) => {
+    render(
+      <div className="sk-scroll-box" data-scrolls="" data-height="500" data-top="0">
+        <Part />
+        <p {...attributes}>aside</p>
+      </div>,
+    );
+    part().setAttribute('data-tall', '100');
+    sizes.fire();
+    expect(value()).toBe('460px');
   });
 });

@@ -50,6 +50,7 @@ import { watchMore } from '../scrollMore.js';
 import { watchWholeRows } from '../wholeRows.js';
 import { useViewMarks } from './dockSight.js';
 import { useFitScale } from './useFitScale.js';
+import { useLongWords } from './useLongWords.js';
 import { usePlacingsFloor } from './usePlacingsFloor.js';
 import { useResultBox } from './useResultBox.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
@@ -114,9 +115,17 @@ export function ResultFrame(p) {
     const fit = useFitScale(p.game, p.signature, false, p.fit);
     // The first part is as high as the box the result scrolls in (since v0.52.1, K138).
     const box = useResultBox();
+    const words = useLongWords();
+    const fitted = p.fitted === true;
+    // The fit's ref where the frame is fitted, and the long-word watch: one function between renders.
+    const root = useCallback((result) => {
+        if (fitted)
+            fit.current = result;
+        return words(result);
+    }, [fit, fitted, words]);
     // A page's headline is its h1; a panel's sits at the level the game gives it.
     const Heading = p.panel === undefined ? 'h1' : HEADINGS[p.panel.level];
     // No reveal to show: its box is not rendered, so the first part has no empty column.
     const hasReveal = p.reveal !== undefined && p.reveal !== null;
-    return (_jsxs("section", { ref: p.fitted === true ? fit : undefined, className: "sk-result", ...variants(p, hasReveal), "data-testid": "result", children: [_jsxs("div", { className: "sk-result-first", ref: box, "data-sk-fit-fixed": "", "data-testid": "result-first", children: [_jsxs("header", { className: "sk-result-head", children: [_jsx(Heading, { children: p.headline }), p.lines, p.proof === undefined ? null : _jsx("div", { className: "sk-result-proof", children: p.proof })] }), hasReveal ? _jsx(RevealBox, { label: p.revealLabel, children: p.reveal }) : null, _jsx(PlacingsBox, { rows: p.placingRows, children: p.placings })] }), p.middle === undefined ? null : (_jsx("div", { className: "sk-result-middle", "data-sk-fit-fixed": "", "data-testid": "result-middle", children: p.middle })), p.more === undefined ? null : _jsx("div", { className: "sk-result-more", children: p.more })] }));
+    return (_jsxs("section", { ref: root, className: "sk-result", ...variants(p, hasReveal), "data-testid": "result", children: [_jsxs("div", { className: "sk-result-first", ref: box, "data-sk-fit-fixed": "", "data-testid": "result-first", children: [_jsxs("header", { className: "sk-result-head", children: [_jsx(Heading, { children: p.headline }), p.lines, p.proof === undefined ? null : _jsx("div", { className: "sk-result-proof", children: p.proof })] }), hasReveal ? _jsx(RevealBox, { label: p.revealLabel, children: p.reveal }) : null, _jsx(PlacingsBox, { rows: p.placingRows, children: p.placings })] }), p.middle === undefined ? null : (_jsx("div", { className: "sk-result-middle", "data-sk-fit-fixed": "", "data-testid": "result-middle", children: p.middle })), p.more === undefined ? null : _jsx("div", { className: "sk-result-more", children: p.more })] }));
 }

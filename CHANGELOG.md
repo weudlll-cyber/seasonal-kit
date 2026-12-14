@@ -48,6 +48,11 @@ applies it.
   one step before the paint (`src/refit.ts`): up to v0.63.x each waited for its own frame, so the
   first one showed half a line under "More below".
 
+- **A name in a result is no longer broken in two beside other text.** The result wraps at spaces;
+  only where a single word is longer than its line does it break inside it (`break-word`, with
+  `data-sk-wide` as the fallback for flex rows and tables; K177). A game's own
+  `overflow-wrap` override of this may go.
+
 Migration: a game that gives `.sk-docked-main` the class `sk-scroll-box`, `useScrollHint` or an
 `overflow-y` of its own may drop them.
 

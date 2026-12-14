@@ -29,7 +29,7 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  *                 (`useVisibleHeight` set the app's #root height; here a custom property the
  *                 game's root reads).
  */
-import { useEffect, useId, useLayoutEffect, useRef } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, } from 'react';
 import { ChatDock } from './ChatDock.js';
 import { DockHandOver } from './dockHandOver.js';
 import { useDockView } from './dockSight.js';

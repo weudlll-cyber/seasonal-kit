@@ -77,7 +77,6 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   the kit's last resort, left as it is until then). Done when: the owner has decided how the bar keeps one row (a
   narrower form of its buttons, or the special line moved), and the kit has it with a test at 1024 x 600 with a panel.
 - **157. A pinned-row slot in the scroll box** (owner decision 2026-12-12: not now, `docs/notes/strip-room.md` question 2). `<ScrollBox pin={…} pinEdge="top" | "bottom">`: a `.sk-scroll-frame` grid gives the pin its own cell, so it takes its own space like the strip and covers nothing; `data-sk-pin` is set by `watchMore`, and "scrolls" is decided with the pin released. About 4 days (kit 2.5, Bingo 0.5, Mini 1). Until then Mini Games pins the own row at the top edge and Bingo fixes its own pin (`Standings.tsx:110-135`). Done when: the owner decides to build it.
-- **162. `.sk-result`'s `overflow-wrap: anywhere` is inherited by game text inside the result panel — after the freeze** (Cases `kit/v0.44-adoption` b127fcb, kit v0.60.5, 2026-12-12). Cases' owner names break mid-word. Done when: the owner has decided whether the rule stays on the kit's own parts only, and the kit has it with a test of a long name in a result panel.
 - **163. A result's "more" part leaves little room at a 32 px root on a 320 px window — after the freeze** (Cases `kit/v0.44-adoption` b127fcb, kit v0.60.5, 2026-12-12). `.sk-result-more`'s padding leaves 158 px of list, and Cases' stage area is 93-125 px high at 320 x 568. Done when: the owner has decided the padding at that size, and the kit has it with a test at 320 x 568 and a 32 px root.
 - **166. The sweep does not reach played states** (K171). The sweep opens each screen at the start of a state; faults that appear later in a match are not seen by it. Done when: the owner decides to build it.
 
@@ -110,6 +109,9 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 
 ## Part two — closed
 
+- **162. `.sk-result` broke game names mid-word** (Cases, kit v0.60.5). Closed by v0.64.0: the result wraps
+  at spaces (`break-word`), and only a result where a word is longer than its line breaks anywhere
+  (`src/react/useLongWords.ts`, K177; `showcase/resultNames.spec.ts`).
 - **174. What the played match reports and what it misses** (Bingo planner, 2026-12-14). Closed by
   v0.64.0, piece 1: (a) findings taken while something moves are a class of their own, with pictures
   (`src/testing/playCompare.ts`, K181); (b) the comparison keys a list's finding by its row's place

@@ -58,7 +58,8 @@ describe('the result as a panel', () => {
   it('gives the panel no one-screen first part and never breaks a name inside', () => {
     expect(rule(".sk-result[data-sk-variant='panel']")).toContain('overflow-wrap: normal');
     expect(rule(".sk-result[data-sk-variant='panel'] .sk-result-first")).toContain('height: auto');
-    // The page keeps breaking anywhere rather than run wide.
-    expect(rule('.sk-result')).toContain('overflow-wrap: anywhere');
+    // A page wraps at spaces (v0.64.0, K177); where a word runs wide it breaks anywhere.
+    expect(rule('.sk-result')).toContain('overflow-wrap: break-word');
+    expect(rule('.sk-result[data-sk-wide]')).toContain('overflow-wrap: anywhere');
   });
 });

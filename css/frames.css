@@ -55,8 +55,16 @@
   display: grid;
   gap: var(--sk-space-2);
   min-width: 0;
-  overflow-wrap: anywhere;
+  /* A name moves to the next line whole: a word breaks only where it is longer than its line
+     (since v0.64.0, K177; `anywhere` before broke names in two beside other text). */
+  overflow-wrap: break-word;
   container: sk-result / inline-size;
+}
+
+/* A word longer than its line in a row or a table, which `break-word` cannot shrink: the result
+   holding it breaks anywhere (marked by src/react/useLongWords.ts). */
+.sk-result[data-sk-wide] {
+  overflow-wrap: anywhere;
 }
 
 /* Every card of the result looks alike: the first part, the middle card and "more". */

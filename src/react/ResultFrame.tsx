@@ -51,6 +51,7 @@ import { watchMore } from '../scrollMore.js';
 import { watchWholeRows } from '../wholeRows.js';
 import { useViewMarks } from './dockSight.js';
 import { useFitScale } from './useFitScale.js';
+import { useLongWords } from './useLongWords.js';
 import { usePlacingsFloor } from './usePlacingsFloor.js';
 import { useResultBox } from './useResultBox.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
@@ -182,17 +183,22 @@ export function ResultFrame(p: ResultFrameProps): ReactElement {
   const fit = useFitScale<HTMLElement>(p.game, p.signature, false, p.fit);
   // The first part is as high as the box the result scrolls in (since v0.52.1, K138).
   const box = useResultBox();
+  const words = useLongWords();
+  const fitted = p.fitted === true;
+  // The fit's ref where the frame is fitted, and the long-word watch: one function between renders.
+  const root = useCallback(
+    (result: HTMLElement | null) => {
+      if (fitted) fit.current = result;
+      return words(result);
+    },
+    [fit, fitted, words],
+  );
   // A page's headline is its h1; a panel's sits at the level the game gives it.
   const Heading = p.panel === undefined ? 'h1' : HEADINGS[p.panel.level];
   // No reveal to show: its box is not rendered, so the first part has no empty column.
   const hasReveal = p.reveal !== undefined && p.reveal !== null;
   return (
-    <section
-      ref={p.fitted === true ? fit : undefined}
-      className="sk-result"
-      {...variants(p, hasReveal)}
-      data-testid="result"
-    >
+    <section ref={root} className="sk-result" {...variants(p, hasReveal)} data-testid="result">
       <div className="sk-result-first" ref={box} data-sk-fit-fixed="" data-testid="result-first">
         <header className="sk-result-head">
           <Heading>{p.headline}</Heading>

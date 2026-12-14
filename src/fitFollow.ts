@@ -13,6 +13,9 @@
  *                 again at most three times in a row. A reason from outside, or a size that comes
  *                 later, starts the count again (since v0.60.2, K168: a box that answers the scale with
  *                 a new size every time ran a fit for 30 minutes at full CPU in Bingo's host console).
+ *                 Since v0.64.0 content that grows past its box while the box keeps its size (a later
+ *                 badge, a longer name, another digit; Bingo D) is such a change too, by the same
+ *                 rules.
  *                 A fitting runs in the next frame, never inside a size observer's own delivery, with one
  *                 exception that is no delivery: after a change of the page's content that gave the box a
  *                 new size, it runs at once (`mutated`, since v0.63.0, BACKLOG 155), before the browser
@@ -45,9 +48,12 @@ export interface Follow {
   readonly cancel: () => void;
 }
 
-export function follow(box: HTMLElement, run: () => void): Follow {
+// `over` says how much the screen's content holds past its boxes now.
+export function follow(box: HTMLElement, run: () => void, over: () => number): Follow {
   let frame = 0;
   let size = '';
+  // What spilled over when the last fitting was done: only more than that is a change.
+  let spilled = 0;
   let lastFit = 0;
   let outside = false;
   let streak = 0;
@@ -56,6 +62,7 @@ export function follow(box: HTMLElement, run: () => void): Follow {
     if (outside) streak = 0;
     run();
     size = sizeOf(box);
+    spilled = over();
     lastFit = performance.now();
     outside = false;
   };
@@ -67,11 +74,14 @@ export function follow(box: HTMLElement, run: () => void): Follow {
     cancelAnimationFrame(frame);
     fit();
   };
-  // A new size of the box: `run` says when to fit; the fit's own echoes are bounded.
+  // A new size of the box, or content that grew in it: `run` says when to fit; the fit's own echoes
+  // are bounded.
   const changed = (run: () => void): void => {
     const now = sizeOf(box);
-    if (now === size) return;
+    const spills = over();
+    if (now === size && spills <= spilled) return;
     size = now;
+    spilled = spills;
     streak = !outside && performance.now() - lastFit < OWN_MS ? streak + 1 : 0;
     if (streak <= MAX_OWN) run();
   };

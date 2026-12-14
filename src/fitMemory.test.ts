@@ -1,0 +1,145 @@
+// @vitest-environment jsdom
+/**
+ * @file   src/fitMemory.test.ts
+ * @brief  A screen fitted again is measured, not restyled: the last scale is where it starts.
+ *
+ * Responsibility: v0.64.0's refit rules (K180): where nothing became smaller and the screen still
+ *                 fits, a fitting writes neither `--fit` nor the page's value; where something shrank,
+ *                 grew, or the ceiling was raised it finds the same scale a new screen would, in few
+ *                 tries; the page's value is written only where it changes and is not taken off
+ *                 between two fits; content that grows past a box of the same size fits again.
+ * Depends on:     vitest, jsdom
+ */
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { FIT_FLOORS, settle, watchFit } from './fit.js';
+
+const { scale: FLOOR, ceiling: CEILING } = FIT_FLOORS['mini-games'];
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  document.body.replaceChildren();
+  document.documentElement.removeAttribute('style');
+});
+
+// A screen with one part of `natural` px at scale 1 that shrinks with it, in a box `room` px high.
+function screenOf(natural: number, room: number) {
+  const box = document.createElement('div');
+  const root = document.createElement('div');
+  const part = document.createElement('div');
+  part.dataset['skFitFixed'] = '';
+  part.textContent = 'content';
+  root.append(part);
+  box.append(root);
+  box.style.overflowY = 'auto';
+  document.body.append(box);
+  const size = { natural, room, spill: 0 };
+  Object.defineProperty(box, 'clientHeight', { get: () => size.room });
+  Object.defineProperty(part, 'scrollHeight', { get: () => size.spill });
+  const scaleNow = (): number => parseFloat(root.style.getPropertyValue('--fit')) || 1;
+  Object.defineProperty(part, 'offsetHeight', { get: () => size.natural * scaleNow() });
+  part.getBoundingClientRect = () => new DOMRect(0, 0, 100, size.natural * scaleNow());
+  const writes = vi.spyOn(root.style, 'setProperty');
+  // The scales `--fit` was set to since the last call.
+  const tried = (): string[] => {
+    const values = writes.mock.calls.filter(([name]) => name === '--fit').map(([, value]) => value);
+    writes.mockClear();
+    return values as string[];
+  };
+  return { box, root, part, size, tried };
+}
+
+// What a new screen of this natural height settles at.
+const fresh = (natural: number, room: number): number => {
+  const s = screenOf(natural, room);
+  return settle(s.root, s.box, FLOOR, CEILING);
+};
+
+describe('a screen fitted again starts at the last scale (v0.64.0)', () => {
+  it('writes the scale once, unchanged, where nothing on it changed', () => {
+    const s = screenOf(500, 400);
+    const scale = settle(s.root, s.box, FLOOR, CEILING);
+    s.tried();
+    expect(settle(s.root, s.box, FLOOR, CEILING)).toBe(scale);
+    // The one write is the result's own, the value the root already has: nothing is restyled.
+    expect(s.tried()).toEqual([String(scale)]);
+  });
+
+  it.each([
+    ['a part that grew', 540, 400],
+    ['a part that grew a lot', 1_200, 400],
+    ['a part that shrank', 470, 400],
+    ['a part that shrank a lot', 100, 400],
+    ['a lower box', 500, 330],
+    ['a higher box', 500, 560],
+  ])('finds what a new screen would, after %s', (_name, natural, room) => {
+    const s = screenOf(500, 400);
+    settle(s.root, s.box, FLOOR, CEILING);
+    Object.assign(s.size, { natural, room });
+    s.tried();
+    expect(settle(s.root, s.box, FLOOR, CEILING)).toBe(fresh(natural, room));
+  });
+
+  it('tries few scales where the parts shrink with the scale', () => {
+    const s = screenOf(500, 400);
+    settle(s.root, s.box, FLOOR, CEILING);
+    s.size.natural = 540;
+    s.tried();
+    settle(s.root, s.box, FLOOR, CEILING);
+    // Two tries around the predicted scale and the result, at most.
+    expect(s.tried().length).toBeLessThanOrEqual(3);
+  });
+
+  it('searches again where the last fitting stopped at a lower ceiling', () => {
+    const s = screenOf(200, 400);
+    expect(settle(s.root, s.box, FLOOR)).toBe(1);
+    expect(settle(s.root, s.box, FLOOR, CEILING)).toBe(CEILING);
+  });
+
+  it('forgets a screen that scrolled', () => {
+    const s = screenOf(2_000, 400);
+    expect(settle(s.root, s.box, FLOOR, CEILING)).toBe(FLOOR);
+    s.size.natural = 500;
+    expect(settle(s.root, s.box, FLOOR, CEILING)).toBe(fresh(500, 400));
+  });
+});
+
+describe("the page's value is written only where it changes (v0.64.0)", () => {
+  it('is 1 below scale 1, and stays on <html> between two fits of one screen', async () => {
+    const s = screenOf(500, 400);
+    s.box.getBoundingClientRect = () => new DOMRect(0, 0, window.innerWidth, window.innerHeight);
+    Object.defineProperty(s.box, 'clientWidth', { get: () => window.innerWidth });
+    const page = vi.spyOn(document.documentElement.style, 'setProperty');
+    const removed = vi.spyOn(document.documentElement.style, 'removeProperty');
+    const first = watchFit(s.root, 'mini-games');
+    first();
+    const second = watchFit(s.root, 'mini-games');
+    await Promise.resolve();
+    expect(page.mock.calls.filter(([name]) => name === '--sk-fit-page')).toEqual([
+      ['--sk-fit-page', '1'],
+    ]);
+    expect(removed).not.toHaveBeenCalled();
+    second();
+  });
+});
+
+describe('content that grows in a box of the same size fits again (v0.64.0, Bingo D)', () => {
+  it('takes a grown overflow as a change, and the same overflow only once', async () => {
+    const s = screenOf(300, 400);
+    const stop = watchFit(s.root, 'mini-games');
+    const delivered = (): Promise<unknown> => new Promise((r) => setTimeout(r, 0));
+    const change = async (text: string): Promise<string[]> => {
+      s.part.textContent = text;
+      await delivered();
+      return s.tried();
+    };
+    await delivered();
+    s.tried();
+    expect(await change('content!')).toEqual([]);
+    s.size.spill = 40;
+    expect((await change('a longer name')).length).toBeGreaterThan(0);
+    expect(await change('another longer name')).toEqual([]);
+    stop();
+  });
+});

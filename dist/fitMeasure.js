@@ -164,6 +164,24 @@ function reachDown(part, r, edge) {
     }
     return naturalBottom(part, r.top);
 }
+// The screen's fixed parts: the marked ones, else every child that is not for screen readers only
+// (a label beside the parts takes no room).
+function partsOf(root) {
+    const marked = root.querySelectorAll('[data-sk-fit-fixed]');
+    return marked.length > 0 ? [...marked] : [...root.children].filter((c) => !visuallyHidden(c));
+}
+// How much the box, the root and its parts hold past their own sizes, in px: what grows when a
+// content grows in a box that keeps its size. A box that scrolls by design holds what it holds.
+export function spilledOver(root, box) {
+    let over = 0;
+    for (const e of new Set([box, root, ...partsOf(root)])) {
+        if (/auto|scroll/.test(getComputedStyle(e).overflowY))
+            continue;
+        over += Math.max(0, e.scrollHeight - e.clientHeight - HIDDEN_OVER_PX);
+        over += Math.max(0, e.scrollWidth - e.clientWidth - HIDDEN_OVER_PX);
+    }
+    return over;
+}
 // The share of its room a measurement uses; an axis with no room never decides, but a box that has
 // collapsed around content decides: nothing fits in it.
 const share = (f) => f.room > 0 ? f.used / f.room : f.collapsed === true ? Number.POSITIVE_INFINITY : -1;
@@ -187,9 +205,7 @@ function after(style, side) {
 // How far the fixed parts reach in the box's content, from its top and left edge, and the box's
 // room: on the tighter axis.
 export function measure(root, box) {
-    const marked = root.querySelectorAll('[data-sk-fit-fixed]');
-    // A label for screen readers beside the parts takes no room either.
-    const parts = marked.length > 0 ? [...marked] : [...root.children].filter((c) => !visuallyHidden(c));
+    const parts = partsOf(root);
     const b = box.getBoundingClientRect();
     const top = b.top + box.clientTop - box.scrollTop;
     const left = b.left + box.clientLeft - box.scrollLeft;

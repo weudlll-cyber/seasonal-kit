@@ -184,12 +184,13 @@ describe('the page’s fit, for the bars beside the screen', () => {
     Object.defineProperty(box, 'clientWidth', { get: () => window.innerWidth });
   };
 
-  it('is on <html> while a screen that fills the page is fitted, and goes with it', () => {
+  it('is on <html> while a screen that fills the page is fitted, and goes with it', async () => {
     const s = screenOf(300, window.innerHeight);
     fill(s.box);
     const stop = watchFit(s.root, 'mini-games', false);
     expect(document.documentElement.style.getPropertyValue('--sk-fit-page')).toBe('1.5');
     stop();
+    await Promise.resolve();
     expect(document.documentElement.style.getPropertyValue('--sk-fit-page')).toBe('');
   });
 

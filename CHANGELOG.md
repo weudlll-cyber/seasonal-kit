@@ -21,6 +21,13 @@ applies it.
   their own NEW / GONE / STAYED. A NEW one still fails the run.
 - The comparison keys a finding in a list by the row's place, not by the name a test id carries; the
   probe's element names say the row (`{row 3}`).
+- **A screen fitted again is measured, not restyled** (K180): the search starts at the last scale, and
+  where nothing on the screen became smaller and it still fits, nothing is written and no frame is
+  lost. A new screen starts at the predicted scale. The scale at rest is the same as before.
+- `--sk-fit-page` on `<html>` is `max(1, scale)`, written only where it changes, and is not taken off
+  between two fits of one screen: a refit no longer restyles the whole page at every step.
+- Content that grows past its box while the box keeps its size (a later badge, a longer name,
+  another digit) is fitted again.
 
 ## [0.63.2] - 2026-12-14
 

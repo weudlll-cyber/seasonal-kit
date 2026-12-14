@@ -173,6 +173,16 @@ describe('twinRows', () => {
   });
 });
 
+describe('twinRows outside a panel', () => {
+  it('names a positioned row seen twice on the page itself, and no row without words', () => {
+    const found = look(
+      `<ol>${row(0, 'Anna')}<li data-box="0 20 200 20"></li></ol>` +
+        `<ol style="position: fixed">${row(100, 'Anna')}<li data-box="0 120 200 20"></li></ol>`,
+    ).twinRows;
+    expect(found).toHaveLength(1);
+  });
+});
+
 describe('a row’s place in a name', () => {
   it('is the row’s number among its list’s rows, for the row and what is in it', () => {
     document.body.innerHTML = '<ul><li>a</li><li><b class="name">Ben</b></li></ul>';

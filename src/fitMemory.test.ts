@@ -13,6 +13,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { FIT_FLOORS, settle, watchFit } from './fit.js';
+import { keep, recall } from './fitMemory.js';
 
 const { scale: FLOOR, ceiling: CEILING } = FIT_FLOORS['mini-games'];
 
@@ -102,6 +103,37 @@ describe('a screen fitted again starts at the last scale (v0.64.0)', () => {
     expect(settle(s.root, s.box, FLOOR, CEILING)).toBe(FLOOR);
     s.size.natural = 500;
     expect(settle(s.root, s.box, FLOOR, CEILING)).toBe(fresh(500, 400));
+  });
+});
+
+describe('what a fitting leaves to the next one (v0.64.0)', () => {
+  const kept = () => {
+    const s = screenOf(500, 400);
+    s.root.style.setProperty('--fit', '1');
+    keep(s.root, s.box, { scale: 1, used: 300, ceiling: CEILING });
+    return s;
+  };
+
+  it('is nothing for another box, or where something else wrote the scale', () => {
+    const s = kept();
+    expect(recall(s.root, s.box)?.scale).toBe(1);
+    expect(recall(s.root, document.createElement('div'))).toBeNull();
+    s.root.style.setProperty('--fit', '0.9');
+    expect(recall(s.root, s.box)).toBeNull();
+  });
+
+  it('does not hold once an element is gone, and takes no note of one in a scrolling box', () => {
+    const s = screenOf(500, 400);
+    const list = document.createElement('div');
+    list.style.overflowY = 'auto';
+    const extra = document.createElement('p');
+    s.root.append(list, extra);
+    s.root.style.setProperty('--fit', '1');
+    keep(s.root, s.box, { scale: 1, used: 300, ceiling: CEILING });
+    list.append(document.createElement('p'));
+    expect(recall(s.root, s.box)?.holds(300, CEILING)).toBe(true);
+    extra.remove();
+    expect(recall(s.root, s.box)?.holds(300, CEILING)).toBe(false);
   });
 });
 

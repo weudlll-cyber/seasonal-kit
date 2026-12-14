@@ -265,16 +265,18 @@ describe('playMatch and another session (K178)', () => {
     expect(result.folder).toBe(join(base, 'own'));
   });
 
-  it('refuses a spec on another port, and a script of another game, before anything opens', async () => {
+  it('refuses a spec on another port before anything opens', async () => {
     const log: string[] = [];
     const context = { baseURL: 'http://127.0.0.1:4400' };
     await expect(playMatch(fakeBrowser(log), script(log), { context })).rejects.toThrow(
       'fixed port is 4317',
     );
-    await expect(playMatch(fakeBrowser(log), { ...script(log), game: 'other' })).rejects.toThrow(
-      'config is demo',
-    );
     expect(log).toEqual([]);
+  });
+
+  it('asks the server for the repository’s game, a script naming one of its matches or not', async () => {
+    const match = { ...script([]), game: 'safecracker' };
+    await expect(playMatch(fakeBrowser([]), match, { timing })).resolves.toBeDefined();
   });
 
   it('measures nothing where the server is another game’s or commit’s', async () => {

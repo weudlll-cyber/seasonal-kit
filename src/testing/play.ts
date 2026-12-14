@@ -140,10 +140,11 @@ interface Opened {
 async function openAll(
   browser: Browser,
   script: PlayScript,
-  options: PlayOptions,
+  options: PlayOptions & { readonly config: GameConfig },
   contexts: BrowserContext[],
 ): Promise<Opened> {
-  const under = { game: script.game, commit: headCommit() };
+  // The badge names the repository's game; a script may name one of its matches (Mini Games).
+  const under = { game: options.config.game, commit: headCommit() };
   const windows = options.windows ?? playWindows(env('SK_PLAY_SET') ?? 'day', env('SK_PLAY_PART'));
   const opened: Opened = { viewers: [], pages: {} };
   for (const window of windows) {
@@ -196,11 +197,8 @@ export async function playMatch(
     throw new Error('a play script names at least one role and one phase');
   }
   const config = options.config ?? gameConfig();
-  if (config.game !== script.game) {
-    throw new Error(`the play script is ${script.game}'s, the game's config is ${config.game}'s`);
-  }
   const baseURL = baseUrlOf(config, options.context?.baseURL);
-  const at = { ...options, context: { ...options.context, baseURL } };
+  const at = { ...options, config, context: { ...options.context, baseURL } };
   const folder = playFolder(script.game, options.out ?? env('SK_PLAY_OUT') ?? config.folder);
   const contexts: BrowserContext[] = [];
   try {

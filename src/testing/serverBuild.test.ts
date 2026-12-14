@@ -43,7 +43,28 @@ describe('buildStamp', () => {
   });
 });
 
+// A page whose evaluate runs the function on a document with this head.
+const pageWith = (head: string): Page => {
+  const document = {
+    querySelector: (selector: string) =>
+      head !== '' && selector === 'meta[name="sk-build"]' ? { getAttribute: () => head } : null,
+  };
+  return {
+    evaluate: (read: (name: string) => unknown, name: string) => {
+      vi.stubGlobal('document', document);
+      const content = read(name);
+      vi.unstubAllGlobals();
+      return Promise.resolve(content);
+    },
+  } as unknown as Page;
+};
+
 describe('checkServerBuild', () => {
+  it('reads the badge out of the page’s head', async () => {
+    await expect(checkServerBuild(pageWith(stamped('demo')), expected)).resolves.toBeUndefined();
+    await expect(checkServerBuild(pageWith(''), expected)).rejects.toThrow('no build badge');
+  });
+
   it('passes the game and commit under test', async () => {
     await expect(checkServerBuild(served(stamped('demo')), expected)).resolves.toBeUndefined();
   });

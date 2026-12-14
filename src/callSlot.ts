@@ -16,8 +16,8 @@
  *                 - phone collapsed: full width × 48, the audio strip above the chat bar;
  *                 - phone expanded: full width at 16:9.
  *                 A size of null means "from the layout": the full width, or the height that
- *                 16:9 gives it. The CSS applies the same numbers (the low window by a media
- *                 query); tests/call-css.test.ts keeps the two equal.
+ *                 16:9 gives it. The CSS applies the same numbers (the low window by the mark
+ *                 `data-sk-low-strip`, ./viewMarks); tests/call-css.test.ts keeps the two equal.
  * Source:         new for the kit; the numbers are the website's contract, which takes them from
  *                 seasonal-mini-games apps/web/src/match/chatDock.css at 866df03 (its strip, the
  *                 reference layout).

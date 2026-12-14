@@ -53,6 +53,12 @@ describe('gameConfig', () => {
     expect(() => gameConfig(repo)).toThrow('needs "seasonalKit"');
   });
 
+  it('reads the package.json where the variable is not there at all', () => {
+    vi.stubEnv('SK_GAME_CONFIG', undefined);
+    write({ game: 'bingo', port: 5392, folder: repo });
+    expect(gameConfig(repo).folder).toBe(repo);
+  });
+
   it('takes SK_GAME_CONFIG where it is set', () => {
     vi.stubEnv('SK_GAME_CONFIG', JSON.stringify({ game: 'cases', port: 5480, folder: repo }));
     expect(gameConfig(repo)).toEqual({ game: 'cases', port: 5480, folder: repo });
@@ -64,6 +70,7 @@ describe('baseUrlOf', () => {
 
   it('is the game’s port, or the spec’s address on that port', () => {
     expect(baseUrlOf(config, undefined)).toBe('http://127.0.0.1:5392');
+    expect(baseUrlOf(config, '')).toBe('http://127.0.0.1:5392');
     expect(baseUrlOf(config, 'http://localhost:5392/games/bingo/')).toBe(
       'http://localhost:5392/games/bingo/',
     );

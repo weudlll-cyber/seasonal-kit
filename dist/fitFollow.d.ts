@@ -22,6 +22,11 @@
  *                 paints, so a box that shrinks because a part appeared beside it is never shown with the
  *                 screen over it. The next frame came too late: the over screen stayed painted for as long
  *                 as the fitting took.
+ *                 Since v0.64.0 (BACKLOG 161) a fitting for a reason from outside is followed by one more
+ *                 look a moment later: a game renders its new layout a task after a resize, and content
+ *                 that became smaller in a box of the same size is no notification at all, so the scale
+ *                 found for the old layout stayed. A look that finds nothing smaller writes nothing
+ *                 (./fitMemory).
  * Source:         new in the kit (K168, Bingo §27), moved out of ./fit `watchFit`.
  */
 export interface Follow {

@@ -73,6 +73,9 @@ Migration: a game that gives `.sk-docked-main` the class `sk-scroll-box`, `useSc
 - **A change of the browser's font size reaches the whole kit** (audit F8). The reserved space for
   the chat to come, the call slot's low form and the header's fold heard a resize only; they now
   follow the same notice as the page's marks.
+- **A fit is no longer stale after a window resize** (BACKLOG 161). The screen was fitted before the
+  game had rendered its layout for the new window, and smaller content in a box of the same size asked
+  for nothing. A fit for a resize, a font or a view now looks once more 300 ms later.
 
 ## [0.63.2] - 2026-12-14
 

@@ -23,7 +23,6 @@ rests** until Bingo, Mini Games and Cases have adopted v0.63.2, except for a def
 - 157\. A pinned-row slot in the scroll box (`docs/notes/strip-room.md`; until then Mini Games pins at the top edge, Bingo fixes its own pin): done when the owner decides to build it.
 - 158\. Fit: a refit costs about 300-600 ms of style work (Bingo 4399db7), stalling the drum's rAF loop and CSS animations during the ball draw: done when a signature change during the draw costs no drum frame.
 - 160\. Fit: a docked main box over by a few px gets its 22 px strip and scrolls more (Bingo, K170 by design): done when the owner decides or no such box is left.
-- 161\. Fit: stale after a window resize, seen once at 1280 x 630 @ 1.5 (Bingo owner-view scenario), not reproduced: done when reproduced and fixed, or not seen for a release.
 - 163\. Wish: at a 32 px root on a 320 px window `.sk-result-more`'s padding leaves 158 px of list and Cases' stage area is 93-125 px high at 320 x 568: done when the owner decides the padding there.
 - 166\. The sweep does not reach played states: done when the owner decides to build it.
 - 168\. In a list with a sticky row, rows arriving above the reader move the list: done when the owner decides.

@@ -22,6 +22,11 @@
  *                 paints, so a box that shrinks because a part appeared beside it is never shown with the
  *                 screen over it. The next frame came too late: the over screen stayed painted for as long
  *                 as the fitting took.
+ *                 Since v0.64.0 (BACKLOG 161) a fitting for a reason from outside is followed by one more
+ *                 look a moment later: a game renders its new layout a task after a resize, and content
+ *                 that became smaller in a box of the same size is no notification at all, so the scale
+ *                 found for the old layout stayed. A look that finds nothing smaller writes nothing
+ *                 (./fitMemory).
  * Source:         new in the kit (K168, Bingo §27), moved out of ./fit `watchFit`.
  */
 
@@ -29,6 +34,8 @@
 // size still counts as its echo.
 const MAX_OWN = 3;
 const OWN_MS = 1000;
+// How long after a fitting for a reason from outside the one more look comes.
+const AGAIN_MS = 300;
 
 const sizeOf = (box: HTMLElement): string =>
   `${String(box.clientWidth)}x${String(box.clientHeight)}`;
@@ -44,27 +51,51 @@ export interface Follow {
   readonly mutated: () => void;
   // The visual viewport changed: the box's size, if changed, is a reason from outside.
   readonly viewport: () => void;
-  // Drop a fitting waiting for the next frame.
+  // Drop a fitting waiting for the next frame, and the look after one.
   readonly cancel: () => void;
+}
+
+// Running a fitting and noting what it left behind.
+function fitter(box: HTMLElement, run: () => void, over: () => number) {
+  // The box's size, what spilled over (only more than that is a change) and when.
+  const last = { size: '', spilled: 0, at: 0 };
+  let again: ReturnType<typeof setTimeout> | undefined;
+  const once = (): void => {
+    run();
+    last.size = sizeOf(box);
+    last.spilled = over();
+    last.at = performance.now();
+  };
+  return {
+    last,
+    // A fitting for a reason from outside is looked at once more when what answers that reason has
+    // had its turn.
+    fit: (outside: boolean): void => {
+      if (outside) {
+        clearTimeout(again);
+        again = setTimeout(once, AGAIN_MS);
+      }
+      once();
+    },
+    cancel: (): void => {
+      clearTimeout(again);
+    },
+  };
 }
 
 // `over` says how much the screen's content holds past its boxes now.
 export function follow(box: HTMLElement, run: () => void, over: () => number): Follow {
+  const fitted = fitter(box, run, over);
+  const { last } = fitted;
   let frame = 0;
-  let size = '';
-  // What spilled over when the last fitting was done: only more than that is a change.
-  let spilled = 0;
-  let lastFit = 0;
   let outside = false;
   let streak = 0;
   const fit = (): void => {
-    // A fitting for a reason from outside starts the count of echoes again.
+    // A reason from outside starts the count of echoes again.
     if (outside) streak = 0;
-    run();
-    size = sizeOf(box);
-    spilled = over();
-    lastFit = performance.now();
+    const asked = outside;
     outside = false;
+    fitted.fit(asked);
   };
   const later = (): void => {
     cancelAnimationFrame(frame);
@@ -79,10 +110,10 @@ export function follow(box: HTMLElement, run: () => void, over: () => number): F
   const changed = (run: () => void): void => {
     const now = sizeOf(box);
     const spills = over();
-    if (now === size && spills <= spilled) return;
-    size = now;
-    spilled = spills;
-    streak = !outside && performance.now() - lastFit < OWN_MS ? streak + 1 : 0;
+    if (now === last.size && spills <= last.spilled) return;
+    last.size = now;
+    last.spilled = spills;
+    streak = !outside && performance.now() - last.at < OWN_MS ? streak + 1 : 0;
     if (streak <= MAX_OWN) run();
   };
   const resized = (): void => {
@@ -99,11 +130,12 @@ export function follow(box: HTMLElement, run: () => void, over: () => number): F
       changed(atOnce);
     },
     viewport: () => {
-      if (sizeOf(box) !== size) outside = true;
+      if (sizeOf(box) !== last.size) outside = true;
       resized();
     },
     cancel: () => {
       cancelAnimationFrame(frame);
+      fitted.cancel();
     },
   };
 }

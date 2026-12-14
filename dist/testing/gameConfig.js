@@ -1,7 +1,8 @@
 /**
  * @file   src/testing/gameConfig.ts
  * @brief  A game's own fixed preview port and folder on the machine, so that two sessions never
- *         collide (owner rule of 2026-12-14, K178); sk-play, sk-compare and sk-preview read it.
+ *         collide (owner rule of 2026-12-14, K178); sk-play and sk-compare read it. Its port is the
+ *         game server under test; sk-preview is a second server and takes its own by --port.
  *
  * Responsibility: `gameConfig(repo)` reads `"seasonalKit": { "game", "port", "folder" }` from the
  *                 game's package.json and refuses a game that has none: there is no shared default

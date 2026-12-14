@@ -1407,11 +1407,18 @@ Bingo: the arena and the host console took different values in the two runs (are
 0.66-1.25 at 1279 x 663, 0.66-1.29 against 0.60-1.25 at 1280 x 630), with no box over in any of them; the states
 differ, so they are not compared.
 
+## v0.63.2 for the games (2026-12-14, K178, K179)
+
+The games adopt **v0.63.2 in place of v0.63.1**. What a game sets for sk-play and sk-compare is in the
+next section, unchanged. `sk-preview` takes its port by `--port` again, with no default: a game that
+starts it with `--port` changes nothing in its script; one that relied on the default 4400 names a port.
+The port is the preview's own, never the one in the game's `"seasonalKit"` entry.
+
 ## v0.63.1 sessions and names (2026-12-14, K177, K178): what each game sets
 
-Each game that runs sk-play, sk-compare or sk-preview adds to its `package.json`, and to its Vite config
+Each game that runs sk-play or sk-compare adds to its `package.json`, and to its Vite config
 `buildStamp('<game>')` from `@seasonal/kit/vite` (HANDBOOK "Ports and folders of a game"). Without them
-the tools stop and say so (sk-preview needs the entry only, no stamp, and takes no `--port` any more). The ports below are the ones the games' own test configs use today.
+both tools stop and say so. Adopt v0.63.2, not v0.63.1 (section above). The ports below are the ones the games' own test configs use today.
 
 | Game       | `"seasonalKit"`                                                               | Besides                                                                                               |
 | ---------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |

@@ -312,9 +312,11 @@ port and folder**, and there is no shared default:
 "seasonalKit": { "game": "bingo", "port": 5392, "folder": "SeasonalPlay/bingo" }
 ```
 
+- The port is the **game server under test** (sk-play, sk-compare). `sk-preview` is a second server
+  in front of a game, so it does not read this entry: it takes a port of its own by `--port`, never
+  the same one (since v0.63.2; OPERATIONS "The local website-mode preview").
 - It stands in the game's `package.json`. `folder` is relative to the home folder (Windows) or the
-  temp folder, or absolute. sk-play writes there; sk-compare into `<folder>-compare`; sk-preview
-  listens on the port and writes nothing.
+  temp folder, or absolute. sk-play writes there; sk-compare into `<folder>-compare`.
 - The game's own Playwright config starts its server on that port; a play spec that opens another
   port is refused. A second session of the same game gets a clone with its own entry.
 - Its Vite config has `buildStamp('<game>')` (from `@seasonal/kit/vite`): the server's **build

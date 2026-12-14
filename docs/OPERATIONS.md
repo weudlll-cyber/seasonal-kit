@@ -750,11 +750,11 @@ Website-mode parts (the back link, the step badges, the header, the shared call'
 behind the website. `sk-preview` puts the kit's stand-in website in front of a game's running dev
 server, on this computer only, with test members signed in, so the owner can look before a merge.
 
-Each game uses a port of its own: since v0.63.1 (K178) the preview listens on the port of the game's
-`"seasonalKit"` entry in its `package.json` (HANDBOOK "Ports and folders of a game"), the same one
-sk-play and sk-compare take, with no default and no `--port`. So two games' previews run side by side
-and a browser keeps each game's sign-in apart. The game's public address names the same port. Run the
-command in the game's folder.
+Each game uses a port of its own (`--port`, in its [ADOPTION.md](ADOPTION.md) section: Mini Games
+4410, Cases 4420, Seasonal Party 4430, Bingo 4490), so two previews run side by side and a browser
+keeps each game's sign-in apart. The game's public address names the same port. `--port` is required
+(since v0.63.2): the preview is a second server, so its port is not the one of the game's
+`"seasonalKit"` entry, which is the game server under test (sk-play, sk-compare).
 
 1. Choose a secret for the preview (any 32 letters or more, never the server's) and set it in the
    shell's variable the game reads it from.
@@ -764,7 +764,8 @@ command in the game's folder.
 
    ```sh
    pnpm exec sk-preview --slug <game> --app http://127.0.0.1:<the game's port> \
-     --secret-header <the game's proxy header> --secret-env <that variable>
+     --secret-header <the game's proxy header> --secret-env <that variable> \
+     --port <the game's preview port>
    ```
 
 4. It prints the address to open and the members (below). Ctrl+C stops it.
@@ -812,13 +813,13 @@ at the start) signs only them in with no frame.
 **What it prints** (since v0.49.1; `startPreview` says it too, to stdout or to the `say` it is
 given, so a game's own script shows the same): the address to open, one line per member (name,
 role, `may host`, the address that signs only that member in) and the second-window sentence. An
-example with the default members (the port is the entry's; no secret is ever printed):
+example with the default members (the port is the one given; no secret is ever printed):
 
 ```text
-Open: http://127.0.0.1:<own-port>/preview/
-  Preview Host (member, may host): http://127.0.0.1:<own-port>/login?next=%2Fgames%2Fgame%2Fauth%2Fwebsite&as=1001
-  Preview Player (member): http://127.0.0.1:<own-port>/login?next=%2Fgames%2Fgame%2Fauth%2Fwebsite&as=1002
-  Preview Tester (member, tester): http://127.0.0.1:<own-port>/login?next=%2Fgames%2Fgame%2Fauth%2Fwebsite&as=1003
+Open: http://127.0.0.1:4410/preview/
+  Preview Host (member, may host): http://127.0.0.1:4410/login?next=%2Fgames%2Fgame%2Fauth%2Fwebsite&as=1001
+  Preview Player (member): http://127.0.0.1:4410/login?next=%2Fgames%2Fgame%2Fauth%2Fwebsite&as=1002
+  Preview Tester (member, tester): http://127.0.0.1:4410/login?next=%2Fgames%2Fgame%2Fauth%2Fwebsite&as=1003
 A second member needs a second window, a private one or another browser profile.
 ```
 

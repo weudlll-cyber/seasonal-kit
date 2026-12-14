@@ -4,8 +4,7 @@
  *         the game, the call's stand-in, and a clean stop (K124).
  *
  * Responsibility: wrong or missing options are refused with a sentence and nothing starts, the
- *                 secret never printed; the port is the game's own entry's, with no default
- *                 and no option (K178); the members are the two defaults, the ones named, or the
+ *                 secret never printed; the port has no default; the members are the two defaults, the ones named, or the
  *                 one `--role` and `--can-host` describe; a single member's address signs them in
  *                 and leads to the game's website sign-in, which receives the member's identity
  *                 and the secret and no e-mail address; with several the address is the switch
@@ -13,16 +12,13 @@
  *                 ./standInSwitch.test); the shared view says a live call; the command says what to
  *                 open, refuses a taken port and closes when stopped. The game is a tiny local
  *                 server.
- * Depends on:     vitest, node:http, node:fs
+ * Depends on:     vitest, node:http
  * Source:         new in the kit.
  */
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import http, { type IncomingHttpHeaders } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_MEMBERS, previewSettings, runPreview, startPreview } from './preview.js';
 
@@ -61,23 +57,12 @@ const args = (more: Record<string, string> = {}): string[] =>
     app: appAddress,
     'secret-header': 'X-Smg-Proxy-Secret',
     'secret-env': 'GAME_SECRET',
+    port: '4410',
     ...more,
   }).flatMap(([name, value]) => [`--${name}`, value]);
 
-// The game's own entry, as its package.json would hold it.
-const entry = (port: number) => ({ game: 'mini-games', port, folder: 'preview-test' });
-const useEntry = (port: number): void => {
-  vi.stubEnv('SK_GAME_CONFIG', JSON.stringify(entry(port)));
-};
-beforeEach(() => {
-  useEntry(4410);
-});
-afterAll(() => {
-  vi.unstubAllEnvs();
-});
-
 describe('previewSettings', () => {
-  it('reads the options, with the entry’s port and a host, a player and a tester by default', () => {
+  it('reads the options, with a host, a player and a tester by default', () => {
     expect(previewSettings(args(), env)).toMatchObject({
       slug: 'mini-games',
       app: appAddress,
@@ -87,6 +72,11 @@ describe('previewSettings', () => {
     });
     expect(DEFAULT_MEMBERS.map((m) => m.canHost)).toEqual([true, false, false]);
     expect(DEFAULT_MEMBERS.map((m) => m.canTest === true)).toEqual([false, false, true]);
+  });
+
+  it('has no default port: without --port it stops and names the option', () => {
+    const without = args().filter((word) => word !== '--port' && word !== '4410');
+    expect(() => previewSettings(without, env)).toThrow('--port is needed');
   });
 
   it('keeps the one member of --role and --can-host, as before v0.46.0', () => {
@@ -112,7 +102,7 @@ describe('previewSettings', () => {
     [{ app: 'https://example.org' }, /--app is the game on this computer/],
     [{ 'secret-header': 'a b' }, /--secret-header/],
     [{ 'secret-env': 'NOT_SET' }, /--secret-env names a variable that is set: NOT_SET/],
-    [{ port: '4400' }, /Unknown option '--port'/],
+    [{ port: '99999' }, /--port/],
     [{ role: 'owner' }, /--role/],
     [{ member: 'Ann' }, /--member is <name>:<role>/],
     [{ member: 'Ann:owner' }, /--member is <name>:<role>/],
@@ -125,27 +115,11 @@ describe('previewSettings', () => {
   });
 });
 
-describe('the preview’s port (K178)', () => {
-  it('takes the port from the game’s package.json, and has no default without the entry', () => {
-    vi.stubEnv('SK_GAME_CONFIG', '');
-    const repo = mkdtempSync(join(tmpdir(), 'sk-preview-'));
-    const write = (pkg: object): void => {
-      writeFileSync(join(repo, 'package.json'), JSON.stringify(pkg));
-    };
-    write({ seasonalKit: entry(5392) });
-    expect(previewSettings(args(), env, repo).port).toBe(5392);
-    write({});
-    expect(() => previewSettings(args(), env, repo)).toThrow('needs "seasonalKit"');
-    rmSync(repo, { recursive: true });
-  });
-});
-
 describe('startPreview', () => {
   it('signs one test member in at the game through its one address, and stops', async () => {
     const port = await freePort();
-    useEntry(port);
     const preview = await startPreview(
-      previewSettings(args({ role: 'member' }), env),
+      previewSettings(args({ port: String(port), role: 'member' }), env),
       () => undefined,
     );
     // The one address is the switch page, one member too (since v0.53.0); the member's own address signs in.
@@ -176,8 +150,10 @@ describe('startPreview', () => {
 describe('startPreview with several members', () => {
   it('opens the switch page and gives each member an address that signs only them in', async () => {
     const port = await freePort();
-    useEntry(port);
-    const preview = await startPreview(previewSettings(args(), env), () => undefined);
+    const preview = await startPreview(
+      previewSettings(args({ port: String(port) }), env),
+      () => undefined,
+    );
     expect(preview.address).toBe(`http://127.0.0.1:${String(port)}/preview/`);
     expect(preview.memberAddresses.map((m) => m.name)).toEqual([
       'Preview Host',
@@ -203,8 +179,9 @@ describe('what startPreview says (v0.49.1)', () => {
   it('names the address, each member with role and host flag, and the second window', async () => {
     const said: string[] = [];
     const port = await freePort();
-    useEntry(port);
-    const preview = await startPreview(previewSettings(args(), env), (line) => said.push(line));
+    const preview = await startPreview(previewSettings(args({ port: String(port) }), env), (line) =>
+      said.push(line),
+    );
     const base = `http://127.0.0.1:${String(port)}`;
     expect(said[0]).toBe(`Open: ${base}/preview/`);
     expect(said[1]).toMatch(/^ {2}Preview Host \(member, may host\): http:\/\/127\.0\.0\.1:/);
@@ -222,8 +199,9 @@ describe('what startPreview says (v0.49.1)', () => {
       return true;
     });
     const port = await freePort();
-    useEntry(port);
-    const preview = await startPreview(previewSettings(args({ role: 'admin' }), env));
+    const preview = await startPreview(
+      previewSettings(args({ port: String(port), role: 'admin' }), env),
+    );
     write.mockRestore();
     expect(written).toHaveLength(2);
     expect(written[1]).toMatch(/^ {2}Preview Member \(admin\): /);
@@ -253,15 +231,14 @@ describe('runPreview', () => {
   };
 
   it('says what to open, never the secret, and stops when told', async () => {
-    const port = await freePort();
-    useEntry(port);
-    const first = await run(args());
+    const port = String(await freePort());
+    const first = await run(args({ port }));
     expect(first.status).toBe(0);
-    expect(first.said[0]).toBe(`Open: http://127.0.0.1:${String(port)}/preview/`);
+    expect(first.said[0]).toBe(`Open: http://127.0.0.1:${port}/preview/`);
     expect(first.said.join('\n')).toContain('  Preview Player (member): http://127.0.0.1');
     expect(first.said.join('\n')).not.toContain(SECRET);
     // The port is taken: the second start says so and starts nothing.
-    const second = await run(args());
+    const second = await run(args({ port }));
     expect([second.status, second.stops]).toEqual([1, []]);
     expect(second.said[0]).toContain('EADDRINUSE');
     await first.stops[0]?.();
@@ -302,9 +279,8 @@ describe('test rounds (v0.50.0, K139)', () => {
       [['--testers-only'], 'true'],
     ] as const) {
       const port = await freePort();
-      useEntry(port);
       const preview = await startPreview(
-        previewSettings([...args(), ...flag], env),
+        previewSettings([...args({ port: String(port) }), ...flag], env),
         () => undefined,
       );
       seen = [];

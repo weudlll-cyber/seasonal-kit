@@ -27,3 +27,5 @@ The size and layout freeze of 2026-12-09 ended with v0.63.0 (K176). Wishes wait 
 - 163\. Wish: at a 32 px root on a 320 px window `.sk-result-more`'s padding leaves 158 px of list and Cases' stage area is 93-125 px high at 320 x 568: done when the owner decides the padding there.
 - 166\. The sweep does not reach played states: done when the owner decides to build it.
 - 168\. In a list with a sticky row, rows arriving above the reader move the list: done when the owner decides.
+- 171\. Probe: some slices of a pass are still over 50 ms in a played match: done when none is, or the cause is shown to be the game's.
+- v0.63.1 (K177, K178) waits on `fix/v0.63.1` (PR #175) for the planner: it changes what a player sees ([MORNING-2026-12-14.md](MORNING-2026-12-14.md)).

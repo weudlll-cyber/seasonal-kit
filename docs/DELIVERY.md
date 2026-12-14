@@ -1423,7 +1423,32 @@ Mini Games' play opens the site on its preview website (`http://127.0.0.1:4410`)
 game's page there must send the `sk-build` tag (the built game page carries it with the stamp).
 
 The name rule changes what a player sees only with a long name: the closed chat bar and a plain
-list's row. A game's own lists keep the rule itself (HANDBOOK "A player's name").
+list's row. A game's own lists keep the rule itself (HANDBOOK "A player's name"). Seen in the gate:
+Bingo's two card headings at 390 x 844 cut a name to "Dem…", which the rule forbids.
+
+**The release gate** (K172): scratch clones of Bingo (`fix/kit-0.57.1` 97d7856), Mini Games
+(`fix/scene-faults` 341ef6d8) and Cases (`kit/v0.44-adoption` 265a11e), each game's own demo match, all roles,
+at the three windows, once on v0.63.0 and once on the branch (on Windows, 2026-12-14, 39-86 % load while the
+games' own night runs used the machine).
+
+| Game                       | NEW | GONE | STAYED | Longest slice over 50 ms: passes, worst (v0.63.0 to the branch) |
+| -------------------------- | --: | ---: | -----: | --------------------------------------------------------------- |
+| Bingo                      |   5 |   17 |     72 | 13 of 912, 92 ms to 6 of 984, 87 ms                             |
+| Mini Games, the five games |   2 |    5 |    346 | 56 of 1404, 562 ms to 57 of 1572, 534 ms                        |
+| Cases                      |   0 |    0 |     45 | 12 of 192, 291 ms to 11 of 192, 243 ms                          |
+
+A second branch run at a lower starting load (39-67 %): Bingo 9 of 912, worst 185 ms; Mini Games 65 of 1968,
+worst 2243 ms. **The goal of no slice over 50 ms is not met** (BACKLOG 171).
+
+The NEW findings, by cause:
+
+- **Bingo, 5** (standings at 390 x 844 and the pinned own row's link while moving): not from the branch. Bingo
+  uses neither part whose look changed (no `ChatDock`, no `.sk-plain-list`). The second branch run differed from
+  the first by 27 new findings on the same code, so two demo matches do not show the same states. That run also
+  found the host console cut on the right while paused between rounds (1280 x 630 and 1279 x 663); the v0.63.0
+  run had no pause, and whose fault it is was not analysed.
+- **Mini Games, 2** (Safecracker: the player's round view scrolls in a 6-digit round): not from the branch. The
+  v0.63.0 run has the same two findings for the host and the watching player.
 
 ## v0.63.0, with pnpm and npm (2026-12-13, the release's own branch)
 

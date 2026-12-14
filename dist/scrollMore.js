@@ -26,11 +26,13 @@
  *                 container, a scrolling ancestor or the window), `seen` while it shows, so ../css/scroll-box.css draws
  *                 the words (out of flow, on that edge) only where the edge is: one IntersectionObserver.
  *                 Which box takes the kit's least height (`data-sk-floor`, since v0.63.0) is ./scrollFloor.
- * Depends on:     ./react/scrollingMark, ./scrollFloor
+ *                 Since v0.64.0 it looks again in the same step as a fit (./refit).
+ * Depends on:     ./react/scrollingMark, ./refit, ./scrollFloor
  * Source:         seasonal-bingo-royale apps/web/src/useScrollHint.ts at 829864a, moved out of
  *                 ./react/useScrollHint.
  */
 import { clearScrolling, markScrolling } from './react/scrollingMark.js';
+import { afterFit } from './refit.js';
 import { floorIsOff, keepFloor } from './scrollFloor.js';
 // Less than a pixel of rounding is not "more".
 const hasMore = (box) => box.scrollHeight - box.scrollTop - box.clientHeight > 1;
@@ -95,13 +97,16 @@ function writeScrolls(box) {
     if (box.dataset['skFloor'] !== floor)
         box.dataset['skScrolls'] = String(scrolls());
 }
-// The box's content changes size inside a box that keeps its own.
+// The box's content changes size inside a box that keeps its own. By their outer size, which is
+// what the box's scroll height follows: a child that is a list box cut to whole rows changes its
+// inside only, inside this observer's delivery (./wholeRows).
 function observeContent(watch, box, deep) {
+    const outer = { box: 'border-box' };
     for (const child of box.children) {
-        watch.observe(child);
+        watch.observe(child, outer);
         if (deep)
             for (const inner of child.children)
-                watch.observe(inner);
+                watch.observe(inner, outer);
     }
 }
 // `deep`: the children's children are followed too (since v0.64.0), for a box whose child keeps
@@ -134,7 +139,8 @@ export function watchMore(box, onChange, deep = false) {
     const watch = new ResizeObserver(() => {
         mark(true);
     });
-    watch.observe(box);
+    // The outer size: the strip and a whole-row cut change only the inside.
+    watch.observe(box, { box: 'border-box' });
     observeContent(watch, box, deep);
     // Content that arrives without the box or a watched child changing its size.
     const arrivals = new MutationObserver(() => {
@@ -150,8 +156,10 @@ export function watchMore(box, onChange, deep = false) {
     box.addEventListener('scroll', onScroll, { passive: true });
     mark(false);
     const stopEdge = watchEdge(box);
+    const stopRefit = afterFit(box, mark.bind(null, false));
     return () => {
         stopped = true;
+        stopRefit();
         stopEdge();
         arrivals.disconnect();
         watch.disconnect();

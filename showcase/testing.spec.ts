@@ -184,6 +184,7 @@ const asOneScript = (file: string): string =>
 const FIT_MODULES = [
   'dist/react/scrollingMark.js',
   'dist/scrollFloor.js',
+  'dist/refit.js',
   'dist/scrollMore.js',
   'dist/fitScroll.js',
   'dist/fitPage.js',

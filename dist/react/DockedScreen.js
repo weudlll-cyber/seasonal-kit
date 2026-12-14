@@ -29,7 +29,7 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  *                 (`useVisibleHeight` set the app's #root height; here a custom property the
  *                 game's root reads).
  */
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef } from 'react';
 import { ChatDock } from './ChatDock.js';
 import { DockHandOver } from './dockHandOver.js';
 import { useDockView } from './dockSight.js';
@@ -66,7 +66,7 @@ export function DockedScreen(p) {
     // access), and marked for "More below" while more lies under its edge (since v0.64.0).
     const main = useRef(null);
     useScrollTabStop(main);
-    useEffect(() => (main.current === null ? undefined : watchMore(main.current, undefined, true)), []);
+    useLayoutEffect(() => (main.current === null ? undefined : watchMore(main.current, undefined, true)), []);
     // Narrowed here: what is left is the dock's own props (and `withoutChat`, which it ignores).
     const dock = p.withoutChat === true ? null : _jsx(ChatDock, { ...p, phone: view === 'phone' });
     return (_jsx(DockHandOver.Provider, { value: openChat, children: _jsxs("div", { className: "sk-docked", "data-sk-view": view, "data-testid": "docked-screen", children: [_jsx("div", { ref: main, className: "sk-docked-main sk-scroll-box", role: "group", "aria-labelledby": name, children: p.children }), _jsx("span", { id: name, hidden: true, children: "Game screen" }), dock] }) }));

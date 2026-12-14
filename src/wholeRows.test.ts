@@ -4,7 +4,8 @@
  * @brief  The whole-rows watcher on a box (v0.62.0, K173).
  *
  * Responsibility: `watchWholeRows` cuts a scrolling box to whole rows by writing `--sk-scroll-cut` only, never a
- *                 height; writes in a frame and never inside an observer's delivery; cuts again after a resize
+ *                 height; writes the first cut at once (v0.64.0), the later ones in a frame and never
+ *                 inside a size observer's delivery; cuts again after a resize
  *                 and new rows; leaves a box that does not scroll alone; moves a cut top row away when a scroll
  *                 rests (`scrollend`, or a quiet moment without it); finds rows in lists, tables and card
  *                 grids, sticky pins included; observes the box's outer size, which the cut does not change.
@@ -15,6 +16,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { refitted } from './refit.js';
 import { watchWholeRows } from './wholeRows.js';
 
 let frames: (() => void)[] = [];
@@ -88,10 +90,10 @@ afterEach(() => {
 const rows = Array.from({ length: 10 }, () => 30);
 
 describe('watchWholeRows: the cut', () => {
-  it('cuts to the last whole row in a frame, writing the cut alone', () => {
+  it('cuts to the last whole row at once, before the first paint, writing the cut alone', () => {
     const { box, cut } = boxOf(rows);
     const stop = watchWholeRows(box);
-    expect(cut()).toBe(0);
+    expect(cut()).toBe(10);
     frame();
     expect(cut()).toBe(10);
     expect(box.style.height + box.style.maxHeight).toBe('');
@@ -122,11 +124,10 @@ describe('watchWholeRows: the cut', () => {
     });
     frame();
     box.dataset['skScrolls'] = 'false';
+    // At once, with no frame: the strip goes and its cut with it (v0.64.0).
     await vi.waitFor(() => {
-      expect(frames).toHaveLength(1);
+      expect(cut()).toBe(0);
     });
-    frame();
-    expect(cut()).toBe(0);
   });
 });
 
@@ -310,5 +311,39 @@ describe('watchWholeRows: lists only (the result’s boxes, v0.64.0)', () => {
     frame();
     expect(list.cut()).toBe(10);
     expect(picture.cut()).toBe(0);
+  });
+});
+
+describe('watchWholeRows: in the same step (v0.64.0)', () => {
+  it('cuts when the strip comes, without waiting for a frame', async () => {
+    const { box, cut } = boxOf(rows);
+    box.dataset['skScrolls'] = 'false';
+    watchWholeRows(box);
+    expect(cut()).toBe(0);
+    box.dataset['skScrolls'] = 'true';
+    await Promise.resolve();
+    expect(cut()).toBe(10);
+  });
+
+  it('does not cut again where the mark is only written again, as during a scroll', async () => {
+    const { box, cut } = boxOf(rows);
+    watchWholeRows(box);
+    frame();
+    room = 140;
+    box.dataset['skScrolls'] = 'true';
+    await Promise.resolve();
+    expect(cut()).toBe(10);
+  });
+
+  it('cuts again after a fit, at once, and not once the box is let go', () => {
+    const { box, cut } = boxOf(rows);
+    const stop = watchWholeRows(box);
+    room = 140;
+    refitted(box, box);
+    expect(cut()).toBe(20);
+    stop();
+    room = 100;
+    refitted(box, box);
+    expect(box.style.getPropertyValue('--sk-scroll-cut')).toBe('');
   });
 });

@@ -28,7 +28,14 @@
  *                 (`useVisibleHeight` set the app's #root height; here a custom property the
  *                 game's root reads).
  */
-import { useEffect, useId, useRef, type ReactElement, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 
 import { ChatDock, type ChatDockProps } from './ChatDock.js';
 import { DockHandOver, type OpenChat } from './dockHandOver.js';
@@ -75,7 +82,7 @@ export function DockedScreen(p: DockedScreenProps): ReactElement {
   // access), and marked for "More below" while more lies under its edge (since v0.64.0).
   const main = useRef<HTMLDivElement>(null);
   useScrollTabStop(main);
-  useEffect(
+  useLayoutEffect(
     () => (main.current === null ? undefined : watchMore(main.current, undefined, true)),
     [],
   );

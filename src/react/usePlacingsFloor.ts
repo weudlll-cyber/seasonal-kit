@@ -58,7 +58,7 @@ function watch(box: HTMLElement, selector: string): (() => void) | undefined {
   const sizes = new ResizeObserver(measure);
   const watchChildren = (): void => {
     sizes.disconnect();
-    sizes.observe(box);
+    sizes.observe(box, { box: 'border-box' });
     for (const child of box.children) sizes.observe(child);
   };
   watchChildren();

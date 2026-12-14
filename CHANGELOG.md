@@ -44,6 +44,10 @@ applies it.
   longer scrolls by those few px. In the wide board layout the placings scroll where they are higher
   than the part, instead of being cut.
 
+- **A whole-row box is whole from its first painted frame.** The sign, the cut and the fit act in
+  one step before the paint (`src/refit.ts`): up to v0.63.x each waited for its own frame, so the
+  first one showed half a line under "More below".
+
 Migration: a game that gives `.sk-docked-main` the class `sk-scroll-box`, `useScrollHint` or an
 `overflow-y` of its own may drop them.
 

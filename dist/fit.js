@@ -46,6 +46,7 @@ import { follow } from './fitFollow.js';
 import { spilledOver } from './fitMeasure.js';
 import { clearFit } from './fitScroll.js';
 import { settle } from './fitSettle.js';
+import { refitted } from './refit.js';
 import { watchView } from './viewMarks.js';
 export { nextScale, settle } from './fitSettle.js';
 // WCAG 2.5.8 (AA): every pointer target in every game is at least 24 × 24 CSS px, or has that
@@ -120,7 +121,11 @@ export function watchFit(root, game, self = false, options = {}) {
     // A mark of a fitting that was not stopped would make the root its own box.
     clearFit(root, root);
     const box = self ? root : boxOf(root);
-    const fitting = follow(box, () => settle(root, box, floor, ceiling), () => spilledOver(root, box));
+    const fitting = follow(box, () => {
+        settle(root, box, floor, ceiling);
+        // The scroll boxes look again before anything is painted (./refit, since v0.64.0).
+        refitted(root, box);
+    }, () => spilledOver(root, box));
     // The same marks and notifications as the layout's (./viewMarks): the first fitting measures the
     // page in its view, and a change of the root font size fits again (K168). The first call of the
     // listener is the watch's own start.

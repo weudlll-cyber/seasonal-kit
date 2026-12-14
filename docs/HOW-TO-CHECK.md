@@ -174,6 +174,12 @@ page from a list of `dist/` modules of its own: a new fit module goes on that li
 guarantees at a 32 px root font fail on a few px that the unit tests cannot see. Do not run Vitest and
 Playwright at the same time here: Vitest's workers time out. Verified 2026-12-14.
 
+**What a painted frame shows** is read in a `ResizeObserver` made anew in each frame's callback
+(`showcase/wholeFirst.spec.ts`): a task queued from the frame can run before anything is painted and
+reports frames nobody saw. **A "ResizeObserver loop" notice** names no element: wrap `ResizeObserver`
+in an init script, keep each observed element's size at its last delivery and print those that differ
+when the error fires. Verified 2026-12-14.
+
 **The three games' sweeps against the kit branch (before a release that changes the fit or the probe; owner decision
 of 2026-12-11)**
 

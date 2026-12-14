@@ -47,6 +47,7 @@ import { follow, type Follow } from './fitFollow.js';
 import { spilledOver } from './fitMeasure.js';
 import { clearFit } from './fitScroll.js';
 import { settle } from './fitSettle.js';
+import { refitted } from './refit.js';
 import { watchView } from './viewMarks.js';
 
 export { nextScale, settle } from './fitSettle.js';
@@ -164,7 +165,11 @@ export function watchFit(
   const box = self ? root : boxOf(root);
   const fitting = follow(
     box,
-    () => settle(root, box, floor, ceiling),
+    () => {
+      settle(root, box, floor, ceiling);
+      // The scroll boxes look again before anything is painted (./refit, since v0.64.0).
+      refitted(root, box);
+    },
     () => spilledOver(root, box),
   );
   // The same marks and notifications as the layout's (./viewMarks): the first fitting measures the

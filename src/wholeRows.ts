@@ -12,15 +12,19 @@
  *                 (a rank that rises into place) counts where it will rest. Headings (`h1` to `h6`, a table head's row,
  *                 `[data-sk-row="head"]`) are never the last thing shown; `position: sticky` rows are pins
  *                 and cover the view's top or foot; a box that has any is taken out of the browser's scroll
- *                 anchoring. It writes only in a frame, never inside an observer's delivery. The box needs ./scrollMore's marks (`ScrollBox` or `useScrollHint`): a box that
+ *                 anchoring. The first pass, and
+ *                 the pass for a strip that came or a fit (./refit), run at once, before the paint
+ *                 (since v0.64.0); the others run in a frame. It writes inside a size observer's
+ *                 delivery only while web fonts are still loading. The box needs ./scrollMore's marks (`ScrollBox` or `useScrollHint`): a box that
  *                 does not scroll is left alone. Without a ResizeObserver (a test's DOM) nothing is watched.
  *                 The returned function stops it and takes its property off.
- * Depends on:     ./wholeRowsPlan
+ * Depends on:     ./refit, ./wholeRowsPlan
  * Used by:        ./react/useWholeRows
  * Source:         seasonal-bingo-royale apps/web/src/components/useWholeRows.ts at b1e3c7e (branch
  *                 fix/kit-0.57.1): its measuring and its frame-deferred write; the cut is now the strip's own
  *                 border instead of the box's `max-height`.
  */
+import { afterFit } from './refit.js';
 import { planRows, type Row } from './wholeRowsPlan.js';
 
 const ROW = 'li, tr, [role="row"], [data-sk-row]';
@@ -170,6 +174,10 @@ function fit(box: HTMLElement, downward: boolean, listsOnly: boolean): void {
   if (Math.abs(box.scrollTop - plan.scrollTop) >= 0.5) box.scrollTop = plan.scrollTop;
 }
 
+// Whether web fonts are still on their way (a test's DOM has no font set).
+const fontsLoading = (): boolean =>
+  (document as { fonts?: FontFaceSet }).fonts?.status === 'loading';
+
 // Calls `rest` when a scroll has come to rest; the returned function stops listening.
 function watchRest(box: HTMLElement, rest: () => void): () => void {
   if ('onscrollend' in box) {
@@ -210,7 +218,16 @@ export function watchWholeRows(box: HTMLElement, listsOnly = false): () => void 
     if (box.scrollTop !== last) downward = box.scrollTop > last;
     soon();
   });
-  const size = new ResizeObserver(soon);
+  // While web fonts load, a face that swaps in re-sets the rows, and only this observer hears it
+  // before the paint: cut inside its delivery then. The strip and the cut change the box's inside,
+  // never its outer size, which is what the kit's observers of such a box watch.
+  const size = new ResizeObserver(() => {
+    (fontsLoading() ? now : soon)();
+  });
+  const now = (): void => {
+    cancelAnimationFrame(frame);
+    run();
+  };
   const observe = (): void => {
     // The box's outer size: the cut itself does not change it.
     size.observe(box, { box: 'border-box' });
@@ -222,10 +239,17 @@ export function watchWholeRows(box: HTMLElement, listsOnly = false): () => void 
     soon();
   });
   content.observe(box, { childList: true, subtree: true, characterData: true });
-  const marks = new MutationObserver(soon);
-  marks.observe(box, { attributeFilter: ['data-sk-scrolls'] });
-  soon();
+  // The strip comes or goes: cut in the same step, not a frame later with half a line in between
+  // (since v0.64.0). The mark is never written inside a size observer's delivery (./scrollMore).
+  const marks = new MutationObserver((records) => {
+    if (records.some((r) => r.oldValue !== box.getAttribute('data-sk-scrolls'))) now();
+  });
+  marks.observe(box, { attributeFilter: ['data-sk-scrolls'], attributeOldValue: true });
+  // The first pass before the first paint, and one in the same step as each fit (./refit).
+  run();
+  const stopRefit = afterFit(box, now);
   return () => {
+    stopRefit();
     cancelAnimationFrame(frame);
     stopRest();
     size.disconnect();

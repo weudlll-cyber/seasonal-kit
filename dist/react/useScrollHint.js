@@ -15,11 +15,12 @@
  * Source:         seasonal-bingo-royale apps/web/src/useScrollHint.ts at 829864a (a ref only here,
  *                 the attribute with the kit's prefix, the answer as state).
  */
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { watchMore } from '../scrollMore.js';
 export function useScrollHint(target) {
     const [more, setMore] = useState(false);
-    useEffect(() => {
+    // Before the first paint (since v0.64.0): no frame shows a cut box without its sign.
+    useLayoutEffect(() => {
         const box = target.current;
         return box === null ? undefined : watchMore(box, setMore);
     }, [target]);

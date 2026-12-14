@@ -10,9 +10,41 @@
  *                 relative src finds it under any base (`/games/<slug>/`).
  * Source:         new; replaces seasonal-mini-games and seasonal-bingo-royale
  *                 apps/web/public/theme-init.js (copies) with one file in the kit.
- * Depends on:     vite (types only, an optional peer: a game brings its own Vite), node:fs
+ *                 `buildStamp(game)` writes the server's build badge, `<meta name="sk-build">` with
+ *                 the game and the short commit (`SK_BUILD_COMMIT`, else git, asked each time the
+ *                 page is made), which sk-play and sk-compare read before they measure (K178).
+ * Depends on:     vite (types only, an optional peer: a game brings its own Vite), node:fs,
+ *                 node:child_process, git
  */
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+// The commit the page is made from; 'unknown' without git (a build that passes none).
+function commitNow() {
+    const given = process.env['SK_BUILD_COMMIT'];
+    if (given !== undefined && given !== '')
+        return given.slice(0, 12);
+    try {
+        return execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], {
+            encoding: 'utf8',
+            stdio: ['ignore', 'pipe', 'ignore'],
+        }).trim();
+    }
+    catch {
+        return 'unknown';
+    }
+}
+export function buildStamp(game) {
+    return {
+        name: 'seasonal-kit:build-stamp',
+        transformIndexHtml: () => [
+            {
+                tag: 'meta',
+                attrs: { name: 'sk-build', content: JSON.stringify({ game, commit: commitNow() }) },
+                injectTo: 'head',
+            },
+        ],
+    };
+}
 const FILE = 'theme-init.js';
 // The early script, read from the installed kit: browser/ sits beside dist/ (package "files").
 const source = () => readFileSync(new URL(`../browser/${FILE}`, import.meta.url), 'utf8');

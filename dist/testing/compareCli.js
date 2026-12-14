@@ -12,23 +12,24 @@
 import { parseArgs } from 'node:util';
 import { runCompare } from './compareCommand.js';
 import { realDeps, stopStarted } from './compareReal.js';
-import { cleanMade, defaultPlaces, withRoot } from './compareFolder.js';
+import { cleanMade, defaultPlaces, placesFor } from './compareFolder.js';
 const say = (line) => {
     process.stdout.write(`${line}\n`);
 };
 const game = /--(?:game|clean)[ =]([a-z0-9-]+)/.exec(process.argv.slice(2).join(' '))?.[1];
-// The same root the run itself uses (`--root`, else SK_COMPARE_ROOT).
-const root = parseArgs({
+// The same places the run itself uses (`--root`, else SK_COMPARE_ROOT, else the game's folder).
+const { root, repo } = parseArgs({
     args: process.argv.slice(2),
-    options: { root: { type: 'string' } },
+    options: { root: { type: 'string' }, repo: { type: 'string' } },
     strict: false,
-}).values.root;
+}).values;
+const text = (value, or) => (typeof value === 'string' ? value : or);
 for (const signal of ['SIGINT', 'SIGTERM']) {
     process.once(signal, () => {
         stopStarted();
         // Only what the run made: a game's own files in its folder stay.
         if (game !== undefined) {
-            cleanMade(withRoot(defaultPlaces(), typeof root === 'string' ? root : undefined), game);
+            cleanMade(placesFor(defaultPlaces(), text(root, ''), text(repo, '.')), game);
         }
         process.exit(130);
     });

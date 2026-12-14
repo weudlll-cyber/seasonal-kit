@@ -270,7 +270,8 @@ the kit's):
 When: a kit adoption, before the owner looks at the pictures (HANDBOOK "Before/after images of a kit
 adoption"). Touches: a plain temporary clone of `--base` (default `origin/master`) under
 `<temp>/SeasonalCompareClone/<game>`, never a git worktree; the game's stand-in and test database, never its
-development database; pictures in `C:\Users\<owner>\SeasonalCompare\<game>\<kit version>\`. Time: the game's
+development database; pictures in `<the game's folder>-compare\<game>\<kit version>\` (the folder is in the
+game's `"seasonalKit"`, HANDBOOK "Ports and folders of a game"; without that entry the run stops, since v0.63.1). Time: the game's
 build twice plus two capture runs. Output: the folder and the count of changed screens. Name the spec file in
 `--run` (or give `--capture <files>`): without either, the run is refused before anything is cloned (since
 v0.58.0). `--root <folder>` (or `SK_COMPARE_ROOT`) puts the pictures elsewhere. `--help` prints every option (verified 2026-12-09, `node dist/testing/compareCli.js
@@ -278,7 +279,7 @@ v0.58.0). `--root <folder>` (or `SK_COMPARE_ROOT`) puts the pictures elsewhere. 
 
     pnpm exec sk-compare --clean <game>
 
-It deletes the game's whole folder (and `SeasonalCompare` when empty) and the clone, and ends non-zero
+It deletes the game's comparison folder (and the `-compare` folder when empty) and the clone, and ends non-zero
 naming what is left; a new run deletes only the version folders the tool made (they carry `.sk-compare`). Not yet verified.
 
 ## The ops tests

@@ -5,6 +5,7 @@ export interface Places {
 }
 export declare function withRoot(places: Places, root: string | undefined): Places;
 export declare function defaultPlaces(): Places;
+export declare function placesFor(places: Places, root: string | undefined, repo: string): Places;
 export declare function checkedGame(game: string): string;
 export declare function within(root: string, ...parts: string[]): string;
 export declare const cloneFolder: (places: Places, game: string) => string;

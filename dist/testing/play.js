@@ -8,33 +8,37 @@
  *                 `SK_PLAY_PART`), with animations on and the window's pixel ratio and font size,
  *                 lets the script open each role, follows the match the script starts (./playLoop) and
  *                 writes `index.html`, `summary.md` and `findings.json` into the run's folder. That
- *                 is `SK_PLAY_OUT`, else `SeasonalPlay/<game>` in the user's home on Windows and in
- *                 the temp folder elsewhere; a new run deletes the previous one's pictures and keeps
+ *                 is `SK_PLAY_OUT`, else the game's own folder from its config (./gameConfig, since
+ *                 v0.63.1: no shared default), which also gives the port the run measures; before
+ *                 anything is measured the server's build badge must name the game and commit under
+ *                 test (./serverBuild). A new run deletes the previous one's pictures and keeps
  *                 its findings (`history/`, ./playCompare), and only a folder sk-play made (it carries
  *                 `.sk-play`) or an empty one is ever touched. Each run is compared with the previous
  *                 one of the same branch (since v0.63.0): it writes `compare.md` and
  *                 `previous-findings.json`, prints the table, and, once everything is written, throws
  *                 where there is a NEW finding.
- * Depends on:     ./compareFolder, ./playCompare, ./playLoop, ./playPage, ./playProbe,
- *                 ./playWindows; node:fs, node:os, node:path; @playwright/test (types)
+ * Depends on:     ./compareFolder, ./gameConfig, ./playCompare, ./playLoop, ./playPage,
+ *                 ./playProbe, ./playWindows, ./serverBuild; node:fs, node:path;
+ *                 @playwright/test (types)
  * Source:         new in the kit (owner decision of 2026-12-12).
  */
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { homedir, platform, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { checkedGame } from './compareFolder.js';
+import { baseUrlOf, gameConfig } from './gameConfig.js';
 import { branchOf, compareRuns, compareText, HISTORY, runsIn, viewerKey, } from './playCompare.js';
 import { playLoop, TIMING, } from './playLoop.js';
 import { playPage, playSummary } from './playPage.js';
 import { viewerOf } from './playProbe.js';
 import { playWindows, windowName } from './playWindows.js';
+import { checkServerBuild, headCommit } from './serverBuild.js';
 const MARKER = '.sk-play';
 const env = (name) => process.env[name] || undefined;
 // The run's folder, empty but for the earlier runs' findings: the previous run's report is deleted,
 // a folder of somebody else is refused.
 export function playFolder(game, out) {
-    const home = platform() === 'win32' ? homedir() : tmpdir();
-    const folder = resolve(out ?? join(home, 'SeasonalPlay', checkedGame(game)));
+    checkedGame(game);
+    const folder = resolve(out);
     if (existsSync(folder)) {
         if (readdirSync(folder).length > 0 && !existsSync(join(folder, MARKER))) {
             throw new Error(`${folder} is not empty and was not made by sk-play: nothing is deleted`);
@@ -63,6 +67,7 @@ async function openRole(context, role, window) {
     return page;
 }
 async function openAll(browser, script, options, contexts) {
+    const under = { game: script.game, commit: headCommit() };
     const windows = options.windows ?? playWindows(env('SK_PLAY_SET') ?? 'day', env('SK_PLAY_PART'));
     const opened = { viewers: [], pages: {} };
     for (const window of windows) {
@@ -76,6 +81,9 @@ async function openAll(browser, script, options, contexts) {
             });
             contexts.push(context);
             const page = await openRole(context, role, window);
+            // Once, with the first page open and before anything is measured: whose server is this?
+            if (opened.viewers.length === 0)
+                await checkServerBuild(page, under);
             opened.pages[role.name] ??= page;
             const at = { role: role.name, window: windowName(window) };
             opened.viewers.push(viewerOf(page, at, script.declared));
@@ -106,10 +114,16 @@ export async function playMatch(browser, script, options = {}) {
     if (script.roles.length === 0 || script.phases.length === 0) {
         throw new Error('a play script names at least one role and one phase');
     }
-    const folder = playFolder(script.game, options.out ?? env('SK_PLAY_OUT'));
+    const config = options.config ?? gameConfig();
+    if (config.game !== script.game) {
+        throw new Error(`the play script is ${script.game}'s, the game's config is ${config.game}'s`);
+    }
+    const baseURL = baseUrlOf(config, options.context?.baseURL);
+    const at = { ...options, context: { ...options.context, baseURL } };
+    const folder = playFolder(script.game, options.out ?? env('SK_PLAY_OUT') ?? config.folder);
     const contexts = [];
     try {
-        const { viewers, pages } = await openAll(browser, script, options, contexts);
+        const { viewers, pages } = await openAll(browser, script, at, contexts);
         const match = {
             phases: script.phases,
             start: () => script.start(pages),

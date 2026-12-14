@@ -1,4 +1,5 @@
 import type { Browser, BrowserContextOptions, Page } from '@playwright/test';
+import { type GameConfig } from './gameConfig.js';
 import { type Finding, type Timing } from './playLoop.js';
 import { type PlayDeclared } from './playProbe.js';
 import { type PlayWindow } from './playWindows.js';
@@ -20,10 +21,11 @@ export interface PlayOptions {
     readonly context?: BrowserContextOptions;
     readonly out?: string;
     readonly timing?: Partial<Timing>;
+    readonly config?: GameConfig;
 }
 export interface PlayResult {
     readonly folder: string;
     readonly findings: readonly Finding[];
 }
-export declare function playFolder(game: string, out: string | undefined): string;
+export declare function playFolder(game: string, out: string): string;
 export declare function playMatch(browser: Browser, script: PlayScript, options?: PlayOptions): Promise<PlayResult>;

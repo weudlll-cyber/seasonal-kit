@@ -20,11 +20,21 @@ list's row look different with a long name.
   piece. The line's words are as before.
 - **A plain list's row is never wider than its list**: a word of a name longer than a whole line
   breaks, where it was cut before (it amends K148). Values and ranks stay in one piece.
+- **sk-play and sk-compare take the game's own port and folder, and check whose server they measure**
+  (K178): `"seasonalKit": { "game", "port", "folder" }` in the game's package.json, no shared default;
+  before anything is measured the server's build badge must name the game and commit under test.
+
+### Added
+
+- `buildStamp(game)` in `@seasonal/kit/vite`: the server's build badge.
 
 ### Migration, per game
 
-- Nothing to change. Look at a long name in the closed chat bar and in your plain lists; the result
-  headline shows two lines, so put the winner's name within them.
+- A game that runs sk-play or sk-compare adds the `"seasonalKit"` entry to its package.json and
+  `buildStamp('<game>')` to its Vite plugins (HANDBOOK "Ports and folders of a game"); without them
+  both tools stop with a message that says so.
+- Look at a long name in the closed chat bar and in your plain lists; the result headline shows two
+  lines, so put the winner's name within them.
 
 ## [0.63.0] - 2026-12-13
 

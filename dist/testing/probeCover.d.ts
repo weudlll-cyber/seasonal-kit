@@ -10,7 +10,9 @@
  *                   chat, a sticky row or head, and what a game declares (`meant`). A drawing that
  *                   takes no pointer covers all the same (./probeWhole `takeAllPointers`).
  *                 - `emptyPanels`: a panel that shows its heading and its controls, and none of the
- *                   rows or content it holds or has a list for.
+ *                   rows or content it holds or has a list for. Content a box around the panel has
+ *                   scrolled out of view is not missing: a panel cut from outside, or wholly past the
+ *                   view, is judged only where it has no content at all.
  *                 - `twinRows`: a list row seen twice in one panel, one of them pinned (positioned, or
  *                   alone in a list of its own), the other in the list.
  *                 Like ./probeBase they are put into the page as source text.
@@ -41,6 +43,7 @@ interface Run {
 declare function hitTest(b: Base, r: Rules, run: Run, picks: readonly Pick[]): string[];
 declare function coveredParts(b: Base, r: Rules, meant: readonly Meant[]): Steps<string[]>;
 declare function contentOf(b: Base, panel: Element, aside: readonly Element[]): 'seen' | 'hidden' | 'none';
+declare function cutFromOutside(b: Base, el: Element): boolean;
 declare function emptyPanels(b: Base): Steps<string[]>;
 declare function rowKey(row: Element): string;
 declare function isPinned(row: Element): boolean;
@@ -57,6 +60,7 @@ export declare const COVER: {
     hitTest: typeof hitTest;
     coveredParts: typeof coveredParts;
     contentOf: typeof contentOf;
+    cutFromOutside: typeof cutFromOutside;
     emptyPanels: typeof emptyPanels;
     rowKey: typeof rowKey;
     isPinned: typeof isPinned;

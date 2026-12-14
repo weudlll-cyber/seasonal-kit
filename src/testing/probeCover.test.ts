@@ -142,6 +142,19 @@ describe('emptyPanels', () => {
     expect(empty('')).toEqual([]);
   });
 
+  it('says nothing of rows that a box around the panel has scrolled out of view', () => {
+    const rows = panel('<ul><li data-box="0 150 100 20">row</li></ul>');
+    const page = (high: number): readonly string[] =>
+      look(`<main style="overflow: auto" data-box="0 0 300 ${String(high)}">${rows}</main>`)
+        .emptyPanels;
+    // The page shows the heading and the button, its rows wait below the fold.
+    expect(page(100)).toEqual([]);
+    // A list of the panel's own that shows none of them is still named.
+    const squeezed =
+      '<ul style="overflow: auto" data-box="0 90 100 0"><li data-box="0 150 100 20">row</li></ul>';
+    expect(empty(squeezed)).toHaveLength(1);
+  });
+
   it('asks only for a panel that has a heading and a control', () => {
     expect(look('<section data-box="0 0 300 200"><ul></ul></section>').emptyPanels).toEqual([]);
     expect(

@@ -10,7 +10,9 @@
  *                   chat, a sticky row or head, and what a game declares (`meant`). A drawing that
  *                   takes no pointer covers all the same (./probeWhole `takeAllPointers`).
  *                 - `emptyPanels`: a panel that shows its heading and its controls, and none of the
- *                   rows or content it holds or has a list for.
+ *                   rows or content it holds or has a list for. Content a box around the panel has
+ *                   scrolled out of view is not missing: a panel cut from outside, or wholly past the
+ *                   view, is judged only where it has no content at all.
  *                 - `twinRows`: a list row seen twice in one panel, one of them pinned (positioned, or
  *                   alone in a list of its own), the other in the list.
  *                 Like ./probeBase they are put into the page as source text.
@@ -167,6 +169,13 @@ function contentOf(b: Base, panel: Element, aside: readonly Element[]): 'seen' |
   return holds.length > 0 ? 'hidden' : 'none';
 }
 
+// Whether the window or a box around an element shows less than all of it.
+function cutFromOutside(b: Base, el: Element): boolean {
+  const box = el.getBoundingClientRect();
+  const seen = b.meet(b.seenBox(el), b.windowBox());
+  return seen.right - seen.left < box.width - 1 || seen.bottom - seen.top < box.height - 1;
+}
+
 function* emptyPanels(b: Base): Steps<string[]> {
   const found: string[] = [];
   const panels = '.sk-panel, section, aside, [role=region], dialog, [role=dialog]';
@@ -178,7 +187,8 @@ function* emptyPanels(b: Base): Steps<string[]> {
     if (controls.length === 0) continue;
     const content = contentOf(b, panel, [heading, ...controls]);
     const list = panel.querySelector('ul, ol, table, tbody, [role=list]') !== null;
-    if (content === 'hidden' || (content === 'none' && list)) {
+    const missing = content === 'hidden' ? !cutFromOutside(b, panel) : content === 'none' && list;
+    if (missing) {
       found.push(b.marked(panel, `${b.nameOf(panel)}: a heading and controls, no rows or content`));
     }
   }
@@ -249,6 +259,7 @@ export const COVER = {
   hitTest,
   coveredParts,
   contentOf,
+  cutFromOutside,
   emptyPanels,
   rowKey,
   isPinned,

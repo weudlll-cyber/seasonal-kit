@@ -130,6 +130,12 @@ function contentOf(b, panel, aside) {
         return 'seen';
     return holds.length > 0 ? 'hidden' : 'none';
 }
+// Whether the window or a box around an element shows less than all of it.
+function cutFromOutside(b, el) {
+    const box = el.getBoundingClientRect();
+    const seen = b.meet(b.seenBox(el), b.windowBox());
+    return seen.right - seen.left < box.width - 1 || seen.bottom - seen.top < box.height - 1;
+}
 function* emptyPanels(b) {
     const found = [];
     const panels = '.sk-panel, section, aside, [role=region], dialog, [role=dialog]';
@@ -143,7 +149,8 @@ function* emptyPanels(b) {
             continue;
         const content = contentOf(b, panel, [heading, ...controls]);
         const list = panel.querySelector('ul, ol, table, tbody, [role=list]') !== null;
-        if (content === 'hidden' || (content === 'none' && list)) {
+        const missing = content === 'hidden' ? !cutFromOutside(b, panel) : content === 'none' && list;
+        if (missing) {
             found.push(b.marked(panel, `${b.nameOf(panel)}: a heading and controls, no rows or content`));
         }
     }
@@ -205,6 +212,7 @@ export const COVER = {
     hitTest,
     coveredParts,
     contentOf,
+    cutFromOutside,
     emptyPanels,
     rowKey,
     isPinned,

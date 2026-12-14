@@ -48,6 +48,8 @@ export declare function spilledOver(root: HTMLElement, box: HTMLElement): number
 export interface Fitting {
     readonly used: number;
     readonly room: number;
+    readonly wide?: true;
     readonly collapsed?: true;
 }
+export declare const limitOf: ({ room, wide }: Fitting) => number;
 export declare function measure(root: HTMLElement, box: HTMLElement): Fitting;

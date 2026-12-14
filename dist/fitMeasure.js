@@ -45,9 +45,11 @@
  */
 import { hidden, HIDDEN_OVER_PX, naturalBottom, ungrow, visuallyHidden } from './fitParts.js';
 import { stripShown } from './scrollMore.js';
-// The pixel a fit keeps back for rounding (K168): a box's size is a whole number of CSS px where
-// its layout is a fraction (a browser zoom, a display scale of 150 %), and so is the content's, so
-// content fits a box when it is at least this much less than it (./fit `fitsIn`).
+// The pixel of rounding (K168): a box's size is a whole number of CSS px where its layout is a
+// fraction (a browser zoom, a display scale of 150 %), and so is the content's. `limitOf` says which
+// way it goes on each axis: a height must stay this far under the box, so nothing is a pixel over; a
+// width may stand this far past it (since v0.64.0), since no smaller scale moves a column that ends
+// a fraction past an edge.
 export const ROUNDING_PX = 1;
 // How far a part reaches to the right: its own box, and what spills out of it visibly (a card
 // wider than its parent). A part that scrolls sideways by design is its own box.
@@ -74,7 +76,7 @@ function pastRoot(root, box, spilled, near) {
     // A root with no width (not laid out) is no measure.
     if (width <= 0 || spilled - right <= ROUNDING_PX)
         return null;
-    return { used: spilled - near, room: right - near + ROUNDING_PX };
+    return { used: spilled - near, room: right - near + ROUNDING_PX, wide: true };
 }
 // How far past the content's bottom edge a part may end and still be taken as flush with it: the
 // box's height is a whole number where the layout's is a fraction (a zoom, a display scale of 150 %).
@@ -108,9 +110,16 @@ export function spilledOver(root, box) {
     }
     return over;
 }
-// The share of its room a measurement uses; an axis with no room never decides, but a box that has
-// collapsed around content decides: nothing fits in it.
-const share = (f) => f.room > 0 ? f.used / f.room : f.collapsed === true ? Number.POSITIVE_INFINITY : -1;
+// The most a measurement may use and still fit.
+export const limitOf = ({ room, wide }) => Math.max(wide === true ? room : room - ROUNDING_PX, 0);
+// The share of that a measurement uses (over 1 does not fit, so the axis with the larger share
+// decides for both); an axis with no room never decides, but a box that has collapsed around content
+// decides: nothing fits in it.
+const share = (f) => {
+    if (f.room > 0)
+        return f.used / Math.max(limitOf(f), Number.MIN_VALUE);
+    return f.collapsed === true ? Number.POSITIVE_INFINITY : -1;
+};
 // The measurement that decides: `other` where it uses more of its room.
 const tighter = (one, other) => other !== null && share(other) > share(one) ? other : one;
 // A box that is on the page and has no height (a grid row squeezed to 0, a flex item shrunk away),
@@ -176,9 +185,10 @@ function reading(root, box, parts) {
         ? { used: Math.max(y.high - y.low + tail, box.scrollHeight), room: 0, collapsed: true }
         : { used: y.high - y.low + tail, room };
     const wide = {
+        wide: true,
         used: y.far - y.near + (parseFloat(style.paddingRight) || 0) + after(own, 'Right'),
-        // A block fills the box's width exactly, which is no overflow: the pixel kept back for rounding
-        // is given back on this axis (a width is never squeezed by shrinking a block).
+        // A block fills the box's width exactly, and a column may end a fraction past it: neither is an
+        // overflow.
         room: box.clientWidth > 0 ? box.clientWidth + ROUNDING_PX : 0,
     };
     return tighter(tighter(tall, wide), pastRoot(root, box, y.spilled, y.near));

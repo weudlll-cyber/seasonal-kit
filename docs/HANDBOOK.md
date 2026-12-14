@@ -30,7 +30,7 @@ own, every own solution broke at another size, and fixes were piled on symptoms:
 4. **Cause before fix.** A finding is traced to its cause before anything changes; the same
    symptom is not patched in several places.
 5. **Done means frozen.** When the target is met and the owner has seen it, the topic is frozen:
-   new wishes are collected, and only a defect the owner sees is fixed.
+   new wishes are collected, and only a defect is fixed ("The working routine for faults", K182).
 
 The first application is the fit: no game-own size rule ([K155](DECISIONS.md)), the check sheet
 ([K156](DECISIONS.md), [HOW-TO-CHECK.md](HOW-TO-CHECK.md)) and the fit's guarantee
@@ -154,6 +154,29 @@ The website is a different stack (JavaScript on Node `v26.13.1`, npm), pinned in
 | Screenshots are never committed and never pile up: each run deletes the last run's first.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `.gitignore`; the showcase's global setup (K16)                                                                   |
 | One command at a time; no chains with `&&`, `;` or `\|` unless one tool needs the pipe.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | CLAUDE.md "Git"                                                                                                   |
 | The other repositories are read-only from a session: read with `git fetch` and `git show origin/<branch>:<path>`; something that looks wrong there is reported, not changed.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | CLAUDE.md "Source of truth"                                                                                       |
+
+## The working routine for faults (K182)
+
+Owner decision of 2026-12-14, for the kit and every game.
+
+- A fault found during the work is fixed right away, not reported. A report comes only when no known
+  fault is left. A cosmetic fault is a fault and is fixed too.
+- When a fault appears, first check whether the last change caused it. If so, that change is reworked
+  so that the old fault stays fixed and the new one is gone. Never a patch on top.
+- Before a spot is repaired, its git history is read. A spot repaired more than once is reworked at
+  its cause.
+- After each change, a small test of exactly what changed: the unit tests of the touched files, and
+  the changed part on one screen at the three windows. One larger test comes at the end, only when
+  every small test passes. No played matches and no long runs for it.
+- A matter for the owner (a change of how screens look at rest, or whether something is meant) does
+  not stop the work: that item stays as it is, everything else is finished, and the report ends with
+  it as a question, with its picture and a proposal.
+- The kit has no solution for a single game. Every fix is general, so the fault is gone in every game
+  that uses the part. Where a game uses a kit part wrongly, that goes on the game's list in the
+  report, not into kit code.
+- The owner's windows are 1280x630@1.5, 1279x663@1.5 and 390x844.
+
+Checked by review; a test cannot say in which order a session worked.
 
 ## How we check
 

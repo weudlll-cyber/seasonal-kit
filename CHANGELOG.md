@@ -29,6 +29,12 @@ applies it.
 - Content that grows past its box while the box keeps its size (a later badge, a longer name,
   another digit) is fitted again.
 
+### Fixed
+
+- The probe clips at a box's padding box, as a browser does: a row under the "More below" strip or
+  the whole-row cut is no longer counted as seen ("the same row twice" with one row in sight) or as
+  cut text.
+
 ## [0.63.2] - 2026-12-14
 
 A game adopts this version in place of v0.63.1.

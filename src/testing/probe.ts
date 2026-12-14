@@ -53,7 +53,7 @@
  *                 only the first ones, up to the first that is not.
  *                 The in-page functions (./probeBase, ./probeRules, ./probeTargets, ./probeText
  *                 and those below) are put into the page as source text and call each other by name.
- * Depends on:     ./decision, ./probeBase, ./probeClipped, ./probeCover, ./probeFixed, ./probeRules, ./probeSign,
+ * Depends on:     ./decision, ./probeBase, ./probeClipped, ./probeCover, ./probeFixed, ./probeRules, ./probeSign, ./probeWhole,
  *                 ./probeTargets, ./probeText, ./sweepMotion;
  *                 @playwright/test (types)
  * Source:         seasonal-bingo-royale e2e/acceptance/fitProbe.ts at 8d20904 (`clipsOf`,
@@ -72,6 +72,7 @@ import { SIGN, type Sign } from './probeSign.js';
 import { RULES, type Meant, type Rules } from './probeRules.js';
 import { TARGETS, type Targets } from './probeTargets.js';
 import { TEXT, type Text } from './probeText.js';
+import { WHOLE, type Whole } from './probeWhole.js';
 import { motionEnded, stillMoving, type IntendedMotion } from './sweepMotion.js';
 
 export interface Probe {
@@ -102,8 +103,17 @@ export type Found = Omit<Probe, 'moving'>;
 export type Checks = { readonly [Name in keyof Found]: () => Found[Name] | Steps<Found[Name]> };
 
 // The rules the measurement runs, by name.
-type InPage = Rules & Targets & Text & Fixed & Sign & Clipped & Cover;
-const IN_PAGE: InPage = { ...RULES, ...TARGETS, ...TEXT, ...FIXED, ...SIGN, ...CLIPPED, ...COVER };
+type InPage = Rules & Targets & Text & Fixed & Sign & Clipped & Cover & Whole;
+const IN_PAGE: InPage = {
+  ...RULES,
+  ...TARGETS,
+  ...TEXT,
+  ...FIXED,
+  ...SIGN,
+  ...CLIPPED,
+  ...COVER,
+  ...WHOLE,
+};
 
 // An overlap a game's owner decided on, with the decision's number.
 export interface IntendedOverlap extends Meant {

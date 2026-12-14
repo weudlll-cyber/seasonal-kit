@@ -167,6 +167,16 @@ describe('twinRows', () => {
     expect(found[0]).toContain('{row 1}');
   });
 
+  it('is empty where the list’s copy lies under the list’s "More below" strip', () => {
+    // Mini Games' match standings and Bingo's standings: the box is 100 px, its strip the last 22.
+    const found = look(
+      `<section data-box="0 0 300 300"><ol style="overflow: auto; border-bottom: 22px solid" ` +
+        `data-box="0 0 200 100">${row(0, 'Anna')}${row(80, 'Ben')}</ol>` +
+        `<ol data-box="0 100 200 20">${row(100, 'Ben')}</ol></section>`,
+    );
+    expect(found.twinRows).toEqual([]);
+  });
+
   it('is empty where the list does not show the pinned row, and for two plain lists', () => {
     expect(twins(row(400, 'Anna') + row(20, 'Ben'), row(100, 'Anna'))).toEqual([]);
     expect(twins(row(0, 'Anna') + row(20, 'Ben'), row(100, 'Cleo') + row(120, 'Anna'))).toEqual([]);

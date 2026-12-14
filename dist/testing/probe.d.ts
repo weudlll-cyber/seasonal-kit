@@ -53,7 +53,7 @@
  *                 only the first ones, up to the first that is not.
  *                 The in-page functions (./probeBase, ./probeRules, ./probeTargets, ./probeText
  *                 and those below) are put into the page as source text and call each other by name.
- * Depends on:     ./decision, ./probeBase, ./probeClipped, ./probeCover, ./probeFixed, ./probeRules, ./probeSign,
+ * Depends on:     ./decision, ./probeBase, ./probeClipped, ./probeCover, ./probeFixed, ./probeRules, ./probeSign, ./probeWhole,
  *                 ./probeTargets, ./probeText, ./sweepMotion;
  *                 @playwright/test (types)
  * Source:         seasonal-bingo-royale e2e/acceptance/fitProbe.ts at 8d20904 (`clipsOf`,
@@ -70,6 +70,7 @@ import { type Sign } from './probeSign.js';
 import { type Meant, type Rules } from './probeRules.js';
 import { type Targets } from './probeTargets.js';
 import { type Text } from './probeText.js';
+import { type Whole } from './probeWhole.js';
 import { type IntendedMotion } from './sweepMotion.js';
 export interface Probe {
     readonly hScroll: boolean;
@@ -94,7 +95,7 @@ export type Found = Omit<Probe, 'moving'>;
 export type Checks = {
     readonly [Name in keyof Found]: () => Found[Name] | Steps<Found[Name]>;
 };
-type InPage = Rules & Targets & Text & Fixed & Sign & Clipped & Cover;
+type InPage = Rules & Targets & Text & Fixed & Sign & Clipped & Cover & Whole;
 export interface IntendedOverlap extends Meant {
     readonly decision: string;
 }

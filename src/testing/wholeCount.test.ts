@@ -17,7 +17,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import { wholeCount } from './probe.js';
 import { BASE } from './probeBase.js';
-import { RULES } from './probeRules.js';
+import { WHOLE } from './probeWhole.js';
 
 // The page as jsdom can state it: boxes by attribute, painted in document order, and a scrolling
 // box's sticky sign (`data-sign="<height> <bottom|top>"`) as its pseudo-element's style.
@@ -81,7 +81,7 @@ const count = (html: string): Promise<number> => {
     });
   }
   // The page's copy and the module's own rule agree.
-  const own = RULES.wholeItems(BASE, 'li');
+  const own = WHOLE.wholeItems(BASE, 'li');
   return wholeCount(page, 'li').then((seen) => {
     expect(seen).toBe(own);
     return seen;
@@ -122,7 +122,7 @@ describe('wholeCount', () => {
     await expect(count(covered)).resolves.toBe(2);
     // The second row is covered: of the first rows only one is whole.
     await expect(wholeCount(page, 'li', true)).resolves.toBe(1);
-    expect(RULES.wholeItems(BASE, 'li', true)).toBe(1);
+    expect(WHOLE.wholeItems(BASE, 'li', true)).toBe(1);
     await count(`<ol>${row(0)}${row(20, 'hidden')}${row(40)}</ol>`);
     // A hidden row is not one of the list's items.
     await expect(wholeCount(page, 'li', true)).resolves.toBe(2);

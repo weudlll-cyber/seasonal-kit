@@ -8,7 +8,7 @@
  *                   painted over a text or a control it does not hold, at two or more of five points.
  *                   Parts meant to lie over others are none: dialogs, menus, popovers, the docked
  *                   chat, a sticky row or head, and what a game declares (`meant`). A drawing that
- *                   takes no pointer covers all the same (./probeRules `takeAllPointers`).
+ *                   takes no pointer covers all the same (./probeWhole `takeAllPointers`).
  *                 - `emptyPanels`: a panel that shows its heading and its controls, and none of the
  *                   rows or content it holds or has a list for.
  *                 - `twinRows`: a list row seen twice in one panel, one of them pinned (positioned, or

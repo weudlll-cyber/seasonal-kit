@@ -18,6 +18,26 @@ function meet(a, b) {
         right: Math.min(a.right, b.right),
     };
 }
+// Where a box that clips shows its content: inside its borders (its padding box), as a browser clips.
+// The kit's "More below" strip and its whole-row cut are a bottom border (../../css/scroll-box.css),
+// so a row under them is not seen (since v0.64.0).
+function paddingBox(el) {
+    const box = el.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    const u = unit(el);
+    const border = (side) => (Number.parseFloat(side) || 0) * u;
+    return {
+        top: box.top + border(style.borderTopWidth),
+        left: box.left + border(style.borderLeftWidth),
+        bottom: box.bottom - border(style.borderBottomWidth),
+        right: box.right - border(style.borderRightWidth),
+    };
+}
+// More than two pixels in both directions in common: fractions and borders touching are none.
+function crosses(one, two) {
+    const both = meet(one, two);
+    return both.right - both.left > 2 && both.bottom - both.top > 2;
+}
 // What the ancestors let be seen: the scrolling boxes, and the hard clips (hidden or clip).
 function clipsOf(el) {
     const all = { top: -1e9, left: -1e9, bottom: 1e9, right: 1e9 };
@@ -27,9 +47,9 @@ function clipsOf(el) {
         const style = getComputedStyle(a);
         const flow = `${style.overflowX} ${style.overflowY}`;
         if (/auto|scroll/.test(flow))
-            scroll = meet(scroll, a.getBoundingClientRect());
+            scroll = meet(scroll, paddingBox(a));
         if (/hidden|clip/.test(flow))
-            hard = meet(hard, a.getBoundingClientRect());
+            hard = meet(hard, paddingBox(a));
     }
     return { scroll, hard, scrolls: scroll !== all };
 }
@@ -138,6 +158,8 @@ function drawnBox(el) {
 export const BASE = {
     nameOf,
     meet,
+    crosses,
+    paddingBox,
     clipsOf,
     unit,
     shown,

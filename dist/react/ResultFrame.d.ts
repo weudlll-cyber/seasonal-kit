@@ -14,6 +14,8 @@
  *                 height (standings, team result). A game whose web fonts load late passes
  *                 `fit={{ afterFonts: true }}` (v0.18.0, as StartCard's, K48) to fit again once
  *                 they have loaded; it matters where the frame is `fitted`.
+ *                 Both boxes say "More below" while more lies under their edge and show whole
+ *                 list rows (since v0.64.0; ../scrollMore, ../wholeRows).
  *                 The reveal box scrolls where the screen is low; since v0.48.1 it is then a Tab
  *                 stop and a `role="region"` named by `revealLabel` (./useScrollTabStop). Where
  *                 the result is narrower than 42 rem on a desktop window (large text), head,

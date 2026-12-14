@@ -137,8 +137,8 @@ function setCut(box, cut) {
         box.style.setProperty(CUT, `${String(cut)}px`);
 }
 // One pass: cuts the foot to the last whole row and, after a scroll, moves a cut top row away.
-function fit(box, downward) {
-    if (box.dataset['skScrolls'] !== 'true') {
+function fit(box, downward, listsOnly) {
+    if (box.dataset['skScrolls'] !== 'true' || (listsOnly && box.querySelector(ROW) === null)) {
         setCut(box, 0);
         return;
     }
@@ -177,7 +177,9 @@ function watchRest(box, rest) {
         box.removeEventListener('scroll', moved);
     };
 }
-export function watchWholeRows(box) {
+// `listsOnly` (since v0.64.0): cut only while the box holds list rows, for a box whose content is
+// the game's and may as well be a picture (the result's reveal).
+export function watchWholeRows(box, listsOnly = false) {
     if (typeof ResizeObserver === 'undefined')
         return () => undefined;
     let frame = 0;
@@ -185,7 +187,7 @@ export function watchWholeRows(box) {
     let downward = true;
     const run = () => {
         frame = 0;
-        fit(box, downward);
+        fit(box, downward, listsOnly);
         last = box.scrollTop;
     };
     // One pass per frame, whatever called for it, and never inside an observer's delivery.

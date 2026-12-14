@@ -15,7 +15,7 @@
  */
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { measure, type Fitting } from './fitMeasure.js';
+import { measure, spilledOver, type Fitting } from './fitMeasure.js';
 
 function size(el: Element, name: 'scrollHeight' | 'clientHeight', value: number): void {
   Object.defineProperty(el, name, { configurable: true, get: () => value });
@@ -231,5 +231,37 @@ describe('content past the edge of a root narrower than its box', () => {
   it('is not one for a part that is wider by its own box, a deliberate bleed', () => {
     const bleed = narrowRoot(130, 'visible', 130);
     expect(bleed.used / bleed.room).toBeLessThan(1);
+  });
+});
+
+// Since v0.64.0 the docked screen's content box scrolls and is what a screen in it is fitted to.
+describe('a box that scrolls and is fitted to', () => {
+  function scrolling(): { root: HTMLElement; box: HTMLElement } {
+    const box = document.createElement('div');
+    box.style.overflowY = 'auto';
+    box.innerHTML = '<div><p>words</p></div>';
+    document.body.append(box);
+    const root = box.firstElementChild as HTMLElement;
+    return { root, box };
+  }
+
+  it('has its "More below" strip as room too: it goes once the content fits', () => {
+    const { root, box } = scrolling();
+    box.style.setProperty('--sk-scroll-fade-height', '22px');
+    size(box, 'clientHeight', 178);
+    expect(measure(root, box).room).toBe(178);
+    box.dataset['skScrolls'] = 'true';
+    expect(measure(root, box).room).toBe(200);
+  });
+
+  it('counts what grows in it, though it scrolls; a part that scrolls holds its own', () => {
+    const { root, box } = scrolling();
+    size(box, 'clientHeight', 200);
+    size(box, 'scrollHeight', 260);
+    expect(spilledOver(root, box)).toBe(59);
+    root.style.overflowY = 'auto';
+    size(root, 'clientHeight', 100);
+    size(root, 'scrollHeight', 900);
+    expect(spilledOver(root, box)).toBe(59);
   });
 });

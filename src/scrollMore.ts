@@ -14,7 +14,8 @@
  *                 follows its content settles. A change the size observer sees is written a frame later,
  *                 outside its delivery: a size changed inside it is the browser's "ResizeObserver loop"
  *                 notice. Follows scrolling, the box's own size, the size of its direct children (rows
- *                 arriving, a panel growing) and content put into the box or replaced deeper inside it. It
+ *                 arriving, a panel growing; with `deep`, theirs too) and content put into the box or
+ *                 replaced deeper inside it. It
  *                 also marks the box `data-sk-scrolling` for a moment after each scroll
  *                 (./react/scrollingMark), so the thin scrollbar shows while it moves (K141). `onChange`
  *                 hears each answer (the hook's state). Without a ResizeObserver (a test's DOM) nothing is
@@ -43,6 +44,39 @@ const stripOf = (box: HTMLElement): number =>
   (Number.parseFloat(getComputedStyle(box).getPropertyValue('--sk-scroll-fade-height')) || 0) +
   (Number.parseFloat(box.style.getPropertyValue('--sk-scroll-cut')) || 0);
 
+const KEEP = '--sk-scroll-keep';
+
+// What the box, or a box in it, keeps in sight at once, in px (the placings' first three rows,
+// ./react/usePlacingsFloor).
+const keptIn = (box: HTMLElement): number =>
+  Number.parseFloat(
+    (box.style.getPropertyValue(KEEP) === ''
+      ? box.querySelector<HTMLElement>(`[style*="${KEEP}"]`)
+      : box
+    )?.style.getPropertyValue(KEEP) ?? '',
+  ) || 0;
+
+// Whether the box has room for its strip above what it keeps in sight. Its outer height does not
+// change with the strip, so the answer does not either.
+function hasRoom(box: HTMLElement): boolean {
+  const keep = keptIn(box);
+  if (keep === 0) return true;
+  const strip = Number.parseFloat(
+    getComputedStyle(box).getPropertyValue('--sk-scroll-fade-height'),
+  );
+  return box.offsetHeight - (strip || 0) >= keep;
+}
+
+// The strip the box shows now, in px: room its content gets back once it no longer scrolls
+// (./fitMeasure).
+export const stripShown = (box: HTMLElement): number =>
+  box.dataset['skScrolls'] === 'true' ? stripOf(box) : 0;
+
+// The strip the box shows while it scrolls, in px: 0 for a box that is not a kit scroll box
+// (./react/useResultBox).
+export const stripWhenScrolling = (box: HTMLElement): number =>
+  box.classList.contains('sk-scroll-box') ? stripOf(box) : 0;
+
 // Whether the box's bottom edge shows, as `data-sk-edge` ("seen" or "cut"). The words are fixed to that edge, so no
 // container's clip reaches them: they are drawn only while the edge is in view. Fine steps, so a clip that moves a
 // few pixels is heard (1 px of rounding is not a cut).
@@ -67,28 +101,42 @@ function watchEdge(box: HTMLElement): () => void {
 
 // Whether the content is taller than the box's inner height with the strip released.
 function taller(box: HTMLElement): boolean {
-  const strip = box.dataset['skScrolls'] === 'true' ? stripOf(box) : 0;
-  return box.scrollHeight - (box.clientHeight + strip) > 1;
+  return box.scrollHeight - (box.clientHeight + stripShown(box)) > 1;
 }
 
 // Writes whether the box scrolls, and whether it takes the kit's least height (./scrollFloor).
 function writeScrolls(box: HTMLElement): void {
-  box.dataset['skScrolls'] = String(taller(box));
+  const scrolls = (): boolean => taller(box) && hasRoom(box);
+  box.dataset['skScrolls'] = String(scrolls());
   // A floored box that still scrolls keeps it: taking it off to look would move the page.
   const floor = box.dataset['skFloor'];
-  keepFloor(box, () => taller(box));
+  keepFloor(box, scrolls);
   // Where the floor came or went, the box has another height: the answer is read again.
-  if (box.dataset['skFloor'] !== floor) box.dataset['skScrolls'] = String(taller(box));
+  if (box.dataset['skFloor'] !== floor) box.dataset['skScrolls'] = String(scrolls());
 }
 
-export function watchMore(box: HTMLElement, onChange?: (more: boolean) => void): () => void {
+// The box's content changes size inside a box that keeps its own.
+function observeContent(watch: ResizeObserver, box: HTMLElement, deep: boolean): void {
+  for (const child of box.children) {
+    watch.observe(child);
+    if (deep) for (const inner of child.children) watch.observe(inner);
+  }
+}
+
+// `deep`: the children's children are followed too (since v0.64.0), for a box whose child keeps
+// its size while the content in it grows (the docked screen's content box).
+export function watchMore(
+  box: HTMLElement,
+  onChange?: (more: boolean) => void,
+  deep = false,
+): () => void {
   if (typeof ResizeObserver === 'undefined') return () => undefined;
   let later = false;
   let stopped = false;
   // `seen`: called by the size observer, whose delivery must not change the box's size.
   const mark = (seen: boolean): void => {
     const was = box.dataset['skScrolls'] === 'true';
-    const scrolls = taller(box);
+    const scrolls = taller(box) && hasRoom(box);
     if (!seen) {
       writeScrolls(box);
     } else if ((scrolls !== was || (scrolls && floorIsOff(box))) && !later) {
@@ -98,34 +146,28 @@ export function watchMore(box: HTMLElement, onChange?: (more: boolean) => void):
         if (!stopped) mark(false);
       });
     }
-    const now = hasMore(box);
+    // No strip for want of room, no words either: they would lie over a row.
+    const now = hasMore(box) && hasRoom(box);
     box.dataset['skMore'] = String(now);
     onChange?.(now);
   };
   const watch = new ResizeObserver(() => {
     mark(true);
   });
-  const observeChildren = (): void => {
-    // The box's content changes size inside a box that keeps its own.
-    for (const child of box.children) watch.observe(child);
-  };
   watch.observe(box);
-  observeChildren();
+  observeContent(watch, box, deep);
   // Content that arrives without the box or a watched child changing its size.
   const arrivals = new MutationObserver(() => {
-    observeChildren();
+    observeContent(watch, box, deep);
     mark(false);
   });
   arrivals.observe(box, { childList: true, subtree: true });
+  // While the box is being scrolled its scrollbar shows, for a moment (since v0.53.0, K141).
   const onScroll = (): void => {
     mark(false);
-  };
-  box.addEventListener('scroll', onScroll, { passive: true });
-  // The box is being scrolled for a moment: its scrollbar shows (since v0.53.0, K141).
-  const scrolled = (): void => {
     markScrolling(box);
   };
-  box.addEventListener('scroll', scrolled, { passive: true });
+  box.addEventListener('scroll', onScroll, { passive: true });
   mark(false);
   const stopEdge = watchEdge(box);
   return () => {
@@ -134,7 +176,6 @@ export function watchMore(box: HTMLElement, onChange?: (more: boolean) => void):
     arrivals.disconnect();
     watch.disconnect();
     box.removeEventListener('scroll', onScroll);
-    box.removeEventListener('scroll', scrolled);
     clearScrolling(box);
     delete box.dataset['skMore'];
     delete box.dataset['skScrolls'];

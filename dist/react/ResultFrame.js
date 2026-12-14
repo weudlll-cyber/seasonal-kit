@@ -15,6 +15,8 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  *                 height (standings, team result). A game whose web fonts load late passes
  *                 `fit={{ afterFonts: true }}` (v0.18.0, as StartCard's, K48) to fit again once
  *                 they have loaded; it matters where the frame is `fitted`.
+ *                 Both boxes say "More below" while more lies under their edge and show whole
+ *                 list rows (since v0.64.0; ../scrollMore, ../wholeRows).
  *                 The reveal box scrolls where the screen is low; since v0.48.1 it is then a Tab
  *                 stop and a `role="region"` named by `revealLabel` (./useScrollTabStop). Where
  *                 the result is narrower than 42 rem on a desktop window (large text), head,
@@ -44,6 +46,8 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  * Spec:           Mini Games DECISIONS T145, O111; kit DECISIONS K14
  */
 import { useCallback } from 'react';
+import { watchMore } from '../scrollMore.js';
+import { watchWholeRows } from '../wholeRows.js';
 import { useViewMarks } from './dockSight.js';
 import { useFitScale } from './useFitScale.js';
 import { usePlacingsFloor } from './usePlacingsFloor.js';
@@ -51,10 +55,25 @@ import { useResultBox } from './useResultBox.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
 const HEADINGS = { 2: 'h2', 3: 'h3', 4: 'h4', 5: 'h5', 6: 'h6' };
 // The reveal box scrolls where it is low (css/frames.css): then it is a Tab stop and a named
-// region, and is neither where its content fits (since v0.48.1, SC-N17).
+// region, and is neither where its content fits (since v0.48.1, SC-N17). While more lies below
+// its edge it says "More below" (since v0.64.0), as the placings box does.
 function RevealBox(p) {
     const stop = useScrollTabStop(undefined, p.label ?? 'The reveal');
-    return (_jsx("div", { className: "sk-result-reveal", ref: stop, children: p.children }));
+    const both = useCallback((box) => {
+        if (box === null)
+            return undefined;
+        const stops = stop(box);
+        // Deep: the game's one child keeps the box's height while what is in it grows.
+        const unsigned = watchMore(box, undefined, true);
+        // A list in the reveal (a grid of cases) shows whole rows; a picture is left as it is.
+        const uncut = watchWholeRows(box, true);
+        return () => {
+            stops?.();
+            unsigned();
+            uncut();
+        };
+    }, [stop]);
+    return (_jsx("div", { className: "sk-result-reveal sk-scroll-box", ref: both, children: p.children }));
 }
 // The placings box scrolls where the result is one column on a low screen (css/frames.css): then
 // it is a Tab stop and a named region too (since v0.49.2).
@@ -62,16 +81,22 @@ function PlacingsBox(p) {
     const stop = useScrollTabStop(undefined, 'The placings');
     // Its least height is its first three rows as they are (since v0.50.1, K138).
     const floor = usePlacingsFloor(p.rows);
-    // One ref for both, so React does not watch the box again at every render.
+    // One ref for all, so React does not watch the box again at every render.
     const both = useCallback((box) => {
+        if (box === null)
+            return undefined;
         const stops = stop(box);
         const floors = floor(box);
+        const unsigned = watchMore(box, undefined, true);
+        const uncut = watchWholeRows(box, true);
         return () => {
             stops?.();
             floors?.();
+            unsigned();
+            uncut();
         };
     }, [stop, floor]);
-    return (_jsx("div", { className: "sk-result-places", ref: both, children: p.children }));
+    return (_jsx("div", { className: "sk-result-places sk-scroll-box", ref: both, children: p.children }));
 }
 // The frame's variants as the data attributes css/frames*.css keys on.
 function variants(p, hasReveal) {

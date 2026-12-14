@@ -41,6 +41,8 @@
  *                 from ./fit in v0.58.0); the width is new (Bingo wish 2, 2026-12-09).
  */
 
+import { stripShown } from './scrollMore.js';
+
 // The pixel a fit keeps back for rounding (K168): a box's size is a whole number of CSS px where
 // its layout is a fraction (a browser zoom, a display scale of 150 %), and so is the content's, so
 // content fits a box when it is at least this much less than it (./fit `fitsIn`).
@@ -174,11 +176,12 @@ function partsOf(root: HTMLElement): Element[] {
 }
 
 // How much the box, the root and its parts hold past their own sizes, in px: what grows when a
-// content grows in a box that keeps its size. A box that scrolls by design holds what it holds.
+// content grows in a box that keeps its size. A root or part that scrolls by design holds what it
+// holds; the box is the fit's room, so what grows in it counts though it scrolls (since v0.64.0).
 export function spilledOver(root: HTMLElement, box: HTMLElement): number {
   let over = 0;
   for (const e of new Set([box, root, ...partsOf(root)])) {
-    if (/auto|scroll/.test(getComputedStyle(e).overflowY)) continue;
+    if (e !== box && /auto|scroll/.test(getComputedStyle(e).overflowY)) continue;
     over += Math.max(0, e.scrollHeight - e.clientHeight - HIDDEN_OVER_PX);
     over += Math.max(0, e.scrollWidth - e.clientWidth - HIDDEN_OVER_PX);
   }
@@ -244,7 +247,8 @@ export function measure(root: HTMLElement, box: HTMLElement): Fitting {
   }
   // A root whose layout squeezes its parts under a height it is given (a grid of `auto` beside `1fr`)
   // shows them over one another and counts them as fitting: at its natural height they stack (v0.60.3).
-  let room = box.clientHeight;
+  // A scrolling box's "More below" strip is room too: it goes once the content fits (./scrollMore).
+  let room = box.clientHeight + stripShown(box);
   if (box !== root) {
     const r = root.getBoundingClientRect();
     const natural = naturalBottom(root, r.top);

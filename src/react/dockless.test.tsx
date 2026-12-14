@@ -35,7 +35,8 @@ describe('the docked screen’s content (v0.27.0)', () => {
     render(<DockedScreen withoutChat>result</DockedScreen>);
     const main = screen.getByRole('group', { name: 'Game screen' });
     expect(main.hasAttribute('tabindex')).toBe(false);
-    expect(main.className).toBe('sk-docked-main');
+    // A kit scroll box, so it says "More below" while it has more (v0.64.0).
+    expect(main.className).toBe('sk-docked-main sk-scroll-box');
     // Named from outside, by a hidden element: an own label would be content for axe `region`.
     expect(main.hasAttribute('aria-label')).toBe(false);
     const source = document.getElementById(main.getAttribute('aria-labelledby') ?? '');

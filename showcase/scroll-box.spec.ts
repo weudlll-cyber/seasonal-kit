@@ -104,13 +104,14 @@ test('the probe and the floors give the same counts with the sign and without it
   page,
 }) => {
   await open(page);
-  // Five rows of the long list stand in its 120 px; the sign's strip lies over the last one.
+  // Four rows of the long list stand whole above the strip of its 120 px: the strip is the box's
+  // border, so the browser cuts the fifth there (the probe counted it as seen up to v0.63.x).
   const withSign = { rows: await wholeCount(page, '#long .row'), probe: await probe(page) };
   await page.locator('#long').evaluate((box) => {
     box.setAttribute('data-sk-more', 'false');
   });
   const without = { rows: await wholeCount(page, '#long .row'), probe: await probe(page) };
-  expect(withSign.rows).toBe(5);
+  expect(withSign.rows).toBe(4);
   expect(withSign).toEqual(without);
 });
 

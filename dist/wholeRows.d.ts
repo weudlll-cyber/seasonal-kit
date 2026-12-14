@@ -1,1 +1,1 @@
-export declare function watchWholeRows(box: HTMLElement): () => void;
+export declare function watchWholeRows(box: HTMLElement, listsOnly?: boolean): () => void;

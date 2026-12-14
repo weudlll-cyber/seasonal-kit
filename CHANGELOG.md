@@ -34,6 +34,18 @@ applies it.
 - The probe clips at a box's padding box, as a browser does: a row under the "More below" strip or
   the whole-row cut is no longer counted as seen ("the same row twice" with one row in sight) or as
   cut text.
+- **Above the dock nothing is cut without being told.** The docked screen's content box is the one
+  box that scrolls there, in both layouts, and says "More below" (`dock.css` brings
+  `scroll-box.css`): a phone's scrolled unmarked, a desktop's ran behind the strip. The result frame
+  inside it no longer scrolls on its own, and its reveal and placings boxes say "More below" too and
+  show whole list rows (`frames.css` brings `scroll-box.css`).
+- A screen fitted inside the docked screen is fitted to the box above the dock, not to the page.
+- The result's first part takes off what a game's wrapper adds under it: a result that fits no
+  longer scrolls by those few px. In the wide board layout the placings scroll where they are higher
+  than the part, instead of being cut.
+
+Migration: a game that gives `.sk-docked-main` the class `sk-scroll-box`, `useScrollHint` or an
+`overflow-y` of its own may drop them.
 
 ## [0.63.2] - 2026-12-14
 

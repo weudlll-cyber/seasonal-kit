@@ -9,7 +9,16 @@ import { TARGETS } from './probeTargets.js';
 import { TEXT } from './probeText.js';
 import { WHOLE } from './probeWhole.js';
 import { motionEnded, stillMoving } from './sweepMotion.js';
-const IN_PAGE = { ...RULES, ...TARGETS, ...TEXT, ...FIXED, ...SIGN, ...CLIPPED, ...COVER, ...WHOLE };
+const IN_PAGE = {
+    ...RULES,
+    ...TARGETS,
+    ...TEXT,
+    ...FIXED,
+    ...SIGN,
+    ...CLIPPED,
+    ...COVER,
+    ...WHOLE,
+};
 // A check's finding, its steps run through without a break.
 export function finished(value) {
     if (typeof value?.next !== 'function')

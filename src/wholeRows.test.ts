@@ -295,3 +295,20 @@ describe('watchWholeRows: scale, frames and movement', () => {
     }
   });
 });
+
+describe('watchWholeRows: lists only (the result’s boxes, v0.64.0)', () => {
+  it('cuts a box that holds list rows, and leaves one that holds something else', () => {
+    const list = boxOf(rows);
+    watchWholeRows(list.box, true);
+    const picture = boxOf(rows, () => '<li></li>');
+    for (const row of picture.box.querySelectorAll('li')) {
+      const block = document.createElement('p');
+      block.getBoundingClientRect = row.getBoundingClientRect.bind(row);
+      row.replaceWith(block);
+    }
+    watchWholeRows(picture.box, true);
+    frame();
+    expect(list.cut()).toBe(10);
+    expect(picture.cut()).toBe(0);
+  });
+});

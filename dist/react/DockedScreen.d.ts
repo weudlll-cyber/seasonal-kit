@@ -8,8 +8,10 @@
  *                 ./ChatDock under it. The dock keeps its place in this box whatever is above it,
  *                 so React keeps it mounted from the round to the result and back: its room and
  *                 what was typed survive. The layout, desktop or phone, is ./dockSight
- *                 `useDockView`. On a phone the content scrolls alone above the chat bar, and the
- *                 visible viewport's height is published as `--sk-visible-height` on <html>: the
+ *                 `useDockView`. Content taller than its box scrolls there, above the dock, with
+ *                 the kit's "More below" (../../css/scroll-box.css, since v0.64.0; up to v0.63.x a
+ *                 phone's box scrolled unmarked and a desktop's let it run behind the strip). On a
+ *                 phone the visible viewport's height is published as `--sk-visible-height` on <html>: the
  *                 game's root (the element a screen high) takes it, so the bar stays directly
  *                 above the on-screen keyboard. With `withoutChat` (since v0.12.0) there is no
  *                 dock at all, no strip and no sheet, and the content still follows the keyboard

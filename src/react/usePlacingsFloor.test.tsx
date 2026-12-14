@@ -161,3 +161,13 @@ describe('usePlacingsFloor, selectors and changes', () => {
     expect(first?.style.getPropertyValue('--sk-places-min')).toBe('');
   });
 });
+
+describe('usePlacingsFloor, what the box keeps in sight (v0.64.0)', () => {
+  it('says so on the box, the same three rows as its floor, and takes it back', () => {
+    const view = render(<Box>{rows([30, 60, 90, 120])}</Box>);
+    const box = document.querySelector<HTMLElement>('[data-testid="first"] > div');
+    expect(box?.style.getPropertyValue('--sk-scroll-keep')).toBe('90px');
+    view.unmount();
+    expect(box?.style.getPropertyValue('--sk-scroll-keep')).toBe('');
+  });
+});

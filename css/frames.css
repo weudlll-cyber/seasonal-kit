@@ -40,6 +40,9 @@
 /* The thin scrollbar of the reveal and placings boxes, shown only when needed (since v0.53.0, K141). */
 @import './scrollbars.css';
 
+/* "More below" for the reveal and the placings boxes (since v0.64.0). */
+@import './scroll-box.css';
+
 /* The game's bar and gaps above the result, which the game sets on its own root: Mini Games
    computes it (`--result-top`), the default is its fallback. */
 :root {
@@ -188,6 +191,13 @@
   grid-template-rows: auto auto;
 }
 
+/* A board game's first part keeps its height, so placings higher than it scroll in their box,
+   with "More below", and no row is cut at its edge (since v0.64.0). */
+:where(html[data-sk-two-columns]) .sk-result[data-sk-layout='board'] .sk-result-places {
+  min-height: 0;
+  overflow-y: auto;
+}
+
 :where(html[data-sk-two-columns]) .sk-result-head {
   grid-template-columns: minmax(0, 1fr) auto;
 }
@@ -218,10 +228,11 @@
   min-height: 0;
 }
 
-/* The first part takes the height; what follows scrolls inside, never behind the chat. */
+/* The first part takes the height; what follows runs on below it, and the content's box scrolls
+   it, with the kit's "More below" (./dock.css; the frame itself scrolled up to v0.63.x, with no
+   sign that the page goes on). */
 .sk-docked-main > .sk-result {
   grid-template-rows: minmax(0, 1fr);
-  overflow-y: auto;
 }
 
 .sk-docked-main > .sk-result > .sk-result-first {

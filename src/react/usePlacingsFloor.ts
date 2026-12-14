@@ -23,6 +23,8 @@ import { useCallback, type RefCallback } from 'react';
 
 import { PLACING_ROWS } from '../placingRows.js';
 
+const KEEP = '--sk-scroll-keep';
+
 // Where the third shown row ends, from the box's top edge in the content's own coordinates.
 function floorOf(box: HTMLElement, selector: string): number | null {
   const kept: Element[] = [];
@@ -43,6 +45,10 @@ function watch(box: HTMLElement, selector: string): (() => void) | undefined {
   const measure = (): void => {
     const floor = floorOf(box, selector);
     const next = floor === null ? '' : `${String(floor)}px`;
+    // The same rows are what the box keeps in sight: its "More below" strip shows only where the
+    // box has room for it above them (../scrollMore, since v0.64.0).
+    if (next === '') box.style.removeProperty(KEEP);
+    else if (box.style.getPropertyValue(KEEP) !== next) box.style.setProperty(KEEP, next);
     if (first.style.getPropertyValue('--sk-places-min') === next) return;
     if (next === '') first.style.removeProperty('--sk-places-min');
     else first.style.setProperty('--sk-places-min', next);
@@ -68,6 +74,7 @@ function watch(box: HTMLElement, selector: string): (() => void) | undefined {
     sizes.disconnect();
     content.disconnect();
     first.style.removeProperty('--sk-places-min');
+    box.style.removeProperty(KEEP);
   };
 }
 

@@ -14,6 +14,8 @@
  *                 height (standings, team result). A game whose web fonts load late passes
  *                 `fit={{ afterFonts: true }}` (v0.18.0, as StartCard's, K48) to fit again once
  *                 they have loaded; it matters where the frame is `fitted`.
+ *                 Both boxes say "More below" while more lies under their edge and show whole
+ *                 list rows (since v0.64.0; ../scrollMore, ../wholeRows).
  *                 The reveal box scrolls where the screen is low; since v0.48.1 it is then a Tab
  *                 stop and a `role="region"` named by `revealLabel` (./useScrollTabStop). Where
  *                 the result is narrower than 42 rem on a desktop window (large text), head,
@@ -45,6 +47,8 @@
 import { useCallback, type ReactElement, type ReactNode } from 'react';
 
 import type { FitGame, FitOptions } from '../fit.js';
+import { watchMore } from '../scrollMore.js';
+import { watchWholeRows } from '../wholeRows.js';
 import { useViewMarks } from './dockSight.js';
 import { useFitScale } from './useFitScale.js';
 import { usePlacingsFloor } from './usePlacingsFloor.js';
@@ -98,14 +102,31 @@ export interface ResultFrameProps {
 const HEADINGS = { 2: 'h2', 3: 'h3', 4: 'h4', 5: 'h5', 6: 'h6' } as const;
 
 // The reveal box scrolls where it is low (css/frames.css): then it is a Tab stop and a named
-// region, and is neither where its content fits (since v0.48.1, SC-N17).
+// region, and is neither where its content fits (since v0.48.1, SC-N17). While more lies below
+// its edge it says "More below" (since v0.64.0), as the placings box does.
 function RevealBox(p: {
   readonly label: string | undefined;
   readonly children: ReactNode;
 }): ReactElement {
   const stop = useScrollTabStop(undefined, p.label ?? 'The reveal');
+  const both = useCallback(
+    (box: HTMLDivElement | null) => {
+      if (box === null) return undefined;
+      const stops = stop(box);
+      // Deep: the game's one child keeps the box's height while what is in it grows.
+      const unsigned = watchMore(box, undefined, true);
+      // A list in the reveal (a grid of cases) shows whole rows; a picture is left as it is.
+      const uncut = watchWholeRows(box, true);
+      return () => {
+        stops?.();
+        unsigned();
+        uncut();
+      };
+    },
+    [stop],
+  );
   return (
-    <div className="sk-result-reveal" ref={stop}>
+    <div className="sk-result-reveal sk-scroll-box" ref={both}>
       {p.children}
     </div>
   );
@@ -120,20 +141,25 @@ function PlacingsBox(p: {
   const stop = useScrollTabStop(undefined, 'The placings');
   // Its least height is its first three rows as they are (since v0.50.1, K138).
   const floor = usePlacingsFloor(p.rows);
-  // One ref for both, so React does not watch the box again at every render.
+  // One ref for all, so React does not watch the box again at every render.
   const both = useCallback(
     (box: HTMLDivElement | null) => {
+      if (box === null) return undefined;
       const stops = stop(box);
       const floors = floor(box);
+      const unsigned = watchMore(box, undefined, true);
+      const uncut = watchWholeRows(box, true);
       return () => {
         stops?.();
         floors?.();
+        unsigned();
+        uncut();
       };
     },
     [stop, floor],
   );
   return (
-    <div className="sk-result-places" ref={both}>
+    <div className="sk-result-places sk-scroll-box" ref={both}>
       {p.children}
     </div>
   );

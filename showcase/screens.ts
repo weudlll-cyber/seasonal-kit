@@ -11,7 +11,7 @@
  */
 import { fileURLToPath } from 'node:url';
 
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 export const SCREENS = fileURLToPath(new URL('screens/', import.meta.url));
 
@@ -37,6 +37,23 @@ export async function settled(page: Page): Promise<void> {
       });
     });
   });
+}
+
+// A reading of the page once it holds still. A fitted screen can still change the bars' scale after
+// `settled` (a second fitting follows the first by up to 300 ms), so what is compared with a later
+// reading is read only once it has stopped moving.
+export async function steady<T>(page: Page, read: () => Promise<T>): Promise<T> {
+  let last = await read();
+  await expect
+    .poll(async () => {
+      await page.waitForTimeout(400);
+      const now = await read();
+      const same = JSON.stringify(now) === JSON.stringify(last);
+      last = now;
+      return same;
+    })
+    .toBe(true);
+  return last;
 }
 
 // The start card in the dock, then the result in it.

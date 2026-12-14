@@ -102,6 +102,13 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   - T3 the sign exception (`src/testing/probeRules.ts` `underSign`): ask `::after` of every box; this changes findings where a game has its own sticky `::after` on a scroll box.
   - T5 the visually hidden block (`css/shell.css` twice, `bar.css`, `header-account.css`, `steps.css`): one class or one custom media rule; this changes selectors a game may rely on.
 
+### Probe: gaps and motion findings (Bingo planner, 2026-12-14)
+
+- **174. What the played match reports and what it misses.** A tooling-only order of its own, after the v0.63.1 release. Done when: each line below is decided or built, with a test.
+  - (a) Findings measured while rows move (`data-sk-motion`: rows, their links, the pinned own row during a standings reorder) count as NEW in the comparison of played matches although no picture at rest shows them. Decide how the probe classes findings during motion.
+  - (b) Three faults seen in Bingo's pictures that the probe did not report, wanted for all games: a drawn element lying over text and a control box; a panel that shows its heading and its controls but no content; the player's own row shown twice (in the list and as the pinned row).
+  - (c) A possible fit gap, pending Bingo's measurement: the fit does not run again when content inside its box grows without the box changing size (a later badge, a longer name, another digit).
+
 ### Fit: measured defects
 
 - **158. A refit costs about 300-600 ms of style work and stalls the drum** (Bingo `fix/kit-0.57.1` 4399db7, kit v0.60.5, 2026-12-12). About 32 ms per `--fit` step and about ten steps; a signature change that arrives during the ball draw stalls the drum's requestAnimationFrame loop and the CSS animations for that time. Done when: a signature change during the ball draw costs no frame of the drum, measured on Bingo, without a change to fit sizes. Bingo fixed its drum stall at its cause (`fix/kit-0.57.1` 8f0f15b, `apps/web/src/game/fitSignature.ts`: the signature no longer changes with the server's `seq`, so a draw no longer refits). The refit's cost (about 300-600 ms of style work) stays open; no kit hold is built. v0.63.0 leaves it as it is (the owner's order of 2026-12-13).

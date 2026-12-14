@@ -31,3 +31,4 @@ rests** until Bingo, Mini Games and Cases have adopted v0.63.1, except for a def
 - 171\. Probe: some slices of a pass are still over 50 ms in a played match: done when none is, or the cause is shown to be the game's.
 - 172\. Result headline: a name after a long sentence can be hidden: done when the owner decides.
 - 173\. Repair audit 2026-12-13, rework at the cause: planned as one rework after the three games have adopted v0.63.1.
+- 174\. Probe: findings during motion, three faults it missed, a possible fit gap: a tooling-only order of its own after the v0.63.1 release.

@@ -15,7 +15,7 @@ export interface PreviewSettings {
     readonly testersOnly?: boolean;
 }
 export declare const DEFAULT_MEMBERS: readonly PreviewMember[];
-export declare function previewSettings(argv: readonly string[], env: Readonly<Record<string, string | undefined>>): PreviewSettings;
+export declare function previewSettings(argv: readonly string[], env: Readonly<Record<string, string | undefined>>, repo?: string): PreviewSettings;
 export interface Preview {
     readonly address: string;
     readonly memberAddresses: readonly {

@@ -18,10 +18,14 @@ import { fileURLToPath } from 'node:url';
 
 import { defineConfig } from 'vite';
 
+import { buildStamp } from '../src/vite.js';
+
 const here = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
 
 export default defineConfig({
   root: here('.'),
+  // The build badge sk-play reads before it measures (./play.spec).
+  plugins: [buildStamp('demo')],
   // Five pages, no single-page fallback: without it /embed/chat served the showcase itself,
   // which then framed itself again.
   appType: 'mpa',

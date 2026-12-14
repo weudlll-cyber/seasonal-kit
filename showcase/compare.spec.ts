@@ -59,6 +59,31 @@ test.afterAll(() => {
 
 const meta = { game: 'demo', kit: '0.51.0', base: 'origin/master' };
 
+// Under sk-compare the capture asks the server who it is, before the first picture (K178).
+test('under sk-compare only the game and commit under test are pictured', async ({ page }) => {
+  const served: SweepScreen = { name: 'Served', open: (on) => on.goto('/').then(() => undefined) };
+  const take = (screen: SweepScreen, out: string): Promise<unknown> =>
+    captureScreens(page, [screen], {
+      out: join(base, out),
+      sizes: [{ width: 390, height: 844 }],
+      settleMs: 100,
+    });
+  try {
+    process.env['SK_COMPARE_GAME'] = 'demo';
+    process.env['SK_COMPARE_SIDE'] = 'new';
+    await take(served, 'own');
+    // A page without a badge is taken for the old state only.
+    await expect(take(box(40), 'none')).rejects.toThrow('no build badge');
+    process.env['SK_COMPARE_SIDE'] = 'old';
+    await take(box(40), 'old-state');
+    process.env['SK_COMPARE_GAME'] = 'other';
+    await expect(take(served, 'foreign')).rejects.toThrow('Nothing was measured');
+  } finally {
+    delete process.env['SK_COMPARE_GAME'];
+    delete process.env['SK_COMPARE_SIDE'];
+  }
+});
+
 test('the same screen twice is unchanged, a moved box is changed and outlined, a clock is not comparable', async ({
   page,
 }) => {

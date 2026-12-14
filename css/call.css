@@ -11,7 +11,7 @@
  *                 tests/call-css.test.ts. In a low window the slot follows the strip's 100 px
  *                 (K126) and keeps 3 px above and below its frame: the website's view shows its
  *                 one-row strip in a frame under 96 px high, and its column would not fit. The
- *                 low window's query is Mini Games' own (its strip, the reference layout); the
+ *                 low window's height is Mini Games' own (its strip, the reference layout); the
  *                 modifier classes come after it so that they win.
  * Source:         seasonal-mini-games apps/web/src/match/chatDock.css at 91b23bc (the strip's
  *                 190 px, `max-height: 759px`)

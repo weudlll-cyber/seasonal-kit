@@ -38,6 +38,16 @@ The first application is the fit: no game-own size rule ([K155](DECISIONS.md)), 
 (`docs/code-review-checklist.md`) and by the working rule in `CLAUDE.md`; a test cannot say
 whether a need was solved twice.
 
+### A player's name (K177)
+
+Where a player's name is shortened for lack of room, **at least its first 10 characters are always
+visible**. A name of 10 characters or fewer is always whole. Past 10 characters an ellipsis may
+follow, with the full name as tooltip and accessible name. A game holds this for its own parts; the
+kit holds it for the header's account chip, a plain list's row and the closed chat bar
+(`showcase/names.spec.ts`, a 30-character name from 320 px upwards, also with 32 px text). One limit
+the kit cannot close: the result headline shows two lines of the game's words, so a game puts the
+name within them.
+
 ### Where a part stops shrinking or growing (K171)
 
 Every rule that lets a part shrink or grow (a fit, a floor, a strip, a dock, a canvas-like part)
@@ -265,7 +275,7 @@ time and a full-size picture. Pictures are taken at every change of phase and at
 phase (the last one before the change, at most about a second earlier). The page lists the findings
 first, then the pictures by phase, role and window, and says what the probe cost: the longest
 unbroken slice of a pass (and over 50 ms in which check) and a whole pass. It and `summary.md` and `findings.json` are in `SK_PLAY_OUT`, else
-`SeasonalPlay/<game>` in the home folder on Windows (the temp folder elsewhere); a new run deletes
+the game's own folder ("Ports and folders of a game" below); a new run deletes
 the previous one's pictures, and only a folder sk-play made or an empty one is touched.
 
 **The comparison** (since v0.63.0). The run's folder keeps each branch's last findings in `history/`. At
@@ -291,6 +301,27 @@ A game's night is four such jobs, each the setup and one whole match: about 45 r
 minutes (an estimate), some 1,400 a month. (In a private repository on the Free plan, 2,000 Linux minutes
 and 500 MB a month, a nightly match of three games would not fit; then each game would take a night
 of its own.) No paid setting is used or needed.
+
+### Ports and folders of a game (since v0.63.1, K178)
+
+Sessions on the owner's machine must not collide: two runs on one port measure each other's server,
+two runs in one folder delete each other's pictures. A game therefore has its **own fixed preview
+port and folder**, and there is no shared default:
+
+```json
+"seasonalKit": { "game": "bingo", "port": 5392, "folder": "SeasonalPlay/bingo" }
+```
+
+- It stands in the game's `package.json`. `folder` is relative to the home folder (Windows) or the
+  temp folder, or absolute. sk-play writes there; sk-compare into `<folder>-compare`; sk-preview
+  listens on the port and writes nothing.
+- The game's own Playwright config starts its server on that port; a play spec that opens another
+  port is refused. A second session of the same game gets a clone with its own entry.
+- Its Vite config has `buildStamp('<game>')` (from `@seasonal/kit/vite`): the server's **build
+  badge**, game and commit, in the page's head. Before anything is measured sk-play and sk-compare
+  read it and stop where it is not the game and commit under test (only the old state of a first
+  adoption may lack it). A server that is no Vite server writes the same tag:
+  `<meta name="sk-build" content='{"game":"bingo","commit":"<12 hex>"}'>`.
 
 ### Check tiers (since v0.56.0, K150)
 
@@ -404,7 +435,7 @@ Owner decision of 2026-12-03, for every game. The sweep checks that things fit; 
 
 **What it makes.** For each screen the game's sweep declares, at 1920x950, 390x844 and, since v0.60.2, the owner's two windows 1280x630 and 1279x663 at a device pixel ratio of 1.5, at a 16 px root font, in light: one picture on the game's current `master` (the old kit) and one on the adoption branch (the new kit). Each pair is compared pixel by pixel; the owner gets only the screens that changed visibly, one image each, old on the left and new on the right, the changed area outlined, and a short `index.md` that lists changed, unchanged and not comparable screens. A pixel differs where a colour channel is more than 48 (of 255) away, and a screen is changed from 16 differing pixels: the faint fringe anti-aliasing leaves on a glyph's edge is below both (`PIXEL_DELTA`, `MIN_PIXELS` in `src/testing/compareImages.ts`; the tool's numbers, nothing the owner sets). A screen that changes by itself (a clock, a timer, a random value the stand-in does not pin) is "not comparable", with that reason, never "changed": each screen is taken twice a moment apart and the two must agree.
 
-**Where it goes.** `C:\Users\<owner>\SeasonalCompare\<game>\<kit-version>\` (the pattern of the backup standard, K133; a temp folder on Linux and CI): outside every repository, never committed, never a CI artifact. A new comparison first deletes the previous one of the same game, so at most one exists per game; it deletes only what the tool made, the version folders that carry a `.sk-compare` marker (one line, version and date), never a file of the game's own in that folder (since v0.58.0, SC-N43), and the game folder and the root only when they are then empty. `--clean` deletes the whole game folder, being explicit. `--root <folder>` or the variable `SK_COMPARE_ROOT` (the option wins) names another root. The tool writes only there and in its temporary clone (`<temp>/SeasonalCompareClone/<game>`).
+**Where it goes.** `<the game's folder>-compare\<game>\<kit-version>\` (the game's folder of "Ports and folders of a game", since v0.63.1; before, one shared `SeasonalCompare`): outside every repository, never committed, never a CI artifact. A new comparison first deletes the previous one of the same game, so at most one exists per game; it deletes only what the tool made, the version folders that carry a `.sk-compare` marker (one line, version and date), never a file of the game's own in that folder (since v0.58.0, SC-N43), and the game folder and the root only when they are then empty. `--clean` deletes the whole game folder, being explicit. `--root <folder>` or the variable `SK_COMPARE_ROOT` (the option wins) names another root. The tool writes only there and in its temporary clone (`<temp>/SeasonalCompareClone/<game>`).
 
 **The game declares one thing:** a browser test (its capture command) that takes the screens its sweep already lists and calls the kit:
 
@@ -442,7 +473,7 @@ It runs on the game's stand-in and its test database like its other browser test
 
 1. On the adoption branch, with the new kit installed: `pnpm exec sk-compare --game <game> --build "<the game's build>" --run "<its capture command>"` (`--base` is the old state, default `origin/master`; no git worktree: a plain temporary clone is made and deleted). It prints the folder and the count of changed screens.
 2. Tell the owner the folder and the changed screens. **Do not release before the owner has looked.**
-3. After the merge: `pnpm exec sk-compare --clean <game>`. It deletes the game's folder (and `SeasonalCompare` when that is then empty) and any clone, says each, and ends non-zero naming what it could not delete.
+3. After the merge: `pnpm exec sk-compare --clean <game>`. It deletes the game's folder (and the `-compare` folder when that is then empty) and any clone, says each, and ends non-zero naming what it could not delete.
 4. The adoption's report ends with the line **comparison folder deleted**, or what is left. Without that line the adoption is not done.
 
 **The sweep, what to know and what a game declares** (K115, K116, K118, K122):

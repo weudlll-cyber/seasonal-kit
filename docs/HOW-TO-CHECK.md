@@ -125,7 +125,12 @@ Measuring list rows in a running game: a row still rising or gliding reads as cu
 transitions off while measuring. To find a box that two parties keep scrolling, count its `scroll` events while
 nothing changes, and leave your own walk's scrolls out. A picture page of a long match is over GitHub's 100 MB a
 file (Bingo: 406 MB): write its pictures out as files beside the HTML and push them on an orphan branch
-`shots/<date>-<topic>` from a repository of its own in the scratch folder. Verified 2026-12-13.
+`shots/<date>-<topic>` from a repository of its own in the scratch folder. Verified 2026-12-13. Since v0.63.1
+each clone also needs `"seasonalKit"` in its `package.json` and `buildStamp('<game>')` in its web client's Vite
+`plugins` (a comment names `themeInit()` too: edit the list itself), and only for the side whose kit exports it.
+A second run into the same `SK_PLAY_OUT` compares with the first and fails on NEW findings, so give each side its
+own folder. Two demo matches of the same code differ (Bingo: 27 NEW): judge a NEW finding by what the branch can
+reach, not by its count. Verified 2026-12-14.
 
 **The three games' sweeps against the kit branch (before a release that changes the fit or the probe; owner decision
 of 2026-12-11)**
@@ -154,8 +159,9 @@ page's `ResizeObserver` deliveries by the stack that built them (wrap `window.Re
 
     pnpm showcase
 
-When: to look at a part by hand, not as a check. Touches: a Vite dev server (it prints its address). Time:
-runs until stopped; stop only this process. Not yet verified.
+When: to look at a part by hand, not as a check. Touches: a Vite dev server (it prints its address; open
+`localhost`, not `127.0.0.1`: it listens on IPv6). Time: runs until stopped; stop only this process.
+Verified 2026-12-14.
 
 **The played match (sk-play, K172)**
 
@@ -270,7 +276,8 @@ the kit's):
 When: a kit adoption, before the owner looks at the pictures (HANDBOOK "Before/after images of a kit
 adoption"). Touches: a plain temporary clone of `--base` (default `origin/master`) under
 `<temp>/SeasonalCompareClone/<game>`, never a git worktree; the game's stand-in and test database, never its
-development database; pictures in `C:\Users\<owner>\SeasonalCompare\<game>\<kit version>\`. Time: the game's
+development database; pictures in `<the game's folder>-compare\<game>\<kit version>\` (the folder is in the
+game's `"seasonalKit"`, HANDBOOK "Ports and folders of a game"; without that entry the run stops, since v0.63.1). Time: the game's
 build twice plus two capture runs. Output: the folder and the count of changed screens. Name the spec file in
 `--run` (or give `--capture <files>`): without either, the run is refused before anything is cloned (since
 v0.58.0). `--root <folder>` (or `SK_COMPARE_ROOT`) puts the pictures elsewhere. `--help` prints every option (verified 2026-12-09, `node dist/testing/compareCli.js
@@ -278,7 +285,7 @@ v0.58.0). `--root <folder>` (or `SK_COMPARE_ROOT`) puts the pictures elsewhere. 
 
     pnpm exec sk-compare --clean <game>
 
-It deletes the game's whole folder (and `SeasonalCompare` when empty) and the clone, and ends non-zero
+It deletes the game's comparison folder (and the `-compare` folder when empty) and the clone, and ends non-zero
 naming what is left; a new run deletes only the version folders the tool made (they carry `.sk-compare`). Not yet verified.
 
 ## The ops tests

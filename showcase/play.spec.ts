@@ -133,6 +133,8 @@ test('a fake match is followed to its end and every finding and picture reported
   const result = await playMatch(browser, fakeScript(scrolled), {
     out,
     context: { baseURL: baseURL ?? '' },
+    // The showcase's own port; its build carries the badge (./vite.config.ts, `demo`).
+    config: { game: 'demo', port: Number(new URL(baseURL ?? '').port), folder: join(out, 'own') },
     windows: [
       { width: 1280, height: 630, scale: 1.5, font: 24 },
       { width: 390, height: 844 },

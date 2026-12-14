@@ -29,7 +29,8 @@
  *                 Since v0.53.0 a screen's data is on it before the first picture: the page's requests
  *                 are counted from before it opens and the picture waits until none is in flight and none
  *                 has started for half a second (`idleMs`, at most 5 s; ./compareIdle).
- * Depends on:     ./compareImages, ./compareFolder, ./compareEntries, ./compareIdle, ./screens, ./sweep (types), ./sweepMotion,
+ * Depends on:     ./compareImages, ./compareFolder, ./compareEntries, ./compareIdle, ./screens, ./serverBuild,
+ *                 ./sweep (types), ./sweepMotion,
  *                 ./sweepShare; node:fs; @playwright/test (types)
  * Source:         new in the kit (K140); reuses the sweep's screen list, its setups and its size and
  *                 root-font handling.
@@ -46,6 +47,7 @@ import { applyTheme, type Size } from './screens.js';
 import type { SweepScreen } from './sweep.js';
 import { motionEnded } from './sweepMotion.js';
 import { setupGroups, unitsOf } from './sweepShare.js';
+import { checkServerBuild, headCommit } from './serverBuild.js';
 
 // The instant the page's clock stands at in every picture (since v0.52.1), the same in both runs.
 export const COMPARE_INSTANT = '2026-01-15T12:00:00.000Z';
@@ -166,11 +168,30 @@ async function settle(
   await motionEnded(page, screen.intendedMotion ?? []);
 }
 
+// Under sk-compare: whose server is this? Asked once, with the first screen open and before its
+// picture; the old state of a first adoption may have no badge yet (K178).
+function badgeCheck(): (page: Page) => Promise<void> {
+  const game = process.env['SK_COMPARE_GAME'];
+  let asked = game === undefined || game === '';
+  return async (page) => {
+    if (asked) return;
+    asked = true;
+    const mayLack = process.env['SK_COMPARE_SIDE'] === 'old';
+    await checkServerBuild(page, { game: game ?? '', commit: headCommit(), mayLack });
+  };
+}
+
+// What every picture of a call shares: its options and the one question to the server.
+interface Call {
+  readonly options: CaptureOptions;
+  readonly served: (page: Page) => Promise<void>;
+}
+
 async function takeOne(
   page: Page,
   screen: SweepScreen,
   size: Size,
-  options: CaptureOptions,
+  { options, served }: Call,
 ): Promise<CaptureEntry> {
   const file = fileOf(screen.name, size);
   const entry = { screen: screen.name, size: sizeName(size), file };
@@ -180,6 +201,7 @@ async function takeOne(
     const why = (error instanceof Error ? error.message : String(error)).split('\n')[0] ?? '';
     return { ...entry, notComparable: `it did not open: ${why}` };
   }
+  await served(page);
   // What is marked volatile is painted over, the same in both runs (since v0.52.1).
   const shot = (): Promise<Buffer> =>
     pictureOf(page, {
@@ -208,6 +230,7 @@ export async function captureScreens(
   mkdirSync(options.out, { recursive: true });
   const earlier = earlierEntries(options.out, screens);
   const entries: CaptureEntry[] = [];
+  const call = { options, served: badgeCheck() };
   for (const unit of unitsOf(screens)) {
     const first = unit[0];
     const setup = first?.shared ?? { run: first?.setup, perSize: first?.setupPerSize === true };
@@ -217,7 +240,9 @@ export async function captureScreens(
     )) {
       await setup.run?.(page);
       for (const screen of unit) {
-        for (const { size } of group) entries.push(await takeOne(page, screen, size, options));
+        for (const { size } of group) {
+          entries.push(await takeOne(page, screen, size, call));
+        }
       }
     }
   }

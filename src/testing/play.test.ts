@@ -24,12 +24,15 @@ import type { PlayRecord } from './playLoop.js';
 import { costLine, playPage, playSummary } from './playPage.js';
 import { findingsOf, scrollbars } from './playProbe.js';
 import { PLAY_DAY, PLAY_NIGHT, playWindows, windowName } from './playWindows.js';
+import { headCommit } from './serverBuild.js';
 import { finished } from './probe.js';
 import { BASE } from './probeBase.js';
 
 let base = '';
 beforeEach(() => {
   base = mkdtempSync(join(tmpdir(), 'sk-play-test-'));
+  const own = { game: 'demo', port: 4317, folder: join(base, 'own') };
+  vi.stubEnv('SK_GAME_CONFIG', JSON.stringify(own));
 });
 afterEach(() => {
   rmSync(base, { recursive: true, force: true });
@@ -154,8 +157,11 @@ describe('the page’s own part', () => {
   });
 });
 
+// The build badge the fake server shows.
+const badge = JSON.stringify({ game: 'demo', commit: headCommit().slice(0, 12) });
+
 // A browser that answers the probe with one cut line and remembers what was asked of it.
-function fakeBrowser(log: string[], cut = 'p'): Browser {
+function fakeBrowser(log: string[], cut = 'p', served = badge): Browser {
   const session = {
     send: (method: string) => {
       log.push(method);
@@ -167,6 +173,7 @@ function fakeBrowser(log: string[], cut = 'p'): Browser {
       if (typeof what === 'string') {
         return Promise.resolve({ found: { cut: [cut] }, bars: [], parts: {}, ms: 1 });
       }
+      if (arg === 'sk-build') return Promise.resolve(served);
       return Promise.resolve(arg === undefined ? false : []);
     },
     screenshot: () => Promise.resolve(picture),
@@ -242,6 +249,45 @@ describe('playMatch', () => {
     await expect(playMatch(fakeBrowser(log), { ...script(log), phases: [] })).rejects.toThrow(
       'at least one role and one phase',
     );
+  });
+});
+
+describe('playMatch and another session (K178)', () => {
+  beforeEach(() => {
+    vi.spyOn(process.stdout, 'write').mockReturnValue(true);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('writes into the game’s own folder where none is named', async () => {
+    const result = await playMatch(fakeBrowser([]), script([]), { timing });
+    expect(result.folder).toBe(join(base, 'own'));
+  });
+
+  it('refuses a spec on another port before anything opens', async () => {
+    const log: string[] = [];
+    const context = { baseURL: 'http://127.0.0.1:4400' };
+    await expect(playMatch(fakeBrowser(log), script(log), { context })).rejects.toThrow(
+      'fixed port is 4317',
+    );
+    expect(log).toEqual([]);
+  });
+
+  it('asks the server for the repository’s game, a script naming one of its matches or not', async () => {
+    const match = { ...script([]), game: 'safecracker' };
+    await expect(playMatch(fakeBrowser([]), match, { timing })).resolves.toBeDefined();
+  });
+
+  it('measures nothing where the server is another game’s or commit’s', async () => {
+    const log: string[] = [];
+    const wrong = { game: 'demo', commit: '0000000' };
+    const browser = fakeBrowser(log, 'p', JSON.stringify(wrong));
+    await expect(playMatch(browser, script(log), { timing })).rejects.toThrow(
+      'Nothing was measured',
+    );
+    expect(log.filter((l) => l.startsWith('start'))).toEqual([]);
+    expect(log).toContain('closed');
   });
 });
 

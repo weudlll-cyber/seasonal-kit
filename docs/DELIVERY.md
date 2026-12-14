@@ -1407,6 +1407,58 @@ Bingo: the arena and the host console took different values in the two runs (are
 0.66-1.25 at 1279 x 663, 0.66-1.29 against 0.60-1.25 at 1280 x 630), with no box over in any of them; the states
 differ, so they are not compared.
 
+## v0.63.1 sessions and names (2026-12-14, K177, K178): what each game sets
+
+Each game that runs sk-play, sk-compare or sk-preview adds to its `package.json`, and to its Vite config
+`buildStamp('<game>')` from `@seasonal/kit/vite` (HANDBOOK "Ports and folders of a game"). Without them
+the tools stop and say so (sk-preview needs the entry only, no stamp, and takes no `--port` any more). The ports below are the ones the games' own test configs use today.
+
+| Game       | `"seasonalKit"`                                                               | Besides                                                                                               |
+| ---------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Bingo      | `{ "game": "bingo", "port": 5392, "folder": "SeasonalPlay/bingo" }`           | the stamp in `apps/web`'s Vite config                                                                 |
+| Mini Games | `{ "game": "mini-games", "port": 4410, "folder": "SeasonalPlay/mini-games" }` | its play spec runs one match per game: the same entry for all; its own `smg-build` check can give way |
+| Cases      | `{ "game": "cases", "port": 5480, "folder": "SeasonalPlay/cases" }`           | the stamp in the client's Vite config                                                                 |
+
+Mini Games' play opens the site on its preview website (`http://127.0.0.1:4410`): whatever serves the
+game's page there must send the `sk-build` tag (the built game page carries it with the stamp).
+
+The name rule changes what a player sees only with a long name: the closed chat bar and a plain
+list's row. A game's own lists keep the rule itself (HANDBOOK "A player's name"). Seen in the gate:
+Bingo's two card headings at 390 x 844 cut a name to "Dem…", which the rule forbids.
+
+**The release gate** (K172): scratch clones of Bingo (`fix/kit-0.57.1` 97d7856), Mini Games
+(`fix/scene-faults` 341ef6d8) and Cases (`kit/v0.44-adoption` 265a11e), each game's own demo match, all roles,
+at the three windows, once on v0.63.0 and once on the branch (on Windows, 2026-12-14, 39-86 % load while the
+games' own night runs used the machine).
+
+| Game                       | NEW | GONE | STAYED | Longest slice over 50 ms: passes, worst (v0.63.0 to the branch) |
+| -------------------------- | --: | ---: | -----: | --------------------------------------------------------------- |
+| Bingo                      |   5 |   17 |     72 | 13 of 912, 92 ms to 6 of 984, 87 ms                             |
+| Mini Games, the five games |   2 |    5 |    346 | 56 of 1404, 562 ms to 57 of 1572, 534 ms                        |
+| Cases                      |   0 |    0 |     45 | 12 of 192, 291 ms to 11 of 192, 243 ms                          |
+
+A second branch run at a lower starting load (39-67 %): Bingo 9 of 912, worst 185 ms; Mini Games 65 of 1968,
+worst 2243 ms. **The goal of no slice over 50 ms is not met** (BACKLOG 171).
+
+The NEW findings, by cause:
+
+- **Bingo, 5** (standings at 390 x 844 and the pinned own row's link while moving): not from the branch. Bingo
+  uses neither part whose look changed (no `ChatDock`, no `.sk-plain-list`). The second branch run differed from
+  the first by 27 new findings on the same code, so two demo matches do not show the same states. That run also
+  found the host console cut on the right while paused between rounds (1280 x 630 and 1279 x 663); the v0.63.0
+  run had no pause, and whose fault it is was not analysed.
+- **Mini Games, 2** (Safecracker: the player's round view scrolls in a 6-digit round): not from the branch. The
+  v0.63.0 run has the same two findings for the host and the watching player.
+
+## v0.63.1, with pnpm and npm (2026-12-14, the release's own branch)
+
+Two scratch consumers outside every repository, one with pnpm 12.14.0 and one with npm 11.19.0, both with
+`ignore-scripts=true`, installed the branch's last code commit `2b1a708` (K171: before the merge) with react,
+`@playwright/test` and vite from their ranges (npm: no `ERESOLVE`). In both: a strict `tsc` typecheck of
+`buildStamp` and `startPreview` passed, and a script found version 0.63.1, the `sk-build` tag naming the given
+game, and `sk-preview` refusing to start without a `"seasonalKit"` entry and refusing `--port`. Both passed (on
+Windows) and were deleted afterwards. The release gate is in the section above.
+
 ## v0.63.0, with pnpm and npm (2026-12-13, the release's own branch)
 
 Two scratch consumers outside every repository, one with pnpm 12.14.0 and one with npm 11.19.0, both with

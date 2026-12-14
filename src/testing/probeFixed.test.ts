@@ -83,6 +83,12 @@ describe('fixedOverlaps', () => {
     ).toEqual([]);
   });
 
+  it('leaves a marked part and the marked part inside it apart', () => {
+    const nested =
+      '<div data-sk-fit-fixed data-box="0 0 300 100"><p data-sk-fit-fixed data-box="0 10 50 20"></p></div>';
+    expect(overlaps(root(nested))).toEqual([]);
+  });
+
   it('takes the marked parts where there are any, and ignores a root that is not fitted', () => {
     const marked =
       '<div data-sk-fit-fixed data-box="0 0 300 58"></div><div data-sk-fit-fixed data-box="0 20 300 80"></div>';
@@ -117,6 +123,16 @@ describe('collapsedFits', () => {
     expect(collapsed('<main data-sk-fit-scale="1"><div></div></main>', 463, 300)).toEqual([]);
     expect(collapsed('<main data-sk-fit-scale="1"><div></div></main>', 1)).toEqual([]);
     document.body.innerHTML = '<main data-sk-fit-scale="1"></main>';
+    expect([...runProbe(44).collapsedFits]).toEqual([]);
+  });
+
+  it('looks at the marked parts, and leaves one that is not laid out', () => {
+    expect(
+      collapsed('<main data-sk-fit-scale="1"><div data-sk-fit-fixed></div></main>'),
+    ).toHaveLength(2);
+    for (const el of document.body.querySelectorAll('*')) {
+      el.getClientRects = () => [] as unknown as DOMRectList;
+    }
     expect([...runProbe(44).collapsedFits]).toEqual([]);
   });
 

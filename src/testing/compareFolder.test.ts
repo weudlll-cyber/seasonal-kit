@@ -31,6 +31,7 @@ import {
   cleanGame,
   cleanMade,
   defaultPlaces,
+  placesFor,
   freshFolder,
   MARKER,
   within,
@@ -75,9 +76,16 @@ const made = (...parts: string[]): void => {
 };
 
 describe('the places', () => {
-  it('are in the home folder on Windows and in a temp folder elsewhere, both called SeasonalCompare', () => {
-    expect(defaultPlaces().root.endsWith('SeasonalCompare')).toBe(true);
+  it('name no shared default folder: it comes from --root, the variable or the game', () => {
+    expect(defaultPlaces().root).toBe('');
     expect(defaultPlaces().cloneRoot.endsWith('SeasonalCompareClone')).toBe(true);
+    const repo = join(base, 'game');
+    mkdirSync(repo, { recursive: true });
+    const own = { game: 'cases', port: 5480, folder: join(base, 'cases') };
+    writeFileSync(join(repo, 'package.json'), JSON.stringify({ seasonalKit: own }));
+    expect(placesFor(defaultPlaces(), undefined, repo).root).toBe(join(base, 'cases') + '-compare');
+    expect(placesFor(places, undefined, repo)).toBe(places);
+    expect(placesFor(defaultPlaces(), join(base, 'named'), repo).root).toBe(join(base, 'named'));
   });
 
   it('refuse a game that is not a name, and a path outside the root', () => {
@@ -146,7 +154,7 @@ describe('what a new comparison deletes (since v0.58.0)', () => {
 });
 
 describe('the root', () => {
-  it('is the folder named, else SK_COMPARE_ROOT, else the default', () => {
+  it('is the folder named, else SK_COMPARE_ROOT, else none yet', () => {
     const named = join(base, 'elsewhere');
     expect(withRoot(places, named).root).toBe(named);
     expect(withRoot(places, named).cloneRoot).toBe(places.cloneRoot);
@@ -155,7 +163,7 @@ describe('the root', () => {
     vi.stubEnv('SK_COMPARE_ROOT', named);
     expect(defaultPlaces().root).toBe(named);
     vi.stubEnv('SK_COMPARE_ROOT', '');
-    expect(defaultPlaces().root.endsWith('SeasonalCompare')).toBe(true);
+    expect(defaultPlaces().root).toBe('');
     vi.unstubAllEnvs();
   });
 });

@@ -110,6 +110,8 @@ beforeEach(() => {
   places = { root: join(base, 'SeasonalCompare'), cloneRoot: join(base, 'Clone') };
   repo = join(base, 'game');
   mkdirSync(repo);
+  const own = { game: 'cases', port: 5480, folder: join(base, 'cases') };
+  writeFileSync(join(repo, 'package.json'), JSON.stringify({ seasonalKit: own }));
   baseKit(repo);
   kit('0.51.0');
   mkdirSync(join(repo, 'e2e'));
@@ -241,9 +243,10 @@ describe('a first adoption', () => {
 
 describe('the base clone of a first adoption', () => {
   it('installs the base from its lockfile, and runs the adoption’s script where the base has none', async () => {
+    const own = { game: 'cases', port: 5480, folder: join(base, 'cases') };
     writeFileSync(
       join(repo, 'package.json'),
-      JSON.stringify({ scripts: { compare: 'capture ok from the script' } }),
+      JSON.stringify({ scripts: { compare: 'capture ok from the script' }, seasonalKit: own }),
     );
     const inner = deps();
     const clone = join(places.cloneRoot, 'cases');

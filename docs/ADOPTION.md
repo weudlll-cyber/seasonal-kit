@@ -7,6 +7,12 @@ and each step is a game PR the owner approves (DECISIONS K1, K15).
 [HANDBOOK.md "Working principles"](HANDBOOK.md#working-principles-k169): one solution for
 everyone, the goal in numbers first, compute and look (K171), cause before fix, done means frozen.
 
+**The preview's port** (since v0.63.1, K178): `sk-preview` listens on the port of the game's own
+`"seasonalKit"` entry (HANDBOOK "Ports and folders of a game"; as DELIVERY "v0.63.1" sets them: Bingo port 5392, Mini
+Games port 4410, Cases port 5480)
+and has no `--port`. In the sections below `<own-port>` is that number, also in the game's public
+address.
+
 **After moving the kit pin** (every game): stop the dev server, delete `node_modules/.vite` and
 start it again. A running Vite keeps serving the old pre-bundled kit; a page can stay blank.
 
@@ -107,15 +113,15 @@ The primary source of most of the kit, so most of it replaces code that came fro
 
 ### The local preview
 
-The game in website mode, on a database of its own: `SMG_AUTH_MODE=website`, `SMG_BASE_PATH=/games/mini-games/`, `SMG_PUBLIC_URL=http://127.0.0.1:4410/games/mini-games/`, `SMG_TRUSTED_PROXIES=127.0.0.1`, `SMG_WEBSITE_LOCAL_URL` and `SMG_WEBSITE_SYNC_TOKEN` as its `e2e/websiteStack.ts` sets them, `SMG_WEBSITE_PROXY_SECRET` set to a preview secret. Since v0.46.0 the stand-in serves the account feed (empty, valid; any sync token), so `SMG_WEBSITE_LOCAL_URL` can be the preview's own address, `http://127.0.0.1:4410`, and the game's log holds no "website account feed failed"; a workaround for that noise can go. A round needs two players, so the preview signs in two (the default pair, a host and a player, also works; two plain players are named here):
+The game in website mode, on a database of its own: `SMG_AUTH_MODE=website`, `SMG_BASE_PATH=/games/mini-games/`, `SMG_PUBLIC_URL=http://127.0.0.1:<own-port>/games/mini-games/`, `SMG_TRUSTED_PROXIES=127.0.0.1`, `SMG_WEBSITE_LOCAL_URL` and `SMG_WEBSITE_SYNC_TOKEN` as its `e2e/websiteStack.ts` sets them, `SMG_WEBSITE_PROXY_SECRET` set to a preview secret. Since v0.46.0 the stand-in serves the account feed (empty, valid; any sync token), so `SMG_WEBSITE_LOCAL_URL` can be the preview's own address, `http://127.0.0.1:<own-port>`, and the game's log holds no "website account feed failed"; a workaround for that noise can go. A round needs two players, so the preview signs in two (the default pair, a host and a player, also works; two plain players are named here):
 
 ```sh
 pnpm exec sk-preview --slug mini-games --app http://127.0.0.1:<port> \
   --secret-header X-Smg-Proxy-Secret --secret-env SMG_WEBSITE_PROXY_SECRET \
-  --port 4410 --member "Player One:member" --member "Player Two:member"
+  --member "Player One:member" --member "Player Two:member"
 ```
 
-With two members the address is `http://127.0.0.1:4410/preview/` (a switch above the game); the second player at the same time is a second window with the other address the command prints. To look at a round's result, play a round with the two members. Its development build (`SMG_DEV=1`, `apps/server/dev.env`) has a "Dev sign-in" and the Quick Test (CONTRIBUTING.md); the preview is website mode, so a result made there is made first, on the same database, and then looked at in the preview (not rehearsed here).
+With two members the address is `http://127.0.0.1:<own-port>/preview/` (a switch above the game); the second player at the same time is a second window with the other address the command prints. To look at a round's result, play a round with the two members. Its development build (`SMG_DEV=1`, `apps/server/dev.env`) has a "Dev sign-in" and the Quick Test (CONTRIBUTING.md); the preview is website mode, so a result made there is made first, on the same database, and then looked at in the preview (not rehearsed here).
 
 From a script of its own: `startPreview` of `@seasonal/kit/testing` (OPERATIONS.md, "The local website-mode preview").
 
@@ -397,12 +403,12 @@ Each step pins the newest tag; a step never mixes two tags.
 
 ### The local preview
 
-The game in website mode, on a database of its own (Bingo's CONTRIBUTING.md, "Look at website mode locally", read 2026-12-01 at `829864a`): `SBR_DEV=1` (its development routes; it refuses a public address), the built client `SBR_WEB_DIR=../web/dist` (`pnpm --filter @sbr/web build`: the Vite dev server cannot be the app), `DATABASE_URL` on a second database `sbr_preview` in the development PostgreSQL (`createdb`, dropped afterwards), `SBR_PORT=3902`, `SBR_AUTH_MODE=website`, `SBR_BASE_PATH=/games/bingo/`, `SBR_PUBLIC_URL=http://127.0.0.1:4490/games/bingo/`, `SBR_TRUSTED_PROXIES=127.0.0.1`, a `SBR_DATA_DIR` of its own, `SBR_WEBSITE_PROXY_SECRET` set to a preview secret. Then, with the same variable, as one organiser and one player (its `--can-host` becomes `--member`):
+The game in website mode, on a database of its own (Bingo's CONTRIBUTING.md, "Look at website mode locally", read 2026-12-01 at `829864a`): `SBR_DEV=1` (its development routes; it refuses a public address), the built client `SBR_WEB_DIR=../web/dist` (`pnpm --filter @sbr/web build`: the Vite dev server cannot be the app), `DATABASE_URL` on a second database `sbr_preview` in the development PostgreSQL (`createdb`, dropped afterwards), `SBR_PORT=3902`, `SBR_AUTH_MODE=website`, `SBR_BASE_PATH=/games/bingo/`, `SBR_PUBLIC_URL=http://127.0.0.1:<own-port>/games/bingo/`, `SBR_TRUSTED_PROXIES=127.0.0.1`, a `SBR_DATA_DIR` of its own, `SBR_WEBSITE_PROXY_SECRET` set to a preview secret. Then, with the same variable, as one organiser and one player (its `--can-host` becomes `--member`):
 
 ```sh
 pnpm exec sk-preview --slug bingo --app http://127.0.0.1:3902 \
   --secret-header X-Sbr-Proxy-Secret --secret-env SBR_WEBSITE_PROXY_SECRET \
-  --port 4490 --member "Preview Organiser:organiser:host" --member "Preview Player:member"
+  --member "Preview Organiser:organiser:host" --member "Preview Player:member"
 ```
 
 A match that has reached its result: `pnpm preview-matches` (Bingo's operator guide §8b) makes two test matches with 19 bots, held between rounds, and prints their addresses; the host console's "Draw next" and "Start next round" play them on to the podium. Another is made through the API with `devTools: true`, then `/bots` and `/start` (its sheet, 2026-12-01: a finished match of 20 players). From a script of its own: `startPreview` (OPERATIONS.md, "The local website-mode preview").
@@ -697,12 +703,11 @@ also checks what its own schema does not: ISO times, an https `joinUrl` on its o
 
 ### The local preview
 
-The game in website mode, on a database of its own (Cases' README, "The local website-mode preview", on its branch `kit/v0.17-adoption`, read 2026-12-01; master has no such section yet). For the server, over the development settings (`apps/server/dev.env`): `DATABASE_URL` on a second database `sc_preview` (`docker exec sc-dev-postgres-1 createdb -U sc sc_preview`, dropped afterwards), `SC_MODE=website`, `SC_PORT=3991`, `SC_DEV=0`, `SC_CHAT_ORIGIN` empty, `SC_WEBSITE_ORIGIN=http://127.0.0.1:4420`, `SC_TRUSTED_PROXIES=127.0.0.1`, `SC_PROXY_SECRET` set to a preview secret. For the client: `SC_MODE=website`, `SC_WEB_PORT=5486` and `SC_SERVER=http://127.0.0.1:3991`. Then, with the same variable, as a host and a player (the default pair; a host cannot pick a case, only a player can, so one member never showed the players' side):
+The game in website mode, on a database of its own (Cases' README, "The local website-mode preview", on its branch `kit/v0.17-adoption`, read 2026-12-01; master has no such section yet). For the server, over the development settings (`apps/server/dev.env`): `DATABASE_URL` on a second database `sc_preview` (`docker exec sc-dev-postgres-1 createdb -U sc sc_preview`, dropped afterwards), `SC_MODE=website`, `SC_PORT=3991`, `SC_DEV=0`, `SC_CHAT_ORIGIN` empty, `SC_WEBSITE_ORIGIN=http://127.0.0.1:<own-port>`, `SC_TRUSTED_PROXIES=127.0.0.1`, `SC_PROXY_SECRET` set to a preview secret. For the client: `SC_MODE=website`, `SC_WEB_PORT=5486` and `SC_SERVER=http://127.0.0.1:3991`. Then, with the same variable, as a host and a player (the default pair; a host cannot pick a case, only a player can, so one member never showed the players' side):
 
 ```sh
 pnpm exec sk-preview --slug cases --app http://127.0.0.1:5486 \
-  --secret-header X-Sc-Proxy-Secret --secret-env SC_PROXY_SECRET \
-  --port 4420
+  --secret-header X-Sc-Proxy-Secret --secret-env SC_PROXY_SECRET
 ```
 
 A show that has reached its result: website mode has no "Fill with bots" and no Quick Test, so either play it in the preview with the host (Admin: Create show, Open registration; then Close, Seal, Start show, Stage, Begin; open the cases; End show, End now) and a player in a window of their own, or make one first in the development mode on the same database, where the admin area's Quick Test (seed `sc-n1-01`, bots) plays a show to its result (its sheet NIGHT-2026-11-27-kit-0.40). From a script of its own: `startPreview` (OPERATIONS.md, "The local website-mode preview").
@@ -885,14 +890,13 @@ comes from the kit.
 
 ### The local preview
 
-Seasonal Party has no website mode yet. Once it has one, its preview uses port 4430, with the
+Seasonal Party has no website mode yet. Once it has one, its preview uses the port of its own entry, with the
 proxy header and the secret's variable the game names then, and the members it needs
 (`--member`; the default is a host and a player):
 
 ```sh
 pnpm exec sk-preview --slug party --app http://127.0.0.1:<port> \
-  --secret-header <the game's proxy header> --secret-env <that variable> \
-  --port 4430
+  --secret-header <the game's proxy header> --secret-env <that variable>
 ```
 
 [OPERATIONS.md](OPERATIONS.md) "The local website-mode preview".

@@ -1,4 +1,4 @@
-export function fixedOverlaps(b) {
+export function* fixedOverlaps(b) {
     const found = [];
     for (const root of document.body.querySelectorAll('[data-sk-fit-scale]')) {
         if (!b.shown(root))
@@ -9,6 +9,7 @@ export function fixedOverlaps(b) {
             !/absolute|fixed|sticky/.test(getComputedStyle(part).position));
         const pairs = parts.flatMap((part, i) => parts.slice(i + 1).map((other) => [part, other]));
         for (const [part, other] of pairs) {
+            yield;
             if (part === undefined || other === undefined)
                 continue;
             if (part.contains(other) || other.contains(part))
@@ -26,7 +27,7 @@ export function fixedOverlaps(b) {
 // A fitted root or one of its fixed parts that is laid out with no height while content stands in it
 // (a grid row squeezed to 0 px, a flex item shrunk away): the content is not seen and the fit may not
 // call the screen fitting. A finding of the screen, as the fit's own measure counts it as not fitting.
-export function collapsedParts(b) {
+export function* collapsedParts(b) {
     const found = [];
     for (const root of document.body.querySelectorAll('[data-sk-fit-scale]')) {
         // Not `b.shown`: a box with no height is what is looked for.
@@ -34,6 +35,7 @@ export function collapsedParts(b) {
             continue;
         const marked = [...root.querySelectorAll('[data-sk-fit-fixed]')];
         for (const part of [root, ...(marked.length > 0 ? marked : root.children)]) {
+            yield;
             const content = part.scrollHeight;
             if (part.clientHeight > 1 || content - part.clientHeight <= 1)
                 continue;

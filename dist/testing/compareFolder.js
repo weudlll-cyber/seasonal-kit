@@ -4,10 +4,9 @@
  *         temporary clone, and `--clean`.
  *
  * Responsibility: the comparison of a game is `<root>/<game>/<kit version>/`, with `<root>` =
- *                 `SeasonalCompare` in the user's home on Windows (the pattern of the backup
- *                 standard, K133: `C:\Users\<owner>\SeasonalCompare\<game>\<kit-version>\`) and in the
- *                 system's temp folder elsewhere (CI). It is outside every repository and is never
- *                 committed or uploaded. The base ref's temporary clone is
+ *                 `--root`, else `SK_COMPARE_ROOT`, else `<the game's folder>-compare` from the
+ *                 game's config (`placesFor`, ./gameConfig; no shared default since v0.63.1). It is
+ *                 outside every repository and is never committed or uploaded. The base ref's temporary clone is
  *                 `<temp>/SeasonalCompareClone/<game>`. `freshFolder` first deletes the previous
  *                 comparison of the same game (and a clone that was left), so at most one exists
  *                 per game, but only what sk-compare made: version folders with a `.sk-compare`
@@ -15,21 +14,29 @@
  *                 and the clone, and says what it deleted and what it could not. A game's name is
  *                 letters, digits and "-"; every path is checked to lie inside its root before
  *                 anything is written or deleted, so nothing leaves the tool's own folders.
- * Depends on:     node:fs, node:os, node:path
+ * Depends on:     ./gameConfig, node:fs, node:os, node:path
  * Source:         new in the kit (K140).
  */
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { homedir, platform, tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
+import { gameConfig } from './gameConfig.js';
 // The file sk-compare writes into every version folder it makes: one line, version and date.
 export const MARKER = '.sk-compare';
 // Another root for the comparisons (`--root`, else `SK_COMPARE_ROOT`; since v0.58.0).
 export function withRoot(places, root) {
     return root === undefined || root === '' ? places : { ...places, root: resolve(root) };
 }
+// No shared default folder (since v0.63.1): `root` is '' until `--root`, `SK_COMPARE_ROOT` or the
+// game's config names one (`placesFor`).
 export function defaultPlaces() {
-    const base = platform() === 'win32' ? homedir() : tmpdir();
-    return withRoot({ root: join(base, 'SeasonalCompare'), cloneRoot: join(tmpdir(), 'SeasonalCompareClone') }, process.env['SK_COMPARE_ROOT']);
+    return withRoot({ root: '', cloneRoot: join(tmpdir(), 'SeasonalCompareClone') }, process.env['SK_COMPARE_ROOT']);
+}
+// The places of one game's comparison: `--root`, else the root already set (`SK_COMPARE_ROOT`), else
+// `<the game's folder>-compare`, beside sk-play's.
+export function placesFor(places, root, repo) {
+    const named = withRoot(places, root);
+    return named.root !== '' ? named : { ...named, root: `${gameConfig(repo).folder}-compare` };
 }
 export function checkedGame(game) {
     if (!/^[a-z0-9-]+$/.test(game))

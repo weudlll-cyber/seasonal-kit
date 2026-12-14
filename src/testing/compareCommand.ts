@@ -35,10 +35,11 @@ import {
   cleanMade,
   cloneFolder,
   freshFolder,
-  withRoot,
+  placesFor,
   within,
   type Places,
 } from './compareFolder.js';
+import { CONFIG_ENV, gameConfig } from './gameConfig.js';
 import { captureFiles, copyCapture, overlayTesting, requireCapture } from './compareBase.js';
 import { compareCaptures } from './compareRun.js';
 import { baseEnv, baseRun, installCommand } from './compareScript.js';
@@ -62,8 +63,8 @@ export const compareUsage = `usage: sk-compare --game <game> --run "<capture com
            captureScreens from the working tree's kit (default: the spec file --run names and the
            Playwright config it uses). A --run that names no spec file needs --capture: without
            either the run is refused before anything is cloned
-  --root   the folder that holds the comparisons (default SeasonalCompare in the home folder on
-           Windows, else the temp folder; else the variable SK_COMPARE_ROOT)
+  --root   the folder that holds the comparisons (else the variable SK_COMPARE_ROOT, else
+           "<the game's folder>-compare" from "seasonalKit" in the game's package.json)
   --repo   the game's repository (default: here)
   --clean  delete that game's whole comparison folder (also what is not the tool's own, since the
            command is explicit), the root when it is then empty, and the temporary clone; says what
@@ -121,11 +122,13 @@ interface Step {
   readonly out: string;
   // Added to the environment of this command (the base's tools on the PATH).
   readonly env?: Readonly<Record<string, string>>;
+  // The game's name and config, the same on both sides (K178).
+  readonly game: Readonly<Record<string, string>>;
 }
 
 async function step(deps: Deps, s: Step): Promise<void> {
   deps.say(`${s.what}: ${s.command}`);
-  const env = { SK_COMPARE_OUT: s.out, SK_COMPARE_SIDE: s.side, ...s.env };
+  const env = { SK_COMPARE_OUT: s.out, SK_COMPARE_SIDE: s.side, ...s.game, ...s.env };
   const code = await deps.exec(s.command, s.cwd, env);
   if (code !== 0) throw new Error(`${s.what} ended with ${String(code)}`);
 }
@@ -195,12 +198,18 @@ const envOf = (plan: BasePlan): { env?: Readonly<Record<string, string>> } =>
   plan.env === undefined ? {} : { env: plan.env };
 
 async function capture(deps: Deps, job: Job, folder: string): Promise<void> {
+  // Read first: a game without its own port and folder is told before anything is cloned.
+  const config = gameConfig(job.repo);
+  if (config.game !== job.game) {
+    throw new Error(`--game is ${job.game}, the game's config is ${config.game}'s`);
+  }
+  const game = { [CONFIG_ENV]: JSON.stringify(config), SK_COMPARE_GAME: job.game };
   const dir = cloneBase(deps, job);
   const plan = planBase(deps, job, dir);
-  const old = { cwd: dir, side: 'old', out: within(folder, 'old') };
+  const old = { cwd: dir, side: 'old', out: within(folder, 'old'), game };
   await prepareBase(deps, job, old, plan);
   await step(deps, { ...old, what: 'capture (old)', command: plan.command, ...envOf(plan) });
-  const now = { cwd: job.repo, side: 'new', out: within(folder, 'new') };
+  const now = { cwd: job.repo, side: 'new', out: within(folder, 'new'), game };
   if (job.build !== undefined) {
     await step(deps, { ...now, what: 'build (new)', command: job.build });
   }
@@ -241,13 +250,14 @@ export async function runCompare(argv: readonly string[], deps: Deps): Promise<n
       deps.say(compareUsage);
       return 0;
     }
-    // `--root` wins over `SK_COMPARE_ROOT` (which the default places already read).
-    const places = withRoot(deps.places, values.root);
-    if (values.clean !== undefined) return clean(checkedGame(values.clean), { ...deps, places });
+    const repo = resolve(values.repo);
+    // `--root` wins over `SK_COMPARE_ROOT`, and both over the game's own folder.
+    const inPlace = (): Deps => ({ ...deps, places: placesFor(deps.places, values.root, repo) });
+    if (values.clean !== undefined) return clean(checkedGame(values.clean), inPlace());
     const [game, run] = [checkedGame(values.game ?? ''), values.run ?? ''];
     if (run === '') throw new Error('--run is the game’s capture command');
-    const repo = resolve(values.repo);
     requireCapture(run, values.capture, repo);
+    const { places } = inPlace();
     return await compare(
       { ...deps, places },
       {

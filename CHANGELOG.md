@@ -64,6 +64,9 @@ Migration: a game that gives `.sk-docked-main` the class `sk-scroll-box`, `useSc
   fit was a custom property on `<html>`, so every element heard each scale tried. It is now in one
   rule for the kit's bars (`.sk-header`, `.sk-game-bar`, `.sk-phase-strip`) and, for scripts, in
   `data-sk-fit-page` on `<html>`. `--sk-bar-scale` is defined on those bars, no longer on `:root`.
+- **A name after a long sentence in a result headline is seen** (BACKLOG 172, K177). The headline is
+  no longer held to two lines: it shows whole, and the screen is fitted around it. A headline that
+  took two lines or fewer looks as before.
 
 ## [0.63.2] - 2026-12-14
 

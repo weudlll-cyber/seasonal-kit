@@ -28,5 +28,4 @@ rests** until Bingo, Mini Games and Cases have adopted v0.63.2, except for a def
 - 166\. The sweep does not reach played states: done when the owner decides to build it.
 - 168\. In a list with a sticky row, rows arriving above the reader move the list: done when the owner decides.
 - 171\. Probe: some slices of a pass are still over 50 ms in a played match: done when none is, or the cause is shown to be the game's.
-- 172\. Result headline: a name after a long sentence can be hidden: done when the owner decides.
 - 173\. Repair audit 2026-12-13, rework at the cause: planned as one rework after the three games have adopted v0.63.2.

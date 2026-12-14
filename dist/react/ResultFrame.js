@@ -4,7 +4,7 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  * @brief  The frame "the result": a first part one screen high, filled by the game, and what
  *         follows below.
  *
- * Responsibility: the first part holds the headline (at most two lines), the game's lines
+ * Responsibility: the first part holds the headline (whole, however long), the game's lines
  *                 under it (the margin, the closest miss), its proof's disclosure beside them on
  *                 a desktop, the game's reveal taking the free height, and the game's placings
  *                 (Mini Games' table, Bingo's podium) beside the reveal on a desktop and under

@@ -44,9 +44,8 @@ Where a player's name is shortened for lack of room, **at least its first 10 cha
 visible**. A name of 10 characters or fewer is always whole. Past 10 characters an ellipsis may
 follow, with the full name as tooltip and accessible name. A game holds this for its own parts; the
 kit holds it for the header's account chip, a plain list's row and the closed chat bar
-(`showcase/names.spec.ts`, a 30-character name from 320 px upwards, also with 32 px text). One limit
-the kit cannot close: the result headline shows two lines of the game's words, so a game puts the
-name within them.
+(`showcase/names.spec.ts`, a 30-character name from 320 px upwards, also with 32 px text). The result
+headline is shown whole, so a name anywhere in it is seen (since v0.64.0).
 
 ### Where a part stops shrinking or growing (K171)
 
@@ -54,27 +53,27 @@ Every rule that lets a part shrink or grow (a fit, a floor, a strip, a dock, a c
 states the point where it stops: big enough to read as itself, or not shown. A rule without a
 stop point is a defect of the rule. A game states it for each of its own parts; the kit's rules:
 
-| Part                                                      | Shrinks or grows                | Stops at                                                                                                  |
-| --------------------------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Screen fit (`--fit`, `src/fit.ts`)                        | down and up                     | 0.6 to 1.5; at 0.6 and still over, the screen scrolls as a whole (K168)                                   |
-| Scaled text (`--sk-fit-font-size-*`, `css/fit.css`)       | with the fit                    | never under 14 px (display 24 px), never past the next larger size                                        |
-| Rows, badges, targets (`css/fit.css`)                     | floors                          | rows 22 px, badges 14 px, touch targets 44 px (24 px in a dense list)                                     |
-| Game bar, phase strip, app header (`--sk-bar-scale`)      | up only                         | 1 to 1.5                                                                                                  |
-| App header's steps and items (`useHeaderFold`)            | give way                        | step badges: all, the first, none (still read out), then the Menu; the brand never under its longest word |
-| Phone game bar and back link (`css/bar.css`, `shell.css`) | words give way                  | the words are not shown (still read out); the buttons stay 44 px                                          |
-| Phase strip's parts (`css/bar.css`)                       | wrap                            | a part never under its own words; a second row                                                            |
-| Docked chat strip (`--sk-dock-strip-height`, K159)        | a game's choice                 | 100 to 190 px                                                                                             |
-| Call slot (`src/callSlot.ts`)                             | fixed forms                     | 338 x 190, 267 x 100, a 48 px column or bar, 16:9 on a phone; hidden without a call                       |
-| Phone's open chat on a short window (`css/dock.css`)      | shrinks                         | its head, a gap and one line of a message                                                                 |
-| "More below" (`css/scroll-box.css`, K170)                 | strip 1.375rem                  | the words whole in the strip, or not drawn (bottom edge out of view, or no anchor positioning)            |
-| Whole rows in a list box (`src/wholeRows.ts`, K173)       | the view ends at a whole row    | at least one whole row; if not one fits, nothing is cut and the box scrolls                               |
-| Result's placings and reveal (K138)                       | the reveal gives way first      | header and 3 rows whole; the reveal at least 4rem; then the result scrolls                                |
-| Result headline (`css/frames.css`)                        | two lines, shrinks with the fit | 14 px; shown whole in a head under 16rem                                                                  |
-| Start card (`css/frames-start.css`)                       | with the fit and the window     | icon at least 2.5rem, title at least 16 px                                                                |
-| A box that scrolls (`css/scroll-box.css`)                 | the game's layout               | one row and its "More below" strip (44 px), where the box has no `min-height` of its own (or 0)           |
-| Glossy ball (`css/ball.css`)                              | with the fit                    | 1.5rem (24 px), the phone's small ball                                                                    |
-| Phone's open chat on a tall window (`css/dock.css`)       | shrinks above a keyboard        | its head, a gap and one line of a message                                                                 |
-| Closed chat bar's newest line (`css/dock.css`)            | ellipsis                        | 6em, or 60 % of the bar where that is less                                                                |
+| Part                                                      | Shrinks or grows             | Stops at                                                                                                  |
+| --------------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Screen fit (`--fit`, `src/fit.ts`)                        | down and up                  | 0.6 to 1.5; at 0.6 and still over, the screen scrolls as a whole (K168)                                   |
+| Scaled text (`--sk-fit-font-size-*`, `css/fit.css`)       | with the fit                 | never under 14 px (display 24 px), never past the next larger size                                        |
+| Rows, badges, targets (`css/fit.css`)                     | floors                       | rows 22 px, badges 14 px, touch targets 44 px (24 px in a dense list)                                     |
+| Game bar, phase strip, app header (`--sk-bar-scale`)      | up only                      | 1 to 1.5                                                                                                  |
+| App header's steps and items (`useHeaderFold`)            | give way                     | step badges: all, the first, none (still read out), then the Menu; the brand never under its longest word |
+| Phone game bar and back link (`css/bar.css`, `shell.css`) | words give way               | the words are not shown (still read out); the buttons stay 44 px                                          |
+| Phase strip's parts (`css/bar.css`)                       | wrap                         | a part never under its own words; a second row                                                            |
+| Docked chat strip (`--sk-dock-strip-height`, K159)        | a game's choice              | 100 to 190 px                                                                                             |
+| Call slot (`src/callSlot.ts`)                             | fixed forms                  | 338 x 190, 267 x 100, a 48 px column or bar, 16:9 on a phone; hidden without a call                       |
+| Phone's open chat on a short window (`css/dock.css`)      | shrinks                      | its head, a gap and one line of a message                                                                 |
+| "More below" (`css/scroll-box.css`, K170)                 | strip 1.375rem               | the words whole in the strip, or not drawn (bottom edge out of view, or no anchor positioning)            |
+| Whole rows in a list box (`src/wholeRows.ts`, K173)       | the view ends at a whole row | at least one whole row; if not one fits, nothing is cut and the box scrolls                               |
+| Result's placings and reveal (K138)                       | the reveal gives way first   | header and 3 rows whole; the reveal at least 4rem; then the result scrolls                                |
+| Result headline (`css/frames.css`)                        | shrinks with the fit         | 14 px; always whole, as many lines as its words take                                                      |
+| Start card (`css/frames-start.css`)                       | with the fit and the window  | icon at least 2.5rem, title at least 16 px                                                                |
+| A box that scrolls (`css/scroll-box.css`)                 | the game's layout            | one row and its "More below" strip (44 px), where the box has no `min-height` of its own (or 0)           |
+| Glossy ball (`css/ball.css`)                              | with the fit                 | 1.5rem (24 px), the phone's small ball                                                                    |
+| Phone's open chat on a tall window (`css/dock.css`)       | shrinks above a keyboard     | its head, a gap and one line of a message                                                                 |
+| Closed chat bar's newest line (`css/dock.css`)            | ellipsis                     | 6em, or 60 % of the bar where that is less                                                                |
 
 The figure's size is the game's own number, so the game states its stop.
 

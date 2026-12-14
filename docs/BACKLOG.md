@@ -84,8 +84,6 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 
 - **171. Some probe slices are still over 50 ms** (v0.63.0 release gate, 2026-12-13). v0.63.0's goal was no slice over 50 ms in a played match; it is not met. Bingo's demo match: 10 of 456 passes, worst 172 ms (v0.62.1: 286 of 540, worst 717 ms); median 15 ms. The slowest parts of those passes are `clippedFits` (to 229 ms), `textSizes` (227 ms), `fixedOverlaps` (156 ms) and `signWords` (113 ms). Mini Games' five games: 59 passes over 50 ms, worst 327 ms (`signOverlaps` at 390 x 844); Cases: 6 of 180, worst 681 ms. The cause of these single slices is not measured: a slice's first layout read also pays the style work the game left pending, and the runs were not split by that. Done when: no slice over 50 ms in Bingo's played match, or the share of the game's own pending style work is measured and the goal restated. v0.63.1: one cause inside the probe found and fixed (`fixedOverlaps`, `collapsedFits`, `signJumps` and `signWords` walked all their elements without a break, `src/testing/probeFixed.ts`, `probeSign.ts`; `probeSteps.test.ts`); its release gate (DELIVERY "v0.63.1") shows no clear gain in the played matches: Bingo 6 of 984 (worst 87 ms), Mini Games 57 of 1572 (534 ms), Cases 11 of 192 (243 ms), at high load. `seasonal-target` had the most (25 and 28 passes in two branch runs, 9 on v0.63.0), the cause of which is not known. Next step: the probe names the step that held each longest slice. No work on it before that is planned (owner decision of 2026-12-14).
 
-- **172. A name after a long sentence in the result headline can be hidden** (v0.63.1's name check, 2026-12-14). Cause: the game's words in the headline are held to two lines (`css/frames.css:131-134`), so what stands after them is not seen; a name within them shows 21 characters or more. Solution: the headline takes a third line when it holds a name. Done when: the owner decides the change, and a showcase test with a 30-character name after a long sentence sees its first 10 characters.
-
 ### Repair audit 2026-12-13: rework at the cause
 
 - **173. The repair audit's items that change behaviour** (`notes/repair-audit`, its report of 2026-12-13). Planned as one rework after Bingo, Mini Games and Cases have adopted v0.63.2. Done when: each line below is reworked at its cause or struck with its reason.
@@ -109,6 +107,7 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 
 ## Part two — closed
 
+- **172. A name after a long sentence in the result headline can be hidden.** Closed in v0.64.0: the headline is no longer held to two lines, it shows whole and the screen is fitted around it (`css/frames.css`; `showcase/names.spec.ts`, a 30-character name after a long sentence).
 - **162. `.sk-result` broke game names mid-word** (Cases, kit v0.60.5). Closed by v0.64.0: the result wraps
   at spaces (`break-word`), and only a result where a word is longer than its line breaks anywhere
   (`src/react/useLongWords.ts`, K177; `showcase/resultNames.spec.ts`).

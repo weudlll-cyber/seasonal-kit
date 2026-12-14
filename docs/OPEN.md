@@ -17,7 +17,7 @@ rests** until Bingo, Mini Games and Cases have adopted v0.63.2, except for a def
 - 144\. Figure animations: wave, cheer, nod, jump, walk; reduced motion stands still (the static cheer pose is in v0.58.0).
 - 145\. Season items to win for the figure: the owner decides the rules first.
 - 146\. Season ring around the figure in season games.
-- 148\. TypeScript 7: blocked until `typescript-eslint` supports it (Renovate #153).
+- 148\. TypeScript 7: blocked until `typescript-eslint` supports it (Renovate #153; 2026-12-14: the lint of its pull request still stops with "typescript-eslint does not support TS 7.0").
 - 149\. The frames' container steps keep px minima, not rem.
 - 150\. A fit on the page itself (a box that is `<html>`) is not shown in a browser: the fit's proof holds the screen in a box.
 - 157\. A pinned-row slot in the scroll box (`docs/notes/strip-room.md`; until then Mini Games pins at the top edge, Bingo fixes its own pin): done when the owner decides to build it.

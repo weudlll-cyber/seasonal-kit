@@ -1457,6 +1457,16 @@ The NEW findings, by cause:
 - **Mini Games, 2** (Safecracker: the player's round view scrolls in a 6-digit round): not from the branch. The
   v0.63.0 run has the same two findings for the host and the watching player.
 
+## v0.63.2, with pnpm and npm (2026-12-14, the release's own branch)
+
+Two scratch consumers outside every repository, one with pnpm 12.14.0 and one with npm 11.19.0, both with
+`ignore-scripts=true`, installed the branch's last code commit `e54ce06` (K171: before the merge), which holds
+the minor and patch updates, with react, `@playwright/test` and vite from their ranges (npm: no `ERESOLVE`). In
+both: a strict `tsc` typecheck of `buildStamp` and `startPreview` passed, and a script found version 0.63.2,
+`sk-preview` stopping without `--port` and naming it, and taking the given port with no `"seasonalKit"` entry.
+Both passed (on Windows) and were deleted afterwards. The release changes no screen (the preview command and
+development dependencies), so no match was played (K171).
+
 ## v0.63.1, with pnpm and npm (2026-12-14, the release's own branch)
 
 Two scratch consumers outside every repository, one with pnpm 12.14.0 and one with npm 11.19.0, both with

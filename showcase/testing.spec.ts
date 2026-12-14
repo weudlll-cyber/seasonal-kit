@@ -190,6 +190,7 @@ const FIT_MODULES = [
   'dist/viewMarks.js',
   'dist/fitMeasure.js',
   'dist/fitGrow.js',
+  'dist/fitMemory.js',
   'dist/fitSettle.js',
   'dist/fitFollow.js',
   'dist/fit.js',

@@ -105,8 +105,10 @@ function search(probe: Probe, last: Recalled | null, floor: number, ceiling: num
   if (fitsIn(used, room)) {
     // Nothing is smaller than when this scale was the largest: it still is, and nothing is written.
     if (from >= ceiling || last?.holds(used, ceiling) === true) return Math.min(from, ceiling);
-    // A new screen: where its parts grow with the scale, about to fill the room.
-    const predicted = Math.min(ceiling, Math.max(from + GRID, (from * room) / used));
+    // A new screen: where its parts grow with the scale, about to fill the room. Nothing to
+    // measure (a box not shown) takes the ceiling: 0 of 0 is no number.
+    const filling = used > 0 ? (from * room) / used : ceiling;
+    const predicted = Math.min(ceiling, Math.max(from + GRID, filling));
     const first = last === null ? predicted : from + GRID;
     return largestFitting(fitting(probe), { low: from, high: ceiling + GRID, first, near: true });
   }

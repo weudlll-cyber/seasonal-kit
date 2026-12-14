@@ -164,6 +164,11 @@ Verified 2026-12-14.
 The task holds the game's own update too. Say N and the machine's CPU load with every number. Verified
 2026-12-14.
 
+**After any change to the fit** (its search too): `pnpm exec vitest run src --reporter=dot`, not only the
+fit's own tests (screens in `src/react/` read the scale), and `showcase/testing.spec.ts`, which builds a
+page from a list of `dist/` modules of its own: a new fit module goes on that list. Verified 2026-12-14
+(both were red on GitHub).
+
 **The three games' sweeps against the kit branch (before a release that changes the fit or the probe; owner decision
 of 2026-12-11)**
 

@@ -66,7 +66,8 @@ function askedScale(bar: HTMLElement): number {
     parseFloat(getComputedStyle(el).getPropertyValue(name)) || 1;
   const root = document.documentElement;
   const fitted = bar.closest('[data-sk-fit-scale]');
-  const own = fitted === null ? read(root, '--sk-fit-page') : read(fitted, '--fit');
+  const page = parseFloat(root.dataset['skFitPage'] ?? '') || 1;
+  const own = fitted === null ? page : read(fitted, '--fit');
   return Math.min(read(root, '--sk-fit-ceiling'), Math.max(1, own));
 }
 
@@ -118,7 +119,7 @@ const sizeOf = (bar: HTMLElement): string =>
   [
     window.innerWidth,
     rootFontPx(),
-    getComputedStyle(document.documentElement).getPropertyValue('--sk-fit-page'),
+    document.documentElement.dataset['skFitPage'],
     bar.offsetWidth,
     bar.offsetHeight,
   ].join(' ');

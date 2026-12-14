@@ -60,7 +60,8 @@ function askedScale(bar) {
     const read = (el, name) => parseFloat(getComputedStyle(el).getPropertyValue(name)) || 1;
     const root = document.documentElement;
     const fitted = bar.closest('[data-sk-fit-scale]');
-    const own = fitted === null ? read(root, '--sk-fit-page') : read(fitted, '--fit');
+    const page = parseFloat(root.dataset['skFitPage'] ?? '') || 1;
+    const own = fitted === null ? page : read(fitted, '--fit');
     return Math.min(read(root, '--sk-fit-ceiling'), Math.max(1, own));
 }
 // An unfolded header grows with the page's fit (since v0.60.1) only as far as it keeps one row: the
@@ -112,7 +113,7 @@ function decide(bar, foldBelow) {
 const sizeOf = (bar) => [
     window.innerWidth,
     rootFontPx(),
-    getComputedStyle(document.documentElement).getPropertyValue('--sk-fit-page'),
+    document.documentElement.dataset['skFitPage'],
     bar.offsetWidth,
     bar.offsetHeight,
 ].join(' ');

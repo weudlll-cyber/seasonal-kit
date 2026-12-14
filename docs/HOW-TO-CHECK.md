@@ -164,6 +164,10 @@ Verified 2026-12-14.
 The task holds the game's own update too. Say N and the machine's CPU load with every number. Verified
 2026-12-14.
 
+**What one style write restyles** (a property on `<html>` against a narrower one): the same trace's
+`UpdateLayoutTree` element count between `console.timeStamp` marks, on a page whose elements use `var()`:
+without it Chrome restyles next to nothing and the write looks free. Verified 2026-12-14.
+
 **After any change to the fit** (its search too): `pnpm exec vitest run src --reporter=dot`, not only the
 fit's own tests (screens in `src/react/` read the scale), and `showcase/testing.spec.ts`, which builds a
 page from a list of `dist/` modules of its own: a new fit module goes on that list. Verified 2026-12-14

@@ -60,6 +60,10 @@ Migration: a game that gives `.sk-docked-main` the class `sk-scroll-box`, `useSc
   it was counted at its grown height, so the screen never fitted and stood at the floor scale (Cases'
   organiser drew a smaller stage than the players). Growth in a flex column is now left out of the
   measure; a least height stays. A part that is or holds a scrolling box counts as before.
+- **A fit that tries a scale above 1 no longer restyles the whole page** (BACKLOG 158). The page's
+  fit was a custom property on `<html>`, so every element heard each scale tried. It is now in one
+  rule for the kit's bars (`.sk-header`, `.sk-game-bar`, `.sk-phase-strip`) and, for scripts, in
+  `data-sk-fit-page` on `<html>`. `--sk-bar-scale` is defined on those bars, no longer on `:root`.
 
 ## [0.63.2] - 2026-12-14
 

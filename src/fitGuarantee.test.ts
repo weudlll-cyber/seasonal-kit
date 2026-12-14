@@ -8,7 +8,7 @@
  *                 marked `scroll` (root and box), made a kit scroll box and cleaned when the fit
  *                 stops or fits again; a root-font change (`sk-root-font`, and the gauge a browser's
  *                 font setting moves) fits again in the next frame; the fit of a screen that fills
- *                 the page is on `<html>` (`--sk-fit-page`) and goes with it. What needs real boxes
+ *                 the page is on `<html>` (`data-sk-fit-page`) and goes with it. What needs real boxes
  *                 is measured in a browser, in showcase/fitGuarantee.spec.ts.
  * Depends on:     vitest, jsdom
  */
@@ -188,17 +188,17 @@ describe('the page’s fit, for the bars beside the screen', () => {
     const s = screenOf(300, window.innerHeight);
     fill(s.box);
     const stop = watchFit(s.root, 'mini-games', false);
-    expect(document.documentElement.style.getPropertyValue('--sk-fit-page')).toBe('1.5');
+    expect(document.documentElement.dataset['skFitPage']).toBe('1.5');
     stop();
     await Promise.resolve();
-    expect(document.documentElement.style.getPropertyValue('--sk-fit-page')).toBe('');
+    expect(document.documentElement.dataset['skFitPage']).toBeUndefined();
   });
 
   it('is not published by a part that fills less than half the window', () => {
     const s = screenOf(300, 100);
     Object.defineProperty(s.box, 'clientWidth', { get: () => 100 });
     const stop = watchFit(s.root, 'mini-games', false);
-    expect(document.documentElement.style.getPropertyValue('--sk-fit-page')).toBe('');
+    expect(document.documentElement.dataset['skFitPage']).toBeUndefined();
     stop();
   });
 
@@ -209,7 +209,7 @@ describe('the page’s fit, for the bars beside the screen', () => {
     const stopFirst = watchFit(first.root, 'mini-games', false);
     const stopSecond = watchFit(second.root, 'mini-games', false);
     stopSecond();
-    expect(document.documentElement.style.getPropertyValue('--sk-fit-page')).toBe('1.5');
+    expect(document.documentElement.dataset['skFitPage']).toBe('1.5');
     stopFirst();
   });
 });

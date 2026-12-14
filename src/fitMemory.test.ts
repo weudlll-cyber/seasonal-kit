@@ -142,16 +142,16 @@ describe("the page's value is written only where it changes (v0.64.0)", () => {
     const s = screenOf(500, 400);
     s.box.getBoundingClientRect = () => new DOMRect(0, 0, window.innerWidth, window.innerHeight);
     Object.defineProperty(s.box, 'clientWidth', { get: () => window.innerWidth });
-    const page = vi.spyOn(document.documentElement.style, 'setProperty');
-    const removed = vi.spyOn(document.documentElement.style, 'removeProperty');
+    const heard: MutationRecord[] = [];
+    const writes = new MutationObserver((records) => heard.push(...records));
+    writes.observe(document.documentElement, { attributeFilter: ['data-sk-fit-page'] });
     const first = watchFit(s.root, 'mini-games');
     first();
     const second = watchFit(s.root, 'mini-games');
     await Promise.resolve();
-    expect(page.mock.calls.filter(([name]) => name === '--sk-fit-page')).toEqual([
-      ['--sk-fit-page', '1'],
-    ]);
-    expect(removed).not.toHaveBeenCalled();
+    expect([...heard, ...writes.takeRecords()]).toHaveLength(1);
+    expect(document.documentElement.dataset['skFitPage']).toBe('1');
+    writes.disconnect();
     second();
   });
 });

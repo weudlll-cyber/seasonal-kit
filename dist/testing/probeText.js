@@ -78,9 +78,9 @@ function* inParents(b, parents) {
 // `floors`: the text and display floor as the element has them (a component may set its own).
 function allowedSizes(el, tokens, bar, floors) {
     const root = el.closest('[data-sk-fit-scale]');
-    // Outside a fitted root the scale is the page's fit, `--sk-fit-page` on <html> (../fitPage.ts,
-    // since v0.60.0).
-    const page = getComputedStyle(document.documentElement).getPropertyValue('--sk-fit-page');
+    // Outside a fitted root the scale is the page's fit, published on <html> (../fitPage.ts, since
+    // v0.60.0; an attribute since v0.64.0).
+    const page = document.documentElement.getAttribute('data-sk-fit-page') ?? '';
     const own = root === null ? parseFloat(page) : Number(root.getAttribute('data-sk-fit-scale'));
     const scales = [own, bar].filter((scale) => Number.isFinite(scale) && scale !== 1);
     // Below 1 the token times the scale; above 1 (since v0.58.0, K158) the same, but never past the

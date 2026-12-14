@@ -6,7 +6,7 @@
  * Responsibility: docs/templates/sweep.yml starts only by hand (with a branch) or on its nightly
  *                 schedule, never on a push or a pull request, reads only, pins every action by
  *                 commit, keeps no cache and keeps its report; Renovate updates its pins; ADOPTION
- *                 gives each game a port of its own and no preview command passes one (K178).
+ *                 gives each game's `sk-preview` command its own port.
  * Source:         new in the kit (v0.43.0).
  */
 import { readFileSync } from 'node:fs';
@@ -109,17 +109,15 @@ describe('the kit’s own sweep in parts (v0.56.0)', () => {
 
 describe('the games’ preview ports', () => {
   const plan = read('docs/ADOPTION.md');
+  const ports = [...plan.matchAll(/sk-preview --slug (\S+)[^`]*?--port (\d+)/g)].map(
+    (m) => `${m[1] ?? ''} ${m[2] ?? ''}`,
+  );
 
-  it('give each game one of its own, in the game’s entry', () => {
-    const ports = [...plan.matchAll(/(?:Bingo|Games|Cases) port (\d+)/g)].map((m) => m[1]);
-    expect(ports.length).toBeGreaterThanOrEqual(3);
-    expect(new Set(ports).size).toBe(ports.length);
+  it('give each game one of its own', () => {
+    expect(ports.sort()).toEqual(['bingo 4490', 'cases 4420', 'mini-games 4410', 'party 4430']);
   });
 
-  it('are named nowhere else: no preview command passes one (K178)', () => {
-    const commands = [...plan.matchAll(/sk-preview --slug[^`]*/g)].map((m) => m[0]);
-    expect(commands.length).toBeGreaterThanOrEqual(4);
-    expect(commands.filter((command) => command.includes('--port'))).toEqual([]);
+  it('are the ports of the addresses beside them', () => {
     expect(plan).not.toContain('127.0.0.1:4400');
   });
 });

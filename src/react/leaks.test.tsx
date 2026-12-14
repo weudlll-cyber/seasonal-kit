@@ -8,7 +8,7 @@
  * Responsibility: counts what each part adds and what it removes. A listener counts as removed
  *                 when `removeEventListener` is called with the same type and function; a
  *                 `ResizeObserver` when it is disconnected; a timer when the fake clock holds
- *                 none. Parts that add nothing pass trivially, so a part that later grows a
+ *                 none of the parts' own (jsdom's frame timer is left out). Parts that add nothing pass trivially, so a part that later grows a
  *                 listener without removing it fails here. The parts are those of
  *                 `@seasonal/kit/react` that touch the browser: the components and the hooks.
  *                 Behaviour of each part is its own test file's.
@@ -56,6 +56,20 @@ const idOf = (fn: unknown): number => {
 };
 const observers = new Set<object>();
 
+// The timers jsdom sets for itself: since 31.2.0 it updates the styles one frame after the DOM
+// changed, with a timer of its own (browser/RenderingScheduler). Those are not a part's.
+let jsdomTimers = 0;
+const partTimers = (): number => vi.getTimerCount() - jsdomTimers;
+
+function watchTimers(): void {
+  jsdomTimers = 0;
+  const set = globalThis.setTimeout;
+  vi.spyOn(globalThis, 'setTimeout').mockImplementation((handler: () => void, ms?: number) => {
+    if (new Error().stack?.includes('RenderingScheduler') === true) jsdomTimers += 1;
+    return set(handler, ms);
+  });
+}
+
 // A visual viewport and a font set the parts can listen to; both are plain event targets.
 const viewport = Object.assign(new EventTarget(), { height: 640 });
 const fonts = Object.assign(new EventTarget(), { ready: new Promise<void>(() => {}) });
@@ -76,6 +90,7 @@ function watch(at: string, target: EventTarget): void {
 
 beforeEach(() => {
   vi.useFakeTimers();
+  watchTimers();
   live.clear();
   observers.clear();
   // Each target is watched by name: jsdom's window and document do not go through the prototype.
@@ -114,8 +129,9 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
-  vi.useRealTimers();
+  // The spy on the fake setTimeout goes first, so the real timers come back whole.
   vi.restoreAllMocks();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   Reflect.deleteProperty(document, 'fonts');
   Reflect.deleteProperty(document, 'fullscreenEnabled');
@@ -231,13 +247,14 @@ describe('the leak counting', () => {
         window.addEventListener('resize', () => undefined);
         new ResizeObserver(() => undefined);
         setInterval(() => undefined, 1000);
+        setTimeout(() => undefined, 1000 / 60);
       }, []);
       return <p />;
     }
     render(<Leaky />).unmount();
     expect([...live].filter((entry) => entry.startsWith('window:resize'))).toHaveLength(1);
     expect(observers.size).toBe(1);
-    expect(vi.getTimerCount()).toBe(1);
+    expect(partTimers()).toBe(2);
   });
 });
 
@@ -266,7 +283,7 @@ describe('an exported part leaves nothing behind when it unmounts', () => {
     unmount();
     expect([...live]).toEqual([]);
     expect(observers.size).toBe(0);
-    expect(vi.getTimerCount()).toBe(0);
+    expect(partTimers()).toBe(0);
   });
 
   it.each(hooks)('%s', (_name, use) => {
@@ -274,6 +291,6 @@ describe('an exported part leaves nothing behind when it unmounts', () => {
     unmount();
     expect([...live]).toEqual([]);
     expect(observers.size).toBe(0);
-    expect(vi.getTimerCount()).toBe(0);
+    expect(partTimers()).toBe(0);
   });
 });

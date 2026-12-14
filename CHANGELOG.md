@@ -7,6 +7,27 @@ applies it.
 
 ## [Unreleased]
 
+## [0.63.2] - 2026-12-14
+
+A game adopts this version in place of v0.63.1.
+
+### Fixed
+
+- **`sk-preview` takes its port by `--port` again** (K178): required, with no default. v0.63.1 took it
+  from the game's `"seasonalKit"` entry, whose port is the game server under test; the preview is a
+  second server and must not share it.
+
+### Changed
+
+- Development dependencies and CI: the minor and patch updates (pnpm 12.29.0, Playwright 1.66.0, Vite
+  8.4.2, jsdom 31.2.0, typescript-eslint 8.75.0, knip 6.55.0, lefthook 2.3.2, CodeQL 4.39.6). No peer
+  range changes. The leak test leaves out the timer jsdom 31.2.0 sets for its own style updates.
+
+### Migration, per game
+
+- A game that starts `sk-preview` with `--port` changes nothing; one that relied on the default 4400
+  names a port of its own.
+
 ## [0.63.1] - 2026-12-14
 
 The name rule (K177) and each game's own ports (K178): the closed chat bar and a plain list's row
@@ -3802,7 +3823,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.63.1...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.63.2...HEAD
+[0.63.2]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.63.1...v0.63.2
 [0.63.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.63.0...v0.63.1
 [0.63.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.62.1...v0.63.0
 [0.62.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.62.0...v0.62.1

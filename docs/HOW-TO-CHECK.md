@@ -70,6 +70,24 @@ When: before every report, and in every change to `src/` (`dist/` is committed; 
 from the source). Touches: `dist/`. Time: under a minute. Output: only the `tsc` line when clean. Verified
 2026-12-09.
 
+**The delivery proof** (K171, a release): two scratch consumers in the scratch folder, each a `package.json`
+with `"type": "module"` and `"@seasonal/kit": "github:weudlll-cyber/seasonal-kit#<full sha of the pushed
+commit>"` beside `react`, `@playwright/test` and `vite` from their ranges. Install with
+`npm --prefix <folder> install --ignore-scripts` and `pnpm --dir <folder> install --ignore-scripts
+--ignore-workspace`. In each, run a script that imports what the version added (`env -C <folder> node
+proof.mjs`) and typecheck with the kit's compiler: `env -C <folder> node <kit>/node_modules/typescript/bin/tsc
+--noEmit --strict --module nodenext --moduleResolution nodenext --target es2022 --skipLibCheck proof.ts`.
+Record it in DELIVERY.md and delete the folders. Time: about 3 minutes. Verified 2026-12-14.
+
+**Lines before and after a release** (source hygiene): git's own count against the empty tree, one command per
+side: `git diff --shortstat 4b825dc642cb6eb9a060e54bf8d69288fbee4904 <commit> -- src css showcase
+":(exclude)*.test.ts" ":(exclude)*.test.tsx" ":(exclude)*.spec.ts"`, and for tests `-- tests "*.test.ts"
+"*.test.tsx" "*.spec.ts"`. A script that runs `git show` per file is too slow on this PC. Verified 2026-12-14.
+
+**A new jsdom and the leak test**: `src/react/leaks.test.tsx` counts timers; jsdom sets its own since 31.2.0
+(left out by its stack). To find who set a timer or listener, log `new Error().stack` in a temporary spy and run
+with `-t <part name>`. Verified 2026-12-14.
+
 **The dependency audit** (K132)
 
     pnpm audit --audit-level high

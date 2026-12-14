@@ -239,8 +239,10 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
-/* The open sheet: above the bar, never over it, and never taller than the space visibly left
-   above it (v0.17.0), down to the least it keeps (`min-height`, below, which wins). `dvh` does not shrink for a phone's on-screen keyboard (Chrome on Android)
+/* The open sheet: above the bar, and never taller than the space visibly left above it (v0.17.0),
+   down to the least it keeps (`--sk-sheet-least`). Where less than that is left above the bar, the
+   sheet lies over the bar and stays in sight (since v0.64.0, audit F4: its head left the screen).
+   `dvh` does not shrink for a phone's on-screen keyboard (Chrome on Android)
    and 30rem grows with the system font, so the height is only a wish; `max-height` is the rule.
    The game's screen is `--sk-visible-height` high (DockedScreen follows visualViewport) and the
    dock sits at its bottom, so what is left above the dock is that height minus the dock's own
@@ -254,16 +256,21 @@
   z-index: 40;
   left: 0;
   right: 0;
-  bottom: calc(100% + var(--sk-sheet-gap));
+  /* The least it keeps, however little is left above a keyboard (since v0.63.0, BACKLOG 165; the
+     short phone's since v0.43.0): its head (Close is a target high), the gap and one line of a
+     message. */
+  --sk-sheet-least: calc(max(var(--sk-hit-target), 1.5rem) + var(--sk-space-1) + 1.5rem);
+  bottom: min(
+    100% + var(--sk-sheet-gap),
+    var(--sk-visible-height, 100dvh) - var(--sk-dock-margin) - var(--sk-sheet-least) -
+      var(--sk-space-2) - 2 * var(--sk-sheet-border)
+  );
   height: min(60dvh, 30rem);
   max-height: calc(
     var(--sk-visible-height, 100dvh) - 100% - var(--sk-dock-margin) - var(--sk-sheet-gap) -
       var(--sk-space-2) - 2 * var(--sk-sheet-border)
   );
-  /* The least it keeps, however little is left above a keyboard (since v0.63.0, BACKLOG 165; the
-     short phone's since v0.43.0): its head (Close is a target high), the gap and one line of a
-     message. */
-  min-height: calc(max(var(--sk-hit-target), 1.5rem) + var(--sk-space-1) + 1.5rem);
+  min-height: var(--sk-sheet-least);
   gap: var(--sk-space-1);
   padding: 0 var(--sk-space-2) var(--sk-space-2);
   border: var(--sk-sheet-border) solid var(--sk-color-border);

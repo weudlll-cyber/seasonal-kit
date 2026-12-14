@@ -67,6 +67,9 @@ Migration: a game that gives `.sk-docked-main` the class `sk-scroll-box`, `useSc
 - **A name after a long sentence in a result headline is seen** (BACKLOG 172, K177). The headline is
   no longer held to two lines: it shows whole, and the screen is fitted around it. A headline that
   took two lines or fewer looks as before.
+- **The open chat stays on the screen where very little is left above the keyboard** (audit F4). The
+  sheet keeps its least height; where the room above the bar is smaller, it now lies over the bar
+  instead of reaching past the top of the screen.
 
 ## [0.63.2] - 2026-12-14
 

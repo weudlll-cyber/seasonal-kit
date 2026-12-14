@@ -1407,11 +1407,11 @@ Bingo: the arena and the host console took different values in the two runs (are
 0.66-1.25 at 1279 x 663, 0.66-1.29 against 0.60-1.25 at 1280 x 630), with no box over in any of them; the states
 differ, so they are not compared.
 
-## v0.63.1 sessions and names (2026-12-14, branch `fix/v0.63.1`, K177, K178): what each game sets
+## v0.63.1 sessions and names (2026-12-14, K177, K178): what each game sets
 
-Each game that runs sk-play or sk-compare adds to its `package.json`, and to its Vite config
+Each game that runs sk-play, sk-compare or sk-preview adds to its `package.json`, and to its Vite config
 `buildStamp('<game>')` from `@seasonal/kit/vite` (HANDBOOK "Ports and folders of a game"). Without them
-both tools stop and say so. The ports below are the ones the games' own test configs use today.
+the tools stop and say so (sk-preview needs the entry only, no stamp, and takes no `--port` any more). The ports below are the ones the games' own test configs use today.
 
 | Game       | `"seasonalKit"`                                                               | Besides                                                                                               |
 | ---------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -1449,6 +1449,15 @@ The NEW findings, by cause:
   run had no pause, and whose fault it is was not analysed.
 - **Mini Games, 2** (Safecracker: the player's round view scrolls in a 6-digit round): not from the branch. The
   v0.63.0 run has the same two findings for the host and the watching player.
+
+## v0.63.1, with pnpm and npm (2026-12-14, the release's own branch)
+
+Two scratch consumers outside every repository, one with pnpm 12.14.0 and one with npm 11.19.0, both with
+`ignore-scripts=true`, installed the branch's last code commit `2b1a708` (K171: before the merge) with react,
+`@playwright/test` and vite from their ranges (npm: no `ERESOLVE`). In both: a strict `tsc` typecheck of
+`buildStamp` and `startPreview` passed, and a script found version 0.63.1, the `sk-build` tag naming the given
+game, and `sk-preview` refusing to start without a `"seasonalKit"` entry and refusing `--port`. Both passed (on
+Windows) and were deleted afterwards. The release gate is in the section above.
 
 ## v0.63.0, with pnpm and npm (2026-12-13, the release's own branch)
 

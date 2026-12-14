@@ -103,16 +103,26 @@ function targetsOf(b: Base, el: Element, control: boolean): Target[] {
   return boxes.map((box) => ({ el, box: b.meet(box, view) })).filter(({ box }) => !b.isEmpty(box));
 }
 
+// An element with something to hit-test, noted in one slice of the pass and tested in a later one.
+interface Pick {
+  readonly el: Element;
+  readonly control: boolean;
+}
+
 // What a whole pass shares: the parts that take no pointer and the game's declared overlaps.
 interface Run {
   readonly passing: readonly HTMLElement[];
   readonly meant: readonly Meant[];
 }
 
-// The findings of some targets, while the parts that take no pointer take one; then each gets its
-// own rule back.
-function hitTest(b: Base, r: Rules, run: Run, targets: readonly Target[]): string[] {
+// The findings of some elements, while the parts that take no pointer take one; then each gets its
+// own rule back. Their boxes are read here, in the same step as the hit test: the page renders
+// between two slices, and an element gone or moved since would have everything lying over it.
+function hitTest(b: Base, r: Rules, run: Run, picks: readonly Pick[]): string[] {
   const { passing, meant } = run;
+  const targets: Target[] = picks
+    .filter(({ el }) => el.isConnected)
+    .flatMap(({ el, control }) => targetsOf(b, el, control));
   const before = passing.map((el) => el.style.getPropertyValue('pointer-events'));
   for (const el of passing) el.style.setProperty('pointer-events', 'auto', 'important');
   const found = targets.flatMap(({ el, box }) => {
@@ -125,19 +135,20 @@ function hitTest(b: Base, r: Rules, run: Run, targets: readonly Target[]): strin
 }
 
 function* coveredParts(b: Base, r: Rules, meant: readonly Meant[]): Steps<string[]> {
-  const targets: Target[] = [];
+  const picks: Pick[] = [];
   const passing: HTMLElement[] = [];
   const controls = new Set(b.controls());
   for (const el of document.body.querySelectorAll<HTMLElement>('*')) {
     yield;
     // A part that takes no pointer is not hit: it takes one while the points are asked.
     if (getComputedStyle(el).pointerEvents === 'none' && solid(el)) passing.push(el);
-    targets.push(...targetsOf(b, el, controls.has(el)));
+    const control = controls.has(el);
+    if (targetsOf(b, el, control).length > 0) picks.push({ el, control });
   }
   const found = new Set<string>();
-  for (let from = 0; from < targets.length; from += batch()) {
+  for (let from = 0; from < picks.length; from += batch()) {
     yield;
-    for (const one of hitTest(b, r, { passing, meant }, targets.slice(from, from + batch()))) {
+    for (const one of hitTest(b, r, { passing, meant }, picks.slice(from, from + batch()))) {
       found.add(one);
     }
   }

@@ -16,6 +16,8 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { BASE } from './probeBase.js';
 import { runProbe, type Probe } from './probe.js';
+import { COVER } from './probeCover.js';
+import { RULES } from './probeRules.js';
 
 // `data-box="left top width height"` is an element's layout; without it, a box with no size. Text takes
 // its element's box.
@@ -99,6 +101,19 @@ describe('coveredParts', () => {
       look(`<div style="background-color: rgb(1, 2, 3)" ${BALL}>${TEXT}</div>`).coveredParts,
     ).toEqual([]);
     expect(over('<img alt="" data-box="600 600 40 40">')).toEqual([]);
+  });
+
+  it('says nothing of a text the page took away between two slices of the pass', () => {
+    document.body.innerHTML = `<div style="background-color: rgb(1, 2, 3)">${TEXT}</div>`;
+    const pass = COVER.coveredParts(BASE, RULES, []);
+    // The two elements' slices, then the pause before the hit test.
+    for (let slice = 0; slice < 3; slice += 1) pass.next();
+    document.querySelector('p')?.remove();
+    document.body.style.backgroundColor = 'rgb(1, 2, 3)';
+    const painted = document.elementFromPoint.bind(document);
+    document.elementFromPoint = () => document.body;
+    expect(pass.next().value).toEqual([]);
+    document.elementFromPoint = painted;
   });
 
   it('leaves a layer, a sticky part and a declared overlap alone', () => {

@@ -150,6 +150,20 @@ A second run into the same `SK_PLAY_OUT` compares with the first and fails on NE
 own folder. Two demo matches of the same code differ (Bingo: 27 NEW): judge a NEW finding by what the branch can
 reach, not by its count. Verified 2026-12-14.
 
+**Screens alone, with the branch's probe** (a branch that changes both the screens and `src/testing`): the
+released kit's test tools name findings differently, so compare two tarballs. Side B is `pnpm pack` of the
+branch; side A is that package unpacked, the `dist/` files of the screen change put back from the release tag
+(`git show vX.Y.Z:dist/<file>`), and packed again. Give both runs the same `SK_PLAY_OUT`. A dirty scratch clone's
+build badge says `-dirty`; a game's own check that compares the exact commit needs `SK_BUILD_COMMIT`.
+Verified 2026-12-14.
+
+**What a refit costs** (BACKLOG 158): in a game's scratch clone, a spec of one's own that wraps
+`CSSStyleDeclaration.prototype.setProperty` to set a `performance.mark` at each `--fit` write and at the
+`sk-fit-page` event, and reads a Chrome trace (`browser.startTracing`, `devtools.timeline` and
+`blink.user_timing`): `UpdateLayoutTree` (with its element count), `Layout` and `RunTask` between the marks.
+The task holds the game's own update too. Say N and the machine's CPU load with every number. Verified
+2026-12-14.
+
 **The three games' sweeps against the kit branch (before a release that changes the fit or the probe; owner decision
 of 2026-12-11)**
 

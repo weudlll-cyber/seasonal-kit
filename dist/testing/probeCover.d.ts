@@ -30,11 +30,15 @@ interface Target {
 }
 declare function batch(): number;
 declare function targetsOf(b: Base, el: Element, control: boolean): Target[];
+interface Pick {
+    readonly el: Element;
+    readonly control: boolean;
+}
 interface Run {
     readonly passing: readonly HTMLElement[];
     readonly meant: readonly Meant[];
 }
-declare function hitTest(b: Base, r: Rules, run: Run, targets: readonly Target[]): string[];
+declare function hitTest(b: Base, r: Rules, run: Run, picks: readonly Pick[]): string[];
 declare function coveredParts(b: Base, r: Rules, meant: readonly Meant[]): Steps<string[]>;
 declare function contentOf(b: Base, panel: Element, aside: readonly Element[]): 'seen' | 'hidden' | 'none';
 declare function emptyPanels(b: Base): Steps<string[]>;

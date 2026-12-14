@@ -78,10 +78,14 @@ function targetsOf(b, el, control) {
     const view = b.meet(b.seenBox(el), b.windowBox());
     return boxes.map((box) => ({ el, box: b.meet(box, view) })).filter(({ box }) => !b.isEmpty(box));
 }
-// The findings of some targets, while the parts that take no pointer take one; then each gets its
-// own rule back.
-function hitTest(b, r, run, targets) {
+// The findings of some elements, while the parts that take no pointer take one; then each gets its
+// own rule back. Their boxes are read here, in the same step as the hit test: the page renders
+// between two slices, and an element gone or moved since would have everything lying over it.
+function hitTest(b, r, run, picks) {
     const { passing, meant } = run;
+    const targets = picks
+        .filter(({ el }) => el.isConnected)
+        .flatMap(({ el, control }) => targetsOf(b, el, control));
     const before = passing.map((el) => el.style.getPropertyValue('pointer-events'));
     for (const el of passing)
         el.style.setProperty('pointer-events', 'auto', 'important');
@@ -96,7 +100,7 @@ function hitTest(b, r, run, targets) {
     return found;
 }
 function* coveredParts(b, r, meant) {
-    const targets = [];
+    const picks = [];
     const passing = [];
     const controls = new Set(b.controls());
     for (const el of document.body.querySelectorAll('*')) {
@@ -104,12 +108,14 @@ function* coveredParts(b, r, meant) {
         // A part that takes no pointer is not hit: it takes one while the points are asked.
         if (getComputedStyle(el).pointerEvents === 'none' && solid(el))
             passing.push(el);
-        targets.push(...targetsOf(b, el, controls.has(el)));
+        const control = controls.has(el);
+        if (targetsOf(b, el, control).length > 0)
+            picks.push({ el, control });
     }
     const found = new Set();
-    for (let from = 0; from < targets.length; from += batch()) {
+    for (let from = 0; from < picks.length; from += batch()) {
         yield;
-        for (const one of hitTest(b, r, { passing, meant }, targets.slice(from, from + batch()))) {
+        for (const one of hitTest(b, r, { passing, meant }, picks.slice(from, from + batch()))) {
             found.add(one);
         }
     }

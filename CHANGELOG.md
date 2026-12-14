@@ -56,6 +56,11 @@ applies it.
 Migration: a game that gives `.sk-docked-main` the class `sk-scroll-box`, `useScrollHint` or an
 `overflow-y` of its own may drop them.
 
+- **A part that grows into free room no longer shrinks the screen.** A flexible stage with a bar below
+  it was counted at its grown height, so the screen never fitted and stood at the floor scale (Cases'
+  organiser drew a smaller stage than the players). Growth in a flex column is now left out of the
+  measure; a least height stays. A part that is or holds a scrolling box counts as before.
+
 ## [0.63.2] - 2026-12-14
 
 A game adopts this version in place of v0.63.1.

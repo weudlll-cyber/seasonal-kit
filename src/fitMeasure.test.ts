@@ -100,6 +100,42 @@ describe('an empty part at the box’s edge', () => {
   });
 });
 
+// A box 600 px high, a flex column: a stage that grows over a bar of 50 px. Grown, the stage takes the
+// 550 px the bar leaves; without its growth it is 200 px, its least height.
+function column(inside = ''): { root: HTMLElement; box: HTMLElement; stage: HTMLElement } {
+  const box = document.createElement('div');
+  box.style.display = 'flex';
+  box.style.flexDirection = 'column';
+  box.innerHTML = `<div style="flex-grow: 1">${inside}</div><nav></nav>`;
+  document.body.append(box);
+  const [stage, bar] = [...box.children] as [HTMLElement, HTMLElement];
+  const tall = (): number => (stage.style.getPropertyValue('flex') === '' ? 550 : 200);
+  size(box, 'clientHeight', 600);
+  stage.getBoundingClientRect = () => new DOMRect(0, 0, 100, tall());
+  bar.getBoundingClientRect = () => new DOMRect(0, tall(), 100, 50);
+  return { root: box, box, stage };
+}
+
+describe('a part that grows into the room a column leaves counts without that growth', () => {
+  it('above another part: the screen is its least height and the bar, not the whole box', () => {
+    const { root, box, stage } = column();
+    expect(measure(root, box).used).toBe(250);
+    expect(stage.style.getPropertyValue('flex')).toBe('');
+    expect(stage.style.getPropertyValue('height')).toBe('');
+  });
+
+  it('keeps it where it holds a box that scrolls by design: its content is reached there', () => {
+    const { root, box } = column('<ul style="overflow-y: auto"></ul>');
+    expect(measure(root, box).used).toBe(600);
+  });
+
+  it('is left alone outside a column', () => {
+    const { root, box } = column();
+    box.style.flexDirection = 'row';
+    expect(measure(root, box).used).toBe(600);
+  });
+});
+
 // A root laid out 100 px high (its parts squeezed) that is 300 px high at its natural height.
 function squeezed(): { root: HTMLElement; box: HTMLElement } {
   const box = document.createElement('div');

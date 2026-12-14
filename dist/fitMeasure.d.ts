@@ -37,6 +37,9 @@
  *                 A box that is laid out with no height while content stands in it is `collapsed`: it takes
  *                 no room and decides, so nothing fits in it (Mini Games' scene object at 32 px).
  *                 Used by ./fitSettle `settle`.
+ *                 Since v0.64.0 a part that grows into the room a flex column leaves (`flex-grow`) is read
+ *                 without that growth, wherever it stands: above another part it is never at the box's
+ *                 edge, and its growth counted as content (Cases' organiser's stage, held at the floor).
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (the height, moved here
  *                 from ./fit in v0.58.0); the width is new (Bingo wish 2, 2026-12-09).
  */

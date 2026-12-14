@@ -37,52 +37,20 @@
  *                 A box that is laid out with no height while content stands in it is `collapsed`: it takes
  *                 no room and decides, so nothing fits in it (Mini Games' scene object at 32 px).
  *                 Used by ./fitSettle `settle`.
+ *                 Since v0.64.0 a part that grows into the room a flex column leaves (`flex-grow`) is read
+ *                 without that growth, wherever it stands: above another part it is never at the box's
+ *                 edge, and its growth counted as content (Cases' organiser's stage, held at the floor).
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (the height, moved here
  *                 from ./fit in v0.58.0); the width is new (Bingo wish 2, 2026-12-09).
  */
 
+import { hidden, HIDDEN_OVER_PX, naturalBottom, ungrow, visuallyHidden } from './fitParts.js';
 import { stripShown } from './scrollMore.js';
 
 // The pixel a fit keeps back for rounding (K168): a box's size is a whole number of CSS px where
 // its layout is a fraction (a browser zoom, a display scale of 150 %), and so is the content's, so
 // content fits a box when it is at least this much less than it (./fit `fitsIn`).
 export const ROUNDING_PX = 1;
-
-// What a clipping box may hide before it counts. scrollHeight is rounded to whole pixels and
-// clientHeight down, so 1 px is rounding, not hidden content.
-const HIDDEN_OVER_PX = 1;
-
-// Whether a box is there for screen readers only, by the usual pattern (`.sk-visually-hidden`,
-// ../css/shell.css): a box a pixel high and wide that clips, by its overflow or its `clip-path`.
-// It hides its content on purpose. A larger box that is clipped away, an entrance about to wipe in,
-// say, still takes its room.
-function visuallyHidden(e: Element): boolean {
-  if (e.clientWidth > 1 || e.clientHeight > 1) return false;
-  const { overflowY, clipPath } = getComputedStyle(e);
-  return overflowY !== 'visible' || clipPath.startsWith('inset(');
-}
-
-// Whether the element, or a box around it up to the part, is such a box.
-function onPurpose(e: Element, part: Element): boolean {
-  for (let a: Element | null = e; a !== null; a = a === part ? null : a.parentElement) {
-    if (visuallyHidden(a)) return true;
-  }
-  return false;
-}
-
-// What a fixed part holds beyond its own box: the most any box in it (itself included) that
-// clips has hidden, text for screen readers apart. A box that scrolls by design (overflow auto or
-// scroll, with a limit of its own, a max-height in % say) counts by its own box: what is in it is
-// reached by scrolling, so it is not hidden (since v0.60.3, K168).
-function hidden(part: Element): number {
-  let most = 0;
-  for (const e of [part, ...part.querySelectorAll('*')]) {
-    const over = e.scrollHeight - e.clientHeight;
-    if (over <= HIDDEN_OVER_PX || !/hidden|clip/.test(getComputedStyle(e).overflowY)) continue;
-    if (!onPurpose(e, part)) most = Math.max(most, over);
-  }
-  return most;
-}
 
 // How far a part reaches to the right: its own box, and what spills out of it visibly (a card
 // wider than its parent). A part that scrolls sideways by design is its own box.
@@ -112,48 +80,6 @@ function pastRoot(root: Element, box: Element, spilled: number, near: number): F
 // How far past the content's bottom edge a part may end and still be taken as flush with it: the
 // box's height is a whole number where the layout's is a fraction (a zoom, a display scale of 150 %).
 const FLUSH_PX = 0.5;
-
-// What turns a part's stretch off: its own height, a flex grow and a grid's or flex's stretch.
-const UNSTRETCH: ReadonlyArray<readonly [string, string]> = [
-  ['height', 'auto'],
-  ['min-height', '0'],
-  ['flex', 'none'],
-  ['align-self', 'start'],
-];
-
-// The height of an element with nothing in it is the one it is given (Mini Games' least row of a list,
-// since v0.63.0, BACKLOG 170): only what a layout stretches it with is turned off. Not so a height in %,
-// which is the box's own (a canvas filling it). A browser that cannot say (no `computedStyleMap`,
-// Firefox) measures as before: a % height there must not be taken for the part's own.
-const ownHeight = (part: HTMLElement): boolean => {
-  const styles = (part as { computedStyleMap?: () => { get: (name: string) => unknown } })
-    .computedStyleMap;
-  if (part.childNodes.length > 0 || styles === undefined) return false;
-  return !String(styles.call(part).get('height')).includes('%');
-};
-const UNGROW = UNSTRETCH.filter(([name]) => name === 'flex' || name === 'align-self');
-
-// How far an element reaches down at the height its content needs, as it would be were it not
-// stretched or squeezed by the layout it is in: its stretch, height and flex turned off for the
-// measure, the style it was given put back at once.
-function naturalBottom(part: HTMLElement, top: number): number {
-  const { style } = part;
-  const off = ownHeight(part) ? UNGROW : UNSTRETCH;
-  const kept = off.map(([name]): [string, string, string] => [
-    name,
-    style.getPropertyValue(name),
-    style.getPropertyPriority(name),
-  ]);
-  for (const [name, value] of off) style.setProperty(name, value, 'important');
-  try {
-    return top + part.getBoundingClientRect().height + hidden(part);
-  } finally {
-    for (const [name, value, priority] of kept) {
-      if (value === '') style.removeProperty(name);
-      else style.setProperty(name, value, priority);
-    }
-  }
-}
 
 // How far a part reaches down: its bottom and what a clipping box in it has hidden. A part that
 // ends flush with the box's bottom edge is measured at its natural height (v0.60.2, K168).
@@ -228,6 +154,16 @@ function after(style: CSSStyleDeclaration | null, side: 'Bottom' | 'Right'): num
 // room: on the tighter axis.
 export function measure(root: HTMLElement, box: HTMLElement): Fitting {
   const parts = partsOf(root);
+  const restore = ungrow(parts, box);
+  try {
+    return reading(root, box, parts);
+  } finally {
+    restore();
+  }
+}
+
+// The reading itself, of parts no layout growth stands in.
+function reading(root: HTMLElement, box: HTMLElement, parts: readonly Element[]): Fitting {
   const b = box.getBoundingClientRect();
   const top = b.top + box.clientTop - box.scrollTop;
   const left = b.left + box.clientLeft - box.scrollLeft;

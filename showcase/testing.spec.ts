@@ -18,7 +18,7 @@
  * Depends on:     @playwright/test, @axe-core/playwright, ../src/testing, ./screens
  * Source:         new in the kit.
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -26,6 +26,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { wholeCount } from '../src/testing/probe.js';
 import { axeFinder, captureLook, probe, setTheme, settle, sweep } from '../src/testing/index.js';
 import { SCREENS, settled } from './screens.js';
+import { fitScript, shipped } from './shipped.js';
 
 const screenOf = (name: string) => ({
   name,
@@ -169,34 +170,6 @@ test('a cover that takes no pointer covers, and a floor may ask for the first ro
   expect(await wholeCount(page, '.sweep-list li', true)).toBe(1);
 });
 
-// The shipped fit and the kit's own class, on a page of their own.
-const shipped = (file: string): string =>
-  readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-
-// A built module as plain script text: the page has no server, so its import lines go and its
-// exports with them (fit.js reads its parts from the modules listed below, v0.60.0).
-const asOneScript = (file: string): string =>
-  shipped(file)
-    .replace(/^(import|export \{).*$/gm, '')
-    .replace(/^export /gm, '');
-
-// What dist/fit.js reads, in the order it needs: the scroll marks, the page's fit, the view's marks.
-const FIT_MODULES = [
-  'dist/react/scrollingMark.js',
-  'dist/scrollFloor.js',
-  'dist/refit.js',
-  'dist/scrollMore.js',
-  'dist/fitScroll.js',
-  'dist/fitPage.js',
-  'dist/viewMarks.js',
-  'dist/fitMeasure.js',
-  'dist/fitGrow.js',
-  'dist/fitMemory.js',
-  'dist/fitSettle.js',
-  'dist/fitFollow.js',
-  'dist/fit.js',
-];
-
 test('a visually hidden label keeps a fitting screen at scale 1', async ({ page }) => {
   await page.setContent(
     '<div id="box" style="height: 200px; overflow: hidden"><div id="root">' +
@@ -207,7 +180,7 @@ test('a visually hidden label keeps a fitting screen at scale 1', async ({ page 
   await page.addStyleTag({ content: shipped('css/shell.css') });
   await page.addScriptTag({
     type: 'module',
-    content: `${FIT_MODULES.map(asOneScript).join('\n')}
+    content: `${fitScript()}
 window.fitted = settle(root, box, 0.6);`,
   });
   await expect

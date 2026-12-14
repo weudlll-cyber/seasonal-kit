@@ -1,0 +1,124 @@
+/**
+ * @file   src/fitParts.ts
+ * @brief  What one part of a fitted screen holds, at the size its content needs (K168).
+ *
+ * Responsibility: `hidden(part)` is what a clipping box in it has cut off, `naturalBottom(part, top)` how
+ *                 far it reaches with its stretch turned off, `ungrow(parts, box)` turns a flex column's
+ *                 growth off for a whole reading, `visuallyHidden(e)` tells text for screen readers
+ *                 only. Every style changed is put back at once. Used by ./fitMeasure.
+ * Source:         src/fitMeasure.ts at aab8825 (moved; `ungrow` is new in v0.64.0).
+ */
+// What a clipping box may hide before it counts. scrollHeight is rounded to whole pixels and
+// clientHeight down, so 1 px is rounding, not hidden content.
+export const HIDDEN_OVER_PX = 1;
+// Whether a box is there for screen readers only, by the usual pattern (`.sk-visually-hidden`,
+// ../css/shell.css): a box a pixel high and wide that clips, by its overflow or its `clip-path`.
+// It hides its content on purpose. A larger box that is clipped away, an entrance about to wipe in,
+// say, still takes its room.
+export function visuallyHidden(e) {
+    if (e.clientWidth > 1 || e.clientHeight > 1)
+        return false;
+    const { overflowY, clipPath } = getComputedStyle(e);
+    return overflowY !== 'visible' || clipPath.startsWith('inset(');
+}
+// Whether the element, or a box around it up to the part, is such a box.
+function onPurpose(e, part) {
+    for (let a = e; a !== null; a = a === part ? null : a.parentElement) {
+        if (visuallyHidden(a))
+            return true;
+    }
+    return false;
+}
+// What a fixed part holds beyond its own box: the most any box in it (itself included) that
+// clips has hidden, text for screen readers apart. A box that scrolls by design (overflow auto or
+// scroll, with a limit of its own, a max-height in % say) counts by its own box: what is in it is
+// reached by scrolling, so it is not hidden (since v0.60.3, K168).
+export function hidden(part) {
+    let most = 0;
+    for (const e of [part, ...part.querySelectorAll('*')]) {
+        const over = e.scrollHeight - e.clientHeight;
+        if (over <= HIDDEN_OVER_PX || !/hidden|clip/.test(getComputedStyle(e).overflowY))
+            continue;
+        if (!onPurpose(e, part))
+            most = Math.max(most, over);
+    }
+    return most;
+}
+// What turns a part's stretch off: its own height, a flex grow and a grid's or flex's stretch.
+const UNSTRETCH = [
+    ['height', 'auto'],
+    ['min-height', '0'],
+    ['flex', 'none'],
+    ['align-self', 'start'],
+];
+// The height of an element with nothing in it is the one it is given (Mini Games' least row of a list,
+// since v0.63.0, BACKLOG 170): only what a layout stretches it with is turned off. Not so a height in %,
+// which is the box's own (a canvas filling it). A browser that cannot say (no `computedStyleMap`,
+// Firefox) measures as before: a % height there must not be taken for the part's own.
+const ownHeight = (part) => {
+    const styles = part
+        .computedStyleMap;
+    if (part.childNodes.length > 0 || styles === undefined)
+        return false;
+    return !String(styles.call(part).get('height')).includes('%');
+};
+const UNGROW = UNSTRETCH.filter(([name]) => name === 'flex' || name === 'align-self');
+const GROWTH = UNSTRETCH.filter(([name]) => name === 'flex' || name === 'height');
+// Sets the given styles over an element's own, and returns what puts its own back.
+function override(el, decls) {
+    const { style } = el;
+    const kept = decls.map(([name]) => [
+        name,
+        style.getPropertyValue(name),
+        style.getPropertyPriority(name),
+    ]);
+    for (const [name, value] of decls)
+        style.setProperty(name, value, 'important');
+    return () => {
+        for (const [name, value, priority] of kept) {
+            if (value === '')
+                style.removeProperty(name);
+            else
+                style.setProperty(name, value, priority);
+        }
+    };
+}
+// How far an element reaches down at the height its content needs, as it would be were it not
+// stretched or squeezed by the layout it is in: its stretch, height and flex turned off for the
+// measure, the style it was given put back at once.
+export function naturalBottom(part, top) {
+    const restore = override(part, ownHeight(part) ? UNGROW : UNSTRETCH);
+    try {
+        return top + part.getBoundingClientRect().height + hidden(part);
+    }
+    finally {
+        restore();
+    }
+}
+// Whether a part of a column takes the room the others leave (`flex-grow`). One that is or holds a box
+// that scrolls by design keeps it: what that box holds is reached there, the screen need not shrink to it.
+function grows(part) {
+    if (!(part instanceof HTMLElement) || part.parentElement === null)
+        return false;
+    const column = getComputedStyle(part.parentElement);
+    if (!column.display.includes('flex') || !column.flexDirection.startsWith('column'))
+        return false;
+    if (!(parseFloat(getComputedStyle(part).flexGrow) > 0))
+        return false;
+    return ![part, ...part.querySelectorAll('*')].some((e) => /auto|scroll/.test(getComputedStyle(e).overflowY));
+}
+// Turns that growth off for a reading of the parts, and returns what puts it back: a part above
+// another one is never at the box's edge, so its growth would count as content and the screen would
+// take the whole box at every scale (Cases' organiser's stage over the direction bar, since v0.64.0).
+// A least height of the part's own stays.
+export function ungrow(parts, box) {
+    const { scrollTop } = box;
+    const restores = parts.filter(grows).map((part) => override(part, GROWTH));
+    return () => {
+        for (const restore of restores)
+            restore();
+        // Shorter content may have moved a scrolled box.
+        if (box.scrollTop !== scrollTop)
+            box.scrollTop = scrollTop;
+    };
+}

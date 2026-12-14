@@ -11,4 +11,5 @@ export declare function useDockSight(): DockSightValue | null;
 export declare function useDockArrivals(): ChatArrivals | null;
 export type { DockView };
 export declare function useViewMarks(listener?: (view: DockView) => void): void;
+export declare function useViewHeight(): number;
 export declare function useDockView(): DockView;

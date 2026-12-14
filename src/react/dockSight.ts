@@ -20,11 +20,11 @@
  *                 `HostChatSight`) and apps/web/src/round/useRoundView.ts at 866df03; the counting
  *                 is ../chatArrivals (reused: ChatArrivals).
  */
-import { createContext, useContext, useLayoutEffect, useState } from 'react';
+import { useCallback, createContext, useContext, useLayoutEffect, useState } from 'react';
 
 import type { ChatArrivals } from '../chatArrivals.js';
 import type { ChatView } from '../chatEmbed.js';
-import { type DockView, viewNow, watchView } from '../viewMarks.js';
+import { type DockView, viewHeightPx, viewNow, watchView } from '../viewMarks.js';
 
 export interface DockSightValue {
   // Whether the chat is in sight: always on a desktop, while the sheet is open on a phone.
@@ -55,6 +55,17 @@ export type { DockView };
 // a switch point calls it; `listener` hears the view, once at once and on every change.
 export function useViewMarks(listener?: (view: DockView) => void): void {
   useLayoutEffect(() => watchView(listener), [listener]);
+}
+
+// The window's height in px at a 16 px root font (../viewMarks), followed on everything that moves
+// a view: a resize, `sk-root-font` and the root font set in the browser (since v0.64.0, audit F8).
+export function useViewHeight(): number {
+  const [height, setHeight] = useState(viewHeightPx);
+  const follow = useCallback(() => {
+    setHeight(viewHeightPx());
+  }, []);
+  useViewMarks(follow);
+  return height;
 }
 
 // The one choice of layout (../viewMarks), followed on resize, rotation and `sk-root-font`, and

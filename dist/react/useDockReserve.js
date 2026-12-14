@@ -11,34 +11,15 @@
  *                 `--sk-dock-low-height` (since v0.54.0; ../callSlot, ../../css/dock.css). `from`
  *                 is the element that holds the token, the page by default (a screen's own);
  *                 on the phone view nothing (the chat bar comes in the layout). It follows the
- *                 window. A game without a chat sets it as its own bottom space, so the dock fits
+ *                 window and the root font (./dockSight `useViewHeight`). A game without a chat sets it as its own bottom space, so the dock fits
  *                 later without a new layout (Cases 20). The first render reads the window, as
  *                 `useDockView` does.
  * Source:         seasonal-cases packages/ui/src/pending/useDockReserve.ts at cc75504 (BACKLOG 20).
  */
-import { useEffect, useState } from 'react';
 import { dockStripHeight } from '../dockStrip.js';
-import { viewHeightPx } from '../viewMarks.js';
-import { useDockView } from './dockSight.js';
-// The window's height in px at a 16 px root font (../viewMarks), followed on a resize and on a
-// root font change.
-function useWindowHeight() {
-    const [height, setHeight] = useState(viewHeightPx);
-    useEffect(() => {
-        const resized = () => {
-            setHeight(viewHeightPx());
-        };
-        window.addEventListener('resize', resized);
-        document.addEventListener('sk-root-font', resized);
-        return () => {
-            window.removeEventListener('resize', resized);
-            document.removeEventListener('sk-root-font', resized);
-        };
-    }, []);
-    return height;
-}
+import { useDockView, useViewHeight } from './dockSight.js';
 export function useDockReserve(from) {
     const view = useDockView();
-    const height = useWindowHeight();
+    const height = useViewHeight();
     return view === 'desktop' ? dockStripHeight(height, from) : 0;
 }

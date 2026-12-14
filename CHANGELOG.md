@@ -70,6 +70,9 @@ Migration: a game that gives `.sk-docked-main` the class `sk-scroll-box`, `useSc
 - **The open chat stays on the screen where very little is left above the keyboard** (audit F4). The
   sheet keeps its least height; where the room above the bar is smaller, it now lies over the bar
   instead of reaching past the top of the screen.
+- **A change of the browser's font size reaches the whole kit** (audit F8). The reserved space for
+  the chat to come, the call slot's low form and the header's fold heard a resize only; they now
+  follow the same notice as the page's marks.
 
 ## [0.63.2] - 2026-12-14
 

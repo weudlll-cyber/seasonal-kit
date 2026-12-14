@@ -24,6 +24,12 @@ list's row look different with a long name.
   (K178): `"seasonalKit": { "game", "port", "folder" }` in the game's package.json, no shared default;
   before anything is measured the server's build badge must name the game and commit under test.
 
+### Fixed
+
+- **Four probe checks offered the page no break** (BACKLOG 171): `fixedOverlaps`, `collapsedFits`,
+  `signJumps` and `signWords` now answer in steps like the rest, so a played match can paint inside
+  them.
+
 ### Added
 
 - `buildStamp(game)` in `@seasonal/kit/vite`: the server's build badge.

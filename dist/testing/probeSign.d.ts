@@ -22,8 +22,8 @@
  */
 import type { Base, Steps } from './probeBase.js';
 export declare function signOverlaps(b: Base): Steps<string[]>;
-export declare function signJumps(b: Base): string[];
-export declare function signWords(b: Base): string[];
+export declare function signJumps(b: Base): Steps<string[]>;
+export declare function signWords(b: Base): Steps<string[]>;
 export declare const SIGN: {
     signOverlaps: typeof signOverlaps;
     signJumps: typeof signJumps;

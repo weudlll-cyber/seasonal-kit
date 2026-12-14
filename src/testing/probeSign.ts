@@ -80,11 +80,13 @@ export function* signOverlaps(b: Base): Steps<string[]> {
 }
 
 // A box whose outer height changes when its marks are flipped: its size depends on the sign.
-export function signJumps(b: Base): string[] {
+export function* signJumps(b: Base): Steps<string[]> {
   const found: string[] = [];
   const marks = ['data-sk-more', 'data-sk-scrolls'];
   for (const box of document.body.querySelectorAll('[data-sk-scrolls="true"]')) {
     if (!b.shown(box)) continue;
+    // A break before the flips, never between them and their putting back.
+    yield;
     const before = box.getBoundingClientRect().height;
     const kept = marks.map((m) => box.getAttribute(m));
     // Where each box from here up is scrolled to.
@@ -112,7 +114,8 @@ type Edges = { left: number; right: number; top: number; bottom: number };
 // The words ("More below", G6): their box lies inside the scroll box's own bottom strip, and inside what of the box
 // shows. They are `position: fixed`, so an ancestor that makes a containing block (a transform, a filter, a perspective
 // or a `contain` of layout or paint; a `container-type` makes none, as Chromium resolves it) moves them, and no scroll container clips them.
-export function signWords(b: Base): string[] {
+// `visible` is what of the box shows: its box cut by every ancestor that clips.
+export function* signWords(b: Base): Steps<string[]> {
   const num = Number.parseFloat;
   const makesBlock = (s: CSSStyleDeclaration): boolean =>
     [s.transform, s.filter, s.perspective, s.backdropFilter].some((v) => !!v && v !== 'none') ||
@@ -131,7 +134,6 @@ export function signWords(b: Base): string[] {
     }
     return { left: 0, bottom: document.documentElement.clientHeight };
   };
-  // What of the box shows: its box cut by every ancestor that clips.
   const visible = (box: Element): Edges => {
     const r = box.getBoundingClientRect();
     const v = { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
@@ -147,6 +149,7 @@ export function signWords(b: Base): string[] {
   const found: string[] = [];
   for (const box of document.body.querySelectorAll('[data-sk-more="true"]')) {
     if (!b.shown(box)) continue;
+    yield;
     const words = getComputedStyle(box, '::after');
     if (box.getAttribute('data-sk-edge') === 'cut' && words.content === 'none') continue;
     const cb = blockOf(box);

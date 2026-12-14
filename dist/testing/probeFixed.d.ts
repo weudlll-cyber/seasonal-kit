@@ -20,9 +20,9 @@
  *                 the fit's measure counts such a box as not fitting (../fitMeasure `collapsed`).
  * Source:         new in the kit (Mini Games, round 15 and 16, kit finding; owner brief of 2026-12-11).
  */
-import type { Base } from './probeBase.js';
-export declare function fixedOverlaps(b: Base): string[];
-export declare function collapsedParts(b: Base): string[];
+import type { Base, Steps } from './probeBase.js';
+export declare function fixedOverlaps(b: Base): Steps<string[]>;
+export declare function collapsedParts(b: Base): Steps<string[]>;
 export declare const FIXED: {
     fixedOverlaps: typeof fixedOverlaps;
     collapsedParts: typeof collapsedParts;

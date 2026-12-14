@@ -7,6 +7,21 @@ applies it.
 
 ## [Unreleased]
 
+### Added
+
+- **The probe reports three more faults** (sweep and played match): `coveredParts`, an opaque part
+  lying over text or a control; `emptyPanels`, a panel that shows its heading and controls but no
+  rows or content; `twinRows`, a list row seen both in the list and pinned.
+- `buildStamp` marks a working tree with uncommitted changes (`-dirty`).
+
+### Changed
+
+- **A played match's findings while something moved are a class of their own** (`data-sk-motion`, or an
+  animation that ends): listed apart in the page and in `compare.md`, each with its picture, with
+  their own NEW / GONE / STAYED. A NEW one still fails the run.
+- The comparison keys a finding in a list by the row's place, not by the name a test id carries; the
+  probe's element names say the row (`{row 3}`).
+
 ## [0.63.2] - 2026-12-14
 
 A game adopts this version in place of v0.63.1.

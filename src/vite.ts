@@ -12,7 +12,7 @@
  *                 apps/web/public/theme-init.js (copies) with one file in the kit.
  *                 `buildStamp(game)` writes the server's build badge, `<meta name="sk-build">` with
  *                 the game and the short commit (`SK_BUILD_COMMIT`, else git, asked each time the
- *                 page is made), which sk-play and sk-compare read before they measure (K178).
+ *                 page is made; `-dirty` where the working tree has uncommitted changes), which sk-play and sk-compare read before they measure (K178).
  * Depends on:     vite (types only, an optional peer: a game brings its own Vite), node:fs,
  *                 node:child_process, git
  */
@@ -20,15 +20,22 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
 
-// The commit the page is made from; 'unknown' without git (a build that passes none).
+const git = (args: readonly string[]): string =>
+  execFileSync('git', [...args], {
+    cwd: process.cwd(),
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+  }).trim();
+
+// The commit the page is made from, marked `-dirty` where the working tree has changes that are in no
+// commit (since v0.64.0); 'unknown' without git (a build that passes none). A commit that is given is
+// taken as given.
 function commitNow(): string {
   const given = process.env['SK_BUILD_COMMIT'];
   if (given !== undefined && given !== '') return given.slice(0, 12);
   try {
-    return execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim();
+    const commit = git(['rev-parse', '--short=12', 'HEAD']);
+    return git(['status', '--porcelain']) === '' ? commit : `${commit}-dirty`;
   } catch {
     return 'unknown';
   }

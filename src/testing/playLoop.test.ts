@@ -13,7 +13,8 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { placeOf, playLoop, TIMING, type Look, type Seen, type Viewer } from './playLoop.js';
+import { playLoop, TIMING, type Look, type Seen, type Viewer } from './playLoop.js';
+import { placeOf } from './playPlace.js';
 
 interface Fake {
   // The phase at a time of the match.
@@ -107,6 +108,7 @@ describe('what a match keeps', () => {
     });
     expect(record.findings.map((f) => f.at)).toEqual([0]);
     expect(placeOf('[feed] li "a b" 12.5 px')).toBe('[feed] li  # px');
+    expect(placeOf('[standing-Anna] li "1 Anna" {row 12}')).toBe('[standing-*] li  {row 12}');
   });
 
   it('says "only while moving" until the finding is seen at rest', async () => {

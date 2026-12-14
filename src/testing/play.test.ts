@@ -110,7 +110,10 @@ describe('the picture page', () => {
   const page = playPage('demo', record);
 
   it('has the findings first, those at rest before those only while moving', () => {
-    expect(page.indexOf('Findings (2)')).toBeLessThan(page.indexOf('<h2>lobby</h2>'));
+    expect(page.indexOf('Findings at rest (1)')).toBeLessThan(
+      page.indexOf('While something moved, for the owner’s decision (1)'),
+    );
+    expect(page.indexOf('While something moved')).toBeLessThan(page.indexOf('<h2>lobby</h2>'));
     expect(page.indexOf('&#60;b&#62;x')).toBeLessThan(page.indexOf('glide'));
     expect(page).toContain('1:05 · host · 390x844 · round');
     expect(page).not.toContain('<b>x</b>');

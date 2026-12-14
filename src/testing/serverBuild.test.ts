@@ -2,12 +2,17 @@
  * @file   src/testing/serverBuild.test.ts
  * @brief  The server's build badge: written by `buildStamp`, read before anything is measured (K178).
  *
- * Responsibility: the stamp names the game and the commit; the check passes the same game and commit
+ * Responsibility: the stamp names the game and the commit, marked where the tree has changes; the check passes the same game and commit
  *                 and refuses another game, another commit and a missing badge (which only the old
  *                 state of a first adoption may lack); `captureScreens` asks once under sk-compare.
  * Depends on:     vitest, ./serverBuild, ../vite
  * Source:         new in the kit.
  */
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
 import type { Page } from '@playwright/test';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -30,11 +35,35 @@ function stamped(game: string): string {
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
 });
 
+// A repository of its own, with one commit: the checkout the tests run in may have changes.
+function cleanRepo(): string {
+  const repo = mkdtempSync(join(tmpdir(), 'sk-stamp-test-'));
+  const git = (...args: string[]): void => {
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...args], {
+      cwd: repo,
+      stdio: 'ignore',
+    });
+  };
+  git('init');
+  writeFileSync(join(repo, 'a'), '1');
+  git('add', 'a');
+  git('commit', '-m', 'a');
+  return repo;
+}
+
 describe('buildStamp', () => {
-  it('names the game and the short commit of the tree it serves', () => {
-    expect(JSON.parse(stamped('demo'))).toEqual({ game: 'demo', commit: HEAD.slice(0, 12) });
+  it('names the game and the short commit, and marks a working tree with changes', () => {
+    const repo = cleanRepo();
+    vi.stubEnv('SK_BUILD_COMMIT', '');
+    vi.spyOn(process, 'cwd').mockReturnValue(repo);
+    const commit = headCommit(repo).slice(0, 12);
+    expect(JSON.parse(stamped('demo'))).toEqual({ game: 'demo', commit });
+    writeFileSync(join(repo, 'a'), '2');
+    expect(JSON.parse(stamped('demo'))).toEqual({ game: 'demo', commit: `${commit}-dirty` });
+    rmSync(repo, { recursive: true, force: true });
   });
 
   it('takes the commit a build passes in', () => {
@@ -77,6 +106,13 @@ describe('checkServerBuild', () => {
     await expect(checkServerBuild(served(content), expected)).rejects.toThrow(
       'Nothing was measured',
     );
+  });
+
+  it('takes a dirty tree of the commit under test as that commit, and says so', async () => {
+    const said = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
+    const badge = JSON.stringify({ game: 'demo', commit: `${HEAD.slice(0, 12)}-dirty` });
+    await expect(checkServerBuild(served(badge), expected)).resolves.toBeUndefined();
+    expect(said).toHaveBeenCalledWith(expect.stringContaining('uncommitted changes'));
   });
 
   it('refuses a page without a badge, except for the old state of a first adoption', async () => {

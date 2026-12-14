@@ -107,7 +107,8 @@ function fakeScript(scrolled: Set<number>): PlayScript {
 // The report as a reader opens it: its order, and every picture at the window's own pixels.
 async function checkReport(page: Page): Promise<void> {
   await page.goto(pathToFileURL(join(out, 'index.html')).href);
-  await expect(page.locator('h2')).toHaveText([/^Findings/, 'lobby', 'round', 'final']);
+  const lists = [/^Findings at rest/, /^While something moved/];
+  await expect(page.locator('h2')).toHaveText([...lists, 'lobby', 'round', 'final']);
   await expect(page.locator('figcaption', { hasText: 'motion' }).first()).toBeAttached();
   const widths = await page.locator('img').evaluateAll(async (images) => {
     const all = images as HTMLImageElement[];

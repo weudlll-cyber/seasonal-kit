@@ -15,6 +15,7 @@ import { expect, it } from 'vitest';
 import { checksOf } from './probe.js';
 import { BASE } from './probeBase.js';
 import { CLIPPED } from './probeClipped.js';
+import { COVER } from './probeCover.js';
 import { FIXED } from './probeFixed.js';
 import { RULES } from './probeRules.js';
 import { SIGN } from './probeSign.js';
@@ -25,7 +26,7 @@ import { TEXT } from './probeText.js';
 const AT_ONCE = ['fitScrolls', 'hScroll'];
 
 it('answers in steps in every check that walks elements', () => {
-  const rules = { ...RULES, ...TARGETS, ...TEXT, ...FIXED, ...SIGN, ...CLIPPED };
+  const rules = { ...RULES, ...TARGETS, ...TEXT, ...FIXED, ...SIGN, ...CLIPPED, ...COVER };
   const atOnce = Object.entries(checksOf(44, BASE, rules, {}))
     .filter(([, check]) => typeof (check() as { next?: unknown }).next !== 'function')
     .map(([name]) => name);

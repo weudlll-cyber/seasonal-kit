@@ -23,8 +23,9 @@ export function costLine(costs) {
         `. A whole pass: median ${median(whole)} ms, worst ${(whole.at(-1) ?? 0).toFixed(0)} ms.`);
 }
 const row = (f) => `<article><h3>${matchTime(f.at)} · ${escape(f.role)} · ${escape(f.window)} · ${escape(f.phase)}</h3>` +
-    `<p><b>${escape(f.kind)}</b> ${escape(f.what)}${f.moving ? ' <i>(only while moving)</i>' : ''}</p>` +
+    `<p><b>${escape(f.kind)}</b> ${escape(f.what)}</p>` +
     `${image(f.picture, f.what)}</article>`;
+const list = (title, found) => `<section><h2>${title} (${String(found.length)})</h2>${found.map(row).join('') || '<p>None.</p>'}</section>`;
 const unique = (names) => [...new Set(names)];
 function phaseBlock(record, phase) {
     const pictures = record.pictures.filter((p) => p.phase === phase);
@@ -46,7 +47,8 @@ function phaseBlock(record, phase) {
     return `<section><h2>${escape(phase)}</h2>${roles.join('')}</section>`;
 }
 export function playPage(game, record) {
-    const found = [...record.findings].sort((a, b) => Number(a.moving) - Number(b.moving));
+    const rest = record.findings.filter((f) => !f.moving);
+    const moving = record.findings.filter((f) => f.moving);
     return [
         '<!doctype html><html lang="en"><meta charset="utf-8">',
         `<title>Played match: ${escape(game)}</title>`,
@@ -54,7 +56,8 @@ export function playPage(game, record) {
         'img{border:1px solid #888;max-width:none;display:block}',
         '.row,.frames{display:flex;gap:12px;align-items:flex-start;overflow-x:auto}figure{margin:0 0 12px}</style>',
         `<h1>Played match: ${escape(game)}</h1><p>${escape(costLine(record.costs))}</p>`,
-        `<section><h2>Findings (${String(found.length)})</h2>${found.map(row).join('') || '<p>None.</p>'}</section>`,
+        list('Findings at rest', rest),
+        list('While something moved, for the owner’s decision', moving),
         unique(record.phases)
             .map((phase) => phaseBlock(record, phase))
             .join(''),

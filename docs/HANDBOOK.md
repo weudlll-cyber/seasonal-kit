@@ -267,25 +267,31 @@ jobs:
 ```
 
 **What a run does.** The probe (the sweep's, without its wait for motion) runs before the start, at
-every change of phase and every 5 seconds; a finding seen only while something moved says so. Its
+every change of phase and every 5 seconds. A finding taken while something moved (the game marks a
+moving part `data-sk-motion`, or an animation that ends was running) is of a class of its own, "while
+moving" (since v0.64.0), until it is seen at rest. Its
 checks run in slices with the page free between them, inside a check that goes through many elements
 too (since v0.63.0), so a pass does not stall the match it measures. It scrolls no list (since
 v0.63.0), so every picture is the page as the player sees it. A page or box scrollbar is noted. A finding is kept once per role, window, kind and place, with its match
 time and a full-size picture. Pictures are taken at every change of phase and at the end of each
 phase (the last one before the change, at most about a second earlier). The page lists the findings
 first, then the pictures by phase, role and window, and says what the probe cost: the longest
-unbroken slice of a pass (and over 50 ms in which check) and a whole pass. It and `summary.md` and `findings.json` are in `SK_PLAY_OUT`, else
+unbroken slice of a pass (and over 50 ms in which check) and a whole pass. The findings at rest stand in a
+list of their own, those while moving in a second one. It and `summary.md` and `findings.json` are in `SK_PLAY_OUT`, else
 the game's own folder ("Ports and folders of a game" below); a new run deletes
 the previous one's pictures, and only a folder sk-play made or an empty one is touched.
 
 **The comparison** (since v0.63.0). The run's folder keeps each branch's last findings in `history/`. At
 the end of a run sk-play prints, and writes to `compare.md` (with `previous-findings.json` beside it),
 a NEW / GONE / STAYED table, each finding with its phase, role, window and match time, and the counts
-by kind (text size, overlap, cut, sign, other). With a NEW finding `playMatch` then throws, so the
-game's test fails; the reports are written before that. Two findings are the same where the screen
-they name (or the phase), the role, the window, the kind and the element are the same: names and
-numbers are not compared, so a part that moved a few px STAYED. Only what both runs watched is
-compared. A play script's spec that goes on after a failed match keeps the error's message.
+by kind (text size, overlap, cut, sign, other). The findings while moving have a second such table
+(since v0.64.0): they are neither dropped nor counted as findings at rest, and the owner decides on
+each NEW one (K181). Every finding while moving and every NEW one links its picture (`compare/`). With
+a NEW finding of either class `playMatch` then throws, so the game's test fails; the reports are
+written before that. Two findings are the same where the screen they name (or the phase), the role,
+the window, the kind and the element are the same: names and numbers are not compared, so a part that
+moved a few px STAYED, and in a list the place is the row's number, not the name a test id carries
+(since v0.64.0). Only what both runs watched is compared. A play script's spec that goes on after a failed match keeps the error's message.
 
 **The windows** (`PLAY_DAY`, `PLAY_NIGHT`):
 
@@ -324,6 +330,8 @@ port and folder**, and there is no shared default:
   read it and stop where it is not the game and commit under test (only the old state of a first
   adoption may lack it). A server that is no Vite server writes the same tag:
   `<meta name="sk-build" content='{"game":"bingo","commit":"<12 hex>"}'>`.
+  Since v0.64.0 `buildStamp` marks a working tree with uncommitted changes (`<12 hex>-dirty`); the
+  run says so and goes on, since the commit is the one under test.
 
 ### Check tiers (since v0.56.0, K150)
 

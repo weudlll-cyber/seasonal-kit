@@ -127,19 +127,29 @@ export function viewerOf(
   declared: PlayDeclared = {},
 ): Viewer {
   const source = passSource(declaredText(declared.overlaps ?? [], declared));
+  const shoot = (): Promise<Buffer> => pictureOf(page, { type: 'jpeg', quality: 85 });
   return {
     ...at,
     async look(): Promise<Look> {
-      const moving = await motionEnded(page, declared.intendedMotion ?? [], 0, 0);
+      const running = await motionEnded(page, declared.intendedMotion ?? [], 0, 0);
+      const before = (await moves(page)) || typeof running === 'string';
+      // Taken before the measurement, so the picture of a finding shows the page as it moved.
+      const picture = before ? await shoot() : undefined;
       const pass: Pass = await page.evaluate(source);
       return {
         findings: findingsOf(pass),
-        moving: typeof moving === 'string',
+        // A motion that began during the measurement counts too.
+        moving: before || (await moves(page)),
+        ...(picture === undefined ? {} : { picture }),
         ms: pass.ms,
         parts: pass.parts,
       };
     },
-    picture: () => pictureOf(page, { type: 'jpeg', quality: 85 }),
-    moves: () => page.evaluate(() => document.querySelector('[data-sk-motion]') !== null),
+    picture: shoot,
+    moves: () => moves(page),
   };
 }
+
+// True while the game marks a part as moving.
+const moves = (page: Page): Promise<boolean> =>
+  page.evaluate(() => document.querySelector('[data-sk-motion]') !== null);

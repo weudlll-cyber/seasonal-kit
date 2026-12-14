@@ -33,9 +33,12 @@ async function badgeOf(page: Page): Promise<ServerBuild | null> {
   return content === null ? null : (JSON.parse(content) as ServerBuild);
 }
 
-// The badge's commit is a short form of the whole one.
-const same = (badge: string, whole: string): boolean =>
-  badge.length >= 7 && whole.startsWith(badge);
+// The badge's commit is a short form of the whole one. A dirty working tree's mark (`-dirty`, the
+// kit's `buildStamp`) is no other commit: it is said, and the run goes on.
+const same = (badge: string, whole: string): boolean => {
+  const commit = badge.replace(/-dirty$/, '');
+  return commit.length >= 7 && whole.startsWith(commit);
+};
 
 interface Expected extends ServerBuild {
   // The old state of a first adoption has no badge yet: it is then taken as it is.
@@ -54,6 +57,11 @@ export async function checkServerBuild(page: Page, expected: Expected): Promise<
   if (badge.game !== expected.game || !same(badge.commit, expected.commit)) {
     throw new Error(
       `the server serves ${badge.game} · ${badge.commit}, under test is ${under}: another server is on this port, or it runs an older build. Nothing was measured.`,
+    );
+  }
+  if (badge.commit.endsWith('-dirty')) {
+    process.stdout.write(
+      `the server runs a working tree with uncommitted changes: ${badge.commit}\n`,
     );
   }
 }

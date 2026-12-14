@@ -1,3 +1,24 @@
+/**
+ * @file   src/testing/playLoop.ts
+ * @brief  Following one played match (K171): when to probe, when to take a picture, what to keep.
+ *
+ * Responsibility: `playLoop(viewers, match, timing, clock)` follows the match until its last phase
+ *                 has stood for `endMs`, or `maxMs` pass (then a finding says so). Each viewer (one
+ *                 role in one window) is probed before the match starts (the lobby), at every change of
+ *                 phase and every `probeMs`; the
+ *                 rhythm is counted from the schedule, not from the end of a pass, so a slow pass
+ *                 does not stretch it. A finding is kept once per viewer, kind and place (its words
+ *                 without names and numbers), with the match time of its first sight and a picture;
+ *                 one seen only while something moved says so until it is seen at rest. Pictures: at
+ *                 every change of phase, and at the end of each phase the last one taken before the
+ *                 change (one is held per viewer, taken every `holdMs`). Where a part starts to
+ *                 carry `data-sk-motion`, a short frame sequence is taken beside the loop. A phase the script names
+ *                 and the match never showed is a finding. The browser is behind `Viewer` and the
+ *                 time behind `Clock`, so the rhythm is tested with a fake match.
+ * Depends on:     ./playPlace
+ * Source:         new in the kit (owner decision of 2026-12-12).
+ */
+import { placeOf } from './playPlace.js';
 export const TIMING = {
     probeMs: 5000,
     tickMs: 500,
@@ -7,8 +28,6 @@ export const TIMING = {
 };
 const FRAMES = 6;
 const FRAME_GAP_MS = 150;
-// Where a finding is, its names and numbers taken out: the same fault at the same place is one.
-export const placeOf = (what) => what.replace(/"[^"]*"/g, '').replace(/\d+(\.\d+)?/g, '#');
 const slowest = (parts) => {
     const [top] = Object.entries(parts).sort((a, b) => b[1] - a[1]);
     return top === undefined ? '' : `${top[0]} ${top[1].toFixed(0)} ms`;
@@ -30,20 +49,20 @@ async function probeOne(s, w) {
         total,
         slowest: slowest(look.parts),
     });
-    let shot;
+    let shot = look.picture;
     for (const seen of look.findings) {
         const key = `${seen.kind}|${placeOf(seen.what)}`;
         const index = w.known.get(key);
         const earlier = index === undefined ? undefined : s.record.findings[index];
-        if (index !== undefined && earlier !== undefined) {
-            // Seen again at rest: it is no passing state of a motion.
-            if (earlier.moving && !look.moving)
-                s.record.findings[index] = { ...earlier, moving: false };
+        // Kept once; a sighting at rest replaces one taken while something moved, picture and all.
+        if (earlier !== undefined && !(earlier.moving && !look.moving))
             continue;
-        }
         shot ??= await w.viewer.picture();
-        w.known.set(key, s.record.findings.length);
-        s.record.findings.push({ ...where(s, w, at), ...seen, moving: look.moving, picture: shot });
+        const found = { ...where(s, w, at), ...seen, moving: look.moving, picture: shot };
+        if (index === undefined)
+            w.known.set(key, s.record.findings.push(found) - 1);
+        else
+            s.record.findings[index] = found;
     }
 }
 const probeAll = async (s) => {

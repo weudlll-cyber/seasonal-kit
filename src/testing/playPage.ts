@@ -3,8 +3,8 @@
  * @brief  The report of a played match (K172): one self-contained picture page and a short summary.
  *
  * Responsibility: `playPage(game, record)` is one HTML document with every picture inside it: the
- *                 findings first (time, role, window, what, picture; those seen at rest before those
- *                 seen only while something moved), then the phase pictures grouped by phase, role
+ *                 findings first (time, role, window, what, picture): those seen at rest and, in a
+ *                 list of their own, those seen only while something moved; then the phase pictures grouped by phase, role
  *                 and window with their frame sequences, all at full size. `playSummary(game,
  *                 record)` is the Markdown of the findings per window and the probe's cost, for a
  *                 run page. Every text from the game is escaped.
@@ -48,8 +48,11 @@ export function costLine(costs: readonly Cost[]): string {
 
 const row = (f: Finding): string =>
   `<article><h3>${matchTime(f.at)} · ${escape(f.role)} · ${escape(f.window)} · ${escape(f.phase)}</h3>` +
-  `<p><b>${escape(f.kind)}</b> ${escape(f.what)}${f.moving ? ' <i>(only while moving)</i>' : ''}</p>` +
+  `<p><b>${escape(f.kind)}</b> ${escape(f.what)}</p>` +
   `${image(f.picture, f.what)}</article>`;
+
+const list = (title: string, found: readonly Finding[]): string =>
+  `<section><h2>${title} (${String(found.length)})</h2>${found.map(row).join('') || '<p>None.</p>'}</section>`;
 
 const unique = (names: readonly string[]): string[] => [...new Set(names)];
 
@@ -83,7 +86,8 @@ function phaseBlock(record: PlayRecord, phase: string): string {
 }
 
 export function playPage(game: string, record: PlayRecord): string {
-  const found = [...record.findings].sort((a, b) => Number(a.moving) - Number(b.moving));
+  const rest = record.findings.filter((f) => !f.moving);
+  const moving = record.findings.filter((f) => f.moving);
   return [
     '<!doctype html><html lang="en"><meta charset="utf-8">',
     `<title>Played match: ${escape(game)}</title>`,
@@ -91,7 +95,8 @@ export function playPage(game: string, record: PlayRecord): string {
     'img{border:1px solid #888;max-width:none;display:block}',
     '.row,.frames{display:flex;gap:12px;align-items:flex-start;overflow-x:auto}figure{margin:0 0 12px}</style>',
     `<h1>Played match: ${escape(game)}</h1><p>${escape(costLine(record.costs))}</p>`,
-    `<section><h2>Findings (${String(found.length)})</h2>${found.map(row).join('') || '<p>None.</p>'}</section>`,
+    list('Findings at rest', rest),
+    list('While something moved, for the owner’s decision', moving),
     unique(record.phases)
       .map((phase) => phaseBlock(record, phase))
       .join(''),

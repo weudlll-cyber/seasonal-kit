@@ -36,6 +36,9 @@ import {
   HISTORY,
   runsIn,
   viewerKey,
+  type Comparison,
+  type Known,
+  type PictureLink,
   type Run,
 } from './playCompare.js';
 import {
@@ -168,23 +171,44 @@ async function openAll(
   return opened;
 }
 
+// The pictures the comparison links: every finding taken while something moved, and every NEW one.
+function picturesOf(
+  folder: string,
+  found: ReadonlyMap<Known, Buffer>,
+  comparison: Comparison,
+): PictureLink {
+  const { new: fresh, moving } = comparison;
+  const linked = new Map(
+    [...fresh, ...moving.new, ...moving.stayed].map((f, i) => [f, `compare/${String(i + 1)}.jpg`]),
+  );
+  mkdirSync(join(folder, 'compare'), { recursive: true });
+  for (const [f, file] of linked) {
+    const picture = found.get(f);
+    if (picture !== undefined) writeFileSync(join(folder, file), picture);
+  }
+  return (f) => linked.get(f);
+}
+
 // Writes the comparison with the previous run of this branch, keeps this one for the next, and says
 // what is new.
-function compare(folder: string, run: Run): void {
+function compare(folder: string, run: Run, found: ReadonlyMap<Known, Buffer>): void {
   const branch = branchOf(process.cwd());
   const runs = runsIn(folder, branch);
   const last = runs.last();
   const comparison = compareRuns(last ?? run, run);
-  const text = compareText(comparison, branch, last !== undefined);
+  const link = last === undefined ? undefined : picturesOf(folder, found, comparison);
+  const text = compareText(comparison, branch, last !== undefined, link);
   writeFileSync(join(folder, 'compare.md'), text);
   if (last !== undefined) {
     writeFileSync(join(folder, 'previous-findings.json'), JSON.stringify(last.findings, null, 2));
   }
   runs.keep(run);
   process.stdout.write(`${text}\n`);
-  const fresh = comparison.new.length;
-  if (fresh > 0) {
-    throw new Error(`sk-play: ${String(fresh)} new finding(s), see ${join(folder, 'compare.md')}`);
+  const [rest, moving] = [comparison.new.length, comparison.moving.new.length];
+  if (rest + moving > 0) {
+    throw new Error(
+      `sk-play: ${String(rest)} new finding(s) at rest and ${String(moving)} while something moved, see ${join(folder, 'compare.md')}`,
+    );
   }
 }
 
@@ -212,9 +236,13 @@ export async function playMatch(
     writeFileSync(join(folder, 'index.html'), playPage(script.game, record));
     writeFileSync(join(folder, 'summary.md'), playSummary(script.game, record));
     // The findings without their pictures, for a script to read.
-    const plain = record.findings.map(({ picture: _picture, ...finding }) => finding);
+    const found = new Map(
+      record.findings.map(({ picture, ...finding }): [Known, Buffer] => [finding, picture]),
+    );
+    const plain = [...found.keys()];
     writeFileSync(join(folder, 'findings.json'), JSON.stringify(plain, null, 2));
-    compare(folder, { watched: viewers.map(viewerKey), phases: record.phases, findings: plain });
+    const watched = viewers.map(viewerKey);
+    compare(folder, { watched, phases: record.phases, findings: plain }, found);
     return { folder, findings: record.findings };
   } finally {
     await Promise.all(contexts.map((context) => context.close()));

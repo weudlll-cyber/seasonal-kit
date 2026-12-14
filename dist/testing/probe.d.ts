@@ -36,6 +36,9 @@
  *                   v0.63.0), a box whose outer height changes when the sign's marks flip, and words that
  *                   lie outside the box's bottom strip or outside what of the box shows (./probeSign);
  *                   the probe scrolls nothing (since v0.63.0);
+ *                 - `coveredParts`, `emptyPanels`, `twinRows` (since v0.64.0): an opaque part lying over
+ *                   text or a control, a panel with a heading and controls but nothing in it, a list row
+ *                   shown twice (./probeCover);
  *                 - `moving` (since v0.60.3): set by `probe` itself, which waits up to 2 s for every
  *                   animation and transition that ends before it measures (a list gliding to new places
  *                   is not overlapping), and says so here where something still ran;
@@ -50,7 +53,7 @@
  *                 only the first ones, up to the first that is not.
  *                 The in-page functions (./probeBase, ./probeRules, ./probeTargets, ./probeText
  *                 and those below) are put into the page as source text and call each other by name.
- * Depends on:     ./decision, ./probeBase, ./probeClipped, ./probeFixed, ./probeRules, ./probeSign,
+ * Depends on:     ./decision, ./probeBase, ./probeClipped, ./probeCover, ./probeFixed, ./probeRules, ./probeSign,
  *                 ./probeTargets, ./probeText, ./sweepMotion;
  *                 @playwright/test (types)
  * Source:         seasonal-bingo-royale e2e/acceptance/fitProbe.ts at 8d20904 (`clipsOf`,
@@ -61,6 +64,7 @@
 import type { Page } from '@playwright/test';
 import { type Base, type Steps } from './probeBase.js';
 import { type Clipped } from './probeClipped.js';
+import { type Cover } from './probeCover.js';
 import { type Fixed } from './probeFixed.js';
 import { type Sign } from './probeSign.js';
 import { type Meant, type Rules } from './probeRules.js';
@@ -80,6 +84,9 @@ export interface Probe {
     readonly signOverlaps: readonly string[];
     readonly signJumps: readonly string[];
     readonly signWords: readonly string[];
+    readonly coveredParts: readonly string[];
+    readonly emptyPanels: readonly string[];
+    readonly twinRows: readonly string[];
     readonly moving: readonly string[];
     readonly textSizes: readonly string[];
 }
@@ -87,7 +94,7 @@ export type Found = Omit<Probe, 'moving'>;
 export type Checks = {
     readonly [Name in keyof Found]: () => Found[Name] | Steps<Found[Name]>;
 };
-type InPage = Rules & Targets & Text & Fixed & Sign & Clipped;
+type InPage = Rules & Targets & Text & Fixed & Sign & Clipped & Cover;
 export interface IntendedOverlap extends Meant {
     readonly decision: string;
 }

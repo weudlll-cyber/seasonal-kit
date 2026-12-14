@@ -1,13 +1,14 @@
 import { needsNumber } from './decision.js';
 import { BASE } from './probeBase.js';
 import { CLIPPED } from './probeClipped.js';
+import { COVER } from './probeCover.js';
 import { FIXED } from './probeFixed.js';
 import { SIGN } from './probeSign.js';
 import { RULES } from './probeRules.js';
 import { TARGETS } from './probeTargets.js';
 import { TEXT } from './probeText.js';
 import { motionEnded, stillMoving } from './sweepMotion.js';
-const IN_PAGE = { ...RULES, ...TARGETS, ...TEXT, ...FIXED, ...SIGN, ...CLIPPED };
+const IN_PAGE = { ...RULES, ...TARGETS, ...TEXT, ...FIXED, ...SIGN, ...CLIPPED, ...COVER };
 // A check's finding, its steps run through without a break.
 export function finished(value) {
     if (typeof value?.next !== 'function')
@@ -40,6 +41,9 @@ export function checksOf(targetPx, b, r, declared) {
         signOverlaps: () => r.signOverlaps(b),
         signJumps: () => r.signJumps(b),
         signWords: () => r.signWords(b),
+        coveredParts: () => r.coveredParts(b, r, declared.overlaps ?? []),
+        emptyPanels: () => r.emptyPanels(b),
+        twinRows: () => r.twinRows(b),
         textSizes: () => r.offScaleText(b, selectors(declared.intendedTextSizes)),
     };
 }

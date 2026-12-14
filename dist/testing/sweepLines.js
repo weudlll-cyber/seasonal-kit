@@ -13,6 +13,9 @@ export function linesOf(seen) {
         ...named('content under the sign', seen.signOverlaps),
         ...named('a box whose height depends on the sign', seen.signJumps),
         ...named('the sign’s words outside their strip', seen.signWords),
+        ...named('a part over text or a control', seen.coveredParts),
+        ...named('a panel with nothing in it', seen.emptyPanels),
+        ...named('the same row twice', seen.twinRows),
         ...named('text size outside the tokens', seen.textSizes),
         ...seen.moving,
     ];

@@ -1,10 +1,14 @@
-// A short name for a report: the nearest test id, the tag and its first two classes.
+// A short name for a report: the nearest test id, the tag, its first two classes, its text and, in
+// a list, the place of its row (since v0.64.0): a run is compared by the place, not by who stands there.
 function nameOf(el) {
     const classes = [...el.classList].slice(0, 2).map((c) => `.${c}`);
     const own = `${el.tagName.toLowerCase()}${classes.join('')}`;
     const id = el.closest('[data-testid]')?.getAttribute('data-testid');
     const text = el.textContent.trim().slice(0, 30);
-    return `${id === undefined || id === null ? '' : `[${id}] `}${own}${text === '' ? '' : ` "${text}"`}`;
+    const row = el.closest('li, tr, [role=row], [role=listitem]');
+    const rows = [...(row?.parentElement?.children ?? [])].filter((c) => c.tagName === row?.tagName);
+    const place = row === null ? '' : ` {row ${String(rows.indexOf(row) + 1)}}`;
+    return `${id === undefined || id === null ? '' : `[${id}] `}${own}${text === '' ? '' : ` "${text}"`}${place}`;
 }
 function meet(a, b) {
     return {

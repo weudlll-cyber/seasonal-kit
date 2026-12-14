@@ -2,7 +2,8 @@
 
 The short page over [BACKLOG.md](BACKLOG.md) part one, in order.
 
-The size and layout freeze of 2026-12-09 ended with v0.63.0 (K176). Wishes wait for the owner.
+The size and layout freeze of 2026-12-09 ended with v0.63.0 (K176). Wishes wait for the owner. **The kit
+rests** until Bingo, Mini Games and Cases have adopted v0.63.1, except for a defect the owner sees (K179).
 
 - 5\. Adopt the kit: Bingo Royale pins v0.42.1 and is in production (2026-12-01); Mini Games and
   Seasonal Cases are adopted on their branches (v0.44.0 and v0.40.0), their `master` pins v0.18.0
@@ -28,4 +29,5 @@ The size and layout freeze of 2026-12-09 ended with v0.63.0 (K176). Wishes wait 
 - 166\. The sweep does not reach played states: done when the owner decides to build it.
 - 168\. In a list with a sticky row, rows arriving above the reader move the list: done when the owner decides.
 - 171\. Probe: some slices of a pass are still over 50 ms in a played match: done when none is, or the cause is shown to be the game's.
-- v0.63.1 (K177, K178) waits on `fix/v0.63.1` (PR #175) for the planner: it changes what a player sees ([MORNING-2026-12-14.md](MORNING-2026-12-14.md)).
+- 172\. Result headline: a name after a long sentence can be hidden: done when the owner decides.
+- 173\. Repair audit 2026-12-13, rework at the cause: planned as one rework after the three games have adopted v0.63.1.

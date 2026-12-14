@@ -9,8 +9,8 @@ applies it.
 
 ## [0.63.1] - 2026-12-14
 
-The name rule (K177). Not released until the planner has looked: the closed chat bar and a plain
-list's row look different with a long name.
+The name rule (K177) and each game's own ports (K178): the closed chat bar and a plain list's row
+look different with a long name.
 
 ### Changed
 
@@ -23,6 +23,8 @@ list's row look different with a long name.
 - **sk-play and sk-compare take the game's own port and folder, and check whose server they measure**
   (K178): `"seasonalKit": { "game", "port", "folder" }` in the game's package.json, no shared default;
   before anything is measured the server's build badge must name the game and commit under test.
+- **sk-preview listens on the port of the same entry** (K178): `--port` and the default port 4400 are
+  gone; without the entry it does not start.
 
 ### Fixed
 
@@ -39,6 +41,8 @@ list's row look different with a long name.
 - A game that runs sk-play or sk-compare adds the `"seasonalKit"` entry to its package.json and
   `buildStamp('<game>')` to its Vite plugins (HANDBOOK "Ports and folders of a game"); without them
   both tools stop with a message that says so.
+- A game that runs sk-preview adds the same `"seasonalKit"` entry, drops `--port` from its command
+  and names the entry's port in its preview's public address.
 - Look at a long name in the closed chat bar and in your plain lists; the result headline shows two
   lines, so put the winner's name within them.
 
@@ -3798,7 +3802,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.63.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.63.1...HEAD
+[0.63.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.63.0...v0.63.1
 [0.63.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.62.1...v0.63.0
 [0.62.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.62.0...v0.62.1
 [0.62.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.61.0...v0.62.0

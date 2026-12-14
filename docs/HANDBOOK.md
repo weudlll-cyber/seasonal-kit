@@ -313,7 +313,8 @@ port and folder**, and there is no shared default:
 ```
 
 - It stands in the game's `package.json`. `folder` is relative to the home folder (Windows) or the
-  temp folder, or absolute. sk-play writes there; sk-compare into `<folder>-compare`.
+  temp folder, or absolute. sk-play writes there; sk-compare into `<folder>-compare`; sk-preview
+  listens on the port and writes nothing.
 - The game's own Playwright config starts its server on that port; a play spec that opens another
   port is refused. A second session of the same game gets a clone with its own entry.
 - Its Vite config has `buildStamp('<game>')` (from `@seasonal/kit/vite`): the server's **build

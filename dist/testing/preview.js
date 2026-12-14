@@ -3,7 +3,8 @@
  * @brief  The local website-mode preview: the stand-in website in front of a game's running dev
  *         server, with test members signed in, for the owner to look at before a merge (K124).
  *
- * Responsibility: `previewSettings(argv, env)` reads the command's options (`previewUsage`);
+ * Responsibility: `previewSettings(argv, env)` reads the command's options (`previewUsage`) and,
+ *                 since v0.63.1, the port from the game's own entry (./gameConfig, K178);
  *                 `startPreview(settings)` (exported from the testing entry since v0.46.0, so a game
  *                 can start it from its own script) starts ./websiteStandIn on 127.0.0.1 with the
  *                 game's app behind it, the test members and a live shared call to show the slot,
@@ -25,19 +26,19 @@
  *                 proxy secret is read from the environment and never printed. The preview writes
  *                 nothing: what changes in the game's database is what the game does for a
  *                 signed-in member. The call is the stand-in's page, not a real call.
- * Depends on:     node:util, ./websiteStandIn
+ * Depends on:     node:util, ./gameConfig, ./websiteStandIn
  * Source:         new in the kit, on the stand-in (K74).
  */
 import { parseArgs } from 'node:util';
+import { gameConfig } from './gameConfig.js';
 import { startWebsiteStandIn } from './websiteStandIn.js';
 const previewUsage = `usage: sk-preview --slug <game> --app <http://127.0.0.1:port> --secret-header <name>
-                  --secret-env <VARIABLE> [--port 4400] [--member <name>:<role>[:host]]...
-                  [--role member|organiser|admin] [--can-host] [--can-test] [--testers-only]
+                  --secret-env <VARIABLE> [--member <name>:<role>[:host]]... [--testers-only]
+                  [--role member|organiser|admin] [--can-host] [--can-test]
   --slug           the game's name under /games/<slug>/
   --app            where the game, running in website mode, answers on this computer
   --secret-header  the header the game trusts the website's proxy by
   --secret-env     the environment variable holding that header's value, as the game reads it
-  --port           where the preview listens (default 4400)
   --member         a test member (repeat it): a name of letters, digits, spaces, - and _, the role
                    (member, organiser or admin) and, after a second colon, the word host where the
                    member may host, tester where they are a tester, or host+tester. Default:
@@ -50,7 +51,8 @@ const previewUsage = `usage: sk-preview --slug <game> --app <http://127.0.0.1:po
                    (x-game-testers-only) and in its season feed, so the game admits only testers,
                    hosts and admins. While it runs, the button on /preview/ turns it on and off
                    (this computer only); the frame signs in anew and the game hears the new state.
-Stop it with Ctrl+C.`;
+The preview listens on the port of the game's own entry in its package.json ("seasonalKit"), so
+run it in the game's folder. Stop it with Ctrl+C.`;
 // The three members of a preview that names none: one who may host, one who may not and, since
 // v0.50.0, a tester, so a game that needs a host and a player, or two players, shows both sides and
 // one that has test rounds shows who sees them.
@@ -64,7 +66,6 @@ const OPTIONS = {
     app: { type: 'string' },
     'secret-header': { type: 'string' },
     'secret-env': { type: 'string' },
-    port: { type: 'string', default: '4400' },
     member: { type: 'string', multiple: true },
     role: { type: 'string' },
     'can-host': { type: 'boolean' },
@@ -112,23 +113,21 @@ function membersOf(values) {
         },
     ];
 }
-export function previewSettings(argv, env) {
+export function previewSettings(argv, env, repo) {
     const { values } = parseArgs({ args: [...argv], options: OPTIONS });
     const { slug = '', app = '', 'secret-header': secretHeader = '' } = values;
     const variable = values['secret-env'] ?? '';
     const secret = env[variable] ?? '';
-    const port = Number(values.port);
     need(/^[a-z0-9-]+$/.test(slug), '--slug is the game’s name, as in /games/<slug>/.');
     need(LOCAL_APP.test(app), '--app is the game on this computer, like http://127.0.0.1:5400.');
     need(/^[A-Za-z0-9-]+$/.test(secretHeader), '--secret-header is the proxy’s header name.');
     need(variable !== '' && secret !== '', `--secret-env names a variable that is set: ${variable}`);
-    need(Number.isInteger(port) && port > 0 && port < 65536, '--port is a port number.');
     return {
         slug,
         app: app.replace(/\/$/, ''),
         secretHeader,
         secret,
-        port,
+        port: gameConfig(repo).port,
         members: membersOf(values),
         testersOnly: values['testers-only'] === true,
     };

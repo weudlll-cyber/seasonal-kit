@@ -68,10 +68,14 @@ const ownHeight = (part) => {
 };
 const UNGROW = UNSTRETCH.filter(([name]) => name === 'flex' || name === 'align-self');
 const GROWTH = UNSTRETCH.filter(([name]) => name === 'flex' || name === 'height');
+// What an inline `flex` shorthand takes with it when it is removed (since v0.64.2): an element styled
+// `flex-grow: 1` inline lost it at the first measure, as `removeProperty('flex')` removes the longhands too.
+const FLEX_PARTS = ['flex', 'flex-grow', 'flex-shrink', 'flex-basis'];
 // Sets the given styles over an element's own, and returns what puts its own back.
 function override(el, decls) {
     const { style } = el;
-    const kept = decls.map(([name]) => [
+    const names = decls.flatMap(([name]) => (name === 'flex' ? FLEX_PARTS : [name]));
+    const kept = names.map((name) => [
         name,
         style.getPropertyValue(name),
         style.getPropertyPriority(name),
@@ -112,8 +116,7 @@ const lookOf = () => `${String(innerWidth)}x${String(innerHeight)}:${getComputed
 // Whether anything but the fit's own writes (inline styles, its `data-sk-fit…` marks) changed.
 const changed = (watch) => watch
     .takeRecords()
-    .some((r) => r.type !== 'attributes' ||
-    (r.attributeName !== 'style' && !(r.attributeName ?? '').startsWith('data-sk-fit')));
+    .some((r) => r.type !== 'attributes' || !/^(style|data-sk-fit.*)$/.test(String(r.attributeName)));
 function holdsScroller(part) {
     const look = lookOf();
     const kept = scrollers.get(part);

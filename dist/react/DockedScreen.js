@@ -56,6 +56,16 @@ function useVisibleHeight(phone) {
         };
     }, [phone]);
 }
+// What an open sheet in the flow (a short phone) can give back: all but its least height.
+function slackOf(dock) {
+    const sheet = dock.querySelector('.sk-chat-dock-body');
+    if (sheet === null)
+        return 0;
+    const style = getComputedStyle(sheet);
+    if (style.position !== 'static')
+        return 0;
+    return Math.max(0, sheet.getBoundingClientRect().height - (parseFloat(style.minHeight) || 0));
+}
 // The room the dock needs, published on the screen as `--sk-dock-need` (since v0.64.2): the screen
 // may be given less than that by a page whose other parts take the rest (Mini Games' 37 px against the
 // 108 px of a call strip and a chat bar at 320 x 568 and a 32 px font), and the dock would then stand
@@ -69,19 +79,29 @@ function useDockNeed(screen, withChat) {
         const follow = () => {
             // An open sheet that takes its room in the flow (a short phone) can give back all but its least
             // height: that is the need, not the height it wishes.
-            const sheet = dock.querySelector('.sk-chat-dock-body');
-            const style = sheet === null ? null : getComputedStyle(sheet);
-            const slack = sheet === null || style?.position !== 'static'
-                ? 0
-                : Math.max(0, sheet.getBoundingClientRect().height - (parseFloat(style.minHeight) || 0));
-            const need = Math.ceil(dock.getBoundingClientRect().height - slack);
-            box.style.setProperty('--sk-dock-need', `${String(need)}px`);
+            const need = Math.ceil(dock.getBoundingClientRect().height - slackOf(dock));
+            const value = `${String(need)}px`;
+            if (box.style.getPropertyValue('--sk-dock-need') !== value) {
+                box.style.setProperty('--sk-dock-need', value);
+            }
         };
         follow();
-        const watch = new ResizeObserver(follow);
+        // A change seen in an observer's delivery is written a frame later (K170): the write changes the
+        // screen's least height, which its own observers see.
+        let frame = 0;
+        const soon = () => {
+            if (frame !== 0)
+                return;
+            frame = requestAnimationFrame(() => {
+                frame = 0;
+                follow();
+            });
+        };
+        const watch = new ResizeObserver(soon);
         watch.observe(dock);
         return () => {
             watch.disconnect();
+            cancelAnimationFrame(frame);
             box.style.removeProperty('--sk-dock-need');
         };
     }, [screen, withChat]);

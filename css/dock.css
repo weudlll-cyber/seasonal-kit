@@ -286,7 +286,10 @@
    bar instead of lying over the screen, which gets shorter and scrolls, so no control is left
    partly under the sheet and every one stays reachable. Where that room is not there (a field in
    the bar at large text, parts above the docked screen), the sheet shrinks and its messages
-   scroll inside; the bar and its field stay whole (since v0.43.0). */
+   scroll inside; the bar and its field stay whole (since v0.43.0). One floor decides how far it
+   yields: `--sk-sheet-least`, the sheet's `min-height` above. `min-height: 0` below is not a second
+   floor: it only lets the dock and its row shrink down to the sheet's, and `DockedScreen` gives the
+   screen that same floor as `--sk-dock-need`, read from the sheet's own `min-height` (v0.64.2). */
 :where(html[data-sk-low-sheet]) .sk-chat-dock[data-sk-view='phone'][data-sk-open='true'],
 :where(html[data-sk-low-sheet])
   .sk-chat-dock[data-sk-view='phone'][data-sk-open='true']

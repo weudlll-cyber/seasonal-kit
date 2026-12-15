@@ -51,7 +51,7 @@ for (const font of [16, 32]) {
     await page.setViewportSize({ width: 320, height: 568 });
     await page.goto('/sweep/?screen=dock');
     await page.addStyleTag({
-      content: `html { font-size: ${String(font)}px } .sk-docked { height: 37px }`,
+      content: `html { font-size: ${String(font)}px } .sk-docked { flex: none !important; height: 37px !important }`,
     });
     await settled(page);
     const at = await page.evaluate(() => {
@@ -60,6 +60,38 @@ for (const font of [16, 32]) {
       return { screen: box('.sk-docked'), dock: box('.sk-chat-dock'), bar: box('.sk-chat-bar') };
     });
     expect(at.screen.height).toBeGreaterThanOrEqual(at.dock.height - 0.5);
+    expect(at.dock.bottom).toBeLessThanOrEqual(at.screen.bottom + 0.5);
+    expect(at.bar.bottom).toBeLessThanOrEqual(at.dock.bottom + 0.5);
+  });
+}
+
+// The open sheet in the same squeezed screen keeps its head and one message line, and the bar under it is
+// whole: one floor (`--sk-sheet-least`) decides, at every font (v0.64.2, Mini Games' 320 x 568 at 32 px).
+for (const font of [16, 32]) {
+  test(`the open sheet keeps a message line in a squeezed screen: ${String(font)} px text`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto('/sweep/?screen=dock');
+    await page.addStyleTag({
+      content: `html { font-size: ${String(font)}px } .sk-docked { flex: none !important; height: 37px !important }`,
+    });
+    await page.getByTestId('chat-bar').click();
+    await settled(page);
+    const at = await page.evaluate(() => {
+      const box = (selector: string): DOMRect =>
+        (document.querySelector(selector) ?? document.body).getBoundingClientRect();
+      return {
+        screen: box('.sk-docked'),
+        dock: box('.sk-chat-dock'),
+        sheet: box('.sk-chat-dock-body'),
+        head: box('.sk-chat-dock-head'),
+        bar: box('.sk-chat-bar'),
+        page: document.documentElement.scrollHeight,
+      };
+    });
+    expect(at.sheet.height).toBeGreaterThanOrEqual(at.head.height + font * 1.5);
+    expect(at.bar.top).toBeGreaterThanOrEqual(at.sheet.bottom - 0.5);
     expect(at.dock.bottom).toBeLessThanOrEqual(at.screen.bottom + 0.5);
     expect(at.bar.bottom).toBeLessThanOrEqual(at.dock.bottom + 0.5);
   });

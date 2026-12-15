@@ -55,6 +55,20 @@ function observed(heights: { dock: number; sheet?: number }): {
   };
 }
 
+// Computed styles the test sets for the sheet and the screen; every other box keeps its own.
+function styled(boxes: { sheet: Record<string, string>; screen?: Record<string, string> }): void {
+  const real = window.getComputedStyle.bind(window);
+  vi.spyOn(window, 'getComputedStyle').mockImplementation((element: Element) => {
+    if (element.classList.contains('sk-chat-dock-body')) {
+      return boxes.sheet as unknown as CSSStyleDeclaration;
+    }
+    if (boxes.screen && element.classList.contains('sk-docked')) {
+      return boxes.screen as unknown as CSSStyleDeclaration;
+    }
+    return real(element);
+  });
+}
+
 const screenWith = (): void => {
   render(
     <DockedScreen chat={<p>chat</p>} bar="line" callId={null}>
@@ -78,12 +92,7 @@ describe('--sk-dock-need on the docked screen', () => {
 
   it('counts an open sheet in the flow by its least height only', () => {
     observed({ dock: 300, sheet: 200 });
-    const real = window.getComputedStyle.bind(window);
-    vi.spyOn(window, 'getComputedStyle').mockImplementation((element: Element) => {
-      const style = real(element);
-      if (!element.classList.contains('sk-chat-dock-body')) return style;
-      return { position: 'static', minHeight: '104px' } as CSSStyleDeclaration;
-    });
+    styled({ sheet: { position: 'static', minHeight: '104px' } });
     screenWith();
     // The dock without what the sheet can give back: 300 - (200 - 104).
     expect(need()).toBe('204px');
@@ -91,14 +100,30 @@ describe('--sk-dock-need on the docked screen', () => {
 
   it('counts the whole dock where its sheet is laid over the screen, not in the flow', () => {
     observed({ dock: 300, sheet: 200 });
-    const real = window.getComputedStyle.bind(window);
-    vi.spyOn(window, 'getComputedStyle').mockImplementation((element: Element) =>
-      element.classList.contains('sk-chat-dock-body')
-        ? ({ position: 'absolute', minHeight: '104px' } as CSSStyleDeclaration)
-        : real(element),
-    );
+    styled({ sheet: { position: 'absolute', minHeight: '104px' } });
     screenWith();
     expect(need()).toBe('300px');
+  });
+
+  it.each([
+    ['content-box', '222px'],
+    ['border-box', '200px'],
+  ])('keeps the padding and border of a %s sheet out of what it gives back', (sizing, want) => {
+    observed({ dock: 300, sheet: 200 });
+    styled({
+      sheet: {
+        position: 'static',
+        minHeight: '100px',
+        boxSizing: sizing,
+        paddingTop: '10px',
+        paddingBottom: '10px',
+        borderTopWidth: '1px',
+        borderBottomWidth: '1px',
+      },
+      screen: { boxSizing: 'border-box', paddingTop: '0px', paddingBottom: '0px' },
+    });
+    screenWith();
+    expect(need()).toBe(want);
   });
 
   it('lets go on unmount, and is not set without a chat', () => {

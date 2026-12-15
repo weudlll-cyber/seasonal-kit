@@ -65,6 +65,14 @@
   initial-value: 0px;
 }
 
+/* How far the cut lifts the words (src/wholeRows.ts writes it with the cut): inherited, as the `::after`
+   that draws them is not the box and does not take the box's own `--sk-scroll-cut`. */
+@property --sk-scroll-sign-lift {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 /* The strip: the box's bottom border while it scrolls (src/scrollMore.ts marks `data-sk-scrolls`). */
 .sk-scroll-box[data-sk-scrolls='true'] {
   border-bottom: calc(var(--sk-scroll-fade-height) + var(--sk-scroll-cut)) solid transparent;
@@ -78,7 +86,8 @@
   position-visibility: anchors-visible;
   left: anchor(left);
   width: anchor-size(width);
-  bottom: anchor(bottom);
+  /* Right under the last whole row: the room a cut leaves is below the words (since v0.64.2). */
+  bottom: calc(anchor(bottom) + var(--sk-scroll-sign-lift));
   height: var(--sk-scroll-fade-height);
   box-sizing: border-box;
   display: flex;

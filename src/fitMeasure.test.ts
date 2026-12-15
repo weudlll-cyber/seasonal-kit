@@ -129,6 +129,12 @@ describe('a part that grows into the room a column leaves counts without that gr
     expect(measure(root, box).used).toBe(600);
   });
 
+  it('puts back an inline flex-grow, which taking the flex shorthand off removes too (v0.64.2)', () => {
+    const { root, box, stage } = column();
+    measure(root, box);
+    expect(stage.style.getPropertyValue('flex-grow')).toBe('1');
+  });
+
   it('leaves a drawing as it is, which has no layout style of this kind to turn off', () => {
     const { root, box } = column();
     const drawing = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -296,6 +302,29 @@ describe('content past the edge of a root narrower than its box', () => {
   it('is not one for a part that is wider by its own box, a deliberate bleed', () => {
     const bleed = narrowRoot(130, 'visible', 130);
     expect(bleed.used / bleed.room).toBeLessThan(1);
+  });
+
+  it('is not one for a part with paint containment, whose overflow is never seen (v0.64.2)', () => {
+    const real = window.getComputedStyle.bind(window);
+    const spy = vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
+      const style = real(el, pseudo);
+      // The part is the root's child, three levels under the body.
+      if (el.parentElement?.parentElement?.parentElement === document.body) {
+        Object.defineProperty(style, 'contain', {
+          value: 'layout paint style',
+          configurable: true,
+        });
+      }
+      return style;
+    });
+    try {
+      expect(narrowRoot(130, 'visible', 100, true).used / 101).toBeLessThan(1);
+      expect(narrowRoot(130).used / 101).toBeLessThan(1);
+    } finally {
+      spy.mockRestore();
+    }
+    // Without it the same part reaches past the root.
+    expect(narrowRoot(130, 'visible', 100, true)).toMatchObject({ used: 130 });
   });
 });
 

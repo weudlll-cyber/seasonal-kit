@@ -134,7 +134,9 @@
 
 /* A phone: icons only (their words are read out), 44 px touch targets, a 52 px bar. */
 :where(html[data-sk-view='phone']) .sk-game-bar {
-  gap: 0.25rem;
+  /* Rows stay close; two facts side by side keep a clear gap (0.75rem), never the 4 px that made
+     "29 cases left" and "Your case 30" read as one (since v0.64.2). */
+  gap: 0.25rem 0.75rem;
   padding-inline: var(--sk-bar-gutter, var(--sk-space-1));
 }
 

@@ -56,6 +56,70 @@ function useVisibleHeight(phone) {
         };
     }, [phone]);
 }
+const edges = (style) => [style.paddingTop, style.paddingBottom, style.borderTopWidth, style.borderBottomWidth].reduce((sum, value) => sum + (parseFloat(value) || 0), 0);
+// What an open sheet in the flow (a short phone) can give back: all but its least height.
+function slackOf(dock) {
+    const sheet = dock.querySelector('.sk-chat-dock-body');
+    if (sheet === null)
+        return 0;
+    const style = getComputedStyle(sheet);
+    if (style.position !== 'static')
+        return 0;
+    // `min-height` is the content box's unless the sheet is border-box: its padding and border stay.
+    const own = style.boxSizing === 'border-box' ? 0 : edges(style);
+    return Math.max(0, sheet.getBoundingClientRect().height - (parseFloat(style.minHeight) || 0) - own);
+}
+// The room the dock needs, published on the screen as `--sk-dock-need` (since v0.64.2): the screen
+// may be given less than that by a page whose other parts take the rest (Mini Games' 37 px against the
+// 108 px of a call strip and a chat bar at 320 x 568 and a 32 px font), and the dock would then stand
+// out of its box over what is below. With the need as the screen's least height the page scrolls instead.
+function useDockNeed(screen, withChat) {
+    useLayoutEffect(() => {
+        const box = screen.current;
+        const dock = box?.querySelector(':scope > .sk-chat-dock');
+        if (box == null || dock == null || typeof ResizeObserver === 'undefined')
+            return undefined;
+        const follow = () => {
+            // An open sheet that takes its room in the flow (a short phone) can give back all but its least
+            // height: that is the need, not the height it wishes.
+            // The dock, less what its sheet gives back, and what the content box keeps at the least (its
+            // padding and border), and the screen's own where `min-height` counts them.
+            const main = box.querySelector(':scope > .sk-docked-main');
+            const own = main === null ? 0 : edges(getComputedStyle(main));
+            const mine = getComputedStyle(box);
+            const outer = mine.boxSizing === 'border-box' ? edges(mine) : 0;
+            const high = Math.max(dock.getBoundingClientRect().height, dock.scrollHeight);
+            const need = Math.ceil(high - slackOf(dock) + own + outer);
+            const value = `${String(need)}px`;
+            if (box.style.getPropertyValue('--sk-dock-need') !== value) {
+                box.style.setProperty('--sk-dock-need', value);
+            }
+        };
+        follow();
+        // A change seen in an observer's delivery is written a frame later (K170): the write changes the
+        // screen's least height, which its own observers see.
+        let frame = 0;
+        const soon = () => {
+            if (frame !== 0)
+                return;
+            frame = requestAnimationFrame(() => {
+                frame = 0;
+                follow();
+            });
+        };
+        const watch = new ResizeObserver(soon);
+        watch.observe(dock);
+        // Its strip border comes and goes with its scrolling, and is part of what the screen keeps for it.
+        const content = box.querySelector(':scope > .sk-docked-main');
+        if (content !== null)
+            watch.observe(content);
+        return () => {
+            watch.disconnect();
+            cancelAnimationFrame(frame);
+            box.style.removeProperty('--sk-dock-need');
+        };
+    }, [screen, withChat]);
+}
 export function DockedScreen(p) {
     const view = useDockView();
     useVisibleHeight(view === 'phone');
@@ -68,6 +132,8 @@ export function DockedScreen(p) {
     useScrollTabStop(main);
     useLayoutEffect(() => (main.current === null ? undefined : watchMore(main.current, undefined, true)), []);
     // Narrowed here: what is left is the dock's own props (and `withoutChat`, which it ignores).
+    const screen = useRef(null);
+    useDockNeed(screen, p.withoutChat !== true);
     const dock = p.withoutChat === true ? null : _jsx(ChatDock, { ...p, phone: view === 'phone' });
-    return (_jsx(DockHandOver.Provider, { value: openChat, children: _jsxs("div", { className: "sk-docked", "data-sk-view": view, "data-testid": "docked-screen", children: [_jsx("div", { ref: main, className: "sk-docked-main sk-scroll-box", role: "group", "aria-labelledby": name, children: p.children }), _jsx("span", { id: name, hidden: true, children: "Game screen" }), dock] }) }));
+    return (_jsx(DockHandOver.Provider, { value: openChat, children: _jsxs("div", { ref: screen, className: "sk-docked", "data-sk-view": view, "data-testid": "docked-screen", children: [_jsx("div", { ref: main, className: "sk-docked-main sk-scroll-box", role: "group", "aria-labelledby": name, children: p.children }), _jsx("span", { id: name, hidden: true, children: "Game screen" }), dock] }) }));
 }

@@ -51,6 +51,7 @@ import {
   HIDDEN_OVER_PX,
   naturalBottom,
   naturalBottoms,
+  paintClipped,
   ungrow,
   visuallyHidden,
 } from './fitParts.js';
@@ -66,7 +67,7 @@ export const ROUNDING_PX = 1;
 // How far a part reaches to the right: its own box, and what spills out of it visibly (a card
 // wider than its parent). A part that scrolls sideways by design is its own box.
 function reach(part: Element, right: number, left: number): number {
-  if (getComputedStyle(part).overflowX !== 'visible') return right;
+  if (getComputedStyle(part).overflowX !== 'visible' || paintClipped(part)) return right;
   return Math.max(right, left + part.scrollWidth);
 }
 
@@ -74,7 +75,7 @@ function reach(part: Element, right: number, left: number): number {
 // wider than the part and shows.
 function spills(part: Element, r: DOMRect): number {
   if (part.hasAttribute('data-sk-fit-fixed')) return reach(part, r.right, r.left);
-  if (getComputedStyle(part).overflowX !== 'visible') return 0;
+  if (getComputedStyle(part).overflowX !== 'visible' || paintClipped(part)) return 0;
   return part.scrollWidth - part.clientWidth > ROUNDING_PX ? r.left + part.scrollWidth : 0;
 }
 
@@ -137,6 +138,8 @@ export function spilledOver(root: HTMLElement, box: HTMLElement): number {
   let over = 0;
   for (const e of new Set([box, root, ...partsOf(root)])) {
     if (e !== box && /auto|scroll/.test(getComputedStyle(e).overflowY)) continue;
+    // What a paint-contained part holds past its box is never seen (v0.64.2).
+    if (paintClipped(e)) continue;
     over += Math.max(0, e.scrollHeight - e.clientHeight - HIDDEN_OVER_PX);
     over += Math.max(0, e.scrollWidth - e.clientWidth - HIDDEN_OVER_PX);
   }

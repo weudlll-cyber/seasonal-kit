@@ -425,3 +425,19 @@ CodeQL on the merge commit. The delivery proof (DELIVERY.md) runs before the mer
 
 Output: one line per branch; besides `master` only Renovate's open branches (and, during an unattended
 night, its sheet branch). Verified 2026-12-09.
+
+## Found while building v0.64.2 (2026-12-15)
+
+- **`TaskStop` does not stop a game's test servers.** The Vite and API children outlive it and a second run stops
+  with "port is already used". Find the PID by port (`netstat -ano -p TCP`) and `Stop-Process -Id <pid> -Force`
+  (only those you started).
+- **A fit's order proof**: `SK_FIT_PROOF=1 pnpm exec playwright test showcase/fitGuaranteeOrder` resizes the
+  fitted screens through five window orders and compares each with a fresh load (a hundredth is allowed: the size
+  a screen takes is not quite smooth in the scale).
+- **A phone's room under the content**: `showcase/dockPhoneReserve.spec.ts`. A squeezed screen is emulated with
+  `.sk-docked { flex: none !important; height: 37px !important }`: without `!important` the sweep page's flex
+  parent grows it back and the old code looks fine. 320x568 with a 32 px root font shows the sheet's one floor.
+- **One Cases stage step**: a scratch spec that wraps `CSSStyleDeclaration.prototype.setProperty` for `--fit` and
+  watches `longtask` and `long-animation-frame`; the fit's own share is 9-23 ms of a step, the rest is React.
+- The probe's parts are put into the page by name: a constant outside a `COVER` function does not exist there;
+  write it as a function.

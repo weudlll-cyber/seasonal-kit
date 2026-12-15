@@ -195,6 +195,38 @@ describe('the parts that end at the box edge are read in one layout (v0.64.1)', 
   });
 });
 
+describe('a screen fitted down to its floor says so (v0.64.2)', () => {
+  it('marks the root `data-sk-fit-floor` while the scale is the floor, and takes it off when it is not', () => {
+    const s = screenOf(500, 0, 100);
+    expect(settle(s.root, s.box, FLOOR, CEILING)).toBe(FLOOR);
+    expect(s.root.hasAttribute('data-sk-fit-floor')).toBe(true);
+    s.resize(900);
+    expect(settle(s.root, s.box, FLOOR, CEILING)).toBeGreaterThan(FLOOR);
+    expect(s.root.hasAttribute('data-sk-fit-floor')).toBe(false);
+  });
+
+  it('does not mark a screen that never changes size (a floor and a ceiling of 1)', () => {
+    const s = screenOf(500, 0, 100);
+    settle(s.root, s.box, 1, 1);
+    expect(s.root.hasAttribute('data-sk-fit-floor')).toBe(false);
+  });
+});
+
+describe('a look that began at the last scale ends where a fresh one would (v0.64.2)', () => {
+  it('searches again as a new screen where the last scale led to a screen that does not fit', () => {
+    const s = screenOf(500, 0, 330);
+    expect(settle(s.root, s.box, FLOOR, CEILING)).toBeLessThan(0.7);
+    // The screen changes (a result for a round): small at the scales above 0.8, large below them, so a
+    // search that goes down from the last scale finds nothing, and one that starts at 1 finds it.
+    const taken = (at: number): number => (at < 0.8 ? 900 : 200 * at);
+    s.part.getBoundingClientRect = () =>
+      new DOMRect(0, 0, 100, taken(parseFloat(s.root.style.getPropertyValue('--fit')) || 1));
+    const scale = settle(s.root, s.box, FLOOR, CEILING);
+    expect(scale).toBeGreaterThanOrEqual(0.8);
+    expect(s.root.dataset['skFit']).toBe('fit');
+  });
+});
+
 describe('a look that finds the same scale changes nothing a watcher could see (v0.64.1)', () => {
   it('writes data-sk-fit-scale only when its value differs', () => {
     const s = screenOf(500, 0, 400);

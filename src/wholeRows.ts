@@ -31,6 +31,7 @@ const ROW = 'li, tr, [role="row"], [data-sk-row]';
 const BLOCK = `${ROW}, p, h1, h2, h3, h4, h5, h6, div, ul, ol, table, section, header, footer`;
 const HEAD = 'h1, h2, h3, h4, h5, h6, thead tr, [data-sk-row="head"]';
 const CUT = '--sk-scroll-cut';
+const SIGN_LIFT = '--sk-scroll-sign-lift';
 // Where the browser has no `scrollend`, a scroll has ended when it is this long quiet.
 const REST_MS = 150;
 
@@ -147,10 +148,18 @@ function measure(box: HTMLElement): View {
   return { height, rows, pinTop, pinBottom, sticky: pins.length > 0 };
 }
 
+// The cut is also given to the box's own sign (inherited by its `::after`, which a non-inherited custom
+// property does not reach): the sign stands right under the last whole row, the leftover room below it
+// (v0.64.2).
 function setCut(box: HTMLElement, cut: number): void {
   if (Math.abs(cutOf(box) - cut) < 0.5) return;
-  if (cut === 0) box.style.removeProperty(CUT);
-  else box.style.setProperty(CUT, `${String(cut)}px`);
+  if (cut === 0) {
+    box.style.removeProperty(CUT);
+    box.style.removeProperty(SIGN_LIFT);
+  } else {
+    box.style.setProperty(CUT, `${String(cut)}px`);
+    box.style.setProperty(SIGN_LIFT, `${String(cut)}px`);
+  }
 }
 
 // One pass: cuts the foot to the last whole row and, after a scroll, moves a cut top row away.
@@ -256,6 +265,7 @@ export function watchWholeRows(box: HTMLElement, listsOnly = false): () => void 
     content.disconnect();
     marks.disconnect();
     box.style.removeProperty(CUT);
+    box.style.removeProperty(SIGN_LIFT);
     box.style.removeProperty('overflow-anchor');
   };
 }

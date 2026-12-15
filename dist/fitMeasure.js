@@ -45,7 +45,7 @@
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (the height, moved here
  *                 from ./fit in v0.58.0); the width is new (Bingo wish 2, 2026-12-09).
  */
-import { hidden, HIDDEN_OVER_PX, naturalBottom, naturalBottoms, ungrow, visuallyHidden, } from './fitParts.js';
+import { hidden, HIDDEN_OVER_PX, naturalBottom, naturalBottoms, paintClipped, ungrow, visuallyHidden, } from './fitParts.js';
 import { stripShown } from './scrollMore.js';
 // The pixel of rounding (K168): a box's size is a whole number of CSS px where its layout is a
 // fraction (a browser zoom, a display scale of 150 %), and so is the content's. `limitOf` says which
@@ -56,7 +56,7 @@ export const ROUNDING_PX = 1;
 // How far a part reaches to the right: its own box, and what spills out of it visibly (a card
 // wider than its parent). A part that scrolls sideways by design is its own box.
 function reach(part, right, left) {
-    if (getComputedStyle(part).overflowX !== 'visible')
+    if (getComputedStyle(part).overflowX !== 'visible' || paintClipped(part))
         return right;
     return Math.max(right, left + part.scrollWidth);
 }
@@ -65,7 +65,7 @@ function reach(part, right, left) {
 function spills(part, r) {
     if (part.hasAttribute('data-sk-fit-fixed'))
         return reach(part, r.right, r.left);
-    if (getComputedStyle(part).overflowX !== 'visible')
+    if (getComputedStyle(part).overflowX !== 'visible' || paintClipped(part))
         return 0;
     return part.scrollWidth - part.clientWidth > ROUNDING_PX ? r.left + part.scrollWidth : 0;
 }
@@ -118,6 +118,9 @@ export function spilledOver(root, box) {
     let over = 0;
     for (const e of new Set([box, root, ...partsOf(root)])) {
         if (e !== box && /auto|scroll/.test(getComputedStyle(e).overflowY))
+            continue;
+        // What a paint-contained part holds past its box is never seen (v0.64.2).
+        if (paintClipped(e))
             continue;
         over += Math.max(0, e.scrollHeight - e.clientHeight - HIDDEN_OVER_PX);
         over += Math.max(0, e.scrollWidth - e.clientWidth - HIDDEN_OVER_PX);

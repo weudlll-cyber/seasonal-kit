@@ -40,6 +40,7 @@ interface Run {
     readonly passing: readonly HTMLElement[];
     readonly meant: readonly Meant[];
 }
+declare function near(el: Element, targets: readonly Target[]): boolean;
 declare function hitTest(b: Base, r: Rules, run: Run, picks: readonly Pick[]): string[];
 declare function coveredParts(b: Base, r: Rules, meant: readonly Meant[]): Steps<string[]>;
 declare function contentOf(b: Base, panel: Element, aside: readonly Element[]): 'seen' | 'hidden' | 'none';
@@ -56,6 +57,7 @@ export declare const COVER: {
     byDesign: typeof byDesign;
     coverOf: typeof coverOf;
     batch: typeof batch;
+    near: typeof near;
     targetsOf: typeof targetsOf;
     hitTest: typeof hitTest;
     coveredParts: typeof coveredParts;

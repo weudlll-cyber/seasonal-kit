@@ -92,9 +92,11 @@ interface Target {
   readonly box: Rect;
 }
 
-// How many targets are hit-tested at once, the page's pointer rules changed for that time only.
+// How many targets are hit-tested in one step: one, so a step is as long as one target's five
+// `elementFromPoint` calls and the pass pauses between any two (BACKLOG 171: a step of 40 took 1178 ms on
+// Cases). A function, as every part of the probe is: the page gets them by name.
 function batch(): number {
-  return 40;
+  return 1;
 }
 
 // Each piece of an element's text, or a control's box, as far as the reader sees it.
@@ -117,22 +119,33 @@ interface Run {
   readonly meant: readonly Meant[];
 }
 
-// The findings of some elements, while the parts that take no pointer take one; then each gets its
-// own rule back. Their boxes are read here, in the same step as the hit test: the page renders
-// between two slices, and an element gone or moved since would have everything lying over it.
+// Whether a part's box meets any of the targets' boxes (what is not near one cannot lie over it).
+function near(el: Element, targets: readonly Target[]): boolean {
+  const o = el.getBoundingClientRect();
+  return targets.some(
+    ({ box }) =>
+      o.left < box.right && o.right > box.left && o.top < box.bottom && o.bottom > box.top,
+  );
+}
+
+// The findings of some elements, while the parts that take no pointer and are near one of them take
+// one; then each gets its own rule back. Their boxes are read here, in the same step as the hit test:
+// the page renders between two steps, and an element gone or moved since would have everything lying
+// over it.
 function hitTest(b: Base, r: Rules, run: Run, picks: readonly Pick[]): string[] {
   const { passing, meant } = run;
   const targets: Target[] = picks
     .filter(({ el }) => el.isConnected)
     .flatMap(({ el, control }) => targetsOf(b, el, control));
-  const before = passing.map((el) => el.style.getPropertyValue('pointer-events'));
-  for (const el of passing) el.style.setProperty('pointer-events', 'auto', 'important');
+  const lifted = passing.filter((el) => near(el, targets));
+  const before = lifted.map((el) => el.style.getPropertyValue('pointer-events'));
+  for (const el of lifted) el.style.setProperty('pointer-events', 'auto', 'important');
   const found = targets.flatMap(({ el, box }) => {
     const cover = coverOf(b, el, box);
     if (cover === null || byDesign(r, cover, el, meant)) return [];
     return [b.marked(el, `${b.nameOf(cover)} lies over ${b.nameOf(el)}`)];
   });
-  for (const [i, el] of passing.entries()) el.style.setProperty('pointer-events', before[i] ?? '');
+  for (const [i, el] of lifted.entries()) el.style.setProperty('pointer-events', before[i] ?? '');
   return found;
 }
 
@@ -255,6 +268,7 @@ export const COVER = {
   byDesign,
   coverOf,
   batch,
+  near,
   targetsOf,
   hitTest,
   coveredParts,

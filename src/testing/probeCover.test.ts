@@ -12,7 +12,7 @@
  * Depends on:     vitest, jsdom
  * Source:         new in the kit (BACKLOG 174).
  */
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { BASE } from './probeBase.js';
 import { runProbe, type Probe } from './probe.js';
@@ -211,5 +211,27 @@ describe('a row’s place in a name', () => {
     document.body.innerHTML = '<ul><li>a</li><li><b class="name">Ben</b></li></ul>';
     const name = document.querySelector('.name');
     expect(name && BASE.nameOf(name)).toBe('b.name "Ben" {row 2}');
+  });
+});
+
+describe('the pass over the covered parts (BACKLOG 171)', () => {
+  it('tests one target in a step, so no step holds the page for long (BACKLOG 171)', () => {
+    const lines = 6;
+    document.body.innerHTML = TEXT.repeat(lines);
+    const asked = vi.spyOn(document, 'elementFromPoint');
+    const pass = COVER.coveredParts(BASE, RULES, []);
+    let steps = 0;
+    let most = 0;
+    for (;;) {
+      const before = asked.mock.calls.length;
+      const at = pass.next();
+      most = Math.max(most, asked.mock.calls.length - before);
+      if (at.done === true) break;
+      steps += 1;
+    }
+    asked.mockRestore();
+    expect(steps).toBeGreaterThan(lines);
+    // Five points of one target, never those of several at once.
+    expect(most).toBeLessThanOrEqual(5);
   });
 });

@@ -7,6 +7,41 @@ applies it.
 
 ## [Unreleased]
 
+## [0.64.2] - 2026-12-15
+
+A game adopts this version in place of v0.64.1 (docs/DELIVERY.md "v0.64.2 for the games"). It can alter
+screens: the "More below" sign of a list that shows whole rows, the result frame on a phone, the docked
+screen on a small phone and the game bar on a phone (each below).
+
+### Added
+
+- **`data-sk-fit-floor`** on the fitted root while its scale stands at the floor (K185): a game lets a list
+  give way by whole rows there by this mark and not by a rule on a scale number.
+- **`data-sk-floors-over`** on a result frame's first part while the floors of its reveal and its places
+  together are more than the box has (K185): the reveal then shows whole and the part scrolls once, instead
+  of the reveal scrolling inside a page that scrolls (two "More below" signs).
+- `--sk-dock-need` on the docked screen: the room its dock needs; the screen is never less high than that.
+
+### Changed
+
+- **The sign stands under the last whole row** (`wholeRows`, K185): the room the cut leaves is below the sign,
+  not above it (`--sk-scroll-sign-lift`); the box keeps its outer size.
+- **The fit counts a part with paint containment by its own box**, not by its scroll size (a flight trail
+  drawn outside Cases' stage dropped `--fit` from 1 to 0.6).
+- **A fit that began at the last scale and ends on a screen that does not fit is searched again as a new
+  screen** (K185): after any window change the fit equals a fresh load's. A test reproduces Mini Games'
+  Mind result (0.6, "scroll", where the parts fit at a larger scale).
+- **A fit reads the style of what is in a part once**, not at every measure (K185): Bingo's round spent 757 ms
+  of one task in a computed style per descendant; the answer is kept until the part or the page changes.
+- **The probe's covered-parts check tests one target in a step** (BACKLOG 171): a step was 40 targets and took
+  up to 1178 ms on Cases; the parts that take no pointer are lifted only where they are near the target.
+- The game bar on a phone keeps 0.75rem between two facts (was 4 px), a docked screen is never less high
+  than its dock needs (a page that gives it less scrolls; the chat bar no longer lies over what is below),
+  and the open sheet in a short phone's flow gives back all but its least height.
+- **An inline `flex-grow` on a part is kept through a measure** (found on the way: taking the `flex` shorthand
+  off removed it too).
+- Docs: a phone reserves nothing for `--sk-dock-strip-height` (a test, `showcase/dockPhoneReserve.spec.ts`).
+
 ## [0.64.1] - 2026-12-15
 
 A game adopts this version in place of v0.64.0 (docs/DELIVERY.md "v0.64.1 for the games"). No screen looks

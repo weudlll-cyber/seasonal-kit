@@ -1407,6 +1407,46 @@ Bingo: the arena and the host console took different values in the two runs (are
 0.66-1.25 at 1279 x 663, 0.66-1.29 against 0.60-1.25 at 1280 x 630), with no box over in any of them; the states
 differ, so they are not compared.
 
+## v0.64.2 for the games (2026-12-15, K185)
+
+The games adopt **v0.64.2 in place of v0.64.1**. `"seasonalKit"`, `buildStamp` and `--port` stay as below. It can
+alter screens (below); the changes for a game:
+
+- **`data-sk-fit-floor`** is set on the fitted root while the scale is the floor (and only where the floor is
+  below the ceiling): a list that gives way by whole rows at the floor uses `[data-sk-fit-floor] .list`, not a
+  rule on a scale number. `data-sk-fit` and `data-sk-fit-scale` as before (HANDBOOK "Fit states a game reads").
+- **A window change fits as a fresh load does**: a fit that began at the last scale and ends on a screen that does
+  not fit is searched again from 1. Mini Games' Mind "Nobody chose this round" at 1024 x 600 after 1920 x 950 and
+  1280 x 720 is the case (a unit test reproduces it; the game's own run could not be repeated here, its test
+  server did not start on the measuring machine: to be checked by the game on adopting).
+- **The sign** of a `wholeRows` list stands under the last whole row; the room the cut leaves is below it. A game
+  that placed something under such a box for the sign's room has nothing to change.
+- **A result frame on a phone** scrolls once: `data-sk-floors-over` on `.sk-result-first` (kit-set) makes the reveal
+  show whole where the floors alone are more than the box.
+- **The fit counts a part with `contain: paint`** by its own box: Cases' flight trail no longer lowers `--fit`.
+- **The game bar on a phone** keeps 0.75rem between two facts.
+- **The docked screen** is never less high than its dock needs (`--sk-dock-need`, set by `DockedScreen`): a page
+  that gives it less (Mini Games: 37 px against 108 px at 320 x 568 with a 32 px font) scrolls, and the chat bar
+  no longer lies over the page's own badge. The open sheet in a short phone's flow gives back all but its least
+  height, so one message line stays.
+- **A phone reserves nothing for `--sk-dock-strip-height`**: nothing in the kit reads it there (`useDockReserve`
+  is 0, the CSS reads it in the desktop view only); the room under the content is exactly the chat bar and the
+  call slot (`showcase/dockPhoneReserve.spec.ts`). A game that sets it on a phone (Bingo's 150 px) changes nothing
+  there; a gap under its screen on a phone comes from the game's own layout.
+- **The fit's cost at a content change:** the style of what is in a part was read for every descendant at every
+  fitting (Bingo's round: 757 ms of a 1074-1119 ms task); it is read once and kept until the part or the page
+  changes (a test counts the reads: the second measure reads fewer). The effect on a game's tasks is for the game
+  to measure on adopting. The probe's covered-parts step is one target (was 40; 1178 ms on Cases).
+- **One step of Cases' stage, measured (1280 x 630 at 1.5, a scratch clone, one run each, v0.64.1 against this
+  version):** the fit's own script in the longest animation frame of a step is 7-18 ms (select, open, owner,
+  back; three `--fit` writes in about 330 ms) on v0.64.1 and 9-23 ms on v0.64.2, with the machine at 23-41 % and
+  20-36 % load. What makes a step's long task (52-192 ms) is React's rendering of the new screen, not the fit;
+  the first show's load is 1.7-1.8 s in both (the game's `useArenaLayout`). One run each on a loaded machine
+  cannot tell a few milliseconds apart: the fit's cost at a step is not worse, and not measurably better here.
+- **Mini Games and Bingo confirm items 1-3 (the one floor of the open sheet, the dock need, the fit state kept
+  between windows) and the timing in their own end test after adopting**: the kit's showcase proves the sheet and
+  the dock need, a unit test the window-order guard; the games' own screens are theirs to look at.
+
 ## v0.64.1 for the games (2026-12-15, K184)
 
 The games adopt **v0.64.1 in place of v0.64.0**. `"seasonalKit"`, `buildStamp` and `--port` stay as below. No

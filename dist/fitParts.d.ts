@@ -10,6 +10,7 @@
  */
 export declare const HIDDEN_OVER_PX = 1;
 export declare function visuallyHidden(e: Element): boolean;
+export declare const paintClipped: (e: Element) => boolean;
 export declare function hidden(part: Element): number;
 export declare function naturalBottoms(items: ReadonlyArray<readonly [HTMLElement, number]>): number[];
 export declare const naturalBottom: (part: HTMLElement, top: number) => number;

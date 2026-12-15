@@ -56,6 +56,7 @@ function useVisibleHeight(phone) {
         };
     }, [phone]);
 }
+const edges = (style) => [style.paddingTop, style.paddingBottom, style.borderTopWidth, style.borderBottomWidth].reduce((sum, value) => sum + (parseFloat(value) || 0), 0);
 // What an open sheet in the flow (a short phone) can give back: all but its least height.
 function slackOf(dock) {
     const sheet = dock.querySelector('.sk-chat-dock-body');
@@ -64,7 +65,9 @@ function slackOf(dock) {
     const style = getComputedStyle(sheet);
     if (style.position !== 'static')
         return 0;
-    return Math.max(0, sheet.getBoundingClientRect().height - (parseFloat(style.minHeight) || 0));
+    // `min-height` is the content box's unless the sheet is border-box: its padding and border stay.
+    const own = style.boxSizing === 'border-box' ? 0 : edges(style);
+    return Math.max(0, sheet.getBoundingClientRect().height - (parseFloat(style.minHeight) || 0) - own);
 }
 // The room the dock needs, published on the screen as `--sk-dock-need` (since v0.64.2): the screen
 // may be given less than that by a page whose other parts take the rest (Mini Games' 37 px against the
@@ -79,7 +82,14 @@ function useDockNeed(screen, withChat) {
         const follow = () => {
             // An open sheet that takes its room in the flow (a short phone) can give back all but its least
             // height: that is the need, not the height it wishes.
-            const need = Math.ceil(dock.getBoundingClientRect().height - slackOf(dock));
+            // The dock, less what its sheet gives back, and what the content box keeps at the least (its
+            // padding and border), and the screen's own where `min-height` counts them.
+            const main = box.querySelector(':scope > .sk-docked-main');
+            const own = main === null ? 0 : edges(getComputedStyle(main));
+            const mine = getComputedStyle(box);
+            const outer = mine.boxSizing === 'border-box' ? edges(mine) : 0;
+            const high = Math.max(dock.getBoundingClientRect().height, dock.scrollHeight);
+            const need = Math.ceil(high - slackOf(dock) + own + outer);
             const value = `${String(need)}px`;
             if (box.style.getPropertyValue('--sk-dock-need') !== value) {
                 box.style.setProperty('--sk-dock-need', value);
@@ -99,6 +109,10 @@ function useDockNeed(screen, withChat) {
         };
         const watch = new ResizeObserver(soon);
         watch.observe(dock);
+        // Its strip border comes and goes with its scrolling, and is part of what the screen keeps for it.
+        const content = box.querySelector(':scope > .sk-docked-main');
+        if (content !== null)
+            watch.observe(content);
         return () => {
             watch.disconnect();
             cancelAnimationFrame(frame);

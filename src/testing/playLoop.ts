@@ -15,8 +15,11 @@
  *                 carry `data-sk-motion`, a short frame sequence is taken beside the loop. A phase the script names
  *                 and the match never showed is a finding. The browser is behind `Viewer` and the
  *                 time behind `Clock`, so the rhythm is tested with a fake match.
+ * Depends on:     ./playPlace
  * Source:         new in the kit (owner decision of 2026-12-12).
  */
+import { placeOf } from './playPlace.js';
+
 export interface Seen {
   readonly kind: string;
   readonly what: string;
@@ -24,8 +27,11 @@ export interface Seen {
 
 export interface Look {
   readonly findings: readonly Seen[];
-  // True where an animation or transition that ends was running while the page was measured.
+  // True where something moved while the page was measured: the game's mark `data-sk-motion`, or an
+  // animation or transition that ends.
   readonly moving: boolean;
+  // The page as it moved, taken before the measurement; a look at rest has none.
+  readonly picture?: Buffer;
   // The longest the measurement held the page's thread at once, and what each check took, in ms.
   readonly ms: number;
   readonly parts: Readonly<Record<string, number>>;
@@ -111,10 +117,6 @@ export interface PlayRecord {
 const FRAMES = 6;
 const FRAME_GAP_MS = 150;
 
-// Where a finding is, its names and numbers taken out: the same fault at the same place is one.
-export const placeOf = (what: string): string =>
-  what.replace(/"[^"]*"/g, '').replace(/\d+(\.\d+)?/g, '#');
-
 const slowest = (parts: Readonly<Record<string, number>>): string => {
   const [top] = Object.entries(parts).sort((a, b) => b[1] - a[1]);
   return top === undefined ? '' : `${top[0]} ${top[1].toFixed(0)} ms`;
@@ -158,19 +160,17 @@ async function probeOne(s: State, w: Watch): Promise<void> {
     total,
     slowest: slowest(look.parts),
   });
-  let shot: Buffer | undefined;
+  let shot = look.picture;
   for (const seen of look.findings) {
     const key = `${seen.kind}|${placeOf(seen.what)}`;
     const index = w.known.get(key);
     const earlier = index === undefined ? undefined : s.record.findings[index];
-    if (index !== undefined && earlier !== undefined) {
-      // Seen again at rest: it is no passing state of a motion.
-      if (earlier.moving && !look.moving) s.record.findings[index] = { ...earlier, moving: false };
-      continue;
-    }
+    // Kept once; a sighting at rest replaces one taken while something moved, picture and all.
+    if (earlier !== undefined && !(earlier.moving && !look.moving)) continue;
     shot ??= await w.viewer.picture();
-    w.known.set(key, s.record.findings.length);
-    s.record.findings.push({ ...where(s, w, at), ...seen, moving: look.moving, picture: shot });
+    const found = { ...where(s, w, at), ...seen, moving: look.moving, picture: shot };
+    if (index === undefined) w.known.set(key, s.record.findings.push(found) - 1);
+    else s.record.findings[index] = found;
   }
 }
 

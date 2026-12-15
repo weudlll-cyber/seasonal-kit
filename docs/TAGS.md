@@ -96,3 +96,4 @@ itself names the hash); what a version changes is in the
 | v0.63.0 | 2026-12-13 | merge of #174 | the size freeze ends; the probe no longer moves the game, the fit's measured defects, a least size for shrinking parts, sk-play compares runs (K175, K176)                          |
 | v0.63.1 | 2026-12-14 | merge of #175 | a shortened name keeps 10 characters (K177); sk-play, sk-compare and sk-preview take the game's own port (K178)                                                                     |
 | v0.63.2 | 2026-12-14 | merge of #177 | sk-preview takes its own port by --port again (K178); minor and patch dependency updates                                                                                            |
+| v0.64.0 | 2026-12-15 | merge of #178 | the known faults at the owner's windows: the dock's cuts, whole first frame, names, stage size, cheaper refit; three new probe checks (K180 to K182)                                |

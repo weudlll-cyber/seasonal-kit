@@ -1,0 +1,36 @@
+/**
+ * @file   src/refit.ts
+ * @brief  What a scroll box redoes in the same step as a fit, so no frame is painted in between
+ *         (v0.64.0).
+ *
+ * Responsibility: a fit changes row heights and box heights; the "More below" marks
+ *                 (./scrollMore) and the whole-row cut (./wholeRows) heard of it from their size
+ *                 observers only a frame later, so one frame was painted with the sign over half a
+ *                 line. `afterFit(box, redo)` puts a box's redo on the list (in the order of the
+ *                 calls: the marks before the cut, which reads them) and returns the take-off;
+ *                 `refitted(root, box)` runs those of the fitted box, the root and every scroll box
+ *                 in it. ./fit calls it after each fitting, never inside an observer's delivery. A
+ *                 web font that swaps in changes row heights the same way, so each redo also runs
+ *                 when the document's fonts have loaded (`loadingdone`).
+ * Used by:        ./fit, ./scrollMore, ./wholeRows
+ * Source:         new in the kit.
+ */
+const redone = new WeakMap<Element, Set<() => void>>();
+
+export function afterFit(box: Element, redo: () => void): () => void {
+  const list = redone.get(box) ?? new Set();
+  redone.set(box, list.add(redo));
+  // Undefined in a DOM without a font set (a test's).
+  const fonts = (document as { fonts?: FontFaceSet }).fonts;
+  fonts?.addEventListener('loadingdone', redo);
+  return () => {
+    list.delete(redo);
+    fonts?.removeEventListener('loadingdone', redo);
+  };
+}
+
+export function refitted(root: Element, box: Element): void {
+  for (const each of new Set([box, root, ...root.querySelectorAll('.sk-scroll-box')])) {
+    for (const redo of redone.get(each) ?? []) redo();
+  }
+}

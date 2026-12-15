@@ -17,7 +17,9 @@
  *                 when asked (`afterFonts`, since v0.12.0), once web fonts have loaded, in the
  *                 next frame, never inside the observer's own delivery, so nothing loops; a new size
  *                 that came with a change of the page's content is fitted before the paint (since
- *                 v0.63.0, ./fitFollow).
+ *                 v0.63.0, ./fitFollow). Since v0.64.0 (K180) a fitting starts at the last one's scale
+ *                 and writes nothing where that still holds (./fitMemory), and content that grows in a
+ *                 box of the same size fits again (a new digit too).
  *                 Since v0.60.0 (K168) a fit is never one pixel over its box (1 px is kept back,
  *                 ./fitMeasure `ROUNDING_PX`), it fits again on every notification of ./viewMarks
  *                 (load, resize, `sk-root-font`, a change of the root font size), it marks the root
@@ -41,8 +43,10 @@
 import { releaseGrid } from './fitGrow.js';
 import { retractFit } from './fitPage.js';
 import { follow } from './fitFollow.js';
+import { spilledOver } from './fitMeasure.js';
 import { clearFit } from './fitScroll.js';
 import { settle } from './fitSettle.js';
+import { refitted } from './refit.js';
 import { watchView } from './viewMarks.js';
 export { nextScale, settle } from './fitSettle.js';
 // WCAG 2.5.8 (AA): every pointer target in every game is at least 24 × 24 CSS px, or has that
@@ -89,7 +93,7 @@ function listen(box, fitting, afterFonts) {
     watch?.observe(box);
     // A part that appears beside the box is seen here before the paint, and outside any delivery.
     const content = typeof MutationObserver === 'undefined' ? null : new MutationObserver(fitting.mutated);
-    content?.observe(document.body, { childList: true, subtree: true });
+    content?.observe(document.body, { childList: true, subtree: true, characterData: true });
     window.visualViewport?.addEventListener('resize', fitting.viewport);
     // Undefined in a DOM without a font set; a late font changes the text, not the box's size, so
     // this fits again whatever the size is.
@@ -117,7 +121,11 @@ export function watchFit(root, game, self = false, options = {}) {
     // A mark of a fitting that was not stopped would make the root its own box.
     clearFit(root, root);
     const box = self ? root : boxOf(root);
-    const fitting = follow(box, () => settle(root, box, floor, ceiling));
+    const fitting = follow(box, () => {
+        settle(root, box, floor, ceiling);
+        // The scroll boxes look again before anything is painted (./refit, since v0.64.0).
+        refitted(root, box);
+    }, () => spilledOver(root, box));
     // The same marks and notifications as the layout's (./viewMarks): the first fitting measures the
     // page in its view, and a change of the root font size fits again (K168). The first call of the
     // listener is the watch's own start.

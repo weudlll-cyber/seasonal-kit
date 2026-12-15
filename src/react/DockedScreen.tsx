@@ -8,8 +8,10 @@
  *                 ./ChatDock under it. The dock keeps its place in this box whatever is above it,
  *                 so React keeps it mounted from the round to the result and back: its room and
  *                 what was typed survive. The layout, desktop or phone, is ./dockSight
- *                 `useDockView`. On a phone the content scrolls alone above the chat bar, and the
- *                 visible viewport's height is published as `--sk-visible-height` on <html>: the
+ *                 `useDockView`. Content taller than its box scrolls there, above the dock, with
+ *                 the kit's "More below" (../../css/scroll-box.css, since v0.64.0; up to v0.63.x a
+ *                 phone's box scrolled unmarked and a desktop's let it run behind the strip). On a
+ *                 phone the visible viewport's height is published as `--sk-visible-height` on <html>: the
  *                 game's root (the element a screen high) takes it, so the bar stays directly
  *                 above the on-screen keyboard. With `withoutChat` (since v0.12.0) there is no
  *                 dock at all, no strip and no sheet, and the content still follows the keyboard
@@ -26,12 +28,20 @@
  *                 (`useVisibleHeight` set the app's #root height; here a custom property the
  *                 game's root reads).
  */
-import { useEffect, useId, useRef, type ReactElement, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 
 import { ChatDock, type ChatDockProps } from './ChatDock.js';
 import { DockHandOver, type OpenChat } from './dockHandOver.js';
 import { useDockView } from './dockSight.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
+import { watchMore } from '../scrollMore.js';
 
 const VISIBLE = '--sk-visible-height';
 
@@ -68,8 +78,14 @@ export function DockedScreen(p: DockedScreenProps): ReactElement {
   // The dock puts "open the chat" here; the game's bar calls it (./dockHandOver, v0.13.0).
   const openChat = useRef<OpenChat>(null);
   const name = useId();
-  // A Tab stop only while the content scrolls (BACKLOG 34 gave it a stop for keyboard access).
-  const main = useScrollTabStop();
+  // The content's box: a Tab stop only while it scrolls (BACKLOG 34 gave it a stop for keyboard
+  // access), and marked for "More below" while more lies under its edge (since v0.64.0).
+  const main = useRef<HTMLDivElement>(null);
+  useScrollTabStop(main);
+  useLayoutEffect(
+    () => (main.current === null ? undefined : watchMore(main.current, undefined, true)),
+    [],
+  );
   // Narrowed here: what is left is the dock's own props (and `withoutChat`, which it ignores).
   const dock = p.withoutChat === true ? null : <ChatDock {...p} phone={view === 'phone'} />;
   return (
@@ -78,7 +94,12 @@ export function DockedScreen(p: DockedScreenProps): ReactElement {
         {/* When it scrolls the keyboard must reach it (axe scrollable-region-focusable): the
             hook gives it the stop then; a name needs a role, and a group is no landmark around
             the game's own `main` (axe landmark-main-is-top-level, since v0.36.0). */}
-        <div ref={main} className="sk-docked-main" role="group" aria-labelledby={name}>
+        <div
+          ref={main}
+          className="sk-docked-main sk-scroll-box"
+          role="group"
+          aria-labelledby={name}
+        >
           {p.children}
         </div>
         {/* Hidden: a name's source may be, and nothing of it is read or drawn on its own. */}

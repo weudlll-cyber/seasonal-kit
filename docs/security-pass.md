@@ -63,6 +63,23 @@ fails if it breaks:
 
 ## Passes
 
+### 2026-12-15 — before v0.64.0 (branch `fix/v0.64.0`, PR #178)
+
+| Scan                         | Tool and command                                  | Result                                             |
+| ---------------------------- | ------------------------------------------------- | -------------------------------------------------- |
+| Secrets in the whole history | gitleaks in the pre-commit hook and CI            | No leaks.                                          |
+| Dependencies                 | osv-scanner (CI), `pnpm audit --audit-level high` | No dependency was added; no known vulnerabilities. |
+| Code                         | CodeQL (javascript-typescript)                    | `analyze` green on the pull request.               |
+| The changes                  | review of the diff by the author                  | No finding; the points read are below.             |
+
+**Read:** the page's fit is written into one rule of the kit's own style sheet and into `data-sk-fit-page`, both
+from a number the kit computed (at least 1); nothing from a game or a member reaches the rule's text.
+`useLongWords` sets one attribute with no value. `buildStamp` now also runs `git status --porcelain` in the
+build's folder, with fixed arguments and no shell, and only marks the commit `-dirty`; the status' text is not
+kept. The played match writes its pictures under its own folder with names it numbers itself. The new in-page
+checks of the probe read sizes and styles and change nothing; a game's text reaches the report only through the
+same escaping as before.
+
 ### 2026-12-13 — before v0.63.0 (branch `fix/v0.63.0`)
 
 | Scan                         | Tool and command                                  | Result                                             |

@@ -25,7 +25,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 
-import { settled } from './screens.js';
+import { settled, steady } from './screens.js';
 
 // Cases' own rule (its shell.css line 195), which the kit now has in its own form.
 const CASES_RULE =
@@ -94,9 +94,9 @@ for (const theme of THEMES) {
 
     test(`Cases' brand rule changes no box: ${size}`, async ({ page }) => {
       await open(page, { width, height, theme });
-      const without = await brandBoxes(page);
+      const without = await steady(page, () => brandBoxes(page));
       await page.addStyleTag({ content: CASES_RULE });
-      expect(await brandBoxes(page)).toEqual(without);
+      expect(await steady(page, () => brandBoxes(page))).toEqual(without);
     });
   }
 }

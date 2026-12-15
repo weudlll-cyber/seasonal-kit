@@ -3,7 +3,7 @@
 The short page over [BACKLOG.md](BACKLOG.md) part one, in order.
 
 The size and layout freeze of 2026-12-09 ended with v0.63.0 (K176). Wishes wait for the owner. **The kit
-rests** until Bingo, Mini Games and Cases have adopted v0.63.2, except for a defect the owner sees (K179).
+rests** until Bingo, Mini Games and Cases have adopted v0.64.0, except for a defect the owner sees (K179, K180).
 
 - 5\. Adopt the kit: Bingo Royale pins v0.42.1 and is in production (2026-12-01); Mini Games and
   Seasonal Cases are adopted on their branches (v0.44.0 and v0.40.0), their `master` pins v0.18.0
@@ -23,12 +23,8 @@ rests** until Bingo, Mini Games and Cases have adopted v0.63.2, except for a def
 - 157\. A pinned-row slot in the scroll box (`docs/notes/strip-room.md`; until then Mini Games pins at the top edge, Bingo fixes its own pin): done when the owner decides to build it.
 - 158\. Fit: a refit costs about 300-600 ms of style work (Bingo 4399db7), stalling the drum's rAF loop and CSS animations during the ball draw: done when a signature change during the draw costs no drum frame.
 - 160\. Fit: a docked main box over by a few px gets its 22 px strip and scrolls more (Bingo, K170 by design): done when the owner decides or no such box is left.
-- 161\. Fit: stale after a window resize, seen once at 1280 x 630 @ 1.5 (Bingo owner-view scenario), not reproduced: done when reproduced and fixed, or not seen for a release.
-- 162\. Wish: `.sk-result`'s `overflow-wrap: anywhere` is inherited by game text in the result panel (Cases' owner names break mid-word): done when the owner decides and the kit has a test.
 - 163\. Wish: at a 32 px root on a 320 px window `.sk-result-more`'s padding leaves 158 px of list and Cases' stage area is 93-125 px high at 320 x 568: done when the owner decides the padding there.
 - 166\. The sweep does not reach played states: done when the owner decides to build it.
 - 168\. In a list with a sticky row, rows arriving above the reader move the list: done when the owner decides.
 - 171\. Probe: some slices of a pass are still over 50 ms in a played match: done when none is, or the cause is shown to be the game's.
-- 172\. Result headline: a name after a long sentence can be hidden: done when the owner decides.
-- 173\. Repair audit 2026-12-13, rework at the cause: planned as one rework after the three games have adopted v0.63.2.
-- 174\. Probe: findings during motion, three faults it missed, a possible fit gap: a tooling-only order of its own after the v0.63.x releases.
+- 173\. Repair audit 2026-12-13, rework at the cause: planned as one rework after the three games have adopted v0.64.0.

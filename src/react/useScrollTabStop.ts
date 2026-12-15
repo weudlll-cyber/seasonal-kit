@@ -67,7 +67,8 @@ function watch(el: HTMLElement, name: () => string | undefined): (() => void) | 
     }
   };
   const sizes = new ResizeObserver(update);
-  sizes.observe(el);
+  // The outer size: a scroll box's strip and cut change only the inside (../wholeRows).
+  sizes.observe(el, { box: 'border-box' });
   // The scrolling ancestors are looked at too (since v0.52.1, ./ancestorStop).
   const watchedAncestors = new Set<HTMLElement>();
   const content = new MutationObserver(update);

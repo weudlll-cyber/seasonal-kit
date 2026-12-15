@@ -6,7 +6,9 @@
  *                 scrolls vertically (`overflow-y` auto or scroll; the page itself is none) at any
  *                 depth, with any landmark between (a game's own `<main>`), and sets
  *                 `--sk-result-box` on the first part: that box's client height less where the
- *                 first part starts in it (a bar above it, padding) and the box's bottom padding.
+ *                 first part starts in it (a bar above it, padding), the box's bottom padding and,
+ *                 since v0.64.0, what the part's wrappers add under it and the "More below" strip
+ *                 where something follows the part.
  *                 css/frames.css uses it as the first part's height. Before the measure, without
  *                 script, in the page, or where no height can be taken, the property is absent and
  *                 the CSS keeps `100dvh - var(--sk-result-top)` as before. It measures again when
@@ -21,6 +23,8 @@
  */
 import { useCallback, type RefCallback } from 'react';
 
+import { stripShown, stripWhenScrolling } from '../scrollMore.js';
+
 const PROPERTY = '--sk-result-box';
 
 // The nearest ancestor that scrolls vertically; the document is the page, not a box.
@@ -32,15 +36,46 @@ function scrollBoxOf(el: HTMLElement): HTMLElement | null {
   return null;
 }
 
-// What the box has for the part, from the part's top down to the box's padding edge, or null.
+const px = (value: string): number => Number.parseFloat(value) || 0;
+
+// What the part's wrappers add under it, up to the box: its margin and their padding and border
+// (since v0.64.0: a game's padded <main> made a result that fits scroll by those few px).
+function under(box: HTMLElement, part: HTMLElement): number {
+  let sum = 0;
+  for (let el: HTMLElement = part; el !== box; el = el.parentElement ?? box) {
+    const style = getComputedStyle(el);
+    sum += px(style.marginBottom);
+    if (el !== part) sum += px(style.paddingBottom) + px(style.borderBottomWidth);
+  }
+  return sum;
+}
+
+// Whether anything flows below the part in the box (a result's further cards): then the box
+// scrolls whatever the part's height is.
+function followed(box: HTMLElement, part: HTMLElement): boolean {
+  const end = part.getBoundingClientRect().bottom - 1;
+  for (let el: HTMLElement = part; el !== box; el = el.parentElement ?? box) {
+    for (let next = el.nextElementSibling; next !== null; next = next.nextElementSibling) {
+      if (/absolute|fixed/.test(getComputedStyle(next).position)) continue;
+      const r = next.getBoundingClientRect();
+      if (r.height > 0 && r.top >= end) return true;
+    }
+  }
+  return false;
+}
+
+// What the box has for the part, from the part's top down to the box's padding edge, or null. The
+// "More below" strip counts only where something follows the part: not whether it shows now, so
+// the answer cannot switch back and forth with it (since v0.64.0).
 function roomIn(box: HTMLElement, part: HTMLElement): number | null {
   const start =
     part.getBoundingClientRect().top -
     box.getBoundingClientRect().top -
     box.clientTop +
     box.scrollTop;
-  const padding = Number.parseFloat(getComputedStyle(box).paddingBottom) || 0;
-  const room = Math.floor(box.clientHeight - start - padding);
+  const tail = px(getComputedStyle(box).paddingBottom) + under(box, part);
+  const strip = followed(box, part) ? stripWhenScrolling(box) : 0;
+  const room = Math.floor(box.clientHeight + stripShown(box) - strip - start - tail);
   return room > 0 ? room : null;
 }
 

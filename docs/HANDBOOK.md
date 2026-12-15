@@ -30,7 +30,7 @@ own, every own solution broke at another size, and fixes were piled on symptoms:
 4. **Cause before fix.** A finding is traced to its cause before anything changes; the same
    symptom is not patched in several places.
 5. **Done means frozen.** When the target is met and the owner has seen it, the topic is frozen:
-   new wishes are collected, and only a defect the owner sees is fixed.
+   new wishes are collected, and only a defect is fixed ("The working routine for faults", K182).
 
 The first application is the fit: no game-own size rule ([K155](DECISIONS.md)), the check sheet
 ([K156](DECISIONS.md), [HOW-TO-CHECK.md](HOW-TO-CHECK.md)) and the fit's guarantee
@@ -44,9 +44,8 @@ Where a player's name is shortened for lack of room, **at least its first 10 cha
 visible**. A name of 10 characters or fewer is always whole. Past 10 characters an ellipsis may
 follow, with the full name as tooltip and accessible name. A game holds this for its own parts; the
 kit holds it for the header's account chip, a plain list's row and the closed chat bar
-(`showcase/names.spec.ts`, a 30-character name from 320 px upwards, also with 32 px text). One limit
-the kit cannot close: the result headline shows two lines of the game's words, so a game puts the
-name within them.
+(`showcase/names.spec.ts`, a 30-character name from 320 px upwards, also with 32 px text). The result
+headline is shown whole, so a name anywhere in it is seen (since v0.64.0).
 
 ### Where a part stops shrinking or growing (K171)
 
@@ -54,27 +53,27 @@ Every rule that lets a part shrink or grow (a fit, a floor, a strip, a dock, a c
 states the point where it stops: big enough to read as itself, or not shown. A rule without a
 stop point is a defect of the rule. A game states it for each of its own parts; the kit's rules:
 
-| Part                                                      | Shrinks or grows                | Stops at                                                                                                  |
-| --------------------------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Screen fit (`--fit`, `src/fit.ts`)                        | down and up                     | 0.6 to 1.5; at 0.6 and still over, the screen scrolls as a whole (K168)                                   |
-| Scaled text (`--sk-fit-font-size-*`, `css/fit.css`)       | with the fit                    | never under 14 px (display 24 px), never past the next larger size                                        |
-| Rows, badges, targets (`css/fit.css`)                     | floors                          | rows 22 px, badges 14 px, touch targets 44 px (24 px in a dense list)                                     |
-| Game bar, phase strip, app header (`--sk-bar-scale`)      | up only                         | 1 to 1.5                                                                                                  |
-| App header's steps and items (`useHeaderFold`)            | give way                        | step badges: all, the first, none (still read out), then the Menu; the brand never under its longest word |
-| Phone game bar and back link (`css/bar.css`, `shell.css`) | words give way                  | the words are not shown (still read out); the buttons stay 44 px                                          |
-| Phase strip's parts (`css/bar.css`)                       | wrap                            | a part never under its own words; a second row                                                            |
-| Docked chat strip (`--sk-dock-strip-height`, K159)        | a game's choice                 | 100 to 190 px                                                                                             |
-| Call slot (`src/callSlot.ts`)                             | fixed forms                     | 338 x 190, 267 x 100, a 48 px column or bar, 16:9 on a phone; hidden without a call                       |
-| Phone's open chat on a short window (`css/dock.css`)      | shrinks                         | its head, a gap and one line of a message                                                                 |
-| "More below" (`css/scroll-box.css`, K170)                 | strip 1.375rem                  | the words whole in the strip, or not drawn (bottom edge out of view, or no anchor positioning)            |
-| Whole rows in a list box (`src/wholeRows.ts`, K173)       | the view ends at a whole row    | at least one whole row; if not one fits, nothing is cut and the box scrolls                               |
-| Result's placings and reveal (K138)                       | the reveal gives way first      | header and 3 rows whole; the reveal at least 4rem; then the result scrolls                                |
-| Result headline (`css/frames.css`)                        | two lines, shrinks with the fit | 14 px; shown whole in a head under 16rem                                                                  |
-| Start card (`css/frames-start.css`)                       | with the fit and the window     | icon at least 2.5rem, title at least 16 px                                                                |
-| A box that scrolls (`css/scroll-box.css`)                 | the game's layout               | one row and its "More below" strip (44 px), where the box has no `min-height` of its own (or 0)           |
-| Glossy ball (`css/ball.css`)                              | with the fit                    | 1.5rem (24 px), the phone's small ball                                                                    |
-| Phone's open chat on a tall window (`css/dock.css`)       | shrinks above a keyboard        | its head, a gap and one line of a message                                                                 |
-| Closed chat bar's newest line (`css/dock.css`)            | ellipsis                        | 6em, or 60 % of the bar where that is less                                                                |
+| Part                                                      | Shrinks or grows             | Stops at                                                                                                  |
+| --------------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Screen fit (`--fit`, `src/fit.ts`)                        | down and up                  | 0.6 to 1.5; at 0.6 and still over, the screen scrolls as a whole (K168)                                   |
+| Scaled text (`--sk-fit-font-size-*`, `css/fit.css`)       | with the fit                 | never under 14 px (display 24 px), never past the next larger size                                        |
+| Rows, badges, targets (`css/fit.css`)                     | floors                       | rows 22 px, badges 14 px, touch targets 44 px (24 px in a dense list)                                     |
+| Game bar, phase strip, app header (`--sk-bar-scale`)      | up only                      | 1 to 1.5                                                                                                  |
+| App header's steps and items (`useHeaderFold`)            | give way                     | step badges: all, the first, none (still read out), then the Menu; the brand never under its longest word |
+| Phone game bar and back link (`css/bar.css`, `shell.css`) | words give way               | the words are not shown (still read out); the buttons stay 44 px                                          |
+| Phase strip's parts (`css/bar.css`)                       | wrap                         | a part never under its own words; a second row                                                            |
+| Docked chat strip (`--sk-dock-strip-height`, K159)        | a game's choice              | 100 to 190 px                                                                                             |
+| Call slot (`src/callSlot.ts`)                             | fixed forms                  | 338 x 190, 267 x 100, a 48 px column or bar, 16:9 on a phone; hidden without a call                       |
+| Phone's open chat on a short window (`css/dock.css`)      | shrinks                      | its head, a gap and one line of a message                                                                 |
+| "More below" (`css/scroll-box.css`, K170)                 | strip 1.375rem               | the words whole in the strip, or not drawn (bottom edge out of view, or no anchor positioning)            |
+| Whole rows in a list box (`src/wholeRows.ts`, K173)       | the view ends at a whole row | at least one whole row; if not one fits, nothing is cut and the box scrolls                               |
+| Result's placings and reveal (K138)                       | the reveal gives way first   | header and 3 rows whole; the reveal at least 4rem; then the result scrolls                                |
+| Result headline (`css/frames.css`)                        | shrinks with the fit         | 14 px; always whole, as many lines as its words take                                                      |
+| Start card (`css/frames-start.css`)                       | with the fit and the window  | icon at least 2.5rem, title at least 16 px                                                                |
+| A box that scrolls (`css/scroll-box.css`)                 | the game's layout            | one row and its "More below" strip (44 px), where the box has no `min-height` of its own (or 0)           |
+| Glossy ball (`css/ball.css`)                              | with the fit                 | 1.5rem (24 px), the phone's small ball                                                                    |
+| Phone's open chat on a tall window (`css/dock.css`)       | shrinks above a keyboard     | its head, a gap and one line of a message                                                                 |
+| Closed chat bar's newest line (`css/dock.css`)            | ellipsis                     | 6em, or 60 % of the bar where that is less                                                                |
 
 The figure's size is the game's own number, so the game states its stop.
 
@@ -154,6 +153,29 @@ The website is a different stack (JavaScript on Node `v26.13.1`, npm), pinned in
 | Screenshots are never committed and never pile up: each run deletes the last run's first.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `.gitignore`; the showcase's global setup (K16)                                                                   |
 | One command at a time; no chains with `&&`, `;` or `\|` unless one tool needs the pipe.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | CLAUDE.md "Git"                                                                                                   |
 | The other repositories are read-only from a session: read with `git fetch` and `git show origin/<branch>:<path>`; something that looks wrong there is reported, not changed.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | CLAUDE.md "Source of truth"                                                                                       |
+
+## The working routine for faults (K182)
+
+Owner decision of 2026-12-14, for the kit and every game.
+
+- A fault found during the work is fixed right away, not reported. A report comes only when no known
+  fault is left. A cosmetic fault is a fault and is fixed too.
+- When a fault appears, first check whether the last change caused it. If so, that change is reworked
+  so that the old fault stays fixed and the new one is gone. Never a patch on top.
+- Before a spot is repaired, its git history is read. A spot repaired more than once is reworked at
+  its cause.
+- After each change, a small test of exactly what changed: the unit tests of the touched files, and
+  the changed part on one screen at the three windows. One larger test comes at the end, only when
+  every small test passes. No played matches and no long runs for it.
+- A matter for the owner (a change of how screens look at rest, or whether something is meant) does
+  not stop the work: that item stays as it is, everything else is finished, and the report ends with
+  it as a question, with its picture and a proposal.
+- The kit has no solution for a single game. Every fix is general, so the fault is gone in every game
+  that uses the part. Where a game uses a kit part wrongly, that goes on the game's list in the
+  report, not into kit code.
+- The owner's windows are 1280x630@1.5, 1279x663@1.5 and 390x844.
+
+Checked by review; a test cannot say in which order a session worked.
 
 ## How we check
 
@@ -267,25 +289,31 @@ jobs:
 ```
 
 **What a run does.** The probe (the sweep's, without its wait for motion) runs before the start, at
-every change of phase and every 5 seconds; a finding seen only while something moved says so. Its
+every change of phase and every 5 seconds. A finding taken while something moved (the game marks a
+moving part `data-sk-motion`, or an animation that ends was running) is of a class of its own, "while
+moving" (since v0.64.0), until it is seen at rest. Its
 checks run in slices with the page free between them, inside a check that goes through many elements
 too (since v0.63.0), so a pass does not stall the match it measures. It scrolls no list (since
 v0.63.0), so every picture is the page as the player sees it. A page or box scrollbar is noted. A finding is kept once per role, window, kind and place, with its match
 time and a full-size picture. Pictures are taken at every change of phase and at the end of each
 phase (the last one before the change, at most about a second earlier). The page lists the findings
 first, then the pictures by phase, role and window, and says what the probe cost: the longest
-unbroken slice of a pass (and over 50 ms in which check) and a whole pass. It and `summary.md` and `findings.json` are in `SK_PLAY_OUT`, else
+unbroken slice of a pass (and over 50 ms in which check) and a whole pass. The findings at rest stand in a
+list of their own, those while moving in a second one. It and `summary.md` and `findings.json` are in `SK_PLAY_OUT`, else
 the game's own folder ("Ports and folders of a game" below); a new run deletes
 the previous one's pictures, and only a folder sk-play made or an empty one is touched.
 
 **The comparison** (since v0.63.0). The run's folder keeps each branch's last findings in `history/`. At
 the end of a run sk-play prints, and writes to `compare.md` (with `previous-findings.json` beside it),
 a NEW / GONE / STAYED table, each finding with its phase, role, window and match time, and the counts
-by kind (text size, overlap, cut, sign, other). With a NEW finding `playMatch` then throws, so the
-game's test fails; the reports are written before that. Two findings are the same where the screen
-they name (or the phase), the role, the window, the kind and the element are the same: names and
-numbers are not compared, so a part that moved a few px STAYED. Only what both runs watched is
-compared. A play script's spec that goes on after a failed match keeps the error's message.
+by kind (text size, overlap, cut, sign, other). The findings while moving have a second such table
+(since v0.64.0): they are neither dropped nor counted as findings at rest, and the owner decides on
+each NEW one (K181). Every finding while moving and every NEW one links its picture (`compare/`). With
+a NEW finding of either class `playMatch` then throws, so the game's test fails; the reports are
+written before that. Two findings are the same where the screen they name (or the phase), the role,
+the window, the kind and the element are the same: names and numbers are not compared, so a part that
+moved a few px STAYED, and in a list the place is the row's number, not the name a test id carries
+(since v0.64.0). Only what both runs watched is compared. A play script's spec that goes on after a failed match keeps the error's message.
 
 **The windows** (`PLAY_DAY`, `PLAY_NIGHT`):
 
@@ -324,6 +352,8 @@ port and folder**, and there is no shared default:
   read it and stop where it is not the game and commit under test (only the old state of a first
   adoption may lack it). A server that is no Vite server writes the same tag:
   `<meta name="sk-build" content='{"game":"bingo","commit":"<12 hex>"}'>`.
+  Since v0.64.0 `buildStamp` marks a working tree with uncommitted changes (`<12 hex>-dirty`); the
+  run says so and goes on, since the commit is the one under test.
 
 ### Check tiers (since v0.56.0, K150)
 
@@ -655,7 +685,7 @@ height, so 1.5 leaves room for wider windows. `FIT_FLOORS` is exported from the 
 
 ### The fit's guarantee (since v0.60.0, K168)
 
-A screen meant to fit shows everything in one view with no scrollbar, in every desktop window from 1024 x 600 CSS px up, at any browser zoom and display scale (1280 x 630 and 1279 x 663 at devicePixelRatio 1.5 are must-fit windows); its text never goes below the 14 px floor, the fit floor stays 0.6, and the docked chat strip stays within 100 to 190 px (the fit never scales it). **Fits means not one pixel over:** `settle` keeps 1 px of the box back for rounding (`ROUNDING_PX`), counts the root's own padding and border after its last part, and measures box and content in the same CSS px, so the final overflow is 0 px on both axes; it fits again on every notification of `viewMarks` (load, resize, `sk-root-font`) and on a change of the root font size itself (a 1 rem gauge), so a browser font setting refits without a resize. **Scrolling is the last resort, and the only one besides the phone layout:** in a window under 1024 x 600, where the fit at its 0.6 floor cannot hold the screen, the fit marks the root (and the box that holds it) `data-sk-fit="scroll"` (else `fit`), and the screen scrolls as a whole, whatever `overflow` the game gave its box, with the kit's thin scrollbar and "More below"; it is not shrunk further, it does not switch to the phone layout, nothing is cut. The kit's game bar, phase strip and app header grow with the fit above 1 by `max(1, --fit)` up to the shared 1.5 (below 1, and for the 44 px targets, nothing changes); the header's fold is decided at scale 1, so it never depends on the fit, and an unfolded header grows only as far as it keeps one row (v0.60.1). A part that ends flush with the box's bottom edge (a grid or flex that fills it) is measured at its natural height, so a layout that fills its box fits when its content does; the settled scale is the largest hundredth that fits, so a larger window never settles on a smaller scale; and the echoes of one fitting (a box that answers the scale with a new size) fit again at most three times in a row (v0.60.2). A game writes no zoom or size rule of its own (K155) and no `overflow: hidden` it needs to fit. The probe reports a `scroll` mark at 1024 x 600 or more at the default font (`fitScrolls`) and any clipped content inside a fitted root (`clippedFits`). The kit proves all of it once, for every game, on its fitted test screen (`showcase/fitGuarantee.spec.ts`, 23 windows, in the sweep workflow's `fit` job and nightly); a game's sweep checks its own screens at the kit's check sizes and 32 px, and the kit's proof covers the windows in between.
+A screen meant to fit shows everything in one view with no scrollbar, in every desktop window from 1024 x 600 CSS px up, at any browser zoom and display scale (1280 x 630 and 1279 x 663 at devicePixelRatio 1.5 are must-fit windows); its text never goes below the 14 px floor, the fit floor stays 0.6, and the docked chat strip stays within 100 to 190 px (the fit never scales it). **Fits means not one pixel over:** `settle` keeps 1 px of the box's height back for rounding and lets a width stand up to 1 px past the box (`ROUNDING_PX`; a box's size is whole px, its content's is not, so a fraction of a pixel never shrinks a screen), counts the root's own padding and border after its last part, and measures box and content in the same CSS px, so no overflow is left but such a fraction of a width; it fits again on every notification of `viewMarks` (load, resize, `sk-root-font`) and on a change of the root font size itself (a 1 rem gauge), so a browser font setting refits without a resize. **Scrolling is the last resort, and the only one besides the phone layout:** in a window under 1024 x 600, where the fit at its 0.6 floor cannot hold the screen, the fit marks the root (and the box that holds it) `data-sk-fit="scroll"` (else `fit`), and the screen scrolls as a whole, whatever `overflow` the game gave its box, with the kit's thin scrollbar and "More below"; it is not shrunk further, it does not switch to the phone layout, nothing is cut. The kit's game bar, phase strip and app header grow with the fit above 1 by `max(1, --fit)` up to the shared 1.5 (below 1, and for the 44 px targets, nothing changes); the header's fold is decided at scale 1, so it never depends on the fit, and an unfolded header grows only as far as it keeps one row (v0.60.1). A part that ends flush with the box's bottom edge (a grid or flex that fills it) is measured at its natural height, so a layout that fills its box fits when its content does; the settled scale is the largest hundredth that fits, so a larger window never settles on a smaller scale; and the echoes of one fitting (a box that answers the scale with a new size) fit again at most three times in a row (v0.60.2). A game writes no zoom or size rule of its own (K155) and no `overflow: hidden` it needs to fit. The probe reports a `scroll` mark at 1024 x 600 or more at the default font (`fitScrolls`) and any clipped content inside a fitted root (`clippedFits`). The kit proves all of it once, for every game, on its fitted test screen (`showcase/fitGuarantee.spec.ts`, 23 windows, in the sweep workflow's `fit` job and nightly); a game's sweep checks its own screens at the kit's check sizes and 32 px, and the kit's proof covers the windows in between.
 
 ### The docked chat strip's height (since v0.58.0, K159)
 

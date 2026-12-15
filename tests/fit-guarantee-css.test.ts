@@ -39,7 +39,7 @@ describe('the bars grow with the fit', () => {
 
   it('defines the bar scale as 1 at least and the ceiling at most, on the page and on a root', () => {
     expect(fit).toContain(
-      ':root { --sk-bar-scale: min(var(--sk-fit-ceiling), max(1, var(--sk-fit-page, 1))); }',
+      ':where(.sk-header, .sk-game-bar, .sk-phase-strip):where(:not([data-sk-fit-scale] *)) { --sk-bar-scale: min(var(--sk-fit-ceiling), max(1, var(--sk-fit-page, 1))); }',
     );
     expect(fit).toContain(
       '[data-sk-fit-scale] { --sk-bar-scale: min(var(--sk-fit-ceiling), max(1, var(--fit, 1))); }',

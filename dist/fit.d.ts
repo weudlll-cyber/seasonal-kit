@@ -17,7 +17,9 @@
  *                 when asked (`afterFonts`, since v0.12.0), once web fonts have loaded, in the
  *                 next frame, never inside the observer's own delivery, so nothing loops; a new size
  *                 that came with a change of the page's content is fitted before the paint (since
- *                 v0.63.0, ./fitFollow).
+ *                 v0.63.0, ./fitFollow). Since v0.64.0 (K180) a fitting starts at the last one's scale
+ *                 and writes nothing where that still holds (./fitMemory), and content that grows in a
+ *                 box of the same size fits again (a new digit too).
  *                 Since v0.60.0 (K168) a fit is never one pixel over its box (1 px is kept back,
  *                 ./fitMeasure `ROUNDING_PX`), it fits again on every notification of ./viewMarks
  *                 (load, resize, `sk-root-font`, a change of the root font size), it marks the root

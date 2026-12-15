@@ -97,6 +97,31 @@ test('the open chat of a tall phone keeps its head and one line above a keyboard
   expect(await sheet.evaluate((el) => parseFloat(getComputedStyle(el).height))).toBeCloseTo(76, 0);
 });
 
+// Audit F4: the least height won over the room, and the sheet's head left the visible area.
+for (const visible of [100, 130, 160]) {
+  test(`the open chat stays in sight where little is left, ${String(visible)} px`, async ({
+    page,
+  }) => {
+    await open(page, 390, 844, 'names');
+    // The area above a keyboard: from the top of the page, so the dock is at its bottom.
+    // As a game's root does: the screen is as high as the area above the keyboard.
+    await page.addStyleTag({
+      content:
+        'body { margin: 0; } .sk-header { display: none; } .sk-docked { height: var(--sk-visible-height); }',
+    });
+    await page.evaluate((px) => {
+      document.documentElement.style.setProperty('--sk-visible-height', `${String(px)}px`);
+    }, visible);
+    await page.getByTestId('chat-bar').click();
+    const sheet = page.getByRole('dialog', { name: 'Chat' });
+    await expect(sheet).toBeVisible();
+    // Its head, with the way to close it, is on the page.
+    const at = (await sheet.boundingBox()) ?? { y: -1, height: 0 };
+    expect(at.y).toBeGreaterThanOrEqual(0);
+    expect(at.y + at.height).toBeLessThanOrEqual(visible);
+  });
+}
+
 test('the closed chat bar keeps some of its newest line however little room it has', async ({
   page,
 }) => {

@@ -13,12 +13,20 @@
  *                 again at most three times in a row. A reason from outside, or a size that comes
  *                 later, starts the count again (since v0.60.2, K168: a box that answers the scale with
  *                 a new size every time ran a fit for 30 minutes at full CPU in Bingo's host console).
+ *                 Since v0.64.0 content that grows past its box while the box keeps its size (a later
+ *                 badge, a longer name, another digit; Bingo D) is such a change too, by the same
+ *                 rules.
  *                 A fitting runs in the next frame, never inside a size observer's own delivery, with one
  *                 exception that is no delivery: after a change of the page's content that gave the box a
  *                 new size, it runs at once (`mutated`, since v0.63.0, BACKLOG 155), before the browser
  *                 paints, so a box that shrinks because a part appeared beside it is never shown with the
  *                 screen over it. The next frame came too late: the over screen stayed painted for as long
  *                 as the fitting took.
+ *                 Since v0.64.0 (BACKLOG 161) a fitting for a reason from outside is followed by one more
+ *                 look a moment later: a game renders its new layout a task after a resize, and content
+ *                 that became smaller in a box of the same size is no notification at all, so the scale
+ *                 found for the old layout stayed. A look that finds nothing smaller writes nothing
+ *                 (./fitMemory).
  * Source:         new in the kit (K168, Bingo §27), moved out of ./fit `watchFit`.
  */
 export interface Follow {
@@ -29,4 +37,4 @@ export interface Follow {
     readonly viewport: () => void;
     readonly cancel: () => void;
 }
-export declare function follow(box: HTMLElement, run: () => void): Follow;
+export declare function follow(box: HTMLElement, run: () => void, over: () => number): Follow;

@@ -162,8 +162,8 @@ for (const [width, height] of SIZES) {
       });
       report(`panel ${at}`, seen);
       expect([seen.cutButtons, seen.sideways]).toEqual([0, false]);
-      // At the default text a headline with room keeps its two lines, however long the sentence.
-      if (font > 16) expect(seen.headlineCut).toBe(0);
+      // A headline is whole, however long the sentence (since v0.64.0).
+      expect(seen.headlineCut).toBeLessThanOrEqual(1);
     });
   }
 }

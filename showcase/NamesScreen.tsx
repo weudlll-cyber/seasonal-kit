@@ -4,7 +4,7 @@
  *
  * Responsibility: a header with that member's account chip, a docked screen whose own chat hands the
  *                 dock that author's newest message (the phone's closed bar), and a result whose
- *                 headline ends in the name. `?screen=names&result=1` puts the result in the dock.
+ *                 headline ends in the name (`&sentence=long`: after more words than two lines hold).
  *                 Never shipped.
  * Source:         new in the kit.
  */
@@ -31,6 +31,10 @@ function OwnChat(p: { readonly name: string }): ReactElement {
 export function NamesScreen(): ReactElement {
   const wide = new URLSearchParams(window.location.search).get('who') === 'wide';
   const who = wide ? WIDE_PLAYER : LONG_PLAYER;
+  const long = new URLSearchParams(window.location.search).get('sentence') === 'long';
+  const sentence = long
+    ? 'The secret number was found first, after twelve close guesses and one very long wait, by'
+    : 'Found first after five guesses by';
   return (
     <div data-sk-game="mini-games">
       <AppHeader
@@ -49,7 +53,7 @@ export function NamesScreen(): ReactElement {
       <DockedScreen chat={<OwnChat name={who} />} bar="line" callId={null}>
         <ResultFrame
           game="mini-games"
-          headline={`Found first after five guesses by ${who}`}
+          headline={`${sentence} ${who}`}
           placings={
             <ul className="sk-plain-list">
               <li>

@@ -19,6 +19,9 @@
  *                 its own room above the bar instead (v0.36.0), and since v0.43.0 gives that room
  *                 up before the bar does, down to its head and one message; "3 unread" is read
  *                 out by ./shell.css `sk-visually-hidden`, which a game imports with this file.
+ *                 Since v0.64.0 the content's box is the one scrolling box above the chat in both
+ *                 layouts: content taller than it scrolls there, never past it or behind the dock,
+ *                 and it says so with the kit's "More below" (./scroll-box.css).
  * Source:         seasonal-mini-games apps/web/src/match/chatDock.css and docked.css at 866df03
  *                 (the 190 px strip, 150 px then in a low window, the bar, the sheet; the 760 px
  *                 query without its 900 px width, which `data-sk-view` carries here)
@@ -27,6 +30,9 @@
  * Switch points (since v0.59.0, K167): `data-sk-low-strip` and `data-sk-low-sheet`, marks of `<html>` that ../src/viewMarks.ts
  * sets from the window and the root font size in rem, in place of a media query on a width or height.
  */
+
+/* "More below" for the content's box (./scroll-box.css, since v0.64.0). */
+@import './scroll-box.css';
 
 /* The strip's height: 190 px, or what a game sets as `--sk-dock-strip-height` (px, on `:root` or any
    parent of the docked screen, so a game sets it per screen), kept between 100 and 190 px (K159,
@@ -40,11 +46,16 @@
   height: 100%;
 }
 
+/* The one box that scrolls above the dock (since v0.64.0; a phone's only, up to v0.63.x), and the
+   one a fitted screen in it is fitted to. `position` holds what is placed inside, so nothing of the
+   scrolled content lengthens the page. */
 .sk-docked-main {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
+  position: relative;
+  overflow-y: auto;
 }
 
 /* The content is a Tab stop (it may scroll); its ring is inside, where nothing clips it. */
@@ -132,11 +143,6 @@
 /* Phone: the content scrolls alone above the dock. */
 .sk-docked[data-sk-view='phone'] {
   gap: 0;
-}
-
-.sk-docked[data-sk-view='phone'] > .sk-docked-main {
-  position: relative;
-  overflow-y: auto;
 }
 
 .sk-chat-dock[data-sk-view='phone'] {
@@ -233,8 +239,10 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
-/* The open sheet: above the bar, never over it, and never taller than the space visibly left
-   above it (v0.17.0), down to the least it keeps (`min-height`, below, which wins). `dvh` does not shrink for a phone's on-screen keyboard (Chrome on Android)
+/* The open sheet: above the bar, and never taller than the space visibly left above it (v0.17.0),
+   down to the least it keeps (`--sk-sheet-least`). Where less than that is left above the bar, the
+   sheet lies over the bar and stays in sight (since v0.64.0, audit F4: its head left the screen).
+   `dvh` does not shrink for a phone's on-screen keyboard (Chrome on Android)
    and 30rem grows with the system font, so the height is only a wish; `max-height` is the rule.
    The game's screen is `--sk-visible-height` high (DockedScreen follows visualViewport) and the
    dock sits at its bottom, so what is left above the dock is that height minus the dock's own
@@ -248,16 +256,21 @@
   z-index: 40;
   left: 0;
   right: 0;
-  bottom: calc(100% + var(--sk-sheet-gap));
+  /* The least it keeps, however little is left above a keyboard (since v0.63.0, BACKLOG 165; the
+     short phone's since v0.43.0): its head (Close is a target high), the gap and one line of a
+     message. */
+  --sk-sheet-least: calc(max(var(--sk-hit-target), 1.5rem) + var(--sk-space-1) + 1.5rem);
+  bottom: min(
+    100% + var(--sk-sheet-gap),
+    var(--sk-visible-height, 100dvh) - var(--sk-dock-margin) - var(--sk-sheet-least) -
+      var(--sk-space-2) - 2 * var(--sk-sheet-border)
+  );
   height: min(60dvh, 30rem);
   max-height: calc(
     var(--sk-visible-height, 100dvh) - 100% - var(--sk-dock-margin) - var(--sk-sheet-gap) -
       var(--sk-space-2) - 2 * var(--sk-sheet-border)
   );
-  /* The least it keeps, however little is left above a keyboard (since v0.63.0, BACKLOG 165; the
-     short phone's since v0.43.0): its head (Close is a target high), the gap and one line of a
-     message. */
-  min-height: calc(max(var(--sk-hit-target), 1.5rem) + var(--sk-space-1) + 1.5rem);
+  min-height: var(--sk-sheet-least);
   gap: var(--sk-space-1);
   padding: 0 var(--sk-space-2) var(--sk-space-2);
   border: var(--sk-sheet-border) solid var(--sk-color-border);

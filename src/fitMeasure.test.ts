@@ -13,9 +13,9 @@
  *                 jsdom lays nothing out: the boxes and their sizes are stated.
  * Depends on:     vitest, jsdom
  */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { measure, type Fitting } from './fitMeasure.js';
+import { measure, spilledOver, type Fitting } from './fitMeasure.js';
 
 function size(el: Element, name: 'scrollHeight' | 'clientHeight', value: number): void {
   Object.defineProperty(el, name, { configurable: true, get: () => value });
@@ -97,6 +97,71 @@ describe('an empty part at the box’s edge', () => {
 
   it('that only a flex layout stretches counts as the nothing it holds', () => {
     expect(floored((style) => (style.getPropertyValue('flex') !== '' ? 0 : 100)).used).toBe(100);
+  });
+});
+
+// A box 600 px high, a flex column: a stage that grows over a bar of 50 px. Grown, the stage takes the
+// 550 px the bar leaves; without its growth it is 200 px, its least height.
+function column(inside = ''): { root: HTMLElement; box: HTMLElement; stage: HTMLElement } {
+  const box = document.createElement('div');
+  box.style.display = 'flex';
+  box.style.flexDirection = 'column';
+  box.innerHTML = `<div style="flex-grow: 1">${inside}</div><nav></nav>`;
+  document.body.append(box);
+  const [stage, bar] = [...box.children] as [HTMLElement, HTMLElement];
+  const tall = (): number => (stage.style.getPropertyValue('flex') === '' ? 550 : 200);
+  size(box, 'clientHeight', 600);
+  stage.getBoundingClientRect = () => new DOMRect(0, 0, 100, tall());
+  bar.getBoundingClientRect = () => new DOMRect(0, tall(), 100, 50);
+  return { root: box, box, stage };
+}
+
+describe('a part that grows into the room a column leaves counts without that growth', () => {
+  it('above another part: the screen is its least height and the bar, not the whole box', () => {
+    const { root, box, stage } = column();
+    expect(measure(root, box).used).toBe(250);
+    expect(stage.style.getPropertyValue('flex')).toBe('');
+    expect(stage.style.getPropertyValue('height')).toBe('');
+  });
+
+  it('keeps it where it holds a box that scrolls by design: its content is reached there', () => {
+    const { root, box } = column('<ul style="overflow-y: auto"></ul>');
+    expect(measure(root, box).used).toBe(600);
+  });
+
+  it('leaves a drawing as it is, which has no layout style of this kind to turn off', () => {
+    const { root, box } = column();
+    const drawing = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    drawing.style.flexGrow = '1';
+    drawing.getBoundingClientRect = () => new DOMRect(0, 0, 100, 0);
+    box.prepend(drawing);
+    expect(measure(root, box).used).toBe(250);
+  });
+
+  it('puts a scrolled box back where it was, though shorter content moved it', () => {
+    const { root, box, stage } = column();
+    let at = 40;
+    Object.defineProperty(box, 'scrollTop', {
+      configurable: true,
+      get: () => (stage.style.getPropertyValue('flex') === '' ? at : 0),
+      set: (value: number) => {
+        at = value;
+      },
+    });
+    const set = vi.spyOn(stage.style, 'removeProperty').mockImplementation((name) => {
+      // The browser clamps a scroll position past shorter content.
+      at = 0;
+      set.mockRestore();
+      return stage.style.removeProperty(name);
+    });
+    measure(root, box);
+    expect(at).toBe(40);
+  });
+
+  it('is left alone outside a column', () => {
+    const { root, box } = column();
+    box.style.flexDirection = 'row';
+    expect(measure(root, box).used).toBe(600);
   });
 });
 
@@ -231,5 +296,57 @@ describe('content past the edge of a root narrower than its box', () => {
   it('is not one for a part that is wider by its own box, a deliberate bleed', () => {
     const bleed = narrowRoot(130, 'visible', 130);
     expect(bleed.used / bleed.room).toBeLessThan(1);
+  });
+});
+
+describe('the axis that decides', () => {
+  it('is the height where it does not fit, though a wider width uses more of its own room', () => {
+    const root = document.createElement('div');
+    const box = document.createElement('div');
+    root.innerHTML = '<div></div>';
+    box.append(root);
+    document.body.append(box);
+    size(box, 'clientHeight', 400);
+    Object.defineProperty(box, 'clientWidth', { value: 1282 });
+    const part = root.firstElementChild as HTMLElement;
+    // Half a pixel short of the box's height, a pixel past its width: only the width still fits.
+    part.getBoundingClientRect = () => new DOMRect(0, 0, 1283, 399.5);
+    expect(measure(root, box)).toEqual({ used: 399.5, room: 400 });
+    // With the height a pixel under its box, the width is the tighter one and still fits.
+    part.getBoundingClientRect = () => new DOMRect(0, 0, 1283, 398);
+    expect(measure(root, box)).toEqual({ used: 1283, room: 1283, wide: true });
+    box.remove();
+  });
+});
+
+// Since v0.64.0 the docked screen's content box scrolls and is what a screen in it is fitted to.
+describe('a box that scrolls and is fitted to', () => {
+  function scrolling(): { root: HTMLElement; box: HTMLElement } {
+    const box = document.createElement('div');
+    box.style.overflowY = 'auto';
+    box.innerHTML = '<div><p>words</p></div>';
+    document.body.append(box);
+    const root = box.firstElementChild as HTMLElement;
+    return { root, box };
+  }
+
+  it('has its "More below" strip as room too: it goes once the content fits', () => {
+    const { root, box } = scrolling();
+    box.style.setProperty('--sk-scroll-fade-height', '22px');
+    size(box, 'clientHeight', 178);
+    expect(measure(root, box).room).toBe(178);
+    box.dataset['skScrolls'] = 'true';
+    expect(measure(root, box).room).toBe(200);
+  });
+
+  it('counts what grows in it, though it scrolls; a part that scrolls holds its own', () => {
+    const { root, box } = scrolling();
+    size(box, 'clientHeight', 200);
+    size(box, 'scrollHeight', 260);
+    expect(spilledOver(root, box)).toBe(59);
+    root.style.overflowY = 'auto';
+    size(root, 'clientHeight', 100);
+    size(root, 'scrollHeight', 900);
+    expect(spilledOver(root, box)).toBe(59);
   });
 });

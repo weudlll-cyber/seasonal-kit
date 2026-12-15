@@ -33,7 +33,7 @@
  *                 changes. No game writes a text cap of its own (K14).
  *                 Since v0.60.0 (K168) `--sk-bar-scale`, max(1, the fit) up to the ceiling, is what
  *                 the kit's bar, game bar and phase ./bar.css grow by above 1: on a fitted root from
- *                 its own `--fit`, on the page from the fit of the screen that fills it
+ *                 its own `--fit`, beside one from the fit of the screen that fills the page
  *                 (`--sk-fit-page`, src/fitPage.ts), since a bar is usually beside the fitted root,
  *                 not in it. A fitted root marked `data-sk-fit="scroll"` (src/fitScroll.ts, the
  *                 last resort at the floor) scrolls as a whole whatever `overflow` a game gave it,
@@ -60,8 +60,9 @@
 }
 
 /* What the bars grow by (since v0.60.0, K168): 1 below a fit of 1, the fit above it, never past the
-   ceiling. On the page from the fit of the screen that fills it, on a fitted root from its own. */
-:root {
+   ceiling. Beside a fitted root from the fit of the screen that fills the page (the bars alone read
+   it, so a change restyles them only, since v0.64.0), inside one from that root's own. */
+:where(.sk-header, .sk-game-bar, .sk-phase-strip):where(:not([data-sk-fit-scale] *)) {
   --sk-bar-scale: min(var(--sk-fit-ceiling), max(1, var(--sk-fit-page, 1)));
 }
 

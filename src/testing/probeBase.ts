@@ -30,13 +30,17 @@ export interface Rect {
 // played match can let the page paint inside a check, and returns what it found (since v0.63.0).
 export type Steps<T> = Generator<undefined, T>;
 
-// A short name for a report: the nearest test id, the tag and its first two classes.
+// A short name for a report: the nearest test id, the tag, its first two classes, its text and, in
+// a list, the place of its row (since v0.64.0): a run is compared by the place, not by who stands there.
 function nameOf(el: Element): string {
   const classes = [...el.classList].slice(0, 2).map((c) => `.${c}`);
   const own = `${el.tagName.toLowerCase()}${classes.join('')}`;
   const id = el.closest('[data-testid]')?.getAttribute('data-testid');
   const text = el.textContent.trim().slice(0, 30);
-  return `${id === undefined || id === null ? '' : `[${id}] `}${own}${text === '' ? '' : ` "${text}"`}`;
+  const row = el.closest('li, tr, [role=row], [role=listitem]');
+  const rows = [...(row?.parentElement?.children ?? [])].filter((c) => c.tagName === row?.tagName);
+  const place = row === null ? '' : ` {row ${String(rows.indexOf(row) + 1)}}`;
+  return `${id === undefined || id === null ? '' : `[${id}] `}${own}${text === '' ? '' : ` "${text}"`}${place}`;
 }
 
 function meet(a: Rect, b: Rect): Rect {
@@ -48,6 +52,28 @@ function meet(a: Rect, b: Rect): Rect {
   };
 }
 
+// Where a box that clips shows its content: inside its borders (its padding box), as a browser clips.
+// The kit's "More below" strip and its whole-row cut are a bottom border (../../css/scroll-box.css),
+// so a row under them is not seen (since v0.64.0).
+function paddingBox(el: Element): Rect {
+  const box = el.getBoundingClientRect();
+  const style = getComputedStyle(el);
+  const u = unit(el);
+  const border = (side: string): number => (Number.parseFloat(side) || 0) * u;
+  return {
+    top: box.top + border(style.borderTopWidth),
+    left: box.left + border(style.borderLeftWidth),
+    bottom: box.bottom - border(style.borderBottomWidth),
+    right: box.right - border(style.borderRightWidth),
+  };
+}
+
+// More than two pixels in both directions in common: fractions and borders touching are none.
+function crosses(one: Rect, two: Rect): boolean {
+  const both = meet(one, two);
+  return both.right - both.left > 2 && both.bottom - both.top > 2;
+}
+
 // What the ancestors let be seen: the scrolling boxes, and the hard clips (hidden or clip).
 function clipsOf(el: Element): { scroll: Rect; hard: Rect; scrolls: boolean } {
   const all = { top: -1e9, left: -1e9, bottom: 1e9, right: 1e9 };
@@ -56,8 +82,8 @@ function clipsOf(el: Element): { scroll: Rect; hard: Rect; scrolls: boolean } {
   for (let a: Element | null = el; a !== null && a !== document.body; a = a.parentElement) {
     const style = getComputedStyle(a);
     const flow = `${style.overflowX} ${style.overflowY}`;
-    if (/auto|scroll/.test(flow)) scroll = meet(scroll, a.getBoundingClientRect());
-    if (/hidden|clip/.test(flow)) hard = meet(hard, a.getBoundingClientRect());
+    if (/auto|scroll/.test(flow)) scroll = meet(scroll, paddingBox(a));
+    if (/hidden|clip/.test(flow)) hard = meet(hard, paddingBox(a));
   }
   return { scroll, hard, scrolls: scroll !== all };
 }
@@ -176,6 +202,8 @@ function drawnBox(el: Element): Rect | null {
 export const BASE = {
   nameOf,
   meet,
+  crosses,
+  paddingBox,
   clipsOf,
   unit,
   shown,

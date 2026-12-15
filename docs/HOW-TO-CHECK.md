@@ -50,6 +50,12 @@ nothing; tests never write the development database (K125). Time: seconds (two f
 Output: one dot per test; a failure prints the test, the expected and the received value. Verified
 2026-12-09. The full run with coverage (`pnpm test`) is GitHub's (`verify`), never local.
 
+When `verify` fails only on the coverage threshold, the log gives the total and not the lines. Find them
+with the tests of the changed files:
+`pnpm exec vitest run <test files> --coverage --coverage.include=<changed source files> --coverage.reporter=json --coverage.reportsDirectory=logs/cov --reporter=dot`,
+then list the zero counts of `b` (branches, with their line in `branchMap`) in
+`logs/cov/coverage-final.json`. Verified 2026-12-14.
+
 **The repo-level tests and the whole-tree lint, once per chain**
 
 Run alone: next to other test files on a busy PC a worker can time out on its start ("Failed to start forks worker") and `tests/command-guard.test.ts` and the font-floor tests in `tests/fit-floors.test.ts` hit their 5 s; that is load, not a failure (run the files again by themselves).
@@ -150,6 +156,40 @@ A second run into the same `SK_PLAY_OUT` compares with the first and fails on NE
 own folder. Two demo matches of the same code differ (Bingo: 27 NEW): judge a NEW finding by what the branch can
 reach, not by its count. Verified 2026-12-14.
 
+**Screens alone, with the branch's probe** (a branch that changes both the screens and `src/testing`): the
+released kit's test tools name findings differently, so compare two tarballs. Side B is `pnpm pack` of the
+branch; side A is that package unpacked, the `dist/` files of the screen change put back from the release tag
+(`git show vX.Y.Z:dist/<file>`), and packed again. Give both runs the same `SK_PLAY_OUT`. A dirty scratch clone's
+build badge says `-dirty`; a game's own check that compares the exact commit needs `SK_BUILD_COMMIT`.
+Verified 2026-12-14.
+
+**What a refit costs** (BACKLOG 158): in a game's scratch clone, a spec of one's own that wraps
+`CSSStyleDeclaration.prototype.setProperty` to set a `performance.mark` at each `--fit` write and at the
+`sk-fit-page` event, and reads a Chrome trace (`browser.startTracing`, `devtools.timeline` and
+`blink.user_timing`): `UpdateLayoutTree` (with its element count), `Layout` and `RunTask` between the marks.
+The task holds the game's own update too. Say N and the machine's CPU load with every number. Verified
+2026-12-14.
+
+**What one style write restyles** (a property on `<html>` against a narrower one): the same trace's
+`UpdateLayoutTree` element count between `console.timeStamp` marks, on a page whose elements use `var()`:
+without it Chrome restyles next to nothing and the write looks free. Verified 2026-12-14.
+
+**After any change to the fit** (its search too): `pnpm exec vitest run src --reporter=dot`, not only the
+fit's own tests (screens in `src/react/` read the scale), and `showcase/testing.spec.ts`, which builds a
+page from a list of `dist/` modules of its own: a new fit module goes on that list. Verified 2026-12-14
+(both were red on GitHub).
+
+**After any change to the dock, the result frame or a scroll box**: the browser files
+`showcase/dockSign`, `resultBox`, `resultColumn`, `scroll-box` and `stopPoints` `.spec.ts`; the result
+guarantees at a 32 px root font fail on a few px that the unit tests cannot see. Do not run Vitest and
+Playwright at the same time here: Vitest's workers time out. Verified 2026-12-14.
+
+**What a painted frame shows** is read in a `ResizeObserver` made anew in each frame's callback
+(`showcase/wholeFirst.spec.ts`): a task queued from the frame can run before anything is painted and
+reports frames nobody saw. **A "ResizeObserver loop" notice** names no element: wrap `ResizeObserver`
+in an init script, keep each observed element's size at its last delivery and print those that differ
+when the error fires. Verified 2026-12-14.
+
 **The three games' sweeps against the kit branch (before a release that changes the fit or the probe; owner decision
 of 2026-12-11)**
 
@@ -172,6 +212,13 @@ differs from the baseline narrowed before calling it a kit cause. A kit finding 
 `e2e/` that prints the element chain (`display`, `height`, `overflow`, `data-sk-fit*`) of the root and counts the
 page's `ResizeObserver` deliveries by the stack that built them (wrap `window.ResizeObserver` in
 `addInitScript`); delete it and the clones afterwards.
+
+**Only the owner's windows, or one screen** (the larger test of a release, K182): in the scratch clone's installed
+`dist/testing/sweep.js`, replace `options.sizes` at the head of `sweep` with the three windows and write a
+`page.screenshot` per look; a `pnpm install --force` after a repack undoes it. A spec outside a game's sweep
+config (Bingo's `testMatch` names `fitAudit.spec` only: "No tests found") needs a scratch config of its own that
+spreads that config and names the spec. A kit package built before the last change still has the old probe:
+repack before reading its findings. Verified 2026-12-15.
 
 **The showcase to look at**
 

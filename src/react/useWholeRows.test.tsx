@@ -25,7 +25,7 @@ beforeEach(() => {
     'ResizeObserver',
     class {
       observe(_: Element, options?: ResizeObserverOptions): void {
-        // Only the whole-rows watcher asks for the box's outer size.
+        // The "More below" marks and the whole-rows watcher each ask for the box's outer size.
         if (options?.box === 'border-box') watched += 1;
       }
       disconnect(): void {
@@ -42,11 +42,12 @@ afterEach(() => {
 describe('useWholeRows', () => {
   it('watches a ScrollBox’s rows with `wholeRows` only, and lets go when the box goes', () => {
     render(<ScrollBox>rows</ScrollBox>);
-    expect(watched).toBe(0);
+    expect(watched).toBe(1);
     cleanup();
+    watched = 0;
     released = 0;
     render(<ScrollBox wholeRows>rows</ScrollBox>);
-    expect(watched).toBe(1);
+    expect(watched).toBe(2);
     cleanup();
     expect(released).toBeGreaterThan(0);
   });

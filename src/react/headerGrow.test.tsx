@@ -56,7 +56,7 @@ const props: AppHeaderProps = {
 const header = (): HTMLElement => screen.getByTestId('app-header');
 const scaleOf = (): string => header().style.getPropertyValue('--sk-bar-scale');
 const page = (fit: string): void => {
-  document.documentElement.style.setProperty('--sk-fit-page', fit);
+  document.documentElement.dataset['skFitPage'] = fit;
   document.documentElement.style.setProperty('--sk-fit-ceiling', '1.5');
 };
 

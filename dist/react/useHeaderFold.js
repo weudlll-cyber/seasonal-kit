@@ -34,7 +34,7 @@
  *                 ../fit.ts watches them.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { rootFontPx, viewWidthPx } from '../viewMarks.js';
+import { rootFontPx, viewWidthPx, watchView } from '../viewMarks.js';
 // A pixel of rounding between a row's bottom and the next item's top is no second row.
 const ROW_SLACK_PX = 1;
 // The step badges the unfolded bar shows, from the most to none (../../css/header.css).
@@ -60,7 +60,8 @@ function askedScale(bar) {
     const read = (el, name) => parseFloat(getComputedStyle(el).getPropertyValue(name)) || 1;
     const root = document.documentElement;
     const fitted = bar.closest('[data-sk-fit-scale]');
-    const own = fitted === null ? read(root, '--sk-fit-page') : read(fitted, '--fit');
+    const page = parseFloat(root.dataset['skFitPage'] ?? '') || 1;
+    const own = fitted === null ? page : read(fitted, '--fit');
     return Math.min(read(root, '--sk-fit-ceiling'), Math.max(1, own));
 }
 // An unfolded header grows with the page's fit (since v0.60.1) only as far as it keeps one row: the
@@ -112,7 +113,7 @@ function decide(bar, foldBelow) {
 const sizeOf = (bar) => [
     window.innerWidth,
     rootFontPx(),
-    getComputedStyle(document.documentElement).getPropertyValue('--sk-fit-page'),
+    document.documentElement.dataset['skFitPage'],
     bar.offsetWidth,
     bar.offsetHeight,
 ].join(' ');
@@ -130,8 +131,8 @@ function useRetry(seen) {
             if (header !== null && sizeOf(header) !== size)
                 retry();
         };
-        window.addEventListener('resize', resized);
-        document.addEventListener('sk-root-font', resized);
+        // A resize, `sk-root-font` and the root font set in the browser (../viewMarks).
+        const unwatch = watchView(resized);
         // The page's fit grows the header's own items (since v0.60.1, ../fitPage).
         document.addEventListener('sk-fit-page', resized);
         const box = seen.current.header;
@@ -147,8 +148,7 @@ function useRetry(seen) {
         });
         return () => {
             live = false;
-            window.removeEventListener('resize', resized);
-            document.removeEventListener('sk-root-font', resized);
+            unwatch();
             document.removeEventListener('sk-fit-page', resized);
             observer?.disconnect();
             fonts?.removeEventListener('loadingdone', retry);

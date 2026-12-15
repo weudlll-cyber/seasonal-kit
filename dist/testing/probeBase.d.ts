@@ -28,6 +28,8 @@ export interface Rect {
 export type Steps<T> = Generator<undefined, T>;
 declare function nameOf(el: Element): string;
 declare function meet(a: Rect, b: Rect): Rect;
+declare function paddingBox(el: Element): Rect;
+declare function crosses(one: Rect, two: Rect): boolean;
 declare function clipsOf(el: Element): {
     scroll: Rect;
     hard: Rect;
@@ -48,6 +50,8 @@ declare function drawnBox(el: Element): Rect | null;
 export declare const BASE: {
     nameOf: typeof nameOf;
     meet: typeof meet;
+    crosses: typeof crosses;
+    paddingBox: typeof paddingBox;
     clipsOf: typeof clipsOf;
     unit: typeof unit;
     shown: typeof shown;

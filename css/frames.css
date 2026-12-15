@@ -8,7 +8,7 @@
  *                 scrolls in (`--sk-result-box`, measured by src/react/useResultBox.ts since v0.52.1, at
  *                 any depth, a game's own landmark between); before the measure, without script and in a
  *                 page that scrolls itself, one screen high under the game's bar (`--sk-result-top`,
- *                 the bar's height and gaps, the game's), the headline at most two lines, the reveal taking the free height,
+ *                 the bar's height and gaps, the game's), the headline whole, the reveal taking the free height,
  *                 the placings beside it on a desktop and under it on a phone; a list game's
  *                 first part as tall as its content, and since v0.47.0 a board game's too where the
  *                 place is narrow for the text's size (200 % text on a phone or a desktop window).
@@ -40,6 +40,9 @@
 /* The thin scrollbar of the reveal and placings boxes, shown only when needed (since v0.53.0, K141). */
 @import './scrollbars.css';
 
+/* "More below" for the reveal and the placings boxes (since v0.64.0). */
+@import './scroll-box.css';
+
 /* The game's bar and gaps above the result, which the game sets on its own root: Mini Games
    computes it (`--result-top`), the default is its fallback. */
 :root {
@@ -52,8 +55,16 @@
   display: grid;
   gap: var(--sk-space-2);
   min-width: 0;
-  overflow-wrap: anywhere;
+  /* A name moves to the next line whole: a word breaks only where it is longer than its line
+     (since v0.64.0, K177; `anywhere` before broke names in two beside other text). */
+  overflow-wrap: break-word;
   container: sk-result / inline-size;
+}
+
+/* A word longer than its line in a row or a table, which `break-word` cannot shrink: the result
+   holding it breaks anywhere (marked by src/react/useLongWords.ts). */
+.sk-result[data-sk-wide] {
+  overflow-wrap: anywhere;
 }
 
 /* Every card of the result looks alike: the first part, the middle card and "more". */
@@ -105,7 +116,7 @@
   grid-area: head;
   display: grid;
   gap: 0.25rem;
-  /* The headline asks how many of its own text's widths the head has (below). */
+  /* The head is as wide as its column, never as its words would have it. */
   container-type: inline-size;
 }
 
@@ -113,9 +124,9 @@
   margin: 0;
 }
 
-/* The headline at about half the page title's size, at most two lines (balanced). The line
-   height is the frame's own: the clamp cuts at the box's edge, and a game's tighter one cut the
-   descenders (since v0.33.0, Bingo). */
+/* The headline at about half the page title's size, balanced, and always whole (since v0.64.0: held
+   to two lines, it hid a name that stood after a long sentence, K177). The line height is the
+   frame's own (since v0.33.0, Bingo). */
 .sk-result-head > :is(h1, h2, h3, h4, h5, h6):first-child {
   margin: 0;
   /* Never grown past its own size with the fit (since v0.58.0, K158): only shrunk. */
@@ -128,20 +139,6 @@
   );
   line-height: 1.3;
   text-wrap: balance;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* Large text in a narrow head (200 % on a phone; never at 100 % on a 320 px one): the headline
-   shows whole, as two lines would cut its sentence (since v0.36.0, Mini Games). */
-@container (max-width: 16rem) {
-  .sk-result-head > :is(h1, h2, h3, h4, h5, h6):first-child {
-    display: block;
-    -webkit-line-clamp: none;
-    overflow: visible;
-  }
 }
 
 .sk-result-reveal {
@@ -188,6 +185,13 @@
   grid-template-rows: auto auto;
 }
 
+/* A board game's first part keeps its height, so placings higher than it scroll in their box,
+   with "More below", and no row is cut at its edge (since v0.64.0). */
+:where(html[data-sk-two-columns]) .sk-result[data-sk-layout='board'] .sk-result-places {
+  min-height: 0;
+  overflow-y: auto;
+}
+
 :where(html[data-sk-two-columns]) .sk-result-head {
   grid-template-columns: minmax(0, 1fr) auto;
 }
@@ -218,10 +222,11 @@
   min-height: 0;
 }
 
-/* The first part takes the height; what follows scrolls inside, never behind the chat. */
+/* The first part takes the height; what follows runs on below it, and the content's box scrolls
+   it, with the kit's "More below" (./dock.css; the frame itself scrolled up to v0.63.x, with no
+   sign that the page goes on). */
 .sk-docked-main > .sk-result {
   grid-template-rows: minmax(0, 1fr);
-  overflow-y: auto;
 }
 
 .sk-docked-main > .sk-result > .sk-result-first {

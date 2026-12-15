@@ -18,8 +18,12 @@ async function badgeOf(page) {
     const content = await page.evaluate((name) => document.querySelector(`meta[name="${name}"]`)?.getAttribute('content') ?? null, BUILD_META);
     return content === null ? null : JSON.parse(content);
 }
-// The badge's commit is a short form of the whole one.
-const same = (badge, whole) => badge.length >= 7 && whole.startsWith(badge);
+// The badge's commit is a short form of the whole one. A dirty working tree's mark (`-dirty`, the
+// kit's `buildStamp`) is no other commit: it is said, and the run goes on.
+const same = (badge, whole) => {
+    const commit = badge.replace(/-dirty$/, '');
+    return commit.length >= 7 && whole.startsWith(commit);
+};
 export async function checkServerBuild(page, expected) {
     const badge = await badgeOf(page);
     const under = `${expected.game} · ${expected.commit.slice(0, 7)}`;
@@ -30,5 +34,8 @@ export async function checkServerBuild(page, expected) {
     }
     if (badge.game !== expected.game || !same(badge.commit, expected.commit)) {
         throw new Error(`the server serves ${badge.game} · ${badge.commit}, under test is ${under}: another server is on this port, or it runs an older build. Nothing was measured.`);
+    }
+    if (badge.commit.endsWith('-dirty')) {
+        process.stdout.write(`the server runs a working tree with uncommitted changes: ${badge.commit}\n`);
     }
 }

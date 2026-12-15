@@ -37,49 +37,20 @@
  *                 A box that is laid out with no height while content stands in it is `collapsed`: it takes
  *                 no room and decides, so nothing fits in it (Mini Games' scene object at 32 px).
  *                 Used by ./fitSettle `settle`.
+ *                 Since v0.64.0 a part that grows into the room a flex column leaves (`flex-grow`) is read
+ *                 without that growth, wherever it stands: above another part it is never at the box's
+ *                 edge, and its growth counted as content (Cases' organiser's stage, held at the floor).
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (the height, moved here
  *                 from ./fit in v0.58.0); the width is new (Bingo wish 2, 2026-12-09).
  */
-// The pixel a fit keeps back for rounding (K168): a box's size is a whole number of CSS px where
-// its layout is a fraction (a browser zoom, a display scale of 150 %), and so is the content's, so
-// content fits a box when it is at least this much less than it (./fit `fitsIn`).
+import { hidden, HIDDEN_OVER_PX, naturalBottom, ungrow, visuallyHidden } from './fitParts.js';
+import { stripShown } from './scrollMore.js';
+// The pixel of rounding (K168): a box's size is a whole number of CSS px where its layout is a
+// fraction (a browser zoom, a display scale of 150 %), and so is the content's. `limitOf` says which
+// way it goes on each axis: a height must stay this far under the box, so nothing is a pixel over; a
+// width may stand this far past it (since v0.64.0), since no smaller scale moves a column that ends
+// a fraction past an edge.
 export const ROUNDING_PX = 1;
-// What a clipping box may hide before it counts. scrollHeight is rounded to whole pixels and
-// clientHeight down, so 1 px is rounding, not hidden content.
-const HIDDEN_OVER_PX = 1;
-// Whether a box is there for screen readers only, by the usual pattern (`.sk-visually-hidden`,
-// ../css/shell.css): a box a pixel high and wide that clips, by its overflow or its `clip-path`.
-// It hides its content on purpose. A larger box that is clipped away, an entrance about to wipe in,
-// say, still takes its room.
-function visuallyHidden(e) {
-    if (e.clientWidth > 1 || e.clientHeight > 1)
-        return false;
-    const { overflowY, clipPath } = getComputedStyle(e);
-    return overflowY !== 'visible' || clipPath.startsWith('inset(');
-}
-// Whether the element, or a box around it up to the part, is such a box.
-function onPurpose(e, part) {
-    for (let a = e; a !== null; a = a === part ? null : a.parentElement) {
-        if (visuallyHidden(a))
-            return true;
-    }
-    return false;
-}
-// What a fixed part holds beyond its own box: the most any box in it (itself included) that
-// clips has hidden, text for screen readers apart. A box that scrolls by design (overflow auto or
-// scroll, with a limit of its own, a max-height in % say) counts by its own box: what is in it is
-// reached by scrolling, so it is not hidden (since v0.60.3, K168).
-function hidden(part) {
-    let most = 0;
-    for (const e of [part, ...part.querySelectorAll('*')]) {
-        const over = e.scrollHeight - e.clientHeight;
-        if (over <= HIDDEN_OVER_PX || !/hidden|clip/.test(getComputedStyle(e).overflowY))
-            continue;
-        if (!onPurpose(e, part))
-            most = Math.max(most, over);
-    }
-    return most;
-}
 // How far a part reaches to the right: its own box, and what spills out of it visibly (a card
 // wider than its parent). A part that scrolls sideways by design is its own box.
 function reach(part, right, left) {
@@ -105,55 +76,11 @@ function pastRoot(root, box, spilled, near) {
     // A root with no width (not laid out) is no measure.
     if (width <= 0 || spilled - right <= ROUNDING_PX)
         return null;
-    return { used: spilled - near, room: right - near + ROUNDING_PX };
+    return { used: spilled - near, room: right - near + ROUNDING_PX, wide: true };
 }
 // How far past the content's bottom edge a part may end and still be taken as flush with it: the
 // box's height is a whole number where the layout's is a fraction (a zoom, a display scale of 150 %).
 const FLUSH_PX = 0.5;
-// What turns a part's stretch off: its own height, a flex grow and a grid's or flex's stretch.
-const UNSTRETCH = [
-    ['height', 'auto'],
-    ['min-height', '0'],
-    ['flex', 'none'],
-    ['align-self', 'start'],
-];
-// The height of an element with nothing in it is the one it is given (Mini Games' least row of a list,
-// since v0.63.0, BACKLOG 170): only what a layout stretches it with is turned off. Not so a height in %,
-// which is the box's own (a canvas filling it). A browser that cannot say (no `computedStyleMap`,
-// Firefox) measures as before: a % height there must not be taken for the part's own.
-const ownHeight = (part) => {
-    const styles = part
-        .computedStyleMap;
-    if (part.childNodes.length > 0 || styles === undefined)
-        return false;
-    return !String(styles.call(part).get('height')).includes('%');
-};
-const UNGROW = UNSTRETCH.filter(([name]) => name === 'flex' || name === 'align-self');
-// How far an element reaches down at the height its content needs, as it would be were it not
-// stretched or squeezed by the layout it is in: its stretch, height and flex turned off for the
-// measure, the style it was given put back at once.
-function naturalBottom(part, top) {
-    const { style } = part;
-    const off = ownHeight(part) ? UNGROW : UNSTRETCH;
-    const kept = off.map(([name]) => [
-        name,
-        style.getPropertyValue(name),
-        style.getPropertyPriority(name),
-    ]);
-    for (const [name, value] of off)
-        style.setProperty(name, value, 'important');
-    try {
-        return top + part.getBoundingClientRect().height + hidden(part);
-    }
-    finally {
-        for (const [name, value, priority] of kept) {
-            if (value === '')
-                style.removeProperty(name);
-            else
-                style.setProperty(name, value, priority);
-        }
-    }
-}
 // How far a part reaches down: its bottom and what a clipping box in it has hidden. A part that
 // ends flush with the box's bottom edge is measured at its natural height (v0.60.2, K168).
 function reachDown(part, r, edge) {
@@ -164,9 +91,35 @@ function reachDown(part, r, edge) {
     }
     return naturalBottom(part, r.top);
 }
-// The share of its room a measurement uses; an axis with no room never decides, but a box that has
-// collapsed around content decides: nothing fits in it.
-const share = (f) => f.room > 0 ? f.used / f.room : f.collapsed === true ? Number.POSITIVE_INFINITY : -1;
+// The screen's fixed parts: the marked ones, else every child that is not for screen readers only
+// (a label beside the parts takes no room).
+function partsOf(root) {
+    const marked = root.querySelectorAll('[data-sk-fit-fixed]');
+    return marked.length > 0 ? [...marked] : [...root.children].filter((c) => !visuallyHidden(c));
+}
+// How much the box, the root and its parts hold past their own sizes, in px: what grows when a
+// content grows in a box that keeps its size. A root or part that scrolls by design holds what it
+// holds; the box is the fit's room, so what grows in it counts though it scrolls (since v0.64.0).
+export function spilledOver(root, box) {
+    let over = 0;
+    for (const e of new Set([box, root, ...partsOf(root)])) {
+        if (e !== box && /auto|scroll/.test(getComputedStyle(e).overflowY))
+            continue;
+        over += Math.max(0, e.scrollHeight - e.clientHeight - HIDDEN_OVER_PX);
+        over += Math.max(0, e.scrollWidth - e.clientWidth - HIDDEN_OVER_PX);
+    }
+    return over;
+}
+// The most a measurement may use and still fit.
+export const limitOf = ({ room, wide }) => Math.max(wide === true ? room : room - ROUNDING_PX, 0);
+// The share of that a measurement uses (over 1 does not fit, so the axis with the larger share
+// decides for both); an axis with no room never decides, but a box that has collapsed around content
+// decides: nothing fits in it.
+const share = (f) => {
+    if (f.room > 0)
+        return f.used / Math.max(limitOf(f), Number.MIN_VALUE);
+    return f.collapsed === true ? Number.POSITIVE_INFINITY : -1;
+};
 // The measurement that decides: `other` where it uses more of its room.
 const tighter = (one, other) => other !== null && share(other) > share(one) ? other : one;
 // A box that is on the page and has no height (a grid row squeezed to 0, a flex item shrunk away),
@@ -187,9 +140,17 @@ function after(style, side) {
 // How far the fixed parts reach in the box's content, from its top and left edge, and the box's
 // room: on the tighter axis.
 export function measure(root, box) {
-    const marked = root.querySelectorAll('[data-sk-fit-fixed]');
-    // A label for screen readers beside the parts takes no room either.
-    const parts = marked.length > 0 ? [...marked] : [...root.children].filter((c) => !visuallyHidden(c));
+    const parts = partsOf(root);
+    const restore = ungrow(parts, box);
+    try {
+        return reading(root, box, parts);
+    }
+    finally {
+        restore();
+    }
+}
+// The reading itself, of parts no layout growth stands in.
+function reading(root, box, parts) {
     const b = box.getBoundingClientRect();
     const top = b.top + box.clientTop - box.scrollTop;
     const left = b.left + box.clientLeft - box.scrollLeft;
@@ -209,7 +170,8 @@ export function measure(root, box) {
     }
     // A root whose layout squeezes its parts under a height it is given (a grid of `auto` beside `1fr`)
     // shows them over one another and counts them as fitting: at its natural height they stack (v0.60.3).
-    let room = box.clientHeight;
+    // A scrolling box's "More below" strip is room too: it goes once the content fits (./scrollMore).
+    let room = box.clientHeight + stripShown(box);
     if (box !== root) {
         const r = root.getBoundingClientRect();
         const natural = naturalBottom(root, r.top);
@@ -223,9 +185,10 @@ export function measure(root, box) {
         ? { used: Math.max(y.high - y.low + tail, box.scrollHeight), room: 0, collapsed: true }
         : { used: y.high - y.low + tail, room };
     const wide = {
+        wide: true,
         used: y.far - y.near + (parseFloat(style.paddingRight) || 0) + after(own, 'Right'),
-        // A block fills the box's width exactly, which is no overflow: the pixel kept back for rounding
-        // is given back on this axis (a width is never squeezed by shrinking a block).
+        // A block fills the box's width exactly, and a column may end a fraction past it: neither is an
+        // overflow.
         room: box.clientWidth > 0 ? box.clientWidth + ROUNDING_PX : 0,
     };
     return tighter(tighter(tall, wide), pastRoot(root, box, y.spilled, y.near));

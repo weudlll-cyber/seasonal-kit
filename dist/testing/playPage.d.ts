@@ -3,8 +3,8 @@
  * @brief  The report of a played match (K172): one self-contained picture page and a short summary.
  *
  * Responsibility: `playPage(game, record)` is one HTML document with every picture inside it: the
- *                 findings first (time, role, window, what, picture; those seen at rest before those
- *                 seen only while something moved), then the phase pictures grouped by phase, role
+ *                 findings first (time, role, window, what, picture): those seen at rest and, in a
+ *                 list of their own, those seen only while something moved; then the phase pictures grouped by phase, role
  *                 and window with their frame sequences, all at full size. `playSummary(game,
  *                 record)` is the Markdown of the findings per window and the probe's cost, for a
  *                 run page. Every text from the game is escaped.

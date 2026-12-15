@@ -42,7 +42,9 @@ beforeEach(() => {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function rect(
     this: Element,
   ) {
-    return { top: number(this, 'data-top') } as DOMRect;
+    const top = number(this, 'data-top');
+    const height = number(this, 'data-tall');
+    return { top, height, bottom: top + height } as DOMRect;
   });
   // The box scrolls where the data says so; the padding below it is data too.
   vi.spyOn(window, 'getComputedStyle').mockImplementation(
@@ -50,7 +52,11 @@ beforeEach(() => {
       ({
         overflowY: el.hasAttribute('data-scrolls') ? 'auto' : 'visible',
         paddingBottom: `${String(number(el, 'data-padding'))}px`,
-      }) as CSSStyleDeclaration,
+        marginBottom: `${String(number(el, 'data-margin'))}px`,
+        borderBottomWidth: `${String(number(el, 'data-border'))}px`,
+        position: el.getAttribute('data-position') ?? 'static',
+        getPropertyValue: () => '22px',
+      }) as unknown as CSSStyleDeclaration,
   );
 });
 
@@ -187,5 +193,53 @@ describe('useResultBox, when the box or the part goes', () => {
       </div>,
     );
     expect(value()).toBe('');
+  });
+});
+
+describe('useResultBox, what else is in the box (v0.64.0)', () => {
+  it('takes off what the part’s wrappers add under it', () => {
+    render(
+      <div data-scrolls="" data-height="500" data-top="0">
+        <main data-padding="8" data-border="1">
+          <Part />
+        </main>
+      </div>,
+    );
+    // 500 - 40 - (8 + 1)
+    expect(value()).toBe('451px');
+  });
+
+  it('leaves room for "More below" where something follows the part, shown or not', () => {
+    render(
+      <div className="sk-scroll-box" data-scrolls="" data-height="500" data-top="0">
+        <Part />
+        <p data-top="600" data-tall="30">
+          more
+        </p>
+      </div>,
+    );
+    expect(value()).toBe('438px');
+    // The strip comes: the box's inside is 22 px lower, the answer is the same.
+    const box = document.querySelector<HTMLElement>('.sk-scroll-box');
+    box?.setAttribute('data-height', '478');
+    if (box !== null) box.dataset['skScrolls'] = 'true';
+    sizes.fire();
+    expect(value()).toBe('438px');
+  });
+
+  it.each([
+    ['lies over the box', { 'data-position': 'absolute', 'data-top': '600', 'data-tall': '30' }],
+    ['stands beside the part', { 'data-top': '40', 'data-tall': '30' }],
+    ['takes no height', { 'data-top': '600' }],
+  ])('leaves no room for a strip for what %s', (_, attributes) => {
+    render(
+      <div className="sk-scroll-box" data-scrolls="" data-height="500" data-top="0">
+        <Part />
+        <p {...attributes}>aside</p>
+      </div>,
+    );
+    part().setAttribute('data-tall', '100');
+    sizes.fire();
+    expect(value()).toBe('460px');
   });
 });

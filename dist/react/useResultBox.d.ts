@@ -6,7 +6,9 @@
  *                 scrolls vertically (`overflow-y` auto or scroll; the page itself is none) at any
  *                 depth, with any landmark between (a game's own `<main>`), and sets
  *                 `--sk-result-box` on the first part: that box's client height less where the
- *                 first part starts in it (a bar above it, padding) and the box's bottom padding.
+ *                 first part starts in it (a bar above it, padding), the box's bottom padding and,
+ *                 since v0.64.0, what the part's wrappers add under it and the "More below" strip
+ *                 where something follows the part.
  *                 css/frames.css uses it as the first part's height. Before the measure, without
  *                 script, in the page, or where no height can be taken, the property is absent and
  *                 the CSS keeps `100dvh - var(--sk-result-top)` as before. It measures again when

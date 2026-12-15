@@ -183,6 +183,19 @@ describe('what is not visible', () => {
   });
 });
 
+describe('a row the kit’s whole-row cut holds back', () => {
+  // A list box 60 px high that does not scroll: its last 30 px are the cut, the box's bottom border.
+  const list = (cut: string): string =>
+    `<ol style="overflow: hidden; border-bottom: 30px solid; ${cut}" data-box="0 0 90 60">` +
+    '<li data-box="0 0 90 30" data-text="0 5 80 20">shown</li>' +
+    '<li data-box="0 30 90 30" data-text="0 35 80 30">held</li></ol>';
+
+  it('is not cut text; under a border without that cut it is', () => {
+    expect(look(list('--sk-scroll-cut: 30px')).cut).toEqual([]);
+    expect(look(list('')).cut).toEqual(['li "held" {row 2} (not visible)']);
+  });
+});
+
 describe('a dense list', () => {
   const link = (y: number, height = 24): string =>
     `<li><a href="#p" style="display: block" data-box="0 ${String(y)} 80 ${String(height)}">p</a></li>`;
@@ -197,16 +210,16 @@ describe('a dense list', () => {
   it('names the missing stylesheet where the list has none', () => {
     const rows = link(0, 20);
     expect(look(`<ol class="sk-dense-list">${rows}</ol>`).smallTargets).toEqual([
-      'a "p" 80x20 (.sk-dense-list has no style here: load @seasonal/kit/components.css)',
+      'a "p" {row 1} 80x20 (.sk-dense-list has no style here: load @seasonal/kit/components.css)',
     ]);
     const styled = `<ol class="sk-dense-list" style="--sk-dense-list: 1">${rows}</ol>`;
-    expect(look(styled).smallTargets).toEqual(['a "p" 80x20']);
+    expect(look(styled).smallTargets).toEqual(['a "p" {row 1} 80x20']);
   });
 
   it('passes a button of 24 px there, and reports it outside such a list', () => {
     const button = '<li><button data-box="0 0 80 24">b</button></li>';
     expect(small(`<ol class="sk-dense-list">${button}</ol>`)).toBe(0);
-    expect(look(`<ol>${button}</ol>`).smallTargets).toEqual(['button "b" 80x24']);
+    expect(look(`<ol>${button}</ol>`).smallTargets).toEqual(['button "b" {row 1} 80x24']);
   });
 
   it('counts no neighbour that is scrolled out of view', () => {
@@ -249,7 +262,7 @@ describe('a control at a scroll edge', () => {
   it('is judged where it is whole', () => {
     expect(look(list(link(0, 20))).smallTargets).toHaveLength(1);
     expect(look(list(link(16, 24))).smallTargets).toEqual([
-      'a "p" 80x24 (.sk-dense-list has no style here: load @seasonal/kit/components.css)',
+      'a "p" {row 1} 80x24 (.sk-dense-list has no style here: load @seasonal/kit/components.css)',
     ]);
   });
 

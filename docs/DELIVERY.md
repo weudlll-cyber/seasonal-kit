@@ -1407,6 +1407,22 @@ Bingo: the arena and the host console took different values in the two runs (are
 0.66-1.25 at 1279 x 663, 0.66-1.29 against 0.60-1.25 at 1280 x 630), with no box over in any of them; the states
 differ, so they are not compared.
 
+## v0.64.0 for the games (2026-12-15, K180 to K182)
+
+The games adopt **v0.64.0 in place of v0.63.2**. `"seasonalKit"`, `buildStamp` and `--port` stay as below.
+
+**A game's first comparison shows new findings from new checks.** The probe now reports `coveredParts`,
+`emptyPanels` and `twinRows`, lists findings taken while something moved apart, and keys a list's finding by
+its row's place: the first run of sk-play or the sweep after adopting can show findings, NEW ones too, that
+come from the checks and not from the game's changes. Judge each by its picture; a meant overlap is declared.
+
+What a game may remove: its own `sk-scroll-box`, `useScrollHint` or `overflow-y` on `.sk-docked-main`, and an
+`overflow-wrap` override of the result's names. `--sk-bar-scale` is defined on the kit's bars only.
+
+No match was played for this release (K182): each screen it touches was opened directly in Bingo (`fix/kit-0.57.1`
+2f08e47), Mini Games (`fix/scene-faults` e191f43f) and Cases (`kit/v0.44-adoption` 97ade9e), at 1280 x 630 and
+1279 x 663 @ 1.5 and 390 x 844, and its picture read.
+
 ## v0.63.2 for the games (2026-12-14, K178, K179)
 
 The games adopt **v0.63.2 in place of v0.63.1**. What a game sets for sk-play and sk-compare is in the
@@ -1456,6 +1472,15 @@ The NEW findings, by cause:
   run had no pause, and whose fault it is was not analysed.
 - **Mini Games, 2** (Safecracker: the player's round view scrolls in a 6-digit round): not from the branch. The
   v0.63.0 run has the same two findings for the host and the watching player.
+
+## v0.64.0, with pnpm and npm (2026-12-15, the release's own branch)
+
+Two scratch consumers outside every repository, one with pnpm 12.29.0 and one with npm 11.19.0, both with
+`ignore-scripts=true`, installed the branch's commit `f4d6dc8` (K171: before the merge) with react,
+`@playwright/test` and vite from their ranges (npm: no `ERESOLVE`). In both: a strict `tsc` typecheck of the
+three new probe lists (`Probe['coveredParts']`, `emptyPanels`, `twinRows`) and of `buildStamp` passed, and a
+script found version 0.64.0 and `buildStamp` marking a dirty working tree `-dirty`. Both passed (on Windows)
+and were deleted afterwards. In place of a played match (K182): the games' screens opened directly, above.
 
 ## v0.63.2, with pnpm and npm (2026-12-14, the release's own branch)
 

@@ -3,7 +3,7 @@
  * @brief  The frame "the result": a first part one screen high, filled by the game, and what
  *         follows below.
  *
- * Responsibility: the first part holds the headline (at most two lines), the game's lines
+ * Responsibility: the first part holds the headline (whole, however long), the game's lines
  *                 under it (the margin, the closest miss), its proof's disclosure beside them on
  *                 a desktop, the game's reveal taking the free height, and the game's placings
  *                 (Mini Games' table, Bingo's podium) beside the reveal on a desktop and under
@@ -14,6 +14,8 @@
  *                 height (standings, team result). A game whose web fonts load late passes
  *                 `fit={{ afterFonts: true }}` (v0.18.0, as StartCard's, K48) to fit again once
  *                 they have loaded; it matters where the frame is `fitted`.
+ *                 Both boxes say "More below" while more lies under their edge and show whole
+ *                 list rows (since v0.64.0; ../scrollMore, ../wholeRows).
  *                 The reveal box scrolls where the screen is low; since v0.48.1 it is then a Tab
  *                 stop and a `role="region"` named by `revealLabel` (./useScrollTabStop). Where
  *                 the result is narrower than 42 rem on a desktop window (large text), head,
@@ -45,8 +47,11 @@
 import { useCallback, type ReactElement, type ReactNode } from 'react';
 
 import type { FitGame, FitOptions } from '../fit.js';
+import { watchMore } from '../scrollMore.js';
+import { watchWholeRows } from '../wholeRows.js';
 import { useViewMarks } from './dockSight.js';
 import { useFitScale } from './useFitScale.js';
+import { useLongWords } from './useLongWords.js';
 import { usePlacingsFloor } from './usePlacingsFloor.js';
 import { useResultBox } from './useResultBox.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
@@ -98,14 +103,31 @@ export interface ResultFrameProps {
 const HEADINGS = { 2: 'h2', 3: 'h3', 4: 'h4', 5: 'h5', 6: 'h6' } as const;
 
 // The reveal box scrolls where it is low (css/frames.css): then it is a Tab stop and a named
-// region, and is neither where its content fits (since v0.48.1, SC-N17).
+// region, and is neither where its content fits (since v0.48.1, SC-N17). While more lies below
+// its edge it says "More below" (since v0.64.0), as the placings box does.
 function RevealBox(p: {
   readonly label: string | undefined;
   readonly children: ReactNode;
 }): ReactElement {
   const stop = useScrollTabStop(undefined, p.label ?? 'The reveal');
+  const both = useCallback(
+    (box: HTMLDivElement | null) => {
+      if (box === null) return undefined;
+      const stops = stop(box);
+      // Deep: the game's one child keeps the box's height while what is in it grows.
+      const unsigned = watchMore(box, undefined, true);
+      // A list in the reveal (a grid of cases) shows whole rows; a picture is left as it is.
+      const uncut = watchWholeRows(box, true);
+      return () => {
+        stops?.();
+        unsigned();
+        uncut();
+      };
+    },
+    [stop],
+  );
   return (
-    <div className="sk-result-reveal" ref={stop}>
+    <div className="sk-result-reveal sk-scroll-box" ref={both}>
       {p.children}
     </div>
   );
@@ -120,20 +142,25 @@ function PlacingsBox(p: {
   const stop = useScrollTabStop(undefined, 'The placings');
   // Its least height is its first three rows as they are (since v0.50.1, K138).
   const floor = usePlacingsFloor(p.rows);
-  // One ref for both, so React does not watch the box again at every render.
+  // One ref for all, so React does not watch the box again at every render.
   const both = useCallback(
     (box: HTMLDivElement | null) => {
+      if (box === null) return undefined;
       const stops = stop(box);
       const floors = floor(box);
+      const unsigned = watchMore(box, undefined, true);
+      const uncut = watchWholeRows(box, true);
       return () => {
         stops?.();
         floors?.();
+        unsigned();
+        uncut();
       };
     },
     [stop, floor],
   );
   return (
-    <div className="sk-result-places" ref={both}>
+    <div className="sk-result-places sk-scroll-box" ref={both}>
       {p.children}
     </div>
   );
@@ -156,17 +183,22 @@ export function ResultFrame(p: ResultFrameProps): ReactElement {
   const fit = useFitScale<HTMLElement>(p.game, p.signature, false, p.fit);
   // The first part is as high as the box the result scrolls in (since v0.52.1, K138).
   const box = useResultBox();
+  const words = useLongWords();
+  const fitted = p.fitted === true;
+  // The fit's ref where the frame is fitted, and the long-word watch: one function between renders.
+  const root = useCallback(
+    (result: HTMLElement | null) => {
+      if (fitted) fit.current = result;
+      return words(result);
+    },
+    [fit, fitted, words],
+  );
   // A page's headline is its h1; a panel's sits at the level the game gives it.
   const Heading = p.panel === undefined ? 'h1' : HEADINGS[p.panel.level];
   // No reveal to show: its box is not rendered, so the first part has no empty column.
   const hasReveal = p.reveal !== undefined && p.reveal !== null;
   return (
-    <section
-      ref={p.fitted === true ? fit : undefined}
-      className="sk-result"
-      {...variants(p, hasReveal)}
-      data-testid="result"
-    >
+    <section ref={root} className="sk-result" {...variants(p, hasReveal)} data-testid="result">
       <div className="sk-result-first" ref={box} data-sk-fit-fixed="" data-testid="result-first">
         <header className="sk-result-head">
           <Heading>{p.headline}</Heading>

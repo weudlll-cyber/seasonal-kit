@@ -7,6 +7,88 @@ applies it.
 
 ## [Unreleased]
 
+## [0.64.0] - 2026-12-15
+
+A game adopts this version in place of v0.63.2 (docs/DELIVERY.md "v0.64.0 for the games"). The probe has
+new checks, so a game's first comparison after adopting also shows findings of those checks.
+
+### Added
+
+- **The probe reports three more faults** (sweep and played match): `coveredParts`, an opaque part
+  lying over text or a control; `emptyPanels`, a panel that shows its heading and controls but no
+  rows or content; `twinRows`, a list row seen both in the list and pinned.
+- `buildStamp` marks a working tree with uncommitted changes (`-dirty`).
+
+### Changed
+
+- **A played match's findings while something moved are a class of their own** (`data-sk-motion`, or an
+  animation that ends): listed apart in the page and in `compare.md`, each with its picture, with
+  their own NEW / GONE / STAYED. A NEW one still fails the run.
+- The comparison keys a finding in a list by the row's place, not by the name a test id carries; the
+  probe's element names say the row (`{row 3}`).
+- **A screen fitted again is measured, not restyled** (K180): the search starts at the last scale, and
+  where nothing on the screen became smaller and it still fits, nothing is written and no frame is
+  lost. A new screen starts at the predicted scale. The scale at rest is the same as before.
+- `--sk-fit-page` on `<html>` is `max(1, scale)`, written only where it changes, and is not taken off
+  between two fits of one screen: a refit no longer restyles the whole page at every step.
+- Content that grows past its box while the box keeps its size (a later badge, a longer name,
+  another digit) is fitted again.
+
+### Fixed
+
+- A width a fraction of a pixel past its box no longer shrinks a screen: the fit's width check takes
+  the same 1 px rounding its height check does (a Bingo classic result at 1279x663 was drawn at the
+  floor, 0.61, for a column ending 0.28 px past the edge). A width more than 1 px over still shrinks,
+  and the height is judged as before, even where the width uses more of its room.
+- The probe clips at a box's padding box, as a browser does: a row under the "More below" strip or
+  the whole-row cut is no longer counted as seen ("the same row twice" with one row in sight) or as
+  cut text.
+- The probe no longer calls a panel empty whose rows a box around it has scrolled out of view.
+- **Above the dock nothing is cut without being told.** The docked screen's content box is the one
+  box that scrolls there, in both layouts, and says "More below" (`dock.css` brings
+  `scroll-box.css`): a phone's scrolled unmarked, a desktop's ran behind the strip. The result frame
+  inside it no longer scrolls on its own, and its reveal and placings boxes say "More below" too and
+  show whole list rows (`frames.css` brings `scroll-box.css`).
+- A screen fitted inside the docked screen is fitted to the box above the dock, not to the page.
+- The result's first part takes off what a game's wrapper adds under it: a result that fits no
+  longer scrolls by those few px. In the wide board layout the placings scroll where they are higher
+  than the part, instead of being cut.
+
+- **A whole-row box is whole from its first painted frame.** The sign, the cut and the fit act in
+  one step before the paint (`src/refit.ts`): up to v0.63.x each waited for its own frame, so the
+  first one showed half a line under "More below".
+
+- **A name in a result is no longer broken in two beside other text.** The result wraps at spaces;
+  only where a single word is longer than its line does it break inside it (`break-word`, with
+  `data-sk-wide` as the fallback for flex rows and tables; K177). A game's own
+  `overflow-wrap` override of this may go.
+- **A part that grows into free room no longer shrinks the screen.** A flexible stage with a bar below
+  it was counted at its grown height, so the screen never fitted and stood at the floor scale (Cases'
+  organiser drew a smaller stage than the players). Growth in a flex column is now left out of the
+  measure; a least height stays. A part that is or holds a scrolling box counts as before.
+- **A fit that tries a scale above 1 no longer restyles the whole page** (BACKLOG 158). The page's
+  fit was a custom property on `<html>`, so every element heard each scale tried. It is now in one
+  rule for the kit's bars (`.sk-header`, `.sk-game-bar`, `.sk-phase-strip`) and, for scripts, in
+  `data-sk-fit-page` on `<html>`. `--sk-bar-scale` is defined on those bars, no longer on `:root`.
+- **A name after a long sentence in a result headline is seen** (BACKLOG 172, K177). The headline is
+  no longer held to two lines: it shows whole, and the screen is fitted around it. A headline that
+  took two lines or fewer looks as before.
+- **The open chat stays on the screen where very little is left above the keyboard** (audit F4). The
+  sheet keeps its least height; where the room above the bar is smaller, it now lies over the bar
+  instead of reaching past the top of the screen.
+- **A change of the browser's font size reaches the whole kit** (audit F8). The reserved space for
+  the chat to come, the call slot's low form and the header's fold heard a resize only; they now
+  follow the same notice as the page's marks.
+- **A fit is no longer stale after a window resize** (BACKLOG 161). The screen was fitted before the
+  game had rendered its layout for the new window, and smaller content in a box of the same size asked
+  for nothing. A fit for a resize, a font or a view now looks once more 300 ms later.
+
+### Migration, per game
+
+- **Bingo, Mini Games, Cases:** a game that gives `.sk-docked-main` the class `sk-scroll-box`,
+  `useScrollHint` or an `overflow-y` of its own may drop them. A game that reads `--sk-bar-scale`
+  outside `.sk-header`, `.sk-game-bar` or `.sk-phase-strip` no longer finds it on `:root`.
+
 ## [0.63.2] - 2026-12-14
 
 A game adopts this version in place of v0.63.1.
@@ -3823,7 +3905,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.63.2...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.0...HEAD
+[0.64.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.63.2...v0.64.0
 [0.63.2]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.63.1...v0.63.2
 [0.63.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.63.0...v0.63.1
 [0.63.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.62.1...v0.63.0

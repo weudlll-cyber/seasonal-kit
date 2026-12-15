@@ -82,6 +82,18 @@ async function partsOf(page: Page, player: string, phone: boolean) {
   return parts;
 }
 
+// The name after more words than two lines of a headline hold: still seen (v0.64.0).
+for (const look of LOOKS) {
+  const at = `${String(look.width)} x ${String(look.height)} at ${String(look.font)} px`;
+  test(`a name after a long sentence in the headline is seen, ${at}`, async ({ page }) => {
+    await page.setViewportSize({ width: look.width, height: look.height });
+    await page.goto('/?screen=names&theme=light&who=wide&sentence=long');
+    await page.addStyleTag({ content: `html { font-size: ${String(look.font)}px }` });
+    await settled(page);
+    expect(await seen(page, '.sk-result-head h1', WIDE_PLAYER)).toBeGreaterThanOrEqual(10);
+  });
+}
+
 for (const look of LOOKS.flatMap((l) => [
   { ...l, who: 'long' },
   { ...l, who: 'wide' },

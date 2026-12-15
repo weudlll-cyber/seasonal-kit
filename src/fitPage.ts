@@ -4,15 +4,19 @@
  *         (K168, v0.60.0).
  *
  * Responsibility: a bar is usually beside the fitted root, not inside it, so it cannot read the
- *                 root's `--fit`. `publishFit(root, box, scale)` sets `--sk-fit-page` on `<html>`
- *                 when the box the root is fitted to fills the page (the page itself, or at least
- *                 half the window's area): ../css/fit.css turns it into `--sk-bar-scale`, which the
- *                 kit's bar, game bar and phase strip grow by above 1 (../css/bar.css). A small
- *                 fitted part does not publish. The last screen to publish owns the property;
- *                 `retractFit(root)` takes it off when that screen's fit stops. `announceFit()` tells
- *                 `document` (`sk-fit-page`) that the page's fit is settled, once per fitting, so what
- *                 depends on the size of the bars, the app header's fold (./react/useHeaderFold), measures
- *                 again (since v0.60.1).
+ *                 root's `--fit`. `publishFit(root, box, scale)` publishes the screen's scale (at least
+ *                 1, and only where it changes, since v0.64.0) when the box the root is fitted to fills
+ *                 the page (the page itself, or at least half the window's area): as
+ *                 `data-sk-fit-page` on `<html>`, which scripts read, and as `--sk-fit-page` for the
+ *                 kit's bars alone (../css/fit.css turns it into `--sk-bar-scale`, which the bar, game
+ *                 bar and phase strip grow by above 1, ../css/bar.css). Since v0.64.0 the property is in
+ *                 a rule of the kit's own for those bars, not on `<html>`: there it restyled the whole
+ *                 page on every scale a fit tried (BACKLOG 158). A browser without constructed style
+ *                 sheets has it on `<html>` as before. A small fitted part does not publish. The last
+ *                 screen to publish owns the value; `retractFit(root)` takes it off when that screen's
+ *                 fit stops and no other starts. `announceFit()` tells `document` (`sk-fit-page`) that
+ *                 the page's fit is settled, once per fitting, so what depends on the size of the bars,
+ *                 the app header's fold (./react/useHeaderFold), measures again (since v0.60.1).
  * Source:         new in the kit (owner decision of 2026-12-09, K168).
  */
 
@@ -23,19 +27,53 @@ const fillsPage = (box: HTMLElement): boolean =>
   box === document.documentElement ||
   box.clientWidth * box.clientHeight * 2 >= window.innerWidth * window.innerHeight;
 
+// The bars that grow with the page's fit (../css/fit.css has the same three).
+const BARS = ':where(.sk-header, .sk-game-bar, .sk-phase-strip)';
+// The kit's one rule for them.
+let sheet: CSSStyleSheet | null = null;
+
+// The value for the bars: in the kit's rule, so a write restyles the bars and nothing else.
+function give(value: string | null): void {
+  const { style } = document.documentElement;
+  if (typeof CSSStyleSheet === 'undefined' || !('replaceSync' in CSSStyleSheet.prototype)) {
+    if (value === null) style.removeProperty('--sk-fit-page');
+    else style.setProperty('--sk-fit-page', value);
+    return;
+  }
+  sheet ??= new CSSStyleSheet();
+  sheet.replaceSync(value === null ? '' : `${BARS} { --sk-fit-page: ${value}; }`);
+  // A game's own list of sheets keeps the kit's.
+  if (!document.adoptedStyleSheets.includes(sheet)) {
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+  }
+}
+
+// The bars grow above 1 only (css/fit.css: max(1, the fit)), so 1 stands for every smaller scale,
+// and the value is written only where it changes.
 export function publishFit(root: HTMLElement, box: HTMLElement, scale: number): void {
+  const page = document.documentElement.dataset;
+  const value = String(Math.max(1, scale));
+  if (publisher === root && page['skFitPage'] === value) return;
   if (!fillsPage(box)) return;
   publisher = root;
-  document.documentElement.style.setProperty('--sk-fit-page', String(scale));
+  if (page['skFitPage'] === value) return;
+  page['skFitPage'] = value;
+  give(value);
 }
 
 export function announceFit(): void {
   document.dispatchEvent(new Event('sk-fit-page'));
 }
 
+// Taken off after the work at hand: a fit that stops and starts again at once (a new signature)
+// publishes before that, and the page is not restyled twice for nothing.
 export function retractFit(root: HTMLElement): void {
   if (publisher !== root) return;
   publisher = null;
-  document.documentElement.style.removeProperty('--sk-fit-page');
-  announceFit();
+  queueMicrotask(() => {
+    if (publisher !== null) return;
+    delete document.documentElement.dataset['skFitPage'];
+    give(null);
+    announceFit();
+  });
 }

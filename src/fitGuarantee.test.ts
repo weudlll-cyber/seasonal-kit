@@ -8,7 +8,7 @@
  *                 marked `scroll` (root and box), made a kit scroll box and cleaned when the fit
  *                 stops or fits again; a root-font change (`sk-root-font`, and the gauge a browser's
  *                 font setting moves) fits again in the next frame; the fit of a screen that fills
- *                 the page is on `<html>` (`--sk-fit-page`) and goes with it. What needs real boxes
+ *                 the page is on `<html>` (`data-sk-fit-page`) and goes with it. What needs real boxes
  *                 is measured in a browser, in showcase/fitGuarantee.spec.ts.
  * Depends on:     vitest, jsdom
  */
@@ -114,15 +114,20 @@ describe('what counts as the screen’s content (K168)', () => {
     expect(settle(framed.root, framed.box, MG, 1)).toBeLessThan(1);
   });
 
-  it('lets a block fill its box’s width exactly, and counts a width over it', () => {
+  it('lets a block fill its box’s width, a fraction past it too, and counts a width over it', () => {
     const exact = screenOf(100, 400);
     Object.defineProperty(exact.box, 'clientWidth', { get: () => 300 });
     const part = exact.root.firstElementChild as HTMLElement;
     part.getBoundingClientRect = () => new DOMRect(0, 0, 300, 100);
     expect(settle(exact.root, exact.box, MG, 1)).toBe(1);
     expect(exact.root.dataset['skFit']).toBe('fit');
+    // A column that ends a fraction past the edge (Bingo's classic result at 1279x663) is rounding:
+    // no smaller scale would move it, so it must not send the screen to the floor.
+    part.getBoundingClientRect = () => new DOMRect(0, 0, 300.28, 100);
+    expect(settle(exact.root, exact.box, MG, 1)).toBe(1);
+    expect(exact.root.dataset['skFit']).toBe('fit');
     // Wider than the box at every scale: the floor, and the last resort.
-    part.getBoundingClientRect = () => new DOMRect(0, 0, 303, 100);
+    part.getBoundingClientRect = () => new DOMRect(0, 0, 301.5, 100);
     expect(settle(exact.root, exact.box, MG, 1)).toBe(MG);
     expect(exact.root.dataset['skFit']).toBe('scroll');
   });
@@ -184,20 +189,21 @@ describe('the page’s fit, for the bars beside the screen', () => {
     Object.defineProperty(box, 'clientWidth', { get: () => window.innerWidth });
   };
 
-  it('is on <html> while a screen that fills the page is fitted, and goes with it', () => {
+  it('is on <html> while a screen that fills the page is fitted, and goes with it', async () => {
     const s = screenOf(300, window.innerHeight);
     fill(s.box);
     const stop = watchFit(s.root, 'mini-games', false);
-    expect(document.documentElement.style.getPropertyValue('--sk-fit-page')).toBe('1.5');
+    expect(document.documentElement.dataset['skFitPage']).toBe('1.5');
     stop();
-    expect(document.documentElement.style.getPropertyValue('--sk-fit-page')).toBe('');
+    await Promise.resolve();
+    expect(document.documentElement.dataset['skFitPage']).toBeUndefined();
   });
 
   it('is not published by a part that fills less than half the window', () => {
     const s = screenOf(300, 100);
     Object.defineProperty(s.box, 'clientWidth', { get: () => 100 });
     const stop = watchFit(s.root, 'mini-games', false);
-    expect(document.documentElement.style.getPropertyValue('--sk-fit-page')).toBe('');
+    expect(document.documentElement.dataset['skFitPage']).toBeUndefined();
     stop();
   });
 
@@ -208,7 +214,7 @@ describe('the page’s fit, for the bars beside the screen', () => {
     const stopFirst = watchFit(first.root, 'mini-games', false);
     const stopSecond = watchFit(second.root, 'mini-games', false);
     stopSecond();
-    expect(document.documentElement.style.getPropertyValue('--sk-fit-page')).toBe('1.5');
+    expect(document.documentElement.dataset['skFitPage']).toBe('1.5');
     stopFirst();
   });
 });

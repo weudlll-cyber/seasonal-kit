@@ -20,8 +20,8 @@
  *                 `HostChatSight`) and apps/web/src/round/useRoundView.ts at 866df03; the counting
  *                 is ../chatArrivals (reused: ChatArrivals).
  */
-import { createContext, useContext, useLayoutEffect, useState } from 'react';
-import { viewNow, watchView } from '../viewMarks.js';
+import { useCallback, createContext, useContext, useLayoutEffect, useState } from 'react';
+import { viewHeightPx, viewNow, watchView } from '../viewMarks.js';
 export const DockSight = createContext(null);
 // What the dock tells the chat inside it, or null outside a dock (since v0.12.0): a game's own
 // frame in the dock reads `visible` (the sheet is open, or a desktop) and hands its unread count
@@ -37,6 +37,16 @@ export function useDockArrivals() {
 // a switch point calls it; `listener` hears the view, once at once and on every change.
 export function useViewMarks(listener) {
     useLayoutEffect(() => watchView(listener), [listener]);
+}
+// The window's height in px at a 16 px root font (../viewMarks), followed on everything that moves
+// a view: a resize, `sk-root-font` and the root font set in the browser (since v0.64.0, audit F8).
+export function useViewHeight() {
+    const [height, setHeight] = useState(viewHeightPx);
+    const follow = useCallback(() => {
+        setHeight(viewHeightPx());
+    }, []);
+    useViewMarks(follow);
+    return height;
 }
 // The one choice of layout (../viewMarks), followed on resize, rotation and `sk-root-font`, and
 // shown on `<html data-sk-view="desktop|phone">` (since v0.58.0) while a component reads it. The

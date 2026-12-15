@@ -26,6 +26,8 @@ const found = (what: string, over: Partial<Known> = {}): Known => ({
   ...over,
 });
 
+const NOTHING = { new: [], gone: [], stayed: [] };
+
 const run = (findings: Known[], over: Partial<Run> = {}): Run => ({
   watched: ['host|1280x630', 'player|1280x630'],
   phases: ['lobby', 'round', 'pause'],
@@ -82,7 +84,9 @@ describe('compareText', () => {
     );
     const text = compareText(c, 'fix/x', true);
     expect(text).toContain('NEW 1, GONE 1, STAYED 1.');
-    expect(text).toContain('| NEW | round | host | 1280x630 | 1:05 | fixedOverlaps | [c] a\\|b |');
+    expect(text).toContain(
+      '| NEW | round | host | 1280x630 | 1:05 | fixedOverlaps | [c] a\\|b |  |',
+    );
     expect(text).toContain('| text size | 0 | 1 | 0 |');
     expect(text).toContain('| overlap | 1 | 0 | 0 |');
     expect(text).toContain('| sign | 0 | 0 | 1 |');
@@ -95,9 +99,7 @@ describe('compareText', () => {
   });
 
   it('says so where there is no run to compare with', () => {
-    expect(compareText({ new: [], gone: [], stayed: [] }, 'main', false)).toContain(
-      'There is none',
-    );
+    expect(compareText({ ...NOTHING, moving: NOTHING }, 'main', false)).toContain('There is none');
   });
 });
 
@@ -152,5 +154,51 @@ describe('a list’s rows', () => {
   it('keep their names where there are fewer, as two different parts would', () => {
     const found = compareRuns(run('Anna'), run('Ben'));
     expect([found.new.length, found.gone.length, found.stayed.length]).toEqual([1, 1, 0]);
+  });
+});
+
+describe('a row’s place', () => {
+  const at = (name: string, row: number): Known =>
+    found(`[standing-${name}] li.rank-row "1 ${name}" {row ${String(row)}}`);
+
+  it('is what a finding in a list is matched by, not the name that stands there', () => {
+    const same = compareRuns(run([at('Anna', 3)]), run([at('Ben', 3)]));
+    expect([same.new.length, same.gone.length, same.stayed.length]).toEqual([0, 0, 1]);
+    const other = compareRuns(run([at('Anna', 3)]), run([at('Anna', 4)]));
+    expect([other.new.length, other.gone.length, other.stayed.length]).toEqual([1, 1, 0]);
+  });
+});
+
+describe('findings seen only while something moved', () => {
+  const rest = found('[a] p');
+  const moving = found('[b] p', { moving: true });
+  const counts = (c: {
+    new: readonly Known[];
+    gone: readonly Known[];
+    stayed: readonly Known[];
+  }): number[] => [c.new.length, c.gone.length, c.stayed.length];
+
+  it('are a class of their own, and are not dropped', () => {
+    const c = compareRuns(run([rest]), run([rest, moving]));
+    expect(counts(c)).toEqual([0, 0, 1]);
+    expect(counts(c.moving)).toEqual([1, 0, 0]);
+    expect(counts(compareRuns(run([moving]), run([])).moving)).toEqual([0, 1, 0]);
+  });
+
+  it('are NEW at rest once seen at rest, and no news while moving after being seen at rest', () => {
+    const now = compareRuns(run([moving]), run([{ ...moving, moving: false }]));
+    expect(counts(now)).toEqual([1, 0, 0]);
+    const back = compareRuns(run([rest]), run([{ ...rest, moving: true }]));
+    expect(counts(back.moving)).toEqual([0, 0, 1]);
+    expect(back.new).toEqual([]);
+  });
+
+  it('have their own table, with the picture of each', () => {
+    const c = compareRuns(run([]), run([moving]));
+    const text = compareText(c, 'fix/x', true, () => 'compare/1.jpg');
+    const [atRest = '', whileMoving = ''] = text.split('## While something moved');
+    expect(atRest).toContain('NEW 0, GONE 0, STAYED 0.');
+    expect(whileMoving).toContain('NEW 1, GONE 0, STAYED 0.');
+    expect(whileMoving).toContain('| [b] p | [picture](compare/1.jpg) |');
   });
 });

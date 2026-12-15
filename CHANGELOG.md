@@ -7,6 +7,31 @@ applies it.
 
 ## [Unreleased]
 
+## [0.64.1] - 2026-12-15
+
+A game adopts this version in place of v0.64.0 (docs/DELIVERY.md "v0.64.1 for the games"). No screen looks
+different at rest: every fitted screen of Mini Games and Cases took the same scale at the three windows.
+
+### Added
+
+- **`sk-after-fit`** (`css/fit.css`, K184): an animation with this class stays paused until the screen's
+  fit has settled (`data-sk-fit-scale` is set on the fitted root before its first paint) and then runs, so
+  a game's entrance, drum or ball animation does not play while the fit still restyles the screen.
+
+### Changed
+
+- **A fit costs fewer layouts of the whole screen** (K184, BACKLOG 158): the next scale tried is where the
+  line through two measurements crosses the room, and straight the ceiling where the parts take no more
+  room at a larger scale (was: doubling steps); the parts that end at the box edge are read in one layout
+  (`naturalBottoms`) instead of one each; the scale a search ends on is not measured a second time. The
+  largest scale that fits is the same as before (a test compares it with a brute force over random rooms).
+- **A look that finds the same scale writes nothing** (found by the fit proof, red since v0.64.0): the one more
+  look 300 ms after a fit for a reason from outside set `data-sk-fit-scale` to the value it already had, which a
+  mutation observer sees as a fit; the attribute is now written only when it differs
+  (`showcase/fitGuaranteeFill.spec.ts`, `src/fitSettle.test.ts`).
+- Docs: the owner's decision that "More below" also shows for a panel's rounded bottom edge (K183) and the
+  closing of BACKLOG 160 are on master since #179.
+
 ## [0.64.0] - 2026-12-15
 
 A game adopts this version in place of v0.63.2 (docs/DELIVERY.md "v0.64.0 for the games"). The probe has
@@ -3905,7 +3930,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.1...HEAD
+[0.64.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.0...v0.64.1
 [0.64.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.63.2...v0.64.0
 [0.63.2]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.63.1...v0.63.2
 [0.63.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.63.0...v0.63.1

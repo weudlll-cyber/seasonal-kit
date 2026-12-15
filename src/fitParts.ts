@@ -2,8 +2,8 @@
  * @file   src/fitParts.ts
  * @brief  What one part of a fitted screen holds, at the size its content needs (K168).
  *
- * Responsibility: `hidden(part)` is what a clipping box in it has cut off, `naturalBottom(part, top)` how
- *                 far it reaches with its stretch turned off, `ungrow(parts, box)` turns a flex column's
+ * Responsibility: `hidden(part)` is what a clipping box in it has cut off, `naturalBottoms(items)` (and
+ *                 `naturalBottom` for one) how far each reaches with its stretch turned off, all read in one layout, `ungrow(parts, box)` turns a flex column's
  *                 growth off for a whole reading, `visuallyHidden(e)` tells text for screen readers
  *                 only. Every style changed is put back at once. Used by ./fitMeasure.
  * Source:         src/fitMeasure.ts at aab8825 (moved; `ungrow` is new in v0.64.0).
@@ -83,17 +83,26 @@ function override(el: HTMLElement, decls: typeof UNSTRETCH): () => void {
   };
 }
 
-// How far an element reaches down at the height its content needs, as it would be were it not
-// stretched or squeezed by the layout it is in: its stretch, height and flex turned off for the
-// measure, the style it was given put back at once.
-export function naturalBottom(part: HTMLElement, top: number): number {
-  const restore = override(part, ownHeight(part) ? UNGROW : UNSTRETCH);
+// How far each element reaches down (from the top it is given) at the height its content needs, as it
+// would be were it not stretched or squeezed by the layout it is in: its stretch, height and flex turned
+// off for the measure, the style it was given put back at once. All of them are turned off first and
+// read in one layout (since v0.64.1: one after another, each was a layout of the whole screen, and
+// each part's own `computedStyleMap` a restyle). A part's natural height does not depend on another
+// part's stretch: its own flex and height are off.
+export function naturalBottoms(items: ReadonlyArray<readonly [HTMLElement, number]>): number[] {
+  // What each is asked first: the answer reads the style, which the first override would make stale.
+  const plan = items.map(([part]) => [part, ownHeight(part) ? UNGROW : UNSTRETCH] as const);
+  const restores = plan.map(([part, decls]) => override(part, decls));
   try {
-    return top + part.getBoundingClientRect().height + hidden(part);
+    return items.map(([part, top]) => top + part.getBoundingClientRect().height + hidden(part));
   } finally {
-    restore();
+    for (const restore of restores) restore();
   }
 }
+
+// One element's: never above its own top.
+export const naturalBottom = (part: HTMLElement, top: number): number =>
+  Math.max(top, ...naturalBottoms([[part, top]]));
 
 // Whether a part of a column takes the room the others leave (`flex-grow`). One that is or holds a box
 // that scrolls by design keeps it: what that box holds is reached there, the screen need not shrink to it.

@@ -170,6 +170,29 @@ Verified 2026-12-14.
 The task holds the game's own update too. Say N and the machine's CPU load with every number. Verified
 2026-12-14.
 
+**What a refit costs in a whole match** (v0.64.1): the same wrap, in a spec that plays Bingo's demo match with
+the host console and a player (1280 x 630 at 1.5), takes a rolling 12-second trace and keeps only the chunks
+that held a long task (`PerformanceObserver` for `longtask`, a `requestAnimationFrame` gap loop). A refit is the
+`--fit` writes less than 300 ms apart; the long task that holds the first write is split into what comes before
+the write (the game's mounting) and what follows (the fit). In the trace the task event is
+`ThreadControllerImpl::RunTask`; to see which call forces a layout, add `disabled-by-default-devtools.timeline.stack`.
+Take the CPU load as samples during the run and give it with every number: two runs under different load are
+compared by their counts of restyles and layouts (a refit of three writes: about 13 restyles and 12 layouts
+before v0.64.1, 7 and 6 after), not by their times. One run takes 9 minutes; a Postgres and a mail container on
+ports of their own are needed (`sk-scratch-pg-*`, `sk-scratch-mail-*`).
+
+**Checking that a change leaves every screen as it was**: the installed kit's `dist/testing/sweep.js` in a scratch
+clone of Mini Games and of Cases, patched to walk the owner's three windows only, to take a picture of every
+look and to write each fitted root's `data-sk-fit-scale` to a file; run it on the old and the new kit and compare
+the scales per screen and width, as sorted lists (the look's number in a file name can swap between parallel
+workers). The pictures cannot be compared byte by byte: 112 of 170 differ in animation or random content. A
+screen with random content (Mini Games `result`, Cases `ceremony` at 390) varies by 0.01 to 0.04 or 0.6 against 1 from one run to
+the next **on the old kit too**: run the old kit twice before calling a difference a change. A Vite cache in
+`apps/web/node_modules/.vite` serves the kit of the run before: delete it after installing another tarball;
+`pnpm install --force` does not replace an installed copy of the same file name (delete its folder in
+`node_modules/.pnpm` first). Mini Games' and Cases' test ports and database need edits in a scratch clone while the
+owner's own tests run (`e2e/testStack.ts`, `e2e/*.ts`). Verified 2026-12-15.
+
 **What one style write restyles** (a property on `<html>` against a narrower one): the same trace's
 `UpdateLayoutTree` element count between `console.timeStamp` marks, on a page whose elements use `var()`:
 without it Chrome restyles next to nothing and the write looks free. Verified 2026-12-14.

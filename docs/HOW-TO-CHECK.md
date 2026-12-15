@@ -213,6 +213,13 @@ differs from the baseline narrowed before calling it a kit cause. A kit finding 
 page's `ResizeObserver` deliveries by the stack that built them (wrap `window.ResizeObserver` in
 `addInitScript`); delete it and the clones afterwards.
 
+**Only the owner's windows, or one screen** (the larger test of a release, K182): in the scratch clone's installed
+`dist/testing/sweep.js`, replace `options.sizes` at the head of `sweep` with the three windows and write a
+`page.screenshot` per look; a `pnpm install --force` after a repack undoes it. A spec outside a game's sweep
+config (Bingo's `testMatch` names `fitAudit.spec` only: "No tests found") needs a scratch config of its own that
+spreads that config and names the spec. A kit package built before the last change still has the old probe:
+repack before reading its findings. Verified 2026-12-15.
+
 **The showcase to look at**
 
     pnpm showcase

@@ -728,7 +728,7 @@ extra })` gives 200 `{ status: 'ready' }` or 503 `{ status: 'unavailable', reaso
 
 - **K179 — The kit rests after v0.63.1** (owner decision of 2026-12-14): until Bingo, Mini Games and Cases have adopted v0.63.1, except for a defect the owner sees. The repair-audit items that change behaviour are planned as one rework after that (BACKLOG 173). Owner decision of 2026-12-14: the games adopt v0.63.2 in place of v0.63.1, and the kit rests until they have.
 
-- **K180 — Freezes of running animations caused by refits are removed in the kit** (owner decision of 2026-12-14, all games; v0.64.0): a refit that stops a running animation is removed at its cause in the kit, for every game, with no workaround in a game. This lifts K179's rest for this release.
+- **K180 — Freezes of running animations caused by refits are removed in the kit** (owner decision of 2026-12-14, all games; v0.64.0): a refit that stops a running animation is removed at its cause in the kit, for every game, with no workaround in a game. This lifts K179's rest for this release. Owner decision of 2026-12-14, the same release: the games adopt v0.64.0 in place of v0.63.2, and K179's rest then counts from that adoption.
 
 - **K181 — When a state is ready for the owner's test** (owner decision of 2026-12-14, all games and the kit): there is no NEW finding at rest and no known fault at the owner's windows (1280x630@1.5, 1279x663@1.5, 390x844). Findings taken while something moves are listed separately, each with its picture, for the owner's decision; they are neither dropped nor counted by a rule, and the owner decides on every NEW one of them himself. It amends K175 (4) in this.
 

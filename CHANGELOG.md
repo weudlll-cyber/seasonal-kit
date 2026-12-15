@@ -7,6 +7,11 @@ applies it.
 
 ## [Unreleased]
 
+## [0.64.0] - 2026-12-15
+
+A game adopts this version in place of v0.63.2 (docs/DELIVERY.md "v0.64.0 for the games"). The probe has
+new checks, so a game's first comparison after adopting also shows findings of those checks.
+
 ### Added
 
 - **The probe reports three more faults** (sweep and played match): `coveredParts`, an opaque part
@@ -38,6 +43,7 @@ applies it.
 - The probe clips at a box's padding box, as a browser does: a row under the "More below" strip or
   the whole-row cut is no longer counted as seen ("the same row twice" with one row in sight) or as
   cut text.
+- The probe no longer calls a panel empty whose rows a box around it has scrolled out of view.
 - **Above the dock nothing is cut without being told.** The docked screen's content box is the one
   box that scrolls there, in both layouts, and says "More below" (`dock.css` brings
   `scroll-box.css`): a phone's scrolled unmarked, a desktop's ran behind the strip. The result frame
@@ -56,10 +62,6 @@ applies it.
   only where a single word is longer than its line does it break inside it (`break-word`, with
   `data-sk-wide` as the fallback for flex rows and tables; K177). A game's own
   `overflow-wrap` override of this may go.
-
-Migration: a game that gives `.sk-docked-main` the class `sk-scroll-box`, `useScrollHint` or an
-`overflow-y` of its own may drop them.
-
 - **A part that grows into free room no longer shrinks the screen.** A flexible stage with a bar below
   it was counted at its grown height, so the screen never fitted and stood at the floor scale (Cases'
   organiser drew a smaller stage than the players). Growth in a flex column is now left out of the
@@ -80,6 +82,12 @@ Migration: a game that gives `.sk-docked-main` the class `sk-scroll-box`, `useSc
 - **A fit is no longer stale after a window resize** (BACKLOG 161). The screen was fitted before the
   game had rendered its layout for the new window, and smaller content in a box of the same size asked
   for nothing. A fit for a resize, a font or a view now looks once more 300 ms later.
+
+### Migration, per game
+
+- **Bingo, Mini Games, Cases:** a game that gives `.sk-docked-main` the class `sk-scroll-box`,
+  `useScrollHint` or an `overflow-y` of its own may drop them. A game that reads `--sk-bar-scale`
+  outside `.sk-header`, `.sk-game-bar` or `.sk-phase-strip` no longer finds it on `:root`.
 
 ## [0.63.2] - 2026-12-14
 
@@ -3897,7 +3905,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.63.2...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.0...HEAD
+[0.64.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.63.2...v0.64.0
 [0.63.2]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.63.1...v0.63.2
 [0.63.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.63.0...v0.63.1
 [0.63.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.62.1...v0.63.0

@@ -86,7 +86,7 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 
 ### Repair audit 2026-12-13: rework at the cause
 
-- **173. The repair audit's items that change behaviour** (`notes/repair-audit`, its report of 2026-12-13). Planned as one rework after Bingo, Mini Games and Cases have adopted v0.63.2. Done when: each line below is reworked at its cause or struck with its reason.
+- **173. The repair audit's items that change behaviour** (`notes/repair-audit`, its report of 2026-12-13). Planned as one rework after Bingo, Mini Games and Cases have adopted v0.64.0. Done when: each line below is reworked at its cause or struck with its reason.
   - F3 "More below" (`css/scroll-box.css:42-90`, `src/scrollMore.ts:36-81`, `src/testing/probeSign.ts:114-173`): words and strip in their own cell of a frame (157).
   - F4 the open chat sheet's least height beats its cap (`css/dock.css`): one expression that says which limit wins.
   - F5 whole rows (`src/wholeRows.ts`): not proven; see 168.

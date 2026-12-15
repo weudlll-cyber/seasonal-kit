@@ -12,8 +12,11 @@
  *                 where it fell inside that depended on the first guess). Since v0.64.0 (K180) the
  *                 search starts at the last fitting's scale (./fitMemory), at 1 only for a new
  *                 screen: where nothing became smaller and it still fits, nothing is written at all
- *                 (no restyle, no skipped frame); else it steps out from there. `nextScale` is a
- *                 guess below 1. Marks the root `data-sk-fit` (./fitScroll), sets `data-sk-fit-scale` and
+ *                 (no restyle, no skipped frame); else it steps out from there. Since v0.64.1 (K184)
+ *                 the next scale tried is where the line through two measurements crosses the limit
+ *                 (`crossing`), and the scale the search ends on is not measured a second time:
+ *                 fewer scales tried and fewer layouts of the whole screen, the same scale found.
+ *                 `nextScale` is a guess below 1. Marks the root `data-sk-fit` (./fitScroll), sets `data-sk-fit-scale` and
  *                 publishes its scale for the bars beside it (./fitPage).
  *                 Used by ./fit `watchFit`.
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (O111: `nextScale`,
@@ -54,26 +57,62 @@ export function nextScale(current, used, room, floor) {
     const next = Math.min(1, (current * room) / used) - UNDER_BY;
     return Math.max(floor, rounded(next));
 }
-function largestFitting(fits, bounds) {
+// Where the parts would take just `limit` (since v0.64.1): they grow about in line with the scale, a
+// part that does not shrink adding a constant. The line runs through the measurements at the two ends
+// of what is left, where both are known, else through the two nearest to the limit. Where the parts take
+// no more at the larger of the two, the line never reaches the limit: it is infinitely far up where they
+// fit, down where they do not. Null with fewer than two measurements.
+function crossing(known, left, limit) {
+    const ends = [left.fit, left.over].map((k) => known.find((edge) => edge.k === k));
+    const nearest = [...known].sort((p, q) => Math.abs(p.used - limit) - Math.abs(q.used - limit));
+    const [a, b] = ends.every((edge) => edge !== undefined) ? ends : nearest;
+    if (a === undefined || b === undefined)
+        return null;
+    const slope = (b.used - a.used) / (b.k - a.k);
+    if (!(slope > 0))
+        return a.used <= limit ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY;
+    return a.k + (limit - a.used) / slope + 1e-9;
+}
+// The search ends when the two are one step apart. The next scale is, in the order of what is known:
+// where the two measurements cross the limit; one step further the way the last one went, while that
+// stays in between (where `near`); else the middle. Where three crossings did not halve what was left,
+// the search halves from then on, so no function of the scale can make it slow.
+function largestFitting(probe, bounds) {
     const { low, high, first, near } = bounds;
     const at = (k) => rounded(low + k * GRID);
     let [fit, over] = [0, Math.round((high - low) / GRID)];
+    const known = [
+        { k: 0, used: bounds.lowUsed },
+        { k: over, used: bounds.highUsed },
+    ].filter((edge) => !Number.isNaN(edge.used));
     let next = (first - low) / GRID + 1e-9;
+    // How many crossings did not halve what was left.
+    let slow = 0;
+    let guessed = false;
     for (let step = 1; over - fit > 1; step *= 2) {
         const k = Math.min(over - 1, Math.max(fit + 1, Math.floor(next)));
-        const held = fits(at(k));
+        const width = over - fit;
+        const reading = probe(at(k));
+        const held = fitsIn(reading);
+        known.push({ k, used: reading.used });
         if (held)
             fit = k;
         else
             over = k;
-        next = held ? k + step : k - step;
-        if (!near || next <= fit || next >= over)
+        if (guessed && over - fit > width / 2)
+            slow += 1;
+        const crosses = slow < 3 ? crossing(known, { fit, over }, limitOf(reading)) : null;
+        guessed = crosses !== null;
+        next = crosses ?? (held ? k + step : k - step);
+        if (crosses === null && (!near || next <= fit || next >= over))
             next = (fit + over) / 2;
     }
     return at(fit);
 }
-const fitting = (probe) => (scale) => fitsIn(probe(scale));
-// The scale of a fitting: the search starts where the last one ended (./fitMemory), else at 1.
+// The scale of a fitting: the search starts where the last one ended (./fitMemory), at 1 for a new screen.
+// (v0.64.1 tried the scale the box last settled on for a new screen: the same screen then came out a
+// hundredth larger or smaller in 2 of 170 looks, as the size it takes is not quite smooth in the scale.
+// A scale at rest does not depend on what the box held before.)
 function search(probe, last, floor, ceiling) {
     const from = last?.scale ?? 1;
     const first = probe(last === null ? from : undefined);
@@ -88,21 +127,27 @@ function search(probe, last, floor, ceiling) {
         const predicted = Math.min(ceiling, Math.max(from + GRID, filling));
         const tried = last === null ? predicted : from + GRID;
         const above = { low: from, high: ceiling + GRID, first: tried, near: true };
-        return largestFitting(fitting(probe), above);
+        return largestFitting(probe, { ...above, lowUsed: used, highUsed: Number.NaN });
     }
     if (from <= floor)
         return floor;
     // Where the parts shrink with the scale, about in proportion to it.
     const guess = from <= 1 ? nextScale(from, used, room, floor) : (from * room) / used;
-    return largestFitting(fitting(probe), { low: floor, high: from, first: guess, near: true });
+    const below = { low: floor, high: from, first: guess, near: true };
+    return largestFitting(probe, { ...below, lowUsed: Number.NaN, highUsed: used });
 }
 // One fitting: the largest scale between the floor and the ceiling at which the parts fit. A floor
 // and a ceiling of 1 mean a screen that never changes: nothing is measured for it.
 export function settle(root, box, floor, ceiling = 1) {
+    // What each scale measured: nothing but `--fit` changes between a probe and the end, so the scale the
+    // search ends on needs no second reading (a layout of the whole screen, v0.64.1).
+    const seen = new Map();
     const probe = (scale) => {
         if (scale !== undefined)
             setScale(root, box, scale);
-        return measure(root, box);
+        const reading = measure(root, box);
+        seen.set(root.style.getPropertyValue('--fit'), reading);
+        return reading;
     };
     // A new fitting starts clean: no mark of the last one, no scrollbar in the box's size.
     clearFit(root, box);
@@ -110,8 +155,10 @@ export function settle(root, box, floor, ceiling = 1) {
     const changes = floor < 1 || ceiling > 1;
     const scale = changes ? search(probe, recall(root, box), floor, ceiling) : 1;
     setScale(root, box, scale);
-    root.dataset['skFitScale'] = String(scale);
-    const last = measure(root, box);
+    // Written only when it differs: a look that finds the same scale changes nothing a watcher could see.
+    if (root.dataset['skFitScale'] !== String(scale))
+        root.dataset['skFitScale'] = String(scale);
+    const last = seen.get(root.style.getPropertyValue('--fit')) ?? measure(root, box);
     markFit(root, box, overflows(last));
     if (overflows(last) || !changes)
         forget(root);

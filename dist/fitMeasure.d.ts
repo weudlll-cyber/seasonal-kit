@@ -40,6 +40,8 @@
  *                 Since v0.64.0 a part that grows into the room a flex column leaves (`flex-grow`) is read
  *                 without that growth, wherever it stands: above another part it is never at the box's
  *                 edge, and its growth counted as content (Cases' organiser's stage, held at the floor).
+ *                 Since v0.64.1 (K184) the parts that end flush with the box's edge are all read at their
+ *                 natural height in one layout, after the other reads (each was a layout of the whole screen).
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (the height, moved here
  *                 from ./fit in v0.58.0); the width is new (Bingo wish 2, 2026-12-09).
  */

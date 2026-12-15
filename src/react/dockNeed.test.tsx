@@ -17,6 +17,7 @@ import { DockedScreen } from './DockedScreen.js';
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 const need = (): string =>
@@ -63,12 +64,15 @@ const screenWith = (): void => {
 };
 
 describe('--sk-dock-need on the docked screen', () => {
-  it('is the dock’s height, and follows it', () => {
+  it('is the dock’s height, and follows it', async () => {
     const watch = observed({ dock: 107.2 });
     screenWith();
     expect(need()).toBe('108px');
     watch.heights.dock = 60;
     watch.fire();
+    // Written a frame later, not inside the observer's delivery.
+    expect(need()).toBe('108px');
+    await new Promise((done) => requestAnimationFrame(done));
     expect(need()).toBe('60px');
   });
 
@@ -83,6 +87,18 @@ describe('--sk-dock-need on the docked screen', () => {
     screenWith();
     // The dock without what the sheet can give back: 300 - (200 - 104).
     expect(need()).toBe('204px');
+  });
+
+  it('counts the whole dock where its sheet is laid over the screen, not in the flow', () => {
+    observed({ dock: 300, sheet: 200 });
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((element: Element) =>
+      element.classList.contains('sk-chat-dock-body')
+        ? ({ position: 'absolute', minHeight: '104px' } as CSSStyleDeclaration)
+        : real(element),
+    );
+    screenWith();
+    expect(need()).toBe('300px');
   });
 
   it('lets go on unmount, and is not set without a chat', () => {

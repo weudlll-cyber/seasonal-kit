@@ -38,6 +38,8 @@ screen on a small phone and the game bar on a phone (each below).
 - The game bar on a phone keeps 0.75rem between two facts (was 4 px), a docked screen is never less high
   than its dock needs (a page that gives it less scrolls; the chat bar no longer lies over what is below),
   and the open sheet in a short phone's flow gives back all but its least height.
+- **An inline `flex-grow` on a part is kept through a measure** (found on the way: taking the `flex` shorthand
+  off removed it too).
 - Docs: a phone reserves nothing for `--sk-dock-strip-height` (a test, `showcase/dockPhoneReserve.spec.ts`).
 
 ## [0.64.1] - 2026-12-15

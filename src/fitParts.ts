@@ -72,10 +72,15 @@ const ownHeight = (part: HTMLElement): boolean => {
 const UNGROW = UNSTRETCH.filter(([name]) => name === 'flex' || name === 'align-self');
 const GROWTH = UNSTRETCH.filter(([name]) => name === 'flex' || name === 'height');
 
+// What an inline `flex` shorthand takes with it when it is removed (since v0.64.2): an element styled
+// `flex-grow: 1` inline lost it at the first measure, as `removeProperty('flex')` removes the longhands too.
+const FLEX_PARTS = ['flex', 'flex-grow', 'flex-shrink', 'flex-basis'];
+
 // Sets the given styles over an element's own, and returns what puts its own back.
 function override(el: HTMLElement, decls: typeof UNSTRETCH): () => void {
   const { style } = el;
-  const kept = decls.map(([name]): [string, string, string] => [
+  const names = decls.flatMap(([name]) => (name === 'flex' ? FLEX_PARTS : [name]));
+  const kept = names.map((name): [string, string, string] => [
     name,
     style.getPropertyValue(name),
     style.getPropertyPriority(name),
@@ -129,9 +134,7 @@ const changed = (watch: MutationObserver): boolean =>
   watch
     .takeRecords()
     .some(
-      (r) =>
-        r.type !== 'attributes' ||
-        (r.attributeName !== 'style' && !(r.attributeName ?? '').startsWith('data-sk-fit')),
+      (r) => r.type !== 'attributes' || !/^(style|data-sk-fit.*)$/.test(String(r.attributeName)),
     );
 
 function holdsScroller(part: Element): boolean {

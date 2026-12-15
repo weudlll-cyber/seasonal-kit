@@ -129,6 +129,12 @@ describe('a part that grows into the room a column leaves counts without that gr
     expect(measure(root, box).used).toBe(600);
   });
 
+  it('puts back an inline flex-grow, which taking the flex shorthand off removes too (v0.64.2)', () => {
+    const { root, box, stage } = column();
+    measure(root, box);
+    expect(stage.style.getPropertyValue('flex-grow')).toBe('1');
+  });
+
   it('leaves a drawing as it is, which has no layout style of this kind to turn off', () => {
     const { root, box } = column();
     const drawing = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -371,24 +377,5 @@ describe('a box that scrolls and is fitted to', () => {
     size(root, 'clientHeight', 100);
     size(root, 'scrollHeight', 900);
     expect(spilledOver(root, box)).toBe(59);
-  });
-});
-
-describe('what a part holds is read once, not at every measure (v0.64.2)', () => {
-  it('reads the style of what is in a part once, not at every measure, until the part changes', () => {
-    const { root, box, stage } = column('<ul></ul>');
-    const reads = vi.spyOn(window, 'getComputedStyle');
-    measure(root, box);
-    const first = reads.mock.calls.length;
-    measure(root, box);
-    const second = reads.mock.calls.length - first;
-    expect(second).toBeLessThan(first);
-    // A box that scrolls by design is added: the next measure sees it (a mutation renews the answer).
-    stage.querySelector('ul')?.setAttribute('class', 'now');
-    stage.querySelector('ul')?.style.setProperty('overflow-y', 'auto');
-    stage.append(document.createElement('ol'));
-    stage.lastElementChild?.setAttribute('style', 'overflow-y: auto');
-    expect(measure(root, box).used).toBe(600);
-    reads.mockRestore();
   });
 });

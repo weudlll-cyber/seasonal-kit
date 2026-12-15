@@ -1473,6 +1473,15 @@ The NEW findings, by cause:
 - **Mini Games, 2** (Safecracker: the player's round view scrolls in a 6-digit round): not from the branch. The
   v0.63.0 run has the same two findings for the host and the watching player.
 
+## v0.64.0, with pnpm and npm (2026-12-15, the release's own branch)
+
+Two scratch consumers outside every repository, one with pnpm 12.29.0 and one with npm 11.19.0, both with
+`ignore-scripts=true`, installed the branch's commit `f4d6dc8` (K171: before the merge) with react,
+`@playwright/test` and vite from their ranges (npm: no `ERESOLVE`). In both: a strict `tsc` typecheck of the
+three new probe lists (`Probe['coveredParts']`, `emptyPanels`, `twinRows`) and of `buildStamp` passed, and a
+script found version 0.64.0 and `buildStamp` marking a dirty working tree `-dirty`. Both passed (on Windows)
+and were deleted afterwards. In place of a played match (K182): the games' screens opened directly, above.
+
 ## v0.63.2, with pnpm and npm (2026-12-14, the release's own branch)
 
 Two scratch consumers outside every repository, one with pnpm 12.14.0 and one with npm 11.19.0, both with

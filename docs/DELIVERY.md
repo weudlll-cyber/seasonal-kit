@@ -1437,6 +1437,15 @@ alter screens (below); the changes for a game:
   fitting (Bingo's round: 757 ms of a 1074-1119 ms task); it is read once and kept until the part or the page
   changes (a test counts the reads: the second measure reads fewer). The effect on a game's tasks is for the game
   to measure on adopting. The probe's covered-parts step is one target (was 40; 1178 ms on Cases).
+- **One step of Cases' stage, measured (1280 x 630 at 1.5, a scratch clone, one run each, v0.64.1 against this
+  version):** the fit's own script in the longest animation frame of a step is 7-18 ms (select, open, owner,
+  back; three `--fit` writes in about 330 ms) on v0.64.1 and 9-23 ms on v0.64.2, with the machine at 23-41 % and
+  20-36 % load. What makes a step's long task (52-192 ms) is React's rendering of the new screen, not the fit;
+  the first show's load is 1.7-1.8 s in both (the game's `useArenaLayout`). One run each on a loaded machine
+  cannot tell a few milliseconds apart: the fit's cost at a step is not worse, and not measurably better here.
+- **Mini Games and Bingo confirm items 1-3 (the one floor of the open sheet, the dock need, the fit state kept
+  between windows) and the timing in their own end test after adopting**: the kit's showcase proves the sheet and
+  the dock need, a unit test the window-order guard; the games' own screens are theirs to look at.
 
 ## v0.64.1 for the games (2026-12-15, K184)
 

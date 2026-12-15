@@ -63,6 +63,19 @@ fails if it breaks:
 
 ## Passes
 
+### 2026-12-15 — before v0.64.2 (branch `fix/v0.64.2`)
+
+| Scan                         | Tool and command                                  | Result                                             |
+| ---------------------------- | ------------------------------------------------- | -------------------------------------------------- |
+| Secrets in the whole history | gitleaks in the pre-commit hook and CI            | No leaks.                                          |
+| Dependencies                 | osv-scanner (CI), `pnpm audit --audit-level high` | No dependency was added; no known vulnerabilities. |
+| Code                         | CodeQL (javascript-typescript)                    | `analyze` green on the pull request.               |
+| The changes                  | review of the diff by the author                  | No finding; the points read are below.             |
+
+**Read:** the fit reads sizes and styles and writes custom properties and `data-sk-…` marks with numbers the kit
+computed; a mutation observer keeps one answer per part and reads nothing from a member. The dock's need is one
+number in px. Nothing from a game or a member reaches a rule's text.
+
 ### 2026-12-15 — before v0.64.1 (branch `fix/v0.64.1`)
 
 | Scan                         | Tool and command                                  | Result                                             |

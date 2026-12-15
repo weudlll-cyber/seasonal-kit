@@ -31,6 +31,12 @@ function onPurpose(e: Element, part: Element): boolean {
   return false;
 }
 
+// Whether an element clips what is in it to its own box by paint containment (`contain: paint`, strict or
+// content): what lies outside is never seen, so it is no reach of the element, whatever its scroll size says
+// (since v0.64.2: a flight trail drawn outside Cases' stage gave it the scroll width of 1594 in a box of 1214).
+export const paintClipped = (e: Element): boolean =>
+  /paint|strict|content/.test(getComputedStyle(e).contain);
+
 // What a fixed part holds beyond its own box: the most any box in it (itself included) that
 // clips has hidden, text for screen readers apart. A box that scrolls by design (overflow auto or
 // scroll, with a limit of its own, a max-height in % say) counts by its own box: what is in it is
@@ -104,6 +110,45 @@ export function naturalBottoms(items: ReadonlyArray<readonly [HTMLElement, numbe
 export const naturalBottom = (part: HTMLElement, top: number): number =>
   Math.max(top, ...naturalBottoms([[part, top]]));
 
+// Whether a part is or holds a box that scrolls by design. The answer is read from the style of every
+// node in it, so it is kept per part (since v0.64.2, Bingo's round: 757 ms of one task went into this
+// loop, a computed style per descendant at every fitting). It is kept for as long as nothing in the part
+// or on the root changes (a mutation observer says so) and the window and the root's font are the
+// same (a media query or a unit that changes overflow does so only then).
+interface Scroller {
+  readonly holds: boolean;
+  readonly look: string;
+  readonly watch: MutationObserver;
+}
+const scrollers = new WeakMap<Element, Scroller>();
+const lookOf = (): string =>
+  `${String(innerWidth)}x${String(innerHeight)}:${getComputedStyle(document.documentElement).fontSize}`;
+
+// Whether anything but the fit's own writes (inline styles, its `data-sk-fit…` marks) changed.
+const changed = (watch: MutationObserver): boolean =>
+  watch
+    .takeRecords()
+    .some(
+      (r) =>
+        r.type !== 'attributes' ||
+        (r.attributeName !== 'style' && !(r.attributeName ?? '').startsWith('data-sk-fit')),
+    );
+
+function holdsScroller(part: Element): boolean {
+  const look = lookOf();
+  const kept = scrollers.get(part);
+  if (kept !== undefined && kept.look === look && !changed(kept.watch)) return kept.holds;
+  kept?.watch.disconnect();
+  const holds = [part, ...part.querySelectorAll('*')].some((e) =>
+    /auto|scroll/.test(getComputedStyle(e).overflowY),
+  );
+  const watch = new MutationObserver(() => undefined);
+  watch.observe(part, { subtree: true, childList: true, attributes: true });
+  watch.observe(document.documentElement, { attributes: true });
+  scrollers.set(part, { holds, look, watch });
+  return holds;
+}
+
 // Whether a part of a column takes the room the others leave (`flex-grow`). One that is or holds a box
 // that scrolls by design keeps it: what that box holds is reached there, the screen need not shrink to it.
 function grows(part: Element): part is HTMLElement {
@@ -111,9 +156,7 @@ function grows(part: Element): part is HTMLElement {
   const column = getComputedStyle(part.parentElement);
   if (!column.display.includes('flex') || !column.flexDirection.startsWith('column')) return false;
   if (!(parseFloat(getComputedStyle(part).flexGrow) > 0)) return false;
-  return ![part, ...part.querySelectorAll('*')].some((e) =>
-    /auto|scroll/.test(getComputedStyle(e).overflowY),
-  );
+  return !holdsScroller(part);
 }
 
 // Turns that growth off for a reading of the parts, and returns what puts it back: a part above

@@ -35,6 +35,7 @@ import {
   useRef,
   type ReactElement,
   type ReactNode,
+  type RefObject,
 } from 'react';
 
 import { ChatDock, type ChatDockProps } from './ChatDock.js';
@@ -65,6 +66,37 @@ function useVisibleHeight(phone: boolean): void {
   }, [phone]);
 }
 
+// The room the dock needs, published on the screen as `--sk-dock-need` (since v0.64.2): the screen
+// may be given less than that by a page whose other parts take the rest (Mini Games' 37 px against the
+// 108 px of a call strip and a chat bar at 320 x 568 and a 32 px font), and the dock would then stand
+// out of its box over what is below. With the need as the screen's least height the page scrolls instead.
+function useDockNeed(screen: RefObject<HTMLDivElement | null>, withChat: boolean): void {
+  useLayoutEffect(() => {
+    const box = screen.current;
+    const dock = box?.querySelector(':scope > .sk-chat-dock');
+    if (box == null || dock == null || typeof ResizeObserver === 'undefined') return undefined;
+    const follow = (): void => {
+      // An open sheet that takes its room in the flow (a short phone) can give back all but its least
+      // height: that is the need, not the height it wishes.
+      const sheet = dock.querySelector('.sk-chat-dock-body');
+      const style = sheet === null ? null : getComputedStyle(sheet);
+      const slack =
+        sheet === null || style?.position !== 'static'
+          ? 0
+          : Math.max(0, sheet.getBoundingClientRect().height - (parseFloat(style.minHeight) || 0));
+      const need = Math.ceil(dock.getBoundingClientRect().height - slack);
+      box.style.setProperty('--sk-dock-need', `${String(need)}px`);
+    };
+    follow();
+    const watch = new ResizeObserver(follow);
+    watch.observe(dock);
+    return () => {
+      watch.disconnect();
+      box.style.removeProperty('--sk-dock-need');
+    };
+  }, [screen, withChat]);
+}
+
 // With the dock's props, or `withoutChat` alone (since v0.12.0): the screen then has no strip
 // and no sheet, and still follows the on-screen keyboard. `withoutChat` unset or false is the
 // docked layout as before, so no game changes until it names it.
@@ -87,10 +119,12 @@ export function DockedScreen(p: DockedScreenProps): ReactElement {
     [],
   );
   // Narrowed here: what is left is the dock's own props (and `withoutChat`, which it ignores).
+  const screen = useRef<HTMLDivElement>(null);
+  useDockNeed(screen, p.withoutChat !== true);
   const dock = p.withoutChat === true ? null : <ChatDock {...p} phone={view === 'phone'} />;
   return (
     <DockHandOver.Provider value={openChat}>
-      <div className="sk-docked" data-sk-view={view} data-testid="docked-screen">
+      <div ref={screen} className="sk-docked" data-sk-view={view} data-testid="docked-screen">
         {/* When it scrolls the keyboard must reach it (axe scrollable-region-focusable): the
             hook gives it the stop then; a name needs a role, and a group is no landmark around
             the game's own `main` (axe landmark-main-is-top-level, since v0.36.0). */}

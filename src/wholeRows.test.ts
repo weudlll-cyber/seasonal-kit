@@ -103,6 +103,16 @@ describe('watchWholeRows: the cut', () => {
     expect(box.style.getPropertyValue('--sk-scroll-cut')).toBe('');
   });
 
+  it('lifts the sign by the cut, so it stands under the last row (v0.64.2), and lets it go with the cut', () => {
+    const { box } = boxOf(rows);
+    const lift = (): string => box.style.getPropertyValue('--sk-scroll-sign-lift');
+    const stop = watchWholeRows(box);
+    expect(lift()).toBe('10px');
+    box.dataset['skScrolls'] = 'false';
+    stop();
+    expect(lift()).toBe('');
+  });
+
   it('writes nothing inside an observer’s delivery, and cuts again after a resize', () => {
     const { box, cut } = boxOf(rows);
     watchWholeRows(box);

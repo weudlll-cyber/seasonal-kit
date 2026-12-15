@@ -92,6 +92,29 @@
   padding: var(--sk-space-2) var(--sk-space-3);
 }
 
+/* The least heights of the reveal and of the placings, as lengths so a script reads them in px
+   (src/react/resultFloors.ts, since v0.64.2); the placings' is the measured one (`--sk-places-min`)
+   or a calculation of four rows. */
+@property --sk-reveal-floor {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 64px;
+}
+
+@property --sk-places-floor {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+.sk-result-first {
+  --sk-reveal-floor: 4rem;
+  --sk-places-floor: var(
+    --sk-places-min,
+    calc(4 * max(var(--sk-floor-target), 1.5rem) + var(--sk-space-1))
+  );
+}
+
 /* A panel inside a screen (since v0.11.0, Bingo R4): no page of its own, so no first part one
    screen high, a board's neither; and a name is broken only at its own break points, never
    inside ("dev-" / "player-2"), where a page breaks anywhere rather than run wide. */
@@ -296,10 +319,15 @@
   .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none']) .sk-result-first {
     height: var(--sk-result-box, calc(100dvh - var(--sk-result-top)));
     min-height: min-content;
-    grid-template-rows: auto minmax(4rem, 3fr) minmax(
-        var(--sk-places-min, calc(4 * max(var(--sk-floor-target), 1.5rem) + var(--sk-space-1))),
-        2fr
-      );
+    grid-template-rows: auto minmax(var(--sk-reveal-floor), 3fr) minmax(var(--sk-places-floor), 2fr);
+  }
+
+  /* Where the floors alone are over the box (src/react/resultFloors.ts, since v0.64.2) the result scrolls
+     as a page anyway: the reveal then shows whole, not in a scroll box of its own inside a page that
+     scrolls, with a second "More below". */
+  .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none'])
+    .sk-result-first[data-sk-floors-over] {
+    grid-template-rows: auto max-content minmax(var(--sk-places-floor), 2fr);
   }
 
   .sk-docked-main

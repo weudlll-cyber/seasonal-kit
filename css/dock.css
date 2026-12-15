@@ -41,8 +41,11 @@
   --sk-dock-height: clamp(100px, var(--sk-dock-strip-height, 190px), 190px);
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  min-height: 0;
+  --sk-docked-gap: 16px;
+  gap: var(--sk-docked-gap);
+  /* Never less than the dock needs (published by DockedScreen as `--sk-dock-need`, since v0.64.2): a
+     page that gives the screen less scrolls, and the dock does not stand out over what is below. */
+  min-height: calc(var(--sk-dock-need, 0px) + var(--sk-docked-gap));
   height: 100%;
 }
 
@@ -142,7 +145,7 @@
 
 /* Phone: the content scrolls alone above the dock. */
 .sk-docked[data-sk-view='phone'] {
-  gap: 0;
+  --sk-docked-gap: 0px;
 }
 
 .sk-chat-dock[data-sk-view='phone'] {

@@ -1,0 +1,98 @@
+// @vitest-environment jsdom
+/**
+ * @file   src/react/dockNeed.test.tsx
+ * @brief  The room the docked screen says its dock needs (v0.64.2).
+ *
+ * Responsibility: `DockedScreen` publishes the dock's height as `--sk-dock-need` on the screen and keeps
+ *                 it as the dock changes; an open sheet that takes its room in the flow counts only by
+ *                 its least height; it lets go on unmount and without a chat.
+ * Source:         new in the kit (Mini Games' 37 px screen with a 108 px dock, 2026-12-15).
+ * Depends on:     vitest, jsdom, @testing-library/react
+ */
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { DockedScreen } from './DockedScreen.js';
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const need = (): string =>
+  screen.getByTestId('docked-screen').style.getPropertyValue('--sk-dock-need');
+
+// A resize observer the test fires by hand, and boxes of the heights given.
+function observed(heights: { dock: number; sheet?: number }): {
+  fire: () => void;
+  heights: typeof heights;
+} {
+  const notify: Array<() => void> = [];
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(callback: () => void) {
+        notify.push(callback);
+      }
+      observe(): void {}
+      disconnect(): void {}
+    },
+  );
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    const height = this.classList.contains('sk-chat-dock-body')
+      ? (heights.sheet ?? 0)
+      : this.classList.contains('sk-chat-dock')
+        ? heights.dock
+        : 0;
+    return new DOMRect(0, 0, 100, height);
+  });
+  return {
+    fire: () => {
+      for (const call of notify) call();
+    },
+    heights,
+  };
+}
+
+const screenWith = (): void => {
+  render(
+    <DockedScreen chat={<p>chat</p>} bar="line" callId={null}>
+      <p>round</p>
+    </DockedScreen>,
+  );
+};
+
+describe('--sk-dock-need on the docked screen', () => {
+  it('is the dock’s height, and follows it', () => {
+    const watch = observed({ dock: 107.2 });
+    screenWith();
+    expect(need()).toBe('108px');
+    watch.heights.dock = 60;
+    watch.fire();
+    expect(need()).toBe('60px');
+  });
+
+  it('counts an open sheet in the flow by its least height only', () => {
+    observed({ dock: 300, sheet: 200 });
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((element: Element) => {
+      const style = real(element);
+      if (!element.classList.contains('sk-chat-dock-body')) return style;
+      return { position: 'static', minHeight: '104px' } as CSSStyleDeclaration;
+    });
+    screenWith();
+    // The dock without what the sheet can give back: 300 - (200 - 104).
+    expect(need()).toBe('204px');
+  });
+
+  it('lets go on unmount, and is not set without a chat', () => {
+    observed({ dock: 100 });
+    const { unmount } = render(<DockedScreen withoutChat>round</DockedScreen>);
+    expect(screen.getByTestId('docked-screen').style.getPropertyValue('--sk-dock-need')).toBe('');
+    unmount();
+    screenWith();
+    const box = screen.getByTestId('docked-screen');
+    cleanup();
+    expect(box.style.getPropertyValue('--sk-dock-need')).toBe('');
+  });
+});

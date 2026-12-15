@@ -297,6 +297,29 @@ describe('content past the edge of a root narrower than its box', () => {
     const bleed = narrowRoot(130, 'visible', 130);
     expect(bleed.used / bleed.room).toBeLessThan(1);
   });
+
+  it('is not one for a part with paint containment, whose overflow is never seen (v0.64.2)', () => {
+    const real = window.getComputedStyle.bind(window);
+    const spy = vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
+      const style = real(el, pseudo);
+      // The part is the root's child, three levels under the body.
+      if (el.parentElement?.parentElement?.parentElement === document.body) {
+        Object.defineProperty(style, 'contain', {
+          value: 'layout paint style',
+          configurable: true,
+        });
+      }
+      return style;
+    });
+    try {
+      expect(narrowRoot(130, 'visible', 100, true).used / 101).toBeLessThan(1);
+      expect(narrowRoot(130).used / 101).toBeLessThan(1);
+    } finally {
+      spy.mockRestore();
+    }
+    // Without it the same part reaches past the root.
+    expect(narrowRoot(130, 'visible', 100, true)).toMatchObject({ used: 130 });
+  });
 });
 
 describe('the axis that decides', () => {
@@ -348,5 +371,24 @@ describe('a box that scrolls and is fitted to', () => {
     size(root, 'clientHeight', 100);
     size(root, 'scrollHeight', 900);
     expect(spilledOver(root, box)).toBe(59);
+  });
+});
+
+describe('what a part holds is read once, not at every measure (v0.64.2)', () => {
+  it('reads the style of what is in a part once, not at every measure, until the part changes', () => {
+    const { root, box, stage } = column('<ul></ul>');
+    const reads = vi.spyOn(window, 'getComputedStyle');
+    measure(root, box);
+    const first = reads.mock.calls.length;
+    measure(root, box);
+    const second = reads.mock.calls.length - first;
+    expect(second).toBeLessThan(first);
+    // A box that scrolls by design is added: the next measure sees it (a mutation renews the answer).
+    stage.querySelector('ul')?.setAttribute('class', 'now');
+    stage.querySelector('ul')?.style.setProperty('overflow-y', 'auto');
+    stage.append(document.createElement('ol'));
+    stage.lastElementChild?.setAttribute('style', 'overflow-y: auto');
+    expect(measure(root, box).used).toBe(600);
+    reads.mockRestore();
   });
 });

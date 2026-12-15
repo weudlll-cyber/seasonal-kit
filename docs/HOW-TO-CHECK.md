@@ -425,3 +425,15 @@ CodeQL on the merge commit. The delivery proof (DELIVERY.md) runs before the mer
 
 Output: one line per branch; besides `master` only Renovate's open branches (and, during an unattended
 night, its sheet branch). Verified 2026-12-09.
+
+## Found while building v0.64.2 (2026-12-15)
+
+- **`TaskStop` does not stop a game's test servers.** The Vite and API children outlive it and a second run stops
+  with "port is already used". Find the PID by port (`netstat -ano -p TCP`) and `Stop-Process -Id <pid> -Force`
+  (only those you started).
+- **A fit's order proof**: `SK_FIT_PROOF=1 pnpm exec playwright test showcase/fitGuaranteeOrder` resizes the
+  fitted screens through five window orders and compares each with a fresh load (a hundredth is allowed: the size
+  a screen takes is not quite smooth in the scale).
+- **A phone's room under the content**: `showcase/dockPhoneReserve.spec.ts`.
+- The probe's parts are put into the page by name: a constant outside a `COVER` function does not exist there;
+  write it as a function.

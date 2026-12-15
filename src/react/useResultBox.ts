@@ -16,7 +16,8 @@
  *                 A box as tall as the window or taller, or one whose height follows its content
  *                 (it would grow with the first part, without end), is no measure: the property
  *                 goes and the hook stops looking at that box. It sets the property only when the
- *                 value differs. Reused: the ResizeObserver and MutationObserver pair and the
+ *                 value differs. Since v0.64.2 it also marks the part `data-sk-floors-over` where its
+ *                 least heights alone are over that box (./resultFloors). Reused: the ResizeObserver and MutationObserver pair and the
  *                 ref-callback form of ./useScrollTabStop and ./usePlacingsFloor.
  * Source:         new in the kit; Seasonal Mini Games sweep run 47226553425 and Seasonal Cases
  *                 SC-N23 (2026-12-04).
@@ -24,8 +25,11 @@
 import { useCallback, type RefCallback } from 'react';
 
 import { stripShown, stripWhenScrolling } from '../scrollMore.js';
+import { floorsOver } from './resultFloors.js';
 
 const PROPERTY = '--sk-result-box';
+// Marked where the part's least heights alone are over its box (since v0.64.2, ./resultFloors).
+const OVER = 'data-sk-floors-over';
 
 // The nearest ancestor that scrolls vertically; the document is the page, not a box.
 function scrollBoxOf(el: HTMLElement): HTMLElement | null {
@@ -85,6 +89,9 @@ function watch(part: HTMLElement): (() => void) | undefined {
   let given: HTMLElement | null = null;
   let watched: HTMLElement | null = null;
   const set = (value: string): void => {
+    // Where the least heights alone are over the box, the reveal shows whole (./resultFloors).
+    const over = value !== '' && floorsOver(part, Number.parseFloat(value));
+    if (part.hasAttribute(OVER) !== over) part.toggleAttribute(OVER, over);
     if (part.style.getPropertyValue(PROPERTY) === value) return;
     if (value === '') part.style.removeProperty(PROPERTY);
     else part.style.setProperty(PROPERTY, value);
@@ -129,6 +136,7 @@ function watch(part: HTMLElement): (() => void) | undefined {
     sizes.disconnect();
     content.disconnect();
     part.style.removeProperty(PROPERTY);
+    part.removeAttribute(OVER);
   };
 }
 

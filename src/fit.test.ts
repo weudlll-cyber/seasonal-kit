@@ -85,7 +85,7 @@ describe('settle', () => {
     expect(settle(s.root, s.box, MG)).toBe(1);
     expect(s.root.style.getPropertyValue('--fit')).toBe('1');
     expect(s.root.dataset['skFitScale']).toBe('1');
-    expect(s.reads()).toBe(2); // at 1, and the mark's
+    expect(s.reads()).toBe(1); // at 1: the mark's reading is the last probe's (v0.64.1)
   });
 
   it('shrinks evenly until the fixed parts fit, to the largest scale of the hundredths grid', () => {
@@ -98,7 +98,7 @@ describe('settle', () => {
     const s = screenOf(400, 100, 400);
     // 100 + 0.74 * 400 = 396 fits 399; 0.75 gives 400 and does not.
     expect(settle(s.root, s.box, MG)).toBe(0.74);
-    expect(s.reads()).toBeLessThanOrEqual(9);
+    expect(s.reads()).toBeLessThanOrEqual(5);
   });
 
   it('stops at the floor when the parts cannot fit, and starts from 1 again', () => {
@@ -142,8 +142,8 @@ describe('settle above 1 (the fit grows, v0.58.0)', () => {
     const s = screenOf(200, 0, 400);
     expect(settle(s.root, s.box, MG, CEILING)).toBe(CEILING);
     expect(s.root.dataset['skFitScale']).toBe(String(CEILING));
-    // Three measurements: at 1, at the ceiling, and the mark's.
-    expect(s.reads()).toBe(3);
+    // Two measurements: at 1 and at the ceiling; the mark's is the last one's (v0.64.1).
+    expect(s.reads()).toBe(2);
   });
 
   it('finds the largest fitting scale between 1 and the ceiling, within 1 %', () => {
@@ -151,7 +151,14 @@ describe('settle above 1 (the fit grows, v0.58.0)', () => {
     const scale = settle(s.root, s.box, MG, CEILING);
     expect(300 * scale).toBeLessThanOrEqual(399);
     expect(scale).toBeGreaterThan(1.32);
-    expect(s.reads()).toBeLessThanOrEqual(9);
+    expect(s.reads()).toBeLessThanOrEqual(5);
+  });
+
+  it('goes straight to the ceiling where the parts take no more room at a larger scale (v0.64.1)', () => {
+    // 395 px of 399 whatever the scale: at 1, at 1.01, and the ceiling, not 1.02, 1.04, 1.08 ...
+    const s = screenOf(0, 395, 400);
+    expect(settle(s.root, s.box, MG, CEILING)).toBe(CEILING);
+    expect(s.reads()).toBeLessThanOrEqual(3);
   });
 
   it('does not grow with a ceiling of 1 (grow: false), and keeps shrinking below 1', () => {

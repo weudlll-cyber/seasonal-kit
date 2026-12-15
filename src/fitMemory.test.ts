@@ -25,18 +25,20 @@ afterEach(() => {
 });
 
 // A screen with one part of `natural` px at scale 1 that shrinks with it, in a box `room` px high.
-function screenOf(natural: number, room: number) {
-  const box = document.createElement('div');
+function screenOf(natural: number, room: number, into?: HTMLElement) {
+  const box = into ?? document.createElement('div');
   const root = document.createElement('div');
   const part = document.createElement('div');
   part.dataset['skFitFixed'] = '';
   part.textContent = 'content';
   root.append(part);
   box.append(root);
-  box.style.overflowY = 'auto';
-  document.body.append(box);
   const size = { natural, room, spill: 0 };
-  Object.defineProperty(box, 'clientHeight', { get: () => size.room });
+  if (into === undefined) {
+    box.style.overflowY = 'auto';
+    document.body.append(box);
+    Object.defineProperty(box, 'clientHeight', { get: () => size.room });
+  }
   Object.defineProperty(part, 'scrollHeight', { get: () => size.spill });
   const scaleNow = (): number => parseFloat(root.style.getPropertyValue('--fit')) || 1;
   Object.defineProperty(part, 'offsetHeight', { get: () => size.natural * scaleNow() });
@@ -104,6 +106,18 @@ describe('a screen fitted again starts at the last scale (v0.64.0)', () => {
     s.size.natural = 500;
     expect(settle(s.root, s.box, FLOOR, CEILING)).toBe(fresh(500, 400));
   });
+});
+
+describe('a new screen does not depend on what its box held before (v0.64.1)', () => {
+  it.each([[100], [300], [500], [800], [2_000]])(
+    'finds what a new screen in an empty box would, after a screen of %i px',
+    (before) => {
+      const first = screenOf(before, 400);
+      settle(first.root, first.box, FLOOR, CEILING);
+      const second = screenOf(500, 400, first.box);
+      expect(settle(second.root, first.box, FLOOR, CEILING)).toBe(fresh(500, 400));
+    },
+  );
 });
 
 describe('what a fitting leaves to the next one (v0.64.0)', () => {

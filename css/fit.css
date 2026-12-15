@@ -84,6 +84,20 @@
   height: auto !important;
 }
 
+/* The moment a screen is fitted (since v0.64.1, DECISIONS K184): `data-sk-fit-scale` is set when the first
+   fitting of the root has settled (src/fitSettle.ts), before the screen's first paint, and stays. An
+   animation that must not run while the screen is still being sized, an entrance or a draw, is given
+   `sk-after-fit`: it waits, paused, and starts from that moment. `!important`, since the game's own
+   `animation` shorthand, written after this rule, would set the state back to running. */
+.sk-after-fit {
+  animation-play-state: paused !important;
+}
+
+[data-sk-fit-scale] .sk-after-fit,
+.sk-after-fit[data-sk-fit-scale] {
+  animation-play-state: running !important;
+}
+
 /* The four text sizes at the screen's scale (since v0.49.0). Declared on the fitted root so that
    `--fit` is the one it has set; the screen's text inherits the resolved sizes. */
 [data-sk-fit-scale] {

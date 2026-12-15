@@ -63,6 +63,18 @@ fails if it breaks:
 
 ## Passes
 
+### 2026-12-15 — before v0.64.1 (branch `fix/v0.64.1`)
+
+| Scan                         | Tool and command                                  | Result                                             |
+| ---------------------------- | ------------------------------------------------- | -------------------------------------------------- |
+| Secrets in the whole history | gitleaks in the pre-commit hook and CI            | No leaks.                                          |
+| Dependencies                 | osv-scanner (CI), `pnpm audit --audit-level high` | No dependency was added; no known vulnerabilities. |
+| Code                         | CodeQL (javascript-typescript)                    | `analyze` green on the pull request.               |
+| The changes                  | review of the diff by the author                  | No finding; the points read are below.             |
+
+**Read:** the fit's search and measuring read sizes and write the one custom property `--fit` with a number the
+kit computed; nothing from a game or a member reaches a rule's text. `sk-after-fit` is one static CSS rule.
+
 ### 2026-12-15 — before v0.64.0 (branch `fix/v0.64.0`, PR #178)
 
 | Scan                         | Tool and command                                  | Result                                             |

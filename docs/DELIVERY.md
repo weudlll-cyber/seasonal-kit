@@ -1407,6 +1407,46 @@ Bingo: the arena and the host console took different values in the two runs (are
 0.66-1.25 at 1279 x 663, 0.66-1.29 against 0.60-1.25 at 1280 x 630), with no box over in any of them; the states
 differ, so they are not compared.
 
+## v0.64.1 for the games (2026-12-15, K184)
+
+The games adopt **v0.64.1 in place of v0.64.0**. `"seasonalKit"`, `buildStamp` and `--port` stay as below. No
+screen looks different at rest: a fit takes the same scale as before, it only costs fewer layouts of the
+whole screen.
+
+**Starting an animation after the fit.** A screen's fit settles before its first paint (`useFitScale` runs
+in a layout effect) and the kit marks it with `data-sk-fit-scale` on the fitted root. An entrance, drum or
+ball animation that should not play while the fit still restyles the screen takes the class `sk-after-fit`:
+
+```html
+<div class="my-entrance sk-after-fit">…</div>
+```
+
+It stays paused until the root or the element itself carries `data-sk-fit-scale`, then runs from its first
+frame. Without the class nothing changes. The mark is set once and never removed, so a later refit does not
+pause it again.
+
+**What is left of the cost** (Bingo `ef09ea0`, a scratch clone with this kit against v0.64.0, one demo match each,
+1280 x 630 at 1.5, host console and player; the machine's CPU load 74 % mean before and 29 % after, so compare
+the counts first):
+
+| Longest task of a refit (ms)                         | v0.64.0 host / player | v0.64.1 host / player |
+| ---------------------------------------------------- | --------------------: | --------------------: |
+| Waiting room to the round, whole task                |           1491 / 1541 |             358 / 290 |
+| of it the game's mounting before the first write     |             273 / 280 |               63 / 72 |
+| of it the kit's fit                                  |           1218 / 1261 |             295 / 218 |
+| Other changes of screen (10+ writes), the fit's part |     117-315 / 193-851 |       76-99 / 179-203 |
+| An ordinary refit (3 writes), the fit's part         |       43-156 / 87-211 |         26-40 / 42-61 |
+| Long tasks over 50 ms in the match                   |             242 / 286 |               21 / 43 |
+
+A refit of three writes forced about 13 restyles and 12 layouts of the screen before and 7 and 6 now (a trace of
+both). **The goal of no task of the fit over 50 ms at a change of screen is not met**: a new screen needs at least
+two or three restyles and layouts of the whole screen (6-14 ms each under this load), and the fit's first try
+cannot start before the game has mounted. **For Bingo:** its mounting before the first `--fit` write is 25-72 ms at
+the change to the round, 25-60 ms at the other changes of screen, and up to 280 ms in the v0.64.0 run under 74 %
+load; that part is Bingo's. A game's drum or ball animation takes `sk-after-fit` (above) so it does not start while
+the fit still restyles. What would take the rest away is a change of how screens are sized, so that a try costs
+less than a layout of the whole screen: the owner's question (BACKLOG 158).
+
 ## v0.64.0 for the games (2026-12-15, K180 to K182)
 
 The games adopt **v0.64.0 in place of v0.63.2**. `"seasonalKit"`, `buildStamp` and `--port` stay as below.
@@ -1472,6 +1512,15 @@ The NEW findings, by cause:
   run had no pause, and whose fault it is was not analysed.
 - **Mini Games, 2** (Safecracker: the player's round view scrolls in a 6-digit round): not from the branch. The
   v0.63.0 run has the same two findings for the host and the watching player.
+
+## v0.64.1, with pnpm and npm (2026-12-15, the release's own branch)
+
+Two scratch consumers outside every repository, one with pnpm 12.29.0 and one with npm 11.19.0, both with
+`ignore-scripts`, installed the branch's commit `8117746` (K171: before the merge) with react, `@playwright/test`
+and vite from their ranges (npm: no `ERESOLVE`). In both: a strict `tsc` typecheck of `FIT_FLOORS` passed, and a
+script found version 0.64.1, the floors of `FIT_FLOORS` and the class `.sk-after-fit` in `@seasonal/kit/fit.css`.
+Both passed (on Windows) and were deleted afterwards. The release changes no screen at rest (K184); the screens
+of Mini Games and Cases were opened at the three windows against v0.64.0 instead of a played match.
 
 ## v0.64.0, with pnpm and npm (2026-12-15, the release's own branch)
 

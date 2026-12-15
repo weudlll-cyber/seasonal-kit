@@ -40,10 +40,12 @@
  *                 Since v0.64.0 a part that grows into the room a flex column leaves (`flex-grow`) is read
  *                 without that growth, wherever it stands: above another part it is never at the box's
  *                 edge, and its growth counted as content (Cases' organiser's stage, held at the floor).
+ *                 Since v0.64.1 (K184) the parts that end flush with the box's edge are all read at their
+ *                 natural height in one layout, after the other reads (each was a layout of the whole screen).
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (the height, moved here
  *                 from ./fit in v0.58.0); the width is new (Bingo wish 2, 2026-12-09).
  */
-import { hidden, HIDDEN_OVER_PX, naturalBottom, ungrow, visuallyHidden } from './fitParts.js';
+import { hidden, HIDDEN_OVER_PX, naturalBottom, naturalBottoms, ungrow, visuallyHidden, } from './fitParts.js';
 import { stripShown } from './scrollMore.js';
 // The pixel of rounding (K168): a box's size is a whole number of CSS px where its layout is a
 // fraction (a browser zoom, a display scale of 150 %), and so is the content's. `limitOf` says which
@@ -81,15 +83,27 @@ function pastRoot(root, box, spilled, near) {
 // How far past the content's bottom edge a part may end and still be taken as flush with it: the
 // box's height is a whole number where the layout's is a fraction (a zoom, a display scale of 150 %).
 const FLUSH_PX = 0.5;
-// How far a part reaches down: its bottom and what a clipping box in it has hidden. A part that
-// ends flush with the box's bottom edge is measured at its natural height (v0.60.2, K168).
-function reachDown(part, r, edge) {
-    if (!(part instanceof HTMLElement) ||
-        r.bottom <= edge - ROUNDING_PX ||
-        r.bottom > edge + FLUSH_PX) {
-        return r.bottom + hidden(part);
+// Whether a part ends flush with the box's bottom edge: it is measured at its natural height
+// (v0.60.2, K168).
+const isFlush = (part, r, edge) => part instanceof HTMLElement && r.bottom > edge - ROUNDING_PX && r.bottom <= edge + FLUSH_PX;
+// Where the parts reach. Down, a part's bottom and what a clipping box in it has hidden; the flush
+// ones at their natural height, all read in one layout after the others (v0.64.1: each was a layout
+// of its own, between reads of the others).
+function reachOf(parts, edge, y) {
+    const flush = [];
+    for (const part of parts) {
+        const r = part.getBoundingClientRect();
+        y.low = Math.min(y.low, r.top);
+        if (isFlush(part, r, edge))
+            flush.push([part, r.top]);
+        else
+            y.high = Math.max(y.high, r.bottom + hidden(part));
+        y.near = Math.min(y.near, r.left);
+        y.far = Math.max(y.far, reach(part, r.right, r.left));
+        y.spilled = Math.max(y.spilled, spills(part, r));
     }
-    return naturalBottom(part, r.top);
+    for (const bottom of naturalBottoms(flush))
+        y.high = Math.max(y.high, bottom);
 }
 // The screen's fixed parts: the marked ones, else every child that is not for screen readers only
 // (a label beside the parts takes no room).
@@ -160,14 +174,7 @@ function reading(root, box, parts) {
     const own = box === root ? null : getComputedStyle(root);
     const tail = (parseFloat(style.paddingBottom) || 0) + after(own, 'Bottom');
     const edge = top + box.clientHeight - tail;
-    for (const part of parts) {
-        const r = part.getBoundingClientRect();
-        y.low = Math.min(y.low, r.top);
-        y.high = Math.max(y.high, reachDown(part, r, edge));
-        y.near = Math.min(y.near, r.left);
-        y.far = Math.max(y.far, reach(part, r.right, r.left));
-        y.spilled = Math.max(y.spilled, spills(part, r));
-    }
+    reachOf(parts, edge, y);
     // A root whose layout squeezes its parts under a height it is given (a grid of `auto` beside `1fr`)
     // shows them over one another and counts them as fitting: at its natural height they stack (v0.60.3).
     // A scrolling box's "More below" strip is room too: it goes once the content fits (./scrollMore).

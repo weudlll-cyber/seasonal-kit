@@ -40,11 +40,20 @@
  *                 Since v0.64.0 a part that grows into the room a flex column leaves (`flex-grow`) is read
  *                 without that growth, wherever it stands: above another part it is never at the box's
  *                 edge, and its growth counted as content (Cases' organiser's stage, held at the floor).
+ *                 Since v0.64.1 (K184) the parts that end flush with the box's edge are all read at their
+ *                 natural height in one layout, after the other reads (each was a layout of the whole screen).
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (the height, moved here
  *                 from ./fit in v0.58.0); the width is new (Bingo wish 2, 2026-12-09).
  */
 
-import { hidden, HIDDEN_OVER_PX, naturalBottom, ungrow, visuallyHidden } from './fitParts.js';
+import {
+  hidden,
+  HIDDEN_OVER_PX,
+  naturalBottom,
+  naturalBottoms,
+  ungrow,
+  visuallyHidden,
+} from './fitParts.js';
 import { stripShown } from './scrollMore.js';
 
 // The pixel of rounding (K168): a box's size is a whole number of CSS px where its layout is a
@@ -83,17 +92,35 @@ function pastRoot(root: Element, box: Element, spilled: number, near: number): F
 // box's height is a whole number where the layout's is a fraction (a zoom, a display scale of 150 %).
 const FLUSH_PX = 0.5;
 
-// How far a part reaches down: its bottom and what a clipping box in it has hidden. A part that
-// ends flush with the box's bottom edge is measured at its natural height (v0.60.2, K168).
-function reachDown(part: Element, r: DOMRect, edge: number): number {
-  if (
-    !(part instanceof HTMLElement) ||
-    r.bottom <= edge - ROUNDING_PX ||
-    r.bottom > edge + FLUSH_PX
-  ) {
-    return r.bottom + hidden(part);
+// Whether a part ends flush with the box's bottom edge: it is measured at its natural height
+// (v0.60.2, K168).
+const isFlush = (part: Element, r: DOMRect, edge: number): part is HTMLElement =>
+  part instanceof HTMLElement && r.bottom > edge - ROUNDING_PX && r.bottom <= edge + FLUSH_PX;
+
+// How far the parts reach, in the box's content: top, bottom, left, right and what spills.
+interface Reach {
+  low: number;
+  high: number;
+  near: number;
+  far: number;
+  spilled: number;
+}
+
+// Where the parts reach. Down, a part's bottom and what a clipping box in it has hidden; the flush
+// ones at their natural height, all read in one layout after the others (v0.64.1: each was a layout
+// of its own, between reads of the others).
+function reachOf(parts: readonly Element[], edge: number, y: Reach): void {
+  const flush: Array<readonly [HTMLElement, number]> = [];
+  for (const part of parts) {
+    const r = part.getBoundingClientRect();
+    y.low = Math.min(y.low, r.top);
+    if (isFlush(part, r, edge)) flush.push([part, r.top]);
+    else y.high = Math.max(y.high, r.bottom + hidden(part));
+    y.near = Math.min(y.near, r.left);
+    y.far = Math.max(y.far, reach(part, r.right, r.left));
+    y.spilled = Math.max(y.spilled, spills(part, r));
   }
-  return naturalBottom(part, r.top);
+  for (const bottom of naturalBottoms(flush)) y.high = Math.max(y.high, bottom);
 }
 
 // The screen's fixed parts: the marked ones, else every child that is not for screen readers only
@@ -178,20 +205,13 @@ function reading(root: HTMLElement, box: HTMLElement, parts: readonly Element[])
   const b = box.getBoundingClientRect();
   const top = b.top + box.clientTop - box.scrollTop;
   const left = b.left + box.clientLeft - box.scrollLeft;
-  const y = { low: top, high: top, near: left, far: left, spilled: left };
+  const y: Reach = { low: top, high: top, near: left, far: left, spilled: left };
   const style = getComputedStyle(box);
   // The root's own padding and border after its last part are content of the screen too (v0.60.0).
   const own = box === root ? null : getComputedStyle(root);
   const tail = (parseFloat(style.paddingBottom) || 0) + after(own, 'Bottom');
   const edge = top + box.clientHeight - tail;
-  for (const part of parts) {
-    const r = part.getBoundingClientRect();
-    y.low = Math.min(y.low, r.top);
-    y.high = Math.max(y.high, reachDown(part, r, edge));
-    y.near = Math.min(y.near, r.left);
-    y.far = Math.max(y.far, reach(part, r.right, r.left));
-    y.spilled = Math.max(y.spilled, spills(part, r));
-  }
+  reachOf(parts, edge, y);
   // A root whose layout squeezes its parts under a height it is given (a grid of `auto` beside `1fr`)
   // shows them over one another and counts them as fitting: at its natural height they stack (v0.60.3).
   // A scrolling box's "More below" strip is room too: it goes once the content fits (./scrollMore).

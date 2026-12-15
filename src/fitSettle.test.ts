@@ -99,6 +99,28 @@ describe('the settled scale is the largest of the grid and never falls as the bo
   });
 });
 
+describe('the largest scale of the grid is found whatever the parts do with the scale (v0.64.1)', () => {
+  // The parts take `500 * scale ** power` px: the search interpolates between what it has measured, and
+  // a power far from 1 is where that guesses worst. It must still end on the largest scale that fits.
+  it.each([0.3, 1, 2.5, 6])('parts that grow as the scale to the power %s', (power) => {
+    const next = seeded(77);
+    for (let i = 0; i < 25; i += 1) {
+      const room = 120 + Math.floor(next() * 1_100);
+      const s = screenOf(500, 0, room);
+      const taken = (scale: number): number => 500 * scale ** power;
+      s.part.getBoundingClientRect = () =>
+        new DOMRect(0, 0, 100, taken(parseFloat(s.root.style.getPropertyValue('--fit')) || 1));
+      const scale = settle(s.root, s.box, FLOOR, CEILING);
+      const fitting: number[] = [];
+      for (let k = 0; k <= 90; k += 1) {
+        const at = Math.round((FLOOR + k * 0.01) * 1000) / 1000;
+        if (taken(at) <= room - 1) fitting.push(at);
+      }
+      expect(scale).toBe(fitting.at(-1) ?? FLOOR);
+    }
+  });
+});
+
 describe('a layout that fills its box fits when its content does (v0.60.2)', () => {
   it('is measured at its natural height, so it fits and grows where it has room', () => {
     const s = screenOf(300, 0, 400, true);
@@ -145,6 +167,47 @@ describe('a layout that fills its box fits when its content does (v0.60.2)', () 
     const s = screenOf(300, 0, 400);
     s.part.getBoundingClientRect = () => new DOMRect(0, 0, 100, 401);
     expect(settle(s.root, s.box, FLOOR)).toBeLessThan(1);
+  });
+});
+
+describe('the parts that end at the box edge are read in one layout (v0.64.1)', () => {
+  it('turns the stretch of every such part off before reading any of them', () => {
+    const s = screenOf(300, 0, 400, true);
+    const second = document.createElement('div');
+    second.dataset['skFitFixed'] = '';
+    second.textContent = 'more';
+    s.root.append(second);
+    const stretched = (el: HTMLElement): number =>
+      el.style.getPropertyValue('height') === 'auto' ? 300 : 400;
+    second.getBoundingClientRect = () => new DOMRect(0, 0, 100, stretched(second));
+    // What the second part's style is when the first one is read (by its natural height, `auto`).
+    const seen: string[] = [];
+    const read = s.part.getBoundingClientRect.bind(s.part);
+    s.part.getBoundingClientRect = () => {
+      if (s.part.style.getPropertyValue('height') === 'auto') {
+        seen.push(second.style.getPropertyValue('height'));
+      }
+      return read();
+    };
+    settle(s.root, s.box, FLOOR);
+    expect(seen).toContain('auto');
+    expect(second.style.getPropertyValue('height')).toBe('');
+  });
+});
+
+describe('a look that finds the same scale changes nothing a watcher could see (v0.64.1)', () => {
+  it('writes data-sk-fit-scale only when its value differs', () => {
+    const s = screenOf(500, 0, 400);
+    const changes: string[] = [];
+    new MutationObserver((list) => {
+      for (const m of list) changes.push(m.attributeName ?? '');
+    }).observe(s.root, { attributes: true, attributeFilter: ['data-sk-fit-scale'] });
+    const first = settle(s.root, s.box, FLOOR, CEILING);
+    const again = settle(s.root, s.box, FLOOR, CEILING);
+    return Promise.resolve().then(() => {
+      expect(again).toBe(first);
+      expect(changes).toHaveLength(1);
+    });
   });
 });
 

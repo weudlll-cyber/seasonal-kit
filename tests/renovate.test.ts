@@ -57,6 +57,7 @@ const workflows = readdirSync(new URL('../.github/workflows/', import.meta.url))
   .map((file) => read(`.github/workflows/${file}`))
   .join('\n');
 const pkg = JSON.parse(read('package.json')) as {
+  version: string;
   packageManager: string;
   engines: { node: string };
   peerDependencies: Record<string, string>;
@@ -185,6 +186,52 @@ describe('the cosign pin of ops/lib/image.sh (BACKLOG 89)', () => {
     expect(new RegExp(manager?.matchStrings[0] ?? 'missing').test('SK_COSIGN_VERSION=latest')).toBe(
       false,
     );
+  });
+});
+
+describe('the kit’s own workflow pins (owner rule of 2026-12-15)', () => {
+  const manager = config.customManagers.find(
+    (m) => m.depNameTemplate === 'weudlll-cyber/seasonal-kit',
+  );
+  const pin = /seasonal-kit\/\.github\/workflows\/[\w-]+\.yml@(v[\d.]+)/g;
+  const files = [
+    ...readdirSync(new URL('../.github/workflows/', import.meta.url)).map(
+      (f) => `.github/workflows/${f}`,
+    ),
+    ...readdirSync(new URL('../docs/templates/', import.meta.url)).map(
+      (f) => `docs/templates/${f}`,
+    ),
+    'docs/HANDBOOK.md',
+    'docs/OPERATIONS.md',
+    'docs/ADOPTION.md',
+  ];
+
+  it('is read by a regex manager from the kit’s tags, in workflows, templates and docs', () => {
+    expect(manager?.customType).toBe('regex');
+    expect(manager?.datasourceTemplate).toBe('github-tags');
+    const patterns = (manager?.managerFilePatterns ?? []).map(filePattern);
+    for (const file of [
+      '.github/workflows/play.yml',
+      'docs/HANDBOOK.md',
+      'docs/templates/sweep.yml',
+    ]) {
+      expect(
+        patterns.some((p) => p.test(file)),
+        file,
+      ).toBe(true);
+    }
+    const found = new RegExp(manager?.matchStrings[0] ?? 'missing').exec(
+      'uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.61.0',
+    );
+    expect(found?.groups?.['currentValue']).toBe('v0.61.0');
+  });
+
+  it('names the version the kit is at wherever a call stands, so none falls behind', () => {
+    for (const file of files) {
+      for (const [, tag] of read(file).matchAll(pin)) {
+        expect(tag, file).toBe(`v${pkg.version}`);
+      }
+    }
   });
 });
 

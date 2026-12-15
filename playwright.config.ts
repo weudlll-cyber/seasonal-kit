@@ -37,7 +37,17 @@ export default defineConfig({
   forbidOnly: process.env['CI'] !== undefined,
   reporter: [['list']],
   use: { baseURL: 'http://localhost:4317' },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    // Firefox and WebKit only where `SK_BROWSERS=all` (the nightly `browsers.yml`): a pull request runs
+    // Chromium alone, as the games' pull requests do.
+    ...(process.env['SK_BROWSERS'] === 'all'
+      ? [
+          { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+          { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+        ]
+      : []),
+  ],
   webServer: {
     command: 'pnpm showcase:build && pnpm exec vite preview --config showcase/vite.config.ts',
     url: 'http://localhost:4317',

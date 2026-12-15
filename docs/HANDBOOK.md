@@ -284,7 +284,7 @@ permissions:
   contents: read
 jobs:
   play:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.61.0
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.64.2
     # with: { start: 'docker compose up -d db' }
 ```
 
@@ -398,7 +398,7 @@ questions. A per-file line table only for files that grew by more than 30 lines 
 ```yaml
 jobs:
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.56.0
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.64.2
     # with: not-docs: '^docs/rules/.*$'  # Markdown under docs/ that the app or a test reads
   verify: # and every other full job
     needs: changes

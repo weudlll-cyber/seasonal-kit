@@ -1513,6 +1513,15 @@ The NEW findings, by cause:
 - **Mini Games, 2** (Safecracker: the player's round view scrolls in a 6-digit round): not from the branch. The
   v0.63.0 run has the same two findings for the host and the watching player.
 
+## v0.64.1, with pnpm and npm (2026-12-15, the release's own branch)
+
+Two scratch consumers outside every repository, one with pnpm 12.29.0 and one with npm 11.19.0, both with
+`ignore-scripts`, installed the branch's commit `8117746` (K171: before the merge) with react, `@playwright/test`
+and vite from their ranges (npm: no `ERESOLVE`). In both: a strict `tsc` typecheck of `FIT_FLOORS` passed, and a
+script found version 0.64.1, the floors of `FIT_FLOORS` and the class `.sk-after-fit` in `@seasonal/kit/fit.css`.
+Both passed (on Windows) and were deleted afterwards. The release changes no screen at rest (K184); the screens
+of Mini Games and Cases were opened at the three windows against v0.64.0 instead of a played match.
+
 ## v0.64.0, with pnpm and npm (2026-12-15, the release's own branch)
 
 Two scratch consumers outside every repository, one with pnpm 12.29.0 and one with npm 11.19.0, both with

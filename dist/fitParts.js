@@ -29,6 +29,10 @@ function onPurpose(e, part) {
     }
     return false;
 }
+// Whether an element clips what is in it to its own box by paint containment (`contain: paint`, strict or
+// content): what lies outside is never seen, so it is no reach of the element, whatever its scroll size says
+// (since v0.64.2: a flight trail drawn outside Cases' stage gave it the scroll width of 1594 in a box of 1214).
+export const paintClipped = (e) => /paint|strict|content/.test(getComputedStyle(e).contain);
 // What a fixed part holds beyond its own box: the most any box in it (itself included) that
 // clips has hidden, text for screen readers apart. A box that scrolls by design (overflow auto or
 // scroll, with a limit of its own, a max-height in % say) counts by its own box: what is in it is
@@ -103,6 +107,26 @@ export function naturalBottoms(items) {
 }
 // One element's: never above its own top.
 export const naturalBottom = (part, top) => Math.max(top, ...naturalBottoms([[part, top]]));
+const scrollers = new WeakMap();
+const lookOf = () => `${String(innerWidth)}x${String(innerHeight)}:${getComputedStyle(document.documentElement).fontSize}`;
+// Whether anything but the fit's own writes (inline styles, its `data-sk-fit…` marks) changed.
+const changed = (watch) => watch
+    .takeRecords()
+    .some((r) => r.type !== 'attributes' ||
+    (r.attributeName !== 'style' && !(r.attributeName ?? '').startsWith('data-sk-fit')));
+function holdsScroller(part) {
+    const look = lookOf();
+    const kept = scrollers.get(part);
+    if (kept !== undefined && kept.look === look && !changed(kept.watch))
+        return kept.holds;
+    kept?.watch.disconnect();
+    const holds = [part, ...part.querySelectorAll('*')].some((e) => /auto|scroll/.test(getComputedStyle(e).overflowY));
+    const watch = new MutationObserver(() => undefined);
+    watch.observe(part, { subtree: true, childList: true, attributes: true });
+    watch.observe(document.documentElement, { attributes: true });
+    scrollers.set(part, { holds, look, watch });
+    return holds;
+}
 // Whether a part of a column takes the room the others leave (`flex-grow`). One that is or holds a box
 // that scrolls by design keeps it: what that box holds is reached there, the screen need not shrink to it.
 function grows(part) {
@@ -113,7 +137,7 @@ function grows(part) {
         return false;
     if (!(parseFloat(getComputedStyle(part).flexGrow) > 0))
         return false;
-    return ![part, ...part.querySelectorAll('*')].some((e) => /auto|scroll/.test(getComputedStyle(e).overflowY));
+    return !holdsScroller(part);
 }
 // Turns that growth off for a reading of the parts, and returns what puts it back: a part above
 // another one is never at the box's edge, so its growth would count as content and the screen would

@@ -56,6 +56,36 @@ function useVisibleHeight(phone) {
         };
     }, [phone]);
 }
+// The room the dock needs, published on the screen as `--sk-dock-need` (since v0.64.2): the screen
+// may be given less than that by a page whose other parts take the rest (Mini Games' 37 px against the
+// 108 px of a call strip and a chat bar at 320 x 568 and a 32 px font), and the dock would then stand
+// out of its box over what is below. With the need as the screen's least height the page scrolls instead.
+function useDockNeed(screen, withChat) {
+    useLayoutEffect(() => {
+        const box = screen.current;
+        const dock = box?.querySelector(':scope > .sk-chat-dock');
+        if (box == null || dock == null || typeof ResizeObserver === 'undefined')
+            return undefined;
+        const follow = () => {
+            // An open sheet that takes its room in the flow (a short phone) can give back all but its least
+            // height: that is the need, not the height it wishes.
+            const sheet = dock.querySelector('.sk-chat-dock-body');
+            const style = sheet === null ? null : getComputedStyle(sheet);
+            const slack = sheet === null || style?.position !== 'static'
+                ? 0
+                : Math.max(0, sheet.getBoundingClientRect().height - (parseFloat(style.minHeight) || 0));
+            const need = Math.ceil(dock.getBoundingClientRect().height - slack);
+            box.style.setProperty('--sk-dock-need', `${String(need)}px`);
+        };
+        follow();
+        const watch = new ResizeObserver(follow);
+        watch.observe(dock);
+        return () => {
+            watch.disconnect();
+            box.style.removeProperty('--sk-dock-need');
+        };
+    }, [screen, withChat]);
+}
 export function DockedScreen(p) {
     const view = useDockView();
     useVisibleHeight(view === 'phone');
@@ -68,6 +98,8 @@ export function DockedScreen(p) {
     useScrollTabStop(main);
     useLayoutEffect(() => (main.current === null ? undefined : watchMore(main.current, undefined, true)), []);
     // Narrowed here: what is left is the dock's own props (and `withoutChat`, which it ignores).
+    const screen = useRef(null);
+    useDockNeed(screen, p.withoutChat !== true);
     const dock = p.withoutChat === true ? null : _jsx(ChatDock, { ...p, phone: view === 'phone' });
-    return (_jsx(DockHandOver.Provider, { value: openChat, children: _jsxs("div", { className: "sk-docked", "data-sk-view": view, "data-testid": "docked-screen", children: [_jsx("div", { ref: main, className: "sk-docked-main sk-scroll-box", role: "group", "aria-labelledby": name, children: p.children }), _jsx("span", { id: name, hidden: true, children: "Game screen" }), dock] }) }));
+    return (_jsx(DockHandOver.Provider, { value: openChat, children: _jsxs("div", { ref: screen, className: "sk-docked", "data-sk-view": view, "data-testid": "docked-screen", children: [_jsx("div", { ref: main, className: "sk-docked-main sk-scroll-box", role: "group", "aria-labelledby": name, children: p.children }), _jsx("span", { id: name, hidden: true, children: "Game screen" }), dock] }) }));
 }

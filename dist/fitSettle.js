@@ -17,7 +17,8 @@
  *                 (`crossing`), and the scale the search ends on is not measured a second time:
  *                 fewer scales tried and fewer layouts of the whole screen, the same scale found.
  *                 `nextScale` is a guess below 1. Marks the root `data-sk-fit` (./fitScroll), sets `data-sk-fit-scale` and
- *                 publishes its scale for the bars beside it (./fitPage).
+ *                 publishes its scale for the bars beside it (./fitPage). Since v0.64.2 it also sets
+ *                 `data-sk-fit-floor` while the scale stands at its floor and the screen was shrunk.
  *                 Used by ./fit `watchFit`.
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (O111: `nextScale`,
  *                 `settle`), moved here from ./fit in v0.60.2.
@@ -30,6 +31,8 @@ import { clearFit, markFit } from './fitScroll.js';
 // How far below the proportional scale the first guess stays, so it lands inside rather than on
 // the edge (Mini Games' useFit.ts, 866df03).
 const UNDER_BY = 0.005;
+// The root's mark while the screen is fitted down to its floor (since v0.64.2).
+const AT_FLOOR = 'data-sk-fit-floor';
 // Scales are kept to three decimals (a 1000th), finer than a pixel at any size.
 const SCALE_STEP = 1000;
 // The grid of results: a hundredth, a few pixels at most.
@@ -153,12 +156,27 @@ export function settle(root, box, floor, ceiling = 1) {
     clearFit(root, box);
     growGrid(root, box);
     const changes = floor < 1 || ceiling > 1;
-    const scale = changes ? search(probe, recall(root, box), floor, ceiling) : 1;
-    setScale(root, box, scale);
+    const run = (from) => {
+        const scale = changes ? search(probe, from, floor, ceiling) : 1;
+        setScale(root, box, scale);
+        return { scale, last: seen.get(root.style.getPropertyValue('--fit')) ?? measure(root, box) };
+    };
+    const memory = changes ? recall(root, box) : null;
+    let fitted = run(memory);
+    // A search that began at the scale of the last fitting and ends on a screen that does not fit is
+    // searched again as a fresh one would be: whatever the last scale and the window's order led to,
+    // the result is the one a load of this window gives (v0.64.2, Mini Games' Mind result at 1024 x 600).
+    if (memory !== null && overflows(fitted.last))
+        fitted = run(null);
+    const { scale, last } = fitted;
     // Written only when it differs: a look that finds the same scale changes nothing a watcher could see.
     if (root.dataset['skFitScale'] !== String(scale))
         root.dataset['skFitScale'] = String(scale);
-    const last = seen.get(root.style.getPropertyValue('--fit')) ?? measure(root, box);
+    // Fitted down to its floor (since v0.64.2): a game's list gives way by whole rows there, by this mark and
+    // not by a rule on a scale number that the next floor would make wrong.
+    const atFloor = changes && scale <= floor;
+    if (root.hasAttribute(AT_FLOOR) !== atFloor)
+        root.toggleAttribute(AT_FLOOR, atFloor);
     markFit(root, box, overflows(last));
     if (overflows(last) || !changes)
         forget(root);

@@ -16,7 +16,8 @@
  *                 A box as tall as the window or taller, or one whose height follows its content
  *                 (it would grow with the first part, without end), is no measure: the property
  *                 goes and the hook stops looking at that box. It sets the property only when the
- *                 value differs. Reused: the ResizeObserver and MutationObserver pair and the
+ *                 value differs. Since v0.64.2 it also marks the part `data-sk-floors-over` where its
+ *                 least heights alone are over that box (./resultFloors). Reused: the ResizeObserver and MutationObserver pair and the
  *                 ref-callback form of ./useScrollTabStop and ./usePlacingsFloor.
  * Source:         new in the kit; Seasonal Mini Games sweep run 47226553425 and Seasonal Cases
  *                 SC-N23 (2026-12-04).

@@ -41,6 +41,12 @@ describe('the played match workflow', () => {
     expect(play).toContain('summary.md" >>"$GITHUB_STEP_SUMMARY"');
   });
 
+  it('takes the caller’s variables, never one the match is run by (v0.64.6)', () => {
+    expect(play).toContain('SETTINGS: ${{ inputs.env }}');
+    expect(play).toContain(`>>"$GITHUB_ENV"`);
+    expect(play).toContain('^(SK_PLAY_|GITHUB_|RUNNER_|PLAY=|START=)');
+  });
+
   it('keeps the pictures of the last run only', () => {
     expect(play.match(/retention-days: (\d+)/g)).toEqual(['retention-days: 1']);
   });

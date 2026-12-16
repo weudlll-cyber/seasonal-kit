@@ -7,8 +7,8 @@
  * Depends on:     @playwright/test, ./screens
  * Source:         new in the kit.
  */
-import { expect, test } from '@playwright/test';
 
+import { expect, test } from './csp.js';
 import { settled } from './screens.js';
 
 // Cases BACKLOG 151: the room a cut left stood blank between "More below" and what follows.

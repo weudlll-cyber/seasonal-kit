@@ -11,8 +11,9 @@
  * Depends on:     @playwright/test, ./screens
  * Source:         new in the kit (Seasonal Bingo Royale's sweep 48378286077 on v0.58.0).
  */
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
+import { expect, test } from './csp.js';
 import { settled } from './screens.js';
 
 const mark = (page: Page, name: string): Promise<string | null> =>

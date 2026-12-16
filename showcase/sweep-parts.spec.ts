@@ -17,9 +17,11 @@
 import { writeFileSync } from 'node:fs';
 
 import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { axeFinder, sweep } from '../src/testing/index.js';
+
+import { expect, test } from './csp.js';
 
 // The screens, one `sweep` call each: more of them than parts, so every part has some. The kit's
 // sweep workflow names the same list (tests/sweep-template.test.ts keeps them equal).

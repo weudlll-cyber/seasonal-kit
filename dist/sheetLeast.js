@@ -32,16 +32,17 @@ const AS_HIGH_AS_CONTENT = {
     'min-height': '0',
     'max-height': 'none',
 };
-// Sets inline styles and returns what puts the old ones back.
+// Sets inline styles and returns what puts the old ones back. Through the CSSOM alone: a page with
+// `style-src self` refuses a style attribute that is written, and the measuring styles stayed.
 function turned(el, styles) {
-    const before = el.getAttribute('style');
+    const had = el.hasAttribute('style');
+    const before = el.style.cssText;
     for (const [name, value] of Object.entries(styles))
         el.style.setProperty(name, value, 'important');
     return () => {
-        if (before === null)
+        el.style.cssText = before;
+        if (!had)
             el.removeAttribute('style');
-        else
-            el.setAttribute('style', before);
     };
 }
 // A box that scrolls by itself, or a frame (the website's chat): it can give way to one line.

@@ -14,9 +14,10 @@
  * Source:         new in the kit.
  * Spec:           Seasonal Entertainment docs/GAME-INTEGRATION.md §9, the `theme` message
  */
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { framePage } from '../src/testing/standInFrames.js';
+import { expect, test } from './csp.js';
 import { settled } from './screens.js';
 
 const FRAME = '[data-testid="shared-call-frame"]';

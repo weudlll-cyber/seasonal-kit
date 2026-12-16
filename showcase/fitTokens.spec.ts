@@ -11,7 +11,8 @@
  * Depends on:     @playwright/test
  * Source:         new in the kit.
  */
-import { expect, test } from '@playwright/test';
+
+import { expect, test } from './csp.js';
 
 test('the scaled text tokens follow the fitted root’s scale and keep their floors', async ({
   page,

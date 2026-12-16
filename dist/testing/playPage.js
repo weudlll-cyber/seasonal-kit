@@ -46,15 +46,21 @@ function phaseBlock(record, phase) {
     });
     return `<section><h2>${escape(phase)}</h2>${roles.join('')}</section>`;
 }
+// The page's rules, a file beside it (./play writes it): the page has no script and no style of
+// its own, which a `style-src 'self'` policy refuses (v0.64.6).
+export const REPORT_SHEET = 'report.css';
+export const REPORT_CSS = [
+    'body{font:14px system-ui;margin:16px;background:#fff;color:#111}',
+    'img{border:1px solid #888;max-width:none;display:block}',
+    '.row,.frames{display:flex;gap:12px;align-items:flex-start;overflow-x:auto}figure{margin:0 0 12px}',
+].join('');
 export function playPage(game, record) {
     const rest = record.findings.filter((f) => !f.moving);
     const moving = record.findings.filter((f) => f.moving);
     return [
         '<!doctype html><html lang="en"><meta charset="utf-8">',
         `<title>Played match: ${escape(game)}</title>`,
-        '<style>body{font:14px system-ui;margin:16px;background:#fff;color:#111}',
-        'img{border:1px solid #888;max-width:none;display:block}',
-        '.row,.frames{display:flex;gap:12px;align-items:flex-start;overflow-x:auto}figure{margin:0 0 12px}</style>',
+        `<link rel="stylesheet" href="${REPORT_SHEET}">`,
         `<h1>Played match: ${escape(game)}</h1><p>${escape(costLine(record.costs))}</p>`,
         list('Findings at rest', rest),
         list('While something moved, for the owner’s decision', moving),

@@ -14,9 +14,10 @@
  * Depends on:     @playwright/test, ../src/testing/screens, ./screens
  * Source:         new in the kit.
  */
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { SWEEP_SIZES } from '../src/testing/screens.js';
+import { expect, test } from './csp.js';
 import { settled } from './screens.js';
 
 const BOXES = ['#long', '.sk-result-reveal', '.sk-result-places'] as const;

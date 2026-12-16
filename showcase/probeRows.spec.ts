@@ -8,9 +8,9 @@
  * Depends on:     @playwright/test, ../src/testing/probe, ./screens
  * Source:         new in the kit.
  */
-import { expect, test } from '@playwright/test';
 
 import { probe } from '../src/testing/probe.js';
+import { expect, test } from './csp.js';
 import { settled } from './screens.js';
 
 // The owner's windows (K181).

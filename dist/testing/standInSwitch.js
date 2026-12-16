@@ -1,15 +1,8 @@
+import { pageStyle } from './pageStyle.js';
 import { sessionMemberId } from './standInContract.js';
 // A name inside HTML text or an attribute.
 const escaped = (text) => text.replace(/[&<>"']/g, (c) => `&#${String(c.charCodeAt(0))};`);
-function switchPage(slug, members, current, soon = false) {
-    const links = members
-        .map((m) => {
-        const mark = m.id === current ? ' aria-current="true"' : '';
-        return `<a href="/preview/?as=${String(m.id)}"${mark}>${escaped(m.name)}</a>`;
-    })
-        .join('\n    ');
-    return `<!doctype html><meta charset="utf-8"><title>Preview: ${escaped(slug)}</title>
-<style>
+const RULES = `
   html, body { height: 100%; margin: 0; font: 16px system-ui, sans-serif; }
   details { position: fixed; left: 8px; bottom: 8px; z-index: 2147483647; max-width: calc(100% - 16px); }
   summary { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 44px; height: 44px; margin-left: 0; color: #fff; background: #20242b; border: 2px solid #8a94a6; border-radius: 50%; cursor: pointer; list-style: none; }
@@ -22,13 +15,23 @@ function switchPage(slug, members, current, soon = false) {
   nav button[aria-pressed="true"] { background: #ffd54a; color: #20242b; border-color: #ffd54a; font-weight: 700; }
   nav a:focus-visible, nav button:focus-visible { outline: 3px solid #ffd54a; outline-offset: 2px; }
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
-</style>
+  form { display: contents; }
+`;
+function switchPage(slug, members, current, soon = false) {
+    const links = members
+        .map((m) => {
+        const mark = m.id === current ? ' aria-current="true"' : '';
+        return `<a href="/preview/?as=${String(m.id)}"${mark}>${escaped(m.name)}</a>`;
+    })
+        .join('\n    ');
+    return `<!doctype html><meta charset="utf-8"><title>Preview: ${escaped(slug)}</title>
+${pageStyle(RULES)}
 <details>
 <summary aria-label="Preview: test members" title="Preview: test members">&#9881;</summary>
 <nav aria-label="Test member">
   <span>Seeing the game as:</span>
     ${links}
-  <form method="post" action="/preview/coming-soon?on=${soon ? '0' : '1'}" style="display: contents">
+  <form method="post" action="/preview/coming-soon?on=${soon ? '0' : '1'}">
     <button type="submit" aria-pressed="${String(soon)}">Coming soon: ${soon ? 'on' : 'off'} (turn ${soon ? 'off' : 'on'})</button>
   </form>
 </nav>

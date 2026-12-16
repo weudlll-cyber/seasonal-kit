@@ -12,8 +12,9 @@
  * Source:         new in the kit.
  */
 import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
+import { expect, test } from './csp.js';
 import { SCREENS, settled, THEMES, VIEWPORTS } from './screens.js';
 
 const SHOWN = VIEWPORTS.filter((v) => v.name === 'desktop-1280x720' || v.name === 'phone-390x844');

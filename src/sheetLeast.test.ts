@@ -88,14 +88,18 @@ describe('the open sheet’s least height', () => {
     expect(sheetNeed(s.body)).toBe(44 + 24 + 96);
   });
 
-  it('puts every style back', () => {
+  // A page with `style-src 'self'` refuses a written style attribute (v0.64.6).
+  it('puts every style back, and never writes a style attribute', () => {
     const s = sheet();
+    const write = vi.spyOn(Element.prototype, 'setAttribute');
     sheetNeed(s.body);
-    expect([s.body.getAttribute('style'), s.panel.getAttribute('style')]).toEqual([
+    expect(write.mock.calls.filter(([name]) => name === 'style')).toEqual([]);
+    write.mockRestore();
+    expect([s.body.style.cssText, s.list.style.cssText]).toEqual([
       'padding-bottom: 8px;',
-      null,
+      'overflow-y: auto;',
     ]);
-    expect(s.list.getAttribute('style')).toBe('overflow-y: auto');
+    expect(s.panel.hasAttribute('style')).toBe(false);
   });
 });
 

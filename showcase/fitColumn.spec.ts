@@ -6,8 +6,8 @@
  * Depends on: @playwright/test, ./shipped.js
  * Source:     the parts of seasonal-cases apps/web/src/stage (Stage.tsx, stage.css) at cbe44b8.
  */
-import { expect, test } from '@playwright/test';
 
+import { expect, test } from './csp.js';
 import { fitScript } from './shipped.js';
 
 // As high as its content: a height of its own would be taken for the layout's (./fitMeasure).

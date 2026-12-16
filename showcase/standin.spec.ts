@@ -15,9 +15,9 @@
 import http, { type IncomingHttpHeaders } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-import { expect, test } from '@playwright/test';
-
 import { startWebsiteStandIn, type WebsiteStandIn } from '../src/testing/index.js';
+
+import { expect, test } from './csp.js';
 
 const PAGE = `<!doctype html><meta charset="utf-8"><title>game</title>
 <script>window.heard = []; addEventListener('message', function (e) {

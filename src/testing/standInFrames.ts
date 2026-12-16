@@ -16,12 +16,14 @@
  *                 says the theme it shows now, also after the page sent a `theme` message (the
  *                 call's address names the theme once). `/embed/call/shared` is the shared call's view
  *                 with nothing shared (since v0.37.0): it says no `ready` until the test does.
- * Depends on:     nothing
+ * Depends on:     ./pageStyle
  * Source:         new in the kit (K74), after the games' chat stubs (seasonal-mini-games and
  *                 seasonal-cases e2e/websiteStub.ts).
  * Spec:           website docs/EMBED.md "The postMessage API" and docs/GAME-INTEGRATION.md §9 at
  *                 cc743b9; "The shared call" at f8f2cdf
  */
+import { literal, pageStyle } from './pageStyle.js';
+
 export const FRAME_MESSAGES = {
   chat: {
     source: 'seasonal-chat',
@@ -49,21 +51,20 @@ export const FRAME_MESSAGES = {
 
 type Frame = keyof typeof FRAME_MESSAGES;
 
-// A string safe inside a <script>: JSON, with "<" written as its escape.
-const literal = (value: unknown): string => JSON.stringify(value).replaceAll('<', '\\u003c');
-
-// `ready` null: the page says nothing on load.
-export function framePage(frame: Frame, ready: Readonly<Record<string, unknown>> | null): string {
-  const { source, host } = FRAME_MESSAGES[frame];
-  return `<!doctype html><meta charset="utf-8"><title>${frame} (stand-in)</title>
-<style>
-  /* The stand-in follows the theme its page shows (since v0.54.0): light unless told otherwise. */
+// The stand-in follows the theme its page shows (since v0.54.0): light unless told otherwise.
+const RULES = `
   html { color-scheme: light; background: #ffffff; color: #14171c; }
   html[data-sk-theme='dark'] { color-scheme: dark; background: #101a42; color: #f4f6fb; }
   @media (prefers-color-scheme: dark) {
     html[data-sk-theme='auto'] { color-scheme: dark; background: #101a42; color: #f4f6fb; }
   }
-</style>
+`;
+
+// `ready` null: the page says nothing on load.
+export function framePage(frame: Frame, ready: Readonly<Record<string, unknown>> | null): string {
+  const { source, host } = FRAME_MESSAGES[frame];
+  return `<!doctype html><meta charset="utf-8"><title>${frame} (stand-in)</title>
+${pageStyle(RULES)}
 <p>${frame} (stand-in)</p>
 <script>
   // The parent's origin: the browser names it; Firefox gives it in the referrer.

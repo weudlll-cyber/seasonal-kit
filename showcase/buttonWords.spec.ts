@@ -8,8 +8,8 @@
  * Depends on:     @playwright/test, ./shipped
  * Source:         new in the kit (K187).
  */
-import { expect, test } from '@playwright/test';
 
+import { expect, test } from './csp.js';
 import { shipped } from './shipped.js';
 
 for (const font of [16, 32]) {
@@ -126,3 +126,24 @@ test('a link kit button keeps its text centred in a tall box', async ({ page }) 
   });
   expect(off).toBeLessThan(3);
 });
+
+// A bar button that is also a kit button keeps the phone's square, whichever file comes last: the
+// kit button's side padding took the place of the bar's `padding: 0` (v0.64.6).
+for (const order of [
+  ['bar.css', 'components.css'],
+  ['components.css', 'bar.css'],
+]) {
+  test(`a phone's bar button has no padding, with ${order.join(' before ')}`, async ({ page }) => {
+    const styles = ['tokens.css', ...order]
+      .map((n) => `<style>${shipped(`css/${n}`)}</style>`)
+      .join('');
+    await page.setContent(
+      `${styles}<button class="sk-bar-button sk-btn">M</button><button class="sk-btn">M</button>`,
+    );
+    await page.evaluate(() => {
+      document.documentElement.setAttribute('data-sk-view', 'phone');
+    });
+    await expect(page.locator('.sk-bar-button')).toHaveCSS('padding', '0px');
+    await expect(page.locator('.sk-btn:not(.sk-bar-button)')).toHaveCSS('padding-left', '17.6px');
+  });
+}

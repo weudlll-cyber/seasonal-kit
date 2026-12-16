@@ -34,14 +34,16 @@ const AS_HIGH_AS_CONTENT = {
   'max-height': 'none',
 };
 
-// Sets inline styles and returns what puts the old ones back.
+// Sets inline styles and returns what puts the old ones back. Through the CSSOM alone: a page with
+// `style-src self` refuses a style attribute that is written, and the measuring styles stayed.
 function turned(el: HTMLElement, styles: Readonly<Record<string, string>>): () => void {
-  const before = el.getAttribute('style');
+  const had = el.hasAttribute('style');
+  const before = el.style.cssText;
   for (const [name, value] of Object.entries(styles))
     el.style.setProperty(name, value, 'important');
   return () => {
-    if (before === null) el.removeAttribute('style');
-    else el.setAttribute('style', before);
+    el.style.cssText = before;
+    if (!had) el.removeAttribute('style');
   };
 }
 

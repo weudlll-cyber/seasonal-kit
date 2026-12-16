@@ -21,10 +21,10 @@
 import { readFileSync } from 'node:fs';
 
 import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
 
 import { AXE_LANDMARK_RULES } from '../src/testing/sweepAxe.js';
 import { readView } from '../src/viewMarks.js';
+import { expect, test } from './csp.js';
 import { settled } from './screens.js';
 
 // At least this much, in CSS px, between the arrow and the words: a third of the small text.

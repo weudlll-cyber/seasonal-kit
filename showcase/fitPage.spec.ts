@@ -6,8 +6,8 @@
  * Depends on: @playwright/test, ./shipped.js, css/ (tokens, fit, bar)
  * Source:     new in the kit.
  */
-import { expect, test } from '@playwright/test';
 
+import { expect, test } from './csp.js';
 import { fitScript, shipped } from './shipped.js';
 
 const BAR = '<header class="sk-game-bar"><span>Round 2</span></header>';

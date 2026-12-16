@@ -19,11 +19,12 @@
  * Source:         new in the kit.
  */
 import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { SWEEP_SIZES } from '../src/testing/screens.js';
 import { floorLines } from '../src/testing/sweepFloors.js';
 import { resultLines } from '../src/testing/sweepResult.js';
+import { expect, test } from './csp.js';
 import { settled, steady } from './screens.js';
 
 async function open(

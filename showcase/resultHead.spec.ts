@@ -15,8 +15,9 @@
  * Source:         new in the kit.
  */
 import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
+import { expect, test } from './csp.js';
 import { settled } from './screens.js';
 
 async function open(page: Page, [width, height]: readonly [number, number], font: number) {

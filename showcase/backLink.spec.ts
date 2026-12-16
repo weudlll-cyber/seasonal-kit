@@ -13,7 +13,8 @@
  * Depends on:     @playwright/test
  * Source:         new in the kit.
  */
-import { expect, test } from '@playwright/test';
+
+import { expect, test } from './csp.js';
 
 interface LinkShape {
   readonly width: number;

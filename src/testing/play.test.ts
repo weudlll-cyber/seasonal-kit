@@ -239,7 +239,7 @@ describe('playMatch', () => {
       'host 1280x630 @1.5 24px cut',
       'player 1280x630 @1.5 24px cut',
     ]);
-    for (const file of ['index.html', 'summary.md', 'findings.json']) {
+    for (const file of ['index.html', 'report.css', 'summary.md', 'findings.json']) {
       expect(existsSync(join(result.folder, file))).toBe(true);
     }
     expect(readFileSync(join(result.folder, 'findings.json'), 'utf8')).not.toContain('picture');

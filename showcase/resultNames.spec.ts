@@ -9,8 +9,9 @@
  * Depends on:     @playwright/test, ./NamesScreen, ./screens
  * Source:         new in the kit.
  */
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
+import { expect, test } from './csp.js';
 import { WIDE_PLAYER } from './NamesScreen.js';
 import { settled } from './screens.js';
 

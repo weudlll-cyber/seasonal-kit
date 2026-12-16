@@ -13,9 +13,10 @@
  * Source:         new in the kit (Mini Games' reports on v0.42.1).
  */
 import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { axeFinder, probe, sweep } from '../src/testing/index.js';
+import { expect, test } from './csp.js';
 import { settled } from './screens.js';
 
 const openDock = async (page: Page, font: number): Promise<void> => {
@@ -62,11 +63,9 @@ async function halfUnderSheet(page: Page): Promise<void> {
       // Out of the content's scrolling box and absolute, not fixed: axe compares a target only
       // with those of the same scrolling box, and a fixed one only with fixed ones.
       document.body.append(el);
-      el.setAttribute(
-        'style',
+      el.style.cssText =
         `position: absolute; left: ${String(at.left)}px; top: ${String(at.top)}px; ` +
-          'width: 44px; height: 44px; padding: 0',
-      );
+        'width: 44px; height: 44px; padding: 0';
     },
     { left: (close?.x ?? 0) + 4, top: (close?.y ?? 0) - 14 },
   );

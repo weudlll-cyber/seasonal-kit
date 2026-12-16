@@ -18,8 +18,12 @@ describe('the stand-in frames’ pages', () => {
   const chat = framePage('chat', null);
   const call = framePage('call', null);
 
+  // The rules travel as the text of a constructed stylesheet (./pageStyle, v0.64.6).
+  const rules = (page: string): string =>
+    JSON.parse(/replaceSync\((".*")\);/.exec(page)?.[1] ?? '""') as string;
+
   it('are light by default and dark for a dark theme, auto following the browser', () => {
-    for (const page of [chat, call]) {
+    for (const page of [chat, call].map(rules)) {
       expect(page).toContain('html { color-scheme: light; background: #ffffff;');
       expect(page).toContain(
         "html[data-sk-theme='dark'] { color-scheme: dark; background: #101a42;",

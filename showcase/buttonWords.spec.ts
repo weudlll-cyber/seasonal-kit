@@ -57,3 +57,22 @@ for (const font of [16, 32]) {
     expect(seen[3]?.lines).toBe(1);
   });
 }
+
+// A rule that makes a kit button flex (the folded Menu button is `display: inline-flex`) still centres
+// its text in the height: it sat at the top when `.sk-btn` lost `align-items` (K187).
+test('a flex kit button keeps its text centred in a tall box', async ({ page }) => {
+  await page.setContent(
+    '<button type="button" class="sk-btn" style="display: inline-flex; height: 120px">Menu</button>',
+  );
+  for (const file of ['tokens', 'fit', 'shell', 'components']) {
+    await page.addStyleTag({ content: shipped(`css/${file}.css`).replace(/@import[^;]*;/g, '') });
+  }
+  const off = await page.locator('button').evaluate((b) => {
+    const range = document.createRange();
+    range.selectNodeContents(b);
+    const box = b.getBoundingClientRect();
+    const text = range.getBoundingClientRect();
+    return Math.abs(text.top + text.height / 2 - (box.top + box.height / 2));
+  });
+  expect(off).toBeLessThan(3);
+});

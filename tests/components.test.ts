@@ -54,6 +54,9 @@ describe('the base components', () => {
     // longest word.
     expect(body).toMatch(/display:\s*inline-block/);
     expect(body).toMatch(/align-content:\s*center/);
+    // A rule that makes it flex (the folded Menu button) still finds it centred.
+    expect(body).toMatch(/align-items:\s*center/);
+    expect(body).toMatch(/justify-content:\s*center/);
   });
 
   it('gives the big button a least height in px, which no root font doubles', () => {

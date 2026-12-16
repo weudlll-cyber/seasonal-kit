@@ -37,6 +37,11 @@
   box-sizing: border-box;
   align-content: center;
   text-align: center;
+  /* For a rule that makes a button a flex container (`.sk-bar-button`, a game's own): it centres
+     and spaces its items as it did before the button was a block (the folded Menu button, K187). */
+  align-items: center;
+  justify-content: center;
+  gap: var(--sk-space-1);
   min-height: var(--sk-hit-target);
   /* The sides give way before the words where large text meets a narrow screen: 1.1rem, but
      never more than 5.5 % of the window (the same at 100 % on 320 px and wider). */

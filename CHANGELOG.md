@@ -31,8 +31,9 @@ look the same.
   so its least width is its longest word and a longer word ("Administration" at 200 % text) breaks inside its
   button in Firefox too instead of running out of it. Two first takes were dropped before any release:
   `overflow-wrap: anywhere` broke words that fit a line in a narrow row of buttons in every browser, and a
-  grid column did the same in Firefox ("Open" in a short row). A child element no longer has a `gap` from the
-  button (the buttons of the games hold text only).
+  grid column did the same in Firefox ("Open" in a short row). `align-items`, `justify-content` and `gap` stay on
+  `.sk-btn`, for a rule that makes a button flex (the folded Menu button): without them its text sat at the
+  top, found by Bingo's pictures at 390 x 844. Inside a block button a child has no `gap` from its text.
 
 ## [0.64.2] - 2026-12-15
 

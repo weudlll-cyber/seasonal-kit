@@ -12,8 +12,6 @@
 name: Browsers
 
 on:
-  push:
-    branches: [ci/nightly-current-kit]
   workflow_dispatch:
     inputs:
       branch:

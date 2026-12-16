@@ -21,6 +21,13 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { playMatch, type PlayScript } from '../src/testing/play.js';
 
+// sk-compare and sk-play drive Chromium (they open their own contexts and set the root font by CDP), so
+// the nightly Firefox and WebKit runs (browsers.yml) leave this file out.
+test.skip(
+  ({ browserName }) => browserName !== 'chromium',
+  'sk-compare and sk-play are Chromium tools',
+);
+
 // The fake match in the page: the phase on <html>, a part that moves, and a line that is cut late.
 function runMatch(): void {
   const phase = (name: string): void => {

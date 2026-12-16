@@ -7,6 +7,10 @@ applies it.
 
 ## [Unreleased]
 
+- Nightly runs (K186, owner rule of 2026-12-15): `browsers.yml` runs the showcase in Firefox and WebKit every
+  night on `master`; Renovate keeps `seasonal-kit/.github/workflows/<name>.yml@<tag>` pins current, and a test
+  holds every pin in the workflows, templates and docs to the kit's version. No change to the shipped files.
+
 ## [0.64.2] - 2026-12-15
 
 A game adopts this version in place of v0.64.1 (docs/DELIVERY.md "v0.64.2 for the games"). It can alter

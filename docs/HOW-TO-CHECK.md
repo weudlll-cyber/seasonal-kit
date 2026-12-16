@@ -402,6 +402,17 @@ Pester (it refused `-Output` on 2026-12-09), so the script stops there at once; 
 
 ## Nightly and before a release
 
+**The last nightly runs** (K186; the first thing of every order)
+
+    gh run list --event schedule --limit 12 --json name,conclusion,createdAt,databaseId
+
+One line per workflow and night; `gh run view <id> --json jobs` names the red job, `gh run view <id> --log-failed`
+its log (long: save it to `logs/` and `grep` it for `✘`, `Error` and `##[error]`). A red run is reproduced on
+the current `master` with `gh workflow run <file> --ref master` (the sweep and the browsers have
+`workflow_dispatch`), because the night may already have been fixed. The workflows that run nightly:
+`ci.yml` (05:17), `sweep.yml` (02:41), `browsers.yml` (03:29, Firefox and WebKit), `knip.yml` (03:53),
+`static.yml` (04:17), `codeql.yml` (Monday 04:23). Verified 2026-12-16.
+
 **knip** (K151, report only)
 
     pnpm exec knip --reporter compact

@@ -177,6 +177,27 @@ Owner decision of 2026-12-14, for the kit and every game.
 
 Checked by review; a test cannot say in which order a session worked.
 
+### The nightly runs (K186)
+
+Owner decision of 2026-12-15, for the kit and every game.
+
+- **Nightly runs always check the current state.** Every nightly workflow (the browser suite in every
+  browser the project supports, the played match, the layout sweep, the security and quality jobs) runs
+  on `master` with the kit version `master` uses. When the kit version changes, a workflow that names a
+  kit version (`uses: weudlll-cyber/seasonal-kit/.github/workflows/<name>.yml@<tag>`) moves to it in the
+  same change; Renovate keeps such pins current as well (`renovate.json`, its regex manager), so none
+  falls behind again.
+- **Every order starts with the last nightly runs.** Before any other work, the results of the last
+  night's scheduled workflows are read (`gh run list --event schedule`, per workflow). Anything red, and
+  every finding a nightly run lists, goes on the order's fault list and is fixed under the routine above,
+  not reported apart. A run that could not run at all (install, timeout, runner) is an obstacle and is
+  removed.
+- The kit's own nightly runs: CI's schedule (the season check and every job), the sweep and the fit's
+  guarantee, the static and knip checks, the Firefox and WebKit showcase (`browsers.yml`), CodeQL weekly.
+  The kit has no game, so no played match; its Chromium showcase is a check of every pull request.
+
+Checked by `tests/renovate.test.ts` (the pins) and by review (the order of work).
+
 ## How we check
 
 The one place for the working rule (owner decisions of 2026-11-06, 2026-11-23, 2026-11-25 (K82)

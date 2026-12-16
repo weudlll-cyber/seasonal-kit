@@ -29,19 +29,26 @@
  */
 
 .sk-btn {
-  display: inline-flex;
+  /* A grid of columns that each take their content but never more than the room (`minmax(0, …)`):
+     the text, an anonymous item, may then be narrower than its longest word, so that word breaks
+     (a flex item's text would run out of the button in Firefox). */
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, max-content);
   box-sizing: border-box;
   align-items: center;
   justify-content: center;
+  text-align: center;
   gap: var(--sk-space-1);
   min-height: var(--sk-hit-target);
   /* The sides give way before the words where large text meets a narrow screen: 1.1rem, but
      never more than 5.5 % of the window (the same at 100 % on 320 px and wider). */
   padding: 0 min(1.1rem, 5.5vw);
-  /* `anywhere`, not `break-word`: only it lowers the word's least width, so a long word in a button
-     (inline-flex, its text an anonymous flex item) breaks at 200 % text instead of running out of
-     the button where a browser sets it wider than the room (Firefox, WebKit; K186). */
-  overflow-wrap: anywhere;
+  /* `break-word`, as the result has it (K177): a word breaks only where it is longer than the whole
+     line. The button is never set wider than its room (`max-width`), so only a word longer than that
+     room breaks, and a word that fits keeps its whole width in a row (K186). */
+  overflow-wrap: break-word;
+  max-width: 100%;
   border: 1px solid var(--sk-color-border);
   border-radius: var(--sk-radius-pill);
   background: var(--sk-color-glass);

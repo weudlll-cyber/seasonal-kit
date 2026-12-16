@@ -19,8 +19,12 @@ applies it.
   gaps, frame; ./resultFloors `floorsHeight`), in the page too, and `css/frames.css` takes it as `min-height`
   (the keyword stays as the fallback before the script). Where the floors are over the box, the part is as tall
   as its rows (`height: auto`) in every browser and is not stretched to the docked screen's row.
-- **`.sk-btn`** takes `overflow-wrap: anywhere` (was `break-word`): a long word ("Administration") broke only
-  in Chromium at 200 % text and ran out of the button in Firefox.
+- **`.sk-btn`** keeps `overflow-wrap: break-word` (K177: a word breaks only where it is longer than the whole
+  line) and is never set wider than its room (`max-width: 100%`); its text is a grid column that may be narrower
+  than its longest word (`display: inline-grid`, `grid-auto-columns: minmax(0, max-content)`), so a long word
+  ("Administration" at 200 % text) breaks inside its button in Firefox too instead of running out of it. A
+  first take with `overflow-wrap: anywhere` was reworked before any release: it broke words that fit a line in
+  a narrow row of buttons, in every browser.
 
 ## [0.64.2] - 2026-12-15
 

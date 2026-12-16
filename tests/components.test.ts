@@ -43,6 +43,17 @@ describe('the base components', () => {
     expect(bodiesOf(selector)).toMatch(/min-height:\s*var\(--sk-hit-target\)/);
   });
 
+  it('breaks a button word only where it is longer than the line, and never sets the button wider than its room (K177, K186)', () => {
+    const body = bodiesOf('.sk-btn');
+    expect(body).toMatch(/overflow-wrap:\s*break-word/);
+    expect(body).not.toMatch(/anywhere/);
+    expect(body).toMatch(/max-width:\s*100%/);
+    // No `min-width: 0`: a word that fits stays whole where a row of buttons is short of room.
+    expect(body).not.toMatch(/min-width/);
+    // Its text is an item that may be narrower than its longest word (a flex item's would not).
+    expect(body).toMatch(/grid-auto-columns:\s*minmax\(0,\s*max-content\)/);
+  });
+
   it('gives the big button a least height in px, which no root font doubles', () => {
     expect(bodiesOf('.sk-btn--big')).toMatch(/min-height:\s*64px/);
   });

@@ -66,7 +66,9 @@ test.beforeAll(() => {
   if (given === '') out = join(mkdtempSync(join(tmpdir(), 'sk-play-spec-')), 'run');
 });
 test.afterAll(() => {
-  if (given === '') rmSync(join(out, '..'), { recursive: true, force: true });
+  // `out` stays empty when the file is skipped (beforeAll does not run, afterAll does): `join('', '..')`
+  // would then be the folder above the repository.
+  if (given === '' && out !== '') rmSync(join(out, '..'), { recursive: true, force: true });
 });
 
 // One role on the sweep's list screen, with a scrolled box whose place the probe must not change.

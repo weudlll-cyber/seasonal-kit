@@ -1426,6 +1426,15 @@ consumer each installed `github:weudlll-cyber/seasonal-kit#921bc24` (React 19.3.
 strict). Both typechecked a file that imports `ResultFrame` from `@seasonal/kit/react`; the installed
 `package.json` says 0.64.3 and `css/components.css` holds `display: inline-block` and no `anywhere`.
 
+In place of a played match (K182): button-row screens of Mini Games, Cases and Bingo were opened from scratch
+clones with the kit's stylesheet, at 1280 x 630 and 1279 x 663 (150 %) and 390 x 844, in Chromium and Firefox.
+The first two takes of the button rule failed there (Cases' "Hand over" in Firefox, Bingo's folded "Menu") and
+were reworked. On the last rule, Cases' host bar and "Menu" and Bingo's "Menu" were opened again; Mini Games was
+opened on `ad507ff`, one commit earlier (the last one only restores `align-items`, `justify-content` and `gap`).
+Not opened: Mini Games' admin, any result Previous/Next row (none shows on these screens), and Bingo's Firefox
+host console, player round, match end and classic result on the last commit (its capture run stalled; they were
+opened on the commit before).
+
 ## v0.64.2 for the games (2026-12-15, K185)
 
 The games adopt **v0.64.2 in place of v0.64.1**. `"seasonalKit"`, `buildStamp` and `--port` stay as below. It can

@@ -11,20 +11,35 @@
  *                 "More below", ../css/scroll-box.css) watched by ./scrollMore. Nothing is cut and
  *                 the scale is not shrunk further. `clearFit(root, box)` takes all of it off (a new
  *                 fitting starts clean, so the box's own size is measured without a scrollbar of
- *                 the last one; also when the fit stops).
+ *                 the last one; also when the fit stops). `markFloor(root, atFloor)` sets or takes off
+ *                 `data-sk-fit-floor`; `clearFit` takes it off too, so no fitting measures a screen with
+ *                 the last one's mark, and a game's rule on it never reaches a tried scale (v0.64.4).
  * Source:         new in the kit (owner decision of 2026-12-09, K168).
  */
 import { watchMore } from './scrollMore.js';
 // What a scrolling box holds on to: what to put back when it stops scrolling.
 const held = new WeakMap();
+// The root's mark while the screen is fitted down to its floor (since v0.64.2): a game's list gives way
+// by whole rows there, by this mark and not by a rule on a scale number the next floor would make wrong.
+const AT_FLOOR = 'data-sk-fit-floor';
+export function markFloor(root, atFloor) {
+    if (root.hasAttribute(AT_FLOOR) !== atFloor)
+        root.toggleAttribute(AT_FLOOR, atFloor);
+}
+// Everything a fitting says about the screen, off.
 export function clearFit(root, box) {
+    markFloor(root, false);
+    unmarkScroll(root, box);
+}
+// What `markFit` set, off: the floor's mark stays.
+function unmarkScroll(root, box) {
     held.get(box)?.();
     held.delete(box);
     delete root.dataset['skFit'];
     delete box.dataset['skFit'];
 }
 export function markFit(root, box, scrolls) {
-    clearFit(root, box);
+    unmarkScroll(root, box);
     const state = scrolls ? 'scroll' : 'fit';
     root.dataset['skFit'] = state;
     if (!scrolls)

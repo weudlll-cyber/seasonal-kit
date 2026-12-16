@@ -10,7 +10,8 @@ import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-run
  *                 the bar at the bottom of the screen, in the layout: "Chat · <newest message>"
  *                 and the unread count, which opens the chat as a sheet above the bar. The sheet
  *                 takes the focus (since v0.10.0); Escape or Close shut it and hand the focus
- *                 back. In the bar's form `field` the game's
+ *                 back; while open it keeps room for its head, what the game puts in it and one
+ *                 message line (../sheetLeast, since v0.64.4). In the bar's form `field` the game's
  *                 own writing field sits under it. The call slot is the 48 px strip directly
  *                 above the bar. The slot is hidden while no call id is set (../callSlot); with one
  *                 it frames the website's call view (./CallSlotBox, since v0.13.0). With
@@ -33,8 +34,9 @@ import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-run
  *                 ./useDisclosure.
  * Spec:           Seasonal Entertainment docs/GAME-INTEGRATION.md §5 and §9 (at e7b995c)
  */
-import { useContext, useEffect, useMemo, useRef, useState, } from 'react';
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, } from 'react';
 import { createChatArrivals } from '../chatArrivals.js';
+import { watchSheetLeast } from '../sheetLeast.js';
 import { CallSlotBox } from './CallSlotBox.js';
 import { ChatBarLine, chatBarLabel } from './ChatBarLine.js';
 import { DockHandOver } from './dockHandOver.js';
@@ -81,6 +83,11 @@ function Body(p) {
             closeButton.current?.focus();
         wasOpen.current = p.sheet.open;
     }, [p.phone, p.sheet.open]);
+    // The open sheet's least height counts what the game puts in it, from its first paint.
+    useLayoutEffect(() => {
+        const sheet = p.element.current;
+        return p.phone && p.sheet.open && sheet !== null ? watchSheetLeast(sheet) : undefined;
+    }, [p.phone, p.sheet.open, p.element]);
     return (_jsxs("div", { ref: p.element, id: p.sheet.panelId, className: "sk-chat-dock-body", role: p.phone ? 'dialog' : undefined, "aria-label": p.phone ? 'Chat' : undefined, hidden: p.phone && !p.sheet.open, children: [p.phone ? (_jsxs("header", { className: "sk-chat-dock-head", children: [_jsx("h2", { children: "Chat" }), _jsx("button", { ref: closeButton, type: "button", className: "sk-chat-dock-close", onClick: p.sheet.close, children: "Close" })] })) : null, p.children] }));
 }
 // The first thing in the strip a person can type into or press: the website's frame, or a

@@ -10,7 +10,9 @@
  *                 position would show none but a heading with a card too high to follow it, the box
  *                 rests at the next position that shows a whole row. Stop point (K172): where not one
  *                 whole row fits, nothing is cut; a row taller than the view is left to be scrolled
- *                 through. No DOM: ./wholeRows measures and writes.
+ *                 through, and so is a block that is no list row and takes more than half the view (a
+ *                 board, since v0.64.4): cutting it would hide most of the box and show nothing whole.
+ *                 `rowsPast` names the rows a cut takes away. No DOM: ./wholeRows measures and writes.
  * Used by:        ./wholeRows
  * Source:         seasonal-bingo-royale apps/web/src/components/useWholeRows.ts at b1e3c7e (branch
  *                 fix/kit-0.57.1): the same rule (the last whole row, no heading last), generalised to any
@@ -20,6 +22,7 @@ export interface Row {
     readonly top: number;
     readonly bottom: number;
     readonly head: boolean;
+    readonly block?: boolean;
 }
 export interface Room {
     readonly scrollTop: number;
@@ -33,4 +36,5 @@ export interface Plan {
     readonly cut: number;
     readonly scrollTop: number;
 }
+export declare function rowsPast<R extends Row>(rows: readonly R[], room: Room, cut: number): readonly R[];
 export declare function planRows(rows: readonly Row[], room: Room): Plan;

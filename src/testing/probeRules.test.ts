@@ -143,7 +143,9 @@ describe('the kit’s own ellipsis, and an ellipsis on purpose', () => {
 
   it('is the chat bar’s newest message and a clip that has none', () => {
     const seen = look(clipped('sk-chat-bar-newest', '') + clipped('mine', ''));
-    expect(seen.cut).toEqual(['span "x"']);
+    expect(seen.cut).toEqual([
+      'span "x", cut by div.mine (box 0,0 40x20, overflow hidden/hidden, contain none), text 0,0 80x20, fit none yet',
+    ]);
   });
 
   it('is no cut where the clipping box ends the line in dots on purpose (v0.60.6)', () => {
@@ -152,7 +154,9 @@ describe('the kit’s own ellipsis, and an ellipsis on purpose', () => {
     const inner =
       '<div style="overflow: hidden" data-box="0 0 20 20"><span data-box="0 0 20 20" data-text="0 0 60 20">y</span></div>';
     const nested = `<div style="overflow: hidden; text-overflow: ellipsis" data-box="0 0 40 20">${inner}</div>`;
-    expect(look(nested).cut).toEqual(['span "y"']);
+    expect(look(nested).cut).toEqual([
+      expect.stringMatching(/^span "y", cut by div \(box 0,0 20x20/),
+    ]);
   });
 });
 
@@ -179,7 +183,10 @@ describe('what is not visible', () => {
     '</div>';
 
   it('is said at the end of its finding, and nothing else changes', () => {
-    expect(look(rows()).cut).toEqual(['span.seen "a"', 'span.gone "b" (not visible)']);
+    expect(look(rows()).cut).toEqual([
+      expect.stringMatching(/^span\.seen "a", cut by div .*, fit none yet$/),
+      expect.stringMatching(/^span\.gone "b", cut by div .*, fit none yet \(not visible\)$/),
+    ]);
   });
 });
 
@@ -192,7 +199,7 @@ describe('a row the kit’s whole-row cut holds back', () => {
 
   it('is not cut text; under a border without that cut it is', () => {
     expect(look(list('--sk-scroll-cut: 30px')).cut).toEqual([]);
-    expect(look(list('')).cut).toEqual(['li "held" {row 2} (not visible)']);
+    expect(look(list('')).cut).toEqual([expect.stringMatching(/^li "held" \{row 2\}, cut by ol /)]);
   });
 });
 

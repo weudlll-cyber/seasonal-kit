@@ -18,7 +18,10 @@
  *                 fewer scales tried and fewer layouts of the whole screen, the same scale found.
  *                 `nextScale` is a guess below 1. Marks the root `data-sk-fit` (./fitScroll), sets `data-sk-fit-scale` and
  *                 publishes its scale for the bars beside it (./fitPage). Since v0.64.2 it also sets
- *                 `data-sk-fit-floor` while the scale stands at its floor and the screen was shrunk.
+ *                 `data-sk-fit-floor` while the scale stands at its floor and the screen was shrunk. A game
+ *                 may change the screen by that mark, so every scale is tried without it, and the floor's
+ *                 result is measured again with it: what `data-sk-fit` says is the screen as it is shown
+ *                 (since v0.64.4).
  *                 Used by ./fit `watchFit`.
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (O111: `nextScale`,
  *                 `settle`), moved here from ./fit in v0.60.2.
@@ -27,13 +30,11 @@ import { limitOf, measure, type Fitting } from './fitMeasure.js';
 import { announceFit, publishFit } from './fitPage.js';
 import { growGrid } from './fitGrow.js';
 import { forget, keep, recall, type Recalled } from './fitMemory.js';
-import { clearFit, markFit } from './fitScroll.js';
+import { clearFit, markFit, markFloor } from './fitScroll.js';
 
 // How far below the proportional scale the first guess stays, so it lands inside rather than on
 // the edge (Mini Games' useFit.ts, 866df03).
 const UNDER_BY = 0.005;
-// The root's mark while the screen is fitted down to its floor (since v0.64.2).
-const AT_FLOOR = 'data-sk-fit-floor';
 // Scales are kept to three decimals (a 1000th), finer than a pixel at any size.
 const SCALE_STEP = 1000;
 // The grid of results: a hundredth, a few pixels at most.
@@ -194,12 +195,12 @@ export function settle(root: HTMLElement, box: HTMLElement, floor: number, ceili
   const { scale, last } = fitted;
   // Written only when it differs: a look that finds the same scale changes nothing a watcher could see.
   if (root.dataset['skFitScale'] !== String(scale)) root.dataset['skFitScale'] = String(scale);
-  // Fitted down to its floor (since v0.64.2): a game's list gives way by whole rows there, by this mark and
-  // not by a rule on a scale number that the next floor would make wrong.
+  // At its floor the screen may change by the mark, so it is measured again as it is shown.
   const atFloor = changes && scale <= floor;
-  if (root.hasAttribute(AT_FLOOR) !== atFloor) root.toggleAttribute(AT_FLOOR, atFloor);
-  markFit(root, box, overflows(last));
-  if (overflows(last) || !changes) forget(root);
+  markFloor(root, atFloor);
+  const over = overflows(atFloor ? measure(root, box) : last);
+  markFit(root, box, over);
+  if (over || !changes) forget(root);
   else keep(root, box, { scale, used: last.used, ceiling });
   announceFit();
   return scale;

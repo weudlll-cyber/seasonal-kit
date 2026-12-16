@@ -29,6 +29,7 @@
  *                 (./fitMemory).
  * Source:         new in the kit (K168, Bingo §27), moved out of ./fit `watchFit`.
  */
+export declare const AGAIN_MS = 300;
 export interface Follow {
     readonly fit: () => void;
     readonly reason: () => void;

@@ -205,6 +205,44 @@ describe('a screen fitted down to its floor says so (v0.64.2)', () => {
     expect(s.root.hasAttribute('data-sk-fit-floor')).toBe(false);
   });
 
+  // A game's rule on the mark: the part is this high while the mark stands.
+  const ruled = (s: ReturnType<typeof screenOf>, marked: number): void => {
+    s.part.getBoundingClientRect = () => {
+      const scale = parseFloat(s.root.style.getPropertyValue('--fit')) || 1;
+      const own = s.root.hasAttribute('data-sk-fit-floor') ? marked : 500 * scale;
+      return new DOMRect(0, 0, 100, own);
+    };
+  };
+
+  it('tries every scale without the last fitting’s mark (v0.64.4)', () => {
+    const s = screenOf(500, 0, 100);
+    ruled(s, 2_000);
+    expect(settle(s.root, s.box, FLOOR, CEILING)).toBe(FLOOR);
+    s.resize(400);
+    expect(settle(s.root, s.box, FLOOR, CEILING)).toBe(0.79);
+    expect(s.root.hasAttribute('data-sk-fit-floor')).toBe(false);
+  });
+
+  it('says of the floor what the screen is like with the mark’s rule (v0.64.4)', () => {
+    const fits = screenOf(500, 0, 100);
+    ruled(fits, 90);
+    settle(fits.root, fits.box, FLOOR, CEILING);
+    expect(fits.root.dataset['skFit']).toBe('fit');
+    const over = screenOf(500, 0, 100);
+    ruled(over, 300);
+    settle(over.root, over.box, FLOOR, CEILING);
+    expect(over.root.dataset['skFit']).toBe('scroll');
+  });
+
+  it('takes the mark off when the fit stops', () => {
+    const s = screenOf(500, 0, 100);
+    s.box.style.overflowY = 'auto';
+    const stop = watchFit(s.root, 'mini-games');
+    expect(s.root.hasAttribute('data-sk-fit-floor')).toBe(true);
+    stop();
+    expect(s.root.hasAttribute('data-sk-fit-floor')).toBe(false);
+  });
+
   it('does not mark a screen that never changes size (a floor and a ceiling of 1)', () => {
     const s = screenOf(500, 0, 100);
     settle(s.root, s.box, 1, 1);

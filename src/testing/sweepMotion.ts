@@ -15,17 +15,19 @@
  *                 for like any other: CSS animations and transitions run on the browser's own
  *                 timeline, which a held clock does not stop, while motion a script drives stands
  *                 still and counts as still.
- * Depends on:     ./decision; @playwright/test (types)
+ * Depends on:     ../fitFollow, ./decision; @playwright/test (types)
  * Source:         ./sweep (`motionEnded`, v0.36.0), rewritten (v0.39.0) after Bingo Royale's
  *                 report that an animation started while the screen was judged.
  */
 import type { Page } from '@playwright/test';
 
+import { AGAIN_MS } from '../fitFollow.js';
 import { needsNumber } from './decision.js';
 
 const MOTION_LIMIT_MS = 5000;
-// So long must nothing move before the screen counts as still.
-const MOTION_QUIET_MS = 250;
+// So long must nothing move before the screen counts as still: past the fit's second look after a
+// resize (../fitFollow), which may lay a game's parts out anew (since v0.64.4).
+export const MOTION_QUIET_MS = AGAIN_MS + 150;
 
 // The words for a screen that did not come to rest, in the sweep's finding and settle's error.
 export const stillMoving = (moving: string, limit = MOTION_LIMIT_MS): string =>

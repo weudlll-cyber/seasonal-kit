@@ -6,7 +6,8 @@
  * Responsibility: in-page functions ./probe runs, each given ./probeBase's helpers (`b`):
  *                 - `coveredParts`: an opaque part (an image, a drawing, a box with a background)
  *                   painted over a text or a control it does not hold, at two or more of five points.
- *                   Parts meant to lie over others are none: dialogs, menus, popovers, the docked
+ *                   Parts meant to lie over others are none: dialogs, menus, popovers (what is opened
+ *                   over the page, `opened`, whatever box holds it), the docked
  *                   chat, a sticky row or head, and what a game declares (`meant`). A drawing that
  *                   takes no pointer covers all the same (./probeWhole `takeAllPointers`).
  *                 - `emptyPanels`: a panel that shows its heading and its controls, and none of the
@@ -25,6 +26,12 @@ import type { Meant, Rules } from './probeRules.js';
 // Layers that lie over a screen by design, as a selector.
 function layers(): string {
   return 'dialog, [role=dialog], [role=menu], [role=tooltip], [popover], [aria-modal=true], .sk-menu, .sk-dev-menu-panel, .sk-chat-dock';
+}
+
+// What is opened to lie over the page, the kit's own open header menu and development menu included
+// (since v0.64.4, owner decision of 2026-12-16): no game declares them.
+function opened(): string {
+  return 'dialog[open], [popover], [aria-modal=true], .sk-menu[data-sk-open=true], .sk-dev-menu-panel';
 }
 
 // Whether an element paints what is under it away: a picture or drawing, or a box whose background
@@ -47,6 +54,10 @@ function coverAt(b: Base, target: Element, x: number, y: number): Element | null
   const hit =
     typeof document.elementFromPoint === 'function' ? document.elementFromPoint(x, y) : null;
   if (hit === null || target.contains(hit) || hit.contains(target) || !b.shown(hit)) return null;
+  // What is seen there is something opened over the page, whatever solid box holds it (the header
+  // around its menu): by design, over the docked chat too.
+  const over = hit.closest(opened());
+  if (over !== null && !over.contains(target)) return null;
   let cover: Element | null = null;
   for (let a: Element | null = hit; a !== null && !a.contains(target); a = a.parentElement) {
     if (solid(a)) cover = a;
@@ -264,6 +275,7 @@ function* twinRows(b: Base): Steps<string[]> {
 export const COVER = {
   layers,
   solid,
+  opened,
   coverAt,
   byDesign,
   coverOf,

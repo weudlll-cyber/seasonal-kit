@@ -35,7 +35,7 @@
 const MAX_OWN = 3;
 const OWN_MS = 1000;
 // How long after a fitting for a reason from outside the one more look comes.
-const AGAIN_MS = 300;
+export const AGAIN_MS = 300;
 
 const sizeOf = (box: HTMLElement): string =>
   `${String(box.clientWidth)}x${String(box.clientHeight)}`;

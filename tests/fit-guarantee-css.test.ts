@@ -38,11 +38,14 @@ describe('the bars grow with the fit', () => {
   const bar = css('bar.css');
 
   it('defines the bar scale as 1 at least and the ceiling at most, on the page and on a root', () => {
+    const scale = (of: string): string =>
+      `--sk-bar-scale: min( var(--sk-bar-cap, var(--sk-fit-ceiling)), var(--sk-fit-ceiling), max(1, ${of}) );`;
     expect(fit).toContain(
-      ':where(.sk-header, .sk-game-bar, .sk-phase-strip):where(:not([data-sk-fit-scale] *)) { --sk-bar-scale: min(var(--sk-fit-ceiling), max(1, var(--sk-fit-page, 1))); }',
+      `:where(.sk-header, .sk-game-bar, .sk-phase-strip):where(:not([data-sk-fit-scale] *)) { ${scale('var(--sk-fit-page, 1)')} }`,
     );
+    // A header inside a fitted root takes its own limit too.
     expect(fit).toContain(
-      '[data-sk-fit-scale] { --sk-bar-scale: min(var(--sk-fit-ceiling), max(1, var(--fit, 1))); }',
+      `[data-sk-fit-scale], [data-sk-fit-scale] :where(.sk-header) { ${scale('var(--fit, 1)')} }`,
     );
   });
 

@@ -11,7 +11,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { planRows, type Room, type Row } from './wholeRowsPlan.js';
+import { planRows, rowsPast, type Room, type Row } from './wholeRowsPlan.js';
 
 const stack = (heights: readonly number[], heads: readonly number[] = []): Row[] => {
   let top = 0;
@@ -144,5 +144,39 @@ describe('where a box rests', () => {
     const plan = planRows(rows, at);
     expect(plan.scrollTop).toBe(40);
     expect(whole(rows, at)).toBe(true);
+  });
+});
+
+describe('a row too high to be shown whole or left out (v0.64.4)', () => {
+  const room = {
+    scrollTop: 0,
+    height: 300,
+    pinTop: 0,
+    pinBottom: 0,
+    contentEnd: 800,
+    downward: true,
+  };
+  const head = { top: 0, bottom: 100, head: false };
+
+  it('is read by scrolling: a list row higher than the view, a block over half of it', () => {
+    expect(planRows([head, { top: 100, bottom: 500, head: false }], room).cut).toBe(0);
+    expect(planRows([head, { top: 100, bottom: 400, head: false, block: true }], room).cut).toBe(0);
+  });
+
+  it('is cut away where it is a list row or a small block', () => {
+    expect(planRows([head, { top: 200, bottom: 400, head: false }], room).cut).toBe(200);
+    expect(planRows([head, { top: 200, bottom: 340, head: false, block: true }], room).cut).toBe(
+      200,
+    );
+  });
+
+  it('names the rows a cut takes away', () => {
+    const rows = [
+      head,
+      { top: 100, bottom: 250, head: false },
+      { top: 250, bottom: 340, head: false },
+    ];
+    expect(rowsPast(rows, room, 50)).toEqual([rows[2]]);
+    expect(rowsPast(rows, room, 0)).toEqual([]);
   });
 });

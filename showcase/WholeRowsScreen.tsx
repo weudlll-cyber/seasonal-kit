@@ -5,7 +5,8 @@
  * Responsibility: `?screen=whole-rows` shows, in one fitted screen as high as the window, six list boxes of the
  *                 kit's `ScrollBox`: rows of one height (`#even`), rows of one and two lines (`#mixed`), a grid
  *                 of cards (`#cards`), groups under headings (`#grouped`) and a table with a sticky head
- *                 (`#table`), and a result panel of a titled table and titled cards (`#panel`). `&whole=0`
+ *                 (`#table`) and a result panel of a titled table and titled cards (`#panel`). `&column=1`
+ *                 shows instead a box of high rows (`#above`) over a line after it (`#after`, v0.64.4). `&whole=0`
  *                 leaves the rows as the kit had them before. ./wholeRows.spec.ts reads it. Never shipped.
  * Source:         new in the kit.
  */
@@ -106,9 +107,31 @@ const Panel = (): ReactElement => (
   </>
 );
 
+// A column as Cases' registration board: a box of high rows, then what follows it.
+function Column({ whole }: { whole: boolean }): ReactElement {
+  return (
+    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <Box id="above" whole={whole}>
+        <ul style={PLAIN}>
+          {list(6).map((i) => (
+            <li key={i} style={{ height: 161 }}>
+              case {i}
+            </li>
+          ))}
+        </ul>
+      </Box>
+      <p id="after" style={{ margin: 0 }}>
+        the prize legend
+      </p>
+    </div>
+  );
+}
+
 export function WholeRowsScreen(): ReactElement {
-  const whole = new URLSearchParams(window.location.search).get('whole') !== '0';
+  const query = new URLSearchParams(window.location.search);
+  const whole = query.get('whole') !== '0';
   const root = useFitScale<HTMLDivElement>('mini-games', 'whole-rows', true);
+  if (query.has('column')) return <Column whole={whole} />;
   return (
     <div
       ref={root}

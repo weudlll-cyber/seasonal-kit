@@ -61,13 +61,23 @@
 
 /* What the bars grow by (since v0.60.0, K168): 1 below a fit of 1, the fit above it, never past the
    ceiling. Beside a fitted root from the fit of the screen that fills the page (the bars alone read
-   it, so a change restyles them only, since v0.64.0), inside one from that root's own. */
+   it, so a change restyles them only, since v0.64.0), inside one from that root's own. The app header
+   sets `--sk-bar-cap` where it keeps one row only up to a scale under the ceiling (since v0.64.4). */
 :where(.sk-header, .sk-game-bar, .sk-phase-strip):where(:not([data-sk-fit-scale] *)) {
-  --sk-bar-scale: min(var(--sk-fit-ceiling), max(1, var(--sk-fit-page, 1)));
+  --sk-bar-scale: min(
+    var(--sk-bar-cap, var(--sk-fit-ceiling)),
+    var(--sk-fit-ceiling),
+    max(1, var(--sk-fit-page, 1))
+  );
 }
 
-[data-sk-fit-scale] {
-  --sk-bar-scale: min(var(--sk-fit-ceiling), max(1, var(--fit, 1)));
+[data-sk-fit-scale],
+[data-sk-fit-scale] :where(.sk-header) {
+  --sk-bar-scale: min(
+    var(--sk-bar-cap, var(--sk-fit-ceiling)),
+    var(--sk-fit-ceiling),
+    max(1, var(--fit, 1))
+  );
 }
 
 /* The last resort (since v0.60.0, K168): at its floor the screen is still over its box, so the

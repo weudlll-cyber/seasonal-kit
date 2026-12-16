@@ -3,12 +3,13 @@
  * @file   src/wholeRows.test.ts
  * @brief  The whole-rows watcher on a box (v0.62.0, K173).
  *
- * Responsibility: `watchWholeRows` cuts a scrolling box to whole rows by writing `--sk-scroll-cut` only, never a
- *                 height; writes the first cut at once (v0.64.0), the later ones in a frame and never
- *                 inside a size observer's delivery; cuts again after a resize
+ * Responsibility: `watchWholeRows` cuts a scrolling box to whole rows: the box is lower by the cut
+ *                 (`max-height`, a game's own put back) and `--sk-scroll-cut` says by how much (v0.64.4), its
+ *                 scroll position kept; writes the first cut at once (v0.64.0), the later ones in a frame
+ *                 and never inside a size observer's delivery; cuts again after a resize
  *                 and new rows; leaves a box that does not scroll alone; moves a cut top row away when a scroll
  *                 rests (`scrollend`, or a quiet moment without it); finds rows in lists, tables and card
- *                 grids, sticky pins included; observes the box's outer size, which the cut does not change.
+ *                 grids, sticky pins included; observes the box's outer size.
  *                 jsdom lays nothing out: the boxes' places are set by hand. A real browser:
  *                 showcase/wholeRows.spec.ts.
  * Depends on:     vitest, jsdom
@@ -20,7 +21,7 @@ import { refitted } from './refit.js';
 import { watchWholeRows } from './wholeRows.js';
 
 let frames: (() => void)[] = [];
-let resized: (() => void)[] = [];
+let resized: ((reported: unknown[]) => void)[] = [];
 let observedBoxes: (string | undefined)[] = [];
 let room = 100;
 
@@ -70,7 +71,7 @@ beforeEach(() => {
   vi.stubGlobal(
     'ResizeObserver',
     class {
-      constructor(private readonly cb: () => void) {
+      constructor(private readonly cb: (reported: unknown[]) => void) {
         resized.push(cb);
       }
       observe(_: Element, options?: ResizeObserverOptions): void {
@@ -90,38 +91,76 @@ afterEach(() => {
 const rows = Array.from({ length: 10 }, () => 30);
 
 describe('watchWholeRows: the cut', () => {
-  it('cuts to the last whole row at once, before the first paint, writing the cut alone', () => {
+  it('cuts to the last whole row at once, before the first paint, and lowers the box by that', () => {
     const { box, cut } = boxOf(rows);
     const stop = watchWholeRows(box);
-    expect(cut()).toBe(10);
+    expect([cut(), box.style.maxHeight]).toEqual([10, '90px']);
     frame();
-    expect(cut()).toBe(10);
-    expect(box.style.height + box.style.maxHeight).toBe('');
-    // The box's outer size is what is watched, and the cut does not change it.
+    expect([cut(), box.style.maxHeight, box.style.height]).toEqual([10, '90px', '']);
     expect(observedBoxes).toContain('border-box');
     stop();
-    expect(box.style.getPropertyValue('--sk-scroll-cut')).toBe('');
+    expect([box.style.getPropertyValue('--sk-scroll-cut'), box.style.maxHeight]).toEqual(['', '']);
   });
+});
 
-  it('lifts the sign by the cut, so it stands under the last row (v0.64.2), and lets it go with the cut', () => {
+describe('watchWholeRows: the height of the box itself', () => {
+  it('keeps a `max-height` of the game’s own and puts it back', () => {
     const { box } = boxOf(rows);
-    const lift = (): string => box.style.getPropertyValue('--sk-scroll-sign-lift');
+    box.style.maxHeight = '20rem';
     const stop = watchWholeRows(box);
-    expect(lift()).toBe('10px');
-    box.dataset['skScrolls'] = 'false';
+    expect(box.style.maxHeight).toBe('90px');
     stop();
-    expect(lift()).toBe('');
+    expect(box.style.maxHeight).toBe('20rem');
   });
 
+  it('keeps the place of a box that the full height pulls back up (the browser clamps it)', () => {
+    const { box } = boxOf(rows);
+    // 300 px of rows: a box of 90 px can stand at 210, its full 100 px only at 200.
+    let at = 0;
+    Object.defineProperty(box, 'scrollTop', {
+      get: () => at,
+      set: (to: number) => {
+        at = Math.min(to, box.style.maxHeight === '' ? 200 : 210);
+      },
+    });
+    watchWholeRows(box);
+    frame();
+    box.scrollTop = 210;
+    // As a browser's layout does while the box has its full height.
+    box.getBoundingClientRect = () => {
+      if (box.style.maxHeight === '') at = Math.min(at, 200);
+      return rect(0, room);
+    };
+    refitted(box, box);
+    expect(box.scrollTop).toBe(210);
+  });
+});
+
+describe('watchWholeRows: when it measures again', () => {
   it('writes nothing inside an observer’s delivery, and cuts again after a resize', () => {
     const { box, cut } = boxOf(rows);
     watchWholeRows(box);
     frame();
     room = 140;
-    for (const deliver of resized) deliver();
+    for (const deliver of resized) deliver([]);
     expect(cut()).toBe(10);
     frame();
     expect(cut()).toBe(20);
+  });
+
+  it('does not measure again for the size its own cut gave the box', () => {
+    const { box } = boxOf(rows);
+    watchWholeRows(box);
+    frame();
+    for (const deliver of resized) deliver([{ target: box }]);
+    expect(frames).toHaveLength(0);
+    // A child's size, or another height of the box, is one.
+    for (const deliver of resized) deliver([{ target: box.firstElementChild }]);
+    expect(frames).toHaveLength(1);
+    frame();
+    room = 140;
+    for (const deliver of resized) deliver([{ target: box }]);
+    expect(frames).toHaveLength(1);
   });
 
   it('cuts again when rows arrive, and takes the cut off when the box stops scrolling', async () => {
@@ -277,7 +316,7 @@ describe('watchWholeRows: scale, frames and movement', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const { box } = boxOf(rows);
     watchWholeRows(box);
-    for (const deliver of resized) deliver();
+    for (const deliver of resized) deliver([]);
     expect(frames).toHaveLength(1);
     frame();
     box.dispatchEvent(new Event('scroll'));

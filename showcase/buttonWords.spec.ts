@@ -22,7 +22,8 @@ for (const font of [16, 32]) {
         '<button type="button" class="sk-btn">Previous</button>' +
         '<button type="button" class="sk-btn">Next</button></div>' +
         '<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 250px">' +
-        '<button type="button" class="sk-btn">Administrationsverwaltung</button></div>',
+        '<button type="button" class="sk-btn">Administrationsverwaltung</button></div>' +
+        '<div style="width: 180px"><a href="#" class="sk-btn">Administrationsverwaltung</a></div>',
     );
     // A short flex row that does not wrap: a word that fits is never narrowed to a break.
     await page.evaluate(() => {
@@ -40,7 +41,7 @@ for (const font of [16, 32]) {
     await page.addStyleTag({
       content: `html { font-size: ${String(font)}px; } body { margin: 0; }`,
     });
-    const seen = await page.locator('button').evaluateAll((all) =>
+    const seen = await page.locator('.sk-btn').evaluateAll((all) =>
       all.map((b) => {
         const range = document.createRange();
         range.selectNodeContents(b);
@@ -53,8 +54,10 @@ for (const font of [16, 32]) {
     expect([seen[0]?.lines, seen[1]?.lines]).toEqual([1, 1]);
     // The long word breaks: more than one line box.
     expect(seen[2]?.lines).toBeGreaterThan(1);
-    // "Open" in the short row (seen[3]) keeps its one word whole on one line.
-    expect(seen[3]?.lines).toBe(1);
+    // So does the same word in a link, which is a column (v0.64.4).
+    expect(seen[3]?.lines).toBeGreaterThan(1);
+    // "Open" in the short row (seen[4]) keeps its one word whole on one line.
+    expect(seen[4]?.lines).toBe(1);
   });
 }
 
@@ -68,6 +71,53 @@ test('a flex kit button keeps its text centred in a tall box', async ({ page }) 
     await page.addStyleTag({ content: shipped(`css/${file}.css`).replace(/@import[^;]*;/g, '') });
   }
   const off = await page.locator('button').evaluate((b) => {
+    const range = document.createRange();
+    range.selectNodeContents(b);
+    const box = b.getBoundingClientRect();
+    const text = range.getBoundingClientRect();
+    return Math.abs(text.top + text.height / 2 - (box.top + box.height / 2));
+  });
+  expect(off).toBeLessThan(3);
+});
+
+// An icon, a label and a count: apart by the button's gap, inside the button at large text
+// (v0.64.4).
+for (const font of [16, 32]) {
+  test(`a button with an icon and a label keeps them apart at ${String(font)} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setContent(
+      '<div style="width: 250px"><button type="button" class="sk-btn">' +
+        '<span style="width: 1em; height: 1em; background: red"></span>' +
+        '<span>Spielergruppe</span><span>3</span></button></div>',
+    );
+    for (const file of ['tokens', 'fit', 'shell', 'components']) {
+      await page.addStyleTag({ content: shipped(`css/${file}.css`).replace(/@import[^;]*;/g, '') });
+    }
+    await page.addStyleTag({ content: `html { font-size: ${String(font)}px; }` });
+    const seen = await page.locator('button').evaluate((b) => {
+      const boxes = [...b.children].map((c) => c.getBoundingClientRect());
+      const apart = boxes.slice(1).map((r, i) => {
+        const before = boxes[i] as DOMRect;
+        return r.top >= before.bottom - 1 ? 99 : Math.round(r.left - before.right);
+      });
+      return { apart, runsOut: b.scrollWidth > b.clientWidth + 1 };
+    });
+    expect(seen.runsOut).toBe(false);
+    for (const gap of seen.apart) expect(gap).toBeGreaterThanOrEqual(3);
+  });
+}
+
+// A link as a button, taller than its text: the text stands in the middle without `align-content`
+// on a block, which Safari has only from 17.4 (v0.64.4).
+test('a link kit button keeps its text centred in a tall box', async ({ page }) => {
+  await page.setContent('<a href="#" class="sk-btn" style="height: 120px">Open</a>');
+  for (const file of ['tokens', 'fit', 'shell', 'components']) {
+    await page.addStyleTag({ content: shipped(`css/${file}.css`).replace(/@import[^;]*;/g, '') });
+  }
+  await page.addStyleTag({ content: '.sk-btn { align-content: normal; }' });
+  const off = await page.locator('a').evaluate((b) => {
     const range = document.createRange();
     range.selectNodeContents(b);
     const box = b.getBoundingClientRect();

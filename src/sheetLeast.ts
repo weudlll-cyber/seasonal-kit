@@ -1,0 +1,144 @@
+/**
+ * @file   src/sheetLeast.ts
+ * @brief  The least height of the phone's open chat sheet, from what the game puts in it (v0.64.4,
+ *         K188).
+ *
+ * Responsibility: the open sheet always keeps its heading, what stands in its body (a hint, a field)
+ *                 and one line of a message (owner decision of 2026-12-16). Only the game knows its
+ *                 body, so it is measured: every box in it that scrolls by itself, and a frame, is
+ *                 taken at one line and the rest as it stands. `watchSheetLeast(sheet)` sets
+ *                 `--sk-sheet-need` on the sheet (../css/dock.css takes it into the sheet's least
+ *                 height, never past the screen). Where a short phone's sheet, which takes its room in
+ *                 the flow, would then push the bar off the screen, the dock is marked
+ *                 `data-sk-sheet-over` and the sheet lies over the screen as on a taller phone, so the
+ *                 bar and its field stay whole. It measures again when the body's content, its width
+ *                 or the view changes, and returns the stop, which takes the property off. A
+ *                 measure turns styles for its own length only and runs in a frame of its own, never
+ *                 inside a size observer's delivery.
+ * Depends on:     ./viewMarks
+ * Source:         new in the kit (Mini Games' measure of 2026-12-16).
+ */
+import { watchView } from './viewMarks.js';
+
+const NEED = '--sk-sheet-need';
+const OVER = 'data-sk-sheet-over';
+// One line of a message.
+const LINE = '1.5rem';
+// What a scrolling box is while it is measured: one line, and nothing stretches it.
+const ONE_LINE = { flex: 'none', height: LINE, 'min-height': LINE, 'max-height': LINE };
+// What the boxes around it are: as high as their content.
+const AS_HIGH_AS_CONTENT = {
+  flex: 'none',
+  height: 'auto',
+  'min-height': '0',
+  'max-height': 'none',
+};
+
+// Sets inline styles and returns what puts the old ones back.
+function turned(el: HTMLElement, styles: Readonly<Record<string, string>>): () => void {
+  const before = el.getAttribute('style');
+  for (const [name, value] of Object.entries(styles))
+    el.style.setProperty(name, value, 'important');
+  return () => {
+    if (before === null) el.removeAttribute('style');
+    else el.setAttribute('style', before);
+  };
+}
+
+// A box that scrolls by itself, or a frame (the website's chat): it can give way to one line.
+function givesWay(el: HTMLElement): boolean {
+  return el.tagName === 'IFRAME' || /auto|scroll/.test(getComputedStyle(el).overflowY);
+}
+
+// The sheet's content height with everything that gives way at one line.
+export function sheetNeed(sheet: HTMLElement): number {
+  const all = [...sheet.querySelectorAll<HTMLElement>('*')];
+  const small = all.filter(givesWay);
+  const around = all.filter((el) => !small.includes(el) && small.some((s) => el.contains(s)));
+  const restore = [
+    turned(sheet, AS_HIGH_AS_CONTENT),
+    ...[...sheet.children].map((el) => turned(el as HTMLElement, { flex: 'none' })),
+    ...around.map((el) => turned(el, AS_HIGH_AS_CONTENT)),
+    ...small.map((el) => turned(el, ONE_LINE)),
+  ];
+  const style = getComputedStyle(sheet);
+  const frame = [
+    style.paddingTop,
+    style.paddingBottom,
+    style.borderTopWidth,
+    style.borderBottomWidth,
+  ].reduce((sum, side) => sum + (parseFloat(side) || 0), 0);
+  const need = sheet.offsetHeight - frame;
+  for (const back of restore.reverse()) back();
+  return Math.max(0, Math.ceil(need));
+}
+
+const px = (value: string): number => parseFloat(value) || 0;
+
+// Whether a sheet that takes its room in the flow leaves the window too low for the dock at its
+// least: the docked screen's top, the sheet's least height and what stands below the sheet.
+// Reckoned, not looked at: the screen makes that room for itself only a frame later.
+function noRoom(dock: HTMLElement, sheet: HTMLElement): boolean {
+  const style = getComputedStyle(sheet);
+  if (style.position !== 'static') return false;
+  const sides = [
+    style.paddingTop,
+    style.paddingBottom,
+    style.borderTopWidth,
+    style.borderBottomWidth,
+  ];
+  const frame =
+    style.boxSizing === 'border-box' ? 0 : sides.reduce((sum, side) => sum + px(side), 0);
+  const least = px(style.minHeight) + frame;
+  // What stands below the sheet in the dock (the bar, its field); the dock may still be squeezed.
+  const others = [...(sheet.parentElement?.children ?? [])].filter((el) => el !== sheet);
+  const end = Math.max(0, ...others.map((el) => el.getBoundingClientRect().bottom));
+  const below = Math.max(0, end - sheet.getBoundingClientRect().bottom);
+  const above = (dock.parentElement?.getBoundingClientRect().top ?? 0) + window.scrollY;
+  const high = window.visualViewport?.height ?? window.innerHeight;
+  return above + below + least + px(getComputedStyle(dock).marginBottom) > high + 0.5;
+}
+
+// Sets what the sheet needs and, where the flow has no room for that, lays the sheet over the screen.
+function give(sheet: HTMLElement): void {
+  const dock = sheet.closest<HTMLElement>('.sk-chat-dock');
+  // The old values are off while measuring: they are a floor and a place of the sheet itself.
+  dock?.removeAttribute(OVER);
+  sheet.style.removeProperty(NEED);
+  sheet.style.setProperty(NEED, `${String(sheetNeed(sheet))}px`);
+  if (dock !== null && noRoom(dock, sheet)) dock.setAttribute(OVER, '');
+}
+
+export function watchSheetLeast(sheet: HTMLElement): () => void {
+  let frame = 0;
+  const measure = (): void => {
+    give(sheet);
+  };
+  const later = (): void => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(measure);
+  };
+  measure();
+  const content = new MutationObserver(later);
+  content.observe(sheet, { childList: true, subtree: true, characterData: true });
+  // A new width wraps the body anew; a test's DOM may have no ResizeObserver.
+  let width = sheet.offsetWidth;
+  const sized =
+    typeof ResizeObserver === 'undefined'
+      ? null
+      : new ResizeObserver(() => {
+          if (sheet.offsetWidth === width) return;
+          width = sheet.offsetWidth;
+          later();
+        });
+  sized?.observe(sheet);
+  const unview = watchView(later);
+  return () => {
+    cancelAnimationFrame(frame);
+    content.disconnect();
+    sized?.disconnect();
+    unview();
+    sheet.style.removeProperty(NEED);
+    sheet.closest('.sk-chat-dock')?.removeAttribute(OVER);
+  };
+}

@@ -29,6 +29,8 @@ for (const size of WINDOWS) {
           const foot = box.getBoundingClientRect().top + box.clientTop + box.clientHeight;
           for (const row of box.querySelectorAll('li, tbody tr, h3')) {
             const r = row.getBoundingClientRect();
+            // A row held back for one frame takes its place and is not seen.
+            if (getComputedStyle(row).visibility === 'hidden') continue;
             if (r.top < foot - 1 && r.bottom > foot + 1) {
               found.push(
                 `frame ${String(frames)}: ${box.id} ${String(Math.round(foot - r.top))}px`,

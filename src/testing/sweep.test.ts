@@ -129,7 +129,7 @@ describe('probe', () => {
         '<div style="overflow: hidden; text-overflow: ellipsis" data-box="0 0 40 20"><span data-text="0 0 80 20">dots</span></div>' +
         '<div style="overflow: auto" data-box="0 0 40 20"><span data-text="0 0 80 20">scrolls</span></div>',
     );
-    expect(seen.cut).toEqual(['[a] span "long words"']);
+    expect(seen.cut).toEqual([expect.stringMatching(/^\[a\] span "long words", cut by /)]);
   });
 });
 

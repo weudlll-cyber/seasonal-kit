@@ -1,7 +1,9 @@
+import { AGAIN_MS } from '../fitFollow.js';
 import { needsNumber } from './decision.js';
 const MOTION_LIMIT_MS = 5000;
-// So long must nothing move before the screen counts as still.
-const MOTION_QUIET_MS = 250;
+// So long must nothing move before the screen counts as still: past the fit's second look after a
+// resize (../fitFollow), which may lay a game's parts out anew (since v0.64.4).
+export const MOTION_QUIET_MS = AGAIN_MS + 150;
 // The words for a screen that did not come to rest, in the sweep's finding and settle's error.
 export const stillMoving = (moving, limit = MOTION_LIMIT_MS) => `still moving after ${String(limit / 1000)} s: ${moving}`;
 // So long between two looks at the page.

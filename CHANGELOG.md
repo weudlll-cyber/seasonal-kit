@@ -10,7 +10,14 @@ applies it.
 ## [0.64.5] - 2026-12-16
 
 A game adopts this version in place of v0.64.4 (docs/DELIVERY.md "v0.64.5 for the games"). It can alter a
-phone's result screen.
+phone's result screen and the scale a screen opens at.
+
+### Fixed
+
+- **A screen stayed at the fit's floor after loading** (Bingo's spectator, 1280x630 and 1279x663 at 150 %,
+  since v0.64.4): while loading, the screen was for a moment too high at every scale; the game's floor rule
+  made it fit there, so the floor was remembered and every later fitting started from it and stayed. A
+  result at the floor is no longer remembered.
 
 ### Changed
 

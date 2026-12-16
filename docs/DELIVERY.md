@@ -1410,7 +1410,10 @@ differ, so they are not compared.
 ## v0.64.5 for the games (2026-12-16, K190)
 
 The games adopt **v0.64.5 in place of v0.64.4**. `"seasonalKit"`, `buildStamp` and `--port` stay as below. It can
-alter a phone's result screen; the changes for a game:
+alter a phone's result screen and the scale a screen opens at; the changes for a game:
+
+- **The fit after loading**: a screen that reached its floor while loading now grows again (a regression of
+  v0.64.4, seen on Bingo's spectator). Nothing to change.
 
 - **Result frames on a phone**: where the whole reveal would push the first three placings out of the first
   view, the placings stand before the reveal (`data-sk-reveal-whole="after"`). A game spec that expects the

@@ -108,6 +108,35 @@ describe('a screen fitted again starts at the last scale (v0.64.0)', () => {
   });
 });
 
+describe('a result at the floor is never remembered (v0.64.5)', () => {
+  // Bingo's spectator on load: a first screen in the box leaves; the next one is, for a moment, high at
+  // every scale, and a game's rule on the floor's mark makes it fit there. It is as wide as its box, so
+  // the width is the tighter side once the moment has passed, and nothing reads as smaller.
+  const loading = (box: HTMLElement) => {
+    const s = screenOf(200, 367, box);
+    const moment = { on: true };
+    s.part.getBoundingClientRect = () => {
+      const scale = parseFloat(s.root.style.getPropertyValue('--fit')) || 1;
+      const tall = s.root.hasAttribute('data-sk-fit-floor') ? 300 : 505;
+      return new DOMRect(0, 0, 1199, moment.on ? tall : 200 * scale);
+    };
+    return { ...s, moment };
+  };
+
+  it('searches anew at the next fitting, so the screen is as large as it has room for', () => {
+    const first = screenOf(500, 367);
+    Object.defineProperty(first.box, 'clientWidth', { get: () => 1200 });
+    settle(first.root, first.box, FLOOR, CEILING);
+    first.root.remove();
+    const s = loading(first.box);
+    expect(settle(s.root, first.box, FLOOR, CEILING)).toBe(FLOOR);
+    expect(s.root.dataset['skFit']).toBe('fit');
+    expect(recall(s.root, first.box)).toBeNull();
+    s.moment.on = false;
+    expect(settle(s.root, first.box, FLOOR, CEILING)).toBe(CEILING);
+  });
+});
+
 describe('a new screen does not depend on what its box held before (v0.64.1)', () => {
   it.each([[100], [300], [500], [800], [2_000]])(
     'finds what a new screen in an empty box would, after a screen of %i px',

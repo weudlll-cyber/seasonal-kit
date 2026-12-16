@@ -21,7 +21,9 @@
  *                 `data-sk-fit-floor` while the scale stands at its floor and the screen was shrunk. A game
  *                 may change the screen by that mark, so every scale is tried without it, and the floor's
  *                 result is measured again with it: what `data-sk-fit` says is the screen as it is shown
- *                 (since v0.64.4).
+ *                 (since v0.64.4). A floor's result is never remembered, whatever that second look says:
+ *                 the floor is often a passing state of a loading screen, and its scale, started from
+ *                 again, would stand once that has passed (since v0.64.5).
  *                 Used by ./fit `watchFit`.
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (O111: `nextScale`,
  *                 `settle`), moved here from ./fit in v0.60.2.
@@ -178,7 +180,8 @@ export function settle(root, box, floor, ceiling = 1) {
     markFloor(root, atFloor);
     const over = overflows(atFloor ? measure(root, box) : last);
     markFit(root, box, over);
-    if (over || !changes)
+    // A floor's result is never remembered: the next fitting searches anew (since v0.64.5).
+    if (over || atFloor || !changes)
         forget(root);
     else
         keep(root, box, { scale, used: last.used, ceiling });

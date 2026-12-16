@@ -18,6 +18,9 @@ phone's result screen and the scale a screen opens at.
   since v0.64.4): while loading, the screen was for a moment too high at every scale; the game's floor rule
   made it fit there, so the floor was remembered and every later fitting started from it and stayed. A
   result at the floor is no longer remembered.
+- **CI pulls no image from Docker Hub** (K191), whose limit on anonymous pulls turned shared runners away:
+  the kit names `mirror.gcr.io` (ZAP: `ghcr.io`), and `release-image.yml` and `scan.yml` pull a project's
+  Docker Hub images through the mirror.
 
 ### Changed
 

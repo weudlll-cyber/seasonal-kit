@@ -268,7 +268,11 @@ change), then `pnpm build` in Bingo (its website spec serves the built web app).
   variable). A fresh PostgreSQL container refuses connections for some seconds: wait before the run. Cases'
   `chromium` project runs only the files its `testMatch` names.
 - **A red job with `429` or `authentication required` from `auth.docker.io`** is Docker Hub's limit on the
-  runner, not the code.
+  runner: some image is still named there. Name it at `mirror.gcr.io` (K191; an official image under
+  `library/`), after asking the mirror for the same digest
+  (`docker manifest inspect mirror.gcr.io/library/<name>@sha256:…`).
+- **The release-image proof** runs on no pull request: push a tag `sk-test-image-<what>` on the branch,
+  watch the run `Release image test`, delete the tag.
 - **Without `--project=chromium`** a game's config runs all three browsers, and each writes the same picture
   names over the last one's. A run stopped by hand leaves its servers on the ports: find them by port, check
   that they started with your run, and stop those process ids only.

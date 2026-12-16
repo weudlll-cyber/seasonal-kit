@@ -522,6 +522,11 @@ critical finding of Trivy, on a high-risk alert of ZAP (its `riskcode` 3) and on
 not run. ZAP's other alerts, which its exit codes 1 and 2 count too, are `warnings`: they are
 reported as warnings and in the summary and never fail the run.
 
+No image comes from Docker Hub, which limits a shared runner's pulls (since v0.64.5, K191): the scan and
+the release image send the project's own Docker Hub pulls (`FROM`, compose services) through
+`mirror.gcr.io`. A project's own workflows and compose files name the mirror themselves
+(`mirror.gcr.io/library/postgres:<tag>`).
+
 ```yaml
 jobs:
   scan:

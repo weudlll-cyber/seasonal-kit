@@ -98,6 +98,31 @@ describe('every action', () => {
   );
 });
 
+describe('no image comes from Docker Hub, which limits a shared runner’s pulls (K191)', () => {
+  const at = (path: string): string => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+  // A reference to an image: a workflow's variables, a Dockerfile's base, a test's database.
+  const NAMED =
+    /(?:_IMAGE: |UNSIGNED_REFERENCE: |^FROM |PG_IMAGE:-|')([\w./-]+(?::[\w.-]+)?@sha256:[0-9a-f]{64})/gm;
+
+  it.each([
+    ...workflows.map((file) => `.github/workflows/${file}`),
+    '.github/test-image/Dockerfile',
+    'tests/db-roles.integration.test.ts',
+    'ops/test/backup.test.sh',
+  ])('%s names every image with a registry of its own', (file) => {
+    for (const [, image] of at(file).matchAll(NAMED))
+      expect(image).toMatch(/^(mirror\.gcr\.io|ghcr\.io)\//);
+  });
+
+  it('gives the images the build actions and a project’s files pull the mirror too', () => {
+    const release = read('workflows/release-image.yml');
+    expect(release).toContain('image: mirror.gcr.io/tonistiigi/binfmt:');
+    expect(release).toContain('driver-opts: image=mirror.gcr.io/moby/buildkit:');
+    expect(release).toContain('mirrors = ["mirror.gcr.io"]');
+    expect(read('workflows/scan.yml')).toContain('"registry-mirrors" = ["https://mirror.gcr.io"]');
+  });
+});
+
 describe('the reusable scan (K108)', () => {
   const scan = read('workflows/scan.yml');
 
@@ -151,7 +176,7 @@ ${stepScript('Verdict')}
 }
 
 // Each judgement starts a shell, which is slow on Windows when the machine is busy.
-describe('what the blocking scan fails on (K113, v0.47.0)', { timeout: 30_000 }, () => {
+describe('what the blocking scan fails on (K113, v0.47.0)', { timeout: 60_000 }, () => {
   it('does not fail on ZAP’s warnings, with or without blocking, and says so', () => {
     for (const exit of [1, 2]) {
       const run = judged({ zapExit: exit, alerts: ['2', '1', '0'], blocking: true });

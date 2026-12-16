@@ -1414,6 +1414,9 @@ alter a phone's result screen and the scale a screen opens at; the changes for a
 
 - **The fit after loading**: a screen that reached its floor while loading now grows again (a regression of
   v0.64.4, seen on Bingo's spectator). Nothing to change.
+- **Docker Hub** (K191): the reusable scan and release image pull through `mirror.gcr.io` by themselves. A
+  game's own workflows and compose files name the mirror instead of Docker Hub
+  (`mirror.gcr.io/library/postgres:<tag>`, the same digest).
 
 - **Result frames on a phone**: where the whole reveal would push the first three placings out of the first
   view, the placings stand before the reveal (`data-sk-reveal-whole="after"`). A game spec that expects the

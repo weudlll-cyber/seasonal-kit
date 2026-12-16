@@ -70,7 +70,7 @@ permissions:
 
 env:
   TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222
-  ZAP_IMAGE: zaproxy/zap-stable:2.17.1@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+  ZAP_IMAGE: ghcr.io/zaproxy/zaproxy:2.17.1@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
 
 jobs:
   scan:
@@ -89,6 +89,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Docker Hub limits anonymous pulls per runner address: the project's own `FROM` lines,
+      # compose services and images by name come from Google's public mirror of it.
+      - name: Docker Hub images from the mirror
+        run: |
+          file=/etc/docker/daemon.json
+          [ -s "$file" ] || echo '{}' | sudo tee "$file" >/dev/null
+          jq '."registry-mirrors" = ["https://mirror.gcr.io"]' "$file" >"$RUNNER_TEMP/daemon.json"
+          sudo cp "$RUNNER_TEMP/daemon.json" "$file"
+          sudo systemctl restart docker
       # Each step notes how it ended in $REPORT/results and ends well; the last step judges.
       - name: Report folder
         run: |

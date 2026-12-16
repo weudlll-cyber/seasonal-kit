@@ -32,7 +32,7 @@ docker() { MSYS_NO_PATHCONV=1 command docker "$@"; }
 export -f docker
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 script="$here/../backup.sh"
-PG_IMAGE=${SK_TEST_PG_IMAGE:-postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24}
+PG_IMAGE=${SK_TEST_PG_IMAGE:-mirror.gcr.io/library/postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24}
 id=$$
 src="sk-test-$id-src" dst="sk-test-$id-dst" vol="sk-test-$id-data"
 tmp=$(mktemp -d)

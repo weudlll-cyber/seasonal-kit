@@ -1447,6 +1447,12 @@ alter screens (below); the changes for a game:
   between windows) and the timing in their own end test after adopting**: the kit's showcase proves the sheet and
   the dock need, a unit test the window-order guard; the games' own screens are theirs to look at.
 
+**The proof of the tag** (2026-12-15, merge `6664a54`, tag v0.64.2): a pnpm and an npm consumer each installed
+`github:weudlll-cyber/seasonal-kit#v0.64.2` (React 19.3.1, TypeScript 5.9.3 NodeNext, strict). Both typechecked a
+file that imports `FIT_FLOORS` from `@seasonal/kit` and `DockedScreen` from `@seasonal/kit/react`; the installed
+`package.json` says 0.64.2 and `css/frames.css` and `css/scroll-box.css` hold `--sk-reveal-floor` and
+`--sk-scroll-sign-lift`.
+
 ## v0.64.1 for the games (2026-12-15, K184)
 
 The games adopt **v0.64.1 in place of v0.64.0**. `"seasonalKit"`, `buildStamp` and `--port` stay as below. No

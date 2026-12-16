@@ -1426,6 +1426,15 @@ alter screens; the changes for a game:
 - **`Figure`** takes `decorative` without `name` and `size`.
 - **Probe**: an open kit menu, popover or sheet is no finding; a game's own declaration for one is removed.
 
+**The proof of the release** (2026-12-16, merge commit `fcc6415` of #185, after the merge): a pnpm and an npm
+consumer each installed `github:weudlll-cyber/seasonal-kit#fcc6415` with `ignore-scripts` (React 19.3.1,
+TypeScript 5.9.3 NodeNext, strict). Both typechecked a file that draws a `decorative` `Figure` without `name`
+and `size`; both installs say 0.64.4 and hold `dist/sheetLeast.js` and the `data-sk-sheet-over='fixed'` rule.
+
+In place of a played match (K182): the touched screens of Bingo, Mini Games and Cases were opened from scratch
+clones at 1280 x 630 and 1279 x 663 (150 %) and 390 x 844 in Chromium, and the faults seen only at another size
+or in another browser once at their own.
+
 ## v0.64.3 for the games (2026-12-16, K186, K187)
 
 The games adopt **v0.64.3 in place of v0.64.2**. `"seasonalKit"`, `buildStamp` and `--port` stay as below. It can

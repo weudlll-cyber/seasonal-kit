@@ -7,6 +7,18 @@ applies it.
 
 ## [Unreleased]
 
+## [0.64.5] - 2026-12-16
+
+A game adopts this version in place of v0.64.4 (docs/DELIVERY.md "v0.64.5 for the games"). It can alter a
+phone's result screen.
+
+### Changed
+
+- **A phone's result shows its first three placings without scrolling** (K138, K190): where the whole
+  reveal, shown since v0.64.2 on a page that scrolls, would push the placings out of the first view, the
+  placings stand first and the whole reveal follows below them (`data-sk-reveal-whole="after"`). The page
+  scrolls once.
+
 ## [0.64.4] - 2026-12-16
 
 A game adopts this version in place of v0.64.3 (docs/DELIVERY.md "v0.64.4 for the games"). It can alter
@@ -4031,7 +4043,9 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.3...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.5...HEAD
+[0.64.5]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.4...v0.64.5
+[0.64.4]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.3...v0.64.4
 [0.64.3]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.2...v0.64.3
 [0.64.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.0...v0.64.1
 [0.64.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.63.2...v0.64.0

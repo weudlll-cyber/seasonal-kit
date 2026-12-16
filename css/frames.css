@@ -362,4 +362,15 @@
     min-height: 0;
     overflow-y: auto;
   }
+
+  /* The first three placings are wholly in view without scrolling (K138): where the whole reveal
+     would push them out, they stand first and the reveal follows below them (since v0.64.5). The
+     page scrolls once, over both. */
+  .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none'])
+    .sk-result-first[data-sk-reveal-whole='after'] {
+    grid-template-rows:
+      auto minmax(var(--sk-places-floor), max-content)
+      minmax(var(--sk-reveal-floor), max-content);
+    grid-template-areas: 'head' 'places' 'reveal';
+  }
 }

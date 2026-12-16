@@ -18,7 +18,8 @@
  *                 goes and the hook stops looking at that box. It sets the property only when the
  *                 value differs. Since v0.64.2 it also marks the part `data-sk-reveal-whole` where the
  *                 reveal is to show whole: its least heights alone are over that box, or, since v0.64.4,
- *                 the page goes on under it and the reveal is higher than its share (./resultFloors). It also sets the part's least
+ *                 the page goes on under it and the reveal is higher than its share (./resultFloors); its value
+ *                 is `after` where the placings then stand before the reveal (v0.64.5, K138). It also sets the part's least
  *                 height as `--sk-first-min` (K186), in the page too, which css/frames.css takes as
  *                 `min-height`: Firefox sizes `min-content` on the grid to the head alone. Reused: the ResizeObserver and MutationObserver pair and the
  *                 ref-callback form of ./useScrollTabStop and ./usePlacingsFloor.
@@ -101,9 +102,13 @@ function markWhole(part, value, box) {
     const measured = value === '' ? null : Number.parseFloat(value);
     const room = box === null ? inPage(part) : measured;
     const goesOn = room !== null && followed(box ?? document.body, part);
-    const whole = room !== null && revealWhole(part, room, goesOn);
-    if (part.hasAttribute(WHOLE) !== whole)
-        part.toggleAttribute(WHOLE, whole);
+    const whole = room === null ? null : revealWhole(part, room, goesOn);
+    if (part.getAttribute(WHOLE) === whole)
+        return;
+    if (whole === null)
+        part.removeAttribute(WHOLE);
+    else
+        part.setAttribute(WHOLE, whole);
 }
 function watch(part) {
     if (typeof ResizeObserver === 'undefined')

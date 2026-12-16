@@ -1407,6 +1407,18 @@ Bingo: the arena and the host console took different values in the two runs (are
 0.66-1.25 at 1279 x 663, 0.66-1.29 against 0.60-1.25 at 1280 x 630), with no box over in any of them; the states
 differ, so they are not compared.
 
+## v0.64.5 for the games (2026-12-16, K190)
+
+The games adopt **v0.64.5 in place of v0.64.4**. `"seasonalKit"`, `buildStamp` and `--port` stay as below. It can
+alter a phone's result screen; the changes for a game:
+
+- **Result frames on a phone**: where the whole reveal would push the first three placings out of the first
+  view, the placings stand before the reveal (`data-sk-reveal-whole="after"`). A game spec that expects the
+  reveal above the placings there is changed. A game that lays out `.sk-result-first` with its own
+  `grid-template-areas` follows that order where the mark says `after`.
+- **Mini Games** removes its rule `.match-docked > .sk-docked { min-height: 0 }` (K190): the docked screen
+  then grows for the dock.
+
 ## v0.64.4 for the games (2026-12-16, K188, K189)
 
 The games adopt **v0.64.4 in place of v0.64.3**. `"seasonalKit"`, `buildStamp` and `--port` stay as below. It can

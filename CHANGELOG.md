@@ -26,8 +26,11 @@ below).
 - **A list box cut to whole rows** is that much lower, instead of keeping a blank border under its sign. The
   sign stands on its own box only: `--sk-scroll-sign-lift` is gone. A tall block that is not a list row
   (more than half the box) is never cut away, and inside a size observer's delivery the rows are only hidden,
-  so no "ResizeObserver loop" notice comes of it.
+  so no "ResizeObserver loop" notice comes of it. The boxes in a `display: contents` element are rows too
+  (a board of cells was not seen, and the cut left blank room where it stood).
 - **The sweep waits 450 ms of quiet** (was 250), past the fit's second look after a resize.
+- **The placings' first three rows** are whole also where their height came after the box had decided for its
+  sign: the box looks again.
 - **A result's reveal** shows whole wherever the page scrolls anyway, so there is one "More below";
   `data-sk-floors-over` is now `data-sk-reveal-whole`.
 - **Buttons before WebKit 17.4**: a link styled as a button centres its text there too.

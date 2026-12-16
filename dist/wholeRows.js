@@ -54,6 +54,11 @@ function collect(box, rows, pins) {
         const style = getComputedStyle(child);
         if (style.position === 'absolute' || style.position === 'fixed')
             continue;
+        // No box of its own (a grid of cells): what it holds are the boxes.
+        if (style.display === 'contents') {
+            collect(child, rows, pins);
+            continue;
+        }
         const pin = pinOf(child);
         if (pin !== null) {
             pins.push(pin);

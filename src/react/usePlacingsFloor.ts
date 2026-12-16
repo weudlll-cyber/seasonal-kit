@@ -16,12 +16,14 @@
  *                 the content changes and when web fonts have loaded. The measure sets the property
  *                 only when the value differs, so setting it (which resizes the box) cannot loop.
  *                 Reused: the same ResizeObserver and MutationObserver pair as ./useScrollTabStop,
- *                 and its ref-callback form.
+ *                 and its ref-callback form. A new value has the box’s marks and cut look again
+ *                 (../refit, since v0.64.4).
  * Source:         new in the kit.
  */
 import { useCallback, type RefCallback } from 'react';
 
 import { PLACING_ROWS } from '../placingRows.js';
+import { refitted } from '../refit.js';
 
 const KEEP = '--sk-scroll-keep';
 
@@ -48,7 +50,14 @@ function watch(box: HTMLElement, selector: string): (() => void) | undefined {
     // The same rows are what the box keeps in sight: its "More below" strip shows only where the
     // box has room for it above them (../scrollMore, since v0.64.0).
     if (next === '') box.style.removeProperty(KEEP);
-    else if (box.style.getPropertyValue(KEEP) !== next) box.style.setProperty(KEEP, next);
+    else if (box.style.getPropertyValue(KEEP) !== next) {
+      box.style.setProperty(KEEP, next);
+      // The strip and the cut may have been decided without it (since v0.64.4): both look again,
+      // a frame later, since this may run inside a size observer’s delivery.
+      requestAnimationFrame(() => {
+        refitted(box, box);
+      });
+    }
     if (first.style.getPropertyValue('--sk-places-min') === next) return;
     if (next === '') first.style.removeProperty('--sk-places-min');
     else first.style.setProperty('--sk-places-min', next);

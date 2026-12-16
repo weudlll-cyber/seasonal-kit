@@ -16,7 +16,8 @@
  *                 the content changes and when web fonts have loaded. The measure sets the property
  *                 only when the value differs, so setting it (which resizes the box) cannot loop.
  *                 Reused: the same ResizeObserver and MutationObserver pair as ./useScrollTabStop,
- *                 and its ref-callback form.
+ *                 and its ref-callback form. A new value has the box’s marks and cut look again
+ *                 (../refit, since v0.64.4).
  * Source:         new in the kit.
  */
 import { type RefCallback } from 'react';

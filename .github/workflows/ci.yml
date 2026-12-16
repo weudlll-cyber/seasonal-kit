@@ -56,7 +56,7 @@ jobs:
   changes:
     uses: ./.github/workflows/changes.yml
     with:
-      not-docs: '^(docs/templates/.*|docs/ADOPTION\.md|docs/OPERATIONS\.md)$'
+      not-docs: '^(docs/templates/.*|docs/ADOPTION\.md|docs/OPERATIONS\.md|docs/HANDBOOK\.md)$'
 
   # Every job has a time limit (night audit 2026-11-25): a hung step would otherwise hold a runner
   # for six hours. The limits are several times what each job takes (verify ~1 min).

@@ -52,8 +52,11 @@ jobs:
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Playwright browser (${{ matrix.browser }})
-        run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: pnpm exec playwright install --with-deps "$BROWSER"
       - name: The showcase in ${{ matrix.browser }}
         env:
+          BROWSER: ${{ matrix.browser }}
           SK_BROWSERS: all
-        run: pnpm exec playwright test --project=${{ matrix.browser }}
+        run: pnpm exec playwright test --project="$BROWSER"

@@ -38,7 +38,10 @@
   /* The sides give way before the words where large text meets a narrow screen: 1.1rem, but
      never more than 5.5 % of the window (the same at 100 % on 320 px and wider). */
   padding: 0 min(1.1rem, 5.5vw);
-  overflow-wrap: break-word;
+  /* `anywhere`, not `break-word`: only it lowers the word's least width, so a long word in a button
+     (inline-flex, its text an anonymous flex item) breaks at 200 % text instead of running out of
+     the button where a browser sets it wider than the room (Firefox, WebKit; K186). */
+  overflow-wrap: anywhere;
   border: 1px solid var(--sk-color-border);
   border-radius: var(--sk-radius-pill);
   background: var(--sk-color-glass);

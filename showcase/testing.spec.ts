@@ -219,7 +219,9 @@ for (const font of [16, 32]) {
         '<button type="button" class="sk-btn sk-btn--big">Go</button></div>',
     );
     for (const file of ['tokens', 'fit', 'shell', 'components']) {
-      await page.addStyleTag({ content: shipped(`css/${file}.css`) });
+      // Without the `@import` (fit.css's scroll-box): on a page of its own it cannot resolve, and WebKit
+      // reports that as a failed style element.
+      await page.addStyleTag({ content: shipped(`css/${file}.css`).replace(/@import[^;]*;/g, '') });
     }
     await page.addStyleTag({
       content:

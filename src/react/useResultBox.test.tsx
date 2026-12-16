@@ -196,6 +196,39 @@ describe('useResultBox, when the box or the part goes', () => {
   });
 });
 
+describe('useResultBox, the part’s least height (K186)', () => {
+  const least = (): string => part().style.getPropertyValue('--sk-first-min');
+
+  it('is the head and the two floors, in the page too, and follows the head', () => {
+    const view = render(
+      <main data-height="500">
+        <Part>
+          <div className="sk-result-head" data-tall="50" />
+          <div className="sk-result-reveal" />
+        </Part>
+      </main>,
+    );
+    // 50 + 22 + 22 (the stub gives every property 22 px); gaps and frame read as 0 here
+    expect(least()).toBe('94px');
+    expect(value()).toBe('');
+    document.querySelector('.sk-result-head')?.setAttribute('data-tall', '70');
+    sizes.fire();
+    expect(least()).toBe('114px');
+    const first = part();
+    view.unmount();
+    expect(first.style.getPropertyValue('--sk-first-min')).toBe('');
+  });
+
+  it('is not set for a part without a head and a reveal', () => {
+    render(
+      <main data-height="500">
+        <Part />
+      </main>,
+    );
+    expect(least()).toBe('');
+  });
+});
+
 describe('useResultBox, what else is in the box (v0.64.0)', () => {
   it('takes off what the part’s wrappers add under it', () => {
     render(

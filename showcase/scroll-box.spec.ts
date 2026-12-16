@@ -240,7 +240,7 @@ test('the words stay in the box’s strip inside a transformed ancestor (G6a)', 
 });
 
 // A box that a clipping ancestor has scrolled out of view whole: `position-visibility: anchors-visible` hides the words
-// with it. (A box cut off only in part still shows them outside the cut: the probe's `signWords` names that.)
+// with it. (A box cut off only in part still shows them outside the cut: the probe's `signWords` names that.) Each picture is taken after two frames: WebKit places the anchored words a frame late.
 test('the words do not show for a box an ancestor has cut off whole (G6b)', async ({ page }) => {
   await open(page);
   await wrapBox(page, 'overflow: auto; height: 60px; width: 500px; margin: 40px');
@@ -248,7 +248,7 @@ test('the words do not show for a box an ancestor has cut off whole (G6b)', asyn
     w.insertAdjacentHTML('afterbegin', '<div style="height: 100px"></div>');
   });
   const under = { x: 40, y: 220, width: 300, height: 50 };
-  const shot = (): Promise<Buffer> => page.screenshot({ clip: under });
+  const shot = (): Promise<Buffer> => settled(page).then(() => page.screenshot({ clip: under }));
   const flip = (more: boolean): Promise<void> =>
     page.locator('#long').evaluate((box, m) => {
       box.setAttribute('data-sk-more', String(m));

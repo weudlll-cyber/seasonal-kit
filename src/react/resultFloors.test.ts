@@ -3,14 +3,14 @@
  * @file   src/react/resultFloors.test.ts
  * @brief  Whether the result's floors alone are over its box (v0.64.2).
  *
- * Responsibility: `floorsOver` adds head, floors, gaps and frame and compares them with the room; a part
- *                 without a head or a reveal is never over.
+ * Responsibility: `floorsHeight` adds head, floors, gaps and frame; `floorsOver` compares that with the
+ *                 room; a part without a head or a reveal has no height and is never over.
  * Source:         new in the kit (Seasonal Cases, phone result, 2026-12-15).
  * Depends on:     vitest, jsdom
  */
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { floorsOver } from './resultFloors.js';
+import { floorsHeight, floorsOver } from './resultFloors.js';
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -29,6 +29,17 @@ function part(
   if (head !== null) head.getBoundingClientRect = () => new DOMRect(0, 0, 100, 100);
   return el;
 }
+
+describe('floorsHeight', () => {
+  it('is the head, the two floors, the gaps and the frame: 100 + 64 + 80 + 16 + 12 px', () => {
+    expect(floorsHeight(part())).toBe(272);
+  });
+
+  it('is null for a part without a head or without a reveal', () => {
+    expect(floorsHeight(part('<div class="sk-result-reveal"></div>'))).toBeNull();
+    expect(floorsHeight(part('<div class="sk-result-head"></div>'))).toBeNull();
+  });
+});
 
 describe('floorsOver', () => {
   it('is over where 100 + 64 + 80 + 16 + 12 px are more than the room', () => {

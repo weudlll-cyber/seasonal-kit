@@ -17,15 +17,19 @@
  *                 (it would grow with the first part, without end), is no measure: the property
  *                 goes and the hook stops looking at that box. It sets the property only when the
  *                 value differs. Since v0.64.2 it also marks the part `data-sk-floors-over` where its
- *                 least heights alone are over that box (./resultFloors). Reused: the ResizeObserver and MutationObserver pair and the
+ *                 least heights alone are over that box (./resultFloors). It also sets the part's least
+ *                 height as `--sk-first-min` (K186), in the page too, which css/frames.css takes as
+ *                 `min-height`: Firefox sizes `min-content` on the grid to the head alone. Reused: the ResizeObserver and MutationObserver pair and the
  *                 ref-callback form of ./useScrollTabStop and ./usePlacingsFloor.
  * Source:         new in the kit; Seasonal Mini Games sweep run 47226553425 and Seasonal Cases
  *                 SC-N23 (2026-12-04).
  */
 import { useCallback } from 'react';
 import { stripShown, stripWhenScrolling } from '../scrollMore.js';
-import { floorsOver } from './resultFloors.js';
+import { floorsHeight, floorsOver } from './resultFloors.js';
 const PROPERTY = '--sk-result-box';
+// The part's least height (K186, ./resultFloors): css/frames.css takes it as `min-height`.
+const LEAST = '--sk-first-min';
 // Marked where the part's least heights alone are over its box (since v0.64.2, ./resultFloors).
 const OVER = 'data-sk-floors-over';
 // The nearest ancestor that scrolls vertically; the document is the page, not a box.
@@ -79,23 +83,30 @@ function roomIn(box, part) {
     const room = Math.floor(box.clientHeight + stripShown(box) - strip - start - tail);
     return room > 0 ? room : null;
 }
+// A custom property on the part, written only when the value differs; '' takes it away.
+function put(part, name, value) {
+    if (part.style.getPropertyValue(name) === value)
+        return;
+    if (value === '')
+        part.style.removeProperty(name);
+    else
+        part.style.setProperty(name, value);
+}
 function watch(part) {
     if (typeof ResizeObserver === 'undefined')
         return undefined;
     // A box that has been as tall as the window is not looked at again (see the header).
     let given = null;
-    let watched = null;
+    // `undefined` until the first look, so a part in the page (no box) is watched too (its least height).
+    let watched;
     const set = (value) => {
+        const least = floorsHeight(part);
+        put(part, LEAST, least === null ? '' : `${String(Math.ceil(least))}px`);
         // Where the least heights alone are over the box, the reveal shows whole (./resultFloors).
         const over = value !== '' && floorsOver(part, Number.parseFloat(value));
         if (part.hasAttribute(OVER) !== over)
             part.toggleAttribute(OVER, over);
-        if (part.style.getPropertyValue(PROPERTY) === value)
-            return;
-        if (value === '')
-            part.style.removeProperty(PROPERTY);
-        else
-            part.style.setProperty(PROPERTY, value);
+        put(part, PROPERTY, value);
     };
     // The value for the box there is now, or '' for none.
     const valueFor = (box) => {
@@ -125,6 +136,9 @@ function watch(part) {
         sizes.disconnect();
         content.disconnect();
         sizes.observe(part);
+        const head = part.querySelector(':scope > .sk-result-head');
+        if (head !== null)
+            sizes.observe(head);
         if (box === null)
             return;
         sizes.observe(box);
@@ -140,6 +154,7 @@ function watch(part) {
         sizes.disconnect();
         content.disconnect();
         part.style.removeProperty(PROPERTY);
+        part.style.removeProperty(LEAST);
         part.removeAttribute(OVER);
     };
 }

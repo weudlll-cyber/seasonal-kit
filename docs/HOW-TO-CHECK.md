@@ -413,6 +413,17 @@ the current `master` with `gh workflow run <file> --ref master` (the sweep and t
 `ci.yml` (05:17), `sweep.yml` (02:41), `browsers.yml` (03:29, Firefox and WebKit), `knip.yml` (03:53),
 `static.yml` (04:17), `codeql.yml` (Monday 04:23). Verified 2026-12-16.
 
+**The showcase in Firefox or WebKit** (the nightly's browsers; `SK_BROWSERS=all` adds them to the config)
+
+    env SK_BROWSERS=all pnpm exec playwright test showcase/<spec> --project=firefox --reporter=dot --workers=2
+
+Install them once with `pnpm exec playwright install firefox webkit`. Run one spec file at a time and one
+Playwright run at a time (the showcase server holds port 4317). On the owner's Windows PC Firefox gives the
+CI's answer for layout specs; a whole-suite run there is slow (about 10 minutes) and WebKit adds failures that
+CI's Linux does not have (screenshots, compositor), so a red nightly is reproduced with the spec file, not the
+suite. A skipped file still runs its `afterAll`: never write one that works on an empty variable (a skipped
+`play.spec.ts` once removed the folder above the repository in CI). Verified 2026-12-16.
+
 **knip** (K151, report only)
 
     pnpm exec knip --reporter compact

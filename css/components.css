@@ -29,8 +29,16 @@
  */
 
 .sk-btn {
-  display: inline-flex;
+  /* A block, its text centred in the height by `align-content`: a block's least width is its longest
+     word and its text breaks inside the button where a word is longer than the room (a flex item's
+     text ran out of the button in Firefox; a grid column let a word that fits break in a short row;
+     K187). */
+  display: inline-block;
   box-sizing: border-box;
+  align-content: center;
+  text-align: center;
+  /* For a rule that makes a button a flex container (`.sk-bar-button`, a game's own): it centres
+     and spaces its items as it did before the button was a block (the folded Menu button, K187). */
   align-items: center;
   justify-content: center;
   gap: var(--sk-space-1);
@@ -38,10 +46,11 @@
   /* The sides give way before the words where large text meets a narrow screen: 1.1rem, but
      never more than 5.5 % of the window (the same at 100 % on 320 px and wider). */
   padding: 0 min(1.1rem, 5.5vw);
-  /* `anywhere`, not `break-word`: only it lowers the word's least width, so a long word in a button
-     (inline-flex, its text an anonymous flex item) breaks at 200 % text instead of running out of
-     the button where a browser sets it wider than the room (Firefox, WebKit; K186). */
-  overflow-wrap: anywhere;
+  /* `break-word`, as the result has it (K177): a word breaks only where it is longer than the whole
+     line. The button is never set wider than its room (`max-width`), so only a word longer than that
+     room breaks, and a word that fits keeps its whole width in a row (K186). */
+  overflow-wrap: break-word;
+  max-width: 100%;
   border: 1px solid var(--sk-color-border);
   border-radius: var(--sk-radius-pill);
   background: var(--sk-color-glass);

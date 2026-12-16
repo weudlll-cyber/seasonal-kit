@@ -7,6 +7,12 @@ applies it.
 
 ## [Unreleased]
 
+## [0.64.3] - 2026-12-16
+
+A game adopts this version in place of v0.64.2 (docs/DELIVERY.md "v0.64.3 for the games"). It can alter
+screens: the result's first part in Firefox and a button's long word (each below); Chromium and WebKit
+look the same.
+
 - Nightly runs (K186, owner rule of 2026-12-15): `browsers.yml` runs the showcase in Firefox and WebKit every
   night on `master`; Renovate keeps `seasonal-kit/.github/workflows/<name>.yml@<tag>` pins current, and a test
   holds every pin in the workflows, templates and docs to the kit's version.
@@ -19,8 +25,15 @@ applies it.
   gaps, frame; ./resultFloors `floorsHeight`), in the page too, and `css/frames.css` takes it as `min-height`
   (the keyword stays as the fallback before the script). Where the floors are over the box, the part is as tall
   as its rows (`height: auto`) in every browser and is not stretched to the docked screen's row.
-- **`.sk-btn`** takes `overflow-wrap: anywhere` (was `break-word`): a long word ("Administration") broke only
-  in Chromium at 200 % text and ran out of the button in Firefox.
+- **`.sk-btn`** keeps `overflow-wrap: break-word` (K177: a word breaks only where it is longer than the whole
+  line) and is never set wider than its room (`max-width: 100%`); it is a block
+  (`display: inline-block`, its text centred in the height by `align-content: center`, not a flex container),
+  so its least width is its longest word and a longer word ("Administration" at 200 % text) breaks inside its
+  button in Firefox too instead of running out of it. Two first takes were dropped before any release:
+  `overflow-wrap: anywhere` broke words that fit a line in a narrow row of buttons in every browser, and a
+  grid column did the same in Firefox ("Open" in a short row). `align-items`, `justify-content` and `gap` stay on
+  `.sk-btn`, for a rule that makes a button flex (the folded Menu button): without them its text sat at the
+  top, found by Bingo's pictures at 390 x 844. Inside a block button a child has no `gap` from its text.
 
 ## [0.64.2] - 2026-12-15
 
@@ -3980,7 +3993,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.1...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.3...HEAD
+[0.64.3]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.2...v0.64.3
 [0.64.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.0...v0.64.1
 [0.64.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.63.2...v0.64.0
 [0.63.2]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.63.1...v0.63.2

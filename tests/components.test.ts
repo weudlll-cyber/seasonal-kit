@@ -43,6 +43,22 @@ describe('the base components', () => {
     expect(bodiesOf(selector)).toMatch(/min-height:\s*var\(--sk-hit-target\)/);
   });
 
+  it('breaks a button word only where it is longer than the line, and never sets the button wider than its room (K177, K186)', () => {
+    const body = bodiesOf('.sk-btn');
+    expect(body).toMatch(/overflow-wrap:\s*break-word/);
+    expect(body).not.toMatch(/anywhere/);
+    expect(body).toMatch(/max-width:\s*100%/);
+    // No `min-width: 0`: a word that fits stays whole where a row of buttons is short of room.
+    expect(body).not.toMatch(/min-width/);
+    // A block, not a flex or grid container: its text breaks inside it, and its least width is its
+    // longest word.
+    expect(body).toMatch(/display:\s*inline-block/);
+    expect(body).toMatch(/align-content:\s*center/);
+    // A rule that makes it flex (the folded Menu button) still finds it centred.
+    expect(body).toMatch(/align-items:\s*center/);
+    expect(body).toMatch(/justify-content:\s*center/);
+  });
+
   it('gives the big button a least height in px, which no root font doubles', () => {
     expect(bodiesOf('.sk-btn--big')).toMatch(/min-height:\s*64px/);
   });

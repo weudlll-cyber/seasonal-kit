@@ -1407,6 +1407,34 @@ Bingo: the arena and the host console took different values in the two runs (are
 0.66-1.25 at 1279 x 663, 0.66-1.29 against 0.60-1.25 at 1280 x 630), with no box over in any of them; the states
 differ, so they are not compared.
 
+## v0.64.3 for the games (2026-12-16, K186, K187)
+
+The games adopt **v0.64.3 in place of v0.64.2**. `"seasonalKit"`, `buildStamp` and `--port` stay as below. It can
+alter screens in Firefox (the result's first part) and where a button's word is longer than its room; the
+changes for a game:
+
+- **The result's first part in Firefox** takes its least height from `--sk-first-min` (kit-set): a board result
+  at large text is no longer cut. Nothing to change.
+- **`.sk-btn` is a block** (`display: inline-block`, its text centred by `align-content: center`), not a flex
+  container: a word breaks only where it is longer than the button's room. `align-items`, `justify-content` and
+  `gap` stay on it for a rule that makes a button flex. A game rule that relied on `.sk-btn` being flex for an
+  icon beside its text (a `gap` between them) sets `display: inline-flex` itself; the games' kit buttons hold
+  text only.
+
+**The proof of the release** (2026-12-16, commit `921bc24` of #184, the last code commit): a pnpm and an npm
+consumer each installed `github:weudlll-cyber/seasonal-kit#921bc24` (React 19.3.1, TypeScript 5.9.3 NodeNext,
+strict). Both typechecked a file that imports `ResultFrame` from `@seasonal/kit/react`; the installed
+`package.json` says 0.64.3 and `css/components.css` holds `display: inline-block` and no `anywhere`.
+
+In place of a played match (K182): button-row screens of Mini Games, Cases and Bingo were opened from scratch
+clones with the kit's stylesheet, at 1280 x 630 and 1279 x 663 (150 %) and 390 x 844, in Chromium and Firefox.
+The first two takes of the button rule failed there (Cases' "Hand over" in Firefox, Bingo's folded "Menu") and
+were reworked. On the last rule, Cases' host bar and "Menu" and Bingo's "Menu" were opened again; Mini Games was
+opened on `ad507ff`, one commit earlier (the last one only restores `align-items`, `justify-content` and `gap`).
+Not opened: Mini Games' admin, any result Previous/Next row (none shows on these screens), and Bingo's Firefox
+host console, player round, match end and classic result on the last commit (its capture run stalled; they were
+opened on the commit before).
+
 ## v0.64.2 for the games (2026-12-15, K185)
 
 The games adopt **v0.64.2 in place of v0.64.1**. `"seasonalKit"`, `buildStamp` and `--port` stay as below. It can

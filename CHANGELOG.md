@@ -24,7 +24,11 @@ below).
   the floor's result is measured again with it.
 - **The open phone chat sheet** keeps its head, what the game puts in its body and one message line, at any
   root font (K188), never more than the screen has. On a short phone where that has no room above the bar,
-  the sheet lies over the screen (`data-sk-sheet-over`).
+  the sheet lies over the screen (`data-sk-sheet-over`), above the bar; where a game's scrolling box
+  around the docked screen would cut its head off, it is fixed to the window instead. "No room" reckons with
+  such a box, with a screen whose least height a page's own rule took away and with the height the content
+  above the dock keeps; the least counts the sheet's padding on a `border-box` page. Its title stays whole,
+  with Close on a line of its own where both do not fit.
 - **A list box cut to whole rows** is that much lower, instead of keeping a blank border under its sign. The
   sign stands on its own box only: `--sk-scroll-sign-lift` is gone. A tall block that is not a list row
   (more than half the box) is never cut away, and inside a size observer's delivery the rows are only hidden,

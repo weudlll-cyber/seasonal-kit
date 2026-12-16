@@ -326,16 +326,39 @@
   max-height: calc(var(--sk-visible-height, 100dvh) * 0.5);
 }
 
+/* Over the screen, but a game's own scrolling box around the docked screen would cut its head off
+   (`data-sk-sheet-over='fixed'`, Mini Games, v0.64.4): fixed to the window, above its bottom edge and
+   over the bar. */
+.sk-chat-dock[data-sk-view='phone'][data-sk-sheet-over='fixed'] .sk-chat-dock-body {
+  position: fixed;
+  left: var(--sk-dock-margin);
+  right: var(--sk-dock-margin);
+  bottom: calc(100dvh - var(--sk-visible-height, 100dvh) + var(--sk-dock-margin));
+  max-height: calc(
+    var(--sk-visible-height, 100dvh) - 2 * var(--sk-dock-margin) - var(--sk-space-2) - 2 *
+      var(--sk-sheet-border)
+  );
+  overflow-y: auto;
+}
+
+/* Close takes its own line rather than break the title inside its word. */
 .sk-chat-dock-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--sk-space-1);
 }
 
+/* As high as Close, so a title on its own line keeps its distance from the card's edge. */
 .sk-chat-dock-head h2 {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: max(var(--sk-hit-target), 1.5rem);
   margin: 0;
   font-size: 1rem;
+  overflow-wrap: normal;
 }
 
 .sk-chat-dock-close {

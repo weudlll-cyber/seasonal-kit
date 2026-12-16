@@ -263,6 +263,12 @@ change), then `pnpm build` in Bingo (its website spec serves the built web app).
 - **A spec of your own** lives in the clone's `e2e/` and runs with `--project=chromium --no-deps` (Mini Games,
   Cases) or a scratch config that names it (Bingo). Cases' layout spec is in the project `screens`
   (`e2e/screens.spec.ts`), narrowed by `SK_SWEEP_CHECKS` and `SK_SWEEP_ONLY`.
+- **Without `--project=chromium`** a game's config runs all three browsers, and each writes the same picture
+  names over the last one's. A run stopped by hand leaves its servers on the ports: find them by port, check
+  that they started with your run, and stop those process ids only.
+- **One changed script or sheet** can be copied over the file in the clone's installed kit
+  (`node_modules/.pnpm/@seasonal+kit@file…`) with `cp --remove-destination` (the installed file is a link into the
+  store), then delete `apps/web/node_modules/.vite`: no repack for a try.
 - **An older Safari** (before 17.4): `playwright-core@1.38.1` in a folder of its own, with
   `PLAYWRIGHT_BROWSERS_PATH` there, installs WebKit 17.0.
 

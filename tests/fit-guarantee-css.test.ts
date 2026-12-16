@@ -37,6 +37,19 @@ describe('the last resort', () => {
   });
 });
 
+describe('the open chat sheet on a phone without room (v0.64.4)', () => {
+  const dock = css('dock.css');
+
+  it('is fixed to the window, so a game’s scrolling box cannot cut it off', () => {
+    expect(dock).toContain("[data-sk-sheet-over='fixed'] .sk-chat-dock-body { position: fixed;");
+  });
+
+  it('keeps its title whole: Close takes its own line', () => {
+    expect(dock).toMatch(/\.sk-chat-dock-head \{ display: flex; flex-wrap: wrap;/);
+    expect(dock).toMatch(/\.sk-chat-dock-head h2 \{ flex: none;[^}]*overflow-wrap: normal; \}/);
+  });
+});
+
 describe('the bars grow with the fit', () => {
   const fit = css('fit.css');
   const bar = css('bar.css');

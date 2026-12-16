@@ -9,7 +9,8 @@
  *                 the bar at the bottom of the screen, in the layout: "Chat · <newest message>"
  *                 and the unread count, which opens the chat as a sheet above the bar. The sheet
  *                 takes the focus (since v0.10.0); Escape or Close shut it and hand the focus
- *                 back. In the bar's form `field` the game's
+ *                 back; while open it keeps room for its head, what the game puts in it and one
+ *                 message line (../sheetLeast, since v0.64.4). In the bar's form `field` the game's
  *                 own writing field sits under it. The call slot is the 48 px strip directly
  *                 above the bar. The slot is hidden while no call id is set (../callSlot); with one
  *                 it frames the website's call view (./CallSlotBox, since v0.13.0). With

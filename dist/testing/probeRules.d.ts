@@ -31,6 +31,7 @@ declare function kitEllipses(): string;
 declare function endsInEllipsis(el: Element): boolean;
 declare function heldBack(b: Base, el: Element, text: Rect): boolean;
 declare function isCut(b: Base, el: Element, boxes: Rect[]): boolean;
+declare function cutBy(b: Base, el: Element, boxes: Rect[]): string;
 declare function cutText(b: Base): Steps<string[]>;
 declare function outermost(b: Base, past: (el: Element, r: DOMRect) => string | null): Steps<string[]>;
 declare function wideBoxes(b: Base, width: number): Steps<string[]>;
@@ -44,6 +45,7 @@ export declare const RULES: {
     endsInEllipsis: typeof endsInEllipsis;
     heldBack: typeof heldBack;
     isCut: typeof isCut;
+    cutBy: typeof cutBy;
     cutText: typeof cutText;
     outermost: typeof outermost;
     wideBoxes: typeof wideBoxes;

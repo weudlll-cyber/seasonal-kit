@@ -7,7 +7,7 @@
  *                 and chat). `size` is the height (a number is CSS px; a string any CSS length),
  *                 the width follows the view (3:4 full, square bust). The game passes the
  *                 accessible `name` ("Walter's figure"); `decorative` hides it where the name
- *                 stands beside it. A code that does not parse falls back to
+ *                 stands beside it, and then needs neither `name` nor `size` (v0.64.4). A code that does not parse falls back to
  *                 `randomFigure(fallbackSeed)` when a seed is given (the website user id), else
  *                 nothing is drawn. `expression` overrides the stored expression for a moment (a
  *                 game shows 'laugh' when the player wins); `pose` is 'default' or 'cheer' (since v0.58.0).
@@ -19,16 +19,24 @@
 import type { ReactElement } from 'react';
 import type { FigureExpression, FigureSpec } from '../figureCatalogue.js';
 import { type FigurePose, type FigureView } from '../figureSvg.js';
-export interface FigureProps {
+type Size = number | string;
+type FigureSaid = {
+    readonly decorative?: boolean;
+    readonly name: string;
+    readonly size: Size;
+} | {
+    readonly decorative: true;
+    readonly name?: string;
+    readonly size?: Size;
+};
+export type FigureProps = FigureSaid & {
     readonly code?: string;
     readonly spec?: FigureSpec;
-    readonly name: string;
     readonly view?: FigureView;
-    readonly size: number | string;
-    readonly decorative?: boolean;
     readonly fallbackSeed?: string;
     readonly expression?: FigureExpression;
     readonly pose?: FigurePose;
     readonly className?: string;
-}
+};
 export declare function Figure(p: FigureProps): ReactElement | null;
+export {};

@@ -56,6 +56,7 @@ import {
   visuallyHidden,
 } from './fitParts.js';
 import { stripShown } from './scrollMore.js';
+import { liftCuts } from './wholeRowsCut.js';
 
 // The pixel of rounding (K168): a box's size is a whole number of CSS px where its layout is a
 // fraction (a browser zoom, a display scale of 150 %), and so is the content's. `limitOf` says which
@@ -195,11 +196,14 @@ function after(style: CSSStyleDeclaration | null, side: 'Bottom' | 'Right'): num
 // room: on the tighter axis.
 export function measure(root: HTMLElement, box: HTMLElement): Fitting {
   const parts = partsOf(root);
+  // A list box cut to whole rows is read at its full height (./wholeRowsCut).
+  const recut = liftCuts(root, box);
   const restore = ungrow(parts, box);
   try {
     return reading(root, box, parts);
   } finally {
     restore();
+    recut();
   }
 }
 

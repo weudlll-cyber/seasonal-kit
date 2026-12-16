@@ -79,11 +79,14 @@ async function walk(page: Page, id: string, by: number): Promise<string[]> {
   return found;
 }
 
+// Each box's height as the layout gives it (with its cut added back), and the fit scale.
 const sizes = (page: Page): Promise<{ boxes: number[]; scale: string | null }> =>
   page.evaluate((ids) => {
-    const boxes = ids.map((id) =>
-      Math.round(document.getElementById(id)?.getBoundingClientRect().height ?? 0),
-    );
+    const boxes = ids.map((id) => {
+      const box = document.getElementById(id);
+      const cut = parseFloat(box?.style.getPropertyValue('--sk-scroll-cut') ?? '') || 0;
+      return Math.round((box?.getBoundingClientRect().height ?? 0) + cut);
+    });
     const root = document.querySelector('[data-testid="fitted"]');
     return { boxes, scale: root?.getAttribute('data-sk-fit-scale') ?? null };
   }, BOXES);

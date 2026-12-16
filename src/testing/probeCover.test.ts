@@ -125,6 +125,19 @@ describe('coveredParts', () => {
   });
 });
 
+describe('coveredParts and the kit’s own menu', () => {
+  it('leaves the kit’s open menu alone, in its header and over the docked chat', () => {
+    const menu = (open: boolean): string =>
+      `<header style="background-color: rgb(1, 2, 3)" ${BALL}>` +
+      `<div class="sk-menu" data-sk-open="${String(open)}" ${BALL}></div></header>`;
+    expect(over(menu(true))).toEqual([]);
+    const chat = `<div class="sk-chat-dock"><button data-box="100 100 60 44">Chat</button></div>`;
+    expect(look(chat + menu(true)).coveredParts).toEqual([]);
+    // Closed, the header over a text is a fault like any box.
+    expect(over(menu(false))).toHaveLength(1);
+  });
+});
+
 const panel = (body: string): string =>
   `<section data-box="0 0 300 200"><h2 data-box="0 0 300 20">Patterns</h2>` +
   `<button data-box="0 30 60 44">Close</button>${body}</section>`;

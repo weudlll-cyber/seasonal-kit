@@ -64,6 +64,31 @@
     transform var(--sk-duration-fast) var(--sk-ease-out);
 }
 
+/* A link styled as a button (no `<button>`, which centres its text by itself): `align-content` on a
+   block needs Safari 17.4, and the text of a tall link sat at its top before that, so it is a column
+   that centres it, the words breaking as above (v0.64.4, K189). */
+.sk-btn:where(:not(button)):where(:not(input)) {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+}
+
+/* A button that holds more than a text (an icon and a label, a count): its items stand in a row
+   with the gap between them, wrapping where the row is full, and each may shrink so that a word
+   longer than the button breaks inside it (v0.64.4, K189). */
+.sk-btn:where(:has(> *)) {
+  display: inline-flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+}
+
+.sk-btn > :where(*) {
+  min-width: 0;
+}
+
 .sk-btn:hover:not(:disabled) {
   background: var(--sk-color-active-bg);
 }

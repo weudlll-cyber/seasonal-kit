@@ -6,7 +6,8 @@
  * Responsibility: a valid code is an image named as the game says, of figureSvg's drawing, at the
  *                 height asked with the view's width; `decorative` hides it; an invalid code falls
  *                 back to randomFigure(fallbackSeed), or draws nothing without a seed; a spec
- *                 wins over a code; `expression` reaches the drawing.
+ *                 wins over a code; `expression` reaches the drawing; a decorative figure needs
+ *                 neither name nor size (v0.64.4).
  * Depends on:     vitest, jsdom, @testing-library/react
  * Source:         new in the kit.
  */
@@ -75,5 +76,14 @@ describe('Figure', () => {
     expect(svgOf(screen.getByRole('img'))).toBe(
       figureSvg(spec, { view: 'full', expression: 'laugh' }),
     );
+  });
+});
+
+describe('Figure: decorative', () => {
+  it('needs no name and no size: the stylesheet sets the height', () => {
+    // The `tsc` run is the other half of this: these props must typecheck.
+    const { container } = render(<Figure spec={randomFigure('11')} view="bust" decorative />);
+    const img = container.querySelector('img') as HTMLImageElement;
+    expect([img.alt, img.style.height, img.style.aspectRatio]).toEqual(['', '', '1 / 1']);
   });
 });

@@ -20,5 +20,9 @@ export function Figure(p) {
         ...(p.expression === undefined ? {} : { expression: p.expression }),
         ...(p.pose === undefined ? {} : { pose: p.pose }),
     });
-    return (_jsx("img", { className: ['sk-figure', p.className].filter(Boolean).join(' '), src: `data:image/svg+xml,${encodeURIComponent(svg)}`, "data-sk-view": view, style: { height: p.size, width: 'auto', aspectRatio: view === 'bust' ? '1 / 1' : '3 / 4' }, draggable: false, ...(p.decorative === true ? { alt: '', 'aria-hidden': true } : { alt: p.name }) }));
+    return (_jsx("img", { className: ['sk-figure', p.className].filter(Boolean).join(' '), src: `data:image/svg+xml,${encodeURIComponent(svg)}`, "data-sk-view": view, style: {
+            ...(p.size === undefined ? {} : { height: p.size }),
+            width: 'auto',
+            aspectRatio: view === 'bust' ? '1 / 1' : '3 / 4',
+        }, draggable: false, ...(p.decorative === true ? { alt: '', 'aria-hidden': true } : { alt: p.name }) }));
 }

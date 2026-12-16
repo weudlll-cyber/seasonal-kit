@@ -1407,6 +1407,25 @@ Bingo: the arena and the host console took different values in the two runs (are
 0.66-1.25 at 1279 x 663, 0.66-1.29 against 0.60-1.25 at 1280 x 630), with no box over in any of them; the states
 differ, so they are not compared.
 
+## v0.64.4 for the games (2026-12-16, K188, K189)
+
+The games adopt **v0.64.4 in place of v0.64.3**. `"seasonalKit"`, `buildStamp` and `--port` stay as below. It can
+alter screens; the changes for a game:
+
+- **Header at large fits**: the app header follows the screen's scale up to `--sk-bar-cap`; a rule that read
+  its inline `--sk-bar-scale` reads nothing now.
+- **Result frames**: `data-sk-floors-over` is `data-sk-reveal-whole`. A game rule or spec that names the old
+  attribute renames it.
+- **Whole rows**: a cut box is lower by its cut. `--sk-scroll-sign-lift` is gone; a game rule that set or read
+  it is removed. A list row is a `li` or `tr`; a block that is none and is more than half the box is never cut.
+- **Open phone chat sheet**: it takes the room its body needs; on a short phone without that room it lies over
+  the screen (`data-sk-sheet-over`); where a box around the screen would cut it off, it is fixed to the window
+  (`='fixed'`). A game spec that expects a fixed sheet height there is changed. A game rule that sets `min-height: 0` on `.sk-docked` keeps the screen from growing for the
+  dock (Mini Games, `.match-docked > .sk-docked`): the sheet then lies over sooner.
+- **Buttons**: a `.sk-btn` that holds elements is a flex row with its gap.
+- **`Figure`** takes `decorative` without `name` and `size`.
+- **Probe**: an open kit menu, popover or sheet is no finding; a game's own declaration for one is removed.
+
 ## v0.64.3 for the games (2026-12-16, K186, K187)
 
 The games adopt **v0.64.3 in place of v0.64.2**. `"seasonalKit"`, `buildStamp` and `--port` stay as below. It can

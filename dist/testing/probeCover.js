@@ -2,6 +2,11 @@
 function layers() {
     return 'dialog, [role=dialog], [role=menu], [role=tooltip], [popover], [aria-modal=true], .sk-menu, .sk-dev-menu-panel, .sk-chat-dock';
 }
+// What is opened to lie over the page, the kit's own open header menu and development menu included
+// (since v0.64.4, owner decision of 2026-12-16): no game declares them.
+function opened() {
+    return 'dialog[open], [popover], [aria-modal=true], .sk-menu[data-sk-open=true], .sk-dev-menu-panel';
+}
 // Whether an element paints what is under it away: a picture or drawing, or a box whose background
 // is (nearly) solid.
 function solid(el) {
@@ -24,6 +29,11 @@ function coverAt(b, target, x, y) {
     // Browsers only; a test's DOM may have no hit test.
     const hit = typeof document.elementFromPoint === 'function' ? document.elementFromPoint(x, y) : null;
     if (hit === null || target.contains(hit) || hit.contains(target) || !b.shown(hit))
+        return null;
+    // What is seen there is something opened over the page, whatever solid box holds it (the header
+    // around its menu): by design, over the docked chat too.
+    const over = hit.closest(opened());
+    if (over !== null && !over.contains(target))
         return null;
     let cover = null;
     for (let a = hit; a !== null && !a.contains(target); a = a.parentElement) {
@@ -213,6 +223,7 @@ function* twinRows(b) {
 export const COVER = {
     layers,
     solid,
+    opened,
     coverAt,
     byDesign,
     coverOf,

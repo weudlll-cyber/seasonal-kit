@@ -91,6 +91,8 @@ test('the sweep fails on the broken screen', async ({ page }) => {
 });
 
 test('the sweep counts the rows in sight and sets a screen up once', async ({ page }) => {
+  // Two sweeps with axe: more than 30 s in Firefox on Windows.
+  test.slow();
   let setUp = 0;
   const list = (least: number) => ({
     ...screenOf('list'),

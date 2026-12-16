@@ -27,9 +27,26 @@ describe('the last resort', () => {
     expect(fit).toContain("[data-sk-fit='scroll'] { overflow-y: auto !important; }");
   });
 
+  it('gives a root that scrolls in a grown grid its own height, for WebKit’s subgrid rows', () => {
+    expect(fit).toContain("[data-sk-fit-grow] > [data-sk-fit='scroll'] { height: max-content; }");
+  });
+
   it('brings the "More below" sign and the thin scrollbar with it', () => {
     expect(fit).toContain("@import './scroll-box.css';");
     expect(css('scroll-box.css')).toContain("@import './scrollbars.css';");
+  });
+});
+
+describe('the open chat sheet on a phone without room (v0.64.4)', () => {
+  const dock = css('dock.css');
+
+  it('is fixed to the window, so a game’s scrolling box cannot cut it off', () => {
+    expect(dock).toContain("[data-sk-sheet-over='fixed'] .sk-chat-dock-body { position: fixed;");
+  });
+
+  it('keeps its title whole: Close takes its own line', () => {
+    expect(dock).toMatch(/\.sk-chat-dock-head \{ display: flex; flex-wrap: wrap;/);
+    expect(dock).toMatch(/\.sk-chat-dock-head h2 \{ flex: none;[^}]*overflow-wrap: normal; \}/);
   });
 });
 
@@ -38,11 +55,14 @@ describe('the bars grow with the fit', () => {
   const bar = css('bar.css');
 
   it('defines the bar scale as 1 at least and the ceiling at most, on the page and on a root', () => {
+    const scale = (of: string): string =>
+      `--sk-bar-scale: min( var(--sk-bar-cap, var(--sk-fit-ceiling)), var(--sk-fit-ceiling), max(1, ${of}) );`;
     expect(fit).toContain(
-      ':where(.sk-header, .sk-game-bar, .sk-phase-strip):where(:not([data-sk-fit-scale] *)) { --sk-bar-scale: min(var(--sk-fit-ceiling), max(1, var(--sk-fit-page, 1))); }',
+      `:where(.sk-header, .sk-game-bar, .sk-phase-strip):where(:not([data-sk-fit-scale] *)) { ${scale('var(--sk-fit-page, 1)')} }`,
     );
+    // A header inside a fitted root takes its own limit too.
     expect(fit).toContain(
-      '[data-sk-fit-scale] { --sk-bar-scale: min(var(--sk-fit-ceiling), max(1, var(--fit, 1))); }',
+      `[data-sk-fit-scale], [data-sk-fit-scale] :where(.sk-header) { ${scale('var(--fit, 1)')} }`,
     );
   });
 

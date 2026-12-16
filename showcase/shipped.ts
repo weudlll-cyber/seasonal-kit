@@ -23,6 +23,7 @@ const FIT_MODULES = [
   'dist/react/scrollingMark.js',
   'dist/scrollFloor.js',
   'dist/refit.js',
+  'dist/wholeRowsCut.js',
   'dist/scrollMore.js',
   'dist/fitScroll.js',
   'dist/fitPage.js',

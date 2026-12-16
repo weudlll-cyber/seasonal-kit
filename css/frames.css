@@ -339,14 +339,15 @@
     height: var(--sk-result-box, auto);
   }
 
-  /* Where the floors alone are over the box (src/react/resultFloors.ts, since v0.64.2) the result scrolls
-     as a page anyway: the reveal then shows whole, not in a scroll box of its own inside a page that
-     scrolls, with a second "More below". The part is as tall as its rows (the intrinsic keywords
-     do not size this grid alike in every browser: Firefox took the head alone, K186), and not
-     stretched to the row of the docked screen it may be an item of. After the rules that set the
-     height, with the same specificity. */
+  /* Where the result scrolls as a page anyway and the reveal would not fit its share
+     (src/react/resultFloors.ts, since v0.64.2; a page that goes on under the part since v0.64.4) the
+     reveal shows whole, not in a scroll box of its own inside a page that scrolls, with a second
+     "More below". The part is as tall as its rows (the intrinsic keywords do not size this grid
+     alike in every browser: Firefox took the head alone, K186), and not stretched to the row of the
+     docked screen it may be an item of. After the rules that set the height, with the same
+     specificity. */
   .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none'])
-    .sk-result-first[data-sk-floors-over] {
+    .sk-result-first[data-sk-reveal-whole] {
     height: auto;
     min-height: 0;
     /* In the docked screen the part is an item of a one-row grid: not stretched to that row. */

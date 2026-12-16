@@ -24,8 +24,9 @@
  *                 unfolded and the layout effect decides before the paint.
  *                 The fold is decided with the header at scale 1, so it never depends on the page's fit; an
  *                 unfolded header then grows with the fit (`--sk-bar-scale`, since v0.60.1, K168) as far as
- *                 it keeps one row, by that property set on the header itself, and measures again when the
- *                 page's fit changes (`sk-fit-page`, ../fitPage).
+ *                 it keeps one row: the header carries only that limit (`--sk-bar-cap`, since v0.64.4), so
+ *                 it follows every scale the fit tries, and the fit measures the room it really leaves. It
+ *                 measures again when the page's fit is settled (`sk-fit-page`, ../fitPage).
  *                 A game may also pass `foldBelow` (since v0.13.0, Bingo's wish, K40): under that
  *                 window width the header is always folded, on top of the measure; from it up
  *                 the measure decides. Without it nothing changes.
@@ -57,35 +58,28 @@ function wraps(header: Element): boolean {
 }
 
 const SCALE = '--sk-bar-scale';
+// The most the header grows by and keeps one row; ../../css/fit.css takes the lower of it and the
+// page's scale. Not there where one row stays up to the ceiling.
+const CAP = '--sk-bar-cap';
 
-// The scale the page asks of the header (../../css/fit.css `--sk-bar-scale`): the fit of the fitted
-// root around it, else of the page, at least 1 and at most the ceiling.
-function askedScale(bar: HTMLElement): number {
-  // A property that is not there (no stylesheet, no fit) reads as 1: no growth.
-  const read = (el: Element, name: string): number =>
-    parseFloat(getComputedStyle(el).getPropertyValue(name)) || 1;
-  const root = document.documentElement;
-  const fitted = bar.closest('[data-sk-fit-scale]');
-  const page = parseFloat(root.dataset['skFitPage'] ?? '') || 1;
-  const own = fitted === null ? page : read(fitted, '--fit');
-  return Math.min(read(root, '--sk-fit-ceiling'), Math.max(1, own));
-}
-
-// An unfolded header grows with the page's fit (since v0.60.1) only as far as it keeps one row: the
-// asked scale, else the largest of a few halvings between 1 and it that fits. The fold itself was
-// decided at 1, so it never depends on the scale (which the fold changes in turn).
+// An unfolded header grows with the page's fit (since v0.60.1) only as far as it keeps one row. That
+// limit is the width's and the items', never the fit's: the largest of a few halvings between 1 and
+// the ceiling that keeps one row. It is set as a cap, so the header follows every scale the fit tries
+// at once, and the fit measures the room the header will really leave (since v0.64.4).
 function grow(bar: HTMLElement): void {
-  const asked = askedScale(bar);
-  bar.style.setProperty(SCALE, String(asked));
-  if (asked === 1 || !wraps(bar)) return;
-  let [low, high] = [1, asked];
-  for (let i = 0; i < 4; i++) {
+  // No stylesheet: no ceiling, and no growth.
+  const root = getComputedStyle(document.documentElement);
+  const ceiling = parseFloat(root.getPropertyValue('--sk-fit-ceiling')) || 1;
+  bar.style.setProperty(SCALE, String(ceiling));
+  if (ceiling === 1 || !wraps(bar)) return;
+  let [low, high] = [1, ceiling];
+  for (let i = 0; i < 5; i++) {
     const mid = (low + high) / 2;
     bar.style.setProperty(SCALE, String(mid));
     if (wraps(bar)) high = mid;
     else low = mid;
   }
-  bar.style.setProperty(SCALE, String(low));
+  bar.style.setProperty(CAP, String(low));
 }
 
 // Lays out the unfolded bar, at scale 1, with fewer and fewer step badges; true if one of them fits
@@ -105,11 +99,12 @@ function fitsUnfolded(bar: HTMLElement): boolean {
 function decide(bar: HTMLElement, foldBelow: number | undefined): boolean {
   // `foldBelow` is a width in px at a 16 px root font (../viewMarks).
   const forced = foldBelow !== undefined && viewWidthPx() < foldBelow;
+  bar.style.removeProperty(CAP);
   const folds = forced || !fitsUnfolded(bar);
-  if (folds) {
-    bar.dataset['skSteps'] = 'all';
-    bar.style.removeProperty(SCALE);
-  } else grow(bar);
+  if (folds) bar.dataset['skSteps'] = 'all';
+  else grow(bar);
+  // The scale set for the measure comes off: the stylesheet gives it again.
+  bar.style.removeProperty(SCALE);
   bar.dataset['skFolded'] = String(folds);
   return folds;
 }

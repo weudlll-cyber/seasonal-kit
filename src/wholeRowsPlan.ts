@@ -10,7 +10,9 @@
  *                 position would show none but a heading with a card too high to follow it, the box
  *                 rests at the next position that shows a whole row. Stop point (K172): where not one
  *                 whole row fits, nothing is cut; a row taller than the view is left to be scrolled
- *                 through. No DOM: ./wholeRows measures and writes.
+ *                 through, and so is a block that is no list row and takes more than half the view (a
+ *                 board, since v0.64.4): cutting it would hide most of the box and show nothing whole.
+ *                 `rowsPast` names the rows a cut takes away. No DOM: ./wholeRows measures and writes.
  * Used by:        ./wholeRows
  * Source:         seasonal-bingo-royale apps/web/src/components/useWholeRows.ts at b1e3c7e (branch
  *                 fix/kit-0.57.1): the same rule (the last whole row, no heading last), generalised to any
@@ -22,6 +24,8 @@ export interface Row {
   readonly top: number;
   readonly bottom: number;
   readonly head: boolean;
+  // Not a list row: a title, a button, a card, a picture.
+  readonly block?: boolean;
 }
 
 export interface Room {
@@ -65,6 +69,13 @@ function lastEnd(rows: readonly Row[], room: Room, scrollTop: number): number | 
   return ends.length === 0 ? undefined : Math.max(...ends);
 }
 
+// What of the view the pins leave.
+const viewOf = (room: Room): number => room.height - room.pinTop - room.pinBottom;
+
+// A row too high to be shown whole or left out: it is scrolled through.
+const readThrough = (row: Row, view: number): boolean =>
+  row.bottom - row.top > (row.block === true ? view / 2 : view);
+
 // The scroll position to rest at: this one, unless its top edge cuts a row or nothing whole shows
 // below it (a heading with a card too high to follow it); then the next row's start in the scroll's
 // direction from which a whole row shows.
@@ -72,11 +83,10 @@ function alignTop(rows: readonly Row[], room: Room): number {
   if (room.scrollTop <= SLACK) return room.scrollTop;
   const edge = room.scrollTop + room.pinTop;
   const cutRows = across(rows, edge);
-  const view = room.height - room.pinTop - room.pinBottom;
+  const view = viewOf(room);
   const shows = (at: number): boolean =>
     allFits(rows, room, at) || lastEnd(rows, room, at) !== undefined;
-  // A row higher than the view is scrolled through.
-  if (cutRows.some((row) => row.bottom - row.top > view)) return room.scrollTop;
+  if (cutRows.some((row) => readThrough(row, view))) return room.scrollTop;
   if (cutRows.length === 0 && shows(room.scrollTop)) return room.scrollTop;
   const tops = rows
     .map((row) => row.top)
@@ -92,8 +102,17 @@ function alignTop(rows: readonly Row[], room: Room): number {
 // How far above the view's foot the last whole row ends.
 function footCut(rows: readonly Row[], room: Room, scrollTop: number): number {
   if (allFits(rows, room, scrollTop)) return 0;
+  const over = across(rows, limitOf(room, scrollTop));
+  if (over.some((row) => readThrough(row, viewOf(room)))) return 0;
   const end = lastEnd(rows, room, scrollTop);
   return end === undefined ? 0 : Math.max(0, limitOf(room, scrollTop) - end);
+}
+
+// The rows that end below the last one shown when the foot is cut by `cut`.
+export function rowsPast<R extends Row>(rows: readonly R[], room: Room, cut: number): readonly R[] {
+  if (cut < 0.5) return [];
+  const end = limitOf(room, room.scrollTop) - cut;
+  return rows.filter((row) => row.bottom > end + SLACK);
 }
 
 export function planRows(rows: readonly Row[], room: Room): Plan {

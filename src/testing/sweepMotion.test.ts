@@ -13,7 +13,8 @@
 import type { Page } from '@playwright/test';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { motionEnded } from './sweepMotion.js';
+import { AGAIN_MS } from '../fitFollow.js';
+import { motionEnded, MOTION_QUIET_MS } from './sweepMotion.js';
 
 // The page's `evaluate` runs the handed function here, on jsdom's document.
 const page = {
@@ -131,7 +132,9 @@ describe('motionEnded on a held clock', () => {
     const start = Date.now();
     await expect(motionEnded(held)).resolves.toBeNull();
     const took = Date.now() - start;
-    expect(took).toBeGreaterThanOrEqual(250);
+    expect(took).toBeGreaterThanOrEqual(MOTION_QUIET_MS);
+    // Past the look the fit takes after a resize.
+    expect(MOTION_QUIET_MS).toBeGreaterThan(AGAIN_MS);
     expect(took).toBeLessThan(1500);
   });
 

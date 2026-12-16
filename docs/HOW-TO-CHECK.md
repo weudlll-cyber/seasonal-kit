@@ -216,8 +216,8 @@ when the error fires. Verified 2026-12-14.
 **The three games' sweeps against the kit branch (before a release that changes the fit or the probe; owner decision
 of 2026-12-11)**
 
-Clone Bingo (`fix/kit-0.57.1`), Mini Games (`fix/scene-faults`) and Cases (`kit/v0.44-adoption`, the branch whose
-HOW-TO-CHECK names `pnpm sweep`; its master has none) into a scratch folder outside every repository, `pnpm install
+Clone Bingo, Mini Games and Cases, each on the branch its latest order works on (`git branch -r
+--sort=-committerdate`; 2026-12-16: `fix/owner-answers-2026-12-15`, `fix/nightly-1216`, `fix/sc-n67`), into a scratch folder outside every repository, `pnpm install
 --frozen-lockfile --ignore-scripts`, then point each at the kit: `pnpm build` and `pnpm pack --pack-destination
 <scratch>/pack` here, and in each clone's `pnpm-workspace.yaml` under `overrides:` the line `'@seasonal/kit':
 file:<scratch>/pack/seasonal-kit-<version>.tgz`, then `pnpm install --no-frozen-lockfile --ignore-scripts` (`--force`
@@ -242,6 +242,35 @@ page's `ResizeObserver` deliveries by the stack that built them (wrap `window.Re
 config (Bingo's `testMatch` names `fitAudit.spec` only: "No tests found") needs a scratch config of its own that
 spreads that config and names the spec. A kit package built before the last change still has the old probe:
 repack before reading its findings. Verified 2026-12-15.
+
+**The browser specs own page.** A fit module that another one imports is listed in showcase/shipped.ts
+FIT_MODULES, before its importer, and its top-level names are unlike every other listed module names: they
+are joined into one script. tests/shipped-script.test.ts tells a doubled name in a second; a missing module
+shows as fit specs that never set data-sk-fit-scale. WebKit on Windows: wholeFirst 1024x600 frame 0 fails
+on an unchanged master too.
+
+**A game's screens with an unreleased kit** (K156, worked out 2026-12-16). In a scratch clone as above:
+the tarball override in `pnpm-workspace.yaml`, `install --force` after every repack (the version number does not
+change), then `pnpm build` in Bingo (its website spec serves the built web app).
+
+- **A database of your own**, never a `*-dev-*` container: `docker run -d --rm --name <name> -e POSTGRES_USER=<u>
+-e POSTGRES_PASSWORD=<p> -e POSTGRES_DB=<d> -p 127.0.0.1:<port>:5432 postgres:17-alpine`. Bingo takes it by
+  environment (`SBR_E2E_DATABASE_URL`, and `SBR_E2E_GAME_PORT`, `SBR_E2E_SMTP_HOST`, `SBR_E2E_SMTP_PORT`,
+  `SBR_E2E_MAILPIT_URL`, the last three a closed port where no mail is read). Mini Games reads
+  `ops/.env.dev.example` (set `SMG_DEV_POSTGRES_PORT`), and its `apps/server/tools/database.ts`
+  `startDevPostgres` is emptied in the clone so it starts no container. Stop your container afterwards.
+- **Ports** that a developer's servers hold are moved in the clone's `e2e/` only; never stop those servers.
+- **A spec of your own** lives in the clone's `e2e/` and runs with `--project=chromium --no-deps` (Mini Games,
+  Cases) or a scratch config that names it (Bingo). Cases' layout spec is in the project `screens`
+  (`e2e/screens.spec.ts`), narrowed by `SK_SWEEP_CHECKS` and `SK_SWEEP_ONLY`.
+- **Without `--project=chromium`** a game's config runs all three browsers, and each writes the same picture
+  names over the last one's. A run stopped by hand leaves its servers on the ports: find them by port, check
+  that they started with your run, and stop those process ids only.
+- **One changed script or sheet** can be copied over the file in the clone's installed kit
+  (`node_modules/.pnpm/@seasonal+kit@file…`) with `cp --remove-destination` (the installed file is a link into the
+  store), then delete `apps/web/node_modules/.vite`: no repack for a try.
+- **An older Safari** (before 17.4): `playwright-core@1.38.1` in a folder of its own, with
+  `PLAYWRIGHT_BROWSERS_PATH` there, installs WebKit 17.0.
 
 **The showcase to look at**
 

@@ -72,6 +72,31 @@ function isCut(b: Base, el: Element, boxes: Rect[]): boolean {
   });
 }
 
+// What a cut-text finding says of the cut (since v0.64.4): the nearest ancestor that takes some of
+// the text (its name, box, overflow and containment), the text's box, and the fit's mark on the screen
+// then (`data-sk-fit`, "none yet" before the fit has settled once).
+function cutBy(b: Base, el: Element, boxes: Rect[]): string {
+  const px = (r: Rect): string =>
+    `${String(Math.round(r.left))},${String(Math.round(r.top))} ${String(Math.round(r.right - r.left))}x${String(Math.round(r.bottom - r.top))}`;
+  const fit = el.closest('[data-sk-fit]')?.getAttribute('data-sk-fit') ?? 'none yet';
+  for (let a: Element | null = el; a !== null && a !== document.body; a = a.parentElement) {
+    const style = getComputedStyle(a);
+    if (!/hidden|clip/.test(`${style.overflowX} ${style.overflowY}`)) continue;
+    const inside = b.paddingBox(a);
+    const text = boxes.find((box) => {
+      const left = b.meet(box, inside);
+      return (
+        box.right - box.left - Math.max(0, left.right - left.left) > 1.5 ||
+        box.bottom - box.top - Math.max(0, left.bottom - left.top) > 1.5
+      );
+    });
+    if (text === undefined) continue;
+    const name = b.nameOf(a).replace(/ (".*|\{row \d+\})$/, '');
+    return `, cut by ${name} (box ${px(inside)}, overflow ${style.overflowX}/${style.overflowY}, contain ${style.contain || 'none'}), text ${px(text)}, fit ${fit}`;
+  }
+  return `, fit ${fit}`;
+}
+
 // Every element whose own text a hard clip cuts.
 function* cutText(b: Base): Steps<string[]> {
   const found: string[] = [];
@@ -80,7 +105,7 @@ function* cutText(b: Base): Steps<string[]> {
     // Its own text first: most elements have none, and `shown` walks up the tree.
     const boxes = b.textBoxes(el);
     if (boxes.length > 0 && b.shown(el) && isCut(b, el, boxes)) {
-      found.push(b.marked(el, b.nameOf(el)));
+      found.push(b.marked(el, `${b.nameOf(el)}${cutBy(b, el, boxes)}`));
     }
   }
   return found;
@@ -183,6 +208,7 @@ export const RULES = {
   endsInEllipsis,
   heldBack,
   isCut,
+  cutBy,
   cutText,
   outermost,
   wideBoxes,

@@ -16,8 +16,9 @@
  *                 A box as tall as the window or taller, or one whose height follows its content
  *                 (it would grow with the first part, without end), is no measure: the property
  *                 goes and the hook stops looking at that box. It sets the property only when the
- *                 value differs. Since v0.64.2 it also marks the part `data-sk-floors-over` where its
- *                 least heights alone are over that box (./resultFloors). It also sets the part's least
+ *                 value differs. Since v0.64.2 it also marks the part `data-sk-reveal-whole` where the
+ *                 reveal is to show whole: its least heights alone are over that box, or, since v0.64.4,
+ *                 the page goes on under it and the reveal is higher than its share (./resultFloors). It also sets the part's least
  *                 height as `--sk-first-min` (K186), in the page too, which css/frames.css takes as
  *                 `min-height`: Firefox sizes `min-content` on the grid to the head alone. Reused: the ResizeObserver and MutationObserver pair and the
  *                 ref-callback form of ./useScrollTabStop and ./usePlacingsFloor.
@@ -27,13 +28,13 @@
 import { useCallback, type RefCallback } from 'react';
 
 import { stripShown, stripWhenScrolling } from '../scrollMore.js';
-import { floorsHeight, floorsOver } from './resultFloors.js';
+import { floorsHeight, revealWhole } from './resultFloors.js';
 
 const PROPERTY = '--sk-result-box';
 // The part's least height (K186, ./resultFloors): css/frames.css takes it as `min-height`.
 const LEAST = '--sk-first-min';
-// Marked where the part's least heights alone are over its box (since v0.64.2, ./resultFloors).
-const OVER = 'data-sk-floors-over';
+// Marked where the reveal is to show whole (since v0.64.2, ./resultFloors).
+const WHOLE = 'data-sk-reveal-whole';
 
 // The nearest ancestor that scrolls vertically; the document is the page, not a box.
 function scrollBoxOf(el: HTMLElement): HTMLElement | null {
@@ -87,11 +88,25 @@ function roomIn(box: HTMLElement, part: HTMLElement): number | null {
   return room > 0 ? room : null;
 }
 
+// The room of a part in the page, where no box holds it: the window below where the part starts
+// (css/frames.css: 100dvh less --sk-result-top).
+const inPage = (part: HTMLElement): number =>
+  document.documentElement.clientHeight - part.getBoundingClientRect().top - window.scrollY;
+
 // A custom property on the part, written only when the value differs; '' takes it away.
 function put(part: HTMLElement, name: string, value: string): void {
   if (part.style.getPropertyValue(name) === value) return;
   if (value === '') part.style.removeProperty(name);
   else part.style.setProperty(name, value);
+}
+
+// Where the page scrolls anyway, a reveal higher than its share shows whole (./resultFloors).
+function markWhole(part: HTMLElement, value: string, box: HTMLElement | null): void {
+  const measured = value === '' ? null : Number.parseFloat(value);
+  const room = box === null ? inPage(part) : measured;
+  const goesOn = room !== null && followed(box ?? document.body, part);
+  const whole = room !== null && revealWhole(part, room, goesOn);
+  if (part.hasAttribute(WHOLE) !== whole) part.toggleAttribute(WHOLE, whole);
 }
 
 function watch(part: HTMLElement): (() => void) | undefined {
@@ -100,12 +115,10 @@ function watch(part: HTMLElement): (() => void) | undefined {
   let given: HTMLElement | null = null;
   // `undefined` until the first look, so a part in the page (no box) is watched too (its least height).
   let watched: HTMLElement | null | undefined;
-  const set = (value: string): void => {
+  const set = (value: string, box: HTMLElement | null): void => {
     const least = floorsHeight(part);
     put(part, LEAST, least === null ? '' : `${String(Math.ceil(least))}px`);
-    // Where the least heights alone are over the box, the reveal shows whole (./resultFloors).
-    const over = value !== '' && floorsOver(part, Number.parseFloat(value));
-    if (part.hasAttribute(OVER) !== over) part.toggleAttribute(OVER, over);
+    markWhole(part, value, box);
     put(part, PROPERTY, value);
   };
   // The value for the box there is now, or '' for none.
@@ -125,7 +138,7 @@ function watch(part: HTMLElement): (() => void) | undefined {
       watched = box;
       look(box);
     }
-    set(valueFor(box));
+    set(valueFor(box), box);
   };
   const sizes = new ResizeObserver(measure);
   const content = new MutationObserver(measure);
@@ -151,7 +164,7 @@ function watch(part: HTMLElement): (() => void) | undefined {
     content.disconnect();
     part.style.removeProperty(PROPERTY);
     part.style.removeProperty(LEAST);
-    part.removeAttribute(OVER);
+    part.removeAttribute(WHOLE);
   };
 }
 

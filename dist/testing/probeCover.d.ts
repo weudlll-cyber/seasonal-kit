@@ -6,7 +6,8 @@
  * Responsibility: in-page functions ./probe runs, each given ./probeBase's helpers (`b`):
  *                 - `coveredParts`: an opaque part (an image, a drawing, a box with a background)
  *                   painted over a text or a control it does not hold, at two or more of five points.
- *                   Parts meant to lie over others are none: dialogs, menus, popovers, the docked
+ *                   Parts meant to lie over others are none: dialogs, menus, popovers (what is opened
+ *                   over the page, `opened`, whatever box holds it), the docked
  *                   chat, a sticky row or head, and what a game declares (`meant`). A drawing that
  *                   takes no pointer covers all the same (./probeWhole `takeAllPointers`).
  *                 - `emptyPanels`: a panel that shows its heading and its controls, and none of the
@@ -22,6 +23,7 @@
 import type { Base, Rect, Steps } from './probeBase.js';
 import type { Meant, Rules } from './probeRules.js';
 declare function layers(): string;
+declare function opened(): string;
 declare function solid(el: Element): boolean;
 declare function coverAt(b: Base, target: Element, x: number, y: number): Element | null;
 declare function byDesign(r: Rules, cover: Element, target: Element, meant: readonly Meant[]): boolean;
@@ -53,6 +55,7 @@ declare function twinRows(b: Base): Steps<string[]>;
 export declare const COVER: {
     layers: typeof layers;
     solid: typeof solid;
+    opened: typeof opened;
     coverAt: typeof coverAt;
     byDesign: typeof byDesign;
     coverOf: typeof coverOf;

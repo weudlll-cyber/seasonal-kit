@@ -7,6 +7,44 @@ applies it.
 
 ## [Unreleased]
 
+## [0.64.4] - 2026-12-16
+
+A game adopts this version in place of v0.64.3 (docs/DELIVERY.md "v0.64.4 for the games"). It can alter
+screens: a cut list box, the header at large fits, the open phone chat sheet and a result's first part (each
+below).
+
+### Fixed
+
+- **The fit settled one step too high** (Bingo, 1279x663 at 150 %): the app header pinned its own scale, so it
+  grew only after the fit and took room the fit had counted. It now sets only its limit (`--sk-bar-cap`) and
+  follows every scale the fit tries. The fault is older than v0.64.1 (v0.64.0 shows it too).
+- **A board 0 px high in WebKit** (Mini Games): a root that scrolls at its floor in a grown grid takes its
+  content’s height (`height: max-content`).
+- **The floor mark fed back into the fit** (Mini Games): `data-sk-fit-floor` is off while scales are tried, and
+  the floor's result is measured again with it.
+- **The open phone chat sheet** keeps its head, what the game puts in its body and one message line, at any
+  root font (K188), never more than the screen has. On a short phone where that has no room above the bar,
+  the sheet lies over the screen (`data-sk-sheet-over`), above the bar; where a game's scrolling box
+  around the docked screen would cut its head off, it is fixed to the window instead. "No room" reckons with
+  such a box, with a screen whose least height a page's own rule took away and with the height the content
+  above the dock keeps; the least counts the sheet's padding on a `border-box` page. Its title stays whole,
+  with Close on a line of its own where both do not fit.
+- **A list box cut to whole rows** is that much lower, instead of keeping a blank border under its sign. The
+  sign stands on its own box only: `--sk-scroll-sign-lift` is gone. A tall block that is not a list row
+  (more than half the box) is never cut away, and inside a size observer's delivery the rows are only hidden,
+  so no "ResizeObserver loop" notice comes of it. The boxes in a `display: contents` element are rows too
+  (a board of cells was not seen, and the cut left blank room where it stood).
+- **The sweep waits 450 ms of quiet** (was 250), past the fit's second look after a resize.
+- **The placings' first three rows** are whole also where their height came after the box had decided for its
+  sign: the box looks again.
+- **A result's reveal** shows whole wherever the page scrolls anyway, so there is one "More below";
+  `data-sk-floors-over` is now `data-sk-reveal-whole`.
+- **Buttons before WebKit 17.4**: a link styled as a button centres its text there too.
+- **A button that holds elements** (an icon, a count) lays them in a row with its gap again.
+- **The probe** takes an open kit menu, popover or sheet as meant to lie over the page (K188), and says of a
+  cut text which box cuts it, where the text stands and the fit's state.
+- **`Figure`** needs no `name` and `size` when `decorative`.
+
 ## [0.64.3] - 2026-12-16
 
 A game adopts this version in place of v0.64.2 (docs/DELIVERY.md "v0.64.3 for the games"). It can alter

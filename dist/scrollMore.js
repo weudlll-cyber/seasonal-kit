@@ -27,20 +27,21 @@
  *                 the words (out of flow, on that edge) only where the edge is: one IntersectionObserver.
  *                 Which box takes the kit's least height (`data-sk-floor`, since v0.63.0) is ./scrollFloor.
  *                 Since v0.64.0 it looks again in the same step as a fit (./refit).
- * Depends on:     ./react/scrollingMark, ./refit, ./scrollFloor
+ * Depends on:     ./react/scrollingMark, ./refit, ./scrollFloor, ./wholeRowsCut
  * Source:         seasonal-bingo-royale apps/web/src/useScrollHint.ts at 829864a, moved out of
  *                 ./react/useScrollHint.
  */
 import { clearScrolling, markScrolling } from './react/scrollingMark.js';
 import { afterFit } from './refit.js';
 import { floorIsOff, keepFloor } from './scrollFloor.js';
+import { cutOf } from './wholeRowsCut.js';
 // Less than a pixel of rounding is not "more".
 const hasMore = (box) => box.scrollHeight - box.scrollTop - box.clientHeight > 1;
-// The strip's height: the bottom border a scrolling box has (`--sk-scroll-fade-height`, a length
-// ../css/scroll-box.css registers, so it is read in px), 0 where there is none.
-// A list box cut to whole rows (./wholeRows) adds `--sk-scroll-cut` to that border.
+// What the box gives up of its height for the sign: the strip, the bottom border a scrolling box has
+// (`--sk-scroll-fade-height`, a length ../css/scroll-box.css registers, so it is read in px; 0 where
+// there is none), and a cut box's cut.
 const stripOf = (box) => (Number.parseFloat(getComputedStyle(box).getPropertyValue('--sk-scroll-fade-height')) || 0) +
-    (Number.parseFloat(box.style.getPropertyValue('--sk-scroll-cut')) || 0);
+    cutOf(box);
 const KEEP = '--sk-scroll-keep';
 // What the box, or a box in it, keeps in sight at once, in px (the placings' first three rows,
 // ./react/usePlacingsFloor).
@@ -54,7 +55,7 @@ function hasRoom(box) {
     if (keep === 0)
         return true;
     const strip = Number.parseFloat(getComputedStyle(box).getPropertyValue('--sk-scroll-fade-height'));
-    return box.offsetHeight - (strip || 0) >= keep;
+    return box.offsetHeight + cutOf(box) - (strip || 0) >= keep;
 }
 // The strip the box shows now, in px: room its content gets back once it no longer scrolls
 // (./fitMeasure).

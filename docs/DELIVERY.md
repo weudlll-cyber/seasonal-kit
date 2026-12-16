@@ -1419,6 +1419,16 @@ alter a phone's result screen; the changes for a game:
 - **Mini Games** removes its rule `.match-docked > .sk-docked { min-height: 0 }` (K190): the docked screen
   then grows for the dock.
 
+**The proof of the release** (2026-12-16, branch commit `3af01c7` of #187, before the merge): a pnpm and an npm
+consumer each installed `github:weudlll-cyber/seasonal-kit#3af01c7` with `ignore-scripts` (React 19.3.1,
+TypeScript 5.9.3 NodeNext, strict). Both typechecked a file that draws a `decorative` `Figure`; both installs
+say 0.64.5 and hold the `data-sk-reveal-whole='after'` rule.
+
+In place of a played match (K182): from scratch clones in Chromium, the results of Mini Games' five games and of
+Cases were opened at 1280 x 630 and 1279 x 663 (150 %) and 390 x 844, and on a 390 x 844 phone the end of a
+Bingo royale match. On each phone result with a placing table the first three stand in view without scrolling.
+Only Cases draws the kit's result frame with a reveal.
+
 ## v0.64.4 for the games (2026-12-16, K188, K189)
 
 The games adopt **v0.64.4 in place of v0.64.3**. `"seasonalKit"`, `buildStamp` and `--port` stay as below. It can

@@ -27,7 +27,7 @@ import { grantAppRole } from '../src/server/dbRoles.js';
 // The pinned image the ops tests use (ops/test/backup.test.sh).
 const IMAGE =
   process.env['SK_TEST_PG_IMAGE'] ??
-  'postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24';
+  'mirror.gcr.io/library/postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24';
 const NAME = `sk-roles-${String(process.pid)}`;
 const OWNER_PASSWORD = 'owner-test-only-0123456789';
 const APP_PASSWORD = 'app-test-only-0123456789';

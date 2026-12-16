@@ -522,10 +522,15 @@ critical finding of Trivy, on a high-risk alert of ZAP (its `riskcode` 3) and on
 not run. ZAP's other alerts, which its exit codes 1 and 2 count too, are `warnings`: they are
 reported as warnings and in the summary and never fail the run.
 
+No image comes from Docker Hub, which limits a shared runner's pulls (since v0.64.5, K191): the scan and
+the release image send the project's own Docker Hub pulls (`FROM`, compose services) through
+`mirror.gcr.io`. A project's own workflows and compose files name the mirror themselves
+(`mirror.gcr.io/library/postgres:<tag>`).
+
 ```yaml
 jobs:
   scan:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@v0.64.4
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@v0.64.5
     permissions:
       contents: read
     with:
@@ -583,7 +588,7 @@ permissions:
   contents: read
 jobs:
   release:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@v0.64.4
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@v0.64.5
     permissions:
       contents: read
       packages: write
@@ -613,7 +618,7 @@ permissions:
   contents: read
 jobs:
   dry:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@v0.64.4
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@v0.64.5
     permissions:
       contents: read
       packages: write

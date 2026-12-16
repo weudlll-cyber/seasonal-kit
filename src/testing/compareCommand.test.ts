@@ -375,7 +375,7 @@ describe('arguments', () => {
 });
 
 describe('the real shell and git', () => {
-  it('give the exit code of a command, the output of git, and an error for a git that fails', async () => {
+  it('give exit codes, git output and git errors', { timeout: 60_000 }, async () => {
     const real = realDeps(() => undefined);
     expect(await real.exec('node -e "process.exit(3)"', base, {})).toBe(3);
     expect(

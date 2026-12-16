@@ -6,7 +6,8 @@
  * Responsibility: on ./LargeText's `long-board` and `long-list` screens and their docked forms, at the phone
  *                 sizes and large root fonts: where the box the result stands in scrolls, the reveal box does not
  *                 scroll inside itself, so a screen never holds two "More below" signs of nested boxes; where
- *                 nothing scrolls around it, the reveal keeps its own box (v0.49.2).
+ *                 nothing scrolls around it, the reveal keeps its own box (v0.49.2). Where the whole
+ *                 reveal stands after the placings (v0.64.5, K138), they start above it, in the first view.
  * Depends on:     @playwright/test, ./LargeText.tsx
  * Source:         new in the kit (Seasonal Cases, phone result, 2026-12-15).
  */
@@ -37,6 +38,9 @@ const nesting = (page: Page) =>
       scrolls: scroller.scrollHeight > scroller.clientHeight + 1,
       marked: part.hasAttribute('data-sk-reveal-whole'),
       revealScrolls: reveal.scrollHeight > reveal.clientHeight + 1,
+      after: part.getAttribute('data-sk-reveal-whole') === 'after',
+      placesTop: part.querySelector('.sk-result-places')?.getBoundingClientRect().top ?? 0,
+      revealTop: reveal.getBoundingClientRect().top,
     };
   });
 
@@ -56,6 +60,7 @@ for (const screen of ['long-board', 'long-list', 'long-board-docked', 'long-list
         if (seen.scrolls) expect(seen.revealScrolls).toBe(false);
         // Where nothing scrolls around it, a reveal keeps its own box.
         else expect(seen.marked).toBe(false);
+        if (seen.after) expect(seen.placesTop).toBeLessThan(seen.revealTop);
       });
     }
   }

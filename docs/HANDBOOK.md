@@ -305,7 +305,7 @@ permissions:
   contents: read
 jobs:
   play:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.64.4
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.64.5
     # with: { start: 'docker compose up -d db' }
 ```
 
@@ -419,7 +419,7 @@ questions. A per-file line table only for files that grew by more than 30 lines 
 ```yaml
 jobs:
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.64.4
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.64.5
     # with: not-docs: '^docs/rules/.*$'  # Markdown under docs/ that the app or a test reads
   verify: # and every other full job
     needs: changes
@@ -999,7 +999,9 @@ running Vite keeps serving the old pre-bundled kit.
   first part; `--sk-result-top` stays only as the fallback before the measure, without script and in a
   page that scrolls itself. A game wraps the frame in its own `<main>` freely; it gives the box it
   wants scrolled (`overflow-y: auto` with a height from its layout, not from its content). K138's
-  floors stay: three real rows, the reveal's 4 rem, the accepted scroll. A box that stops scrolling stops being a Tab stop (`useScrollTabStop`), and an ancestor that still
+  floors stay: three real rows, the reveal's 4 rem, the accepted scroll. On a phone the first three
+  placings are wholly in view without scrolling: where the whole reveal would push them out, they stand
+  first and the reveal below them (v0.64.5, K190). A box that stops scrolling stops being a Tab stop (`useScrollTabStop`), and an ancestor that still
   scrolls with nothing focusable left in it becomes one, unnamed (v0.52.1): the game names it
   (`aria-label`) where it wants it read. A panel result keeps its
   content's height and shows its first three placings wholly before it scrolls (K138 covers panels too; the sweep's first-rows check, `floorLines` with `first: true`, finds the rows a game's own bound cuts, `panelCut`; a game floor above 3 stays valid). **A game's own first-rows floor above K138's 3 (Bingo: 7) is the game's choice, and on small screens it means the result scrolls more often**: the more rows that must be whole, the sooner head, reveal and rows no longer fit and the result as a whole scrolls (accepted exactly then, K138).

@@ -263,6 +263,16 @@ change), then `pnpm build` in Bingo (its website spec serves the built web app).
 - **A spec of your own** lives in the clone's `e2e/` and runs with `--project=chromium --no-deps` (Mini Games,
   Cases) or a scratch config that names it (Bingo). Cases' layout spec is in the project `screens`
   (`e2e/screens.spec.ts`), narrowed by `SK_SWEEP_CHECKS` and `SK_SWEEP_ONLY`.
+- **Ports written outside the one list** (2026-12-16): Mini Games' test host page has its own `PORT` in
+  `e2e/host-page/server.ts`; Bingo's client port is `CLIENT_URL` in `e2e/devStack.ts` (no environment
+  variable). A fresh PostgreSQL container refuses connections for some seconds: wait before the run. Cases'
+  `chromium` project runs only the files its `testMatch` names.
+- **A red job with `429` or `authentication required` from `auth.docker.io`** is Docker Hub's limit on the
+  runner: some image is still named there. Name it at `mirror.gcr.io` (K191; an official image under
+  `library/`), after asking the mirror for the same digest
+  (`docker manifest inspect mirror.gcr.io/library/<name>@sha256:…`).
+- **The release-image proof** runs on no pull request: push a tag `sk-test-image-<what>` on the branch,
+  watch the run `Release image test`, delete the tag.
 - **Without `--project=chromium`** a game's config runs all three browsers, and each writes the same picture
   names over the last one's. A run stopped by hand leaves its servers on the ports: find them by port, check
   that they started with your run, and stop those process ids only.

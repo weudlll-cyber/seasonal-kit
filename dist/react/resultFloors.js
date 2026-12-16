@@ -1,6 +1,6 @@
 /**
  * @file   src/react/resultFloors.ts
- * @brief  The result's least heights, and whether its reveal is to show whole (v0.64.2, v0.64.4).
+ * @brief  The result's least heights, and whether its reveal is to show whole, and where (v0.64.5).
  *
  * Responsibility: `floorsHeight(part)` adds up, for the result's first part in a column (a phone), the
  *                 head, the reveal's floor, the placings' floor, the gaps and the padding: the part's
@@ -14,7 +14,9 @@
  *                 the reveal is higher than the share that room gives it. It adds up figures that do
  *                 not depend on which of the two layouts the part is in (the head, the two floors, the
  *                 gaps, the reveal's content), so the answer cannot switch back and forth with its own
- *                 effect. `--sk-reveal-floor` and `--sk-places-floor` are lengths the stylesheet
+ *                 effect. Since v0.64.5 (K138) the answer is `'after'` where the head, the whole reveal
+ *                 and the placings' floor are over `room`: the placings then stand first and the whole
+ *                 reveal below them; else `''` (the usual order), and null where it is not to show whole. `--sk-reveal-floor` and `--sk-places-floor` are lengths the stylesheet
  *                 registers, so they read in px.
  * Used by:        ./useResultBox
  * Source:         new in the kit (Seasonal Cases, phone result, 2026-12-15); the height for Firefox
@@ -51,12 +53,15 @@ export function floorsHeight(part) {
 export function revealWhole(part, room, goesOn) {
     const f = figures(part);
     if (f === null)
-        return false;
+        return null;
+    // Whole in its usual place, the reveal would take the placings out of the first view (K138).
+    const high = Math.max(f.revealFloor, f.reveal.scrollHeight);
+    const place = f.rest + high + f.placesFloor > room + 1 ? 'after' : '';
     if (f.rest + f.revealFloor + f.placesFloor > room + 1)
-        return true;
+        return place;
     // The reveal's share of the room, as css/frames.css gives it: 3 to 2 with the placings, neither
     // under its floor. Its content is higher than the box only where it scrolls in it or shows whole.
     const free = room - f.rest;
     const share = Math.max(f.revealFloor, Math.min(free * 0.6, free - f.placesFloor));
-    return goesOn && f.reveal.scrollHeight > share + 1;
+    return goesOn && f.reveal.scrollHeight > share + 1 ? place : null;
 }

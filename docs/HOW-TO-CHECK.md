@@ -283,9 +283,9 @@ change), then `pnpm build` in Bingo (its website spec serves the built web app).
   `PLAYWRIGHT_BROWSERS_PATH` there, installs WebKit 17.0.
 
 **Specs run under the website's policy** (v0.64.6): take `test` and `expect` from `./csp.js`, not from
-`@playwright/test`. A failure "no violation of the website policy … `style-src-attr at :5`" (no file
-name) is a style the spec itself writes in `evaluate` (`setAttribute('style')`, `innerHTML` with
-`style=`): write it through `el.style`; a file name in the line is shipped code, and a fault. A spec's
+`@playwright/test`. A failure "no violation of the website policy" whose line is a `__spec__` page or names
+no file is a style the spec itself writes (`setAttribute('style')`, `innerHTML` with `style=`): write it
+through `el.style` or a class with `addStyleTag`; a shipped file in the line is a fault. A spec's
 `page.setContent` and `addStyleTag` are served as files by the fixture. Verified 2026-12-17.
 
 **The showcase to look at**

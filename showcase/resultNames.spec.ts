@@ -24,8 +24,9 @@ const TWO = 'Maximiliane Oberman';
 const SAID = 'was the first to find the hidden number after five guesses';
 
 const game = (name: string): string =>
-  `<div style="display:flex;gap:8px;max-width:260px"><span>${SAID}</span><span class="who">${name}</span></div>` +
-  `<table style="width:100%;max-width:260px"><tr><td>1.</td><td class="who">${name}</td><td>${SAID}</td><td>1250</td></tr></table>`;
+  `<div class="row"><span>${SAID}</span><span class="who">${name}</span></div>` +
+  `<table class="rows"><tr><td>1.</td><td class="who">${name}</td><td>${SAID}</td><td>1250</td></tr></table>`;
+const ROWS = '.row{display:flex;gap:8px;max-width:260px} .rows{width:100%;max-width:260px}';
 
 // Words of a name broken in two, and how far the result runs wider than itself.
 const read = (page: Page) =>
@@ -51,6 +52,7 @@ async function open(page: Page, size: { width: number; height: number }, name: s
   await page.setViewportSize(size);
   await page.goto('/?screen=names&theme=light&result=1');
   await settled(page);
+  await page.addStyleTag({ content: ROWS });
   await page.evaluate((html) => {
     document.querySelector('.sk-result-places')?.insertAdjacentHTML('afterbegin', html);
   }, game(name));

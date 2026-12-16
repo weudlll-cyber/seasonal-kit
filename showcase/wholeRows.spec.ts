@@ -248,10 +248,9 @@ test('a head that changes with the scroll does not set the box jumping', async (
     box.style.flex = 'none';
     box.style.height = '135px';
     const head = box.querySelector('thead');
-    head?.insertAdjacentHTML(
-      'beforeend',
-      '<tr id="copy" hidden><th style="height: 42px"></th></tr>',
-    );
+    head?.insertAdjacentHTML('beforeend', '<tr id="copy" hidden><th></th></tr>');
+    const cell = box.querySelector<HTMLElement>('#copy th');
+    if (cell !== null) cell.style.height = '42px';
     box.addEventListener('scroll', () => {
       requestAnimationFrame(() => {
         const copy = box.querySelector<HTMLElement>('#copy');

@@ -22,15 +22,13 @@ const KEPT = 'data-spec-style';
 const APPLY = `<script>for (const el of document.querySelectorAll('[${KEPT}]')) {
   el.style.cssText = el.getAttribute('${KEPT}'); el.removeAttribute('${KEPT}'); }</script>`;
 
-async function watch(page: Page, seen: string[]): Promise<void> {
-  await page.exposeBinding('__skCsp', (_source, text: string) => {
-    seen.push(text);
-  });
-  await page.addInitScript(() => {
-    document.addEventListener('securitypolicyviolation', (event) => {
-      const report = (window as unknown as { __skCsp: (text: string) => void }).__skCsp;
-      report(`${event.violatedDirective} at ${event.sourceFile}:${String(event.lineNumber)}`);
-    });
+// The browser names a refusal in the console, of the page and of its frames; a listener in the page
+// would be gone after `setContent`, which rewrites the document.
+function watch(page: Page, seen: string[]): void {
+  page.on('console', (message) => {
+    if (!/Content[- ]Security[- ]Policy/i.test(message.text())) return;
+    const at = message.location();
+    seen.push(`${message.text().slice(0, 90)} at ${at.url}:${String(at.lineNumber)}`);
   });
 }
 
@@ -52,16 +50,18 @@ async function allow(page: Page): Promise<void> {
       body: file?.body ?? '',
     });
   });
+  // Playwright's own `setContent` rewrites the document, which keeps its policy and a held clock; a
+  // page not yet under the policy goes to an empty one first.
+  const setContent = page.setContent.bind(page);
   page.setContent = async (html, options) => {
     const doc = html
       .replace(/<style>([\s\S]*?)<\/style>/g, (_all, css: string) => {
         return `<link rel="stylesheet" href="${serve('text/css', css)}">`;
       })
       .replace(/(\s)style="/g, `$1${KEPT}="`);
-    const standards = doc.trimStart().toLowerCase().startsWith('<!doctype')
-      ? ''
-      : '<!doctype html>';
-    await page.goto(serve('text/html; charset=utf-8', `${standards}${doc}${APPLY}`), options);
+    if (!page.url().startsWith(ORIGIN))
+      await page.goto(serve('text/html; charset=utf-8', '<!doctype html>'));
+    await setContent(`${doc}${APPLY}`, options);
   };
   const addStyleTag = page.addStyleTag.bind(page);
   page.addStyleTag = (options) =>
@@ -77,7 +77,7 @@ export const test = base.extend<{ violations: string[] }>({
     await use([]);
   },
   page: async ({ page, violations }, use) => {
-    await watch(page, violations);
+    watch(page, violations);
     await allow(page);
     await use(page);
     expect(violations, 'no violation of the website policy').toEqual([]);

@@ -94,6 +94,12 @@
   height: auto !important;
 }
 
+/* A root that scrolls at its floor in such a grid says its height itself (since v0.64.4): WebKit
+   gives a scrolling box in a nested subgrid row none, and a game's board was 0 px high there. */
+[data-sk-fit-grow] > [data-sk-fit='scroll'] {
+  height: max-content;
+}
+
 /* The moment a screen is fitted (since v0.64.1, DECISIONS K184): `data-sk-fit-scale` is set when the first
    fitting of the root has settled (src/fitSettle.ts), before the screen's first paint, and stays. An
    animation that must not run while the screen is still being sized, an entrance or a draw, is given

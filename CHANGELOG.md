@@ -18,6 +18,8 @@ below).
 - **The fit settled one step too high** (Bingo, 1279x663 at 150 %): the app header pinned its own scale, so it
   grew only after the fit and took room the fit had counted. It now sets only its limit (`--sk-bar-cap`) and
   follows every scale the fit tries. The fault is older than v0.64.1 (v0.64.0 shows it too).
+- **A board 0 px high in WebKit** (Mini Games): a root that scrolls at its floor in a grown grid takes its
+  content’s height (`height: max-content`).
 - **The floor mark fed back into the fit** (Mini Games): `data-sk-fit-floor` is off while scales are tried, and
   the floor's result is measured again with it.
 - **The open phone chat sheet** keeps its head, what the game puts in its body and one message line, at any

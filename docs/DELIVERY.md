@@ -1422,15 +1422,17 @@ alter a phone's result screen and the scale a screen opens at; the changes for a
 - **Mini Games** removes its rule `.match-docked > .sk-docked { min-height: 0 }` (K190): the docked screen
   then grows for the dock.
 
-**The proof of the release** (2026-12-16, branch commit `3af01c7` of #187, before the merge): a pnpm and an npm
-consumer each installed `github:weudlll-cyber/seasonal-kit#3af01c7` with `ignore-scripts` (React 19.3.1,
+**The proof of the release** (2026-12-16, branch commit `7db8b28` of #187, before the merge): a pnpm and an npm
+consumer each installed `github:weudlll-cyber/seasonal-kit#7db8b28` with `ignore-scripts` (React 19.3.1,
 TypeScript 5.9.3 NodeNext, strict). Both typechecked a file that draws a `decorative` `Figure`; both installs
-say 0.64.5 and hold the `data-sk-reveal-whole='after'` rule.
+say 0.64.5 and hold the `data-sk-reveal-whole='after'` rule and the floor that is not remembered.
 
 In place of a played match (K182): from scratch clones in Chromium, the results of Mini Games' five games and of
 Cases were opened at 1280 x 630 and 1279 x 663 (150 %) and 390 x 844, and on a 390 x 844 phone the end of a
 Bingo royale match. On each phone result with a placing table the first three stand in view without scrolling.
-Only Cases draws the kit's result frame with a reveal.
+Only Cases draws the kit's result frame with a reveal. Bingo's website spectator of a running royale round (its
+branch at `556892d`) was loaded three times at 1280 x 630 and at 1279 x 663: 1.07 and 1.18 at every load (0.6
+with v0.64.4), the same as after a window change.
 
 ## v0.64.4 for the games (2026-12-16, K188, K189)
 

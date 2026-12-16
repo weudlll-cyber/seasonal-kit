@@ -7,6 +7,21 @@ applies it.
 
 ## [Unreleased]
 
+- Nightly runs (K186, owner rule of 2026-12-15): `browsers.yml` runs the showcase in Firefox and WebKit every
+  night on `master`; Renovate keeps `seasonal-kit/.github/workflows/<name>.yml@<tag>` pins current, and a test
+  holds every pin in the workflows, templates and docs to the kit's version.
+
+### Fixed (found by the first nightly Firefox and WebKit runs, K186; Chromium unchanged)
+
+- **The result's first part in Firefox**: its `min-height: min-content` came to the head alone (Chromium and
+  WebKit: the rows' floors), so at large text a board result was cut by 100 to 1000 px and a part that scrolls as
+  a page sat in a box too low. `useResultBox` now sets `--sk-first-min`, the part's least height (head, floors,
+  gaps, frame; ./resultFloors `floorsHeight`), in the page too, and `css/frames.css` takes it as `min-height`
+  (the keyword stays as the fallback before the script). Where the floors are over the box, the part is as tall
+  as its rows (`height: auto`) in every browser and is not stretched to the docked screen's row.
+- **`.sk-btn`** takes `overflow-wrap: anywhere` (was `break-word`): a long word ("Administration") broke only
+  in Chromium at 200 % text and ran out of the button in Firefox.
+
 ## [0.64.2] - 2026-12-15
 
 A game adopts this version in place of v0.64.1 (docs/DELIVERY.md "v0.64.2 for the games"). It can alter

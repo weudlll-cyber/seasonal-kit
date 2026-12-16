@@ -525,7 +525,7 @@ reported as warnings and in the summary and never fail the run.
 ```yaml
 jobs:
   scan:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@v0.35.0
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@v0.64.2
     permissions:
       contents: read
     with:
@@ -583,7 +583,7 @@ permissions:
   contents: read
 jobs:
   release:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@v0.35.0
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@v0.64.2
     permissions:
       contents: read
       packages: write
@@ -613,7 +613,7 @@ permissions:
   contents: read
 jobs:
   dry:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@v0.48.0
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@v0.64.2
     permissions:
       contents: read
       packages: write

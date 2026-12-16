@@ -57,6 +57,16 @@
     },
     {
       "customType": "regex",
+      "description": "The kit's own reusable workflows as a workflow, a template or a doc calls them (`seasonal-kit/.github/workflows/<name>.yml@v<x.y.z>`), so a pin cannot fall behind the kit's version (owner rule of 2026-12-15; tests/renovate.test.ts).",
+      "managerFilePatterns": ["/^\\.github/workflows/[\\w-]+\\.yml$/", "/^docs/.*\\.(md|yml)$/"],
+      "matchStrings": [
+        "seasonal-kit/\\.github/workflows/[\\w-]+\\.yml@(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)"
+      ],
+      "depNameTemplate": "weudlll-cyber/seasonal-kit",
+      "datasourceTemplate": "github-tags"
+    },
+    {
+      "customType": "regex",
       "description": "The cosign version the server installs for the signature check of a release image (ops/lib/image.sh, SK_COSIGN_VERSION), from cosign's GitHub releases (BACKLOG 89, K109).",
       "managerFilePatterns": ["/^ops/lib/image\\.sh$/"],
       "matchStrings": ["SK_COSIGN_VERSION=(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)"],

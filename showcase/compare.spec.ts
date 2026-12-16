@@ -28,6 +28,13 @@ import { compareCaptures } from '../src/testing/compareRun.js';
 import { decodePng } from '../src/testing/png.js';
 import type { SweepScreen } from '../src/testing/sweep.js';
 
+// sk-compare and sk-play drive Chromium (they open their own contexts and set the root font by CDP), so
+// the nightly Firefox and WebKit runs (browsers.yml) leave this file out.
+test.skip(
+  ({ browserName }) => browserName !== 'chromium',
+  'sk-compare and sk-play are Chromium tools',
+);
+
 const box = (left: number): SweepScreen => ({
   name: 'The box',
   open: (page) =>

@@ -318,16 +318,10 @@
 
   .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none']) .sk-result-first {
     height: var(--sk-result-box, calc(100dvh - var(--sk-result-top)));
-    min-height: min-content;
+    /* The least height as a length (src/react/useResultBox.ts, K186): Firefox sizes `min-content` on this
+       grid to the head alone, so a part there was cut at large text; before the script, the keyword. */
+    min-height: var(--sk-first-min, min-content);
     grid-template-rows: auto minmax(var(--sk-reveal-floor), 3fr) minmax(var(--sk-places-floor), 2fr);
-  }
-
-  /* Where the floors alone are over the box (src/react/resultFloors.ts, since v0.64.2) the result scrolls
-     as a page anyway: the reveal then shows whole, not in a scroll box of its own inside a page that
-     scrolls, with a second "More below". */
-  .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none'])
-    .sk-result-first[data-sk-floors-over] {
-    grid-template-rows: auto max-content minmax(var(--sk-places-floor), 2fr);
   }
 
   .sk-docked-main
@@ -343,6 +337,24 @@
     .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none'])
     > .sk-result-first {
     height: var(--sk-result-box, auto);
+  }
+
+  /* Where the floors alone are over the box (src/react/resultFloors.ts, since v0.64.2) the result scrolls
+     as a page anyway: the reveal then shows whole, not in a scroll box of its own inside a page that
+     scrolls, with a second "More below". The part is as tall as its rows (the intrinsic keywords
+     do not size this grid alike in every browser: Firefox took the head alone, K186), and not
+     stretched to the row of the docked screen it may be an item of. After the rules that set the
+     height, with the same specificity. */
+  .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none'])
+    .sk-result-first[data-sk-floors-over] {
+    height: auto;
+    min-height: 0;
+    /* In the docked screen the part is an item of a one-row grid: not stretched to that row. */
+    align-self: start;
+    grid-template-rows: auto minmax(var(--sk-reveal-floor), max-content) minmax(
+        var(--sk-places-floor),
+        2fr
+      );
   }
 
   .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none']) .sk-result-places {

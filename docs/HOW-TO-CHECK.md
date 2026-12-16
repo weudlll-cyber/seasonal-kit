@@ -402,6 +402,28 @@ Pester (it refused `-Output` on 2026-12-09), so the script stops there at once; 
 
 ## Nightly and before a release
 
+**The last nightly runs** (K186; the first thing of every order)
+
+    gh run list --event schedule --limit 12 --json name,conclusion,createdAt,databaseId
+
+One line per workflow and night; `gh run view <id> --json jobs` names the red job, `gh run view <id> --log-failed`
+its log (long: save it to `logs/` and `grep` it for `✘`, `Error` and `##[error]`). A red run is reproduced on
+the current `master` with `gh workflow run <file> --ref master` (the sweep and the browsers have
+`workflow_dispatch`), because the night may already have been fixed. The workflows that run nightly:
+`ci.yml` (05:17), `sweep.yml` (02:41), `browsers.yml` (03:29, Firefox and WebKit), `knip.yml` (03:53),
+`static.yml` (04:17), `codeql.yml` (Monday 04:23). Verified 2026-12-16.
+
+**The showcase in Firefox or WebKit** (the nightly's browsers; `SK_BROWSERS=all` adds them to the config)
+
+    env SK_BROWSERS=all pnpm exec playwright test showcase/<spec> --project=firefox --reporter=dot --workers=2
+
+Install them once with `pnpm exec playwright install firefox webkit`. Run one spec file at a time and one
+Playwright run at a time (the showcase server holds port 4317). On the owner's Windows PC Firefox gives the
+CI's answer for layout specs; a whole-suite run there is slow (about 10 minutes) and WebKit adds failures that
+CI's Linux does not have (screenshots, compositor), so a red nightly is reproduced with the spec file, not the
+suite. A skipped file still runs its `afterAll`: never write one that works on an empty variable (a skipped
+`play.spec.ts` once removed the folder above the repository in CI). Verified 2026-12-16.
+
 **knip** (K151, report only)
 
     pnpm exec knip --reporter compact

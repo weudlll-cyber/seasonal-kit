@@ -72,7 +72,8 @@ describe('the reveal box that scrolls (v0.48.1, SC-N17)', () => {
     vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(300);
     vi.spyOn(window, 'getComputedStyle').mockReturnValue({
       overflowY: 'auto',
-    } as CSSStyleDeclaration);
+      getPropertyValue: () => '',
+    } as unknown as CSSStyleDeclaration);
   });
   afterEach(() => {
     vi.unstubAllGlobals();

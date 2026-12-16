@@ -114,10 +114,11 @@ describe('what a change touches (v0.56.0)', { timeout: 60_000 }, () => {
   });
 
   it('counts what not-docs names as code: the kit’s templates and the docs its tests read', () => {
-    for (const read of ['docs/templates/sweep.yml', 'docs/ADOPTION.md', 'docs/OPERATIONS.md']) {
-      expect(decide([read], KIT_NOT_DOCS).docs_only, read).toBe('false');
+    const read = ['docs/templates/sweep.yml', 'docs/ADOPTION.md', 'docs/OPERATIONS.md'];
+    for (const path of [...read, 'docs/HANDBOOK.md']) {
+      expect(decide([path], KIT_NOT_DOCS).docs_only, path).toBe('false');
     }
-    expect(decide(['docs/HANDBOOK.md'], KIT_NOT_DOCS).docs_only).toBe('true');
+    expect(decide(['docs/DECISIONS.md'], KIT_NOT_DOCS).docs_only).toBe('true');
   });
 
   it('changes the image only with a Dockerfile, a compose file or a lockfile', () => {

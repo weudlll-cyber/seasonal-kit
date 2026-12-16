@@ -59,7 +59,7 @@ function OrganiserBar(p: {
   return (
     <div
       data-testid="organiser-bar"
-      style={{ minWidth: 0, width: '100vw', marginLeft: 'calc(50% - 50vw)' }}
+      style={{ minWidth: 0, width: '100vw', marginLeft: 'calc(-1 * var(--sk-gutter))' }}
     >
       <GameBar
         lead={<span className="showcase-pill">Cases</span>}

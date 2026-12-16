@@ -24,7 +24,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { SWEEP_SIZES } from '../src/testing/screens.js';
 import { floorLines } from '../src/testing/sweepFloors.js';
 import { resultLines } from '../src/testing/sweepResult.js';
-import { settled } from './screens.js';
+import { settled, steady } from './screens.js';
 
 async function open(
   page: Page,
@@ -36,6 +36,11 @@ async function open(
   await page.goto(`/?theme=light&screen=${screen}`);
   await page.addStyleTag({ content: `html { font-size: ${String(font)}px; }` });
   await settled(page);
+  // The first part's box and least height settle over a few frames after the font (src/react/useResultBox.ts:
+  // a measure, a resize, a second measure): WebKit read the first one now and then.
+  await steady(page, () =>
+    page.evaluate(() => document.querySelector('.sk-result-first')?.getAttribute('style')),
+  );
 }
 
 // The two boxes' places and whether the page itself scrolls.

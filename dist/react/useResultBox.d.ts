@@ -17,7 +17,9 @@
  *                 (it would grow with the first part, without end), is no measure: the property
  *                 goes and the hook stops looking at that box. It sets the property only when the
  *                 value differs. Since v0.64.2 it also marks the part `data-sk-floors-over` where its
- *                 least heights alone are over that box (./resultFloors). Reused: the ResizeObserver and MutationObserver pair and the
+ *                 least heights alone are over that box (./resultFloors). It also sets the part's least
+ *                 height as `--sk-first-min` (K186), in the page too, which css/frames.css takes as
+ *                 `min-height`: Firefox sizes `min-content` on the grid to the head alone. Reused: the ResizeObserver and MutationObserver pair and the
  *                 ref-callback form of ./useScrollTabStop and ./usePlacingsFloor.
  * Source:         new in the kit; Seasonal Mini Games sweep run 47226553425 and Seasonal Cases
  *                 SC-N23 (2026-12-04).

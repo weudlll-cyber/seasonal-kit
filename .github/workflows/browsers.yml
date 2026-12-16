@@ -1,0 +1,60 @@
+# @file   .github/workflows/browsers.yml
+# @brief  The kit's showcase in Firefox and WebKit, every night on master (owner rule of 2026-12-15).
+#
+# Responsibility: the nightly browser suite beside the pull request's Chromium run (ci.yml `showcase`):
+#                 the same specs in the other two browsers the kit supports (anchor positioning for the
+#                 "More below" sign: Firefox 147, Safari 26, docs/HANDBOOK.md), one job each. Started by
+#                 hand and nightly on master; no push and no pull request trigger, no required check, as
+#                 the games' own browsers.yml. `SK_BROWSERS=all` adds the two projects to
+#                 playwright.config.ts.
+# Depends on:     package.json `showcase:test`, playwright.config.ts, showcase/
+# Source:         the games' browsers.yml pattern (Mini Games, Bingo, Cases), cut to the kit's showcase.
+name: Browsers
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: The branch to run (empty, the branch chosen above)
+        type: string
+        default: ''
+  schedule:
+    # Nightly, on master; its own minute, apart from the sweep's and the static checks'.
+    - cron: '29 3 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browsers-${{ inputs.branch || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  browsers:
+    name: showcase in ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.branch || github.ref }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Playwright browser (${{ matrix.browser }})
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: pnpm exec playwright install --with-deps "$BROWSER"
+      - name: The showcase in ${{ matrix.browser }}
+        env:
+          BROWSER: ${{ matrix.browser }}
+          SK_BROWSERS: all
+        run: pnpm exec playwright test --project="$BROWSER"

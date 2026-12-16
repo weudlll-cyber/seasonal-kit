@@ -113,7 +113,7 @@ export const FULL_HEADER: AppHeaderProps = {
 // (./cases.spec.ts): the header folds only when these items do not fit one row.
 // As wide as the window, as a game's header is: the page's own gutter (which grows with the root
 // font) must not narrow it, or a 320 px phone at 200 % would measure the page, not the header.
-const FULL_WIDTH = { width: '100vw', marginLeft: 'calc(50% - 50vw)' } as const;
+const FULL_WIDTH = { width: '100vw', marginLeft: 'calc(-1 * var(--sk-gutter))' } as const;
 
 // Exactly 24 characters, the longest name Cases allows.
 const LONG_NAME = 'Maximilian-Alexander Ros';

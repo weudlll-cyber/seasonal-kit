@@ -29,17 +29,14 @@
  */
 
 .sk-btn {
-  /* A grid of columns that each take their content but never more than the room (`minmax(0, …)`):
-     the text, an anonymous item, may then be narrower than its longest word, so that word breaks
-     (a flex item's text would run out of the button in Firefox). */
-  display: inline-grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, max-content);
+  /* A block, its text centred in the height by `align-content`: a block's least width is its longest
+     word and its text breaks inside the button where a word is longer than the room (a flex item's
+     text ran out of the button in Firefox; a grid column let a word that fits break in a short row;
+     K187). */
+  display: inline-block;
   box-sizing: border-box;
-  align-items: center;
-  justify-content: center;
+  align-content: center;
   text-align: center;
-  gap: var(--sk-space-1);
   min-height: var(--sk-hit-target);
   /* The sides give way before the words where large text meets a narrow screen: 1.1rem, but
      never more than 5.5 % of the window (the same at 100 % on 320 px and wider). */

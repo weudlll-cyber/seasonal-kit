@@ -24,6 +24,15 @@ for (const font of [16, 32]) {
         '<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 250px">' +
         '<button type="button" class="sk-btn">Administrationsverwaltung</button></div>',
     );
+    // A short flex row that does not wrap: a word that fits is never narrowed to a break.
+    await page.evaluate(() => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display: flex; gap: 8px; width: 360px';
+      row.innerHTML = ['Open', 'Hand over', 'End show']
+        .map((word) => `<button type="button" class="sk-btn">${word}</button>`)
+        .join('');
+      document.body.append(row);
+    });
     for (const file of ['tokens', 'fit', 'shell', 'components']) {
       // Without the `@import` (fit.css's scroll-box): on a page of its own it cannot resolve.
       await page.addStyleTag({ content: shipped(`css/${file}.css`).replace(/@import[^;]*;/g, '') });
@@ -44,5 +53,7 @@ for (const font of [16, 32]) {
     expect([seen[0]?.lines, seen[1]?.lines]).toEqual([1, 1]);
     // The long word breaks: more than one line box.
     expect(seen[2]?.lines).toBeGreaterThan(1);
+    // "Open" in the short row (seen[3]) keeps its one word whole on one line.
+    expect(seen[3]?.lines).toBe(1);
   });
 }

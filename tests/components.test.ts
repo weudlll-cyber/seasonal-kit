@@ -50,8 +50,10 @@ describe('the base components', () => {
     expect(body).toMatch(/max-width:\s*100%/);
     // No `min-width: 0`: a word that fits stays whole where a row of buttons is short of room.
     expect(body).not.toMatch(/min-width/);
-    // Its text is an item that may be narrower than its longest word (a flex item's would not).
-    expect(body).toMatch(/grid-auto-columns:\s*minmax\(0,\s*max-content\)/);
+    // A block, not a flex or grid container: its text breaks inside it, and its least width is its
+    // longest word.
+    expect(body).toMatch(/display:\s*inline-block/);
+    expect(body).toMatch(/align-content:\s*center/);
   });
 
   it('gives the big button a least height in px, which no root font doubles', () => {

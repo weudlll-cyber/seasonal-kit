@@ -101,3 +101,12 @@ test('the same button at 20 px with the sheet shut is reported', async ({ page }
   });
   await expect(run).rejects.toThrow(/small control: \[covered\].* 20x20/);
 });
+
+// Measuring the sheet leaves no trace: no style attribute where there was none (v0.64.6).
+test('the open sheet leaves no style attribute on its head', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openDock(page, 16);
+  const head = page.locator('.sk-chat-dock-head');
+  await expect(head).toBeVisible();
+  expect(await head.evaluate((el) => el.getAttribute('style'))).toBeNull();
+});

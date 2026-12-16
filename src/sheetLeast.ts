@@ -43,7 +43,9 @@ function turned(el: HTMLElement, styles: Readonly<Record<string, string>>): () =
     el.style.setProperty(name, value, 'important');
   return () => {
     el.style.cssText = before;
-    if (!had) el.removeAttribute('style');
+    // Read first: Chromium brings the attribute up to date only when it is asked for, and a removal
+    // before that leaves `style=""` behind.
+    if (!had && el.getAttribute('style') !== null) el.removeAttribute('style');
   };
 }
 

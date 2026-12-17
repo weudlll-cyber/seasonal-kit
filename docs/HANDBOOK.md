@@ -615,6 +615,11 @@ It runs on the game's stand-in and its test database like its other browser test
   items as its children and one child `<li data-sk-more-line="and {n} more" />`, rendered empty. The limit is the
   box's height, `lines` rows, or both; `fromEnd: true` keeps the last items (put the count line first);
   `data-sk-own` keeps the viewer's item in sight. A game writes no counter of its own.
+- **The page around a docked screen is the kit's** (since v0.65.0, `css/dock.css`): a game marks the box that
+  holds its header and its docked screen `sk-docked-page` (its `#root`, or its shell) and writes no height of
+  its own: the box is the visible height, the header keeps its own, the docked screen takes the rest however
+  deep it lies, and the screen's content keeps its height while its area scrolls. The docked screen's least
+  height stays the kit's (no `min-height` on `.sk-docked`). A game's own rules win over these.
 - **The fold never cuts a part's heading** (since v0.65.0, `src/foldHeadings.ts`): on the docked screen, where
   the screen's foot would fall between a part's heading and the end of its first row (`li`, `tbody tr`,
   `[role=row]`, `[data-sk-row]`, else the element after the heading), the "More below" strip reaches up to where

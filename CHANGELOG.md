@@ -23,6 +23,8 @@ applies it.
 
 ### Added
 
+- `sk-docked-page`: the kit sizes the page around a docked screen (header above, the docked screen taking
+  what is left, the phone's visible height).
 - `useWholeItems({ lines, fromEnd })`: a box shows the items that fit whole and counts the rest ("+N more").
 - `<ScrollBox leastRows={n}>` and `useLeastRows(n)`: a list keeps at least n
   lines of rows in sight, measured from the rows.

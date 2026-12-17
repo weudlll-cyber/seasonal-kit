@@ -49,7 +49,7 @@ import {
   type Timing,
   type Viewer,
 } from './playLoop.js';
-import { playPage, playSummary } from './playPage.js';
+import { playPage, playSummary, REPORT_CSS, REPORT_SHEET } from './playPage.js';
 import { viewerOf, type PlayDeclared } from './playProbe.js';
 import { playWindows, windowName, type PlayWindow } from './playWindows.js';
 import { checkServerBuild, headCommit } from './serverBuild.js';
@@ -234,6 +234,7 @@ export async function playMatch(
     };
     const record = await playLoop(viewers, match, { ...TIMING, ...options.timing }, realClock);
     writeFileSync(join(folder, 'index.html'), playPage(script.game, record));
+    writeFileSync(join(folder, REPORT_SHEET), REPORT_CSS);
     writeFileSync(join(folder, 'summary.md'), playSummary(script.game, record));
     // The findings without their pictures, for a script to read.
     const found = new Map(

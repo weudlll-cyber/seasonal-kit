@@ -21,10 +21,11 @@
  * Depends on:     @playwright/test, ../src/testing, ./screens
  * Source:         new in the kit (owner decision of 2026-12-09, K168).
  */
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { probe } from '../src/testing/index.js';
 import { SWEEP_SIZES } from '../src/testing/screens.js';
+import { expect, test } from './csp.js';
 import { settled } from './screens.js';
 
 interface Window {

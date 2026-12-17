@@ -21,10 +21,11 @@
 import { existsSync } from 'node:fs';
 
 import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { wholeCount } from '../src/testing/probe.js';
 import { axeFinder, captureLook, probe, setTheme, settle, sweep } from '../src/testing/index.js';
+import { expect, test } from './csp.js';
 import { SCREENS, settled } from './screens.js';
 import { fitScript, shipped } from './shipped.js';
 

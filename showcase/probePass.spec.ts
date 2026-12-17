@@ -9,9 +9,10 @@
  * Depends on:     @playwright/test, ../src/testing/playProbe, the showcase's sweep page
  * Source:         new in the kit.
  */
-import { expect, test } from '@playwright/test';
 
 import { passSource } from '../src/testing/playProbe.js';
+
+import { expect, test } from './csp.js';
 
 // A played match is measured while it runs (since v0.63.0): the probe scrolls no box, and no slice of
 // a pass holds the page for 50 ms.
@@ -31,7 +32,7 @@ test('a probe pass moves no list and holds the list page in short slices only', 
       const box = document.createElement('div');
       box.id = id;
       box.dataset['skScrolls'] = 'true';
-      box.setAttribute('style', 'height:40px;overflow:auto;border-bottom:8px solid');
+      box.style.cssText = 'height:40px;overflow:auto;border-bottom:8px solid';
       box.innerHTML = '<div>one</div><div>two</div><div>three</div><div>four</div>';
       document.body.append(box);
       box.scrollTop = top;

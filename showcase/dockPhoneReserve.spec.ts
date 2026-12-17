@@ -10,8 +10,8 @@
  * Depends on:     @playwright/test, ./screens
  * Source:         new in the kit (Seasonal Bingo Royale's measure on v0.64.0).
  */
-import { expect, test } from '@playwright/test';
 
+import { expect, test } from './csp.js';
 import { settled } from './screens.js';
 
 test('a phone reserves nothing for the strip: the room under the content is the dock', async ({

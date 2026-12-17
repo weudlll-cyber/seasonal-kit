@@ -1407,6 +1407,30 @@ Bingo: the arena and the host console took different values in the two runs (are
 0.66-1.25 at 1279 x 663, 0.66-1.29 against 0.60-1.25 at 1280 x 630), with no box over in any of them; the states
 differ, so they are not compared.
 
+## v0.64.6 for the games (2026-12-17, K192)
+
+Adopt it in place of v0.64.5.
+
+- **The chat sheet on a phone** no longer leaves its measuring styles behind under `style-src 'self'`
+  (the website's chat was one line high). Nothing to change in a game.
+- **A kit button that holds elements** (`.sk-btn` with element children: an icon, spans) is laid out
+  as a wrapping row with centred items (`css/components.css`, since v0.64.4). A game's own button that
+  sets only `display: inline-flex` picks this up (Mini Games' Bomb wire buttons did). To keep its own
+  layout, the game names what it relies on (`flex-direction`, `flex-wrap`, `align-items`,
+  `align-content`) in a rule of two classes, e.g. `.sk-btn.wire { flex-direction: column; flex-wrap:
+nowrap; }`, which wins whatever order the files are imported in.
+- **A bar button that is also `.sk-btn`** keeps the bar's padding (none on a phone). A game's rule
+  that restored it can go.
+- **The played match** (`play.yml@v0.64.6`) takes `env`, one `name=value` a line: a game sets its
+  variables there, e.g. its image registry (`SBR_REGISTRY=mirror.gcr.io` in Bingo), and takes the
+  setting out of its test server.
+- **sk-play's report** reads `report.css` beside `index.html`: copy both where a report is copied.
+
+**Delivery proof** (before the merge, commit `f06a0f3`): a pnpm and an npm consumer installed the
+pushed commit (0.64.6), found the CSSOM restore, the bar button's padding rule and `report.css`, imported
+the testing entry and typechecked. `play.yml` with `env: SBR_REGISTRY=mirror.gcr.io` ran the variable's
+value into its command and refused `SK_PLAY_SET` (run 49932515482).
+
 ## v0.64.5 for the games (2026-12-16, K190)
 
 The games adopt **v0.64.5 in place of v0.64.4**. `"seasonalKit"`, `buildStamp` and `--port` stay as below. It can

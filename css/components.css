@@ -43,9 +43,6 @@
   justify-content: center;
   gap: var(--sk-space-1);
   min-height: var(--sk-hit-target);
-  /* The sides give way before the words where large text meets a narrow screen: 1.1rem, but
-     never more than 5.5 % of the window (the same at 100 % on 320 px and wider). */
-  padding: 0 min(1.1rem, 5.5vw);
   /* `break-word`, as the result has it (K177): a word breaks only where it is longer than the whole
      line. The button is never set wider than its room (`max-width`), so only a word longer than that
      room breaks, and a word that fits keeps its whole width in a row (K186). */
@@ -62,6 +59,14 @@
   transition:
     background var(--sk-duration-fast) var(--sk-ease-out),
     transform var(--sk-duration-fast) var(--sk-ease-out);
+}
+
+/* The sides give way before the words where large text meets a narrow screen: 1.1rem, but never
+   more than 5.5 % of the window (the same at 100 % on 320 px and wider). The kit's bar button keeps
+   its own padding (./bar.css: none on a phone): in the rule above, with the same weight, this one
+   took its place where a game imports this file later (v0.64.6). */
+.sk-btn:where(:not(.sk-bar-button)) {
+  padding: 0 min(1.1rem, 5.5vw);
 }
 
 /* A link styled as a button (no `<button>`, which centres its text by itself): `align-content` on a

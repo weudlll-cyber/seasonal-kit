@@ -9,8 +9,8 @@
  * Depends on:     @playwright/test, ./screens
  * Source:         new in the kit (Cases' finding after v0.60.5: it copied the formula for a floor).
  */
-import { expect, test } from '@playwright/test';
 
+import { expect, test } from './csp.js';
 import { settled } from './screens.js';
 
 test('the root and a parent of the box read the strip’s height, the box’s own border', async ({

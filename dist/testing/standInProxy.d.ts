@@ -16,7 +16,7 @@
  *                 that reloads itself every few seconds until the game answers (since v0.46.0, so
  *                 a preview opened before the game has started needs no reload by hand); any
  *                 other request gets 502 and the plain sentence.
- * Depends on:     node:http, ./standInContract
+ * Depends on:     node:http, ./pageStyle, ./standInContract
  * Source:         seasonal-mini-games ops/lib/website-route.sh at 9e3c6f3 and its
  *                 e2e/websiteStub.ts; seasonal-bingo-royale e2e/websiteStack.ts at 8d20904 (K74).
  * Spec:           website docs/GAME-INTEGRATION.md §2 "Required trust checks" at cc743b9

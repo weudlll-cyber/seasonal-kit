@@ -7,8 +7,8 @@
  * Depends on:     @playwright/test, ./screens
  * Source:         new in the kit.
  */
-import { expect, test } from '@playwright/test';
 
+import { expect, test } from './csp.js';
 import { settled } from './screens.js';
 
 for (const height of [720, 950]) {

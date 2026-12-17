@@ -15,8 +15,9 @@
  * Depends on:     @playwright/test, ./screens
  * Source:         new in the kit.
  */
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
+import { expect, test } from './csp.js';
 import { settled } from './screens.js';
 
 const CONTROLS =

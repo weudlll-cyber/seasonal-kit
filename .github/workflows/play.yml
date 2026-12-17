@@ -11,6 +11,8 @@
 #                 its own and a picture page of its own, uploaded as `play-pictures-<n>` and kept
 #                 one day, so only the last nightly run is there. It never fails for what the match
 #                 shows, or for a match that did not run: that is a warning and the run page says so.
+#                 `env` (since v0.64.6) is the caller's own variables for every step, one
+#                 `name=value` a line: a game's image registry, say.
 #                 No pull request calls it and no check requires it. It needs no secret and writes
 #                 nothing but the artifacts. The repositories are public, so the pictures can be
 #                 downloaded by anyone with a GitHub account: demo data only.
@@ -35,6 +37,10 @@ on:
         description: The nightly windows' parts, a JSON list of i/n; each a job with its own match.
         default: '["1/4", "2/4", "3/4", "4/4"]'
         type: string
+      env:
+        description: Variables for every step of the job, one name=value a line (no secrets).
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -58,6 +64,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # The caller's variables (its image registry, say), for the steps below. The names the match
+      # itself is run by are not the caller's to set.
+      - name: The caller's environment
+        if: inputs.env != ''
+        env:
+          SETTINGS: ${{ inputs.env }}
+        run: |
+          while IFS= read -r line; do
+            line="${line%$'\r'}"
+            [ -z "$line" ] && continue
+            if [[ "$line" =~ ^[A-Za-z_][A-Za-z0-9_]*= ]] && ! [[ "$line" =~ ^(SK_PLAY_|GITHUB_|RUNNER_|PLAY=|START=) ]]; then
+              printf '%s\n' "$line" >>"$GITHUB_ENV"
+            else
+              echo "::warning::not set, no name=value line or a name of the workflow: ${line%%=*}"
+            fi
+          done <<<"$SETTINGS"
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:

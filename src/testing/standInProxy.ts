@@ -16,7 +16,7 @@
  *                 that reloads itself every few seconds until the game answers (since v0.46.0, so
  *                 a preview opened before the game has started needs no reload by hand); any
  *                 other request gets 502 and the plain sentence.
- * Depends on:     node:http, ./standInContract
+ * Depends on:     node:http, ./pageStyle, ./standInContract
  * Source:         seasonal-mini-games ops/lib/website-route.sh at 9e3c6f3 and its
  *                 e2e/websiteStub.ts; seasonal-bingo-royale e2e/websiteStack.ts at 8d20904 (K74).
  * Spec:           website docs/GAME-INTEGRATION.md §2 "Required trust checks" at cc743b9
@@ -28,6 +28,7 @@ import http, {
 } from 'node:http';
 import type { Duplex } from 'node:stream';
 
+import { pageStyle } from './pageStyle.js';
 import type { AuthorizeAnswer } from './standInContract.js';
 
 export interface StandInGame {
@@ -99,12 +100,18 @@ export const RETRY_SECONDS = 3;
 const isPageRequest = (request: IncomingMessage): boolean =>
   request.method === 'GET' && (request.headers.accept ?? '').includes('text/html');
 
+const WAIT_RULES = `
+  main { font: 18px system-ui, sans-serif; max-width: 32em; margin: 4em auto; padding: 0 1em; }
+  h1 { font-size: 1.4em; }
+`;
+
 // Shown while the game does not answer: the page loads itself again until the game does.
 const waitPage = (): string => `<!doctype html><meta charset="utf-8">
 <meta http-equiv="refresh" content="${String(RETRY_SECONDS)}">
 <title>The game is starting</title>
-<main role="status" style="font: 18px system-ui, sans-serif; max-width: 32em; margin: 4em auto; padding: 0 1em">
-  <h1 style="font-size: 1.4em">The game is starting</h1>
+${pageStyle(WAIT_RULES)}
+<main role="status">
+  <h1>The game is starting</h1>
   <p>This page tries again by itself every ${String(RETRY_SECONDS)} seconds and shows the game as soon as it answers.</p>
 </main>`;
 

@@ -15,10 +15,10 @@
  * Source:         new in the kit.
  */
 import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
 
 import { SWEEP_SIZES } from '../src/testing/screens.js';
 import { floorLines } from '../src/testing/sweepFloors.js';
+import { expect, test } from './csp.js';
 import { settled } from './screens.js';
 
 const floor = {

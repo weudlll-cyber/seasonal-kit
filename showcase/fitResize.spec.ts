@@ -6,8 +6,8 @@
  * Depends on: @playwright/test, ./shipped.js
  * Source:     new in the kit.
  */
-import { expect, test } from '@playwright/test';
 
+import { expect, test } from './csp.js';
 import { fitScript } from './shipped.js';
 
 // A screen as high as the window, whose game drops to a compact layout a moment after a resize.

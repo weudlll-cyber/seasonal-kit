@@ -7,8 +7,8 @@
  * Depends on:     @playwright/test, ./screens
  * Source:         new in the kit (Seasonal Cases' measure on v0.64.0).
  */
-import { expect, test } from '@playwright/test';
 
+import { expect, test } from './csp.js';
 import { settled } from './screens.js';
 
 test('two facts in the phone game bar are 12 px apart or more', async ({ page }) => {

@@ -12,7 +12,9 @@
  * Source:         new in the kit (the phone sheet of css/dock.css; Mini Games on Chrome Android,
  *                 2026-11-24).
  */
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+import { expect, test } from './csp.js';
 
 // A game's root, as Mini Games has it (`#root { height: var(--sk-visible-height, 100dvh) }`): the
 // docked screen's box is as high as the visible height and starts at the top of the window. The

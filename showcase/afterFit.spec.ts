@@ -8,8 +8,7 @@
  */
 import { readFileSync } from 'node:fs';
 
-import { expect, test } from '@playwright/test';
-
+import { expect, test } from './csp.js';
 import { fitScript } from './shipped.js';
 
 const FIT_CSS = readFileSync(new URL('../css/fit.css', import.meta.url), 'utf8');

@@ -9,9 +9,10 @@
  * Depends on:     @playwright/test, ../src/testing, ./screens, ./sweep/main.tsx
  * Source:         new in the kit (v0.44.0, Bingo Royale's finding on v0.42.1).
  */
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { probe } from '../src/testing/index.js';
+import { expect, test } from './csp.js';
 import { settled } from './screens.js';
 
 // The header as it is at this window size and root font.

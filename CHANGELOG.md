@@ -7,6 +7,30 @@ applies it.
 
 ## [Unreleased]
 
+## [0.64.6] - 2026-12-17
+
+A game adopts this version in place of v0.64.5 (docs/DELIVERY.md "v0.64.6 for the games").
+
+### Fixed
+
+- **The website's chat was one line high on a phone** with the sheet open, on a page with
+  `style-src 'self'` (since v0.64.4): measuring the sheet wrote the old styles back as a `style`
+  attribute, which the policy refuses, so the measuring styles stayed. Styles go through the CSSOM
+  alone.
+- **A bar button that is also `.sk-btn` had side padding on a phone** where `components.css` was
+  imported after `bar.css`: the kit button's padding leaves the bar button's own alone.
+- **The test tools' pages** (the stand-in's frames, switch and wait page; sk-play's report, whose
+  rules are now `report.css` beside `index.html`) carry no style element or attribute.
+
+### Added
+
+- **`play.yml` takes `env`**, the calling game's variables for the job, one `name=value` a line.
+
+### Changed
+
+- **The kit's showcase and browser specs run under `style-src 'self'`**, and a violation fails the
+  run (`showcase/csp.ts`).
+
 ## [0.64.5] - 2026-12-16
 
 A game adopts this version in place of v0.64.4 (docs/DELIVERY.md "v0.64.5 for the games"). It can alter a
@@ -4054,6 +4078,7 @@ The game side of the website integration, framework-free (React wrappers: docs/B
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
 [Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.5...HEAD
+[0.64.6]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.5...v0.64.6
 [0.64.5]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.4...v0.64.5
 [0.64.4]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.3...v0.64.4
 [0.64.3]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.2...v0.64.3

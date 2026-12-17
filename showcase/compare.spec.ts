@@ -21,12 +21,12 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { expect, test } from '@playwright/test';
-
 import { captureScreens, COMPARE_INSTANT, COMPARE_SIZES } from '../src/testing/compareCapture.js';
 import { compareCaptures } from '../src/testing/compareRun.js';
 import { decodePng } from '../src/testing/png.js';
 import type { SweepScreen } from '../src/testing/sweep.js';
+
+import { expect, test } from './csp.js';
 
 // sk-compare and sk-play drive Chromium (they open their own contexts and set the root font by CDP), so
 // the nightly Firefox and WebKit runs (browsers.yml) leave this file out.

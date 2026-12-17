@@ -18,8 +18,9 @@
  * Depends on:     @playwright/test
  * Source:         new in the kit.
  */
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
+import { expect, test } from './csp.js';
 import { settled } from './screens.js';
 
 const NAMES = ['Diamond holder', 'Golden farmer', 'Early investor'];

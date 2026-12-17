@@ -19,9 +19,10 @@
  * Depends on:     @playwright/test, ../src/testing, ./screens
  * Source:         new in the kit (K168, v0.60.2).
  */
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { probe } from '../src/testing/index.js';
+import { expect, test } from './csp.js';
 import { settled } from './screens.js';
 
 const SCREENS = [

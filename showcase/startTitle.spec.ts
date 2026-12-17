@@ -10,8 +10,9 @@
  * Depends on:     @playwright/test, ./screens
  * Source:         new in the kit (Seasonal Cases' finding SC-N31: 88 px at 1920 x 950).
  */
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
+import { expect, test } from './csp.js';
 import { settled } from './screens.js';
 
 // Window, the title before this change (px), and now.

@@ -69,6 +69,7 @@ describe('the frames (EMBED.md and GAME-INTEGRATION.md §9)', () => {
     const page = framePage('chat', { type: 'ready', room: '</script><script>x' });
     expect(page).not.toContain("'*'");
     expect(page).not.toContain('</script><script>x');
-    expect(page.match(/<\/script>/g)).toHaveLength(1);
+    // The page's two scripts: its rules and its messages.
+    expect(page.match(/<\/script>/g)).toHaveLength(2);
   });
 });

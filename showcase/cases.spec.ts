@@ -23,8 +23,9 @@
  * Depends on:     @playwright/test, ./screens, ./Headers.tsx and ./Showcase.tsx (the fixtures)
  * Source:         new in the kit (Seasonal Cases' planning, 2026-11-25).
  */
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
+import { expect, test } from './csp.js';
 import { settled, steady } from './screens.js';
 
 // Cases' own rule (its shell.css line 195), which the kit now has in its own form.

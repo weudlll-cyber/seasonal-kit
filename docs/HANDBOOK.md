@@ -209,6 +209,14 @@ piece with its own check" was read as a full check after every piece, and "the f
 on GitHub" does not mean waiting for GitHub after each push. Without an explicit rule a session
 checks too much. **"Done" for a piece means built, pushed and quick-checked.**
 
+### Under the website's policy (since v0.64.6, K192)
+
+The website answers with `style-src 'self'`: a style attribute, written in markup or by script, and a
+style element are refused. Kit code writes styles through the CSSOM (`el.style.setProperty`,
+`el.style.cssText`) or a constructed stylesheet, never `setAttribute('style', …)`. Every showcase and
+browser spec takes `test` from `showcase/csp.ts`: the built showcase and a spec's own page run under
+the policy, and a violation fails the test (`tests/inline-style.test.ts` keeps both).
+
 ### A played match proves it (K171)
 
 Owner decision of 2026-12-12, for the kit and every game. A change that can alter a screen is
@@ -305,9 +313,17 @@ permissions:
   contents: read
 jobs:
   play:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.64.5
-    # with: { start: 'docker compose up -d db' }
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.64.6
+    # with:
+    #   start: docker compose up -d db
+    #   env: |
+    #     SBR_REGISTRY=mirror.gcr.io
 ```
+
+`env` (since v0.64.6) gives the job the game's own variables, one `name=value` a line, for every step
+from the install on. A value is one line and is no secret (the input stands in the run's page). Names
+starting `SK_PLAY_`, `GITHUB_` or `RUNNER_`, and `PLAY` and `START`, are the workflow's and are
+refused with a warning.
 
 **What a run does.** The probe (the sweep's, without its wait for motion) runs before the start, at
 every change of phase and every 5 seconds. A finding taken while something moved (the game marks a
@@ -419,7 +435,7 @@ questions. A per-file line table only for files that grew by more than 30 lines 
 ```yaml
 jobs:
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.64.5
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.64.6
     # with: not-docs: '^docs/rules/.*$'  # Markdown under docs/ that the app or a test reads
   verify: # and every other full job
     needs: changes

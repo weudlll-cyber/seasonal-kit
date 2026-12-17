@@ -11,8 +11,8 @@
  * Source:         new in the kit.
  */
 import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
 
+import { expect, test } from './csp.js';
 import { SCREENS, THEMES } from './screens.js';
 
 for (const theme of THEMES) {

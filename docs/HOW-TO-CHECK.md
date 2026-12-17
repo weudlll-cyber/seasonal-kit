@@ -282,6 +282,12 @@ change), then `pnpm build` in Bingo (its website spec serves the built web app).
 - **An older Safari** (before 17.4): `playwright-core@1.38.1` in a folder of its own, with
   `PLAYWRIGHT_BROWSERS_PATH` there, installs WebKit 17.0.
 
+**Specs run under the website's policy** (v0.64.6): take `test` and `expect` from `./csp.js`, not from
+`@playwright/test`. A failure "no violation of the website policy" whose line is a `__spec__` page or names
+no file is a style the spec itself writes (`setAttribute('style')`, `innerHTML` with `style=`): write it
+through `el.style` or a class with `addStyleTag`; a shipped file in the line is a fault. A spec's
+`page.setContent` and `addStyleTag` are served as files by the fixture. Verified 2026-12-17.
+
 **The showcase to look at**
 
     pnpm showcase

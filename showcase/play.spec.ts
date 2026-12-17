@@ -17,9 +17,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { playMatch, type PlayScript } from '../src/testing/play.js';
+
+import { expect, test } from './csp.js';
 
 // sk-compare and sk-play drive Chromium (they open their own contexts and set the root font by CDP), so
 // the nightly Firefox and WebKit runs (browsers.yml) leave this file out.
@@ -35,7 +37,7 @@ function runMatch(): void {
   };
   const box = (style: string, words: string): HTMLElement => {
     const made = document.createElement('div');
-    made.setAttribute('style', style);
+    made.style.cssText = style;
     made.textContent = words;
     document.body.prepend(made);
     return made;
@@ -80,7 +82,7 @@ async function openScreen(page: Page): Promise<void> {
     const list = document.createElement('div');
     list.id = 'scrolled';
     list.dataset['skScrolls'] = 'true';
-    list.setAttribute('style', 'height:40px;overflow:auto;border-bottom:8px solid');
+    list.style.cssText = 'height:40px;overflow:auto;border-bottom:8px solid';
     list.innerHTML = '<div>one</div><div>two</div><div>three</div><div>four</div>';
     document.body.append(list);
     list.scrollTop = 20;

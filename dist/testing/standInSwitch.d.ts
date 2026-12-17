@@ -22,7 +22,7 @@
  *                 whose frame signs in anew and so hears the new state. Local only: a request that
  *                 does not come from this machine, or from another origin than the stand-in's own,
  *                 is refused with 403.
- * Depends on:     node:http (types), ./standInContract
+ * Depends on:     node:http (types), ./pageStyle, ./standInContract
  * Source:         new in the kit (K134; the switch K139, v0.53.0).
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';

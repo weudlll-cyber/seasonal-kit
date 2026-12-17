@@ -12,9 +12,10 @@
  * Depends on:     @playwright/test, ../src/testing/probe, ./screens
  * Source:         seasonal-bingo-royale e2e/scrollSign.spec.ts at 829864a, for the kit's sign.
  */
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { probe, wholeCount } from '../src/testing/probe.js';
+import { expect, test } from './csp.js';
 import { settled } from './screens.js';
 
 async function open(page: Page): Promise<void> {
@@ -223,21 +224,17 @@ async function wrapBox(page: Page, style: string): Promise<void> {
   }, style);
 }
 
-test('the words stay in the box’s strip inside a container-type ancestor (G6a)', async ({
-  page,
-}) => {
-  await open(page);
-  await wrapBox(page, 'container-type: size; width: 500px; height: 300px; margin: 40px');
-  await expect(page.locator('#long')).toHaveAttribute('data-sk-more', 'true');
-  expect((await probe(page)).signWords).toEqual([]);
-});
-
-test('the words stay in the box’s strip inside a transformed ancestor (G6a)', async ({ page }) => {
-  await open(page);
-  await wrapBox(page, 'transform: translate(10px, 20px); width: 500px; margin: 40px');
-  await expect(page.locator('#long')).toHaveAttribute('data-sk-more', 'true');
-  expect((await probe(page)).signWords).toEqual([]);
-});
+for (const [kind, css] of [
+  ['container-type', 'container-type: size; width: 500px; height: 300px; margin: 40px'],
+  ['transformed', 'transform: translate(10px, 20px); width: 500px; margin: 40px'],
+] as const) {
+  test(`the words stay in the box’s strip inside a ${kind} ancestor (G6a)`, async ({ page }) => {
+    await open(page);
+    await wrapBox(page, css);
+    await expect(page.locator('#long')).toHaveAttribute('data-sk-more', 'true');
+    expect((await probe(page)).signWords).toEqual([]);
+  });
+}
 
 // A box that a clipping ancestor has scrolled out of view whole: `position-visibility: anchors-visible` hides the words
 // with it. (A box cut off only in part still shows them outside the cut: the probe's `signWords` names that.) Each picture is taken after two frames: WebKit places the anchored words a frame late.
@@ -245,7 +242,7 @@ test('the words do not show for a box an ancestor has cut off whole (G6b)', asyn
   await open(page);
   await wrapBox(page, 'overflow: auto; height: 60px; width: 500px; margin: 40px');
   await page.locator('#wrap').evaluate((w) => {
-    w.insertAdjacentHTML('afterbegin', '<div style="height: 100px"></div>');
+    w.prepend(Object.assign(document.createElement('div'), { style: 'height: 100px' }));
   });
   const under = { x: 40, y: 220, width: 300, height: 50 };
   const shot = (): Promise<Buffer> => settled(page).then(() => page.screenshot({ clip: under }));

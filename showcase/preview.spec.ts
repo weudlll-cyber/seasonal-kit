@@ -15,9 +15,9 @@
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-import { expect, test } from '@playwright/test';
-
 import { startWebsiteStandIn, type WebsiteStandIn } from '../src/testing/index.js';
+
+import { expect, test } from './csp.js';
 
 const SECRET = { secretHeader: 'X-Test-Secret', secret: 'browser-test-secret' };
 const servers: http.Server[] = [];

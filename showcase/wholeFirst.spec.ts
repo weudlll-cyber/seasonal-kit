@@ -8,7 +8,8 @@
  * Depends on:     @playwright/test, ./WholeRowsScreen.tsx
  * Source:         new in the kit.
  */
-import { expect, test } from '@playwright/test';
+
+import { expect, test } from './csp.js';
 
 const WINDOWS = [
   { width: 1280, height: 630 },

@@ -11,8 +11,9 @@
  * Depends on:     @playwright/test, ./LargeText.tsx
  * Source:         new in the kit (Seasonal Cases, phone result, 2026-12-15).
  */
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
+import { expect, test } from './csp.js';
 import { settled } from './screens.js';
 
 async function open(page: Page, screen: string, size: readonly [number, number], font: number) {

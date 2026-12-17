@@ -12,9 +12,10 @@
  * Source:         new in the kit.
  * Spec:           Seasonal Entertainment docs/GAME-INTEGRATION.md §9 "The shared call" at f8f2cdf
  */
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { framePage } from '../src/testing/standInFrames.js';
+import { expect, test } from './csp.js';
 import { settled } from './screens.js';
 
 async function open(page: Page, width: number, height: number, query = ''): Promise<void> {

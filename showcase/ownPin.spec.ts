@@ -3,7 +3,7 @@
  * @brief  The viewer's pinned row in a real browser (BACKLOG 157).
  *
  * Responsibility: on ./OwnPinScreen: the copy shows while the viewer's row is out of sight and not while it
- *                 shows, never both.
+ *                 shows, never both; in a scroll box around it too, and against a game's rule for its rows.
  * Depends on:     @playwright/test, ./screens
  * Source:         new in the kit.
  */
@@ -14,6 +14,7 @@ test('the copy stands only while the viewer’s row is out of sight', async ({ p
   await page.goto('/?theme=light&screen=own-pin');
   await settled(page);
   const list = page.locator('#list');
+  // The box around the lists says nothing about the copy (v0.65.2): it shows though that box has no answer.
   const read = () =>
     list.evaluate((box) => {
       const view = box.getBoundingClientRect();
@@ -43,4 +44,23 @@ test('the copy stands only while the viewer’s row is out of sight', async ({ p
     expect([now.seen, now.copy]).toEqual([String(seen), !seen]);
     expect(now.copy && now.row).toBe(false);
   }
+});
+
+test('a game’s rule for its rows does not move the copy out of its place', async ({ page }) => {
+  await page.goto('/?theme=light&screen=own-pin');
+  await page.addStyleTag({
+    content: '.ranks li { position: relative; z-index: 1; background: rgba(0, 0, 0, 0.1); }',
+  });
+  await settled(page);
+  const copy = page.locator('#ranks > [data-sk-own-pin]');
+  await expect(copy).toBeVisible();
+  // Opaque: a see-through copy would let the row under it read through.
+  await expect(copy).toHaveCSS('background-color', /^rgb\(/);
+  // The copy stands at the list's foot, its own strip aside.
+  const gap = await copy.evaluate((pin) => {
+    const box = pin.parentElement as HTMLElement;
+    return box.getBoundingClientRect().bottom - pin.getBoundingClientRect().bottom;
+  });
+  expect(gap).toBeGreaterThanOrEqual(-1);
+  expect(gap).toBeLessThan(40);
 });

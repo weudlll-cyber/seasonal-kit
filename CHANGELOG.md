@@ -7,6 +7,26 @@ applies it.
 
 ## [Unreleased]
 
+## [0.65.2] - 2026-12-17
+
+Bingo's findings from adopting v0.65.0. A game adopts this version in place of v0.65.1 (docs/DELIVERY.md
+"v0.65.2 for the games").
+
+### Added
+
+- `data-sk-more-rest` on a `useWholeItems` box: how many more the game knows of and renders no item for. They
+  count into `{n}`, and the line shows even where every item fits.
+- `ScrollBox` takes `as="ol"` and `as="ul"`.
+
+### Fixed
+
+- The viewer's pinned row never showed inside a docked screen: the screen's own scroll area hid every copy in
+  the lists inside it. A copy is answered for by the box it is a child of.
+- A game's rule for its rows (`position: relative`) no longer takes the copy out of its place.
+- A translucent row background no longer lets the row under the copy read through: the copy is opaque.
+- A played match files "the match did not end" and "the phase never came" under the match, not under the first
+  viewer's role and window.
+
 ## [0.65.1] - 2026-12-17
 
 A game adopts this version in place of v0.65.0 (docs/DELIVERY.md "v0.65.1 for the games").
@@ -4141,7 +4161,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.65.1...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.65.2...HEAD
+[0.65.2]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.65.1...v0.65.2
 [0.65.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.65.0...v0.65.1
 [0.65.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.6...v0.65.0
 [0.64.6]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.5...v0.64.6

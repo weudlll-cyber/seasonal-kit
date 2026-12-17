@@ -3,7 +3,7 @@ import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-run
  * @file   src/react/ScrollBox.tsx
  * @brief  A box that may scroll and says so: "More below" while its content continues.
  *
- * Responsibility: an element (`as`: div, section or aside) with the attributes it is given and the
+ * Responsibility: an element (`as`: div, section, aside, ol or ul) with the attributes it is given and the
  *                 class `sk-scroll-box`, marked by ./useScrollHint so ../../css/scroll-box.css
  *                 draws the sign at its bottom edge. The sign is a picture for the eye
  *                 (it has an empty alternative); while more lies below, the box is described by
@@ -47,9 +47,11 @@ export function ScrollBox({ as: Tag = 'div', boxRef, wholeRows = false, leastRow
         else if (boxRef !== null && boxRef !== undefined)
             boxRef.current = el;
     }, [boxRef, floor, pin]);
+    // Typed as one element: the props and the ref are those every one of them takes.
+    const Box = Tag;
     const note = useId();
     const described = [props['aria-describedby'], more ? note : undefined]
         .filter((id) => id !== undefined)
         .join(' ');
-    return (_jsxs(_Fragment, { children: [_jsx(Tag, { ...props, ref: attach, "data-sk-least-rows": leastRows, className: className === undefined ? 'sk-scroll-box' : `sk-scroll-box ${className}`, "aria-describedby": described === '' ? undefined : described }), more ? (_jsx("span", { id: note, hidden: true, children: "More below: scroll to read on" })) : null] }));
+    return (_jsxs(_Fragment, { children: [_jsx(Box, { ...props, ref: attach, "data-sk-least-rows": leastRows, className: className === undefined ? 'sk-scroll-box' : `sk-scroll-box ${className}`, "aria-describedby": described === '' ? undefined : described }), more ? (_jsx("span", { id: note, hidden: true, children: "More below: scroll to read on" })) : null] }));
 }

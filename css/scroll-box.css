@@ -95,18 +95,28 @@
 
 /* The viewer's own row, pinned (BACKLOG 157, ../src/ownPin): the game's copy of it stands at the box's edge
    only while the row itself is out of sight, never both. */
+/* Rows lie under the copy, so it is opaque: the page's ground, held against the game's rule, and on it the
+   card's wash (the card colour is see-through), which a game's own `background-image` replaces. */
 :where([data-sk-own-pin]) {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--sk-color-card);
+  background-image: linear-gradient(var(--sk-color-card), var(--sk-color-card));
 }
 
-:where([data-sk-own-pin='bottom']) {
-  top: auto;
-  bottom: 0;
+/* Its place is held against a game's rule for its rows (`position: relative` on every row would leave the
+   copy in the list), above rows the game lifts to 1 (v0.65.2). */
+[data-sk-own-pin] {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 2 !important;
+  background-color: var(--sk-color-background) !important;
 }
 
-.sk-scroll-box:not([data-sk-own-seen='false']) [data-sk-own-pin] {
+[data-sk-own-pin='bottom'] {
+  top: auto !important;
+  bottom: 0 !important;
+}
+
+/* The copy is a child of its box, so only that box says whether it shows: a box around it (the docked
+   screen's) has no say (v0.65.2). */
+.sk-scroll-box:not([data-sk-own-seen='false']) > [data-sk-own-pin] {
   display: none;
 }

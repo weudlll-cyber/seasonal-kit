@@ -4,8 +4,8 @@
  *         owner decision of 2026-12-17).
  *
  * Responsibility: `watchOwnPin(box)`: the viewer's row in the box carries `data-sk-own`, and the game renders a
- *                 copy of it in the box, `data-sk-own-pin="top"` (the box's first child) or `"bottom"` (its
- *                 last). This writes `data-sk-own-seen` on the box: "false" while the row would not show
+ *                 copy of it as a child of the box, `data-sk-own-pin="top"` (the first) or `"bottom"` (the
+ *                 last): only that box answers for it. This writes `data-sk-own-seen` on the box: "false" while the row would not show
  *                 whole if there were no copy, "true" while it would; ../css/scroll-box.css shows the copy,
  *                 stuck to that edge, only while "false", so the row is never there twice. The answer is read
  *                 without the copy's own height, so showing it moves nothing that decides it. It writes one
@@ -24,7 +24,7 @@ const SLACK = 1;
 
 // Whether the row shows whole without the copy; null where the box holds no row or no copy.
 function seenIn(box: HTMLElement): boolean | null {
-  const pin = box.querySelector<HTMLElement>('[data-sk-own-pin]');
+  const pin = box.querySelector<HTMLElement>(':scope > [data-sk-own-pin]');
   const own = [...box.querySelectorAll<HTMLElement>('[data-sk-own]')].find(
     (row) => pin?.contains(row) === false,
   );

@@ -1,3 +1,4 @@
+import { MATCH } from './playPlace.js';
 const SLOW_MS = 50;
 const escape = (text) => text.replace(/[&<>"]/g, (c) => `&#${String(c.charCodeAt(0))};`);
 const image = (picture, alt) => `<img loading="lazy" alt="${escape(alt)}" src="data:image/jpeg;base64,${picture.toString('base64')}">`;
@@ -22,7 +23,9 @@ export function costLine(costs) {
         (slow.length === 0 ? '' : ` (slowest part: ${where.join('; ')})`) +
         `. A whole pass: median ${median(whole)} ms, worst ${(whole.at(-1) ?? 0).toFixed(0)} ms.`);
 }
-const row = (f) => `<article><h3>${matchTime(f.at)} · ${escape(f.role)} · ${escape(f.window)} · ${escape(f.phase)}</h3>` +
+// Who saw it: the match itself, or a role in a window in a phase.
+const whose = (f) => f.role === MATCH ? MATCH : [f.role, f.window, f.phase].map(escape).join(' · ');
+const row = (f) => `<article><h3>${matchTime(f.at)} · ${whose(f)}</h3>` +
     `<p><b>${escape(f.kind)}</b> ${escape(f.what)}</p>` +
     `${image(f.picture, f.what)}</article>`;
 const list = (title, found) => `<section><h2>${title} (${String(found.length)})</h2>${found.map(row).join('') || '<p>None.</p>'}</section>`;
@@ -71,7 +74,11 @@ export function playPage(game, record) {
     ].join('\n');
 }
 export function playSummary(game, record) {
-    const windows = unique(record.pictures.map((p) => p.window));
+    // The match's own findings have a row of their own.
+    const windows = unique([
+        ...record.pictures.map((p) => p.window),
+        ...record.findings.filter((f) => f.window === MATCH).map((f) => f.window),
+    ]);
     const rows = windows.map((window) => {
         const mine = record.findings.filter((f) => f.window === window);
         const still = mine.filter((f) => !f.moving).length;

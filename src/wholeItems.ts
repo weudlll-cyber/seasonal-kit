@@ -9,6 +9,9 @@
  *                 height, or `lines` rows of items (items side by side are one row, the count line
  *                 included), or both. `fromEnd` keeps the last items and hides the first (a game puts
  *                 the count line first then). A child marked `data-sk-own` (the viewer's) stays in sight.
+ *                 `data-sk-more-rest` on the box is how many more the game knows of and renders no item
+ *                 for (a server that names only some): they count into `{n}`, and the line shows even
+ *                 where every item fits (v0.65.2).
  *                 It counts again after a resize and new content; the returned function shows all again and
  *                 stops. A box with no height and no `lines` (a test's DOM) shows all.
  * Depends on:     nothing
@@ -24,6 +27,7 @@ export interface WholeItemsOptions {
 }
 
 const LINE = 'data-sk-more-line';
+const REST = 'data-sk-more-rest';
 
 const show = (element: HTMLElement, on: boolean): void => {
   const value = on ? '' : 'none';
@@ -46,23 +50,34 @@ function count(box: HTMLElement, options: WholeItemsOptions): void {
   const lines = options.lines ?? Number.POSITIVE_INFINITY;
   for (const item of items) show(item, true);
   if (line !== undefined) show(line, false);
-  if (fits(box, items, lines)) return;
+  const rest = Math.max(0, Math.trunc(Number(box.getAttribute(REST))) || 0);
+  if (rest === 0 && fits(box, items, lines)) return;
   // The ones that may go, the first to go first.
   const free = items.filter((item) => !item.hasAttribute('data-sk-own'));
   if (options.fromEnd !== true) free.reverse();
   let hidden = 0;
   const write = (): void => {
     if (line === undefined) return;
-    const text = String(line.getAttribute(LINE)).replace('{n}', String(hidden));
+    const text = String(line.getAttribute(LINE)).replace('{n}', String(hidden + rest));
     if (line.textContent !== text) line.textContent = text;
     show(line, true);
   };
+  const fitted = (): boolean =>
+    fits(
+      box,
+      all.filter((element) => element.style.display !== 'none'),
+      lines,
+    );
+  // The game's own rest stands in the line before anything is hidden.
+  if (rest > 0) {
+    write();
+    if (fitted()) return;
+  }
   for (const item of free) {
     show(item, false);
     hidden += 1;
     write();
-    const shown = all.filter((element) => element.style.display !== 'none');
-    if (fits(box, shown, lines)) return;
+    if (fitted()) return;
   }
 }
 
@@ -72,7 +87,12 @@ export function watchWholeItems(box: HTMLElement, options: WholeItemsOptions = {
     later();
   });
   const watch = (): void => {
-    content.observe(box, { childList: true, subtree: true, characterData: true });
+    content.observe(box, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributeFilter: [REST],
+    });
   };
   const now = (): void => {
     frame = 0;

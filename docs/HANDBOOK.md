@@ -324,7 +324,7 @@ permissions:
   contents: read
 jobs:
   play:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.65.1
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.65.2
     # with:
     #   start: docker compose up -d db
     #   env: |
@@ -455,7 +455,7 @@ questions. A per-file line table only for files that grew by more than 30 lines 
 ```yaml
 jobs:
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.65.1
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.65.2
     # with: not-docs: '^docs/rules/.*$'  # Markdown under docs/ that the app or a test reads
   verify: # and every other full job
     needs: changes
@@ -634,15 +634,20 @@ It runs on the game's stand-in and its test database like its other browser test
   fixed height that must never cut an item, `ref={useWholeItems({ lines: 2 })}` from `@seasonal/kit/react`, the
   items as its children and one child `<li data-sk-more-line="and {n} more" />`, rendered empty. The limit is the
   box's height, `lines` rows, or both; `fromEnd: true` keeps the last items (put the count line first);
-  `data-sk-own` keeps the viewer's item in sight. A game writes no counter of its own.
+  `data-sk-own` keeps the viewer's item in sight. Where the game knows of more than it renders (a server that
+  names only some), the box carries `data-sk-more-rest="4"`: they count into `{n}`, and the line shows even
+  where every item fits (since v0.65.2). A game writes no counter of its own.
 - **The page around a docked screen is the kit's** (since v0.65.0, `css/dock.css`): a game marks the box that
   holds its header and its docked screen `sk-docked-page` (its `#root`, or its shell) and writes no height of
   its own: the box is the visible height, the header keeps its own, the docked screen takes the rest however
   deep it lies, and the screen's content keeps its height while its area scrolls. The docked screen's least
   height stays the kit's (no `min-height` on `.sk-docked`). A game's own rules win over these.
 - **The viewer's own row is pinned while out of sight** (since v0.65.0, `src/ownPin.ts`, BACKLOG 157): the row
-  takes `data-sk-own`, and the game renders a copy of it inside the box, `data-sk-own-pin="top"` as its first
-  child or `"bottom"` as its last. A `ScrollBox` does the rest; a game's own box takes `ref={useOwnPin()}`
+  takes `data-sk-own`, and the game renders a copy of it as a child of the box, `data-sk-own-pin="top"` the
+  first or `"bottom"` the last (a list that scrolls is the box itself: `<ScrollBox as="ol">`, since v0.65.2).
+  The kit holds the copy's `position`, `top`, `bottom`, `z-index`
+  and `background-color` (the page's, opaque, so no row reads through; the card's wash and a game's own
+  tint go on as a `background-image`). A `ScrollBox` does the rest; a game's own box takes `ref={useOwnPin()}`
   and the class `sk-scroll-box`. The copy shows only while the row would not show whole, never both, and
   whole rows count it as a pin. A game writes no rule of its own for it.
 - **The fold never cuts a part's heading** (since v0.65.0, `src/foldHeadings.ts`): on the docked screen, where

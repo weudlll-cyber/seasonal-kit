@@ -160,6 +160,10 @@ describe('a match’s pictures and costs', () => {
       'the phase "round" never came',
       'the phase "final" never came',
     ]);
+    // Filed under the match, not under the first viewer.
+    expect(
+      new Set(record.findings.map((f) => `${f.role} ${f.window} ${f.phase} ${f.kind}`)),
+    ).toEqual(new Set(['match match match match']));
   });
 
   it('counts the cost of every pass and keeps the rhythm with a slow one', async () => {

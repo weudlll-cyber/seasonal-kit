@@ -86,6 +86,35 @@ describe('watchWholeItems', () => {
   });
 });
 
+describe('watchWholeItems with a rest the game knows of', () => {
+  it('adds it to the count, and says it where every item fits', () => {
+    const all = boxOf({ items: 2 });
+    all.box.setAttribute('data-sk-more-rest', '4');
+    const stop = watchWholeItems(all.box);
+    expect(all.shown()).toEqual(['0', '1', 'and 4 more']);
+    stop();
+    const some = boxOf({});
+    some.box.setAttribute('data-sk-more-rest', '4');
+    const end = watchWholeItems(some.box);
+    expect(some.shown()).toEqual(['0', '1', 'and 8 more']);
+    end();
+  });
+
+  it('gives the line its place where the items just fit, and counts again when the rest changes', async () => {
+    vi.stubGlobal('requestAnimationFrame', (run: () => void) => {
+      run();
+      return 0;
+    });
+    const { box, shown } = boxOf({ items: 3 });
+    const stop = watchWholeItems(box);
+    box.setAttribute('data-sk-more-rest', '1');
+    await Promise.resolve();
+    expect(shown()).toEqual(['0', '1', 'and 2 more']);
+    stop();
+    vi.unstubAllGlobals();
+  });
+});
+
 describe('watchWholeItems in other boxes', () => {
   it('shows all in a box with no height and no line limit, and counts without a count line', () => {
     const open = boxOf({ height: 0 });

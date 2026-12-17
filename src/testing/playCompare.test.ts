@@ -60,6 +60,16 @@ describe('compareRuns', () => {
     expect([c.new.length, c.gone.length]).toEqual([1, 1]);
   });
 
+  it('compares what the match itself says, which no window watched', () => {
+    const missed = found('the phase "final" never came', {
+      role: 'match',
+      window: 'match',
+      phase: 'match',
+      kind: 'match',
+    });
+    expect(compareRuns(run([]), run([missed])).new).toEqual([missed]);
+  });
+
   it('compares only the windows and phases both runs watched', () => {
     const before = run(
       [found('[a] p', { window: '390x844' }), found('[b] p', { phase: 'pause' })],

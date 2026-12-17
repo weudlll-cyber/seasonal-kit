@@ -1426,6 +1426,11 @@ nowrap; }`, which wins whatever order the files are imported in.
   setting out of its test server.
 - **sk-play's report** reads `report.css` beside `index.html`: copy both where a report is copied.
 
+**Delivery proof** (before the merge, commit `f06a0f3`): a pnpm and an npm consumer installed the
+pushed commit (0.64.6), found the CSSOM restore, the bar button's padding rule and `report.css`, imported
+the testing entry and typechecked. `play.yml` with `env: SBR_REGISTRY=mirror.gcr.io` ran the variable's
+value into its command and refused `SK_PLAY_SET` (run 49932515482).
+
 ## v0.64.5 for the games (2026-12-16, K190)
 
 The games adopt **v0.64.5 in place of v0.64.4**. `"seasonalKit"`, `buildStamp` and `--port` stay as below. It can

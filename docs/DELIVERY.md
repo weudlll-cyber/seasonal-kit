@@ -1832,3 +1832,13 @@ of v0.65.1.
   wash off the copy, which then stands on the page colour.
 - A game that compares a played match with a run of an older kit sees "never came" once as NEW under the match
   and GONE under the first viewer.
+
+**The delivery proof (2026-12-17, commit 332f3a2).** Two scratch consumers, one installed with pnpm 12.14.0 and
+one with npm, both with `ignore-scripts`, got version 0.65.2 with the rest of the counted line, the opaque copy
+and the match's own findings; a strict `tsc` accepts `<ScrollBox as="ol">` with `useWholeItems`; npm reports no
+vulnerability.
+
+**Seen in Bingo (scratch clone at e2351e7, both parts adopted)**, at the owner's three windows: the copy stands
+at the standings' foot while the player's row is out of sight and not on the phone, where the row is the list's
+last and in sight; "The cut" shows its names in two lines, then "and 24 more" of 30. Bingo's final placement
+renders no copy.

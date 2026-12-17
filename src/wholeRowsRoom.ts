@@ -11,7 +11,7 @@
  *                 the CSSOM, taken back by `takeBack(box)` before every pass and lifted by `liftRoom(box)` while
  *                 the fit measures.
  * Depends on:     ./wholeRowsPlan
- * Used by:        ./wholeRows, ./wholeRowsCut
+ * Used by:        ./wholeRows, ./wholeRowsCut, ./foldHeadings
  * Source:         new in the kit (v0.65.0, reworks v0.64.4's cut).
  */
 import type { Row } from './wholeRowsPlan.js';
@@ -30,7 +30,8 @@ type Change = readonly [element: HTMLElement, property: string, value: string];
 // What each box has set, with what stood there before.
 const changes = new WeakMap<HTMLElement, Change[]>();
 
-function set(box: HTMLElement, element: HTMLElement, property: string, value: string): void {
+// Sets `value` on `element`, to be taken back or lifted with what `box` has set.
+export function set(box: HTMLElement, element: HTMLElement, property: string, value: string): void {
   const list = changes.get(box) ?? [];
   list.push([element, property, element.style.getPropertyValue(property)]);
   changes.set(box, list);

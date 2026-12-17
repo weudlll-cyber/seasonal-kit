@@ -12,6 +12,8 @@ applies it.
 - **A list box cut to whole rows left its room blank** elsewhere (since v0.64.4: at the end of the column,
   about 100 px in Cases at 1280x630): a row that misses by little gets it from the gaps and paddings around the
   list, else the shown rows take the room.
+- **The fold cut a part's heading** on the docked screen (Cases' "All cases" at 1279x663): the part now waits
+  below the "More below" strip.
 
 ## [0.64.6] - 2026-12-17
 

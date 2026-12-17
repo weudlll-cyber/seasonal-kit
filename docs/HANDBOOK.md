@@ -602,6 +602,11 @@ It runs on the game's stand-in and its test database like its other browser test
   bottom border (`border-bottom-width`, or `--sk-scroll-fade-height`), never the words' box.
   The probe's `signOverlaps`, `signJumps` and `signWords` (0 each) check
   content under the strip, a box whose height depends on it, and words outside the strip or outside what shows of the box.
+- **The fold never cuts a part's heading** (since v0.65.0, `src/foldHeadings.ts`): on the docked screen, where
+  the screen's foot would fall between a part's heading and the end of its first row (`li`, `tbody tr`,
+  `[role=row]`, `[data-sk-row]`, else the element after the heading), the "More below" strip reaches up to where
+  the part starts, and a scroll shows it. A part more than half the screen high is scrolled through. A game
+  marks nothing; a part is what a heading opens.
 - **A list box shows whole rows only** (v0.62.0, K173): a box whose content is a list, a table, a grid of cards
   or groups of them takes `<ScrollBox wholeRows>`, or `useWholeRows(ref)` from `@seasonal/kit/react` beside
   `useScrollHint` on a game's own scroll box. A page or a column that scrolls as a whole does not. Above the

@@ -11,7 +11,7 @@
  *                 the CSSOM, taken back by `takeBack(box)` before every pass and lifted by `liftRoom(box)` while
  *                 the fit measures.
  * Depends on:     ./wholeRowsPlan
- * Used by:        ./wholeRows, ./wholeRowsCut
+ * Used by:        ./wholeRows, ./wholeRowsCut, ./foldHeadings
  * Source:         new in the kit (v0.65.0, reworks v0.64.4's cut).
  */
 import type { Row } from './wholeRowsPlan.js';
@@ -23,6 +23,7 @@ export interface Look {
     readonly pinBottom: number;
     readonly sticky: boolean;
 }
+export declare function set(box: HTMLElement, element: HTMLElement, property: string, value: string): void;
 export declare function takeBack(box: HTMLElement): void;
 export declare function liftRoom(box: HTMLElement): () => void;
 export declare function giveRoom(box: HTMLElement, look: () => Look): void;

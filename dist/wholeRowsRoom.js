@@ -1,6 +1,7 @@
 // What each box has set, with what stood there before.
 const changes = new WeakMap();
-function set(box, element, property, value) {
+// Sets `value` on `element`, to be taken back or lifted with what `box` has set.
+export function set(box, element, property, value) {
     const list = changes.get(box) ?? [];
     list.push([element, property, element.style.getPropertyValue(property)]);
     changes.set(box, list);
@@ -33,7 +34,10 @@ export function liftRoom(box) {
 function split(look) {
     const view = look.height - look.pinBottom + 0.5;
     const rows = [...look.rows].sort((a, b) => a.top - b.top);
-    return { shown: rows.filter((row) => row.bottom <= view), next: rows.find((r) => r.bottom > view) };
+    return {
+        shown: rows.filter((row) => row.bottom <= view),
+        next: rows.find((r) => r.bottom > view),
+    };
 }
 const px = (value) => Number.parseFloat(value) || 0;
 // Halves the row gaps of the box's column and of the lists that hold its rows.

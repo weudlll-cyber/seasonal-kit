@@ -45,5 +45,6 @@ export { ScrollBox } from './ScrollBox.js';
 export { useScrollHint } from './useScrollHint.js';
 export { useScrollTabStop } from './useScrollTabStop.js';
 export { useLeastRows } from './useLeastRows.js';
+export { useWholeItems } from './useWholeItems.js';
 export { useWholeRows } from './useWholeRows.js';
 export { OriginChatFrame, WebsiteChatFrame, type OriginChatFrameProps, type WebsiteChatFrameProps, } from './WebsiteChatFrame.js';

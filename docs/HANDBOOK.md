@@ -610,6 +610,11 @@ It runs on the game's stand-in and its test database like its other browser test
   or `useLeastRows(2)` from `@seasonal/kit/react` on the panel that holds the list. The kit writes the part's `min-height`: what stands around the box, the first
   lines as they are (cards side by side are one line, a row of two text lines is as high as it is) and, where
   more follow, the strip; the fit keeps it as the list's floor. A game writes no floor of its own for a list.
+- **As many items as fit whole, and the rest counted** (since v0.65.0, `src/wholeItems.ts`): for a box of
+  fixed height that must never cut an item, `ref={useWholeItems({ lines: 2 })}` from `@seasonal/kit/react`, the
+  items as its children and one child `<li data-sk-more-line="and {n} more" />`, rendered empty. The limit is the
+  box's height, `lines` rows, or both; `fromEnd: true` keeps the last items (put the count line first);
+  `data-sk-own` keeps the viewer's item in sight. A game writes no counter of its own.
 - **The fold never cuts a part's heading** (since v0.65.0, `src/foldHeadings.ts`): on the docked screen, where
   the screen's foot would fall between a part's heading and the end of its first row (`li`, `tbody tr`,
   `[role=row]`, `[data-sk-row]`, else the element after the heading), the "More below" strip reaches up to where

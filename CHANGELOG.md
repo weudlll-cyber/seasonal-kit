@@ -23,6 +23,7 @@ applies it.
 
 ### Added
 
+- `useWholeItems({ lines, fromEnd })`: a box shows the items that fit whole and counts the rest ("+N more").
 - `<ScrollBox leastRows={n}>` and `useLeastRows(n)`: a list keeps at least n
   lines of rows in sight, measured from the rows.
 - The game bar publishes its foot as `--sk-bar-bottom` on `<html>`, for a sheet's height below it

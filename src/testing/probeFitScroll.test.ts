@@ -36,12 +36,16 @@ interface Look {
   readonly font?: string;
 }
 
-function found(mark: string, look: Look): string[] {
+// `tall`: how high the screen's content is in its box of 100 px.
+function found(mark: string, look: Look, tall = 130): string[] {
   vi.stubGlobal('innerWidth', look.width);
   vi.stubGlobal('innerHeight', look.height);
   document.documentElement.setAttribute('data-sk-view', look.view ?? 'desktop');
   document.documentElement.style.fontSize = look.font ?? '';
   document.body.innerHTML = `<section data-sk-fit-scale="1" data-sk-fit="${mark}">x</section>`;
+  const screen = document.querySelector('section') as HTMLElement;
+  for (const [name, value] of Object.entries({ scrollHeight: tall, clientHeight: 100 }))
+    Object.defineProperty(screen, name, { value, configurable: true });
   return [...runProbe(44).fitScrolls];
 }
 
@@ -57,6 +61,10 @@ describe('fitScrolls', () => {
     expect(found('scroll', { width: 1280, height: 599 })).toEqual([]);
     expect(found('scroll', { width: 1280, height: 720, view: 'phone' })).toEqual([]);
     expect(found('scroll', { width: 1280, height: 720, font: '32px' })).toEqual([]);
+  });
+
+  it('is empty for a marked screen that holds everything: nothing scrolls', () => {
+    expect(found('scroll', { width: 1280, height: 720 }, 100)).toEqual([]);
   });
 
   it('is empty for a screen marked fit', () => {

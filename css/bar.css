@@ -43,11 +43,9 @@
   min-width: 0;
   /* Items that do not fit one row go on the next, and the bar grows with them. */
   flex-wrap: wrap;
-  /* The bar keeps its own inline padding (since v0.22.0): the page's gutter on a desktop, the
-     smallest spacing on a phone and half of it on a narrow one, so the buttons and the fact's
-     widest word fit a 360 px row with six 44 px buttons (a game no longer adds its own). A game
-     whose page already has a gutter sets `--sk-bar-gutter` (0, since v0.27.0), which then is the
-     bar's inline padding at every width; unset, each width keeps its own. */
+  /* The bar keeps its own inline padding (since v0.22.0): the page's gutter, on a phone too (since
+     v0.65.1). A game whose page already has a gutter sets `--sk-bar-gutter` (0, since v0.27.0),
+     which then is the bar's inline padding at every width. */
   padding-inline: var(--sk-bar-gutter, var(--sk-gutter));
   font-size: max(
     var(--sk-floor-text),
@@ -137,7 +135,6 @@
   /* Rows stay close; two facts side by side keep a clear gap (0.75rem), never the 4 px that made
      "29 cases left" and "Your case 30" read as one (since v0.64.2). */
   gap: 0.25rem 0.75rem;
-  padding-inline: var(--sk-bar-gutter, var(--sk-space-1));
 }
 
 :where(html[data-sk-view='phone']) .sk-bar-desktop,
@@ -164,9 +161,15 @@
   padding: 0;
 }
 
-/* A narrow phone (under 400 px, `data-sk-under-400`): half the spacing, as six buttons and a word fill the row. */
+/* A narrow phone (under 25 rem, `data-sk-under-400`): the inset gives way where six 44 px buttons would
+   not fit one row beside it (a small window or a large root font, K65), down to half the smallest
+   spacing. Wider windows keep the gutter, the inset of the screen's parts (since v0.65.1; 4 and 2 px
+   before, and Cases' facts stood at the window's edge). */
 :where(html[data-sk-under-400]) .sk-game-bar {
-  padding-inline: var(--sk-bar-gutter, calc(var(--sk-space-1) / 2));
+  padding-inline: var(
+    --sk-bar-gutter,
+    clamp(calc(var(--sk-space-1) / 2), (100vw - 18rem) / 2, var(--sk-gutter))
+  );
 }
 
 /* The phase strip: the parts in proportion to their lengths, the line under them. */

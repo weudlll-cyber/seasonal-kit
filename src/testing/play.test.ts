@@ -245,6 +245,20 @@ describe('playMatch', () => {
     expect(readFileSync(join(result.folder, 'findings.json'), 'utf8')).not.toContain('picture');
   });
 
+  it('puts the game’s own lines under the table in summary.md', async () => {
+    const one = { windows: [{ width: 1280, height: 630 }], timing };
+    const plain = await playMatch(fakeBrowser([]), script([]), { ...one, out: join(base, 'no') });
+    const own = await playMatch(fakeBrowser([]), script([]), {
+      ...one,
+      out: join(base, 'yes'),
+      summaryLines: () => ['Random seed: 4711', 'One random case'],
+    });
+    const summary = (folder: string) => readFileSync(join(folder, 'summary.md'), 'utf8');
+    expect(summary(plain.folder)).not.toContain('Random seed');
+    expect(summary(own.folder)).toContain('| 1280x630 |');
+    expect(summary(own.folder).endsWith(' ms.\n\nRandom seed: 4711\nOne random case\n')).toBe(true);
+  });
+
   it('takes the daytime set where no window is given, and refuses an empty script', async () => {
     const log: string[] = [];
     await playMatch(fakeBrowser(log), script(log), { out: join(base, 'day'), timing });

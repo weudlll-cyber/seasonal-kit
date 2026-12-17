@@ -11,10 +11,33 @@ applies it.
 
 A game adopts this version in place of v0.65.0 (docs/DELIVERY.md "v0.65.1 for the games").
 
+### Added
+
+- `playMatch`'s option `summaryLines`: a game's own lines under the table of `summary.md` (Cases prints the
+  night's random seed there).
+
 ### Changed
 
 - The fold of a docked screen cuts a part's first row, instead of moving above its heading, where moving
   would leave more than a sixth of the view blank and the heading is whole (K195).
+- The phone game bar is inset like the screen's parts (the page's gutter, was 4 px, 2 px under 400 px); the
+  inset gives way only where six 44 px buttons would not fit one row beside it.
+
+### Fixed
+
+- A part whose bottom border or padding alone the fold would cut is moved up out of it, from the top paddings
+  around it (Cases' winners at 1280 x 630).
+- The docked screen's need counts the dock's margins and the least height the content above it keeps, and
+  is read again when a part inside the dock grows: the dock no longer stands over what follows the screen
+  (Mini Games' "Send" over the build badge at 320 x 568 and a 32 px root).
+- The open phone chat sheet keeps a frame at a message line and a field (the frame was 63 px high), and Close
+  stays beside the title at a large root font.
+- The probe's `fitScrolls` names only a marked screen that really overflows. A game's own rule on
+  `data-sk-fit="scroll"` may give the room back (Mini Games' Mind result at 1024 x 600 hides its winners'
+  table and then holds everything); the mark stays, since the rule needs it.
+- The fold is read again when only the box's own height changes (the dock below it growing or shrinking). It
+  kept the fold of the larger box, which cut a control under "More below" after a reload (Mini Games' waiting
+  room at 390 x 844; in the kit since the fold).
 
 ## [0.65.0] - 2026-12-17
 

@@ -30,7 +30,7 @@ function sheet(listTag = 'ol') {
   let wide = 320;
   Object.defineProperty(body, 'offsetWidth', { get: () => wide });
   Object.defineProperty(body, 'offsetHeight', {
-    get: () => 44 + (list.style.height === '1.5rem' ? 24 : 600) + hint + 8,
+    get: () => 44 + ({ '1.5rem': 24, '4.25rem': 68 }[list.style.height] ?? 600) + hint + 8,
   });
   return {
     body,
@@ -82,10 +82,10 @@ describe('the open sheet’s least height', () => {
     expect(sheetNeed(s.body)).toBe(44 + 24 + 96 + 8);
   });
 
-  it('counts a frame as giving way too', () => {
+  it('counts a frame at a line and the field it holds', () => {
     const s = sheet('iframe');
     s.list.removeAttribute('style');
-    expect(sheetNeed(s.body)).toBe(44 + 24 + 96);
+    expect(sheetNeed(s.body)).toBe(44 + 68 + 96);
   });
 
   // A page with `style-src 'self'` refuses a written style attribute (v0.64.6).

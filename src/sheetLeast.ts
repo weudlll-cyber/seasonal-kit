@@ -6,7 +6,7 @@
  * Responsibility: the open sheet always keeps its heading, what stands in its body (a hint, a field)
  *                 and one line of a message (owner decision of 2026-12-16). Only the game knows its
  *                 body, so it is measured: every box in it that scrolls by itself, and a frame, is
- *                 taken at one line and the rest as it stands. `watchSheetLeast(sheet)` sets
+ *                 taken at one line (a frame at a line and a field) and the rest as it stands. `watchSheetLeast(sheet)` sets
  *                 `--sk-sheet-need` on the sheet (../css/dock.css takes it into the sheet's least
  *                 height, never past the screen). Where a short phone's sheet, which takes its room in
  *                 the flow, would then push the bar off the screen, the dock is marked
@@ -24,8 +24,17 @@ const NEED = '--sk-sheet-need';
 const OVER = 'data-sk-sheet-over';
 // One line of a message.
 const LINE = '1.5rem';
-// What a scrolling box is while it is measured: one line, and nothing stretches it.
-const ONE_LINE = { flex: 'none', height: LINE, 'min-height': LINE, 'max-height': LINE };
+// What a frame keeps: one line of a message and the field under it, which the kit cannot see into
+// (since v0.65.1, the website's chat: one line left its frame 63 px high).
+// The line (1.5rem) and a field (2.75rem, 44 px at a 16 px root).
+const LINE_AND_FIELD = '4.25rem';
+// What a box that gives way is while it is measured: its least, and nothing stretches it.
+const least = (height: string): Record<string, string> => ({
+  flex: 'none',
+  height,
+  'min-height': height,
+  'max-height': height,
+});
 // What the boxes around it are: as high as their content.
 const AS_HIGH_AS_CONTENT = {
   flex: 'none',
@@ -81,18 +90,24 @@ export function sheetNeed(sheet: HTMLElement): number {
     turned(sheet, AS_HIGH_AS_CONTENT),
     ...[...sheet.children].map((el) => turned(el as HTMLElement, { flex: 'none' })),
     ...around.map((el) => turned(el, AS_HIGH_AS_CONTENT)),
-    ...small.map((el) => turned(el, ONE_LINE)),
+    ...small.map((el) => turned(el, least(el.tagName === 'IFRAME' ? LINE_AND_FIELD : LINE))),
   ];
   const need = sheet.offsetHeight - outside(getComputedStyle(sheet));
   for (const back of restore.reverse()) back();
   return Math.max(0, Math.ceil(need));
 }
 
+// What an on-screen keyboard leaves, as DockedScreen publishes it; else the window's height.
+function windowHeight(): number {
+  const published = px(document.documentElement.style.getPropertyValue('--sk-visible-height'));
+  return published || (window.visualViewport?.height ?? window.innerHeight);
+}
+
 // What is seen without scrolling: the window, or less where a box around the docked screen cuts off
 // or scrolls (Mini Games' page box). `top` is that box's alone.
 function seen(screen: Element | null): { top: number; end: number } {
   let top = -Infinity;
-  let end = window.visualViewport?.height ?? window.innerHeight;
+  let end = windowHeight();
   let el = screen?.parentElement ?? null;
   while (el !== null && el !== document.body && el !== document.documentElement) {
     if (/auto|scroll|hidden|clip/.test(getComputedStyle(el).overflowY)) {
@@ -111,17 +126,26 @@ function seen(screen: Element | null): { top: number; end: number } {
   return { top, end };
 }
 
-// The height the content above the dock never gives up: its least height, and its padding.
+// The floor a squeezed scrolling box takes (../css/scroll-box.css). The content has it only once it
+// scrolls, which the sheet's own room brings about, so the reckoning asks for it beforehand.
+const FLOOR = 'calc(var(--sk-floor-row, max(22px, 1.375rem)) + var(--sk-scroll-fade-height))';
+
+// The height the content above the dock never gives up: its least height or, squeezed, the scroll
+// floor as far as it has content, and its padding.
 function keptAbove(screen: Element | null): number {
-  const content = screen?.querySelector(':scope > .sk-docked-main') ?? null;
+  const content = screen?.querySelector<HTMLElement>(':scope > .sk-docked-main') ?? null;
   if (content === null) return 0;
   const style = getComputedStyle(content);
-  return Math.max(px(style.minHeight) + outside(style), edges(style));
+  const own = px(style.minHeight) + outside(style);
+  const back = turned(content, { 'min-height': FLOOR });
+  const floor = px(getComputedStyle(content).minHeight);
+  back();
+  return Math.max(own, Math.min(floor, content.scrollHeight), edges(style));
 }
 
 // Whether a sheet that takes its room in the flow leaves too little for the dock at its least: the
-// docked screen's top, the height its content keeps, the sheet's least height and what stands below
-// the sheet. Reckoned, not looked at: the screen makes that room for itself only a frame later.
+// docked screen's top, the height its content keeps, what stands above the sheet in the dock (the call
+// strip), the sheet's least height and what stands below the sheet. Reckoned, not looked at: the screen makes that room for itself only a frame later.
 function noRoom(dock: HTMLElement, sheet: HTMLElement): boolean {
   const style = getComputedStyle(sheet);
   if (style.position !== 'static') return false;
@@ -132,7 +156,9 @@ function noRoom(dock: HTMLElement, sheet: HTMLElement): boolean {
   const below = Math.max(0, end - sheet.getBoundingClientRect().bottom);
   const screen = dock.parentElement;
   const above = (screen?.getBoundingClientRect().top ?? 0) + keptAbove(screen);
-  return above + below + least + px(getComputedStyle(dock).marginBottom) > seen(screen).end + 0.5;
+  const head = Math.max(0, sheet.getBoundingClientRect().top - dock.getBoundingClientRect().top);
+  const need = above + head + least + below + px(getComputedStyle(dock).marginBottom);
+  return need > seen(screen).end + 0.5;
 }
 
 // Sets what the sheet needs and, where the flow has no room for that, lays the sheet over the screen.

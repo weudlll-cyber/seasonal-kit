@@ -46,6 +46,7 @@ import {
   TIMING,
   type Clock,
   type Finding,
+  type PlayRecord,
   type Timing,
   type Viewer,
 } from './playLoop.js';
@@ -85,6 +86,9 @@ export interface PlayOptions {
   readonly timing?: Partial<Timing>;
   // The game's port and folder; left out, read from the game's package.json.
   readonly config?: GameConfig;
+  // The game's own lines under the report's table in `summary.md`, such as the night's random seed
+  // (since v0.65.1); asked once, when the match is over, so also a run with new findings has them.
+  readonly summaryLines?: () => readonly string[];
 }
 
 export interface PlayResult {
@@ -93,6 +97,12 @@ export interface PlayResult {
 }
 
 const MARKER = '.sk-play';
+
+// The report's `summary.md`, the game's own lines under the table's (PlayOptions.summaryLines).
+function summaryOf(game: string, record: PlayRecord, own: readonly string[] = []): string {
+  const table = playSummary(game, record);
+  return own.length === 0 ? table : `${table}\n${own.join('\n')}\n`;
+}
 
 const env = (name: string): string | undefined => process.env[name] || undefined;
 
@@ -235,7 +245,8 @@ export async function playMatch(
     const record = await playLoop(viewers, match, { ...TIMING, ...options.timing }, realClock);
     writeFileSync(join(folder, 'index.html'), playPage(script.game, record));
     writeFileSync(join(folder, REPORT_SHEET), REPORT_CSS);
-    writeFileSync(join(folder, 'summary.md'), playSummary(script.game, record));
+    const own = options.summaryLines?.();
+    writeFileSync(join(folder, 'summary.md'), summaryOf(script.game, record, own));
     // The findings without their pictures, for a script to read.
     const found = new Map(
       record.findings.map(({ picture, ...finding }): [Known, Buffer] => [finding, picture]),

@@ -363,7 +363,9 @@
 
 .sk-chat-dock-close {
   min-height: var(--sk-hit-target);
-  padding: 0 var(--sk-space-2);
+  /* The head gives way first: less inline padding on a narrow window keeps Close beside the title
+     at a large root font (since v0.65.1). */
+  padding: 0 min(var(--sk-space-2), 3vw);
   border: 1px solid var(--sk-color-border);
   border-radius: var(--sk-radius-pill);
   background: var(--sk-color-glass);

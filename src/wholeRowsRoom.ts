@@ -5,7 +5,7 @@
  * Responsibility: `giveRoom(box, look)` runs before a box is cut to whole rows (./wholeRows). Where the next row
  *                 misses by less than the room a cut would free, the gaps around the list give that much (the
  *                 box's parent, the list's own; each at most half), then the block paddings of the box's
- *                 neighbours. Where they cannot, the shown rows take the freed room, each the same share, so that
+ *                 neighbours, then those of the frames around it up to the first that scrolls. Where they cannot, the shown rows take the freed room, each the same share, so that
  *                 nothing stands blank under the list or after what follows it (not in a box with sticky rows
  *                 or with blocks between its rows). All of it is inline style through
  *                 the CSSOM, taken back by `takeBack(box)` before every pass and lifted by `liftRoom(box)` while
@@ -84,15 +84,27 @@ function closeGaps(box: HTMLElement, look: Look): void {
   }
 }
 
+function halvePadding(box: HTMLElement, element: HTMLElement): void {
+  const style = getComputedStyle(element);
+  for (const side of ['padding-top', 'padding-bottom']) {
+    const value = px(style.getPropertyValue(side));
+    if (value > 0) set(box, element, side, `${String(value / 2)}px`);
+  }
+}
+
 // Halves the block paddings of what stands beside the box.
 function closePaddings(box: HTMLElement): void {
   for (const beside of box.parentElement?.children ?? []) {
-    if (beside === box || !(beside instanceof HTMLElement)) continue;
-    const style = getComputedStyle(beside);
-    for (const side of ['padding-top', 'padding-bottom']) {
-      const value = px(style.getPropertyValue(side));
-      if (value > 0) set(box, beside, side, `${String(value / 2)}px`);
-    }
+    if (beside !== box && beside instanceof HTMLElement) halvePadding(box, beside);
+  }
+}
+
+// Halves the block paddings of what stands around the box, up to the first that scrolls or the body.
+function closeFrames(box: HTMLElement): void {
+  for (let around = box.parentElement; around !== null; around = around.parentElement) {
+    if (around === document.body) return;
+    if (/auto|scroll/.test(getComputedStyle(around).overflowY)) return;
+    halvePadding(box, around);
   }
 }
 
@@ -106,6 +118,8 @@ function squeeze(box: HTMLElement, look: () => Look): boolean {
   closeGaps(box, look());
   if (fits()) return true;
   closePaddings(box);
+  if (fits()) return true;
+  closeFrames(box);
   if (fits()) return true;
   takeBack(box);
   return false;

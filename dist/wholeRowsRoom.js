@@ -51,17 +51,29 @@ function closeGaps(box, look) {
             set(box, element, 'row-gap', `${String(gap / 2)}px`);
     }
 }
+function halvePadding(box, element) {
+    const style = getComputedStyle(element);
+    for (const side of ['padding-top', 'padding-bottom']) {
+        const value = px(style.getPropertyValue(side));
+        if (value > 0)
+            set(box, element, side, `${String(value / 2)}px`);
+    }
+}
 // Halves the block paddings of what stands beside the box.
 function closePaddings(box) {
     for (const beside of box.parentElement?.children ?? []) {
-        if (beside === box || !(beside instanceof HTMLElement))
-            continue;
-        const style = getComputedStyle(beside);
-        for (const side of ['padding-top', 'padding-bottom']) {
-            const value = px(style.getPropertyValue(side));
-            if (value > 0)
-                set(box, beside, side, `${String(value / 2)}px`);
-        }
+        if (beside !== box && beside instanceof HTMLElement)
+            halvePadding(box, beside);
+    }
+}
+// Halves the block paddings of what stands around the box, up to the first that scrolls or the body.
+function closeFrames(box) {
+    for (let around = box.parentElement; around !== null; around = around.parentElement) {
+        if (around === document.body)
+            return;
+        if (/auto|scroll/.test(getComputedStyle(around).overflowY))
+            return;
+        halvePadding(box, around);
     }
 }
 // Whether the parts around can give the next row its room, and have. The box must go on scrolling:
@@ -74,6 +86,9 @@ function squeeze(box, look) {
     if (fits())
         return true;
     closePaddings(box);
+    if (fits())
+        return true;
+    closeFrames(box);
     if (fits())
         return true;
     takeBack(box);

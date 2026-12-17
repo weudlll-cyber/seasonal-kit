@@ -103,6 +103,36 @@ describe('giveRoom: the parts around give', () => {
   });
 });
 
+describe('giveRoom: the frames around give', () => {
+  // The column inside a page of 16 px block padding, inside one that scrolls.
+  function framed(height: number) {
+    const made = column({ height });
+    const page = document.createElement('div');
+    page.style.cssText = 'padding-top: 16px; padding-bottom: 16px';
+    const scroller = document.createElement('div');
+    scroller.style.cssText = 'overflow-y: auto; padding-top: 10px';
+    page.append(made.outer);
+    scroller.append(page);
+    document.body.append(scroller);
+    const look = (): Look => {
+      const now = made.look();
+      const given = 32 - parseFloat(page.style.paddingTop) - parseFloat(page.style.paddingBottom);
+      return { ...now, height: now.height + given };
+    };
+    return { ...made, page, scroller, look };
+  }
+
+  it('halves their paddings where the column cannot, up to the one that scrolls', () => {
+    // 187 show: the column gives 15 of the 21 missing.
+    const { box, page, scroller, look } = framed(187);
+    giveRoom(box, look);
+    expect([page.style.paddingTop, page.style.paddingBottom]).toEqual(['8px', '8px']);
+    expect(scroller.style.paddingTop).toBe('10px');
+    takeBack(box);
+    expect(page.style.paddingTop).toBe('16px');
+  });
+});
+
 describe('takeBack and liftRoom', () => {
   it('puts back what stood there, and lifts it only for the moment', () => {
     const { box, outer, list, look } = column({ height: 200 });

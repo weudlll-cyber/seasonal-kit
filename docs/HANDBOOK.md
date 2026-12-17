@@ -647,7 +647,7 @@ It runs on the game's stand-in and its test database like its other browser test
   strip only whole rows show, at rest and after each scroll (a cut top row moves out of view in the scroll's
   direction). Nothing stands blank (since v0.65.0): where the next row misses by no more than a cut would
   free, the parts around give that much, the gaps first (the box's parent and the list, each at most halved),
-  then the paddings of the box's neighbours; where they cannot, the shown rows take the room, each the same
+  then the paddings of the box's neighbours, then of the frames around it up to the first that scrolls; where they cannot, the shown rows take the room, each the same
   share, so the box keeps its height and what follows stays where it was. Only a box with sticky rows, or with
   blocks between its rows that are no rows, is instead that much lower than the layout made it
   (`--sk-scroll-cut`, beside `--sk-scroll-fade-height`; a game never copies or overrides it), and what

@@ -204,6 +204,13 @@ describe('ScrollBox’s markup', () => {
     expect(box.tagName).toBe('SECTION');
     expect(box.className).toBe('sk-scroll-box rows');
     expect(ref.current).toBe(box);
+    // A list may be the box itself.
+    render(
+      <ScrollBox as="ol" data-testid="ranks">
+        <li>1</li>
+      </ScrollBox>,
+    );
+    expect(screen.getByTestId('ranks').tagName).toBe('OL');
     // Without a class of the caller's, only the kit's.
     render(<ScrollBox data-testid="plain">y</ScrollBox>);
     expect(screen.getByTestId('plain').className).toBe('sk-scroll-box');

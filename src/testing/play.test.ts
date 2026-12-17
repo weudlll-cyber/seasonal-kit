@@ -128,6 +128,16 @@ describe('the picture page', () => {
 
   it('summarises the findings per window and the probe’s cost', () => {
     expect(playSummary('demo', record)).toContain('| 390x844 | 1 | 1 |');
+    // A finding about the match itself stands under the match, in the summary and on the page.
+    const whole = {
+      ...(record.findings[0] as (typeof record.findings)[number]),
+      role: 'match',
+      window: 'match',
+      phase: 'match',
+      moving: false,
+    };
+    expect(playSummary('demo', { ...record, findings: [whole] })).toContain('| match | 1 | 0 |');
+    expect(playPage('demo', { ...record, findings: [whole] })).toContain('1:05 · match</h3>');
     expect(costLine(record.costs)).toBe(
       'The probe: 2 passes. Longest unbroken slice of a pass: median 70 ms, worst 70 ms, 1 over 50 ms ' +
         '(slowest part: 390x844: overlaps 60 ms). A whole pass: median 120 ms, worst 120 ms.',

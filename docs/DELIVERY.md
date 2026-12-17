@@ -1814,3 +1814,21 @@ at some sizes (at 1920 x 950 with a 32 px root 134 px, v0.65.0 167 px).
 `ignore-scripts=true` installed the kit at that commit; in both, version 0.65.1, `css/bar.css` and the
 compiled modules are there and a strict `tsc` accepts `playMatch`'s `summaryLines` and the parts of
 `@seasonal/kit/react`.
+
+## v0.65.2 for the games (2026-12-17)
+
+**Something visible changes:** the viewer's pinned row now shows on a docked screen, where v0.65.0 and v0.65.1
+never showed it. Screens to look at: every standings and result list that renders the copy. Adopt it in place
+of v0.65.1.
+
+- **Bingo** can now take both parts it held back. `useOwnRowPinned`: the row takes `data-sk-own`, the copy
+  becomes the list's last child with `data-sk-own-pin="bottom"` (a child of the scrolling `ol` itself, not a
+  list of its own below it). `FittedNames`: `ref={useWholeItems({ lines: 2 })}` on the list, the server's total
+  less the names it sent in `data-sk-more-rest`, one last `<li data-sk-more-line="and {n} more" />`, the
+  viewer's name `data-sk-own`.
+- A game that styled the copy's `position`, `top`, `bottom`, `z-index` or `background-color` loses that: the
+  kit holds them. A game that tints its own row writes the copy's tint as
+  `background-image: linear-gradient(tint, tint)`; a `background` shorthand in its row rule takes the card's
+  wash off the copy, which then stands on the page colour.
+- A game that compares a played match with a run of an older kit sees "never came" once as NEW under the match
+  and GONE under the first viewer.

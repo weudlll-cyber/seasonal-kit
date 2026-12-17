@@ -52,6 +52,15 @@ function boxOf(edge: 'top' | 'bottom' = 'top') {
 }
 
 describe('watchOwnPin', () => {
+  it('answers only for a copy that is its own child, not for a list’s inside it', () => {
+    document.body.innerHTML =
+      '<div><ol><li data-sk-own>1</li><li data-sk-own-pin="bottom">1</li></ol></div>';
+    const outer = document.querySelector('div') as HTMLElement;
+    const stop = watchOwnPin(outer);
+    expect(outer.hasAttribute('data-sk-own-seen')).toBe(false);
+    stop();
+  });
+
   it('says the row is out of sight while it is, whether the copy shows or not', () => {
     const { box, at } = boxOf();
     const stop = watchOwnPin(box);

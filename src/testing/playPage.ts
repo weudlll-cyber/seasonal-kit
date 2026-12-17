@@ -12,6 +12,7 @@
  * Source:         new in the kit (owner decision of 2026-12-12).
  */
 import type { Cost, Finding, PlayRecord } from './playLoop.js';
+import { MATCH } from './playPlace.js';
 
 const SLOW_MS = 50;
 
@@ -46,8 +47,12 @@ export function costLine(costs: readonly Cost[]): string {
   );
 }
 
+// Who saw it: the match itself, or a role in a window in a phase.
+const whose = (f: Finding): string =>
+  f.role === MATCH ? MATCH : [f.role, f.window, f.phase].map(escape).join(' · ');
+
 const row = (f: Finding): string =>
-  `<article><h3>${matchTime(f.at)} · ${escape(f.role)} · ${escape(f.window)} · ${escape(f.phase)}</h3>` +
+  `<article><h3>${matchTime(f.at)} · ${whose(f)}</h3>` +
   `<p><b>${escape(f.kind)}</b> ${escape(f.what)}</p>` +
   `${image(f.picture, f.what)}</article>`;
 
@@ -112,7 +117,11 @@ export function playPage(game: string, record: PlayRecord): string {
 }
 
 export function playSummary(game: string, record: PlayRecord): string {
-  const windows = unique(record.pictures.map((p) => p.window));
+  // The match's own findings have a row of their own.
+  const windows = unique([
+    ...record.pictures.map((p) => p.window),
+    ...record.findings.filter((f) => f.window === MATCH).map((f) => f.window),
+  ]);
   const rows = windows.map((window) => {
     const mine = record.findings.filter((f) => f.window === window);
     const still = mine.filter((f) => !f.moving).length;

@@ -20,7 +20,7 @@
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { matchTime } from './playPage.js';
-import { placeOf } from './playPlace.js';
+import { MATCH, placeOf } from './playPlace.js';
 export const viewerKey = (f) => `${f.role}|${f.window}`;
 // The screen a finding names (`[testid] ...`), else the phase it was first seen in.
 const screenOf = (f) => /^\[[^\]]+\]/.exec(f.what)?.[0] ?? f.phase;
@@ -48,7 +48,9 @@ function keyOf(f, rows) {
     return [screenOf({ ...f, what: place }), viewerKey(f), f.kind, place].join('|');
 }
 export function compareRuns(before, now) {
-    const both = (f) => [before, now].every((run) => run.watched.includes(viewerKey(f)) && run.phases.includes(f.phase));
+    // What the match itself says is of every run.
+    const both = (f) => f.role === MATCH ||
+        [before, now].every((run) => run.watched.includes(viewerKey(f)) && run.phases.includes(f.phase));
     const rows = rowsOf([...before.findings, ...now.findings]);
     // One finding a place; where it was seen at rest and while moving, the one at rest.
     const byKey = (run) => {

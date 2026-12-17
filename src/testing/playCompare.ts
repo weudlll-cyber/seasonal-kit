@@ -22,7 +22,7 @@ import { dirname, join, resolve } from 'node:path';
 
 import type { Finding } from './playLoop.js';
 import { matchTime } from './playPage.js';
-import { placeOf } from './playPlace.js';
+import { MATCH, placeOf } from './playPlace.js';
 
 export type Known = Omit<Finding, 'picture'>;
 
@@ -78,7 +78,9 @@ function keyOf(f: Known, rows: ReadonlySet<string>): string {
 }
 
 export function compareRuns(before: Run, now: Run): Comparison {
+  // What the match itself says is of every run.
   const both = (f: Known): boolean =>
+    f.role === MATCH ||
     [before, now].every(
       (run) => run.watched.includes(viewerKey(f)) && run.phases.includes(f.phase),
     );

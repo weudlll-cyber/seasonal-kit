@@ -9,6 +9,9 @@
  *                 height, or `lines` rows of items (items side by side are one row, the count line
  *                 included), or both. `fromEnd` keeps the last items and hides the first (a game puts
  *                 the count line first then). A child marked `data-sk-own` (the viewer's) stays in sight.
+ *                 `data-sk-more-rest` on the box is how many more the game knows of and renders no item
+ *                 for (a server that names only some): they count into `{n}`, and the line shows even
+ *                 where every item fits (v0.65.2).
  *                 It counts again after a resize and new content; the returned function shows all again and
  *                 stops. A box with no height and no `lines` (a test's DOM) shows all.
  * Depends on:     nothing

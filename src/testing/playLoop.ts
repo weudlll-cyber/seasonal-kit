@@ -18,7 +18,7 @@
  * Depends on:     ./playPlace
  * Source:         new in the kit (owner decision of 2026-12-12).
  */
-import { placeOf } from './playPlace.js';
+import { matchFinding, placeOf } from './playPlace.js';
 
 export interface Seen {
   readonly kind: string;
@@ -229,11 +229,10 @@ async function watchMotion(s: State): Promise<void> {
 }
 
 // A finding about the match itself, on the first viewer's picture.
-async function note(s: State, kind: string, what: string): Promise<void> {
+async function note(s: State, what: string): Promise<void> {
   const [w] = s.watches;
   if (w === undefined) return;
-  const picture = await w.viewer.picture();
-  s.record.findings.push({ ...where(s, w), kind, what, moving: false, picture });
+  s.record.findings.push(matchFinding(since(s), what, await w.viewer.picture()));
 }
 
 async function follow(s: State, match: Match, timing: Timing): Promise<void> {
@@ -260,7 +259,7 @@ async function follow(s: State, match: Match, timing: Timing): Promise<void> {
     }
     if (s.phase === end && s.clock.now() - changedAt >= timing.endMs) return;
     if (since(s) >= timing.maxMs) {
-      await note(s, 'match', `the match did not end within ${String(timing.maxMs / 1000)} s`);
+      await note(s, `the match did not end within ${String(timing.maxMs / 1000)} s`);
       return;
     }
   }
@@ -289,7 +288,7 @@ export async function playLoop(
   await holdAll(s);
   keepEnds(s);
   for (const phase of match.phases.filter((p) => !record.phases.includes(p))) {
-    await note(s, 'match', `the phase "${phase}" never came`);
+    await note(s, `the phase "${phase}" never came`);
   }
   return record;
 }

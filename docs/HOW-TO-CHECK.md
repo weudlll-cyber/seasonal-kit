@@ -287,6 +287,14 @@ change), then `pnpm build` in Bingo (its website spec serves the built web app).
 - **An older Safari** (before 17.4): `playwright-core@1.38.1` in a folder of its own, with
   `PLAYWRIGHT_BROWSERS_PATH` there, installs WebKit 17.0.
 
+**A Bingo match held at a state, at the three windows** (verified 2026-12-17): a spec of one's own in the clone's
+`e2e/` with `./realGame.js`'s helpers (`hostMatch` with `pause: 'host'`, `fast: true`, `fillAndStart`,
+`drawNext`), one context per window signed in as `player-1` to `-3`, run with `env SBR_E2E_DATABASE_URL=…
+SBR_E2E_SMTP_HOST=127.0.0.1 SBR_E2E_SMTP_PORT=1 SBR_E2E_BROWSER=chromium pnpm --dir <clone> exec playwright
+test -c e2e/playwright.config.ts <name> --project=chromium --no-deps`. About 3 minutes to the first pause, 8 to
+the result. The recap cards rotate and all stand in the page: step with `interlude-next` until the card you want
+is visible. Windows reserves some port ranges (55432 was refused): take 45432.
+
 **Specs run under the website's policy** (v0.64.6): take `test` and `expect` from `./csp.js`, not from
 `@playwright/test`. A failure "no violation of the website policy" whose line is a `__spec__` page or names
 no file is a style the spec itself writes (`setAttribute('style')`, `innerHTML` with `style=`): write it

@@ -2,7 +2,7 @@
  * @file   src/react/ScrollBox.tsx
  * @brief  A box that may scroll and says so: "More below" while its content continues.
  *
- * Responsibility: an element (`as`: div, section or aside) with the attributes it is given and the
+ * Responsibility: an element (`as`: div, section, aside, ol or ul) with the attributes it is given and the
  *                 class `sk-scroll-box`, marked by ./useScrollHint so ../../css/scroll-box.css
  *                 draws the sign at its bottom edge. The sign is a picture for the eye
  *                 (it has an empty alternative); while more lies below, the box is described by
@@ -35,7 +35,7 @@ import { useScrollHint } from './useScrollHint.js';
 import { useWholeRows } from './useWholeRows.js';
 
 type Props = ComponentPropsWithoutRef<'div'> & {
-  readonly as?: 'div' | 'section' | 'aside';
+  readonly as?: 'div' | 'section' | 'aside' | 'ol' | 'ul';
   // The caller's own ref to the box, for a hook of theirs (`useScrollTabStop`).
   readonly boxRef?: Ref<HTMLDivElement>;
   // A list box: what shows above the strip is whole rows only (v0.62.0, ../wholeRows).
@@ -73,13 +73,15 @@ export function ScrollBox({
     },
     [boxRef, floor, pin],
   );
+  // Typed as one element: the props and the ref are those every one of them takes.
+  const Box = Tag as 'div';
   const note = useId();
   const described = [props['aria-describedby'], more ? note : undefined]
     .filter((id) => id !== undefined)
     .join(' ');
   return (
     <>
-      <Tag
+      <Box
         {...props}
         ref={attach}
         data-sk-least-rows={leastRows}

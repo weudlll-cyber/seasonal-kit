@@ -85,7 +85,7 @@ describe('watchDrawingBox', () => {
     watchDrawingBox(el, { least: (width) => width / 4 }, (box) => said.push(box));
     expect(el.hasAttribute('data-sk-draw')).toBe(true);
     expect(el.style.getPropertyValue('--sk-draw-least')).toBe('100px');
-    expect(said).toEqual([{ width: 400, height: 300, fit: 0.8, least: 80 }]);
+    expect(said).toEqual([{ width: 400, height: 300, fit: 0.8, least: 80, inSight: 768 }]);
   });
 
   it('says a new size in the next frame, and nothing where nothing changed', () => {
@@ -94,7 +94,7 @@ describe('watchDrawingBox', () => {
     resize();
     expect(said).toHaveLength(1);
     nextFrame();
-    expect(said.at(-1)).toEqual({ width: 400, height: 200, fit: 1, least: 50 });
+    expect(said.at(-1)).toEqual({ width: 400, height: 200, fit: 1, least: 50, inSight: 768 });
     resize();
     nextFrame();
     expect(said).toHaveLength(2);
@@ -108,6 +108,45 @@ describe('watchDrawingBox', () => {
     resize();
     nextFrame();
     expect(asked).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('the height in sight (v0.66.1)', () => {
+  // A drawing in a docked screen whose content box is `seen.height` high.
+  function docked() {
+    Object.assign(size, { width: 400, height: 900 });
+    document.body.innerHTML = '<div class="sk-docked-main"><div></div></div>';
+    const main = document.body.firstElementChild as HTMLElement;
+    const seen = { height: 500 };
+    Object.defineProperty(main, 'clientHeight', { get: () => seen.height });
+    const said: DrawingBox[] = [];
+    const stop = watchDrawingBox(sized(main.firstElementChild as HTMLElement), {}, (box) =>
+      said.push(box),
+    );
+    return { seen, said, stop };
+  }
+
+  it('is the content box’s height, and said again when that alone changes', () => {
+    const { seen, said } = docked();
+    expect(said.at(-1)?.inSight).toBe(500);
+    seen.height = 420;
+    resize();
+    nextFrame();
+    expect(said).toHaveLength(2);
+    expect(said.at(-1)).toMatchObject({ height: 900, inSight: 420 });
+  });
+
+  it('is never more than the window shows, and follows the window until it is stopped', () => {
+    const { seen, said, stop } = docked();
+    seen.height = 2000;
+    window.dispatchEvent(new Event('resize'));
+    nextFrame();
+    expect(said.at(-1)?.inSight).toBe(768);
+    stop();
+    seen.height = 300;
+    window.dispatchEvent(new Event('resize'));
+    nextFrame();
+    expect(said).toHaveLength(2);
   });
 });
 

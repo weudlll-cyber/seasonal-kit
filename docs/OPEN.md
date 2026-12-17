@@ -23,3 +23,5 @@ rests** until Bingo, Mini Games and Cases have adopted v0.64.0, except for a def
 - 168\. In a list with a sticky row, rows arriving above the reader move the list: done when the owner decides.
 - 171\. Probe: some slices of a pass are still over 50 ms in a played match: done when none is, or the cause is shown to be the game's.
 - 173\. Repair audit 2026-12-13, rework at the cause: planned as one rework after the three games have adopted v0.64.0.
+- 175\. A screen whose box follows its content stands at the fit floor on a phone: done when the owner decides
+  its scale.

@@ -3,8 +3,8 @@
  * @brief  The box a game's own drawing may fill, as React state (../drawingBox).
  *
  * Responsibility: `const { ref, box } = useDrawingBox({ least })`: `ref` goes on the element the drawing
- *                 fills, `box` is null until it is measured and then its width, height, scale and least
- *                 height. A new box is rendered before the next paint. A `least` function that reads
+ *                 fills, `box` is null until it is measured and then its width, height, scale, least
+ *                 height and the height in sight. A new box is rendered before the next paint. A `least` function that reads
  *                 what the game shows is given a new identity when that changes (`useCallback`), and
  *                 the box is measured again.
  * Depends on:     react, react-dom, ../drawingBox
@@ -21,7 +21,8 @@ const same = (a: DrawingBox | null, b: DrawingBox): boolean =>
   a.width === b.width &&
   a.height === b.height &&
   a.fit === b.fit &&
-  a.least === b.least;
+  a.least === b.least &&
+  a.inSight === b.inSight;
 
 export function useDrawingBox<E extends HTMLElement = HTMLDivElement>(
   options: DrawingBoxOptions = {},

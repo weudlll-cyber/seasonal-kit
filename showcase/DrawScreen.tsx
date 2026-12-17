@@ -4,18 +4,46 @@
  *
  * Responsibility: `?screen=draw` shows a fitted column 100 % of the window: a title, the drawing box
  *                 with a least height of half its width (200 px at most) and a button. The drawing
- *                 prints the box it was given and is drawn to exactly that size. ./draw.spec.ts reads
- *                 it. Never shipped.
+ *                 prints the box it was given and is drawn to exactly that size. With `&dock=1` the
+ *                 drawing is higher than what a docked screen shows, so only the height in sight can
+ *                 follow the window (v0.66.1). ./draw.spec.ts reads it. Never shipped.
  * Source:         new in the kit.
  */
 import type { ReactElement } from 'react';
 
+import { DockedScreen } from '../src/react/DockedScreen.js';
 import { useDrawingBox } from '../src/react/useDrawingBox.js';
 import { useFitScale } from '../src/react/useFitScale.js';
 
 const least = (width: number): number => Math.min(200, width / 2);
 
+// A drawing higher than the docked screen shows: its own height says nothing about the room.
+function DockedDrawing(): ReactElement {
+  const { ref, box } = useDrawingBox({ least: 1200 });
+  return (
+    <div ref={ref} id="draw">
+      <output>
+        {box === null ? '' : `${String(box.height)} high, ${String(box.inSight)} in sight`}
+      </output>
+    </div>
+  );
+}
+
+function Docked(): ReactElement {
+  return (
+    <div style={{ height: '100dvh' }}>
+      <DockedScreen withoutChat>
+        <DockedDrawing />
+      </DockedScreen>
+    </div>
+  );
+}
+
 export function DrawScreen(): ReactElement {
+  return new URLSearchParams(location.search).has('dock') ? <Docked /> : <FittedDrawing />;
+}
+
+function FittedDrawing(): ReactElement {
   const root = useFitScale<HTMLDivElement>('cases', 'draw', true);
   const { ref, box } = useDrawingBox({ least });
   return (

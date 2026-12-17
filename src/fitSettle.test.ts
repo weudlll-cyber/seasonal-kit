@@ -55,7 +55,7 @@ function screenOf(natural: number, fixed: number, room: number, stretch = false)
   box.append(root);
   document.body.append(box);
   let height = room;
-  Object.defineProperty(box, 'clientHeight', { get: () => height });
+  Object.defineProperty(box, 'clientHeight', { configurable: true, get: () => height });
   part.getBoundingClientRect = () => {
     const scale = parseFloat(root.style.getPropertyValue('--fit')) || 1;
     const own = fixed + natural * scale;
@@ -247,6 +247,51 @@ describe('a screen fitted down to its floor says so (v0.64.2)', () => {
     const s = screenOf(500, 0, 100);
     settle(s.root, s.box, 1, 1);
     expect(s.root.hasAttribute('data-sk-fit-floor')).toBe(false);
+  });
+});
+
+describe('a screen that ended at its floor is tried there first (v0.66.1)', () => {
+  // How many scales one fitting reads the part at.
+  const read = (s: ReturnType<typeof screenOf>): Set<string> => {
+    const seen = new Set<string>();
+    const rect = s.part.getBoundingClientRect.bind(s.part);
+    s.part.getBoundingClientRect = () => {
+      seen.add(s.root.style.getPropertyValue('--fit'));
+      return rect();
+    };
+    return seen;
+  };
+
+  it('reads one scale where it is still over at the floor', () => {
+    const s = screenOf(500, 0, 100);
+    settle(s.root, s.box, FLOOR, CEILING);
+    const seen = read(s);
+    expect(settle(s.root, s.box, FLOOR, CEILING)).toBe(FLOOR);
+    expect([...seen]).toEqual([String(FLOOR)]);
+    expect(s.root.dataset['skFit']).toBe('scroll');
+  });
+
+  // A box that takes its height from its content has none of the pixel kept back, at any scale.
+  it('does so in a box that is as high as its content, and keeps the floor', () => {
+    const s = screenOf(500, 0, 0);
+    Object.defineProperty(s.box, 'clientHeight', {
+      get: () => s.part.getBoundingClientRect().height,
+    });
+    expect(settle(s.root, s.box, FLOOR, CEILING)).toBe(FLOOR);
+    const seen = read(s);
+    expect(settle(s.root, s.box, FLOOR, CEILING)).toBe(FLOOR);
+    expect([...seen]).toEqual([String(FLOOR)]);
+  });
+
+  it('grows again where the screen fits at the floor by now, and forgets the floor', () => {
+    const s = screenOf(500, 0, 100);
+    settle(s.root, s.box, FLOOR, CEILING);
+    s.resize(400);
+    expect(settle(s.root, s.box, FLOOR, CEILING)).toBe(0.79);
+    s.resize(100);
+    const seen = read(s);
+    expect(settle(s.root, s.box, FLOOR, CEILING)).toBe(FLOOR);
+    expect(seen.size).toBeGreaterThan(1);
   });
 });
 

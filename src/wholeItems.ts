@@ -19,8 +19,8 @@
  */
 
 export interface WholeItemsOptions {
-  readonly lines?: number;
-  readonly fromEnd?: boolean;
+  readonly lines?: number | undefined;
+  readonly fromEnd?: boolean | undefined;
 }
 
 const LINE = 'data-sk-more-line';

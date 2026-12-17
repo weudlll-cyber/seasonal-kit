@@ -217,6 +217,17 @@ style element are refused. Kit code writes styles through the CSSOM (`el.style.s
 browser spec takes `test` from `showcase/csp.ts`: the built showcase and a spec's own page run under
 the policy, and a violation fails the test (`tests/inline-style.test.ts` keeps both).
 
+### The way games use it (since v0.65.0, K194)
+
+- A release's DELIVERY section starts with whether anything visible changes and which screens a game must look
+  at when adopting; "nothing visible" when so.
+- The kit tests the way games use it: under `style-src 'self'`, in Firefox and WebKit, at a large root font,
+  with a game's own content in kit parts.
+- Comparisons after a change use fixed, hardest test data. The nightly runs add one random case per game a
+  night; a case they find goes into the fixed data, which stays small; a nightly run stays within about one
+  hour.
+- A game that needs something the kit lacks reports it before building it.
+
 ### A played match proves it (K171)
 
 Owner decision of 2026-12-12, for the kit and every game. A change that can alter a screen is
@@ -620,6 +631,11 @@ It runs on the game's stand-in and its test database like its other browser test
   its own: the box is the visible height, the header keeps its own, the docked screen takes the rest however
   deep it lies, and the screen's content keeps its height while its area scrolls. The docked screen's least
   height stays the kit's (no `min-height` on `.sk-docked`). A game's own rules win over these.
+- **The viewer's own row is pinned while out of sight** (since v0.65.0, `src/ownPin.ts`, BACKLOG 157): the row
+  takes `data-sk-own`, and the game renders a copy of it inside the box, `data-sk-own-pin="top"` as its first
+  child or `"bottom"` as its last. A `ScrollBox` does the rest; a game's own box takes `ref={useOwnPin()}`
+  and the class `sk-scroll-box`. The copy shows only while the row would not show whole, never both, and
+  whole rows count it as a pin. A game writes no rule of its own for it.
 - **The fold never cuts a part's heading** (since v0.65.0, `src/foldHeadings.ts`): on the docked screen, where
   the screen's foot would fall between a part's heading and the end of its first row (`li`, `tbody tr`,
   `[role=row]`, `[data-sk-row]`, else the element after the heading), the "More below" strip reaches up to where

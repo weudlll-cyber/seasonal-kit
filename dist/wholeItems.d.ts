@@ -18,7 +18,7 @@
  *                 more"), the website client/src/components/useWholeItems.js (from the end).
  */
 export interface WholeItemsOptions {
-    readonly lines?: number;
-    readonly fromEnd?: boolean;
+    readonly lines?: number | undefined;
+    readonly fromEnd?: boolean | undefined;
 }
 export declare function watchWholeItems(box: HTMLElement, options?: WholeItemsOptions): () => void;

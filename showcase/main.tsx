@@ -42,6 +42,7 @@ import { PlainScreen } from './PlainScreen.js';
 import { ScrollScreen } from './ScrollScreen.js';
 import { SharedScreen } from './SharedScreen.js';
 import { Showcase } from './Showcase.js';
+import { OwnPinScreen } from './OwnPinScreen.js';
 import { PageFit } from './PageFit.js';
 import { WholeRowsScreen } from './WholeRowsScreen.js';
 
@@ -56,6 +57,7 @@ const BARE_SCREENS: Readonly<Record<string, () => ReactElement>> = {
   'whole-rows': WholeRowsScreen,
   plain: PlainScreen,
   names: NamesScreen,
+  'own-pin': OwnPinScreen,
   'page-fit': PageFit,
 };
 

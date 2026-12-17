@@ -62,7 +62,6 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   larger root font. Done when: a sweep at a large root font shows a result that needs them in rem, or the owner
   decides they stay. Looked for in v0.65.0: at a 32 px root and 720 to 1280 px wide the showcase's result
   overflows nothing.
-- **157. A pinned-row slot in the scroll box** (owner decision 2026-12-12: not now, `docs/notes/strip-room.md` question 2). `<ScrollBox pin={…} pinEdge="top" | "bottom">`: a `.sk-scroll-frame` grid gives the pin its own cell, so it takes its own space like the strip and covers nothing; `data-sk-pin` is set by `watchMore`, and "scrolls" is decided with the pin released. About 4 days (kit 2.5, Bingo 0.5, Mini 1). Until then Mini Games pins the own row at the top edge and Bingo fixes its own pin (`Standings.tsx:110-135`). Done when: the owner decides to build it.
 - **166. The sweep does not reach played states** (K171). The sweep opens each screen at the start of a state; faults that appear later in a match are not seen by it. Done when: the owner decides to build it.
 
 - **168. Rows arriving above the reader move a list with a sticky row** (v0.62.0, K174). Such a box is taken out of the browser's scroll anchoring (`overflow-anchor: none`, `src/wholeRows.ts`), because anchoring and the helper moved Mini Games' standings without end. So a row that arrives above the reader's place shifts what they read. Done when: the owner decides.
@@ -90,6 +89,7 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 
 ## Part two — closed
 
+- **157. A pinned-row slot in the scroll box.** Closed by v0.65.0 (K193): `data-sk-own` and `data-sk-own-pin` (`src/ownPin.ts`, `showcase/ownPin.spec.ts`).
 - **150. A fit on the page itself is not shown in a browser.** Closed by v0.65.0: `showcase/pageFit.spec.ts` showed that it did not work (no sign: the page counted as cut, and its scroll was not heard); `src/scrollMore.ts` and `css/scroll-box.css` draw it at the window's foot.
 - **151. A kit anchor for a sheet's height below the bar.** Closed by v0.65.0: the game bar publishes `--sk-bar-bottom` on `<html>` (`src/barFit.ts`; `showcase/barFit.spec.ts`).
 - **152. A one-row game bar at 1024 px beside a side panel.** Closed by v0.65.0: a bar whose parts wrap drops its buttons' words where that makes one row (`src/barFit.ts`, `css/bar.css`; `showcase/barFit.spec.ts`).

@@ -1,0 +1,82 @@
+// @vitest-environment jsdom
+/**
+ * @file   src/ownPin.test.ts
+ * @brief  The viewer's pinned row (BACKLOG 157).
+ *
+ * Responsibility: `watchOwnPin` says the row is not seen while it lies above or below the view, the same with
+ *                 the copy shown and hidden, and takes its attribute off. jsdom lays nothing out: the places
+ *                 are set by hand. A real browser: showcase/ownPin.spec.ts.
+ * Depends on:     vitest, jsdom
+ * Source:         new in the kit.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { watchOwnPin } from './ownPin.js';
+
+beforeEach(() => {
+  vi.stubGlobal('requestAnimationFrame', (run: () => void) => {
+    run();
+    // No frame left to wait for.
+    return 0;
+  });
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  document.body.innerHTML = '';
+});
+
+// A box of 100 px over rows of 20 px, the fifth the viewer's, with a copy of 20 px above them.
+function boxOf(edge: 'top' | 'bottom' = 'top') {
+  const items = Array.from({ length: 10 }, (_, i) => `<li${i === 4 ? ' data-sk-own' : ''}></li>`);
+  document.body.innerHTML = `<div><p data-sk-own-pin="${edge}"><span data-sk-own></span></p><ul>${items.join('')}</ul></div>`;
+  const box = document.querySelector('div') as HTMLElement;
+  const pin = document.querySelector('p') as HTMLElement;
+  const own = document.querySelector('li[data-sk-own]') as HTMLElement;
+  const copy = (): number => (box.getAttribute('data-sk-own-seen') === 'false' ? 20 : 0);
+  Object.defineProperties(box, {
+    scrollTop: { value: 0, writable: true },
+    clientHeight: { get: () => 100 },
+    scrollHeight: { get: () => 200 + copy() },
+  });
+  box.getBoundingClientRect = () => new DOMRect(0, 0, 100, 100);
+  pin.getBoundingClientRect = () => new DOMRect(0, 0, 100, copy());
+  const above = edge === 'top' ? copy : () => 0;
+  own.getBoundingClientRect = () => new DOMRect(0, 80 + above() - box.scrollTop, 100, 20);
+  const at = (scrollTop: number): string | null => {
+    box.scrollTop = scrollTop;
+    box.dispatchEvent(new Event('scroll'));
+    return box.getAttribute('data-sk-own-seen');
+  };
+  return { box, at };
+}
+
+describe('watchOwnPin', () => {
+  it('says the row is out of sight while it is, whether the copy shows or not', () => {
+    const { box, at } = boxOf();
+    const stop = watchOwnPin(box);
+    expect([at(0), at(80), at(85), at(85), at(40)]).toEqual([
+      'true',
+      'true',
+      'false',
+      'false',
+      'true',
+    ]);
+    stop();
+    expect(box.hasAttribute('data-sk-own-seen')).toBe(false);
+  });
+
+  it('takes a copy at the foot, which moves no row', () => {
+    const { box, at } = boxOf('bottom');
+    const stop = watchOwnPin(box);
+    expect([at(0), at(100)]).toEqual(['true', 'false']);
+    stop();
+  });
+
+  it('writes nothing without a row or a copy', () => {
+    document.body.innerHTML = '<div><ul><li></li></ul></div>';
+    const box = document.querySelector('div') as HTMLElement;
+    watchOwnPin(box)();
+    expect(box.hasAttribute('data-sk-own-seen')).toBe(false);
+  });
+});

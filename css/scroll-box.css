@@ -92,3 +92,21 @@
   width: auto;
   background: var(--sk-color-background);
 }
+
+/* The viewer's own row, pinned (BACKLOG 157, ../src/ownPin): the game's copy of it stands at the box's edge
+   only while the row itself is out of sight, never both. */
+:where([data-sk-own-pin]) {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--sk-color-card);
+}
+
+:where([data-sk-own-pin='bottom']) {
+  top: auto;
+  bottom: 0;
+}
+
+.sk-scroll-box:not([data-sk-own-seen='false']) [data-sk-own-pin] {
+  display: none;
+}

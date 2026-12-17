@@ -23,6 +23,8 @@ applies it.
 
 ### Added
 
+- The viewer's own row is pinned while out of sight: `data-sk-own` on the row, a copy `data-sk-own-pin` in the
+  box (`ScrollBox`, or `useOwnPin()` on a game's own) (BACKLOG 157).
 - `sk-docked-page`: the kit sizes the page around a docked screen (header above, the docked screen taking
   what is left, the phone's visible height).
 - `useWholeItems({ lines, fromEnd })`: a box shows the items that fit whole and counts the rest ("+N more").

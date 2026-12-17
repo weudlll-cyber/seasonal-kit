@@ -14,8 +14,9 @@
  *                 caller's style (`overflow-y: auto`). The sweep's probe and floors know the sign
  *                 and do not count it as a cover. With `wholeRows` (since v0.62.0) the box, a list,
  *                 shows whole rows only above the strip (./useWholeRows). With `leastRows` (since
- *                 v0.65.0) it is at least as high as that many lines of rows (./useLeastRows).
- * Depends on:     react, ./useLeastRows, ./useScrollHint, ./useWholeRows, ../../css/scroll-box.css (a game imports it)
+ *                 v0.65.0) it is at least as high as that many lines of rows (./useLeastRows). The viewer's
+ *                 row (`data-sk-own`) is pinned while out of sight where the box holds its copy (./useOwnPin).
+ * Depends on:     react, ./useLeastRows, ./useOwnPin, ./useScrollHint, ./useWholeRows, ../../css/scroll-box.css (a game imports it)
  * Source:         seasonal-bingo-royale apps/web/src/components/ScrollBox.tsx at 829864a, with the
  *                 class, the described-by note and a `ref` of the caller's.
  */

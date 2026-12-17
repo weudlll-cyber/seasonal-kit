@@ -7,6 +7,15 @@ applies it.
 
 ## [Unreleased]
 
+## [0.65.1] - 2026-12-17
+
+A game adopts this version in place of v0.65.0 (docs/DELIVERY.md "v0.65.1 for the games").
+
+### Changed
+
+- The fold of a docked screen cuts a part's first row, instead of moving above its heading, where moving
+  would leave more than a sixth of the view blank and the heading is whole (K195).
+
 ## [0.65.0] - 2026-12-17
 
 A game adopts this version in place of v0.64.6 (docs/DELIVERY.md "v0.65.0 for the games"). It can alter
@@ -4109,7 +4118,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.65.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.65.1...HEAD
+[0.65.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.65.0...v0.65.1
 [0.65.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.6...v0.65.0
 [0.64.6]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.5...v0.64.6
 [0.64.5]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.4...v0.64.5

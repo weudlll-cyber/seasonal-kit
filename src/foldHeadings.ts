@@ -4,8 +4,9 @@
  *
  * Responsibility: `watchFold(box)`, on a box that scrolls as a whole (the docked screen's content): where the
  *                 box's foot would cut a part between its heading and the end of its first row, the strip of
- *                 "More below" reaches up to where the part starts, so the part waits below the fold. The box
- *                 keeps its size. It looks again after a resize, new content, a fit and a scroll that came to
+ *                 "More below" reaches up to where the part starts, so the part waits below the fold. Where
+ *                 that would leave more than a sixth of the view blank and the heading is whole, the first row is
+ *                 cut instead (v0.65.1). The box keeps its size. It looks again after a resize, new content, a fit and a scroll that came to
  *                 rest. A part more than half the view high is left to be scrolled through. The returned
  *                 function stops it and takes the strip back.
  * Depends on:     ./refit, ./wholeRowsRoom, ./wholeRowsWatch
@@ -20,7 +21,7 @@ const HEADING = 'h1, h2, h3, h4, h5, h6';
 const ROW = 'li, tbody tr, [role="row"], [data-sk-row]';
 
 // What of a part has to show together: from where it starts to the end of its first row.
-function spanOf(box: HTMLElement, heading: Element): { top: number; bottom: number } {
+function spanOf(box: HTMLElement, heading: Element): { top: number; head: number; bottom: number } {
   // The part starts with the outermost element the heading opens.
   let start = heading;
   while (start.parentElement !== null && start.parentElement !== box) {
@@ -28,7 +29,11 @@ function spanOf(box: HTMLElement, heading: Element): { top: number; bottom: numb
     start = start.parentElement;
   }
   const first = heading.parentElement?.querySelector(ROW) ?? heading.nextElementSibling ?? heading;
-  return { top: start.getBoundingClientRect().top, bottom: first.getBoundingClientRect().bottom };
+  return {
+    top: start.getBoundingClientRect().top,
+    head: heading.getBoundingClientRect().bottom,
+    bottom: first.getBoundingClientRect().bottom,
+  };
 }
 
 // How far above its own foot the box has to end so that no part is cut there.
@@ -42,7 +47,10 @@ function foldCut(box: HTMLElement): number {
   // From the last part up: a fold moved above one part may cut the one before.
   for (const span of spans.reverse()) {
     if (span.top >= fold - 0.5 || span.bottom <= fold + 0.5) continue;
-    if (span.top > top && foot - span.top <= (foot - top) / 2) fold = span.top;
+    const blank = foot - span.top;
+    // A whole heading is not cut: a wide blank band is worse than its first row cut (v0.65.1).
+    if (span.head <= fold + 0.5 && blank > (foot - top) / 6) continue;
+    if (span.top > top && blank <= (foot - top) / 2) fold = span.top;
   }
   return foot - fold;
 }

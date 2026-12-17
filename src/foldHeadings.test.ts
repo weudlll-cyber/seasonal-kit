@@ -53,6 +53,20 @@ describe('watchFold', () => {
     expect(box.style.borderBottomWidth).toBe('20px');
   });
 
+  it('cuts the first row where the heading is whole and a sixth of the view would stay blank', () => {
+    // 50 of 220 px blank: the heading ends above the foot (175) or is cut itself (210).
+    for (const [head, strip] of [
+      [175, '20px'],
+      [210, '70px'],
+    ] as const) {
+      const box = boxOf(150, 230);
+      (box.querySelector('h2') as HTMLElement).getBoundingClientRect = () => rect(150, head);
+      const stop = watchFold(box);
+      expect(box.style.borderBottomWidth).toBe(strip);
+      stop();
+    }
+  });
+
   it('leaves a part that shows its first row, a high part and a box that does not scroll', () => {
     for (const box of [boxOf(100, 150), boxOf(80, 300), boxOf(180, 230, 200, false)]) {
       watchFold(box)();

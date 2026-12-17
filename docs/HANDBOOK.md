@@ -324,7 +324,7 @@ permissions:
   contents: read
 jobs:
   play:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.65.0
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.65.1
     # with:
     #   start: docker compose up -d db
     #   env: |
@@ -446,7 +446,7 @@ questions. A per-file line table only for files that grew by more than 30 lines 
 ```yaml
 jobs:
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.65.0
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.65.1
     # with: not-docs: '^docs/rules/.*$'  # Markdown under docs/ that the app or a test reads
   verify: # and every other full job
     needs: changes
@@ -639,7 +639,8 @@ It runs on the game's stand-in and its test database like its other browser test
 - **The fold never cuts a part's heading** (since v0.65.0, `src/foldHeadings.ts`): on the docked screen, where
   the screen's foot would fall between a part's heading and the end of its first row (`li`, `tbody tr`,
   `[role=row]`, `[data-sk-row]`, else the element after the heading), the "More below" strip reaches up to where
-  the part starts, and a scroll shows it. A part more than half the screen high is scrolled through. A game
+  the part starts, and a scroll shows it. Where that would leave more than a sixth of the screen blank and the
+  heading is whole, the first row is cut instead (since v0.65.1). A part more than half the screen high is scrolled through. A game
   marks nothing; a part is what a heading opens.
 - **A list box shows whole rows only** (v0.62.0, K173): a box whose content is a list, a table, a grid of cards
   or groups of them takes `<ScrollBox wholeRows>`, or `useWholeRows(ref)` from `@seasonal/kit/react` beside

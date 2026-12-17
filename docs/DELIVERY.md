@@ -1774,3 +1774,10 @@ Bingo's lobby, player, watcher, host console and leaderboard.
 `ignore-scripts=true` installed the kit at that commit; in both, `css/fit.css` and the compiled new modules
 are there and a strict `tsc` accepts `useLeastRows`, `useWholeItems`, `useOwnPin` and `ScrollBox` from
 `@seasonal/kit/react`.
+
+## v0.65.1 for the games (2026-12-17, K195)
+
+**Something visible changes**, on docked screens only: where v0.65.0 left a wide blank band above "More below"
+(more than a sixth of the view) because the fold stood above a part's heading, the heading now shows with its
+first row cut under it. Screens to look at: every docked screen with a list under a heading, on a phone above
+all (Mini Games' waiting room). Adopt it in place of v0.65.0; nothing to change in a game.

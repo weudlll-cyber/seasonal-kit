@@ -6,7 +6,8 @@
  *                 kit's `ScrollBox`: rows of one height (`#even`), rows of one and two lines (`#mixed`), a grid
  *                 of cards (`#cards`), groups under headings (`#grouped`) and a table with a sticky head
  *                 (`#table`) and a result panel of a titled table and titled cards (`#panel`). `&column=1`
- *                 shows instead a box of high rows (`#above`) over a line after it (`#after`, v0.64.4). `&whole=0`
+ *                 shows instead a box of high rows (`#above`) over a line after it (`#after`, v0.64.4), and
+ *                 `&column=gaps` a box of four cards a row whose second row misses by 10 px (v0.65.0). `&whole=0`
  *                 leaves the rows as the kit had them before. ./wholeRows.spec.ts reads it. Never shipped.
  * Source:         new in the kit.
  */
@@ -127,10 +128,32 @@ function Column({ whole }: { whole: boolean }): ReactElement {
   );
 }
 
+// Cases' pick-a-case list at 1280x630 (v0.65.0): a second row of cards that misses by 10 px.
+function Gaps({ whole }: { whole: boolean }): ReactElement {
+  return (
+    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <p style={{ margin: 0, height: 40 }}>open a case</p>
+      <Box id="above" whole={whole}>
+        <ul style={{ ...GRID, gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
+          {list(12).map((i) => (
+            <li key={i} style={{ height: 247 }}>
+              case {i}
+            </li>
+          ))}
+        </ul>
+      </Box>
+      <p id="after" style={{ margin: 0, height: 60 }}>
+        the prize legend
+      </p>
+    </div>
+  );
+}
+
 export function WholeRowsScreen(): ReactElement {
   const query = new URLSearchParams(window.location.search);
   const whole = query.get('whole') !== '0';
   const root = useFitScale<HTMLDivElement>('mini-games', 'whole-rows', true);
+  if (query.get('column') === 'gaps') return <Gaps whole={whole} />;
   if (query.has('column')) return <Column whole={whole} />;
   return (
     <div

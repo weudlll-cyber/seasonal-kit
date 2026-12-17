@@ -7,6 +7,12 @@ applies it.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A list box cut to whole rows left its room blank** elsewhere (since v0.64.4: at the end of the column,
+  about 100 px in Cases at 1280x630): a row that misses by little gets it from the gaps and paddings around the
+  list, else the shown rows take the room.
+
 ## [0.64.6] - 2026-12-17
 
 A game adopts this version in place of v0.64.5 (docs/DELIVERY.md "v0.64.6 for the games").

@@ -51,7 +51,7 @@ function count(box, options) {
     const write = () => {
         if (line === undefined)
             return;
-        const text = (line.getAttribute(LINE) ?? '').replace('{n}', String(hidden));
+        const text = String(line.getAttribute(LINE)).replace('{n}', String(hidden));
         if (line.textContent !== text)
             line.textContent = text;
         show(line, true);

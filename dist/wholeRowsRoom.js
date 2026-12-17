@@ -68,8 +68,6 @@ function closePaddings(box) {
 // a box that stopped would take everything back and scroll again, without end.
 function squeeze(box, look) {
     const first = split(look());
-    if (first.next === undefined)
-        return false;
     const wanted = first.shown.length;
     const fits = () => split(look()).shown.length > wanted && box.scrollHeight > box.clientHeight + 1;
     closeGaps(box, look());

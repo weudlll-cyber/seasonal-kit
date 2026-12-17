@@ -60,3 +60,42 @@ describe('watchFold', () => {
     }
   });
 });
+
+describe('watchFold in other layouts', () => {
+  it('does nothing without a ResizeObserver', () => {
+    vi.stubGlobal('ResizeObserver', undefined);
+    const box = boxOf(180, 230);
+    watchFold(box)();
+    expect(box.style.borderBottomWidth).toBe('20px');
+  });
+
+  it('takes a heading that is not the first of its part, and one without a row after it', () => {
+    document.body.innerHTML = '<div id="box"><div><p></p><h2>end</h2></div></div>';
+    const box = document.getElementById('box') as HTMLElement;
+    box.dataset['skScrolls'] = 'true';
+    box.style.borderBottom = '20px solid';
+    box.getBoundingClientRect = () => rect(0, 220);
+    (box.querySelector('h2') as HTMLElement).getBoundingClientRect = () => rect(190, 215);
+    const stop = watchFold(box);
+    expect(box.style.borderBottomWidth).toBe('30px');
+    stop();
+  });
+});
+
+describe('watchFold after new content', () => {
+  it('looks again once in the next frame', async () => {
+    const due: Array<() => void> = [];
+    vi.stubGlobal('requestAnimationFrame', (run: () => void) => due.push(run));
+    vi.stubGlobal('cancelAnimationFrame', () => undefined);
+    const box = boxOf(180, 230);
+    const stop = watchFold(box);
+    box.append(document.createElement('p'));
+    await Promise.resolve();
+    box.append(document.createElement('p'));
+    await Promise.resolve();
+    expect(due).toHaveLength(1);
+    for (const run of due) run();
+    expect(box.style.borderBottomWidth).toBe('40px');
+    stop();
+  });
+});

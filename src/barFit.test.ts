@@ -10,7 +10,7 @@
  * Depends on:     vitest, jsdom
  * Source:         new in the kit.
  */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { watchBar } from './barFit.js';
 
@@ -58,5 +58,45 @@ describe('watchBar', () => {
     const stop = watchBar(bar);
     expect(bar.hasAttribute('data-sk-compact')).toBe(false);
     stop();
+  });
+});
+
+describe('watchBar on new content', () => {
+  it('looks again in the next frame, and without a ResizeObserver', async () => {
+    vi.stubGlobal('requestAnimationFrame', (run: () => void) => {
+      run();
+      return 0;
+    });
+    vi.stubGlobal('ResizeObserver', undefined);
+    let top = 0;
+    const bar = barOf(() => [0, 0, top]);
+    const stop = watchBar(bar);
+    top = 52;
+    bar.firstElementChild?.append('new');
+    await Promise.resolve();
+    window.dispatchEvent(new Event('resize'));
+    expect(bar.hasAttribute('data-sk-compact')).toBe(false);
+    expect(foot()).toBe('56px');
+    stop();
+    vi.unstubAllGlobals();
+  });
+});
+
+describe('watchBar with a ResizeObserver', () => {
+  it('watches the bar with it', () => {
+    const watched: Element[] = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe(element: Element): void {
+          watched.push(element);
+        }
+        disconnect(): void {}
+      },
+    );
+    const bar = barOf(() => [0, 0, 0]);
+    watchBar(bar)();
+    expect(watched).toEqual([bar]);
+    vi.unstubAllGlobals();
   });
 });

@@ -53,7 +53,7 @@ function count(box: HTMLElement, options: WholeItemsOptions): void {
   let hidden = 0;
   const write = (): void => {
     if (line === undefined) return;
-    const text = (line.getAttribute(LINE) ?? '').replace('{n}', String(hidden));
+    const text = String(line.getAttribute(LINE)).replace('{n}', String(hidden));
     if (line.textContent !== text) line.textContent = text;
     show(line, true);
   };

@@ -9,7 +9,7 @@
  * Depends on:     vitest, jsdom
  * Source:         new in the kit.
  */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { watchWholeItems } from './wholeItems.js';
 
@@ -83,5 +83,66 @@ describe('watchWholeItems', () => {
     const stop = watchWholeItems(box);
     expect(shown()).toEqual(['0', '1', '2']);
     stop();
+  });
+});
+
+describe('watchWholeItems in other boxes', () => {
+  it('shows all in a box with no height and no line limit, and counts without a count line', () => {
+    const open = boxOf({ height: 0 });
+    watchWholeItems(open.box)();
+    expect(open.shown()).toHaveLength(6);
+    const { box, shown } = boxOf({});
+    box.lastElementChild?.remove();
+    const stop = watchWholeItems(box);
+    expect(shown()).toEqual(['0', '1', '2']);
+    stop();
+  });
+
+  it('counts again when items arrive or go, and after a resize', async () => {
+    const sized: Array<() => void> = [];
+    vi.stubGlobal('requestAnimationFrame', (run: () => void) => {
+      run();
+      return 0;
+    });
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private readonly heard: () => void) {
+          sized.push(heard);
+        }
+        observe(): void {}
+        disconnect(): void {}
+      },
+    );
+    const { box, shown } = boxOf({});
+    const stop = watchWholeItems(box);
+    box.firstElementChild?.remove();
+    await Promise.resolve();
+    expect(shown().at(-1)).toBe('and 3 more');
+    for (const heard of sized) heard();
+    expect(shown().at(-1)).toBe('and 3 more');
+    stop();
+    vi.unstubAllGlobals();
+  });
+});
+
+describe('watchWholeItems with a drawing among the items', () => {
+  it('leaves it as it is and writes an empty line where the attribute says nothing', () => {
+    const { box } = boxOf({});
+    box.lastElementChild?.setAttribute('data-sk-more-line', '');
+    box.prepend(document.createElementNS('http://www.w3.org/2000/svg', 'svg'));
+    const stop = watchWholeItems(box);
+    expect(box.lastElementChild?.textContent).toBe('');
+    stop();
+  });
+});
+
+describe('watchWholeItems without a ResizeObserver', () => {
+  it('counts once', () => {
+    vi.stubGlobal('ResizeObserver', undefined);
+    const { box, shown } = boxOf({});
+    watchWholeItems(box)();
+    expect(shown()).toHaveLength(6);
+    vi.unstubAllGlobals();
   });
 });

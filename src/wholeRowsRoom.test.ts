@@ -115,3 +115,53 @@ describe('takeBack and liftRoom', () => {
     expect([outer.style.rowGap, list.style.rowGap]).toEqual(['8px', '8px']);
   });
 });
+
+describe('giveRoom with a table', () => {
+  it('grows table rows by their height, heads left out', () => {
+    document.body.innerHTML =
+      '<div id="box"><table><thead><tr></tr></thead><tbody><tr></tr><tr></tr></tbody></table></div>';
+    const box = document.getElementById('box') as HTMLElement;
+    const rows = [...box.querySelectorAll('tr')];
+    giveRoom(box, () => ({
+      height: 110,
+      pinBottom: 0,
+      sticky: false,
+      rows: rows.map((element, i) => ({
+        element,
+        top: i * 40,
+        bottom: i * 40 + 40,
+        head: i === 0,
+        block: false,
+      })),
+    }));
+    expect(rows.map((row) => row.style.height)).toEqual(['', '70px', '70px']);
+    takeBack(box);
+  });
+});
+
+describe('giveRoom around parts that take no style', () => {
+  it('passes by a box without a parent, a drawing beside it and a drawn row', () => {
+    const box = document.createElement('div');
+    const drawn = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const rows = [drawn, drawn];
+    const look = (): Look => ({
+      height: 75,
+      pinBottom: 0,
+      sticky: false,
+      rows: rows.map((element, i) => ({
+        element,
+        top: i * 40,
+        bottom: i * 40 + 40,
+        head: false,
+        block: false,
+      })),
+    });
+    giveRoom(box, look);
+    document.body.append(box.cloneNode());
+    const beside = document.createElement('div');
+    beside.append(box, drawn);
+    giveRoom(box, look);
+    expect(box.getAttribute('style')).toBeNull();
+    expect(drawn.getAttribute('style')).toBeNull();
+  });
+});

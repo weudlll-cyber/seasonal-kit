@@ -95,3 +95,51 @@ describe('watchLeastRows', () => {
     stop();
   });
 });
+
+describe('watchLeastRows after a change', () => {
+  it('measures again in the next frame, and does nothing without a ResizeObserver', async () => {
+    vi.stubGlobal('requestAnimationFrame', (run: () => void) => {
+      run();
+      return 0;
+    });
+    const { part, box } = panelOf([0, 34, 68]);
+    const stop = watchLeastRows(part, 2);
+    expect(part.style.minHeight).toBe('130px');
+    box.querySelector('li')?.remove();
+    await Promise.resolve();
+    expect(part.style.minHeight).toBe('142px');
+    stop();
+    vi.stubGlobal('ResizeObserver', undefined);
+    watchLeastRows(part, 2)();
+    expect(part.style.minHeight).toBe('0px');
+  });
+});
+
+describe('watchLeastRows on a part without a scroll box', () => {
+  it('takes the part itself, without a strip', () => {
+    document.body.innerHTML = '<section><ul><li></li><li></li><li></li></ul></section>';
+    const part = document.querySelector('section') as HTMLElement;
+    part.querySelectorAll('li').forEach((row, i) => {
+      row.getBoundingClientRect = () => new DOMRect(0, i * 30, 100, 30);
+    });
+    const stop = watchLeastRows(part, 2);
+    expect(part.style.minHeight).toBe('60px');
+    stop();
+  });
+});
+
+describe('watchLeastRows on several changes', () => {
+  it('measures once in the next frame', async () => {
+    const due: Array<() => void> = [];
+    vi.stubGlobal('requestAnimationFrame', (run: () => void) => due.push(run));
+    vi.stubGlobal('cancelAnimationFrame', () => undefined);
+    const { part, box } = panelOf([0, 34, 68]);
+    const stop = watchLeastRows(part, 2);
+    for (let i = 0; i < 2; i += 1) {
+      box.querySelector('li')?.append('x');
+      await Promise.resolve();
+    }
+    expect(due).toHaveLength(1);
+    stop();
+  });
+});

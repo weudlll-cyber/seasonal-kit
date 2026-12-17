@@ -80,3 +80,18 @@ describe('watchOwnPin', () => {
     expect(box.hasAttribute('data-sk-own-seen')).toBe(false);
   });
 });
+
+describe('watchOwnPin without a ResizeObserver', () => {
+  it('still answers, once for several changes in a frame', () => {
+    vi.stubGlobal('ResizeObserver', undefined);
+    const due: Array<() => void> = [];
+    vi.stubGlobal('requestAnimationFrame', (run: () => void) => due.push(run));
+    vi.stubGlobal('cancelAnimationFrame', () => undefined);
+    const { box } = boxOf();
+    const stop = watchOwnPin(box);
+    box.dispatchEvent(new Event('scroll'));
+    box.dispatchEvent(new Event('scroll'));
+    expect(due).toHaveLength(1);
+    stop();
+  });
+});

@@ -26,6 +26,8 @@ export default defineConfig(
       'dist/',
       'coverage/',
       'showcase/dist/',
+      // A tool's own checkouts of this repository: not this tree's source.
+      '.claude/worktrees/',
       'test-results/',
       'playwright-report/',
       // dependency-cruiser's rule files (CommonJS, outside the TypeScript project): Prettier checks

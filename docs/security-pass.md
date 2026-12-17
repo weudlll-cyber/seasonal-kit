@@ -63,6 +63,19 @@ fails if it breaks:
 
 ## Passes
 
+### 2026-12-17 — before v0.65.0 (branch `fix/v0.65.0`, PR #189)
+
+| Scan                         | Tool and command                                  | Result                                             |
+| ---------------------------- | ------------------------------------------------- | -------------------------------------------------- |
+| Secrets in the whole history | gitleaks in the pre-commit hook and CI            | No leaks.                                          |
+| Dependencies                 | osv-scanner (CI), `pnpm audit --audit-level high` | No dependency was added; no known vulnerabilities. |
+| Code                         | CodeQL (javascript-typescript)                    | `analyze` green on the pull request.               |
+| The changes                  | review of the diff by the author                  | No finding; the points read are below.             |
+
+**Read:** the new parts write inline styles with numbers the kit measured, fixed `data-sk-…` marks and
+`--sk-bar-bottom` in px; the count line's text is the game's own template with a number put in, written as
+`textContent`. Nothing from a game or a member reaches markup or a rule's text.
+
 ### 2026-12-15 — before v0.64.2 (branch `fix/v0.64.2`)
 
 | Scan                         | Tool and command                                  | Result                                             |

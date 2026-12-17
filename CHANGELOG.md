@@ -7,11 +7,16 @@ applies it.
 
 ## [Unreleased]
 
+## [0.65.0] - 2026-12-17
+
+A game adopts this version in place of v0.64.6 (docs/DELIVERY.md "v0.65.0 for the games"). It can alter
+screens.
+
 ### Fixed
 
 - **A list box cut to whole rows left its room blank** elsewhere (since v0.64.4: at the end of the column,
   about 100 px in Cases at 1280x630): a row that misses by little gets it from the gaps and paddings around the
-  list, else the shown rows take the room.
+  list and of the frames around it, else the shown rows take the room.
 - **The fold cut a part's heading** on the docked screen (Cases' "All cases" at 1279x663): the part now waits
   below the "More below" strip.
 - **A screen could stay smaller than it needs** after a change that moved the tighter side from width to
@@ -4104,7 +4109,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.5...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.65.0...HEAD
+[0.65.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.6...v0.65.0
 [0.64.6]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.5...v0.64.6
 [0.64.5]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.4...v0.64.5
 [0.64.4]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.3...v0.64.4

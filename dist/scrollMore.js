@@ -67,6 +67,14 @@ export const stripWhenScrolling = (box) => box.classList.contains('sk-scroll-box
 // container's clip reaches them: they are drawn only while the edge is in view. Fine steps, so a clip that moves a
 // few pixels is heard (1 px of rounding is not a cut).
 function watchEdge(box) {
+    // The page itself (a screen fitted on it): its edge is the window's, which is always in view (since
+    // v0.65.0, BACKLOG 150; up to v0.64.6 the page counted as cut and drew no words).
+    if (box === box.ownerDocument.documentElement) {
+        box.dataset['skEdge'] = 'seen';
+        return () => {
+            delete box.dataset['skEdge'];
+        };
+    }
     if (typeof IntersectionObserver === 'undefined')
         return () => undefined;
     const threshold = Array.from({ length: 201 }, (_, i) => i / 200);
@@ -110,6 +118,8 @@ function observeContent(watch, box, deep) {
                 watch.observe(inner, outer);
     }
 }
+// Where a box's own scroll is heard: the page's on the document.
+const scrollOf = (box) => box === box.ownerDocument.documentElement ? box.ownerDocument : box;
 // `deep`: the children's children are followed too (since v0.64.0), for a box whose child keeps
 // its size while the content in it grows (the docked screen's content box).
 export function watchMore(box, onChange, deep = false) {
@@ -154,7 +164,7 @@ export function watchMore(box, onChange, deep = false) {
         mark(false);
         markScrolling(box);
     };
-    box.addEventListener('scroll', onScroll, { passive: true });
+    scrollOf(box).addEventListener('scroll', onScroll, { passive: true });
     mark(false);
     const stopEdge = watchEdge(box);
     const stopRefit = afterFit(box, mark.bind(null, false));
@@ -164,7 +174,7 @@ export function watchMore(box, onChange, deep = false) {
         stopEdge();
         arrivals.disconnect();
         watch.disconnect();
-        box.removeEventListener('scroll', onScroll);
+        scrollOf(box).removeEventListener('scroll', onScroll);
         clearScrolling(box);
         delete box.dataset['skMore'];
         delete box.dataset['skScrolls'];

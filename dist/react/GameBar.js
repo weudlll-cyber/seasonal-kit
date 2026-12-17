@@ -1,4 +1,34 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+/**
+ * @file   src/react/GameBar.tsx
+ * @brief  The slim game bar during a round, in place of the app header (focus mode), and its
+ *         line icons.
+ *
+ * Responsibility: one row, at most 44 px on a desktop (../../css/bar.css):
+ *                 the way back to the website, if the game passes `back` (./BackLink, reused;
+ *                 arrow and words on a desktop, the arrow alone on a phone with the words as its
+ *                 name; since v0.12.0), the game's lead part (its season pill), its facts ("Shared"; a desktop-only
+ *                 fact is read out on a phone), the time ("9:50 left"; a phone shows "9:50" and
+ *                 reads " left" out), then the buttons of the panels on demand (./usePanels).
+ *                 Each button has its icon and words: a desktop shows both, a phone shows the
+ *                 icon and reads the words out. A button may name the panel it opens (`controls`,
+ *                 its `aria-controls`, since v0.20.0). A button may carry an unread count, never the
+ *                 only sign ("3 unread"). The full-screen toggle shows only where the browser
+ *                 offers it (./useFullscreen). A toggle (the sound, since v0.11.0) switches a
+ *                 setting in place, `aria-pressed` saying whether it is on. A press button
+ *                 (`presses`, since v0.13.0, e.g. "Applaud") only sends a press: no panel, no
+ *                 state, the same button and icon parts. Which buttons there
+ *                 are (chat, players, host, prefs since v0.12.0) is the game's: a game without a chat passes no chat
+ *                 button; the chat button's unread count comes from the dock's `onUnread`
+ *                 (./ChatDock, since v0.11.0). `buttonClassName`
+ *                 lets a game keep its own button look (Mini Games: `smg-btn`).
+ * Source:         seasonal-mini-games apps/web/src/round/FocusBar.tsx and FocusIcons.tsx at
+ *                 866df03 (its season pill, mode, `barTime` and panel ids stay in the game);
+ *                 Bingo has no game bar (a43209a). Built on ./usePanels, ./useFullscreen.
+ * Spec:           Mini Games DECISIONS O46, O47, T141
+ */
+import { useLayoutEffect, useRef } from 'react';
+import { watchBar } from '../barFit.js';
 import { BackLink } from './BackLink.js';
 import { barButtonClass } from './barButtonClass.js';
 import { useViewMarks } from './dockSight.js';
@@ -55,5 +85,8 @@ function FullscreenButton(p) {
 export function GameBar(p) {
     useViewMarks();
     const className = barButtonClass(p.buttonClassName);
-    return (_jsxs("header", { className: "sk-game-bar", "data-testid": "game-bar", children: [p.back === undefined ? null : _jsx(BackLink, { ...p.back }), p.lead, (p.facts ?? []).map((fact, i) => (_jsx("span", { className: fact.desktopOnly === true ? 'sk-bar-fact sk-bar-desktop' : 'sk-bar-fact', children: fact.text }, String(i)))), p.time === null ? null : (_jsxs("span", { className: "sk-bar-fact sk-bar-time", "data-testid": "bar-time", children: [p.time.text, p.time.left ? _jsx("span", { className: "sk-bar-desktop", children: " left" }) : null] })), _jsxs("span", { className: "sk-bar-actions", children: [(p.toggles ?? []).map((toggle) => (_jsx(ToggleButton, { toggle: toggle, className: className }, toggle.id))), (p.presses ?? []).map((press) => (_jsx(PressButton, { press: press, className: className }, press.id))), p.actions.map((action) => (_jsx(BarButton, { action: action, panels: p.panels, className: className }, action.id))), p.fullscreen?.supported === true ? (_jsx(FullscreenButton, { fullscreen: p.fullscreen, className: className })) : null] })] }));
+    // Its foot for a game's sheets, and one row where the words are too many (since v0.65.0, ../barFit).
+    const bar = useRef(null);
+    useLayoutEffect(() => (bar.current === null ? undefined : watchBar(bar.current)), []);
+    return (_jsxs("header", { ref: bar, className: "sk-game-bar", "data-testid": "game-bar", children: [p.back === undefined ? null : _jsx(BackLink, { ...p.back }), p.lead, (p.facts ?? []).map((fact, i) => (_jsx("span", { className: fact.desktopOnly === true ? 'sk-bar-fact sk-bar-desktop' : 'sk-bar-fact', children: fact.text }, String(i)))), p.time === null ? null : (_jsxs("span", { className: "sk-bar-fact sk-bar-time", "data-testid": "bar-time", children: [p.time.text, p.time.left ? _jsx("span", { className: "sk-bar-desktop", children: " left" }) : null] })), _jsxs("span", { className: "sk-bar-actions", children: [(p.toggles ?? []).map((toggle) => (_jsx(ToggleButton, { toggle: toggle, className: className }, toggle.id))), (p.presses ?? []).map((press) => (_jsx(PressButton, { press: press, className: className }, press.id))), p.actions.map((action) => (_jsx(BarButton, { action: action, panels: p.panels, className: className }, action.id))), p.fullscreen?.supported === true ? (_jsx(FullscreenButton, { fullscreen: p.fullscreen, className: className })) : null] })] }));
 }

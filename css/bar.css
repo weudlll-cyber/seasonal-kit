@@ -141,7 +141,8 @@
 }
 
 :where(html[data-sk-view='phone']) .sk-bar-desktop,
-:where(html[data-sk-view='phone']) .sk-bar-label {
+:where(html[data-sk-view='phone']) .sk-bar-label,
+.sk-game-bar[data-sk-compact] .sk-bar-label {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -154,7 +155,8 @@
   gap: 0.25rem;
 }
 
-:where(html[data-sk-view='phone']) .sk-bar-button {
+:where(html[data-sk-view='phone']) .sk-bar-button,
+.sk-game-bar[data-sk-compact] .sk-bar-button {
   justify-content: center;
   width: var(--sk-hit-target);
   min-width: var(--sk-hit-target);

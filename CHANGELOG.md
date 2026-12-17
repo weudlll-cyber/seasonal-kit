@@ -16,6 +16,14 @@ applies it.
   below the "More below" strip.
 - **A screen could stay smaller than it needs** after a change that moved the tighter side from width to
   height or back (a margin going): the last fitting's size now counts only where the same side decides.
+- **A screen fitted on the page itself showed no "More below"** (BACKLOG 150).
+- **A result's "more" part kept little room** at a 32 px root on a 320 px window (BACKLOG 163).
+
+### Added
+
+- The game bar publishes its foot as `--sk-bar-bottom` on `<html>`, for a sheet's height below it
+  (BACKLOG 151).
+- A game bar whose parts would wrap shows its buttons' icons alone where that keeps one row (BACKLOG 152).
 
 ## [0.64.6] - 2026-12-17
 

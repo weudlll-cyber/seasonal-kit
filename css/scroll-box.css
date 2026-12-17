@@ -82,3 +82,13 @@
   font-size: var(--sk-font-size-small);
   line-height: 1;
 }
+
+/* The page itself (a screen fitted on it, BACKLOG 150): its foot is the window's, so the words stand there,
+   on the page's ground, as its bottom border is far below. */
+:root.sk-scroll-box[data-sk-more='true']::after {
+  content: '↓ More below' / '';
+  position: fixed;
+  inset: auto 0 0;
+  width: auto;
+  background: var(--sk-color-background);
+}

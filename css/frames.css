@@ -194,6 +194,14 @@
   padding: var(--sk-space-2) var(--sk-space-3);
 }
 
+/* A result too narrow for its own padding (a 320 px window at a 32 px root, BACKLOG 163): the padding
+   stops growing with the root font, so the list keeps the card's width. */
+@container sk-result (max-width: 16rem) {
+  .sk-result-more {
+    padding: min(var(--sk-space-2), 8px) min(var(--sk-space-1), 8px);
+  }
+}
+
 /* A desktop: the reveal on the left at the part's full height, the placings on its right, the
    proof beside the headline. */
 :where(html[data-sk-two-columns]) .sk-result-first {

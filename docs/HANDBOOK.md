@@ -602,6 +602,10 @@ It runs on the game's stand-in and its test database like its other browser test
   bottom border (`border-bottom-width`, or `--sk-scroll-fade-height`), never the words' box.
   The probe's `signOverlaps`, `signJumps` and `signWords` (0 each) check
   content under the strip, a box whose height depends on it, and words outside the strip or outside what shows of the box.
+- **The game bar tells the page where it ends, and keeps one row** (since v0.65.0, `src/barFit.ts`): a game's
+  sheet under the bar takes `calc(var(--sk-visible-height, 100dvh) - var(--sk-bar-bottom, 0px))` as its most
+  height, never a number of its own. Where the bar's parts would stand on two rows, its buttons show their
+  icons alone (their words still read out) if that makes one row; a game sets nothing.
 - **The fold never cuts a part's heading** (since v0.65.0, `src/foldHeadings.ts`): on the docked screen, where
   the screen's foot would fall between a part's heading and the end of its first row (`li`, `tbody tr`,
   `[role=row]`, `[data-sk-row]`, else the element after the heading), the "More below" strip reaches up to where

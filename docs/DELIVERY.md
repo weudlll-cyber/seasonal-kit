@@ -1769,3 +1769,8 @@ A game that needs something the kit lacks reports it before building it (K194).
 tarball, the screens were pictured at 1280 x 630 and 1279 x 663 (150 %) and 390 x 844: Cases' show from
 registration to result (48 pictures), Mini Games' lobby, quick test, waiting room, one round and its result,
 Bingo's lobby, player, watcher, host console and leaderboard.
+
+**Delivery proof** (before the merge, commit `0969651`): a pnpm and an npm consumer with
+`ignore-scripts=true` installed the kit at that commit; in both, `css/fit.css` and the compiled new modules
+are there and a strict `tsc` accepts `useLeastRows`, `useWholeItems`, `useOwnPin` and `ScrollBox` from
+`@seasonal/kit/react`.

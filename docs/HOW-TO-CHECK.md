@@ -295,6 +295,14 @@ test -c e2e/playwright.config.ts <name> --project=chromium --no-deps`. About 3 m
 the result. The recap cards rotate and all stand in the page: step with `interlude-next` until the card you want
 is visible. Windows reserves some port ranges (55432 was refused): take 45432.
 
+**A part a game adopts, tried in Cases and Mini Games** (verified 2026-12-17): Cases' stage comes from
+`e2e/ownerScreens.spec.ts` (`SK_SCREENS=stage-player`, about 1 min; no database). Always give
+`--global-timeout=420000`: a page whose main thread loops never fails by itself. For Mind Games' table: a
+scratch spec with `mindQuickTest`, `startRound` and `roundOpen` (`e2e/mindGames.ts`, `e2e/play.ts`), a
+PostgreSQL of your own on 45432, `SMG_DEV_POSTGRES_PORT` and an emptied `startDevPostgres`. A stopped run
+leaves four servers on the game's test ports: find them with `Get-NetTCPConnection`, check their command
+line names your clone, and stop those ids.
+
 **Specs run under the website's policy** (v0.64.6): take `test` and `expect` from `./csp.js`, not from
 `@playwright/test`. A failure "no violation of the website policy" whose line is a `__spec__` page or names
 no file is a style the spec itself writes (`setAttribute('style')`, `innerHTML` with `style=`): write it

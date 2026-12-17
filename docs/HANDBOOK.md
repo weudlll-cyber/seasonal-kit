@@ -324,7 +324,7 @@ permissions:
   contents: read
 jobs:
   play:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.65.2
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.66.0
     # with:
     #   start: docker compose up -d db
     #   env: |
@@ -455,7 +455,7 @@ questions. A per-file line table only for files that grew by more than 30 lines 
 ```yaml
 jobs:
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.65.2
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.66.0
     # with: not-docs: '^docs/rules/.*$'  # Markdown under docs/ that the app or a test reads
   verify: # and every other full job
     needs: changes
@@ -637,6 +637,21 @@ It runs on the game's stand-in and its test database like its other browser test
   `data-sk-own` keeps the viewer's item in sight. Where the game knows of more than it renders (a server that
   names only some), the box carries `data-sk-more-rest="4"`: they count into `{n}`, and the line shows even
   where every item fits (since v0.65.2). A game writes no counter of its own.
+- **A game's own drawing takes its box from the kit** (since v0.66.0, `src/drawingBox.ts`, K197): where a game
+  plans a stage, a ring of seats or a board from the room it has, `const { ref, box } = useDrawingBox({ least })`
+  from `@seasonal/kit/react`, `ref` on the element the drawing fills. `box` is its `width` and `height` inside the
+  border, the screen's scale `fit` and the `least` height at that scale; it is null until measured and is new on
+  each change, rendered before the next paint. The game writes no size observer and reads no `--fit` for it.
+  - The element's size is contained (`data-sk-draw`, `css/fit.css`): **what is drawn in it gives it no size.** It
+    takes what its flex column leaves, or the place the game's own CSS gives it. Its width must come from around
+    it (a stretched column, not an `auto` grid column).
+  - `least` is the height at a scale of 1, a number or a function of the width; the kit scales it with `--fit`
+    and the fit counts it. A game whose height is for the current scale divides by `box.fit`. A least that reads
+    what the game shows is wrapped in `useCallback`. A least that follows the fit's answer is heard three times
+    at most in a row, as the fit's own echo.
+  - What reaches past the box shows; a game that wants it cut says `overflow: clip`. No scrollbar room is kept
+    for it: a game whose least follows the width reserves that where its scrollbar takes any.
+  - A part that takes its height from its content is no drawing box (a row of figures, a list).
 - **The page around a docked screen is the kit's** (since v0.65.0, `css/dock.css`): a game marks the box that
   holds its header and its docked screen `sk-docked-page` (its `#root`, or its shell) and writes no height of
   its own: the box is the visible height, the header keeps its own, the docked screen takes the rest however

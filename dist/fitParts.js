@@ -59,7 +59,11 @@ const UNSTRETCH = [
 // since v0.63.0, BACKLOG 170): only what a layout stretches it with is turned off. Not so a height in %,
 // which is the box's own (a canvas filling it). A browser that cannot say (no `computedStyleMap`,
 // Firefox) measures as before: a % height there must not be taken for the part's own.
+// A drawing box (./drawingBox) keeps its least height too: its size is contained, so without it the
+// measure would take it for nothing.
 const ownHeight = (part) => {
+    if (part.hasAttribute('data-sk-draw'))
+        return true;
     const styles = part
         .computedStyleMap;
     if (part.childNodes.length > 0 || styles === undefined)
@@ -140,7 +144,8 @@ function grows(part) {
         return false;
     if (!(parseFloat(getComputedStyle(part).flexGrow) > 0))
         return false;
-    return !holdsScroller(part);
+    // What scrolls inside a drawing box is contained by it.
+    return part.hasAttribute('data-sk-draw') || !holdsScroller(part);
 }
 // Turns that growth off for a reading of the parts, and returns what puts it back: a part above
 // another one is never at the box's edge, so its growth would count as content and the screen would

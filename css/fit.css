@@ -102,6 +102,20 @@
   height: max-content;
 }
 
+/* The box a game's own drawing fills (since v0.66.0, DECISIONS K197; src/drawingBox.ts): it takes what
+   its column leaves and never less than the least height the game says, scaled with the screen. Its size
+   is contained, so what is drawn in it adds nothing to the screen's height or width: the fit counts the
+   least height alone and a drawing cannot make its own box grow. What reaches past the box shows (a
+   figure at a table's edge); a game that wants it cut says `overflow: clip` itself.
+   No scrollbar room is reserved around it: a game whose least height follows the width keeps that room
+   itself where its scrollbar takes any. */
+[data-sk-draw] {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: calc(var(--sk-draw-least, 0px) * var(--fit, 1));
+  contain: size layout;
+}
+
 /* The moment a screen is fitted (since v0.64.1, DECISIONS K184): `data-sk-fit-scale` is set when the first
    fitting of the root has settled (src/fitSettle.ts), before the screen's first paint, and stays. An
    animation that must not run while the screen is still being sized, an entrance or a draw, is given

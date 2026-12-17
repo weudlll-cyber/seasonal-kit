@@ -47,5 +47,7 @@ export { useScrollTabStop } from './useScrollTabStop.js';
 export { useLeastRows } from './useLeastRows.js';
 export { useOwnPin } from './useOwnPin.js';
 export { useWholeItems } from './useWholeItems.js';
+export { useDrawingBox } from './useDrawingBox.js';
+export type { DrawingBox, DrawingBoxOptions } from '../drawingBox.js';
 export { useWholeRows } from './useWholeRows.js';
 export { OriginChatFrame, WebsiteChatFrame, type OriginChatFrameProps, type WebsiteChatFrameProps, } from './WebsiteChatFrame.js';

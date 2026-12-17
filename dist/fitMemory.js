@@ -39,10 +39,12 @@ export function recall(root, box) {
         return null;
     return {
         scale: last.scale,
-        holds: (used, ceiling) => {
+        holds: ({ used, wide = false }, ceiling) => {
             if (last.scale >= last.ceiling && ceiling > last.ceiling)
                 return false;
-            if (roomOf(box) !== last.room || used < last.used - SAME_PX)
+            if (wide !== last.wide || roomOf(box) !== last.room)
+                return false;
+            if (used < last.used - SAME_PX)
                 return false;
             const now = shapeOf(root);
             return (now.length === last.shape.length &&

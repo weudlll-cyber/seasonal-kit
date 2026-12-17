@@ -151,7 +151,7 @@ function search(probe: Probe, last: Recalled | null, floor: number, ceiling: num
   const { used, room } = first;
   if (fitsIn(first)) {
     // Nothing is smaller than when this scale was the largest: it still is, and nothing is written.
-    if (from >= ceiling || last?.holds(used, ceiling) === true) return Math.min(from, ceiling);
+    if (from >= ceiling || last?.holds(first, ceiling) === true) return Math.min(from, ceiling);
     // A new screen: where its parts grow with the scale, about to fill the room. Nothing to
     // measure (a box not shown) takes the ceiling: 0 of 0 is no number.
     const filling = used > 0 ? (from * room) / used : ceiling;
@@ -204,7 +204,7 @@ export function settle(root: HTMLElement, box: HTMLElement, floor: number, ceili
   markFit(root, box, over);
   // A floor's result is never remembered: the next fitting searches anew (since v0.64.5).
   if (over || atFloor || !changes) forget(root);
-  else keep(root, box, { scale, used: last.used, ceiling });
+  else keep(root, box, { scale, used: last.used, wide: last.wide === true, ceiling });
   announceFit();
   return scale;
 }

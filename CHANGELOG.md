@@ -14,6 +14,8 @@ applies it.
   list, else the shown rows take the room.
 - **The fold cut a part's heading** on the docked screen (Cases' "All cases" at 1279x663): the part now waits
   below the "More below" strip.
+- **A screen could stay smaller than it needs** after a change that moved the tighter side from width to
+  height or back (a margin going): the last fitting's size now counts only where the same side decides.
 
 ## [0.64.6] - 2026-12-17
 

@@ -12,6 +12,8 @@
  * Source:         new in the kit (v0.64.0, DECISIONS K180).
  */
 
+import type { Fitting } from './fitMeasure.js';
+
 // The rounding of a layout in a zoomed or 150 % window: less than this is no smaller.
 const SAME_PX = 0.5;
 
@@ -20,6 +22,8 @@ interface Kept {
   readonly room: string;
   readonly scale: number;
   readonly used: number;
+  // Whether the width was the tighter side, so that `used` is a width (./fitMeasure).
+  readonly wide: boolean;
   readonly ceiling: number;
   readonly shape: readonly number[];
 }
@@ -46,16 +50,18 @@ export function forget(root: HTMLElement): void {
 export function keep(
   root: HTMLElement,
   box: HTMLElement,
-  fitted: Pick<Kept, 'scale' | 'used' | 'ceiling'>,
+  fitted: Pick<Kept, 'scale' | 'used' | 'wide' | 'ceiling'>,
 ): void {
   kept.set(root, { ...fitted, box, room: roomOf(box), shape: shapeOf(root) });
 }
 
 export interface Recalled {
   readonly scale: number;
-  // Whether, with the parts taking `used` pixels now and `ceiling` allowed, it is still the largest:
-  // nothing is smaller than it was, and it was not the ceiling that stopped it below this one.
-  readonly holds: (used: number, ceiling: number) => boolean;
+  // Whether, with the parts taking what `now` measures and `ceiling`
+  // allowed, it is still the largest: the same side decides (since v0.65.0: a width and a height are
+  // no measure of one another), nothing is smaller than it was, and it was not the ceiling that
+  // stopped it below this one.
+  readonly holds: (now: Fitting, ceiling: number) => boolean;
 }
 
 export function recall(root: HTMLElement, box: HTMLElement): Recalled | null {
@@ -64,9 +70,10 @@ export function recall(root: HTMLElement, box: HTMLElement): Recalled | null {
   if (root.style.getPropertyValue('--fit') !== String(last.scale)) return null;
   return {
     scale: last.scale,
-    holds: (used, ceiling) => {
+    holds: ({ used, wide = false }, ceiling) => {
       if (last.scale >= last.ceiling && ceiling > last.ceiling) return false;
-      if (roomOf(box) !== last.room || used < last.used - SAME_PX) return false;
+      if (wide !== last.wide || roomOf(box) !== last.room) return false;
+      if (used < last.used - SAME_PX) return false;
       const now = shapeOf(root);
       return (
         now.length === last.shape.length &&

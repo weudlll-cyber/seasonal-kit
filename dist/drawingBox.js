@@ -1,0 +1,61 @@
+/**
+ * @file   src/drawingBox.ts
+ * @brief  The box a game's own drawing may fill, on a fitted or docked screen (K197).
+ *
+ * Responsibility: `watchDrawingBox(el, { least }, onBox)` marks an element `data-sk-draw` and says its
+ *                 width and height, the screen's scale and the least height it may have at that scale:
+ *                 at once, on each new size (in the next frame, never inside an observer's delivery)
+ *                 and right after each fitting (./refit), and only where one of them changed. The kit's
+ *                 rule (../css/fit.css) contains the element's size, so what the game draws in it adds
+ *                 nothing to the screen: the fit counts the least height alone, and drawing cannot make
+ *                 the box grow. A least height that changed is told to the fit, which looks again.
+ * Used by:        ./react/useDrawingBox
+ * Source:         new in the kit; it replaces what Cases (apps/web/src/stage/useArenaLayout.ts) and
+ *                 Mini Games (packages/ui/src/scene/useBox.ts) measure themselves.
+ */
+import { afterFit, DRAW_EVENT } from './refit.js';
+const LEAST = '--sk-draw-least';
+// Writes the least height at a scale of 1 and, where it is a new one, says so to the fit.
+function setLeast(el, px) {
+    const value = `${String(px)}px`;
+    if (el.style.getPropertyValue(LEAST) === value)
+        return;
+    el.style.setProperty(LEAST, value);
+    el.dispatchEvent(new Event(DRAW_EVENT, { bubbles: true }));
+}
+function read(el, least) {
+    const width = el.clientWidth;
+    const at1 = Math.ceil(typeof least === 'function' ? least(width) : least);
+    setLeast(el, at1);
+    const fit = parseFloat(getComputedStyle(el).getPropertyValue('--fit')) || 1;
+    return { width, height: el.clientHeight, fit, least: Math.round(at1 * fit) };
+}
+export function watchDrawingBox(el, options, onBox) {
+    el.setAttribute('data-sk-draw', '');
+    let said = '';
+    let frame = 0;
+    const look = () => {
+        const box = read(el, options.least ?? 0);
+        const now = [box.width, box.height, box.fit, box.least].join(' ');
+        // An element that is not laid out (no width) has no box to say.
+        if (now === said || box.width <= 0)
+            return;
+        said = now;
+        onBox(box);
+    };
+    // Browsers only; a test's DOM may have no ResizeObserver.
+    const sizes = typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(() => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(look);
+        });
+    sizes?.observe(el);
+    const unfit = afterFit(el, look);
+    look();
+    return () => {
+        cancelAnimationFrame(frame);
+        sizes?.disconnect();
+        unfit();
+    };
+}

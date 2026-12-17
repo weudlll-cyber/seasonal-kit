@@ -7,6 +7,18 @@ applies it.
 
 ## [Unreleased]
 
+## [0.66.0] - 2026-12-17
+
+A game's own drawing gets its box from the kit (docs/DELIVERY.md "v0.66.0 for the games"). Nothing changes for a
+game that does not use it.
+
+### Added
+
+- `useDrawingBox({ least })` from `@seasonal/kit/react`: the width and height a game's drawing may fill on a
+  fitted or docked screen, the screen's scale and the least height at it, new on each change. The element is
+  marked `data-sk-draw`; its size is contained, so drawing cannot make the box grow.
+- The fit keeps a drawing box's least height, and looks again where a game's least height changes.
+
 ## [0.65.2] - 2026-12-17
 
 Bingo's findings from adopting v0.65.0. A game adopts this version in place of v0.65.1 (docs/DELIVERY.md
@@ -4161,7 +4173,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.65.2...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.66.0...HEAD
+[0.66.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.65.2...v0.66.0
 [0.65.2]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.65.1...v0.65.2
 [0.65.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.65.0...v0.65.1
 [0.65.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.6...v0.65.0

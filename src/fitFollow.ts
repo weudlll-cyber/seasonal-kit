@@ -45,6 +45,9 @@ export interface Follow {
   readonly fit: () => void;
   // A reason from outside to fit in the next frame (a view, font or window notification).
   readonly reason: () => void;
+  // A drawing's least height changed (./drawingBox): what draws may answer the fit, so it is bounded as
+  // the fit's own echo is, and always in the next frame.
+  readonly own: () => void;
   // The box's size may have changed (the ResizeObserver's delivery).
   readonly resized: () => void;
   // The page's content changed (a MutationObserver's delivery): a new size of the box is fitted now.
@@ -91,8 +94,7 @@ export function follow(box: HTMLElement, run: () => void, over: () => number): F
   let outside = false;
   let streak = 0;
   const fit = (): void => {
-    // A reason from outside starts the count of echoes again.
-    if (outside) streak = 0;
+    if (outside) streak = 0; // A reason from outside starts the count of echoes again.
     const asked = outside;
     outside = false;
     fitted.fit(asked);
@@ -107,14 +109,17 @@ export function follow(box: HTMLElement, run: () => void, over: () => number): F
   };
   // A new size of the box, or content that grew in it: `run` says when to fit; the fit's own echoes
   // are bounded.
+  const bounded = (run: () => void): void => {
+    streak = !outside && performance.now() - last.at < OWN_MS ? streak + 1 : 0;
+    if (streak <= MAX_OWN) run();
+  };
   const changed = (run: () => void): void => {
     const now = sizeOf(box);
     const spills = over();
     if (now === last.size && spills <= last.spilled) return;
     last.size = now;
     last.spilled = spills;
-    streak = !outside && performance.now() - last.at < OWN_MS ? streak + 1 : 0;
-    if (streak <= MAX_OWN) run();
+    bounded(run);
   };
   const resized = (): void => {
     changed(later);
@@ -124,6 +129,9 @@ export function follow(box: HTMLElement, run: () => void, over: () => number): F
     reason: () => {
       outside = true;
       later();
+    },
+    own: () => {
+      bounded(later);
     },
     resized,
     mutated: () => {

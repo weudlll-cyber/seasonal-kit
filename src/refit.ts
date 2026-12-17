@@ -9,12 +9,16 @@
  *                 line. `afterFit(box, redo)` puts a box's redo on the list (in the order of the
  *                 calls: the marks before the cut, which reads them) and returns the take-off;
  *                 `refitted(root, box)` runs those of the fitted box, the root and every scroll box
- *                 in it. ./fit calls it after each fitting, never inside an observer's delivery. A
+ *                 and drawing box (./drawingBox) in it../fit calls it after each fitting, never inside an observer's delivery. A
  *                 web font that swaps in changes row heights the same way, so each redo also runs
  *                 when the document's fonts have loaded (`loadingdone`).
- * Used by:        ./fit, ./scrollMore, ./wholeRows
+ * Used by:        ./fit, ./scrollMore, ./wholeRows, ./drawingBox
  * Source:         new in the kit.
  */
+// What a drawing box (./drawingBox) tells the fit when its least height changes (./fit listens on the
+// fitted box).
+export const DRAW_EVENT = 'sk-draw';
+
 const redone = new WeakMap<Element, Set<() => void>>();
 
 export function afterFit(box: Element, redo: () => void): () => void {
@@ -30,7 +34,11 @@ export function afterFit(box: Element, redo: () => void): () => void {
 }
 
 export function refitted(root: Element, box: Element): void {
-  for (const each of new Set([box, root, ...root.querySelectorAll('.sk-scroll-box')])) {
+  for (const each of new Set([
+    box,
+    root,
+    ...root.querySelectorAll('.sk-scroll-box, [data-sk-draw]'),
+  ])) {
     for (const redo of redone.get(each) ?? []) redo();
   }
 }

@@ -71,9 +71,8 @@ export function follow(box, run, over) {
     let outside = false;
     let streak = 0;
     const fit = () => {
-        // A reason from outside starts the count of echoes again.
         if (outside)
-            streak = 0;
+            streak = 0; // A reason from outside starts the count of echoes again.
         const asked = outside;
         outside = false;
         fitted.fit(asked);
@@ -88,6 +87,11 @@ export function follow(box, run, over) {
     };
     // A new size of the box, or content that grew in it: `run` says when to fit; the fit's own echoes
     // are bounded.
+    const bounded = (run) => {
+        streak = !outside && performance.now() - last.at < OWN_MS ? streak + 1 : 0;
+        if (streak <= MAX_OWN)
+            run();
+    };
     const changed = (run) => {
         const now = sizeOf(box);
         const spills = over();
@@ -95,9 +99,7 @@ export function follow(box, run, over) {
             return;
         last.size = now;
         last.spilled = spills;
-        streak = !outside && performance.now() - last.at < OWN_MS ? streak + 1 : 0;
-        if (streak <= MAX_OWN)
-            run();
+        bounded(run);
     };
     const resized = () => {
         changed(later);
@@ -107,6 +109,9 @@ export function follow(box, run, over) {
         reason: () => {
             outside = true;
             later();
+        },
+        own: () => {
+            bounded(later);
         },
         resized,
         mutated: () => {

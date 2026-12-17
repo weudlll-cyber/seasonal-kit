@@ -33,6 +33,7 @@ export declare const AGAIN_MS = 300;
 export interface Follow {
     readonly fit: () => void;
     readonly reason: () => void;
+    readonly own: () => void;
     readonly resized: () => void;
     readonly mutated: () => void;
     readonly viewport: () => void;

@@ -47,7 +47,7 @@ import { follow, type Follow } from './fitFollow.js';
 import { spilledOver } from './fitMeasure.js';
 import { clearFit } from './fitScroll.js';
 import { settle } from './fitSettle.js';
-import { refitted } from './refit.js';
+import { DRAW_EVENT, refitted } from './refit.js';
 import { watchView } from './viewMarks.js';
 
 export { nextScale, settle } from './fitSettle.js';
@@ -132,6 +132,8 @@ function listen(box: HTMLElement, fitting: Follow, afterFonts: boolean): () => v
     typeof MutationObserver === 'undefined' ? null : new MutationObserver(fitting.mutated);
   content?.observe(document.body, { childList: true, subtree: true, characterData: true });
   window.visualViewport?.addEventListener('resize', fitting.viewport);
+  // A drawing's least height that changed (./drawingBox): no size or content says it.
+  box.addEventListener(DRAW_EVENT, fitting.own);
   // Undefined in a DOM without a font set; a late font changes the text, not the box's size, so
   // this fits again whatever the size is.
   const fonts: FontFaceSet | undefined = afterFonts ? document.fonts : undefined;
@@ -144,6 +146,7 @@ function listen(box: HTMLElement, fitting: Follow, afterFonts: boolean): () => v
     watch?.disconnect();
     content?.disconnect();
     window.visualViewport?.removeEventListener('resize', fitting.viewport);
+    box.removeEventListener(DRAW_EVENT, fitting.own);
     fonts?.removeEventListener('loadingdone', fitting.reason);
   };
 }

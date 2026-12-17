@@ -1842,3 +1842,29 @@ vulnerability.
 at the standings' foot while the player's row is out of sight and not on the phone, where the row is the list's
 last and in sight; "The cut" shows its names in two lines, then "and 24 more" of 30. Bingo's final placement
 renders no copy.
+
+## v0.66.0 for the games (2026-12-17)
+
+**Nothing visible changes** for a game that does not take the new part. With it a game stops measuring the box its
+own drawing fills: `const { ref, box } = useDrawingBox({ least })` (docs/HANDBOOK.md "A game's own drawing takes
+its box from the kit").
+
+- **Cases** (`apps/web/src/stage/`): `useArenaLayout.ts` drops its `ResizeObserver`, its `MutationObserver` on the
+  screen's style and `onNextFrame`, and plans in a layout effect on `box`; its `scroller` ref and the hook's `ref`
+  go on `.arena-scroll` together (`Stage.tsx`, `useStandingPlates.ts` pass it on). `arenaReading.ts` takes
+  `width`, `height` and `fit` from `box` in place of `offsetWidth`, `offsetHeight` and `getComputedStyle`. On a
+  phone the planned rows are the least height: `least: phone ? Math.ceil(planned.height / box.fit) : 0`; on a PC
+  the arena is absolute in the stage and needs none. The 17 px kept for a phone's scrollbar stay Cases'.
+  `usePlaqueFit.ts` sizes text in a list and keeps its own observer; `rowsPlan.ts` and `phonePlan.ts` are as
+  before.
+- **Mini Games**: `packages/ui/src/scene/SeatRing.tsx` takes the ring's box from the hook in place of
+  `useBox.ts`' observer and `offsetWidth`/`offsetHeight`, and reads its three probes when `box` changes.
+  `CheerRow.tsx` takes its height from its figures, so it is no drawing box: `useBox.ts` stays for it, or it gets
+  a least height of one figure. `games/seasonal-target/web/measure.ts` `useTileSize` sizes a grid that is as high
+  as its tiles: it moves over only with a wrapper whose `least` is the rows' height at its width.
+  `games/mind-games/web/bandLayout.ts`, `chipOrigins.ts` and `FlightBand.tsx` read where elements stand, not a
+  box, and stay.
+
+**Seen (scratch clones, not pushed)**, at the owner's three windows: Cases' stage (fix/sc-n67 383fd56) with
+`useArenaLayout` on the hook is laid out as before it, and Mini Games' Mind Games table (master 8eabad4b) has the
+same ring box and seat places to the pixel; a phone draws no ring there.

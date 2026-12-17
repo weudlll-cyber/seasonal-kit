@@ -1868,3 +1868,8 @@ its box from the kit").
 **Seen (scratch clones, not pushed)**, at the owner's three windows: Cases' stage (fix/sc-n67 383fd56) with
 `useArenaLayout` on the hook is laid out as before it, and Mini Games' Mind Games table (master 8eabad4b) has the
 same ring box and seat places to the pixel; a phone draws no ring there.
+
+**The delivery proof (2026-12-17, commit 3bfa3fb).** Two scratch consumers, one installed with pnpm and one with
+npm, both with `ignore-scripts` and React 19.3.1, got version 0.66.0 with `dist/drawingBox.js`, the hook and the
+contained rule; a strict `tsc` accepts `useDrawingBox` with a least height that follows the width; npm reports no
+vulnerability.

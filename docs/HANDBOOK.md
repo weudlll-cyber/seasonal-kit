@@ -324,7 +324,7 @@ permissions:
   contents: read
 jobs:
   play:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.66.0
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.66.1
     # with:
     #   start: docker compose up -d db
     #   env: |
@@ -455,7 +455,7 @@ questions. A per-file line table only for files that grew by more than 30 lines 
 ```yaml
 jobs:
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.66.0
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.66.1
     # with: not-docs: '^docs/rules/.*$'  # Markdown under docs/ that the app or a test reads
   verify: # and every other full job
     needs: changes
@@ -640,8 +640,9 @@ It runs on the game's stand-in and its test database like its other browser test
 - **A game's own drawing takes its box from the kit** (since v0.66.0, `src/drawingBox.ts`, K197): where a game
   plans a stage, a ring of seats or a board from the room it has, `const { ref, box } = useDrawingBox({ least })`
   from `@seasonal/kit/react`, `ref` on the element the drawing fills. `box` is its `width` and `height` inside the
-  border, the screen's scale `fit` and the `least` height at that scale; it is null until measured and is new on
-  each change, rendered before the next paint. The game writes no size observer and reads no `--fit` for it.
+  border, the screen's scale `fit`, the `least` height at that scale and `inSight`, the height seen at once (the
+  docked screen's content box, else the window; since v0.66.1); it is null until measured and is new on each
+  change, rendered before the next paint. The game writes no size observer and reads no `--fit` for it.
   - The element's size is contained (`data-sk-draw`, `css/fit.css`): **what is drawn in it gives it no size.** It
     takes what its flex column leaves, or the place the game's own CSS gives it. Its width must come from around
     it (a stretched column, not an `auto` grid column).

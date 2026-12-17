@@ -1873,3 +1873,30 @@ same ring box and seat places to the pixel; a phone draws no ring there.
 npm, both with `ignore-scripts` and React 19.3.1, got version 0.66.0 with `dist/drawingBox.js`, the hook and the
 contained rule; a strict `tsc` accepts `useDrawingBox` with a least height that follows the width; npm reports no
 vulnerability.
+
+## v0.66.1 for the games (2026-12-17)
+
+**Visible:** on a phone, a screen that stands at its fit floor follows a step without stalling. Nothing looks
+different at rest.
+
+- **Every game** adopts the version and changes nothing for the first part.
+- **Cases** takes `box.inSight` from `useDrawingBox` in place of its own reading of the screen's height
+  (`apps/web/src/stage/arenaReading.ts`, its BACKLOG 112) and subtracts what stands above the box in the docked
+  screen (the prize row). The hook's `box` is new when the height in sight alone changes.
+
+**Measured** on Cases' phone stage (fix/sc-n67 2d641e5, 390x844, Quick Test seed sc-n32-30, cases 14, 22 and 5,
+production build, no profiler, machine 16 % at rest):
+
+| Step   | Longest frame before / after     | Longest task before / after   |
+| ------ | -------------------------------- | ----------------------------- |
+| Select | 767, 383, 317 / 117, 100, 117 ms | 413, 220, 232 / 81, 72, 73 ms |
+| Open   | 317, 667, 417 / 50, 117, 150 ms  | 310, 337, 415 / 80, 90, 86 ms |
+| Back   | 483, 517, 400 / 83, 83, 83 ms    | 485, 484, 391 / 91, 97, 67 ms |
+
+v0.66.0 did not cause it: the stage's own measuring on v0.65.2 had tasks up to 1,391 ms. The same steps with no
+refit at all have tasks of 53 to 91 ms: one restyle of the stage's 2,000 elements, which a step pays anyway.
+
+**The delivery proof (2026-12-17, commit 0fc40be).** Two scratch consumers, one installed with pnpm and one with
+npm, both with `ignore-scripts`, React 19.3.1 and Vite 8.4.2, got version 0.66.1 with the floor-first fit and
+`inSight`; a strict `tsc` accepts `box.inSight`; npm reports no vulnerability. With Vite 8.3.4, the floor of the
+kit's peer range, npm reports GHSA-p4f5-76q4-ffq7 (8.3.0 to 8.3.6); no game is on an affected version.

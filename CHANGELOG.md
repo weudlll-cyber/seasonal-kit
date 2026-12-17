@@ -7,6 +7,17 @@ applies it.
 
 ## [Unreleased]
 
+## [0.66.1] - 2026-12-17
+
+Cases' findings on v0.66.0 (docs/DELIVERY.md "v0.66.1 for the games"). Nothing looks different at rest.
+
+### Fixed
+
+- A screen that stands at its fit floor is tried there first: a refit reads one scale where it read about ten.
+  On Cases' phone stage, whose box takes its height from its content, each step did that about three times.
+- `useDrawingBox` says `inSight`, the height seen at once (the docked screen's content box, else the window),
+  and is new when that alone changes.
+
 ## [0.66.0] - 2026-12-17
 
 A game's own drawing gets its box from the kit (docs/DELIVERY.md "v0.66.0 for the games"). Nothing changes for a
@@ -4173,7 +4184,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.66.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.66.1...HEAD
+[0.66.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.66.0...v0.66.1
 [0.66.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.65.2...v0.66.0
 [0.65.2]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.65.1...v0.65.2
 [0.65.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.65.0...v0.65.1

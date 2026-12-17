@@ -532,3 +532,13 @@ night, its sheet branch). Verified 2026-12-09.
   watches `longtask` and `long-animation-frame`; the fit's own share is 9-23 ms of a step, the rest is React.
 - The probe's parts are put into the page by name: a constant outside a `COVER` function does not exist there;
   write it as a function.
+
+## What a game's step costs, and whose it is (verified 2026-12-17)
+
+In a scratch clone of Cases, a config of your own that serves a production build (`vite build && vite preview`;
+`preview.proxy` follows the dev server's) and runs `e2e/glide.spec.ts` (`SK_GLIDE_OUT`, `SK_GLIDE_WINDOW=2` for
+the phone, `SK_GLIDE_CASES=14`). Times swing with the machine's load, so also count: a trace with
+`disabled-by-default-devtools.timeline.stack`, and per step the `UpdateLayoutTree` events over 1,000 elements. A
+baseline with `settle` returning early in the installed `dist/fitSettle.js` shows what the step costs without a
+refit. A time under `ungrow` or `hidden` is mostly the restyle before them: they read first. The log of each
+probe's scale (`console.log` in the installed `probe`) says how many a refit needs.

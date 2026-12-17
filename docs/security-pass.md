@@ -63,6 +63,18 @@ fails if it breaks:
 
 ## Passes
 
+### 2026-12-17 — before v0.66.1 (branch `fix/v0.66.1`)
+
+| Scan                         | Tool and command                                  | Result                                             |
+| ---------------------------- | ------------------------------------------------- | -------------------------------------------------- |
+| Secrets in the whole history | gitleaks in the pre-commit hook and CI            | No leaks.                                          |
+| Dependencies                 | osv-scanner (CI), `pnpm audit --audit-level high` | No dependency was added; no known vulnerabilities. |
+| Code                         | CodeQL (javascript-typescript)                    | Read on the pull request before the merge.         |
+| The changes                  | review of the diff by the author                  | No finding; the points read are below.             |
+
+**Read:** the fit keeps one more weak set of elements; the drawing box reads one more height and listens for the
+window's size. Nothing is written to the page and no data leaves it.
+
 ### 2026-12-17 — before v0.66.0 (branch `feat/drawing-box`)
 
 | Scan                         | Tool and command                                  | Result                                             |

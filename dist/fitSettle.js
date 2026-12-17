@@ -23,7 +23,8 @@
  *                 result is measured again with it: what `data-sk-fit` says is the screen as it is shown
  *                 (since v0.64.4). A floor's result is never remembered, whatever that second look says:
  *                 the floor is often a passing state of a loading screen, and its scale, started from
- *                 again, would stand once that has passed (since v0.64.5).
+ *                 again, would stand once that has passed (since v0.64.5). Since v0.66.1 a screen that
+ *                 ended there is tried at the floor first, and searched as before where it fits there.
  *                 Used by ./fit `watchFit`.
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (O111: `nextScale`,
  *                 `settle`), moved here from ./fit in v0.60.2.
@@ -115,6 +116,19 @@ function largestFitting(probe, bounds) {
     }
     return at(fit);
 }
+// The screens whose last fitting ended at the floor (since v0.66.1). Not a remembered result: only
+// which scale is tried first.
+const floored = new WeakSet();
+// Whether a screen that ended at its floor is still over there: then the floor is the answer after
+// one scale, as the search takes the floor for it anyway. Where the box takes its height from its
+// content, nothing ever fits by the pixel kept back, and every refit walked the whole grid down to the
+// floor (a phone stage of Cases: ten layouts of 2000 elements a refit).
+const stillFloored = (probe, root, floor) => floored.has(root) && !fitsIn(probe(floor));
+// The floor's mark on the screen, and whether the next fitting tries the floor first.
+function noteFloor(root, atFloor) {
+    markFloor(root, atFloor);
+    floored[atFloor ? 'add' : 'delete'](root);
+}
 // The scale of a fitting: the search starts where the last one ended (./fitMemory), at 1 for a new screen.
 // (v0.64.1 tried the scale the box last settled on for a new screen: the same screen then came out a
 // hundredth larger or smaller in 2 of 170 looks, as the size it takes is not quite smooth in the scale.
@@ -160,7 +174,10 @@ export function settle(root, box, floor, ceiling = 1) {
     growGrid(root, box);
     const changes = floor < 1 || ceiling > 1;
     const run = (from) => {
-        const scale = changes ? search(probe, from, floor, ceiling) : 1;
+        let scale = 1;
+        if (changes) {
+            scale = stillFloored(probe, root, floor) ? floor : search(probe, from, floor, ceiling);
+        }
         setScale(root, box, scale);
         return { scale, last: seen.get(root.style.getPropertyValue('--fit')) ?? measure(root, box) };
     };
@@ -177,7 +194,7 @@ export function settle(root, box, floor, ceiling = 1) {
         root.dataset['skFitScale'] = String(scale);
     // At its floor the screen may change by the mark, so it is measured again as it is shown.
     const atFloor = changes && scale <= floor;
-    markFloor(root, atFloor);
+    noteFloor(root, atFloor);
     const over = overflows(atFloor ? measure(root, box) : last);
     markFit(root, box, over);
     // A floor's result is never remembered: the next fitting searches anew (since v0.64.5).

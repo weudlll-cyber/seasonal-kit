@@ -3,7 +3,8 @@
  * @brief  The box a game's own drawing may fill, on a fitted or docked screen (K197).
  *
  * Responsibility: `watchDrawingBox(el, { least }, onBox)` marks an element `data-sk-draw` and says its
- *                 width and height, the screen's scale and the least height it may have at that scale:
+ *                 width and height, the screen's scale, the least height it may have at that scale and
+ *                 the height in sight around it (the docked screen's content box, else the window):
  *                 at once, on each new size (in the next frame, never inside an observer's delivery)
  *                 and right after each fitting (./refit), and only where one of them changed. The kit's
  *                 rule (../css/fit.css) contains the element's size, so what the game draws in it adds
@@ -23,6 +24,10 @@ export interface DrawingBox {
   readonly fit: number;
   // The least height at this scale, in CSS px: the box is never lower.
   readonly least: number;
+  // The height seen at once, in CSS px: the docked screen's content box, never more than what the
+  // window shows (a browser bar and a keyboard taken off), or the window's alone where nothing is
+  // docked (since v0.66.1). A box that takes its height from what it holds says nothing about this.
+  readonly inSight: number;
 }
 
 export interface DrawingBoxOptions {
@@ -41,12 +46,24 @@ function setLeast(el: HTMLElement, px: number): void {
   el.dispatchEvent(new Event(DRAW_EVENT, { bubbles: true }));
 }
 
-function read(el: HTMLElement, least: NonNullable<DrawingBoxOptions['least']>): DrawingBox {
+// A pinch zoom shows less without changing what there is room for, so its factor is taken back.
+function inSightOf(main: Element | null): number {
+  const view = window.visualViewport;
+  const seen = view ? view.height * view.scale : window.innerHeight;
+  return Math.round(main === null ? seen : Math.min(main.clientHeight, seen));
+}
+
+function read(
+  el: HTMLElement,
+  main: Element | null,
+  least: NonNullable<DrawingBoxOptions['least']>,
+): DrawingBox {
   const width = el.clientWidth;
   const at1 = Math.ceil(typeof least === 'function' ? least(width) : least);
   setLeast(el, at1);
   const fit = parseFloat(getComputedStyle(el).getPropertyValue('--fit')) || 1;
-  return { width, height: el.clientHeight, fit, least: Math.round(at1 * fit) };
+  const inSight = inSightOf(main);
+  return { width, height: el.clientHeight, fit, least: Math.round(at1 * fit), inSight };
 }
 
 export function watchDrawingBox(
@@ -57,28 +74,33 @@ export function watchDrawingBox(
   el.setAttribute('data-sk-draw', '');
   let said = '';
   let frame = 0;
+  const main = el.closest('.sk-docked-main');
   const look = (): void => {
-    const box = read(el, options.least ?? 0);
-    const now = [box.width, box.height, box.fit, box.least].join(' ');
+    const box = read(el, main, options.least ?? 0);
+    const now = [box.width, box.height, box.fit, box.least, box.inSight].join(' ');
     // An element that is not laid out (no width) has no box to say.
     if (now === said || box.width <= 0) return;
     said = now;
     onBox(box);
   };
+  const soon = (): void => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(look);
+  };
   // Browsers only; a test's DOM may have no ResizeObserver.
-  const sizes =
-    typeof ResizeObserver === 'undefined'
-      ? null
-      : new ResizeObserver(() => {
-          cancelAnimationFrame(frame);
-          frame = requestAnimationFrame(look);
-        });
+  const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(soon);
   sizes?.observe(el);
+  // A height alone can change what is in sight and nothing of the box (a browser bar, the dock).
+  if (main !== null) sizes?.observe(main);
+  window.visualViewport?.addEventListener('resize', soon);
+  window.addEventListener('resize', soon);
   const unfit = afterFit(el, look);
   look();
   return () => {
     cancelAnimationFrame(frame);
     sizes?.disconnect();
+    window.visualViewport?.removeEventListener('resize', soon);
+    window.removeEventListener('resize', soon);
     unfit();
   };
 }

@@ -1895,3 +1895,8 @@ production build, no profiler, machine 16 % at rest):
 
 v0.66.0 did not cause it: the stage's own measuring on v0.65.2 had tasks up to 1,391 ms. The same steps with no
 refit at all have tasks of 53 to 91 ms: one restyle of the stage's 2,000 elements, which a step pays anyway.
+
+**The delivery proof (2026-12-17, commit 0fc40be).** Two scratch consumers, one installed with pnpm and one with
+npm, both with `ignore-scripts`, React 19.3.1 and Vite 8.4.2, got version 0.66.1 with the floor-first fit and
+`inSight`; a strict `tsc` accepts `box.inSight`; npm reports no vulnerability. With Vite 8.3.4, the floor of the
+kit's peer range, npm reports GHSA-p4f5-76q4-ffq7 (8.3.0 to 8.3.6); no game is on an affected version.

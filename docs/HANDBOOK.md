@@ -324,12 +324,15 @@ permissions:
   contents: read
 jobs:
   play:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.65.0
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.65.1
     # with:
     #   start: docker compose up -d db
     #   env: |
-    #     SBR_REGISTRY=mirror.gcr.io
+    #     SBR_REGISTRY=mirror.gcr.io/
 ```
+
+The trailing slash in the example is for a game that writes the value straight in front of an image name
+(`${SBR_REGISTRY}node:…`, Bingo); a game that writes the slash itself sets `mirror.gcr.io`.
 
 `env` (since v0.64.6) gives the job the game's own variables, one `name=value` a line, for every step
 from the install on. A value is one line and is no secret (the input stands in the run's page). Names
@@ -350,6 +353,12 @@ unbroken slice of a pass (and over 50 ms in which check) and a whole pass. The f
 list of their own, those while moving in a second one. It and `summary.md` and `findings.json` are in `SK_PLAY_OUT`, else
 the game's own folder ("Ports and folders of a game" below); a new run deletes
 the previous one's pictures, and only a folder sk-play made or an empty one is touched.
+A game's own lines for `summary.md`, such as the night's random seed, go in the option `summaryLines` (since
+v0.65.1), not appended afterwards: a run with a new finding throws, and they are in the file all the same.
+
+```ts
+await playMatch(browser, script, { summaryLines: () => [`Random seed: ${seed}`] });
+```
 
 **The comparison** (since v0.63.0). The run's folder keeps each branch's last findings in `history/`. At
 the end of a run sk-play prints, and writes to `compare.md` (with `previous-findings.json` beside it),
@@ -446,7 +455,7 @@ questions. A per-file line table only for files that grew by more than 30 lines 
 ```yaml
 jobs:
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.65.0
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.65.1
     # with: not-docs: '^docs/rules/.*$'  # Markdown under docs/ that the app or a test reads
   verify: # and every other full job
     needs: changes
@@ -639,7 +648,11 @@ It runs on the game's stand-in and its test database like its other browser test
 - **The fold never cuts a part's heading** (since v0.65.0, `src/foldHeadings.ts`): on the docked screen, where
   the screen's foot would fall between a part's heading and the end of its first row (`li`, `tbody tr`,
   `[role=row]`, `[data-sk-row]`, else the element after the heading), the "More below" strip reaches up to where
-  the part starts, and a scroll shows it. A part more than half the screen high is scrolled through. A game
+  the part starts, and a scroll shows it. Where that would leave more than a sixth of the screen blank and the
+  heading is whole, the first row is cut instead (since v0.65.1). A part whose bottom border or padding alone
+  the fold would cut is moved up out of it, by at most half of the top paddings around it (since v0.65.1).
+- **A frame in the open phone chat sheet** keeps one message line and a field, 4.25rem (since v0.65.1): the
+  kit cannot see into the website's chat. A part more than half the screen high is scrolled through. A game
   marks nothing; a part is what a heading opens.
 - **A list box shows whole rows only** (v0.62.0, K173): a box whose content is a list, a table, a grid of cards
   or groups of them takes `<ScrollBox wholeRows>`, or `useWholeRows(ref)` from `@seasonal/kit/react` beside
@@ -766,7 +779,7 @@ height, so 1.5 leaves room for wider windows. `FIT_FLOORS` is exported from the 
 
 ### The fit's guarantee (since v0.60.0, K168)
 
-A screen meant to fit shows everything in one view with no scrollbar, in every desktop window from 1024 x 600 CSS px up, at any browser zoom and display scale (1280 x 630 and 1279 x 663 at devicePixelRatio 1.5 are must-fit windows); its text never goes below the 14 px floor, the fit floor stays 0.6, and the docked chat strip stays within 100 to 190 px (the fit never scales it). **Fits means not one pixel over:** `settle` keeps 1 px of the box's height back for rounding and lets a width stand up to 1 px past the box (`ROUNDING_PX`; a box's size is whole px, its content's is not, so a fraction of a pixel never shrinks a screen), counts the root's own padding and border after its last part, and measures box and content in the same CSS px, so no overflow is left but such a fraction of a width; it fits again on every notification of `viewMarks` (load, resize, `sk-root-font`) and on a change of the root font size itself (a 1 rem gauge), so a browser font setting refits without a resize. **Scrolling is the last resort, and the only one besides the phone layout:** in a window under 1024 x 600, where the fit at its 0.6 floor cannot hold the screen, the fit marks the root (and the box that holds it) `data-sk-fit="scroll"` (else `fit`), and the screen scrolls as a whole, whatever `overflow` the game gave its box, with the kit's thin scrollbar and "More below"; it is not shrunk further, it does not switch to the phone layout, nothing is cut. The kit's game bar, phase strip and app header grow with the fit above 1 by `max(1, --fit)` up to the shared 1.5 (below 1, and for the 44 px targets, nothing changes); the header's fold is decided at scale 1, so it never depends on the fit, and an unfolded header grows only as far as it keeps one row (v0.60.1). A part that ends flush with the box's bottom edge (a grid or flex that fills it) is measured at its natural height, so a layout that fills its box fits when its content does; the settled scale is the largest hundredth that fits, so a larger window never settles on a smaller scale; and the echoes of one fitting (a box that answers the scale with a new size) fit again at most three times in a row (v0.60.2). A game writes no zoom or size rule of its own (K155) and no `overflow: hidden` it needs to fit. The probe reports a `scroll` mark at 1024 x 600 or more at the default font (`fitScrolls`) and any clipped content inside a fitted root (`clippedFits`). The kit proves all of it once, for every game, on its fitted test screen (`showcase/fitGuarantee.spec.ts`, 23 windows, in the sweep workflow's `fit` job and nightly); a game's sweep checks its own screens at the kit's check sizes and 32 px, and the kit's proof covers the windows in between.
+A screen meant to fit shows everything in one view with no scrollbar, in every desktop window from 1024 x 600 CSS px up, at any browser zoom and display scale (1280 x 630 and 1279 x 663 at devicePixelRatio 1.5 are must-fit windows); its text never goes below the 14 px floor, the fit floor stays 0.6, and the docked chat strip stays within 100 to 190 px (the fit never scales it). **Fits means not one pixel over:** `settle` keeps 1 px of the box's height back for rounding and lets a width stand up to 1 px past the box (`ROUNDING_PX`; a box's size is whole px, its content's is not, so a fraction of a pixel never shrinks a screen), counts the root's own padding and border after its last part, and measures box and content in the same CSS px, so no overflow is left but such a fraction of a width; it fits again on every notification of `viewMarks` (load, resize, `sk-root-font`) and on a change of the root font size itself (a 1 rem gauge), so a browser font setting refits without a resize. **Scrolling is the last resort, and the only one besides the phone layout:** in a window under 1024 x 600, where the fit at its 0.6 floor cannot hold the screen, the fit marks the root (and the box that holds it) `data-sk-fit="scroll"` (else `fit`), and the screen scrolls as a whole, whatever `overflow` the game gave its box, with the kit's thin scrollbar and "More below"; it is not shrunk further, it does not switch to the phone layout, nothing is cut. The kit's game bar, phase strip and app header grow with the fit above 1 by `max(1, --fit)` up to the shared 1.5 (below 1, and for the 44 px targets, nothing changes); the header's fold is decided at scale 1, so it never depends on the fit, and an unfolded header grows only as far as it keeps one row (v0.60.1). A part that ends flush with the box's bottom edge (a grid or flex that fills it) is measured at its natural height, so a layout that fills its box fits when its content does; the settled scale is the largest hundredth that fits, so a larger window never settles on a smaller scale; and the echoes of one fitting (a box that answers the scale with a new size) fit again at most three times in a row (v0.60.2). A game writes no zoom or size rule of its own (K155) and no `overflow: hidden` it needs to fit. The probe reports a `scroll` mark at 1024 x 600 or more at the default font where the marked screen overflows (`fitScrolls`; since v0.65.1 a mark on a screen that a game's rule on it made fit is no finding) and any clipped content inside a fitted root (`clippedFits`). The kit proves all of it once, for every game, on its fitted test screen (`showcase/fitGuarantee.spec.ts`, 23 windows, in the sweep workflow's `fit` job and nightly); a game's sweep checks its own screens at the kit's check sizes and 32 px, and the kit's proof covers the windows in between.
 
 **Fit states a game reads, by marks and not by scale numbers** (v0.64.1 and v0.64.2). The fitted root carries `data-sk-fit-scale` once its first fit has settled (set before the first paint, never removed; a look that finds the same scale writes nothing), `data-sk-fit="fit|scroll"` and, while the screen is fitted down to its floor, **`data-sk-fit-floor`** (since v0.64.2: set where the scale is the game's floor, taken off where it is not; a screen that never changes size has none). A game's list that gives way by whole rows at the floor keys on that attribute, never on a number such as `--fit: 0.6`, which the next floor would make wrong. An animation that must not play while the fit still restyles the screen takes the class **`sk-after-fit`** (it stays paused until `data-sk-fit-scale` is there).
 

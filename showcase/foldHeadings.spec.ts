@@ -57,3 +57,34 @@ test('a part whose heading the fold would cut waits below it', async ({ page }) 
   expect(last.under).toBeLessThan(0);
   expect(last.height).toBe(first.height);
 });
+
+// Mini Games 2026-12-17: moving above "Players" left a blank band; the heading was whole.
+test('a whole heading stays and its row is cut where the band would be wide', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?theme=light&screen=shared');
+  await settled(page);
+  const main = page.locator('.sk-docked-main');
+  await main.evaluate((box) => {
+    const above = document.createElement('div');
+    above.style.flex = 'none';
+    const part = document.createElement('section');
+    part.id = 'part';
+    part.style.flex = 'none';
+    const heading = document.createElement('h2');
+    heading.textContent = 'Players';
+    const list = document.createElement('ul');
+    const row = document.createElement('li');
+    row.style.height = '400px';
+    list.append(row);
+    part.append(heading, list);
+    box.replaceChildren(above, part);
+    above.style.height = `${String(Math.round(box.clientHeight * 0.75))}px`;
+  });
+  await page.waitForTimeout(400);
+  const under = await main.evaluate((box) => {
+    const foot =
+      box.getBoundingClientRect().bottom - parseFloat(getComputedStyle(box).borderBottomWidth);
+    return (document.getElementById('part')?.getBoundingClientRect().top ?? 0) - foot;
+  });
+  expect(under).toBeLessThan(0);
+});

@@ -62,14 +62,18 @@ export function* clippedFits(b) {
     return found;
 }
 // Fitted screens that scroll where the guarantee says they fit: a desktop window of 1024x600 or
-// more at the default root font (K168). Counted by the box that scrolls, the page's included.
+// more at the default root font (K168). Counted by the box that scrolls, the page's included. A
+// mark on a box that holds everything is none (since v0.65.1): a game's own rule on the mark may
+// give the room back, and then nothing scrolls.
 export function fitScrolls(b) {
     const html = document.documentElement;
     const plain = parseFloat(getComputedStyle(html).fontSize) <= 16;
     const room = window.innerWidth >= 1024 && window.innerHeight >= 600;
     if (!plain || !room || html.getAttribute('data-sk-view') === 'phone')
         return [];
-    return [...document.querySelectorAll('[data-sk-fit="scroll"]')].map((e) => `${b.nameOf(e)} scrolls`);
+    return [...document.querySelectorAll('[data-sk-fit="scroll"]')]
+        .filter((e) => e.scrollHeight > e.clientHeight || e.scrollWidth > e.clientWidth)
+        .map((e) => `${b.nameOf(e)} scrolls`);
 }
 // The in-page parts this file puts into the probe, by name (./probe injects them with the others).
 export const CLIPPED = {

@@ -283,8 +283,13 @@ for (const theme of THEMES) {
         expect(seen.lastRight, 'the last button ends inside the bar').toBeLessThanOrEqual(
           seen.right,
         );
-        // The gutter tokens: 0.5rem on a phone, half of it at 400 px and under.
-        expect(seen.pad).toBeCloseTo(seen.rootPx * (width <= 400 ? 0.25 : 0.5), 0);
+        // The screen's gutter, giving way only where six buttons would not fit beside it (v0.65.1).
+        const gutter = Math.min(
+          Math.max(seen.rootPx, seen.rootPx / 2 + width * 0.02),
+          seen.rootPx * 2,
+        );
+        const room = (width - 18 * seen.rootPx) / 2;
+        expect(seen.pad).toBeCloseTo(Math.max(seen.rootPx / 4, Math.min(room, gutter)), 0);
       });
     }
   }

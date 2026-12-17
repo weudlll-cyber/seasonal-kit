@@ -75,11 +75,11 @@ for (const order of [
   });
 }
 
-// The bar's own padding is a game's to set (Mini Games, v0.27.0); unset, as before.
+// The bar's own padding is a game's to set (Mini Games, v0.27.0); unset, the page's gutter (v0.65.1).
 for (const [width, unset] of [
   [1280, '32px'],
-  [800, '8px'],
-  [360, '4px'],
+  [800, '24px'],
+  [360, '16px'],
 ] as const) {
   test(`the game bar's gutter is a token at ${String(width)} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });

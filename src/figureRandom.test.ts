@@ -29,8 +29,11 @@ const PINNED: Readonly<Record<string, string>> = {
 };
 
 const SEEDS = Array.from({ length: 4000 }, (_, i) => `seed-${String(i)}`);
+// Drawn once for all the weight tests: drawing 4000 figures in each of a test's seven questions ran
+// past its time limit on a loaded machine.
+const FIGURES = SEEDS.map((seed) => randomFigure(seed));
 const share = (hit: (s: ReturnType<typeof randomFigure>) => boolean): number =>
-  SEEDS.filter((seed) => hit(randomFigure(seed))).length / SEEDS.length;
+  FIGURES.filter(hit).length / FIGURES.length;
 
 describe('randomFigure', () => {
   it('gives the pinned figure for fixed seeds', () => {
@@ -72,25 +75,23 @@ describe('randomFigure weights', () => {
     // No item (both arms down) half of the time.
     expect(share((s) => s.item !== 0)).toBeCloseTo(0.5, 1);
     // Weighted families still use every one of their parts.
-    expect(new Set(SEEDS.map((seed) => randomFigure(seed).headwear)).size).toBe(6);
-    expect(new Set(SEEDS.map((seed) => randomFigure(seed).item)).size).toBe(24);
+    expect(new Set(FIGURES.map((f) => f.headwear)).size).toBe(6);
+    expect(new Set(FIGURES.map((f) => f.item)).size).toBe(24);
   });
 
   it('spreads every other family over all its ids', () => {
     const weighted = new Set(['wheelchair', 'headwear', 'glasses', 'beard', 'item']);
-    const figures = SEEDS.map((seed) => randomFigure(seed));
     for (const [field, family] of FIGURE_FIELDS) {
       if (weighted.has(field)) continue;
-      const counts = family.map((p) => figures.filter((f) => f[field] === p.id).length);
-      const fair = figures.length / family.length;
+      const counts = family.map((p) => FIGURES.filter((f) => f[field] === p.id).length);
+      const fair = FIGURES.length / family.length;
       // Each id within 35 % of its fair share (the second colour has 15 of 16 per base).
       for (const count of counts) expect(Math.abs(count - fair) / fair).toBeLessThan(0.35);
     }
   });
 
   it('never gives the pattern a second colour equal to its base', () => {
-    for (const seed of SEEDS) {
-      const spec = randomFigure(seed);
+    for (const spec of FIGURES) {
       expect(spec.topSecondColour).not.toBe(spec.topColour);
     }
   });

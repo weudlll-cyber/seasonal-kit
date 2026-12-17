@@ -125,7 +125,9 @@ describe('--sk-dock-need on the docked screen', () => {
     screenWith();
     expect(need()).toBe(want);
   });
+});
 
+describe('--sk-dock-need: letting go, and what else it counts', () => {
   it('lets go on unmount, and is not set without a chat', () => {
     observed({ dock: 100 });
     const { unmount } = render(<DockedScreen withoutChat>round</DockedScreen>);
@@ -135,5 +137,42 @@ describe('--sk-dock-need on the docked screen', () => {
     const box = screen.getByTestId('docked-screen');
     cleanup();
     expect(box.style.getPropertyValue('--sk-dock-need')).toBe('');
+  });
+
+  it('counts the dock’s margins and the floor the content keeps, and a part that grows inside it', async () => {
+    const watch = observed({ dock: 100 });
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((element: Element) => {
+      if (element.classList.contains('sk-docked-main'))
+        return { minHeight: '88px', boxSizing: 'border-box' } as CSSStyleDeclaration;
+      if (element.classList.contains('sk-chat-dock'))
+        return { marginBottom: '10px' } as CSSStyleDeclaration;
+      return real(element);
+    });
+    screenWith();
+    expect(need()).toBe('198px');
+    // The dock keeps its box while what it holds grows: its scroll height says it.
+    const dock = document.querySelector('.sk-chat-dock') as HTMLElement;
+    Object.defineProperty(dock, 'scrollHeight', { value: 130, configurable: true });
+    dock.querySelector('.sk-chat-dock-row')?.append(document.createElement('p'));
+    await new Promise((done) => setTimeout(done, 50));
+    watch.fire();
+    await new Promise((done) => setTimeout(done, 50));
+    expect(need()).toBe('228px');
+  });
+
+  it('never makes the screen higher than what is seen for the content kept above the dock', () => {
+    observed({ dock: 300 });
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((element: Element) =>
+      element.classList.contains('sk-docked-main')
+        ? ({ minHeight: '88px', boxSizing: 'border-box' } as CSSStyleDeclaration)
+        : real(element),
+    );
+    // What an on-screen keyboard leaves: 367 px of 667.
+    document.documentElement.style.setProperty('--sk-visible-height', '367px');
+    screenWith();
+    expect(need()).toBe('367px');
+    document.documentElement.style.removeProperty('--sk-visible-height');
   });
 });

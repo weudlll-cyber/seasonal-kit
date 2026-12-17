@@ -33,6 +33,11 @@ import { viewerOf } from './playProbe.js';
 import { playWindows, windowName } from './playWindows.js';
 import { checkServerBuild, headCommit } from './serverBuild.js';
 const MARKER = '.sk-play';
+// The report's `summary.md`, the game's own lines under the table's (PlayOptions.summaryLines).
+function summaryOf(game, record, own = []) {
+    const table = playSummary(game, record);
+    return own.length === 0 ? table : `${table}\n${own.join('\n')}\n`;
+}
 const env = (name) => process.env[name] || undefined;
 // The run's folder, empty but for the earlier runs' findings: the previous run's report is deleted,
 // a folder of somebody else is refused.
@@ -143,7 +148,8 @@ export async function playMatch(browser, script, options = {}) {
         const record = await playLoop(viewers, match, { ...TIMING, ...options.timing }, realClock);
         writeFileSync(join(folder, 'index.html'), playPage(script.game, record));
         writeFileSync(join(folder, REPORT_SHEET), REPORT_CSS);
-        writeFileSync(join(folder, 'summary.md'), playSummary(script.game, record));
+        const own = options.summaryLines?.();
+        writeFileSync(join(folder, 'summary.md'), summaryOf(script.game, record, own));
         // The findings without their pictures, for a script to read.
         const found = new Map(record.findings.map(({ picture, ...finding }) => [finding, picture]));
         const plain = [...found.keys()];

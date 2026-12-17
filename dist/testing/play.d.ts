@@ -22,6 +22,7 @@ export interface PlayOptions {
     readonly out?: string;
     readonly timing?: Partial<Timing>;
     readonly config?: GameConfig;
+    readonly summaryLines?: () => readonly string[];
 }
 export interface PlayResult {
     readonly folder: string;

@@ -87,27 +87,47 @@ function slackOf(dock: Element): number {
   );
 }
 
+// What the content's box never gives up: its least height (a scrolling box's floor), and its padding
+// and borders at the least.
+function keptOf(main: Element | null): number {
+  if (main === null) return 0;
+  const style = getComputedStyle(main);
+  const outer = style.boxSizing === 'border-box' ? 0 : edges(style);
+  return Math.max((parseFloat(style.minHeight) || 0) + outer, edges(style));
+}
+
+// The height that is seen: what an on-screen keyboard leaves (`VISIBLE`), else the window's.
+function seenHeight(): number {
+  const published = parseFloat(document.documentElement.style.getPropertyValue(VISIBLE));
+  return published || (window.visualViewport?.height ?? window.innerHeight);
+}
+
+// The dock's height with what it holds, less what its sheet gives back; and, as far as the visible
+// height goes, its margins, what the content above keeps and the screen's own edges where
+// `min-height` counts them. Past that height a taller screen would put the bar under the keyboard.
+function needOf(box: Element, dock: Element): number {
+  const own = getComputedStyle(dock);
+  const margins = (parseFloat(own.marginTop) || 0) + (parseFloat(own.marginBottom) || 0);
+  const mine = getComputedStyle(box);
+  const outer = mine.boxSizing === 'border-box' ? edges(mine) : 0;
+  const high = Math.max(dock.getBoundingClientRect().height, dock.scrollHeight);
+  const kept = keptOf(box.querySelector(':scope > .sk-docked-main'));
+  const least = high - slackOf(dock);
+  return Math.ceil(least + Math.max(0, Math.min(margins + kept + outer, seenHeight() - least)));
+}
+
 // The room the dock needs, published on the screen as `--sk-dock-need` (since v0.64.2): the screen
 // may be given less than that by a page whose other parts take the rest (Mini Games' 37 px against the
 // 108 px of a call strip and a chat bar at 320 x 568 and a 32 px font), and the dock would then stand
 // out of its box over what is below. With the need as the screen's least height the page scrolls instead.
+// The dock may be squeezed below what it holds, so its parts are watched too (since v0.65.1).
 function useDockNeed(screen: RefObject<HTMLDivElement | null>, withChat: boolean): void {
   useLayoutEffect(() => {
     const box = screen.current;
     const dock = box?.querySelector(':scope > .sk-chat-dock');
     if (box == null || dock == null || typeof ResizeObserver === 'undefined') return undefined;
     const follow = (): void => {
-      // An open sheet that takes its room in the flow (a short phone) can give back all but its least
-      // height: that is the need, not the height it wishes.
-      // The dock, less what its sheet gives back, and what the content box keeps at the least (its
-      // padding and border), and the screen's own where `min-height` counts them.
-      const main = box.querySelector(':scope > .sk-docked-main');
-      const own = main === null ? 0 : edges(getComputedStyle(main));
-      const mine = getComputedStyle(box);
-      const outer = mine.boxSizing === 'border-box' ? edges(mine) : 0;
-      const high = Math.max(dock.getBoundingClientRect().height, dock.scrollHeight);
-      const need = Math.ceil(high - slackOf(dock) + own + outer);
-      const value = `${String(need)}px`;
+      const value = `${String(needOf(box, dock))}px`;
       if (box.style.getPropertyValue('--sk-dock-need') !== value) {
         box.style.setProperty('--sk-dock-need', value);
       }
@@ -124,11 +144,25 @@ function useDockNeed(screen: RefObject<HTMLDivElement | null>, withChat: boolean
       });
     };
     const watch = new ResizeObserver(soon);
-    watch.observe(dock);
-    // Its strip border comes and goes with its scrolling, and is part of what the screen keeps for it.
-    const content = box.querySelector(':scope > .sk-docked-main');
-    if (content !== null) watch.observe(content);
+    // The dock, the content (its strip border comes and goes with its scrolling) and each part of the
+    // dock's row; a part that comes later is taken up when it comes.
+    const watchParts = (): void => {
+      const parts = dock.querySelectorAll(':scope > *, :scope > .sk-chat-dock-row > *');
+      for (const part of [dock, box.querySelector(':scope > .sk-docked-main'), ...parts]) {
+        if (part !== null) watch.observe(part);
+      }
+    };
+    watchParts();
+    // An on-screen keyboard changes what is seen, not the dock.
+    window.visualViewport?.addEventListener('resize', soon);
+    const content = new MutationObserver(() => {
+      watchParts();
+      soon();
+    });
+    content.observe(dock, { childList: true, subtree: true });
     return () => {
+      window.visualViewport?.removeEventListener('resize', soon);
+      content.disconnect();
       watch.disconnect();
       cancelAnimationFrame(frame);
       box.style.removeProperty('--sk-dock-need');

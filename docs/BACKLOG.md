@@ -56,12 +56,6 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   TypeScript `>=4.8.4 <6.1.0` and stops the lint at once ("does not support TS 7.0"); dependency-cruiser (K165)
   reads 5, 6 and 7.1 or later, not 7.0. Done when: a released `typescript-eslint` supports 7, and the PR is
   rebased and green (the kit's `pnpm verify`).
-- **149. The frames' container steps have px minima** (noticed 2026-12-09, K167). `css/frames.css`'s result
-  container query keeps `(min-width: 340px)` and `(min-width: 801px)` beside its rem maxima, so that it never
-  applies where the wide layout holds; they count the container's px, not the window's, and do not follow a
-  larger root font. Done when: a sweep at a large root font shows a result that needs them in rem, or the owner
-  decides they stay. Looked for in v0.65.0: at a 32 px root and 720 to 1280 px wide the showcase's result
-  overflows nothing.
 - **166. The sweep does not reach played states** (K171). The sweep opens each screen at the start of a state; faults that appear later in a match are not seen by it. Done when: the owner decides to build it.
 
 - **168. Rows arriving above the reader move a list with a sticky row** (v0.62.0, K174). Such a box is taken out of the browser's scroll anchoring (`overflow-anchor: none`, `src/wholeRows.ts`), because anchoring and the helper moved Mini Games' standings without end. So a row that arrives above the reader's place shifts what they read. Done when: the owner decides.
@@ -90,6 +84,8 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 ## Part two — closed
 
 - **157. A pinned-row slot in the scroll box.** Closed by v0.65.0 (K193): `data-sk-own` and `data-sk-own-pin` (`src/ownPin.ts`, `showcase/ownPin.spec.ts`).
+- **149. The frames' container steps have px minima.** Closed by owner decision of 2026-12-17 (K195), no change: `(min-width: 340px)` and `(min-width: 801px)` in `css/frames.css` count the container's px and stay. At a 32 px root and 720 to 1280 px wide nothing overflows.
+
 - **150. A fit on the page itself is not shown in a browser.** Closed by v0.65.0: `showcase/pageFit.spec.ts` showed that it did not work (no sign: the page counted as cut, and its scroll was not heard); `src/scrollMore.ts` and `css/scroll-box.css` draw it at the window's foot.
 - **151. A kit anchor for a sheet's height below the bar.** Closed by v0.65.0: the game bar publishes `--sk-bar-bottom` on `<html>` (`src/barFit.ts`; `showcase/barFit.spec.ts`).
 - **152. A one-row game bar at 1024 px beside a side panel.** Closed by v0.65.0: a bar whose parts wrap drops its buttons' words where that makes one row (`src/barFit.ts`, `css/bar.css`; `showcase/barFit.spec.ts`).

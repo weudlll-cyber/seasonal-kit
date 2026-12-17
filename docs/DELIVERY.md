@@ -1422,8 +1422,9 @@ nowrap; }`, which wins whatever order the files are imported in.
 - **A bar button that is also `.sk-btn`** keeps the bar's padding (none on a phone). A game's rule
   that restored it can go.
 - **The played match** (`play.yml@v0.64.6`) takes `env`, one `name=value` a line: a game sets its
-  variables there, e.g. its image registry (`SBR_REGISTRY=mirror.gcr.io` in Bingo), and takes the
-  setting out of its test server.
+  variables there, e.g. its image registry (`SBR_REGISTRY=mirror.gcr.io/` in Bingo, which puts the value
+  straight in front of an image name, so it needs the trailing slash; a game that writes the slash itself
+  sets `mirror.gcr.io`), and takes the setting out of its test server.
 - **sk-play's report** reads `report.css` beside `index.html`: copy both where a report is copied.
 
 **Delivery proof** (before the merge, commit `f06a0f3`): a pnpm and an npm consumer installed the
@@ -1773,4 +1774,43 @@ Bingo's lobby, player, watcher, host console and leaderboard.
 **Delivery proof** (before the merge, commit `0969651`): a pnpm and an npm consumer with
 `ignore-scripts=true` installed the kit at that commit; in both, `css/fit.css` and the compiled new modules
 are there and a strict `tsc` accepts `useLeastRows`, `useWholeItems`, `useOwnPin` and `ScrollBox` from
+`@seasonal/kit/react`.
+
+## v0.65.1 for the games (2026-12-17, K195)
+
+**Something visible changes**, on docked screens only: where v0.65.0 left a wide blank band above "More below"
+(more than a sixth of the view) because the fold stood above a part's heading, the heading now shows with its
+first row cut under it. Screens to look at: every docked screen with a list under a heading, on a phone above
+all (Mini Games' waiting room). Adopt it in place of v0.65.0; nothing to change in a game.
+
+Also visible: the **phone game bar** is inset like the screen's parts (the page's gutter; less only where six
+44 px buttons would not fit beside it), so a game that added an inset of its own takes it out or sets
+`--sk-bar-gutter`; and a part the fold cut only in its bottom border now stands above it; and a docked screen
+whose box changes height while its content stays (the dock below growing) takes a new fold, where it kept the
+old one and cut a control under "More below".
+
+Mini Games' findings of its nightly on v0.64.6, measured again on this release: the two sign findings and
+"Chat" over the build badge do not appear since v0.65.x; "Send" over the badge, the 63 px chat frame and the
+Mind result marked as scrolling are fixed here. The Mind result: the game's rule on `data-sk-fit="scroll"` hides
+the winners' table, and the screen then holds everything, so the mark stays and the sweep no longer reports
+it. A dock that needs more than the window now makes the page
+scroll instead of standing over what follows.
+
+Mini Games' journey 22 (WebKit, a nested subgrid under the fit) is fixed by **v0.65.0** (`css/fit.css`); the
+game closes it after two green nightly runs on v0.65.x.
+
+**`sk-play` takes a game's own lines** (`playMatch(browser, script, { summaryLines: () => [...] })`): they
+stand under the table in `summary.md`, also in a run that ends with new findings. A game that appends to
+`summary.md` itself (Cases, the night's random seed) passes them here and takes its own writing out.
+
+**Checked in the games** (no matches played): with this release's tarball the screens were pictured at
+1280 x 630 and 1279 x 663 (150 %) and 390 x 844: Mini Games' waiting room, one round and its result, Cases'
+stage and result, Bingo's lobby, player, watcher, host console and leaderboard; Mini Games' five games with
+the chat sheet open at 320 x 568 and a 32 px root. Still open in Mini Games' sweep, and not from this release:
+Seasonal Target's round scrolls at 1024 x 600, and its result's next-round panel lies over the standings panel
+at some sizes (at 1920 x 950 with a 32 px root 134 px, v0.65.0 167 px).
+
+**Delivery proof** (before the merge, commit `18de26d`): a pnpm and an npm consumer with
+`ignore-scripts=true` installed the kit at that commit; in both, version 0.65.1, `css/bar.css` and the
+compiled modules are there and a strict `tsc` accepts `playMatch`'s `summaryLines` and the parts of
 `@seasonal/kit/react`.

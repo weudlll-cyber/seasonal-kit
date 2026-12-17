@@ -7,6 +7,38 @@ applies it.
 
 ## [Unreleased]
 
+## [0.65.0] - 2026-12-17
+
+A game adopts this version in place of v0.64.6 (docs/DELIVERY.md "v0.65.0 for the games"). It can alter
+screens.
+
+### Fixed
+
+- **A list box cut to whole rows left its room blank** elsewhere (since v0.64.4: at the end of the column,
+  about 100 px in Cases at 1280x630): a row that misses by little gets it from the gaps and paddings around the
+  list and of the frames around it, else the shown rows take the room.
+- **The fold cut a part's heading** on the docked screen (Cases' "All cases" at 1279x663): the part now waits
+  below the "More below" strip.
+- **A screen could stay smaller than it needs** after a change that moved the tighter side from width to
+  height or back (a margin going): the last fitting's size now counts only where the same side decides.
+- **A screen fitted on the page itself showed no "More below"** (BACKLOG 150).
+- **WebKit gave a game's board a part of its height** in a phone view of nested subgrids (Seasonal Target,
+  375x367: 147 px of 490): the fit's grid takes a least height instead of `height: auto`.
+- **A result's "more" part kept little room** at a 32 px root on a 320 px window (BACKLOG 163).
+
+### Added
+
+- The viewer's own row is pinned while out of sight: `data-sk-own` on the row, a copy `data-sk-own-pin` in the
+  box (`ScrollBox`, or `useOwnPin()` on a game's own) (BACKLOG 157).
+- `sk-docked-page`: the kit sizes the page around a docked screen (header above, the docked screen taking
+  what is left, the phone's visible height).
+- `useWholeItems({ lines, fromEnd })`: a box shows the items that fit whole and counts the rest ("+N more").
+- `<ScrollBox leastRows={n}>` and `useLeastRows(n)`: a list keeps at least n
+  lines of rows in sight, measured from the rows.
+- The game bar publishes its foot as `--sk-bar-bottom` on `<html>`, for a sheet's height below it
+  (BACKLOG 151).
+- A game bar whose parts would wrap shows its buttons' icons alone where that keeps one row (BACKLOG 152).
+
 ## [0.64.6] - 2026-12-17
 
 A game adopts this version in place of v0.64.5 (docs/DELIVERY.md "v0.64.6 for the games").
@@ -4077,7 +4109,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.5...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.65.0...HEAD
+[0.65.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.6...v0.65.0
 [0.64.6]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.5...v0.64.6
 [0.64.5]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.4...v0.64.5
 [0.64.4]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.64.3...v0.64.4

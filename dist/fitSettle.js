@@ -125,7 +125,7 @@ function search(probe, last, floor, ceiling) {
     const { used, room } = first;
     if (fitsIn(first)) {
         // Nothing is smaller than when this scale was the largest: it still is, and nothing is written.
-        if (from >= ceiling || last?.holds(used, ceiling) === true)
+        if (from >= ceiling || last?.holds(first, ceiling) === true)
             return Math.min(from, ceiling);
         // A new screen: where its parts grow with the scale, about to fill the room. Nothing to
         // measure (a box not shown) takes the ceiling: 0 of 0 is no number.
@@ -184,7 +184,7 @@ export function settle(root, box, floor, ceiling = 1) {
     if (over || atFloor || !changes)
         forget(root);
     else
-        keep(root, box, { scale, used: last.used, ceiling });
+        keep(root, box, { scale, used: last.used, wide: last.wide === true, ceiling });
     announceFit();
     return scale;
 }

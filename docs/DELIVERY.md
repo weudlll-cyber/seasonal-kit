@@ -1742,3 +1742,35 @@ ran a script against the installed package: the version is 0.61.0; `@seasonal/ki
 `PLAY_DAY` (3 windows) and `PLAY_NIGHT` (13); `dist/testing/probeText.js` measures in one pass. A `tsc` typecheck of
 a `PlayScript` passed in both. Both passed (on Windows) and were deleted afterwards. The release can alter no screen
 of a game (testing entry, workflow and docs only), so no game played a match for it.
+
+## v0.65.0 for the games (2026-12-17, K193, K194)
+
+**Something visible changes.** Screens to look at when adopting, at the game's own windows: every list that
+shows whole rows (its box can be fuller, gaps and paddings around it halved), every docked screen that scrolls
+(the fold stands above a part's heading), the game bar at about 1024 px beside a side panel (icons only), a
+result's "more" part on a small window at a large root font, and in WebKit a phone view with nested subgrids.
+
+Adopt it in place of v0.64.6. Nothing has to change for the fixes. Each new part replaces code of a game's own:
+
+- **Least rows** (`<ScrollBox leastRows={2}>`, `useLeastRows(2)`): replaces Cases `useLeastRows`, Mini Games
+  `useRowsFloor` and `useOneRow`, and the `min-height` rules that read them.
+- **Whole items** (`ref={useWholeItems({ lines: 2 })}`, a child `<li data-sk-more-line="and {n} more" />`):
+  replaces Mini Games `useFit` (both), Bingo `FittedNames`, the website `useWholeItems`.
+- **Pinned own row** (`data-sk-own`, a copy `data-sk-own-pin="top"` or `"bottom"`): replaces Bingo
+  `useOwnRowPinned` and Mini Games `useOwnPin`, with their rules.
+- **Docked page** (`sk-docked-page` on `#root` or the shell): replaces Bingo `shell/dock.css`, Mini Games
+  `shell/pageFits.css` and the page sizing in `match/docked.css`, and the page sizing in Cases
+  `shell/shell.css`, as far as they only size the page and set `min-height: 0` on `.sk-docked`.
+- **Below the bar**: a game's sheet takes `--sk-bar-bottom` instead of a height of its own.
+
+A game that needs something the kit lacks reports it before building it (K194).
+
+**In place of played matches** (owner's test rule of this release): from scratch clones with the branch's
+tarball, the screens were pictured at 1280 x 630 and 1279 x 663 (150 %) and 390 x 844: Cases' show from
+registration to result (48 pictures), Mini Games' lobby, quick test, waiting room, one round and its result,
+Bingo's lobby, player, watcher, host console and leaderboard.
+
+**Delivery proof** (before the merge, commit `0969651`): a pnpm and an npm consumer with
+`ignore-scripts=true` installed the kit at that commit; in both, `css/fit.css` and the compiled new modules
+are there and a strict `tsc` accepts `useLeastRows`, `useWholeItems`, `useOwnPin` and `ScrollBox` from
+`@seasonal/kit/react`.

@@ -28,11 +28,11 @@ function observed(heights: { dock: number; sheet?: number }): {
   fire: () => void;
   heights: typeof heights;
 } {
-  const notify: Array<() => void> = [];
+  const notify: Array<(reported: unknown[]) => void> = [];
   vi.stubGlobal(
     'ResizeObserver',
     class {
-      constructor(callback: () => void) {
+      constructor(callback: (reported: unknown[]) => void) {
         notify.push(callback);
       }
       observe(): void {}
@@ -49,7 +49,7 @@ function observed(heights: { dock: number; sheet?: number }): {
   });
   return {
     fire: () => {
-      for (const call of notify) call();
+      for (const call of notify) call([]);
     },
     heights,
   };

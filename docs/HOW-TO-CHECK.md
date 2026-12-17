@@ -145,6 +145,11 @@ as its journeys do (`e2e/helpers.ts`). Mini Games has none: a Quick Test on its 
 preview:website`; in the clone move the ports 3965 and 4410, take out `startDevPostgres()`, and set `DATABASE_URL`
 to a scratch PostgreSQL, so an owner's preview and its `smg_preview` database stay untouched). Run one game at a
 time: beside a running match the preview's server did not answer within its 90 s. Verified 2026-12-13.
+Pictures without a match (verified 2026-12-17): Cases `e2e/ownerScreens.spec.ts` (project `screens`, `SK_SHOTS`);
+Bingo `pnpm preview` then `pnpm preview-matches` (two matches held between rounds) - in the clone move
+`previewPort` and `gamePort` in `package.json`, drop the `createdb` line of `e2e/previewStart.mjs` and point
+`e2e/previewConfig.mjs` at a scratch PostgreSQL. A stopped preview's task leaves its node processes: end them
+by the PIDs on your own ports.
 Measuring list rows in a running game: a row still rising or gliding reads as cut, so switch animations and
 transitions off while measuring. To find a box that two parties keep scrolling, count its `scroll` events while
 nothing changes, and leave your own walk's scrolls out. A picture page of a long match is over GitHub's 100 MB a

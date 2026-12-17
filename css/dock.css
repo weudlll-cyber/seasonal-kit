@@ -371,3 +371,33 @@
   font: inherit;
   cursor: pointer;
 }
+
+/* The page around a docked screen (since v0.65.0): a game marks its page's root `sk-docked-page` and sizes
+   nothing itself. The page is the visible height (`--sk-visible-height`, so a phone's keyboard shortens it);
+   what stands above the docked screen keeps its height and the docked screen takes what is left, however
+   deep it lies; the screen's own content keeps its height and the area scrolls. `:where` keeps these below
+   a game's own rules. The docked screen's least height stays the kit's (`--sk-dock-need`). */
+:where(.sk-docked-page) {
+  display: flex;
+  flex-direction: column;
+  height: var(--sk-visible-height, 100dvh);
+}
+
+:where(.sk-docked-page) > :where(:not(.sk-docked, :has(.sk-docked))) {
+  flex: none;
+}
+
+:where(.sk-docked-page) :where(:has(.sk-docked):not(.sk-docked, .sk-docked *)) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+:where(.sk-docked-page) :where(.sk-docked) {
+  flex: 1 1 auto;
+}
+
+:where(.sk-docked-page .sk-docked-main) > * {
+  flex-shrink: 0;
+}

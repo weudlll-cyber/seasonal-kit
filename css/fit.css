@@ -89,9 +89,11 @@
 /* The grid a fitted root is a row of, in the phone view (since v0.60.3, K168; src/fitGrow.ts marks it):
    a row of `minmax(0, max-content)` beside a floor that takes the page's height is 0 px high in a grid
    of the page's height, and the root's content lies over the rows below it. The grid is as high as its
-   rows want instead, and the box that holds it scrolls. */
+   rows want instead, and the box that holds it scrolls. A least height, not `height: auto` (up to
+   v0.64.6): with `auto` WebKit gave a nested subgrid's item none of its content's height, and a game's
+   board was 147 px of 490. */
 [data-sk-fit-grow] {
-  height: auto !important;
+  min-height: max-content !important;
 }
 
 /* A root that scrolls at its floor in such a grid says its height itself (since v0.64.4): WebKit

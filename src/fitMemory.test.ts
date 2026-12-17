@@ -108,6 +108,23 @@ describe('a screen fitted again starts at the last scale (v0.64.0)', () => {
   });
 });
 
+describe('the deciding side changed between two fittings (v0.65.0)', () => {
+  // The width decides at first (a margin beside the part), the height once the margin goes: the two
+  // heights and widths are not comparable, and a larger scale fits.
+  it('searches again, so the screen does not stay smaller than it needs', () => {
+    const s = screenOf(2_300, 2_000);
+    Object.defineProperty(s.box, 'clientWidth', { get: () => 1_000 });
+    const margin = { px: 300 };
+    s.part.getBoundingClientRect = () => {
+      const scale = parseFloat(s.root.style.getPropertyValue('--fit')) || 1;
+      return new DOMRect(0, 0, 900 * scale + margin.px, 2_300 * scale);
+    };
+    const narrow = settle(s.root, s.box, FLOOR, CEILING);
+    margin.px = 0;
+    expect(settle(s.root, s.box, FLOOR, CEILING)).toBeGreaterThan(narrow);
+  });
+});
+
 describe('a result at the floor is never remembered (v0.64.5)', () => {
   // Bingo's spectator on load: a first screen in the box leaves; the next one is, for a moment, high at
   // every scale, and a game's rule on the floor's mark makes it fit there. It is as wide as its box, so
@@ -153,7 +170,7 @@ describe('what a fitting leaves to the next one (v0.64.0)', () => {
   const kept = () => {
     const s = screenOf(500, 400);
     s.root.style.setProperty('--fit', '1');
-    keep(s.root, s.box, { scale: 1, used: 300, ceiling: CEILING });
+    keep(s.root, s.box, { scale: 1, used: 300, wide: false, ceiling: CEILING });
     return s;
   };
 
@@ -172,11 +189,11 @@ describe('what a fitting leaves to the next one (v0.64.0)', () => {
     const extra = document.createElement('p');
     s.root.append(list, extra);
     s.root.style.setProperty('--fit', '1');
-    keep(s.root, s.box, { scale: 1, used: 300, ceiling: CEILING });
+    keep(s.root, s.box, { scale: 1, used: 300, wide: false, ceiling: CEILING });
     list.append(document.createElement('p'));
-    expect(recall(s.root, s.box)?.holds(300, CEILING)).toBe(true);
+    expect(recall(s.root, s.box)?.holds({ used: 300, room: 400 }, CEILING)).toBe(true);
     extra.remove();
-    expect(recall(s.root, s.box)?.holds(300, CEILING)).toBe(false);
+    expect(recall(s.root, s.box)?.holds({ used: 300, room: 400 }, CEILING)).toBe(false);
   });
 });
 

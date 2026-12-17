@@ -14,29 +14,42 @@ import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-run
  *                 `.sk-docked-main` does. It needs a height the content can exceed, from the
  *                 caller's style (`overflow-y: auto`). The sweep's probe and floors know the sign
  *                 and do not count it as a cover. With `wholeRows` (since v0.62.0) the box, a list,
- *                 shows whole rows only above the strip (./useWholeRows).
- * Depends on:     react, ./useScrollHint, ./useWholeRows, ../../css/scroll-box.css (a game imports it)
+ *                 shows whole rows only above the strip (./useWholeRows). With `leastRows` (since
+ *                 v0.65.0) it is at least as high as that many lines of rows (./useLeastRows). The viewer's
+ *                 row (`data-sk-own`) is pinned while out of sight where the box holds its copy (./useOwnPin).
+ * Depends on:     react, ./useLeastRows, ./useOwnPin, ./useScrollHint, ./useWholeRows, ../../css/scroll-box.css (a game imports it)
  * Source:         seasonal-bingo-royale apps/web/src/components/ScrollBox.tsx at 829864a, with the
  *                 class, the described-by note and a `ref` of the caller's.
  */
 import { useCallback, useId, useRef, } from 'react';
+import { useLeastRows } from './useLeastRows.js';
+import { useOwnPin } from './useOwnPin.js';
 import { useScrollHint } from './useScrollHint.js';
 import { useWholeRows } from './useWholeRows.js';
-export function ScrollBox({ as: Tag = 'div', boxRef, wholeRows = false, className, ...props }) {
+export function ScrollBox({ as: Tag = 'div', boxRef, wholeRows = false, leastRows, className, ...props }) {
     const box = useRef(null);
     const more = useScrollHint(box);
     useWholeRows(box, wholeRows);
+    const floor = useLeastRows(leastRows);
+    // Pins the viewer's row where the box holds one and its copy (v0.65.0, ../ownPin).
+    const pin = useOwnPin();
+    const unpin = useRef(undefined);
+    const unfloor = useRef(undefined);
     // Both the caller's ref and the hook's, one function between renders so neither re-attaches.
     const attach = useCallback((el) => {
         box.current = el;
+        unfloor.current?.();
+        unfloor.current = floor(el) ?? undefined;
+        unpin.current?.();
+        unpin.current = pin(el) ?? undefined;
         if (typeof boxRef === 'function')
             boxRef(el);
         else if (boxRef !== null && boxRef !== undefined)
             boxRef.current = el;
-    }, [boxRef]);
+    }, [boxRef, floor, pin]);
     const note = useId();
     const described = [props['aria-describedby'], more ? note : undefined]
         .filter((id) => id !== undefined)
         .join(' ');
-    return (_jsxs(_Fragment, { children: [_jsx(Tag, { ...props, ref: attach, className: className === undefined ? 'sk-scroll-box' : `sk-scroll-box ${className}`, "aria-describedby": described === '' ? undefined : described }), more ? (_jsx("span", { id: note, hidden: true, children: "More below: scroll to read on" })) : null] }));
+    return (_jsxs(_Fragment, { children: [_jsx(Tag, { ...props, ref: attach, "data-sk-least-rows": leastRows, className: className === undefined ? 'sk-scroll-box' : `sk-scroll-box ${className}`, "aria-describedby": described === '' ? undefined : described }), more ? (_jsx("span", { id: note, hidden: true, children: "More below: scroll to read on" })) : null] }));
 }

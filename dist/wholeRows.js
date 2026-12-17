@@ -6,7 +6,9 @@
  *                 rows, at rest and after each scroll. A box whose rows are cut is that much lower (its inline
  *                 `max-height`, since v0.64.4; up to v0.64.3 it kept its size and the room stood blank below
  *                 the sign): what stands below moves up. `--sk-scroll-cut` on the box says by how much.
- *                 Each pass gives the box its full height back, measures and cuts again. After a scroll it moves a
+ *                 Before a cut the parts around give a row its room, or the shown rows take what is left
+ *                 (./wholeRowsRoom, since v0.65.0). Each pass gives the box its full height back, measures
+ *                 and cuts again. After a scroll it moves a
  *                 cut top row out of view, in the direction of the scroll. Rows are `li`, `tr`, `[role=row]`
  *                 and `[data-sk-row]`; any other block without blocks inside counts too (a title, a button),
  *                 cards in a grid included. A row that a transform is still moving
@@ -20,14 +22,15 @@
  *                 The box needs ./scrollMore's marks (`ScrollBox` or `useScrollHint`): a box that
  *                 does not scroll is left alone. Without a ResizeObserver (a test's DOM) nothing is watched.
  *                 The returned function stops it and takes its property off.
- * Depends on:     ./refit, ./wholeRowsCut, ./wholeRowsPlan, ./wholeRowsWatch
+ * Depends on:     ./refit, ./wholeRowsCut, ./wholeRowsPlan, ./wholeRowsRoom, ./wholeRowsWatch
  * Used by:        ./react/useWholeRows
  * Source:         seasonal-bingo-royale apps/web/src/components/useWholeRows.ts at b1e3c7e (branch
  *                 fix/kit-0.57.1): its measuring, its frame-deferred write and its `max-height`.
  */
 import { afterFit } from './refit.js';
-import { cutOf, holdBack, release, setCut, unhold } from './wholeRowsCut.js';
+import { cutOf, holdBack, release, setCut, uncut, unhold } from './wholeRowsCut.js';
 import { planRows, rowsPast } from './wholeRowsPlan.js';
+import { giveRoom } from './wholeRowsRoom.js';
 import { watchChanges, watchRest } from './wholeRowsWatch.js';
 const ROW = 'li, tr, [role="row"], [data-sk-row]';
 const BLOCK = `${ROW}, p, h1, h2, h3, h4, h5, h6, div, ul, ol, table, section, header, footer`;
@@ -139,18 +142,9 @@ function measure(box) {
     });
     return { height, rows, pinTop, pinBottom, sticky: pins.length > 0 };
 }
-// The height the layout gives the box as it is now, its cut aside; the cut is put back, so the rows
-// (a sticky one included) are measured as they show. All in one step, so no size observer hears of a
-// height in between.
-function fullHeight(box) {
-    const cut = cutOf(box);
-    release(box);
-    const full = frameOf(box).outer;
-    setCut(box, cut, full);
-    return full;
-}
-// One pass: cuts the foot to the last whole row and, after a scroll, moves a cut top row away. The
-// full height can pull a box scrolled to its end back up: the position from before is what counts.
+// One pass: gives a row its room or the shown rows the room left (./wholeRowsRoom), cuts the foot to the
+// last whole row and, after a scroll, moves a cut top row away. The full height can pull a box
+// scrolled to its end back up: the position from before is what counts.
 const skipped = (box, listsOnly) => box.dataset['skScrolls'] !== 'true' || (listsOnly && box.querySelector(ROW) === null);
 // Inside a size observer's delivery no size changes, an inner one included (another observer of the box
 // would be left with a notification: the "loop" notice): the rows now cut are hidden where they are,
@@ -176,7 +170,13 @@ function fit(box, downward, listsOnly) {
         return;
     }
     const at = box.scrollTop;
-    const full = fullHeight(box);
+    const cut = cutOf(box);
+    release(box);
+    giveRoom(box, () => measure(box));
+    // The full height, the old cut put back: the rows (a sticky one included) are measured as they
+    // show. All in one step, so no size observer hears of a height in between.
+    const full = frameOf(box).outer;
+    setCut(box, cut, full);
     if (box.scrollTop !== at)
         box.scrollTop = at;
     const view = measure(box);
@@ -192,7 +192,7 @@ function fit(box, downward, listsOnly) {
         downward,
     });
     if (Math.abs(cutOf(box) - plan.cut) >= 0.5) {
-        release(box);
+        uncut(box);
         setCut(box, plan.cut, full);
     }
     if (Math.abs(box.scrollTop - plan.scrollTop) >= 0.5)

@@ -26,7 +26,7 @@
  *                 Bingo has no game bar (a43209a). Built on ./usePanels, ./useFullscreen.
  * Spec:           Mini Games DECISIONS O46, O47, T141
  */
-import type { ReactElement, ReactNode } from 'react';
+import { type ReactElement, type ReactNode } from 'react';
 import type { Fullscreen } from './useFullscreen.js';
 import type { Panels } from './usePanels.js';
 import { type BackLinkProps } from './BackLink.js';

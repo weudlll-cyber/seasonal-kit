@@ -39,10 +39,13 @@ async function open(page: Page, width: number, height: number, query: string): P
   await settled(page);
 }
 
-// The ranked rows that end inside the game's area, above the chat strip.
+// The ranked rows that show: ending inside the placings box and the game's area above the chat strip
+// (a row the box clips is not shown).
 function rowsWhole(page: Page): Promise<number> {
   return page.locator('.sk-docked-main').evaluate((main) => {
-    const bottom = main.getBoundingClientRect().bottom;
+    const box = main.querySelector('.sk-result-places') as HTMLElement;
+    const foot = box.getBoundingClientRect().top + box.clientTop + box.clientHeight;
+    const bottom = Math.min(main.getBoundingClientRect().bottom, foot);
     return [...main.querySelectorAll('.showcase-places li')].filter(
       (li) => li.getBoundingClientRect().bottom <= bottom + 0.5,
     ).length;

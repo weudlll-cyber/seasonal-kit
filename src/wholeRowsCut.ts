@@ -8,13 +8,16 @@
  *                 is that much lower, so what stands below moves up (since v0.64.4). The fit must not
  *                 see that, or a screen would grow into the room, its rows with it, and be cut anew:
  *                 `liftCuts(root, box)` gives every cut box in them its full height while the fit
- *                 measures (./fitMeasure) and returns what puts the cuts back.
+ *                 measures (./fitMeasure) and returns what puts the cuts back; what ./wholeRowsRoom set
+ *                 is taken back and lifted with them.
  *                 `holdBack(box, rows)` hides the rows a cut will take away and changes no size, for a
  *                 size observer's delivery; `unhold` shows them again, and `release` does too.
- * Depends on:     nothing
+ * Depends on:     ./wholeRowsRoom
  * Used by:        ./wholeRows, ./fitMeasure
  * Source:         new in the kit.
  */
+
+import { liftRoom, takeBack } from './wholeRowsRoom.js';
 
 const CUT = '--sk-scroll-cut';
 
@@ -50,8 +53,8 @@ export function unhold(box: HTMLElement): void {
   heldRows.delete(box);
 }
 
-export function release(box: HTMLElement): void {
-  unhold(box);
+// The cut alone; `release` also takes back the rows held and the room given.
+export function uncut(box: HTMLElement): void {
   const before = cutBefore.get(box);
   if (before === undefined) return;
   cutBefore.delete(box);
@@ -59,9 +62,17 @@ export function release(box: HTMLElement): void {
   box.style.removeProperty(CUT);
 }
 
+export function release(box: HTMLElement): void {
+  unhold(box);
+  takeBack(box);
+  uncut(box);
+}
+
 export function liftCuts(root: HTMLElement, box: HTMLElement): () => void {
   const lifted: Array<readonly [HTMLElement, string]> = [];
+  const room: Array<() => void> = [];
   for (const each of new Set([box, ...box.querySelectorAll<HTMLElement>('.sk-scroll-box'), root])) {
+    room.push(liftRoom(each));
     const before = cutBefore.get(each);
     if (before === undefined) continue;
     lifted.push([each, each.style.maxHeight]);
@@ -69,5 +80,6 @@ export function liftCuts(root: HTMLElement, box: HTMLElement): () => void {
   }
   return () => {
     for (const [each, height] of lifted) each.style.maxHeight = height;
+    for (const again of room) again();
   };
 }

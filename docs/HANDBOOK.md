@@ -217,6 +217,17 @@ style element are refused. Kit code writes styles through the CSSOM (`el.style.s
 browser spec takes `test` from `showcase/csp.ts`: the built showcase and a spec's own page run under
 the policy, and a violation fails the test (`tests/inline-style.test.ts` keeps both).
 
+### The way games use it (since v0.65.0, K194)
+
+- A release's DELIVERY section starts with whether anything visible changes and which screens a game must look
+  at when adopting; "nothing visible" when so.
+- The kit tests the way games use it: under `style-src 'self'`, in Firefox and WebKit, at a large root font,
+  with a game's own content in kit parts.
+- Comparisons after a change use fixed, hardest test data. The nightly runs add one random case per game a
+  night; a case they find goes into the fixed data, which stays small; a nightly run stays within about one
+  hour.
+- A game that needs something the kit lacks reports it before building it.
+
 ### A played match proves it (K171)
 
 Owner decision of 2026-12-12, for the kit and every game. A change that can alter a screen is
@@ -313,7 +324,7 @@ permissions:
   contents: read
 jobs:
   play:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.64.6
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.65.0
     # with:
     #   start: docker compose up -d db
     #   env: |
@@ -435,7 +446,7 @@ questions. A per-file line table only for files that grew by more than 30 lines 
 ```yaml
 jobs:
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.64.6
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.65.0
     # with: not-docs: '^docs/rules/.*$'  # Markdown under docs/ that the app or a test reads
   verify: # and every other full job
     needs: changes
@@ -602,12 +613,45 @@ It runs on the game's stand-in and its test database like its other browser test
   bottom border (`border-bottom-width`, or `--sk-scroll-fade-height`), never the words' box.
   The probe's `signOverlaps`, `signJumps` and `signWords` (0 each) check
   content under the strip, a box whose height depends on it, and words outside the strip or outside what shows of the box.
+- **The game bar tells the page where it ends, and keeps one row** (since v0.65.0, `src/barFit.ts`): a game's
+  sheet under the bar takes `calc(var(--sk-visible-height, 100dvh) - var(--sk-bar-bottom, 0px))` as its most
+  height, never a number of its own. Where the bar's parts would stand on two rows, its buttons show their
+  icons alone (their words still read out) if that makes one row; a game sets nothing.
+- **A list keeps a least number of whole rows** (since v0.65.0, `src/leastRows.ts`): `<ScrollBox leastRows={2}>`,
+  or `useLeastRows(2)` from `@seasonal/kit/react` on the panel that holds the list. The kit writes the part's `min-height`: what stands around the box, the first
+  lines as they are (cards side by side are one line, a row of two text lines is as high as it is) and, where
+  more follow, the strip; the fit keeps it as the list's floor. A game writes no floor of its own for a list.
+- **As many items as fit whole, and the rest counted** (since v0.65.0, `src/wholeItems.ts`): for a box of
+  fixed height that must never cut an item, `ref={useWholeItems({ lines: 2 })}` from `@seasonal/kit/react`, the
+  items as its children and one child `<li data-sk-more-line="and {n} more" />`, rendered empty. The limit is the
+  box's height, `lines` rows, or both; `fromEnd: true` keeps the last items (put the count line first);
+  `data-sk-own` keeps the viewer's item in sight. A game writes no counter of its own.
+- **The page around a docked screen is the kit's** (since v0.65.0, `css/dock.css`): a game marks the box that
+  holds its header and its docked screen `sk-docked-page` (its `#root`, or its shell) and writes no height of
+  its own: the box is the visible height, the header keeps its own, the docked screen takes the rest however
+  deep it lies, and the screen's content keeps its height while its area scrolls. The docked screen's least
+  height stays the kit's (no `min-height` on `.sk-docked`). A game's own rules win over these.
+- **The viewer's own row is pinned while out of sight** (since v0.65.0, `src/ownPin.ts`, BACKLOG 157): the row
+  takes `data-sk-own`, and the game renders a copy of it inside the box, `data-sk-own-pin="top"` as its first
+  child or `"bottom"` as its last. A `ScrollBox` does the rest; a game's own box takes `ref={useOwnPin()}`
+  and the class `sk-scroll-box`. The copy shows only while the row would not show whole, never both, and
+  whole rows count it as a pin. A game writes no rule of its own for it.
+- **The fold never cuts a part's heading** (since v0.65.0, `src/foldHeadings.ts`): on the docked screen, where
+  the screen's foot would fall between a part's heading and the end of its first row (`li`, `tbody tr`,
+  `[role=row]`, `[data-sk-row]`, else the element after the heading), the "More below" strip reaches up to where
+  the part starts, and a scroll shows it. A part more than half the screen high is scrolled through. A game
+  marks nothing; a part is what a heading opens.
 - **A list box shows whole rows only** (v0.62.0, K173): a box whose content is a list, a table, a grid of cards
   or groups of them takes `<ScrollBox wholeRows>`, or `useWholeRows(ref)` from `@seasonal/kit/react` beside
   `useScrollHint` on a game's own scroll box. A page or a column that scrolls as a whole does not. Above the
   strip only whole rows show, at rest and after each scroll (a cut top row moves out of view in the scroll's
-  direction); the box keeps its outer size, its bottom border takes the rest (`--sk-scroll-cut`, beside
-  `--sk-scroll-fade-height`; a game never copies or overrides it). A row is an `li`, a `tr`, a `[role=row]` or a
+  direction). Nothing stands blank (since v0.65.0): where the next row misses by no more than a cut would
+  free, the parts around give that much, the gaps first (the box's parent and the list, each at most halved),
+  then the paddings of the box's neighbours, then of the frames around it up to the first that scrolls; where they cannot, the shown rows take the room, each the same
+  share, so the box keeps its height and what follows stays where it was. Only a box with sticky rows, or with
+  blocks between its rows that are no rows, is instead that much lower than the layout made it
+  (`--sk-scroll-cut`, beside `--sk-scroll-fade-height`; a game never copies or overrides it), and what
+  follows moves up. A row is an `li`, a `tr`, a `[role=row]` or a
   `[data-sk-row]`, and any other block without blocks inside (a title, a button): a game marks a card that is
   none of the first three `data-sk-row`, and a group or divider row `data-sk-row="head"`, so it is never the
   last thing shown. Headings and a table head's row count so by themselves; `position: sticky` heads and rows

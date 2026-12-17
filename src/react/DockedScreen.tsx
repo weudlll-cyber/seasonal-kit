@@ -42,6 +42,7 @@ import { ChatDock, type ChatDockProps } from './ChatDock.js';
 import { DockHandOver, type OpenChat } from './dockHandOver.js';
 import { useDockView } from './dockSight.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
+import { watchFold } from '../foldHeadings.js';
 import { watchMore } from '../scrollMore.js';
 
 const VISIBLE = '--sk-visible-height';
@@ -152,10 +153,17 @@ export function DockedScreen(p: DockedScreenProps): ReactElement {
   // access), and marked for "More below" while more lies under its edge (since v0.64.0).
   const main = useRef<HTMLDivElement>(null);
   useScrollTabStop(main);
-  useLayoutEffect(
-    () => (main.current === null ? undefined : watchMore(main.current, undefined, true)),
-    [],
-  );
+  // The fold never cuts a part's heading (since v0.65.0, ../foldHeadings).
+  useLayoutEffect(() => {
+    const box = main.current;
+    if (box === null) return undefined;
+    const unsigned = watchMore(box, undefined, true);
+    const unfolded = watchFold(box);
+    return () => {
+      unsigned();
+      unfolded();
+    };
+  }, []);
   // Narrowed here: what is left is the dock's own props (and `withoutChat`, which it ignores).
   const screen = useRef<HTMLDivElement>(null);
   useDockNeed(screen, p.withoutChat !== true);

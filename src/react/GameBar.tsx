@@ -26,8 +26,9 @@
  *                 Bingo has no game bar (a43209a). Built on ./usePanels, ./useFullscreen.
  * Spec:           Mini Games DECISIONS O46, O47, T141
  */
-import type { ReactElement, ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactElement, type ReactNode } from 'react';
 
+import { watchBar } from '../barFit.js';
 import type { Fullscreen } from './useFullscreen.js';
 import type { Panels } from './usePanels.js';
 import { BackLink, type BackLinkProps } from './BackLink.js';
@@ -240,8 +241,11 @@ function FullscreenButton(p: { readonly fullscreen: Fullscreen; readonly classNa
 export function GameBar<Id extends string>(p: GameBarProps<Id>): ReactElement {
   useViewMarks();
   const className = barButtonClass(p.buttonClassName);
+  // Its foot for a game's sheets, and one row where the words are too many (since v0.65.0, ../barFit).
+  const bar = useRef<HTMLElement>(null);
+  useLayoutEffect(() => (bar.current === null ? undefined : watchBar(bar.current)), []);
   return (
-    <header className="sk-game-bar" data-testid="game-bar">
+    <header ref={bar} className="sk-game-bar" data-testid="game-bar">
       {p.back === undefined ? null : <BackLink {...p.back} />}
       {p.lead}
       {(p.facts ?? []).map((fact, i) => (

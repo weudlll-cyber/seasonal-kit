@@ -17,6 +17,8 @@ applies it.
 - **A screen could stay smaller than it needs** after a change that moved the tighter side from width to
   height or back (a margin going): the last fitting's size now counts only where the same side decides.
 - **A screen fitted on the page itself showed no "More below"** (BACKLOG 150).
+- **WebKit gave a game's board a part of its height** in a phone view of nested subgrids (Seasonal Target,
+  375x367: 147 px of 490): the fit's grid takes a least height instead of `height: auto`.
 - **A result's "more" part kept little room** at a 32 px root on a 320 px window (BACKLOG 163).
 
 ### Added

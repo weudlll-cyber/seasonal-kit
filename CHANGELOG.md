@@ -23,6 +23,8 @@ applies it.
 
 ### Added
 
+- `<ScrollBox leastRows={n}>` and `useLeastRows(n)`: a list keeps at least n
+  lines of rows in sight, measured from the rows.
 - The game bar publishes its foot as `--sk-bar-bottom` on `<html>`, for a sheet's height below it
   (BACKLOG 151).
 - A game bar whose parts would wrap shows its buttons' icons alone where that keeps one row (BACKLOG 152).

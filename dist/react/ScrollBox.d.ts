@@ -13,8 +13,9 @@
  *                 `.sk-docked-main` does. It needs a height the content can exceed, from the
  *                 caller's style (`overflow-y: auto`). The sweep's probe and floors know the sign
  *                 and do not count it as a cover. With `wholeRows` (since v0.62.0) the box, a list,
- *                 shows whole rows only above the strip (./useWholeRows).
- * Depends on:     react, ./useScrollHint, ./useWholeRows, ../../css/scroll-box.css (a game imports it)
+ *                 shows whole rows only above the strip (./useWholeRows). With `leastRows` (since
+ *                 v0.65.0) it is at least as high as that many lines of rows (./useLeastRows).
+ * Depends on:     react, ./useLeastRows, ./useScrollHint, ./useWholeRows, ../../css/scroll-box.css (a game imports it)
  * Source:         seasonal-bingo-royale apps/web/src/components/ScrollBox.tsx at 829864a, with the
  *                 class, the described-by note and a `ref` of the caller's.
  */
@@ -23,6 +24,7 @@ type Props = ComponentPropsWithoutRef<'div'> & {
     readonly as?: 'div' | 'section' | 'aside';
     readonly boxRef?: Ref<HTMLDivElement>;
     readonly wholeRows?: boolean;
+    readonly leastRows?: number;
 };
-export declare function ScrollBox({ as: Tag, boxRef, wholeRows, className, ...props }: Props): ReactElement;
+export declare function ScrollBox({ as: Tag, boxRef, wholeRows, leastRows, className, ...props }: Props): ReactElement;
 export {};

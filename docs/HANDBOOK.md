@@ -606,6 +606,10 @@ It runs on the game's stand-in and its test database like its other browser test
   sheet under the bar takes `calc(var(--sk-visible-height, 100dvh) - var(--sk-bar-bottom, 0px))` as its most
   height, never a number of its own. Where the bar's parts would stand on two rows, its buttons show their
   icons alone (their words still read out) if that makes one row; a game sets nothing.
+- **A list keeps a least number of whole rows** (since v0.65.0, `src/leastRows.ts`): `<ScrollBox leastRows={2}>`,
+  or `useLeastRows(2)` from `@seasonal/kit/react` on the panel that holds the list. The kit writes the part's `min-height`: what stands around the box, the first
+  lines as they are (cards side by side are one line, a row of two text lines is as high as it is) and, where
+  more follow, the strip; the fit keeps it as the list's floor. A game writes no floor of its own for a list.
 - **The fold never cuts a part's heading** (since v0.65.0, `src/foldHeadings.ts`): on the docked screen, where
   the screen's foot would fall between a part's heading and the end of its first row (`li`, `tbody tr`,
   `[role=row]`, `[data-sk-row]`, else the element after the heading), the "More below" strip reaches up to where

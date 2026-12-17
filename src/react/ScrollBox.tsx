@@ -13,8 +13,9 @@
  *                 `.sk-docked-main` does. It needs a height the content can exceed, from the
  *                 caller's style (`overflow-y: auto`). The sweep's probe and floors know the sign
  *                 and do not count it as a cover. With `wholeRows` (since v0.62.0) the box, a list,
- *                 shows whole rows only above the strip (./useWholeRows).
- * Depends on:     react, ./useScrollHint, ./useWholeRows, ../../css/scroll-box.css (a game imports it)
+ *                 shows whole rows only above the strip (./useWholeRows). With `leastRows` (since
+ *                 v0.65.0) it is at least as high as that many lines of rows (./useLeastRows).
+ * Depends on:     react, ./useLeastRows, ./useScrollHint, ./useWholeRows, ../../css/scroll-box.css (a game imports it)
  * Source:         seasonal-bingo-royale apps/web/src/components/ScrollBox.tsx at 829864a, with the
  *                 class, the described-by note and a `ref` of the caller's.
  */
@@ -27,6 +28,7 @@ import {
   type Ref,
 } from 'react';
 
+import { useLeastRows } from './useLeastRows.js';
 import { useScrollHint } from './useScrollHint.js';
 import { useWholeRows } from './useWholeRows.js';
 
@@ -36,26 +38,33 @@ type Props = ComponentPropsWithoutRef<'div'> & {
   readonly boxRef?: Ref<HTMLDivElement>;
   // A list box: what shows above the strip is whole rows only (v0.62.0, ../wholeRows).
   readonly wholeRows?: boolean;
+  // The box keeps at least this many lines of rows in sight (v0.65.0, ../leastRows).
+  readonly leastRows?: number;
 };
 
 export function ScrollBox({
   as: Tag = 'div',
   boxRef,
   wholeRows = false,
+  leastRows,
   className,
   ...props
 }: Props): ReactElement {
   const box = useRef<HTMLDivElement | null>(null);
   const more = useScrollHint(box);
   useWholeRows(box, wholeRows);
+  const floor = useLeastRows<HTMLDivElement>(leastRows);
+  const unfloor = useRef<(() => void) | undefined>(undefined);
   // Both the caller's ref and the hook's, one function between renders so neither re-attaches.
   const attach = useCallback(
     (el: HTMLDivElement | null): void => {
       box.current = el;
+      unfloor.current?.();
+      unfloor.current = floor(el) ?? undefined;
       if (typeof boxRef === 'function') boxRef(el);
       else if (boxRef !== null && boxRef !== undefined) boxRef.current = el;
     },
-    [boxRef],
+    [boxRef, floor],
   );
   const note = useId();
   const described = [props['aria-describedby'], more ? note : undefined]
@@ -66,6 +75,7 @@ export function ScrollBox({
       <Tag
         {...props}
         ref={attach}
+        data-sk-least-rows={leastRows}
         className={className === undefined ? 'sk-scroll-box' : `sk-scroll-box ${className}`}
         aria-describedby={described === '' ? undefined : described}
       />

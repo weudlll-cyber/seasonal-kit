@@ -1802,3 +1802,15 @@ game closes it after two green nightly runs on v0.65.x.
 **`sk-play` takes a game's own lines** (`playMatch(browser, script, { summaryLines: () => [...] })`): they
 stand under the table in `summary.md`, also in a run that ends with new findings. A game that appends to
 `summary.md` itself (Cases, the night's random seed) passes them here and takes its own writing out.
+
+**Checked in the games** (no matches played): with this release's tarball the screens were pictured at
+1280 x 630 and 1279 x 663 (150 %) and 390 x 844: Mini Games' waiting room, one round and its result, Cases'
+stage and result, Bingo's lobby, player, watcher, host console and leaderboard; Mini Games' five games with
+the chat sheet open at 320 x 568 and a 32 px root. Still open in Mini Games' sweep, and not from this release:
+Seasonal Target's round scrolls at 1024 x 600, and its result's next-round panel lies over the standings panel
+at some sizes (at 1920 x 950 with a 32 px root 134 px, v0.65.0 167 px).
+
+**Delivery proof** (before the merge, commit `18de26d`): a pnpm and an npm consumer with
+`ignore-scripts=true` installed the kit at that commit; in both, version 0.65.1, `css/bar.css` and the
+compiled modules are there and a strict `tsc` accepts `playMatch`'s `summaryLines` and the parts of
+`@seasonal/kit/react`.

@@ -571,6 +571,12 @@ probe's scale (`console.log` in the installed `probe`) says how many a refit nee
   kit's own fault until v0.66.5.
 - **Firefox's first 5000 wheel step stops 22 px short of a page's end**: a spec loops wheel steps until "More below"
   is gone (`showcase/pageFit.spec.ts`); a person scrolls again.
+- **The runner's browsers on this machine**: `docker run --rm --cpus=2 --name <own name> -v <folder>:/in -v
+<folder>/out:/out mcr.microsoft.com/playwright:v<playwright version>-noble bash /in/run.sh` with a `git archive`
+  of the branch in the folder, `pnpm install --frozen-lockfile --ignore-scripts` and `SK_BROWSERS=all pnpm exec
+playwright test <spec> --project=webkit --workers=1 --repeat-each=<n>` inside (about 3 minutes for the install;
+  `MSYS_NO_PATHCONV=1` in Git Bash). WebKit there times out with two workers or `--ipc=host`; one worker works. It
+  shows what Windows does not (the Linux fonts and the CSP report of a locator's picture).
 - **Two nightly flakes are open**: WebKit `cases.spec.ts` "the fold does not depend on the way to 1536 px" (one
   header folded differently once on CI, 10 of 10 pass locally) and Firefox `resultColumn.spec.ts` at 32 px (passes
   alone, axe times out under six workers). Both are in docs/OPEN.md.

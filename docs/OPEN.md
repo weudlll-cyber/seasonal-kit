@@ -31,7 +31,11 @@ rests** until Bingo, Mini Games and Cases have adopted v0.64.0, except for a def
   state (screen, host or player, build and branch, which strip was measured).
 - 177\. Two browser flakes of the nightly run, found while building v0.66.5: WebKit `cases.spec.ts` "the fold does
   not depend on the way to 1536 px" (once on CI, 10 of 10 pass locally) and Firefox `resultColumn.spec.ts` long
-  boards at 32 px (passes alone): done when each is fixed at its cause or shown to be the runner's load.
+  boards at 32 px (passes alone): done when each is fixed at its cause or shown to be the runner's load. Measured in
+  v0.66.5 in a Linux container (the runner's image, 2 CPUs, one worker): the WebKit fold differed by path once in 28
+  runs with the current code (the one header 1504 px wide folded, a fresh load did not) and 0 in 8 with v0.66.4's
+  `fitPage`, too few to say the release caused it; Firefox's 32 px placings passed 80 of 80; the browsers workflow was
+  green on the last commit and red on the two before it (this fold once, Firefox's 32 px once).
 - 178\. The pin's `box-shadow: ... !important` (v0.66.3) replaces a game's own shadow on its pinned row (Bingo's
   accent bar on `.rank-row.is-own`): done when the owner decides between a token for the game's shadow and a
   game-side inset background.

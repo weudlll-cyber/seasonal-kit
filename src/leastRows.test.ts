@@ -12,7 +12,9 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { LEAST_ASK, stepLeast } from './fitScroll.js';
 import { watchLeastRows } from './leastRows.js';
+import { DRAW_EVENT } from './refit.js';
 import { giveRoom } from './wholeRowsRoom.js';
 
 beforeEach(() => {
@@ -141,5 +143,82 @@ describe('watchLeastRows on several changes', () => {
     }
     expect(due).toHaveLength(1);
     stop();
+  });
+});
+
+describe('watchLeastRows and the fit (v0.66.2)', () => {
+  it('asks for no fit where only a size changed, and counts no sticky row', () => {
+    const sized: Array<() => void> = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(heard: () => void) {
+          sized.push(heard);
+        }
+        observe(): void {}
+        disconnect(): void {}
+      },
+    );
+    vi.stubGlobal('requestAnimationFrame', (run: () => void) => {
+      run();
+      return 0;
+    });
+    const { part, box } = panelOf([0, 34, 68]);
+    const heard = vi.fn();
+    document.body.addEventListener(DRAW_EVENT, heard);
+    const stop = watchLeastRows(part, 1);
+    const first = box.querySelector('li') as HTMLElement;
+    first.style.position = 'sticky';
+    for (const resize of sized) resize();
+    // The second row is the first that counts: a higher least, and no word to the fit.
+    expect([part.style.minHeight, heard.mock.calls.length]).toEqual(['130px', 1]);
+    stop();
+    document.body.removeEventListener(DRAW_EVENT, heard);
+  });
+});
+
+describe('watchLeastRows, asked by the fit (v0.66.2)', () => {
+  it('measures again when the fit asks, and not after it was stopped', () => {
+    const { part, box } = panelOf([0, 34, 68]);
+    const stop = watchLeastRows(part, 1);
+    const first = box.querySelector('li') as HTMLElement;
+    first.style.position = 'sticky';
+    part.dispatchEvent(new Event(LEAST_ASK));
+    expect(part.style.minHeight).toBe('130px');
+    stop();
+    part.dispatchEvent(new Event(LEAST_ASK));
+    // The part's own again, and no more measuring.
+    expect(part.style.minHeight).toBe('0px');
+  });
+
+  it('tells the fit of a least height that grew, not of one that stayed or shrank', () => {
+    const { part } = panelOf([0, 34, 68]);
+    const heard = vi.fn();
+    document.body.addEventListener(DRAW_EVENT, heard);
+    watchLeastRows(part, 1)();
+    expect(heard).toHaveBeenCalledTimes(1);
+    part.setAttribute('data-sk-least', '96');
+    watchLeastRows(part, 1)();
+    expect(heard).toHaveBeenCalledTimes(1);
+    document.body.removeEventListener(DRAW_EVENT, heard);
+  });
+
+  it('gives way to the first line and back, and keeps what was given over a new measure', async () => {
+    vi.stubGlobal('requestAnimationFrame', (run: () => void) => {
+      run();
+      return 0;
+    });
+    const { part, box } = panelOf([0, 34, 68]);
+    const stop = watchLeastRows(part, 2);
+    stepLeast(document.body, true);
+    // 44 around the box, 30 of the first row, 22 of the strip.
+    expect(part.style.minHeight).toBe('96px');
+    box.querySelector('li')?.append('x');
+    await Promise.resolve();
+    expect(part.style.minHeight).toBe('96px');
+    stepLeast(document.body, false);
+    expect(part.style.minHeight).toBe('130px');
+    stop();
+    expect(part.hasAttribute('data-sk-least-first')).toBe(false);
   });
 });

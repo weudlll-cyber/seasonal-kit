@@ -530,7 +530,7 @@ the release image send the project's own Docker Hub pulls (`FROM`, compose servi
 ```yaml
 jobs:
   scan:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@v0.66.1
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@v0.66.2
     permissions:
       contents: read
     with:
@@ -588,7 +588,7 @@ permissions:
   contents: read
 jobs:
   release:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@v0.66.1
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@v0.66.2
     permissions:
       contents: read
       packages: write
@@ -618,7 +618,7 @@ permissions:
   contents: read
 jobs:
   dry:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@v0.66.1
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@v0.66.2
     permissions:
       contents: read
       packages: write

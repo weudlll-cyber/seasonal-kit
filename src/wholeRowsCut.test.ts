@@ -9,7 +9,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { cutOf, holdBack, liftCuts, release, setCut } from './wholeRowsCut.js';
+import { cutOf, holdBack, liftCuts, loweredOf, release, setCut } from './wholeRowsCut.js';
 
 const boxed = (): HTMLElement => {
   const box = document.createElement('div');
@@ -63,5 +63,55 @@ describe('the cut', () => {
     ]);
     recut();
     expect([outer.style.maxHeight, inner.style.maxHeight]).toEqual(['90px', '45px']);
+  });
+});
+
+describe('the cut where lowering the box moves nothing (v0.66.2)', () => {
+  const ended = () => {
+    const parent = document.createElement('div');
+    Object.defineProperty(parent, 'offsetHeight', { get: () => 100 });
+    const box = boxed();
+    parent.append(box);
+    // As high as its `max-height` allows, 100 px without one.
+    Object.defineProperty(box, 'offsetHeight', {
+      get: () => parseFloat(box.style.maxHeight) || 100,
+      configurable: true,
+    });
+    return { parent, box };
+  };
+
+  it('keeps the box’s height and gives the cut to its sign’s strip', () => {
+    const { box } = ended();
+    // A text for screen readers after the box takes no room and changes nothing.
+    box.insertAdjacentHTML('afterend', '<span style="position: absolute">more</span>');
+    setCut(box, 10, 100);
+    expect([cutOf(box), loweredOf(box), box.style.maxHeight]).toEqual([10, 0, '']);
+    expect(box.style.borderBottomWidth).toBe('calc(var(--sk-scroll-fade-height) + 10px)');
+    release(box);
+    expect(box.style.borderBottomWidth).toBe('');
+  });
+
+  it('leaves a box its least height holds, its sign’s strip as it was', () => {
+    const { box } = ended();
+    Object.defineProperty(box, 'offsetHeight', { get: () => 100 });
+    setCut(box, 10, 100);
+    expect([box.style.maxHeight, box.style.borderBottomWidth]).toEqual(['90px', '']);
+    expect(loweredOf(box)).toBe(10);
+  });
+
+  it('leaves the border of a box that keeps its first rows as a least height', () => {
+    const { box } = ended();
+    box.style.setProperty('--sk-scroll-keep', '96px');
+    setCut(box, 10, 100);
+    expect([box.style.maxHeight, box.style.borderBottomWidth]).toEqual(['90px', '']);
+  });
+
+  it('lowers the box where something that takes room stands after it', () => {
+    const { parent, box } = ended();
+    const next = document.createElement('p');
+    next.getClientRects = () => [new DOMRect()] as unknown as DOMRectList;
+    parent.append(next);
+    setCut(box, 10, 100);
+    expect([box.style.maxHeight, box.style.borderBottomWidth]).toEqual(['90px', '']);
   });
 });

@@ -10,6 +10,9 @@
  *                 `liftCuts(root, box)` gives every cut box in them its full height while the fit
  *                 measures (./fitMeasure) and returns what puts the cuts back; what ./wholeRowsRoom set
  *                 is taken back and lifted with them.
+ *                 Where lowering the box would move nothing (it is the last thing in a parent that keeps
+ *                 its height), the box keeps its height instead and its sign's strip takes the cut, so the
+ *                 sign stands at the parent's foot and no band is blank under it (v0.66.2).
  *                 `holdBack(box, rows)` hides the rows a cut will take away and changes no size, for a
  *                 size observer's delivery; `unhold` shows them again, and `release` does too.
  * Depends on:     ./wholeRowsRoom
@@ -17,6 +20,7 @@
  * Source:         new in the kit.
  */
 export declare const cutOf: (box: HTMLElement) => number;
+export declare const loweredOf: (box: HTMLElement) => number;
 export declare function setCut(box: HTMLElement, cut: number, full: number): void;
 export declare function holdBack(box: HTMLElement, rows: readonly Element[]): void;
 export declare function unhold(box: HTMLElement): void;

@@ -1900,3 +1900,32 @@ refit at all have tasks of 53 to 91 ms: one restyle of the stage's 2,000 element
 npm, both with `ignore-scripts`, React 19.3.1 and Vite 8.4.2, got version 0.66.1 with the floor-first fit and
 `inSight`; a strict `tsc` accepts `box.inSight`; npm reports no vulnerability. With Vite 8.3.4, the floor of the
 kit's peer range, npm reports GHSA-p4f5-76q4-ffq7 (8.3.0 to 8.3.6); no game is on an affected version.
+
+## v0.66.2 for the games (2026-12-18)
+
+**Visible:** a table's pinned own row shows below its head; a panel that ends in a list has "More below" at its
+foot with no blank band; screens with lists may stand larger, and a screen with a table wider than its box stands
+smaller.
+
+- **Every game** adopts the version. Where a fitted screen has `leastRows` lists, look at it again: the fit reads
+  each least height at the scale it judges, and it no longer keeps the one of another scale.
+- **Mini Games** gives its pinned rows back to the standings and placings tables: a `tr` with
+  `data-sk-own-pin="top"` in the table, inside the box. Its names need a least width (HANDBOOK "A player's name",
+  K177): on the Seasonal Target result at 1024 x 600 the screen now stands at 1.03 without scrolling, and the
+  placings' names are shortened to "b.." there. With a least width the table is wider than its box, and the fit
+  takes a smaller scale.
+- **A game that measured an area ending in a list itself** takes `.sk-list-area` and `.sk-list-rest`.
+- **A count line that is a button** carries `data-sk-more-line` on the button inside its `li`.
+
+**Measured** on Mini Games (451bb8f3), Seasonal Target's result, 30 bots, the same match on both kits; each
+window loaded, then nudged by 1 px:
+
+| Window     | v0.66.1 load / nudged | v0.66.2 load and nudged |
+| ---------- | --------------------- | ----------------------- |
+| 1280 x 630 | 0.99 / 0.6, scrolls   | 1.25                    |
+| 1279 x 663 | 1.17 / 1.16           | 1.5                     |
+| 1024 x 600 | 0.6 / 0.6, scrolls    | 1.03                    |
+| 1280 x 720 | 1.5 / 1.5             | 1.5                     |
+
+Target's round with "Players" open still scrolls at 1024 x 600: the scene's picture at the floor is 246 px high
+where the stage has 137 to 182 px beside the panel. That size is the game's.

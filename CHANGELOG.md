@@ -7,6 +7,26 @@ applies it.
 
 ## [Unreleased]
 
+## [0.66.2] - 2026-12-18
+
+Mini Games' findings from adopting v0.66.0 (docs/DELIVERY.md "v0.66.2 for the games"). Screens with a list's
+least height, a table in a list box or a band under "More below" look different.
+
+### Added
+
+- `.sk-list-area` with `.sk-list-rest` (`css/scroll-box.css`): an area that ends with a scrolling list.
+- `useWholeItems`: the count line may be an element inside a child of the box, such as a button in an `li`.
+
+### Fixed
+
+- A pinned copy of the viewer's row answers at any depth in its box, stands below a pinned head, and shows in a
+  box whose rows are cut.
+- A list box that ends its panel keeps its height, and "More below" stands at the panel's foot: no blank band.
+- The fit reads each list's least height at the scale it judges, so a screen no longer keeps the least height of
+  another scale; a least height that grew with new content is fitted again.
+- At the fit floor a list that leaves the screen over its box asks for its first row only.
+- A table wider than its list box counts as not fitting.
+
 ## [0.66.1] - 2026-12-17
 
 Cases' findings on v0.66.0 (docs/DELIVERY.md "v0.66.1 for the games"). Nothing looks different at rest.
@@ -4184,7 +4204,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.66.1...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.66.2...HEAD
+[0.66.2]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.66.1...v0.66.2
 [0.66.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.66.0...v0.66.1
 [0.66.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.65.2...v0.66.0
 [0.65.2]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.65.1...v0.65.2

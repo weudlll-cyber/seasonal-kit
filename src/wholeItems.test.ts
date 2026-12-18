@@ -86,6 +86,20 @@ describe('watchWholeItems', () => {
   });
 });
 
+describe('watchWholeItems with a button of the game’s as the count line (v0.66.2)', () => {
+  it('writes into the button inside the last child, and hides that child with it', () => {
+    const { box, shown } = boxOf({});
+    const line = box.lastElementChild as HTMLElement;
+    line.removeAttribute('data-sk-more-line');
+    line.innerHTML = '<button data-sk-more-line="+{n} more"></button>';
+    const stop = watchWholeItems(box);
+    expect(shown()).toEqual(['0', '1', '+4 more']);
+    expect(line.firstElementChild?.tagName).toBe('BUTTON');
+    stop();
+    expect(line.style.display).toBe('none');
+  });
+});
+
 describe('watchWholeItems with a rest the game knows of', () => {
   it('adds it to the count, and says it where every item fits', () => {
     const all = boxOf({ items: 2 });

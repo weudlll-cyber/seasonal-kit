@@ -161,6 +161,13 @@ A second run into the same `SK_PLAY_OUT` compares with the first and fails on NE
 own folder. Two demo matches of the same code differ (Bingo: 27 NEW): judge a NEW finding by what the branch can
 reach, not by its count. Verified 2026-12-14.
 
+**A game's finding about a fitted screen** (verified 2026-12-18): install the `pnpm pack` tarball in a scratch
+clone, then copy `dist/` and `css/` over the installed package after each build and delete
+`apps/web/node_modules/.vite`. Compare the root's `data-sk-fit-scale` after a load, after a 1 px resize and after
+scrolling the lists: the three must agree. To see why a scale was taken, log `used` and `room` in the installed
+`dist/fitSettle.js`. An old tarball's `dist/` for a comparison: unpack it with `tar --force-local` (a `C:/` path
+is read as a host name otherwise). Scratch copies of rows that only a new kit hides spoil an old kit's numbers.
+
 **Screens alone, with the branch's probe** (a branch that changes both the screens and `src/testing`): the
 released kit's test tools name findings differently, so compare two tarballs. Side B is `pnpm pack` of the
 branch; side A is that package unpacked, the `dist/` files of the screen change put back from the release tag

@@ -16,8 +16,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { FIT_FLOORS, nextScale, settle, watchFit } from './fit.js';
+import { limitOf, measure } from './fitMeasure.js';
 
 const MG = FIT_FLOORS['mini-games'].scale;
+const CEILING = FIT_FLOORS['mini-games'].ceiling;
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -142,5 +144,61 @@ describe('text for screen readers', () => {
   it('still counts what a box of its own size hides, clipped away or not', () => {
     expect(withLabel('overflow: hidden', 20, true)).toBeLessThan(1);
     expect(withLabel('overflow: hidden; clip-path: inset(100%)', 20, true)).toBeLessThan(1);
+  });
+});
+
+describe('a list box wider than itself (v0.66.2)', () => {
+  const listed = (content: number, child = 'table') => {
+    const root = document.createElement('div');
+    const list = document.createElement('div');
+    list.className = 'sk-scroll-box';
+    Object.defineProperty(list, 'clientWidth', { value: 200 });
+    Object.defineProperty(list, 'scrollWidth', { value: content });
+    list.append(document.createElement(child));
+    root.append(list);
+    document.body.append(root);
+    return measure(root, root);
+  };
+
+  it('does not fit, as a list scrolls down and never sideways', () => {
+    const found = listed(213);
+    expect([found.wide, found.used > limitOf(found)]).toEqual([true, true]);
+  });
+
+  it('leaves a wider list without a table alone', () => {
+    const found = listed(213, 'ul');
+    expect(found.used > limitOf(found)).toBe(false);
+  });
+
+  it('counts nothing for content as wide as the box', () => {
+    const found = listed(200);
+    expect(found.used > limitOf(found)).toBe(false);
+  });
+});
+
+describe('a list’s first row only at the floor (v0.66.2)', () => {
+  // A part that is as high as the least height in force: two rows 120, the first one 80.
+  const listed = (room: number) => {
+    const s = screenOf(500, room);
+    const part = s.root.firstElementChild as HTMLElement;
+    part.setAttribute('data-sk-least', '120');
+    part.setAttribute('data-sk-least-first', '80');
+    part.style.minHeight = '120px';
+    part.getBoundingClientRect = () => new DOMRect(0, 0, 100, parseFloat(part.style.minHeight));
+    return { ...s, part };
+  };
+
+  it('gives way only where the screen is over at its floor, and starts again from both rows', () => {
+    const { root, box, part } = listed(100);
+    expect(settle(root, box, MG, CEILING)).toBe(MG);
+    expect([part.style.minHeight, root.dataset['skFit']]).toEqual(['80px', 'fit']);
+    expect(settle(root, box, MG, CEILING)).toBe(MG);
+    expect(part.style.minHeight).toBe('80px');
+    Object.defineProperty(box, 'clientHeight', { get: () => 200 });
+    settle(root, box, MG, CEILING);
+    expect([part.style.minHeight, part.hasAttribute('data-sk-least-given')]).toEqual([
+      '120px',
+      false,
+    ]);
   });
 });

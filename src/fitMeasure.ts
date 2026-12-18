@@ -55,6 +55,7 @@ import {
   ungrow,
   visuallyHidden,
 } from './fitParts.js';
+import { LEAST, LEAST_ASK } from './fitScroll.js';
 import { stripShown } from './scrollMore.js';
 import { liftCuts } from './wholeRowsCut.js';
 
@@ -192,12 +193,28 @@ function after(style: CSSStyleDeclaration | null, side: 'Bottom' | 'Right'): num
   );
 }
 
+// A list box scrolls down, never sideways: a table wider than its box has a column cut at this scale
+// (v0.66.2, Mini Games' standings at 1024x600). Only a table: any other list may stand a few px wider
+// on purpose (a negative margin), and no scale would change that. The widest share decides.
+function cutSideways(root: Element, found: Fitting): Fitting {
+  let worst = found;
+  for (const list of root.querySelectorAll('.sk-scroll-box')) {
+    if (list.clientWidth <= 0 || list.scrollWidth - list.clientWidth <= ROUNDING_PX) continue;
+    if (list.querySelector('table') === null) continue;
+    const room = list.clientWidth + ROUNDING_PX;
+    worst = tighter(worst, { wide: true, used: list.scrollWidth, room });
+  }
+  return worst;
+}
+
 // How far the fixed parts reach in the box's content, from its top and left edge, and the box's
 // room: on the tighter axis.
 export function measure(root: HTMLElement, box: HTMLElement): Fitting {
   const parts = partsOf(root);
   // A list box cut to whole rows is read at its full height (./wholeRowsCut).
   const recut = liftCuts(root, box);
+  // A least height in px is read at the scale it is judged at, not at the last one (v0.66.2).
+  for (const part of root.querySelectorAll(`[${LEAST}]`)) part.dispatchEvent(new Event(LEAST_ASK));
   const restore = ungrow(parts, box);
   try {
     return reading(root, box, parts);
@@ -241,5 +258,5 @@ function reading(root: HTMLElement, box: HTMLElement, parts: readonly Element[])
     // overflow.
     room: box.clientWidth > 0 ? box.clientWidth + ROUNDING_PX : 0,
   };
-  return tighter(tighter(tall, wide), pastRoot(root, box, y.spilled, y.near));
+  return cutSideways(root, tighter(tighter(tall, wide), pastRoot(root, box, y.spilled, y.near)));
 }

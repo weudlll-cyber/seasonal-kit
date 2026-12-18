@@ -64,3 +64,24 @@ test('a game’s rule for its rows does not move the copy out of its place', asy
   expect(gap).toBeGreaterThanOrEqual(-1);
   expect(gap).toBeLessThan(40);
 });
+
+test('a table’s copy, a row of it, stands below the pinned head (v0.66.2)', async ({ page }) => {
+  await page.goto('/?theme=light&screen=own-pin');
+  await settled(page);
+  const box = page.locator('#table');
+  const copy = box.locator('[data-sk-own-pin]');
+  await expect(copy).toBeVisible();
+  await box.evaluate((el) => (el.scrollTop = 200));
+  const under = await box.evaluate((el) => {
+    const head = el.querySelector('thead')?.getBoundingClientRect();
+    const pin = el.querySelector('[data-sk-own-pin]')?.getBoundingClientRect();
+    return (pin?.top ?? 0) - (head?.bottom ?? 0);
+  });
+  expect(Math.abs(under)).toBeLessThanOrEqual(1);
+  // The row in its place: the copy goes.
+  await box.evaluate((el) => {
+    const own = el.querySelector<HTMLElement>('tr[data-sk-own]') as HTMLElement;
+    el.scrollTop = own.offsetTop - 60;
+  });
+  await expect(copy).toBeHidden();
+});

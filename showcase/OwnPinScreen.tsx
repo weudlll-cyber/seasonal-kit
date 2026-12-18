@@ -3,7 +3,7 @@
  * @brief  A standings list whose viewer's row is pinned while out of sight (BACKLOG 157).
  *
  * Responsibility: `?screen=own-pin` shows a kit `ScrollBox` of 30 rows, the 15th the viewer's, with its copy at
- *                 the head. ./ownPin.spec.ts reads it. Never shipped.
+ *                 the head, a list with its copy at the foot and a table under a pinned head. ./ownPin.spec.ts reads it. Never shipped.
  * Source:         new in the kit.
  */
 import type { ReactElement } from 'react';
@@ -17,6 +17,7 @@ const ROWS = Array.from({ length: 30 }, (_, i) => (
   </li>
 ));
 const LIST = { listStyle: 'none', margin: 0, padding: 0 } as const;
+const HEAD = { position: 'sticky', top: 0, background: 'var(--sk-color-background)' } as const;
 
 export function OwnPinScreen(): ReactElement {
   const stop = useScrollTabStop();
@@ -46,6 +47,32 @@ export function OwnPinScreen(): ReactElement {
         {ROWS}
         <li data-sk-own-pin="bottom">15. you (pinned)</li>
       </ScrollBox>
+      <Table />
     </div>
+  );
+}
+
+// A table under a pinned head, its copy a row of the table, deep in the box (v0.66.2).
+function Table(): ReactElement {
+  return (
+    <ScrollBox id="table" aria-label="table" style={{ height: 140, overflowY: 'auto' }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <thead style={HEAD}>
+          <tr>
+            <th>player</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-sk-own-pin="top">
+            <td>15. you (pinned)</td>
+          </tr>
+          {Array.from({ length: 30 }, (_, i) => (
+            <tr key={i} data-sk-own={i === 14 ? '' : undefined}>
+              <td>{i + 1}. player</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </ScrollBox>
   );
 }

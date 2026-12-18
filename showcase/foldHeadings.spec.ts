@@ -88,3 +88,43 @@ test('a whole heading stays and its row is cut where the band would be wide', as
   });
   expect(under).toBeLessThan(0);
 });
+
+// Cases 2026-12-18 (v0.66.4): a panel with a border and 16 px of padding whose content ends at the fold stood
+// with its foot under the strip: the half of the padding above it was too little. Its whole foot shows now.
+test('a panel whose content ends at the fold shows its whole foot', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 630 });
+  await page.goto('/?theme=light&screen=shared');
+  await settled(page);
+  const main = page.locator('.sk-docked-main');
+  await main.evaluate((box) => {
+    const page = document.createElement('div');
+    page.style.cssText = 'flex: none; padding: 16px 16px 0';
+    const panel = document.createElement('div');
+    panel.id = 'panel';
+    panel.style.cssText =
+      'padding: 16px; border: 1px solid #888; border-radius: 12px; background: #fff';
+    const inner = document.createElement('div');
+    inner.id = 'inner';
+    panel.append(inner);
+    page.append(panel);
+    const below = document.createElement('div');
+    below.style.cssText = 'flex: none; height: 900px';
+    box.replaceChildren(page, below);
+  });
+  // The "More below" strip comes once the box scrolls: the fold is where it leaves it.
+  await page.waitForTimeout(500);
+  await main.evaluate((box) => {
+    const inner = document.getElementById('inner') as HTMLElement;
+    // The content ends exactly at the fold: the foot (border and padding) is under it.
+    const foot =
+      box.getBoundingClientRect().bottom - parseFloat(getComputedStyle(box).borderBottomWidth);
+    inner.style.height = `${String(Math.floor(foot - inner.getBoundingClientRect().top))}px`;
+  });
+  await page.waitForTimeout(500);
+  const under = await main.evaluate((box) => {
+    const foot =
+      box.getBoundingClientRect().bottom - parseFloat(getComputedStyle(box).borderBottomWidth);
+    return (document.getElementById('panel')?.getBoundingClientRect().bottom ?? 0) - foot;
+  });
+  expect(under).toBeLessThanOrEqual(0.5);
+});

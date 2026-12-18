@@ -325,7 +325,7 @@ permissions:
   contents: read
 jobs:
   play:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.66.3
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.66.4
     # with:
     #   start: docker compose up -d db
     #   env: |
@@ -456,7 +456,7 @@ questions. A per-file line table only for files that grew by more than 30 lines 
 ```yaml
 jobs:
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.66.3
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.66.4
     # with: not-docs: '^docs/rules/.*$'  # Markdown under docs/ that the app or a test reads
   verify: # and every other full job
     needs: changes
@@ -662,6 +662,22 @@ It runs on the game's stand-in and its test database like its other browser test
   - What reaches past the box shows; a game that wants it cut says `overflow: clip`. No scrollbar room is kept
     for it: a game whose least follows the width reserves that where its scrollbar takes any.
   - A part that takes its height from its content is no drawing box (a row of figures, a list).
+- **Does a part fit pinned?** (since v0.66.4, `src/pinFit.ts`, K200): `const { ref, pin } = usePinFit({ share })`
+  from `@seasonal/kit/react`, `ref` on the part (a plaque row, an own row). `pin` is null until measured, then
+  `{ pinned, height, room }`: `pinned` is true when the part's height is at most `share` (default 0.5) of the
+  docked screen's room in sight (`room`, as `inSight` above). It is new only when `pinned`, `height` or `room`
+  changes, rendered before the next paint, and the fit tells it after each of its own refits: no observer, loop or
+  long task in the game. A part with no height says nothing.
+- **Asking for a refit** (since v0.66.4): the fit refits by itself on a size change and on a change of the
+  document's style sheets (a `<style>` or `<link>` added, removed or rewritten, a `media`, `disabled` or `href`
+  change). A rule changed by a script in another way, or a class a game's code toggles, is not seen: the game
+  says `document.dispatchEvent(new Event('sk-refit'))` once, which costs
+  one refit and nothing in normal play.
+- **The fold stands below a part's whole foot** (since v0.66.4, `src/foldHeadings.ts`): the strip "More below" marks
+  where a docked screen's box ends. A panel that ends at the fold and draws its own foot (a border, a background,
+  a shadow) shows that foot whole: the kit takes up to three quarters of the page's and the panel's own top
+  padding to lift it (outermost first), and puts it back when the strip goes. A foot with more under it than the
+  paddings hold is left, not cut.
 - **The page around a docked screen is the kit's** (since v0.65.0, `css/dock.css`): a game marks the box that
   holds its header and its docked screen `sk-docked-page` (its `#root`, or its shell) and writes no height of
   its own: the box is the visible height, the header keeps its own, the docked screen takes the rest however
@@ -1169,7 +1185,8 @@ running Vite keeps serving the old pre-bundled kit.
 - **Who may frame a game** (K81): in website mode the website only (`securityHeaderSet({ mode:
 'website' })`); anywhere else needs a standalone install with its `ancestors`.
 - **Game bar gutter** (v0.27.0): a game whose page has its own gutter sets `--sk-bar-gutter: 0`
-  instead of overriding the bar's padding.
+  instead of overriding the bar's padding. Since v0.66.4 the phone bar keeps the gutter above it too (it had the
+  side inset only); `--sk-bar-gutter: 0` takes the sides and the top.
 - **Phone layouts** (K65): the folded header's brand keeps its longest word, the back link's words wrap,
   the game bar's facts wrap and its buttons keep a row, with the gutter tokens' padding;
   `StartCard` without `opensIn` has no countdown. Measured in `showcase/cases.spec.ts`.

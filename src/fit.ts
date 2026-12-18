@@ -19,7 +19,9 @@
  *                 that came with a change of the page's content is fitted before the paint (since
  *                 v0.63.0, ./fitFollow). Since v0.64.0 (K180) a fitting starts at the last one's scale
  *                 and writes nothing where that still holds (./fitMemory), and content that grows in a
- *                 box of the same size fits again (a new digit too).
+ *                 box of the same size fits again (a new digit too). Since v0.66.4 it also fits again when
+ *                 a style or link element is added, taken away or rewritten, and on the document's
+ *                 `sk-refit` event, which a rule edited through the CSS object model needs.
  *                 Since v0.60.0 (K168) a fit is never one pixel over its box (1 px is kept back,
  *                 ./fitMeasure `ROUNDING_PX`), it fits again on every notification of ./viewMarks
  *                 (load, resize, `sk-root-font`, a change of the root font size), it marks the root
@@ -47,7 +49,7 @@ import { follow, type Follow } from './fitFollow.js';
 import { spilledOver } from './fitMeasure.js';
 import { clearFit } from './fitScroll.js';
 import { settle } from './fitSettle.js';
-import { DRAW_EVENT, refitted } from './refit.js';
+import { DRAW_EVENT, REFIT_EVENT, refitted } from './refit.js';
 import { watchView } from './viewMarks.js';
 
 export { nextScale, settle } from './fitSettle.js';
@@ -121,7 +123,8 @@ export interface FitOptions {
 }
 
 // Hears what may give the box a new room: its size, a change of the page's content, the visual
-// viewport and, with `afterFonts`, late fonts. Returns the stop.
+// viewport, a change of the stylesheets (or the asking event) and, with `afterFonts`, late fonts. Returns
+// the stop.
 function listen(box: HTMLElement, fitting: Follow, afterFonts: boolean): () => void {
   let live = true;
   // Browsers only; a test's DOM may have no ResizeObserver.
@@ -132,6 +135,19 @@ function listen(box: HTMLElement, fitting: Follow, afterFonts: boolean): () => v
     typeof MutationObserver === 'undefined' ? null : new MutationObserver(fitting.mutated);
   content?.observe(document.body, { childList: true, subtree: true, characterData: true });
   window.visualViewport?.addEventListener('resize', fitting.viewport);
+  // A style or link element added, taken away or rewritten, a sheet turned off or on: a rule can change
+  // every size without a size or a word changing (since v0.66.4). Nothing runs in normal play.
+  const sheets =
+    typeof MutationObserver === 'undefined' ? null : new MutationObserver(fitting.reason);
+  sheets?.observe(document.head, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ['media', 'disabled', 'href', 'rel'],
+  });
+  // A rule edited through the CSS object model says nothing: a game or a test asks (./refit REFIT_EVENT).
+  document.addEventListener(REFIT_EVENT, fitting.reason);
   // A drawing's least height that changed (./drawingBox): no size or content says it.
   box.addEventListener(DRAW_EVENT, fitting.own);
   // Undefined in a DOM without a font set; a late font changes the text, not the box's size, so
@@ -145,7 +161,9 @@ function listen(box: HTMLElement, fitting: Follow, afterFonts: boolean): () => v
     live = false;
     watch?.disconnect();
     content?.disconnect();
+    sheets?.disconnect();
     window.visualViewport?.removeEventListener('resize', fitting.viewport);
+    document.removeEventListener(REFIT_EVENT, fitting.reason);
     box.removeEventListener(DRAW_EVENT, fitting.own);
     fonts?.removeEventListener('loadingdone', fitting.reason);
   };

@@ -63,6 +63,20 @@ fails if it breaks:
 
 ## Passes
 
+### 2026-12-18 — before v0.66.4 (branch `fix/v0.66.4`)
+
+| Scan                         | Tool and command                                  | Result                                             |
+| ---------------------------- | ------------------------------------------------- | -------------------------------------------------- |
+| Secrets in the whole history | gitleaks in the pre-commit hook and CI            | No leaks.                                          |
+| Dependencies                 | osv-scanner (CI), `pnpm audit --audit-level high` | No dependency was added; no known vulnerabilities. |
+| Code                         | CodeQL (javascript-typescript)                    | Read on the pull request before the merge.         |
+| The changes                  | review of the diff by the author                  | No finding; the points read are below.             |
+
+**Read:** the fit now watches `document.head` for style-sheet changes and listens for a `sk-refit` event on the
+document; both only start a refit and read no data from the event or the sheet. The fold writes padding on the
+page's elements with numbers the kit measured and puts them back. `usePinFit` writes one fixed attribute
+(`data-sk-pin`) and reads sizes. Nothing from a game or a member reaches markup or a rule's text.
+
 ### 2026-12-18 — before v0.66.3 (branch `fix/v0.66.3`)
 
 | Scan                         | Tool and command                                  | Result                                                   |

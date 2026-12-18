@@ -135,6 +135,10 @@
   /* Rows stay close; two facts side by side keep a clear gap (0.75rem), never the 4 px that made
      "29 cases left" and "Your case 30" read as one (since v0.64.2). */
   gap: 0.25rem 0.75rem;
+  /* The screen's space above its first part, the bar's too (since v0.66.4): Cases' facts and buttons stood
+     directly under the header. The same token as the inline padding, so a game whose page has its own
+     space sets `--sk-bar-gutter: 0` once and gets neither. */
+  padding-block-start: var(--sk-bar-gutter, var(--sk-gutter));
 }
 
 :where(html[data-sk-view='phone']) .sk-bar-desktop,
@@ -167,6 +171,11 @@
    before, and Cases' facts stood at the window's edge). */
 :where(html[data-sk-under-400]) .sk-game-bar {
   padding-inline: var(
+    --sk-bar-gutter,
+    clamp(calc(var(--sk-space-1) / 2), (100vw - 18rem) / 2, var(--sk-gutter))
+  );
+  /* The space above follows the inset, so the bar keeps its height where the room is short. */
+  padding-block-start: var(
     --sk-bar-gutter,
     clamp(calc(var(--sk-space-1) / 2), (100vw - 18rem) / 2, var(--sk-gutter))
   );

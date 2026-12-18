@@ -6,9 +6,11 @@
  *                 box's foot would cut a part between its heading and the end of its first row, the strip of
  *                 "More below" reaches up to where the part starts, so the part waits below the fold. Where
  *                 that would leave more than a sixth of the view blank and the heading is whole, the first row is
- *                 cut instead (v0.65.1). A part whose bottom border or padding alone the
- *                 foot would cut gets that room from the top paddings around it, so the fold stands below it
- *                 (v0.65.1). The box keeps its size. It looks again after a resize, new content, a fit and a scroll that came to
+ *                 cut instead (v0.65.1). A part that draws a foot (border, background or shadow) and
+ *                 holds nothing under the fold, only its own padding and border, gets that room from the top
+ *                 paddings around it and its own (three quarters of each at most), so the fold stands below
+ *                 its whole foot (v0.65.1; v0.66.4 counts the part's own padding and its background, and
+ *                 no longer needs the foot to be within its border and padding). The box keeps its size. It looks again after a resize, new content, a fit and a scroll that came to
  *                 rest. A part more than half the view high is left to be scrolled through. The returned
  *                 function stops it and takes the strip back.
  * Depends on:     ./refit, ./wholeRowsRoom, ./wholeRowsWatch
@@ -58,17 +60,48 @@ function foldCut(box) {
     return foot - fold;
 }
 const px = (value) => Number.parseFloat(value) || 0;
-// How far a part's bottom border is under the foot while all it holds is above it: 0 for none.
+// Whether a part draws a foot of its own: a border, a background or a shadow.
+function drawsFoot(style) {
+    const filled = !/^(|transparent|rgba\(\s*0,\s*0,\s*0,\s*0\))$/.test(style.backgroundColor);
+    return (px(style.borderBottomWidth) > 0 ||
+        filled ||
+        !['', 'none'].includes(style.backgroundImage) ||
+        !['', 'none'].includes(style.boxShadow));
+}
+// How much of a part's bottom holds no content, only foot: its padding and border and, going down to its
+// last child, that child's own (a card in a panel in a page: the panel's foot and the card's).
+function footBand(part) {
+    let last;
+    let end = Number.NEGATIVE_INFINITY;
+    for (const child of part.children) {
+        const rect = child.getBoundingClientRect();
+        if (rect.height > 0 && rect.bottom > end) {
+            end = rect.bottom;
+            last = child;
+        }
+    }
+    if (last === undefined) {
+        const style = getComputedStyle(part);
+        return px(style.paddingBottom) + px(style.borderBottomWidth);
+    }
+    return part.getBoundingClientRect().bottom - end + footBand(last);
+}
+// The deepest foot the fold may be moved below: no padding could give more.
+const MOST = 64;
+// How far a part's foot (border and padding, with its background) is under the fold while all it holds is
+// above it: 0 for none. A part cut in what it holds is the fold's other rule (`foldCut`).
 function edgeOver(part, foot) {
     const over = part.getBoundingClientRect().bottom - foot;
-    if (over <= 0.5)
+    if (over <= 0.5 || over > MOST)
         return 0;
-    const style = getComputedStyle(part);
-    const border = px(style.borderBottomWidth);
-    return border > 0 && over <= border + px(style.paddingBottom) ? over : 0;
+    return drawsFoot(getComputedStyle(part)) && over <= footBand(part) + 0.5 ? over : 0;
 }
-// Moves a part whose edge the foot would cut up by taking from the top paddings around it, the outermost
-// first: the fold stands below a part's border, never on it (v0.65.1, Cases' winners at 1280 x 630).
+// How much of a top padding may go: three quarters, so the part keeps a margin above its content.
+const giveOf = (pad) => Math.floor((pad * 3) / 4);
+// Moves a part whose foot the fold would cut up by taking from the top paddings around it and its own, the
+// outermost first: the fold stands below a part's whole foot, border and padding (v0.65.1, Cases' winners at
+// 1280 x 630; v0.66.4: a foot of 17 px was not covered by the half of two paddings, and a part whose foot is
+// beyond all the paddings can give is left as it is).
 function clearEdges(box) {
     const style = getComputedStyle(box);
     const foot = box.getBoundingClientRect().bottom - px(style.borderBottomWidth);
@@ -80,17 +113,20 @@ function clearEdges(box) {
     }
     if (worst === undefined)
         return;
-    const around = [];
+    const chain = [worst.part];
     for (let e = worst.part.parentElement; e !== null && e !== box; e = e.parentElement)
-        around.unshift(e);
+        chain.unshift(e);
+    const pads = chain.map((element) => px(getComputedStyle(element).paddingTop));
     let need = Math.ceil(worst.over);
-    for (const element of around) {
-        const pad = px(getComputedStyle(element).paddingTop);
-        const take = Math.min(need, Math.floor(pad / 2));
+    if (pads.reduce((sum, pad) => sum + giveOf(pad), 0) < need)
+        return;
+    chain.forEach((element, i) => {
+        const pad = pads[i] ?? 0;
+        const take = Math.min(need, giveOf(pad));
         if (take > 0)
             set(box, element, 'padding-top', `${String(pad - take)}px`);
         need -= Math.max(0, take);
-    }
+    });
 }
 function fit(box) {
     const at = box.scrollTop;

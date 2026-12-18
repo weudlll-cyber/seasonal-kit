@@ -93,6 +93,32 @@ test('a table’s copy, a row of it, stands below the pinned head (v0.66.2)', as
   await expect(copy).toBeHidden();
 });
 
+// A game's own shadow on the viewer's row (Bingo's accent bar) is `--sk-own-pin-shadow` on the row: the copy shows
+// it in front of the kit's edge cover, where a game's `box-shadow` is replaced by the cover (v0.66.6, BACKLOG 178).
+test('the copy keeps the game’s own shadow, from its token, beside the edge cover (v0.66.6)', async ({
+  page,
+}) => {
+  await page.goto('/?theme=light&screen=own-pin');
+  await page.addStyleTag({
+    content:
+      '#ranks > [data-sk-own-pin] { --sk-own-pin-shadow: inset 3px 0 0 rgb(200, 0, 0); box-shadow: 0 0 9px rgb(0, 0, 200); }' +
+      ' #list [data-sk-own-pin] { box-shadow: 0 0 9px rgb(0, 0, 200); }',
+  });
+  await settled(page);
+  const shadow = (selector: string) =>
+    page.locator(selector).evaluate((pin) => getComputedStyle(pin).boxShadow);
+  const game = await shadow('#ranks > [data-sk-own-pin]');
+  // Both, the game's first; the game's own `box-shadow` stays beaten by the cover.
+  expect(game).toMatch(
+    /^rgb\(200, 0, 0\) 3px 0px 0px 0px inset, rgb\(\d+, \d+, \d+\) 0px 1px 0px 0px$/,
+  );
+  expect(game).not.toContain('rgb(0, 0, 200)');
+  // A copy without the token has the cover alone, as before (a zero, see-through shadow stands in the list).
+  const plain = await shadow('#list [data-sk-own-pin]');
+  expect(plain).toMatch(/^rgba\(0, 0, 0, 0\) 0px 0px 0px 0px, rgb\(/);
+  expect(plain).not.toContain('rgb(0, 0, 200)');
+});
+
 // What the rows show at a scroll box's edge where its copy is held, in the device pixels just inside the
 // clip: the same state twice, once as it is and once with the rows hidden. A difference is a row showing
 // where the copy's ground should be (v0.66.5).

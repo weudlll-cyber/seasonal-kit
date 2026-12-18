@@ -66,11 +66,9 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 
 - **177. Two browser flakes of the nightly run** (v0.66.5). WebKit `cases.spec.ts` "the fold does not depend on the way to 1536 px" failed once on CI (one header folded differently; 10 of 10 pass locally) and Firefox `resultColumn.spec.ts` long boards at 32 px failed on CI (passes alone; axe times out under six workers locally). Not fixed: no cause is shown yet (the runner's image reproduced the WebKit one once in 28 runs; the numbers are in docs/OPEN.md 177). Done when: each is fixed at its cause or shown to be the runner's load.
 
-- **178. The pin's shadow replaces a game's own** (v0.66.3, noticed v0.66.5). `[data-sk-own-pin]` sets `box-shadow` with `!important` as the pin's cover, so Bingo's accent bar (`.rank-row.is-own { box-shadow: inset 3px 0 0 }`) is lost on the pinned copy. Done when: the owner decides between a token the game fills for the pin's shadow and a game-side inset background.
-
 ### Repair audit 2026-12-13: rework at the cause
 
-- **173. The repair audit's items that change behaviour** (`notes/repair-audit`, its report of 2026-12-13). Planned as one rework after Bingo, Mini Games and Cases have adopted v0.64.0. Done when: each line below is reworked at its cause or struck with its reason.
+- **173. The repair audit's items that change behaviour** ([its report of 2026-12-13](notes/repair-audit-2026-12-13.md), moved into master's docs with v0.66.6; the branch `notes/repair-audit` is gone). Planned as one rework after Bingo, Mini Games and Cases have adopted v0.64.0. Done when: each line below is reworked at its cause or struck with its reason.
   - F3 "More below" (`css/scroll-box.css:42-90`, `src/scrollMore.ts:36-81`, `src/testing/probeSign.ts:114-173`): words and strip in their own cell of a frame (157).
   - F4 the open chat sheet's least height beats its cap (`css/dock.css`): one expression that says which limit wins.
   - F5 whole rows (`src/wholeRows.ts`): not proven; see 168.
@@ -89,6 +87,7 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 
 ## Part two — closed
 
+- **178. The pin's shadow replaced a game's own.** Closed by v0.66.6 (K202): the game sets `--sk-own-pin-shadow` on its row and the kit puts it in front of its edge cover (`css/scroll-box.css`, `showcase/ownPin.spec.ts`); Bingo sets it for its accent bar.
 - **175. A box as high as its content stood at the floor.** Closed by v0.66.3 (K198): `heightFollowsContent` (`src/fitParts.ts`) finds such a box and its height is no limit (`src/fitMeasure.ts`, `free`); Cases' phone stage stands at 1 where it stood at 0.6.
 
 - **157. A pinned-row slot in the scroll box.** Closed by v0.65.0 (K193): `data-sk-own` and `data-sk-own-pin` (`src/ownPin.ts`, `showcase/ownPin.spec.ts`).

@@ -36,6 +36,3 @@ rests** until Bingo, Mini Games and Cases have adopted v0.64.0, except for a def
   runs with the current code (the one header 1504 px wide folded, a fresh load did not) and 0 in 8 with v0.66.4's
   `fitPage`, too few to say the release caused it; Firefox's 32 px placings passed 80 of 80; the browsers workflow was
   green on the last commit and red on the two before it (this fold once, Firefox's 32 px once).
-- 178\. The pin's `box-shadow: ... !important` (v0.66.3) replaces a game's own shadow on its pinned row (Bingo's
-  accent bar on `.rank-row.is-own`): done when the owner decides between a token for the game's shadow and a
-  game-side inset background.

@@ -35,8 +35,9 @@ const setByCode = codeDirs.flatMap((dir) =>
 );
 // A property a game sets on purpose, read by the kit with its own fallback: the docked chat strip's
 // height in a short window (since v0.54.0, K142, deprecated) and at every desktop height (since v0.58.0,
-// K159).
-const setByGames = ['--sk-dock-low-height', '--sk-dock-strip-height'];
+// K159), and the shadow a game puts on its viewer's row, which the pinned copy shows in front of the kit's
+// edge cover (since v0.66.6, K202).
+const setByGames = ['--sk-dock-low-height', '--sk-dock-strip-height', '--sk-own-pin-shadow'];
 const defined = new Set([
   ...setByGames,
   ...sheets.flatMap((f) => [...text(f).matchAll(/(--sk-[\w-]+)\s*:/g)].map((m) => m[1])),

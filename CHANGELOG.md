@@ -7,6 +7,21 @@ applies it.
 
 ## [Unreleased]
 
+## [0.66.6] - 2026-12-18
+
+Finding of Bingo (the accent bar missing on the pinned own row since v0.66.3), K202 (docs/DELIVERY.md "v0.66.6 for
+the games").
+
+### Added
+
+- `--sk-own-pin-shadow`: a game sets its own shadow for the viewer's row on the row itself, and the pinned copy shows
+  it in front of the kit's edge cover. A game that sets nothing has the cover alone, as before.
+
+### Changed
+
+- The repair audit's report of 2026-12-13 is in `docs/notes/repair-audit-2026-12-13.md`; the branch it lived on is
+  deleted (BACKLOG 173 points at the file).
+
 ## [0.66.5] - 2026-12-18
 
 Findings of Bingo (a strip at the pinned row's foot), Mini Games (a line under a list) and the nightly browser runs

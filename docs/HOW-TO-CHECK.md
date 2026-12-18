@@ -150,6 +150,23 @@ Bingo `pnpm preview` then `pnpm preview-matches` (two matches held between round
 `previewPort` and `gamePort` in `package.json`, drop the `createdb` line of `e2e/previewStart.mjs` and point
 `e2e/previewConfig.mjs` at a scratch PostgreSQL. A stopped preview's task leaves its node processes: end them
 by the PIDs on your own ports.
+**A pinned own row in the real games** (verified 2026-12-18, v0.66.6): the copy shows only while the row is out of
+sight. Bingo: a scratch PostgreSQL (`docker run -d --name sk-scratch-pg-sbr -e POSTGRES_USER=sbr -e
+POSTGRES_PASSWORD=scratch -e POSTGRES_DB=sbr_preview -p 127.0.0.1:5499:5432 postgres:16-alpine`), `env
+SBR_PREVIEW_DATABASE_URL=postgres://sbr:scratch@127.0.0.1:5499/sbr_preview pnpm preview` in the clone (ports in its
+`package.json` `seasonalKit.previewPort` and `gamePort`; `createdb` line out), then `pnpm preview-matches`, which
+takes a minute and holds "Preview: you play" (the member leads, no copy) and "Preview: you watch" (the member is cut,
+last in the standings: the copy shows). Sign in at `/login?next=%2Fgames%2Fbingo%2Fauth%2Fwebsite` without `as=`
+(that is the match's member), open `#/match/<code>`. To try a kit change without a restart: repack to a new folder
+(`pnpm pack --pack-destination`; a same-named tarball in the same folder is not read again), change the override,
+`pnpm install --no-frozen-lockfile --ignore-scripts`, and `pnpm --filter @sbr/web exec vite build --mode
+development`: the running server serves the new `dist`. Mini Games: `env SMG_PREVIEW_PORT=… SMG_PREVIEW_SERVER_PORT=…
+SMG_PREVIEW_DB=… DATABASE_URL=<scratch>/<db> pnpm preview:website` (an existing variable beats `dev.env`; take
+`startDevPostgres();` out of `apps/server/tools/previewWebsite.ts`), sign in as `&as=1001`, `POST
+/games/mini-games/api/v1/dev/quicktest` with `bots: 40` (the most is 50) from that member's context with the CSRF
+token of `GET api/v1/session`; the running round's ranking has the copy. `netstat -ano -p tcp -n` goes to a file
+(read it with a search), never to the screen. Stop a preview by its PID: `taskkill //PID <n> //T //F`. A new custom property a game sets for the kit's CSS to read
+goes into `setByGames` of tests/css-vars.test.ts (`vitest run tests` finds it, the first run of v0.66.6 did).
 Measuring list rows in a running game: a row still rising or gliding reads as cut, so switch animations and
 transitions off while measuring. To find a box that two parties keep scrolling, count its `scroll` events while
 nothing changes, and leave your own walk's scrolls out. A picture page of a long match is over GitHub's 100 MB a

@@ -108,19 +108,27 @@
    the box's clip by another, so a copy held exactly at the edge could end a screen pixel or two short of it
    and a pixel of the row under it showed there (Bingo's standings at 1279x663 and 1.5, v0.66.3). The box's
    clip cuts what lies beyond its edge, so it shows nothing, hides no row, and the ground's own colour is
-   all it is (v0.66.5; v0.66.3's covers pointed at the rows, the wrong side, and changed nothing). */
+   all it is (v0.66.5; v0.66.3's covers pointed at the rows, the wrong side, and changed nothing).
+   The copy's shadow list is the game's own, `--sk-own-pin-shadow` (a valid box-shadow list, set on the row
+   itself: Bingo's accent bar `inset 3px 0 0 …`), then the kit's edge cover. The kit's `!important` is
+   what holds the cover against a game's `box-shadow`, which would take it away; the token is how the
+   game keeps its own look (v0.66.6, BACKLOG 178). */
 [data-sk-own-pin] {
   position: sticky !important;
   top: var(--sk-own-pin-top, -1px) !important;
   z-index: 2 !important;
   background-color: var(--sk-color-background) !important;
-  box-shadow: 0 min(0px, calc(-1px + var(--sk-own-pin-top, 0px))) 0 0 var(--sk-color-background) !important;
+  box-shadow:
+    var(--sk-own-pin-shadow, 0 0 0 0 transparent),
+    0 min(0px, calc(-1px + var(--sk-own-pin-top, 0px))) 0 0 var(--sk-color-background) !important;
 }
 
 [data-sk-own-pin='bottom'] {
   top: auto !important;
   bottom: -1px !important;
-  box-shadow: 0 1px 0 0 var(--sk-color-background) !important;
+  box-shadow:
+    var(--sk-own-pin-shadow, 0 0 0 0 transparent),
+    0 1px 0 0 var(--sk-color-background) !important;
 }
 
 /* The nearest scroll box says whether its copy shows, by marking the copy itself, so a box around it

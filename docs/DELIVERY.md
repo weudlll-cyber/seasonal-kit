@@ -2060,3 +2060,41 @@ both with `ignore-scripts`, React 19.3.1 and Vite 8.4.2, got version 0.66.5 from
 `css/fit.css` the slot rule for `--sk-fit-page`, `dist/leastRows.js` the line count, `dist/fitPage.js` the write
 through the CSS object model and `dist/react/usePinFit.js` is present; both typecheck a file that imports
 `usePinFit` and `useLeastRows` under `--strict`; npm reports no vulnerability.
+
+## v0.66.6 for the games (2026-12-18, K202)
+
+**Visible:** a game's own shadow on the pinned own row shows again; Bingo sets `--sk-own-pin-shadow` to get its accent
+bar back. Since v0.66.3 the kit's `box-shadow` on the pinned copy (`!important`, as it holds the copy's edge cover)
+replaced the game's own, so Bingo's pinned own row had no accent bar at the left edge. The copy's shadow list is now the
+game's `--sk-own-pin-shadow` first, then the kit's cover; the copy still reaches the box's clip edge as in v0.66.5. A
+game that sets nothing is unchanged (a zero, see-through shadow stands in front of the cover).
+
+**What a game does:** set the token on the row itself, next to the row's own `box-shadow`, with the same value (a valid
+`box-shadow` list; docs/HANDBOOK.md "The viewer's own row is pinned while out of sight"). A game with no shadow of its
+own on the row does nothing.
+
+- **Bingo**: in `results.css`, `.rank-row.is-own { box-shadow: inset 3px 0 0 var(--sk-color-accent);
+--sk-own-pin-shadow: inset 3px 0 0 var(--sk-color-accent); }`. The pinned copy of the standings then shows the
+  bar. One line of the game's; the final placing's pin (`FinalPlacement`) is a list that holds the row, so the row
+  keeps its own shadow and nothing changes there.
+- **Mini Games**: no change needed. The pinned copies (the ranking, the result tables, the standings) have no shadow of
+  their own on the own row; the check below shows the copy as before.
+- **Cases**: no change needed. It uses no pinned own row.
+- **The website**: no change needed. It uses no pinned own row.
+
+**Checked in the real games** (HANDBOOK "Checking a release in the real games"; scratch clones with this build, the
+owner's three windows, every picture looked at full size, none written to):
+
+- Checked in Bingo at `fix/owner-answers-2026-12-15` 3f0d611: the standings of a match whose viewer is out of the round
+  ("Preview: you watch", the viewer's own row #20 pinned above "More below") at 1280 x 630 and 1279 x 663 at 1.5 and at
+  390 x 844 (no pinned copy shown there). Before the token the copy had the tint and no bar; with the token set in the
+  scratch clone (`results.css`, the line above) the copy shows the bar, and no pixel of the row under it shows at the
+  foot. No fault.
+- Checked in Mini Games at `master` e3cab1b: a running round's ranking with 40 bots (the viewer's own row pinned at
+  the top of the ranking) at the three windows: the copy is as in v0.66.5, no fault. The game sets no token.
+- Checked in Cases at `fix/sc-n67` 0048e80 and in the website (`seasonal-entertainment`) at `master` 02c1ab0: a search
+  of both clones for `sk-own-pin`, `sk-own` and `useOwnPin` finds nothing, so neither uses the pinned own row and
+  neither has a picture.
+
+**Not touched, as ordered:** the two nightly browser flakes (docs/OPEN.md 177); TypeScript 7 stays out until
+`typescript-eslint` supports it (OPEN 148).

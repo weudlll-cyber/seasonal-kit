@@ -2008,3 +2008,9 @@ under the header; nothing else on a screen changes.
 
 Cases' pictures (result at 1280 x 630 and 1279 x 663, the phone stage at 390 x 844) were looked at full size by the
 author: the foot is whole and the bar has its space above.
+
+**The delivery proof (2026-12-18, commit cea9065).** Two scratch consumers, one installed with pnpm and one with npm,
+both with `ignore-scripts`, React 19.3.1 and Vite 8.4.2, got version 0.66.4 from the commit. In both,
+`docs/DELIVERY.md` is in the installed package and holds this section, `dist/pinFit.js`, `dist/sightWatch.js` and the
+`usePinFit` export are present, `dist/foldHeadings.js` carries the foot test, `dist/fit.js` the style-sheet observer
+and the `sk-refit` listener, and `css/bar.css` the bar's top gutter; npm reports no vulnerability.

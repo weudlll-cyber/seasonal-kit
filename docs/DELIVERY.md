@@ -22,7 +22,7 @@ The kit's two peers are optional: `react` (for `@seasonal/kit/react`) and `vite`
 `@seasonal/kit/vite`). A game brings its own; the kit never installs a copy.
 
 - **A peer is a caret range** from the version the kit is tested with: `react` `^19.3.1`,
-  `vite` `^8.3.4`. A game may run any later minor or patch of the same major.
+  `vite` `^8.3.7` (since v0.66.3). A game may run any later minor or patch of the same major.
 - **The kit tests with exact versions**: its devDependencies pin one version each, and that
   version must meet the range (tests/renovate.test.ts).
 - **Why:** up to v0.11.0 the peers were exact. npm treats a peer that does not match as an
@@ -1934,3 +1934,43 @@ where the stage has 137 to 182 px beside the panel. That size is the game's.
 npm, both with `ignore-scripts`, React 19.3.1 and Vite 8.4.2, got version 0.66.2 with `.sk-list-area`, the least
 heights asked at each scale and the pinned copy at any depth; a strict `tsc` accepts the hooks; npm reports no
 vulnerability.
+
+## v0.66.3 for the games (2026-12-18)
+
+**Visible:** Cases' phone stage is larger (it stands at 1 where it stood at 0.6); a screen whose lowest part keeps air
+under it (a `margin-bottom`) takes a smaller scale by that air; a panel that stood past its rows into the game's air
+no longer does. At display scale 1.5 no row shows under a pinned own row.
+
+- **The package carries this file** (`node_modules/@seasonal/kit/docs/DELIVERY.md`): each release's steps for the
+  games are beside the code a game installed. The delivery proof checks that the file is in the pnpm and the npm
+  consumer.
+- **The `vite` peer range is `^8.3.7`**: 8.3.0 to 8.3.6 carry GHSA-p4f5-76q4-ffq7 (critical). Cases and Bingo are on
+  8.3.4 (HANDBOOK "The stack"): they update Vite with this release.
+- **Cases** adopts the version and reads the stage at the owner's three windows: at 390 x 844 the stage's scale was
+  0.6 at every step (idle, select, open, back) and is 1; at 1280 x 630 and 1279 x 663 at 1.5 it is 1 as before.
+  `box.inSight` (v0.66.1) is still the game's to adopt (its BACKLOG 112).
+- **Mini Games**: where a panel has a bottom margin the fit now counts it. Seasonal Target's result at 1280 x 630
+  stands at 1.38 where it stood at 1.49, and the Placings panel ends level with the standings panel beside it (456
+  and 456 px, it ended at 469 and 456), no longer into the frame's air; at 1279 x 663, 1024 x 600 and 1280 x 720 it
+  stands as before and the panels end level. The game's marker `.room-result-rows` is no longer needed for this.
+- **Bingo**: the pinned own row (`data-sk-own-pin`) has a pixel of cover toward the rows (`box-shadow` in
+  `css/scroll-box.css`); look at the standings at 1279 x 663 at 1.5 once.
+- **A part with air under it**: a game whose lowest part has a bottom margin that it meant as air inside the box
+  stands a little smaller; one that meant it as air outside the box sets the margin on the box instead.
+
+**Measured** (scale the fit gives; the same screens on v0.66.2 and v0.66.3):
+
+| Screen                               | Window     | v0.66.2 | v0.66.3 |
+| ------------------------------------ | ---------- | ------- | ------- |
+| Cases' phone stage, every step       | 390 x 844  | 0.6     | 1       |
+| Cases' stage, every step             | 1280 x 630 | 1       | 1       |
+| Cases' stage, every step             | 1279 x 663 | 1       | 1       |
+| Mini Games, Seasonal Target's result | 1280 x 630 | 1.49    | 1.38    |
+| Mini Games, Seasonal Target's result | 1279 x 663 | 1.5     | 1.5     |
+| Mini Games, Seasonal Target's result | 1024 x 600 | 1.03    | 1.03    |
+| Mini Games, Seasonal Target's result | 1280 x 720 | 1.5     | 1.5     |
+
+**The delivery proof (2026-12-18, commit 09ddeb8).** Two scratch consumers, one installed with pnpm and one with npm,
+both with `ignore-scripts`, React 19.3.1 and Vite 8.4.2, got version 0.66.3 from the commit. In both,
+`docs/DELIVERY.md` is in the installed package and holds this section, and `dist/fitParts.js` and
+`dist/fitMeasure.js` carry the content-height check and the margin; npm reports no vulnerability.

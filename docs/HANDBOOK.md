@@ -220,7 +220,8 @@ the policy, and a violation fails the test (`tests/inline-style.test.ts` keeps b
 ### The way games use it (since v0.65.0, K194)
 
 - A release's DELIVERY section starts with whether anything visible changes and which screens a game must look
-  at when adopting; "nothing visible" when so.
+  at when adopting; "nothing visible" when so. Since v0.66.3 the file ships in the package
+  (`node_modules/@seasonal/kit/docs/DELIVERY.md`), so a game finds each release's steps beside the code it installed.
 - The kit tests the way games use it: under `style-src 'self'`, in Firefox and WebKit, at a large root font,
   with a game's own content in kit parts.
 - Comparisons after a change use fixed, hardest test data. The nightly runs add one random case per game a
@@ -324,7 +325,7 @@ permissions:
   contents: read
 jobs:
   play:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.66.2
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.66.3
     # with:
     #   start: docker compose up -d db
     #   env: |
@@ -455,7 +456,7 @@ questions. A per-file line table only for files that grew by more than 30 lines 
 ```yaml
 jobs:
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.66.2
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.66.3
     # with: not-docs: '^docs/rules/.*$'  # Markdown under docs/ that the app or a test reads
   verify: # and every other full job
     needs: changes

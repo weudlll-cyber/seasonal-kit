@@ -5,7 +5,8 @@
  * Responsibility: `hidden(part)` is what a clipping box in it has cut off, `naturalBottoms(items)` (and
  *                 `naturalBottom` for one) how far each reaches with its stretch turned off, all read in one layout, `ungrow(parts, box)` turns a flex column's
  *                 growth off for a whole reading, `visuallyHidden(e)` tells text for screen readers
- *                 only. Every style changed is put back at once. Used by ./fitMeasure.
+ *                 only, `heightFollowsContent(box)` whether a box is as high as its content (since
+ *                 v0.66.3), `marginBelow(part)` the air a part keeps under it (since v0.66.3). Every style changed is put back at once. Used by ./fitMeasure.
  * Source:         src/fitMeasure.ts at aab8825 (moved; `ungrow` is new in v0.64.0).
  */
 
@@ -114,6 +115,11 @@ export function naturalBottoms(items: ReadonlyArray<readonly [HTMLElement, numbe
   }
 }
 
+// The air a part keeps under it (since v0.66.3, Mini Games' Placings panel at 1280x630): its bottom margin
+// is room it takes, as a game that asks for it means, and what stood in it was a part past the box.
+export const marginBelow = (part: Element): number =>
+  Math.max(0, parseFloat(getComputedStyle(part).marginBottom) || 0);
+
 // One element's: never above its own top.
 export const naturalBottom = (part: HTMLElement, top: number): number =>
   Math.max(top, ...naturalBottoms([[part, top]]));
@@ -178,4 +184,30 @@ export function ungrow(parts: readonly Element[], box: HTMLElement): () => void 
     // Shorter content may have moved a scrolled box.
     if (box.scrollTop !== scrollTop) box.scrollTop = scrollTop;
   };
+}
+
+// What a box's own height is judged by, per fitting: the box's CSS does not change with the scale.
+const followed = new WeakMap<HTMLElement, boolean>();
+
+// A new fitting judges the box anew (its CSS may have changed since).
+export const forgetFollowed = (box: HTMLElement): void => void followed.delete(box);
+
+// Whether the box's height is its content's (v0.66.3, BACKLOG 175): a box with no height of its own is
+// as high as what it holds at every scale, so no scale is ever too large for it, and the fit read it as
+// never fitting (the pixel kept back) and stood at the floor (Cases' phone stage). Found by giving it
+// 2 px more padding for one layout, with its sizing border-box: a box whose height follows its content
+// gets 2 px higher; one that has a height of its own (a grid row, a flex share, a `height`) does not.
+export function heightFollowsContent(box: HTMLElement): boolean {
+  const known = followed.get(box);
+  if (known !== undefined) return known;
+  const before = box.clientHeight;
+  const padding = `calc(${getComputedStyle(box).paddingBottom} + 2px)`;
+  const restore = override(box, [
+    ['box-sizing', 'border-box'],
+    ['padding-bottom', padding],
+  ]);
+  const grew = box.clientHeight - before >= 2;
+  restore();
+  followed.set(box, grew);
+  return grew;
 }

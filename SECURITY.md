@@ -29,7 +29,8 @@ Only the latest tag receives security fixes.
   tool. There are two exceptions, both optional peer dependencies, so the kit never brings a
   copy of its own. Since v0.11.1 each is a caret range (DECISIONS K37); the version that runs is
   the one the game pins in its own lockfile:
-  - `vite` `^8.3.4`, used only for the types of `@seasonal/kit/vite`. That plugin runs in a
+  - `vite` `^8.3.7` (since v0.66.3: 8.3.0 to 8.3.6 have a critical advisory, GHSA-p4f5-76q4-ffq7),
+    used only for the types of `@seasonal/kit/vite`. That plugin runs in a
     game's build, never in a browser, and the game brings its own Vite.
   - `react` `^19.3.1` (since v0.4.0), for `@seasonal/kit/react` only. The game brings its own
     React; a game or page without React never loads that entry.

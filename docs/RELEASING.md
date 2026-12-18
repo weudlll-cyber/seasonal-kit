@@ -105,7 +105,7 @@ GitHub app, which the owner installed on 2026-11-23; its first PRs were #25 and 
   rule turns off `node` for the npm and nvm managers. Renovate's first PR (#25) had rewritten
   `engines.node` to `v26.13.1` and `.nvmrc` to `v22.23.5`, which contradict each other, and every
   install in CI refused the engine. A Node move is a reviewed PR that changes both files.
-- **The peer ranges** (DECISIONS K37): `react` `^19.3.1` and `vite` `^8.3.4` are what a game may
+- **The peer ranges** (DECISIONS K37): `react` `^19.3.1` and `vite` `^8.3.7` are what a game may
   bring, not what the kit tests with. Renovate updates the kit's own exact devDependencies, never
   a peer on a minor, patch or pin. A new major widens the range (`rangeStrategy: widen`, as in
   `^19.3.1 || ^20.0.0`), so a game on the old major keeps working. Raising a range's floor is a

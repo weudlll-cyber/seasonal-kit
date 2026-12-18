@@ -549,3 +549,16 @@ the phone, `SK_GLIDE_CASES=14`). Times swing with the machine's load, so also co
 baseline with `settle` returning early in the installed `dist/fitSettle.js` shows what the step costs without a
 refit. A time under `ungrow` or `hidden` is mostly the restyle before them: they read first. The log of each
 probe's scale (`console.log` in the installed `probe`) says how many a refit needs.
+
+## Found while building v0.66.3 (2026-12-18)
+
+- **A game's screen at the owner's windows, from a scratch clone.** Cases: its `e2e/playwright.config.ts` starts four
+  servers and each run leaves them listening (3980, 3990, 5480, 5485): a second run says "Port 5480 is already in use".
+  Stop the ones the run started, by process id (`netstat -ano -p tcp`, `taskkill /PID <pid> /T /F`), or give the scratch
+  config only the two servers the spec needs. Link the kit as a `link:` folder under `apps/web`, so React resolves from
+  the game, never over a store hard link. Mini Games: ports and database as the clone's `e2e/testStack.ts` has them,
+  the kit through an `overrides` entry for a `pnpm pack` tarball with a new file name each time (the same name is not
+  read again). Bingo: `SBR_E2E_DATABASE_URL` points its test server at any PostgreSQL; its commit 3f9f11c is only on
+  `fix/owner-answers-2026-12-15`.
+- **Margins in a unit test.** A `<p>` has the browser's default bottom margin in jsdom too; a part's margin counts
+  since v0.66.3 where the part has a box, so a fixture says `margin: 0` where it means none.

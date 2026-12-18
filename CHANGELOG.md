@@ -7,6 +7,30 @@ applies it.
 
 ## [Unreleased]
 
+## [0.66.3] - 2026-12-18
+
+Findings of Cases (the phone stage), Mini Games (the Placings panel) and Bingo (the pinned row, the package),
+and the owner's decisions of 2026-12-18 (docs/DELIVERY.md "v0.66.3 for the games"). A box as high as its content
+stands larger, a part with air under it takes that air from the scale, and the pinned row covers its edge.
+
+### Added
+
+- `docs/DELIVERY.md` is in the package (`files`): a game finds each release's steps beside the installed code.
+
+### Changed
+
+- The `vite` peer range is `^8.3.7`: 8.3.0 to 8.3.6 carry GHSA-p4f5-76q4-ffq7 (critical). A game on 8.3.4 or later
+  8.3.x updates Vite with the kit (a security update, taken without asking).
+
+### Fixed
+
+- A fit box whose height is its content's (it has none of its own: Cases' phone stage) has no height limit: the
+  scale it stands at is the one its width and the ceiling give, not the floor (BACKLOG 175).
+- A part's bottom margin counts as room it takes, so a panel that stood past its rows into the game's air makes
+  the screen take a smaller scale (Mini Games' Placings panel at 1280 x 630).
+- The pinned copy of the viewer's row covers a pixel past its edge toward the rows, so no row shows under it at a
+  display scale of 1.5 (Bingo's standings at 1279 x 663).
+
 ## [0.66.2] - 2026-12-18
 
 Mini Games' findings from adopting v0.66.0 (docs/DELIVERY.md "v0.66.2 for the games"). Screens with a list's

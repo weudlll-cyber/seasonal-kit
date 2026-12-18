@@ -39,12 +39,18 @@ async function seriousViolations(page: Page): Promise<string[]> {
 // into the first app header, a screen of that header with its ring, and axe on the page.
 for (const at of [VIEWPORTS[0], VIEWPORTS[4]]) {
   for (const theme of THEMES) {
-    test(`focus ring at ${at.name} in ${theme}`, async ({ page }) => {
+    test(`focus ring at ${at.name} in ${theme}`, async ({ page, browserName }) => {
       await page.setViewportSize({ width: at.width, height: at.height });
       await page.goto(`/?theme=${theme}`);
       const header = page.getByTestId('app-header').first();
       const brand = header.locator('.sk-header-brand');
-      // The showcase's own back link and toggle come first; Tab on to the header's brand.
+      // The showcase's own back link and toggle come first; Tab on to the header's brand. WebKit's Tab
+      // skips links (Safari's own setting, off by default), so there a key press puts the page in keyboard
+      // use and the brand is focused by script: its ring is the same one.
+      if (browserName === 'webkit') {
+        await page.keyboard.press('Tab');
+        await brand.focus();
+      }
       for (
         let i = 0;
         i < 6 && !(await brand.evaluate((el) => el === document.activeElement));

@@ -11,7 +11,10 @@
  *                 kit's bars alone (../css/fit.css turns it into `--sk-bar-scale`, which the bar, game
  *                 bar and phase strip grow by above 1, ../css/bar.css). Since v0.64.0 the property is in
  *                 a rule of the kit's own for those bars, not on `<html>`: there it restyled the whole
- *                 page on every scale a fit tried (BACKLOG 158). A browser without constructed style
+ *                 page on every scale a fit tried (BACKLOG 158). Since v0.66.5 it is written into that rule
+ *                 (../css/fit.css) through the CSS object model, which a page policy without `unsafe-inline`
+ *                 allows: WebKit refused the constructed sheet the first version used there. A page that does
+ *                 not hold the kit's rule gets that sheet, and a browser without constructed style
  *                 sheets has it on `<html>` as before. A small fitted part does not publish. The last
  *                 screen to publish owns the value; `retractFit(root)` takes it off when that screen's
  *                 fit stops and no other starts. `announceFit()` tells `document` (`sk-fit-page`) that
@@ -27,8 +30,41 @@ const fillsPage = (box) => box === document.documentElement ||
 const BARS = ':where(.sk-header, .sk-game-bar, .sk-phase-strip)';
 // The kit's one rule for them.
 let sheet = null;
+let slot = null;
+function find(rules) {
+    for (const rule of Array.from(rules)) {
+        const found = rule;
+        if (found.style?.getPropertyValue('--sk-fit-page'))
+            return found;
+        const inner = found.cssRules === undefined ? null : find(found.cssRules);
+        if (inner !== null)
+            return inner;
+    }
+    return null;
+}
+function slotOfKit() {
+    if (slot?.parentStyleSheet?.ownerNode?.isConnected === true)
+        return slot;
+    slot = null;
+    for (const sheet of Array.from(document.styleSheets)) {
+        try {
+            slot = find(sheet.cssRules);
+        }
+        catch {
+            // A sheet of another origin cannot be read; the next one may be the kit's.
+        }
+        if (slot !== null)
+            break;
+    }
+    return slot;
+}
 // The value for the bars: in the kit's rule, so a write restyles the bars and nothing else.
 function give(value) {
+    const own = slotOfKit();
+    if (own !== null) {
+        own.style.setProperty('--sk-fit-page', value ?? '1');
+        return;
+    }
     const { style } = document.documentElement;
     if (typeof CSSStyleSheet === 'undefined' || !('replaceSync' in CSSStyleSheet.prototype)) {
         if (value === null)

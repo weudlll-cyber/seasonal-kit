@@ -29,7 +29,8 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-const rect = (top: number, bottom: number): DOMRect => ({ top, bottom }) as DOMRect;
+const rect = (top: number, bottom: number): DOMRect =>
+  ({ top, bottom, height: bottom - top }) as DOMRect;
 
 // A box 0 to `foot` px over a part that starts at `part` with its first row ending at `row`.
 function boxOf(part: number, row: number, foot = 200, scrolls = true) {
@@ -75,21 +76,21 @@ describe('watchFold', () => {
   });
 });
 
-describe('watchFold at a part’s border', () => {
-  // A box whose foot is at 200 px over a card with 8 px padding and a 1 px border.
-  const over = (bottom: number) => {
-    document.body.innerHTML =
-      '<div id="box"><div id="page" style="padding-top: 16px"><p id="card"></p></div></div>';
-    const box = document.getElementById('box') as HTMLElement;
-    box.dataset['skScrolls'] = 'true';
-    box.style.borderBottom = '20px solid';
-    box.getBoundingClientRect = () => rect(0, 220);
-    const card = document.getElementById('card') as HTMLElement;
-    card.style.cssText = 'padding-bottom: 8px; border-bottom: 1px solid';
-    card.getBoundingClientRect = () => rect(100, bottom);
-    return { box, page: document.getElementById('page') as HTMLElement };
-  };
+// A box whose foot is at 200 px over a card with 8 px padding and a 1 px border.
+const over = (bottom: number) => {
+  document.body.innerHTML =
+    '<div id="box"><div id="page" style="padding-top: 16px"><p id="card"></p></div></div>';
+  const box = document.getElementById('box') as HTMLElement;
+  box.dataset['skScrolls'] = 'true';
+  box.style.borderBottom = '20px solid';
+  box.getBoundingClientRect = () => rect(0, 220);
+  const card = document.getElementById('card') as HTMLElement;
+  card.style.cssText = 'padding-bottom: 8px; border-bottom: 1px solid';
+  card.getBoundingClientRect = () => rect(100, bottom);
+  return { box, page: document.getElementById('page') as HTMLElement };
+};
 
+describe('watchFold at a part’s border', () => {
   it('takes the room from the top padding above a part cut only in its edge', () => {
     const { box, page } = over(202);
     const stop = watchFold(box);
@@ -104,6 +105,75 @@ describe('watchFold at a part’s border', () => {
       watchFold(box)();
       expect(page.style.paddingTop).toBe('16px');
     }
+  });
+});
+
+describe('watchFold at a part’s whole foot (v0.66.4)', () => {
+  // Cases' winners at 1280 x 630 (v0.66.4): a panel with 16 px padding and a 1 px border, its content ending at
+  // the fold, 17 px of foot under it. Half of the page's padding was too little, the panel's own was not used.
+  it('takes up to three quarters of the paddings around a part and of its own for a deep foot', () => {
+    const { box, page } = over(217);
+    const card = document.getElementById('card') as HTMLElement;
+    card.style.paddingTop = '16px';
+    card.style.paddingBottom = '16px';
+    const stop = watchFold(box);
+    expect(page.style.paddingTop).toBe('4px');
+    expect(card.style.paddingTop).toBe('11px');
+    stop();
+    expect(page.style.paddingTop).toBe('16px');
+    expect(card.style.paddingTop).toBe('16px');
+  });
+
+  it('leaves a foot that all the paddings together could not give, and a part that draws none', () => {
+    const deep = over(217);
+    watchFold(deep.box)();
+    expect(deep.page.style.paddingTop).toBe('16px');
+    const bare = over(202);
+    const card = document.getElementById('card') as HTMLElement;
+    card.style.borderBottom = '0';
+    watchFold(bare.box)();
+    expect(bare.page.style.paddingTop).toBe('16px');
+  });
+});
+
+describe('watchFold at a panel that holds a card (v0.66.4)', () => {
+  // The same panel with a card in it whose own foot the fold cuts by 1.5 px: the panel, the outer foot, decides.
+  it('takes the outer part where an inner card’s foot is cut too', () => {
+    document.body.innerHTML =
+      '<div id="box"><div id="page" style="padding-top: 16px"><div id="panel"><ol><li id="card"></li></ol></div></div></div>';
+    const box = document.getElementById('box') as HTMLElement;
+    box.dataset['skScrolls'] = 'true';
+    box.style.borderBottom = '20px solid';
+    box.getBoundingClientRect = () => rect(0, 220);
+    const panel = document.getElementById('panel') as HTMLElement;
+    panel.style.cssText = 'padding: 16px; border: 1px solid';
+    panel.getBoundingClientRect = () => rect(100, 218.5);
+    const list = box.querySelector('ol') as HTMLElement;
+    list.getBoundingClientRect = () => rect(120, 201.5);
+    const card = document.getElementById('card') as HTMLElement;
+    card.style.cssText = 'padding: 8px; border: 1px solid';
+    card.getBoundingClientRect = () => rect(120, 201.5);
+    const stop = watchFold(box);
+    expect(document.getElementById('page')?.style.paddingTop).toBe('4px');
+    expect(panel.style.paddingTop).toBe('9px');
+    stop();
+  });
+
+  it('takes a part that holds children from where its last child ends', () => {
+    const { box, page } = over(202);
+    const card = document.getElementById('card') as HTMLElement;
+    card.innerHTML = '<span></span><span></span>';
+    const first = card.children[0] as HTMLElement;
+    const second = card.children[1] as HTMLElement;
+    first.getBoundingClientRect = () => rect(100, 150);
+    second.getBoundingClientRect = () => rect(150, 193);
+    const stop = watchFold(box);
+    expect(page.style.paddingTop).toBe('14px');
+    stop();
+    // A child under the fold is cut in what it holds: the part is left.
+    second.getBoundingClientRect = () => rect(150, 230);
+    watchFold(box)();
+    expect(page.style.paddingTop).toBe('16px');
   });
 });
 

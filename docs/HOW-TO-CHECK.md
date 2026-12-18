@@ -550,6 +550,19 @@ baseline with `settle` returning early in the installed `dist/fitSettle.js` show
 refit. A time under `ungrow` or `hidden` is mostly the restyle before them: they read first. The log of each
 probe's scale (`console.log` in the installed `probe`) says how many a refit needs.
 
+## Found while building v0.66.4 (2026-12-18)
+
+- **A fold that stands on a panel's foot is found in a unit test with `rect` heights, then in one browser spec.**
+  `src/foldHeadings.test.ts` gives each fixture a `height`; `showcase/foldHeadings.spec.ts` waits for the strip first
+  and sets the inner height second (read before the strip appears and the foot is 39 px under). Chromium, one
+  file, about a minute.
+- **A style-only change in a unit test** is `document.head.append(style)` then `await` a microtask; `src/fitMemory.test.ts`
+  has the cases. The fit's own observer is the only thing that answers.
+- **Seasonal Target's long-names result from a scratch Mini Games clone**: Docker PostgreSQL on a free port
+  (`SMG_DEV_POSTGRES_PORT`), `startDevPostgres` emptied, 30 bots with demo names, the owner's windows with a device
+  scale of 1.5; the host menu's `start-round` starts a `demo: true` quicktest. Delete `node_modules/.vite` after the
+  installed kit changes, or Vite serves the old pre-bundled one.
+
 ## Found while building v0.66.3 (2026-12-18)
 
 - **A game's screen at the owner's windows, from a scratch clone.** Cases: its `e2e/playwright.config.ts` starts four

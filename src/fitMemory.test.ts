@@ -235,3 +235,58 @@ describe('content that grows in a box of the same size fits again (v0.64.0, Bing
     stop();
   });
 });
+
+describe('a stylesheet change or the sk-refit event fits again (v0.66.4)', () => {
+  // The part grew with no size, word or notification of the kit's; only the rule that did it is told.
+  const later = (): Promise<unknown> => new Promise((r) => setTimeout(r, 60));
+  async function grown(tell: () => void): Promise<string[]> {
+    const s = screenOf(300, 400);
+    const stop = watchFit(s.root, 'mini-games');
+    await later();
+    s.tried();
+    s.size.natural = 600;
+    tell();
+    await later();
+    const tried = s.tried();
+    stop();
+    return tried;
+  }
+
+  it('fits again when a style element is added, rewritten or taken away, or a sheet is switched', async () => {
+    const style = document.createElement('style');
+    const adds = () => {
+      document.head.append(style);
+    };
+    const rewrites = () => {
+      style.append(document.createTextNode('p { margin: 0 }'));
+    };
+    const switches = () => {
+      style.setAttribute('media', 'print');
+    };
+    const removes = () => {
+      style.remove();
+    };
+    for (const change of [adds, rewrites, switches, removes]) {
+      expect((await grown(change)).length).toBeGreaterThan(0);
+    }
+  });
+
+  it('fits again on the sk-refit event, for a rule changed through the CSS object model', async () => {
+    expect(
+      (await grown(() => document.dispatchEvent(new Event('sk-refit')))).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it('does nothing for a change nothing tells it of, and listens no more once stopped', async () => {
+    expect(await grown(() => undefined)).toEqual([]);
+    const s = screenOf(300, 400);
+    watchFit(s.root, 'mini-games')();
+    await later();
+    s.tried();
+    s.size.natural = 600;
+    document.dispatchEvent(new Event('sk-refit'));
+    document.head.append(document.createElement('style'));
+    await later();
+    expect(s.tried()).toEqual([]);
+  });
+});

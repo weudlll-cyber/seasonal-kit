@@ -7,6 +7,31 @@ applies it.
 
 ## [Unreleased]
 
+## [0.66.4] - 2026-12-18
+
+Findings of Cases (the fold, the phone bar, its last own box measuring) and Mini Games (a style-only change), K200
+(docs/DELIVERY.md "v0.66.4 for the games").
+
+### Added
+
+- `usePinFit({ share })` (`src/pinFit.ts`, `src/react/usePinFit.ts`): says whether a part fits pinned, that is
+  whether its height is at most `share` (default one half) of the docked screen's room in sight, without a loop or
+  a long task. A game deletes its own observer for it (Cases' BACKLOG 112).
+- `REFIT_EVENT` (`'sk-refit'`): `document.dispatchEvent(new Event('sk-refit'))` asks the fit for one refit.
+- `src/sightWatch.ts`: the room-in-sight reading and its observers, shared by the drawing box and the pin fit.
+
+### Changed
+
+- The fit refits when a style sheet changes (a `<style>` or `<link>` added, removed or rewritten, a `media`,
+  `disabled` or `href` change) as the document's head changes; nothing runs in normal play.
+- The phone game bar keeps the screen's gutter above it, as it has it at its sides (`--sk-bar-gutter: 0` takes both).
+
+### Fixed
+
+- The fold stands below a part's whole foot: a panel that draws its own foot (border, background or shadow) and
+  ends at the fold gets the page's and its own top padding (three quarters of each) so the foot is shown, not
+  only a border (Cases' winners panel at 1280 x 630 at 1.5).
+
 ## [0.66.3] - 2026-12-18
 
 Findings of Cases (the phone stage), Mini Games (the Placings panel) and Bingo (the pinned row, the package),

@@ -10,11 +10,13 @@
  *                 rule (../css/fit.css) contains the element's size, so what the game draws in it adds
  *                 nothing to the screen: the fit counts the least height alone, and drawing cannot make
  *                 the box grow. A least height that changed is told to the fit, which looks again.
+ *                 The watching itself is ./sightWatch's (since v0.66.4).
  * Used by:        ./react/useDrawingBox
  * Source:         new in the kit; it replaces what Cases (apps/web/src/stage/useArenaLayout.ts) and
  *                 Mini Games (packages/ui/src/scene/useBox.ts) measure themselves.
  */
-import { afterFit, DRAW_EVENT } from './refit.js';
+import { DRAW_EVENT } from './refit.js';
+import { sightOf, watchSight } from './sightWatch.js';
 
 export interface DrawingBox {
   // The box inside its border, in CSS px: what the drawing may fill.
@@ -46,13 +48,6 @@ function setLeast(el: HTMLElement, px: number): void {
   el.dispatchEvent(new Event(DRAW_EVENT, { bubbles: true }));
 }
 
-// A pinch zoom shows less without changing what there is room for, so its factor is taken back.
-function inSightOf(main: Element | null): number {
-  const view = window.visualViewport;
-  const seen = view ? view.height * view.scale : window.innerHeight;
-  return Math.round(main === null ? seen : Math.min(main.clientHeight, seen));
-}
-
 function read(
   el: HTMLElement,
   main: Element | null,
@@ -62,7 +57,7 @@ function read(
   const at1 = Math.ceil(typeof least === 'function' ? least(width) : least);
   setLeast(el, at1);
   const fit = parseFloat(getComputedStyle(el).getPropertyValue('--fit')) || 1;
-  const inSight = inSightOf(main);
+  const inSight = sightOf(main);
   return { width, height: el.clientHeight, fit, least: Math.round(at1 * fit), inSight };
 }
 
@@ -73,34 +68,12 @@ export function watchDrawingBox(
 ): () => void {
   el.setAttribute('data-sk-draw', '');
   let said = '';
-  let frame = 0;
-  const main = el.closest('.sk-docked-main');
-  const look = (): void => {
+  return watchSight(el, (main) => {
     const box = read(el, main, options.least ?? 0);
     const now = [box.width, box.height, box.fit, box.least, box.inSight].join(' ');
     // An element that is not laid out (no width) has no box to say.
     if (now === said || box.width <= 0) return;
     said = now;
     onBox(box);
-  };
-  const soon = (): void => {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(look);
-  };
-  // Browsers only; a test's DOM may have no ResizeObserver.
-  const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(soon);
-  sizes?.observe(el);
-  // A height alone can change what is in sight and nothing of the box (a browser bar, the dock).
-  if (main !== null) sizes?.observe(main);
-  window.visualViewport?.addEventListener('resize', soon);
-  window.addEventListener('resize', soon);
-  const unfit = afterFit(el, look);
-  look();
-  return () => {
-    cancelAnimationFrame(frame);
-    sizes?.disconnect();
-    window.visualViewport?.removeEventListener('resize', soon);
-    window.removeEventListener('resize', soon);
-    unfit();
-  };
+  });
 }

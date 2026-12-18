@@ -19,7 +19,9 @@
  *                 that came with a change of the page's content is fitted before the paint (since
  *                 v0.63.0, ./fitFollow). Since v0.64.0 (K180) a fitting starts at the last one's scale
  *                 and writes nothing where that still holds (./fitMemory), and content that grows in a
- *                 box of the same size fits again (a new digit too).
+ *                 box of the same size fits again (a new digit too). Since v0.66.4 it also fits again when
+ *                 a style or link element is added, taken away or rewritten, and on the document's
+ *                 `sk-refit` event, which a rule edited through the CSS object model needs.
  *                 Since v0.60.0 (K168) a fit is never one pixel over its box (1 px is kept back,
  *                 ./fitMeasure `ROUNDING_PX`), it fits again on every notification of ./viewMarks
  *                 (load, resize, `sk-root-font`, a change of the root font size), it marks the root

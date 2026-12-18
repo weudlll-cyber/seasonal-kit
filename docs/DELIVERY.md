@@ -1974,3 +1974,37 @@ no longer does. At display scale 1.5 no row shows under a pinned own row.
 both with `ignore-scripts`, React 19.3.1 and Vite 8.4.2, got version 0.66.3 from the commit. In both,
 `docs/DELIVERY.md` is in the installed package and holds this section, and `dist/fitParts.js` and
 `dist/fitMeasure.js` carry the content-height check and the margin; npm reports no vulnerability.
+
+## v0.66.4 for the games (2026-12-18)
+
+**Visible:** a panel that ends at the fold shows its whole foot (Cases' winners panel at 1280 x 630 at 1.5: the
+third prize card has its padding and the panel's border under it; the page's top gap is 4 px where it was 16 px,
+that is the price); the phone game bar has the screen's gutter above it, 16 px at 390 x 844, where it sat directly
+under the header; nothing else on a screen changes.
+
+- **Cases** (adopting v0.66.4): the fold below a part's whole foot, measured in a scratch clone with the owner's three
+  long names: the panel's foot was 16.5 px under the fold at 1280 x 630 at 1.5 and is whole now (-0.5 px, the fold
+  stands on its border); at 1279 x 663 the panel ends 14.5 px above the fold. The phone bar's top gutter needs no
+  change in the game. `usePinFit` takes the place of the plaque row's own observer
+  (`apps/web/src/stage/usePlaqueFit.ts`, its BACKLOG 112): `const { ref, pin } = usePinFit()`, `pin.pinned`.
+  The game deletes the observer and its clientHeight read.
+- **Mini Games**: Seasonal Target's result was not reproduced as 0.6. In a scratch clone of master fa2bdd7d with 30
+  bots with long names it stands at 1.04 (1280 x 630 at 1.5) and 1.06 (1279 x 663 at 1.5) on v0.66.4, at 0.90 and
+  1.04 on v0.66.3, and scrolls at 0.6 at 1024 x 600 on both (the game's layout: the scene's picture at the floor is
+  taller than its stage). At 1280 x 630 the screen's height is a plateau just under its room (395.4 of 397 px from
+  scale 0.97 to 1.04, 408 at 1.05): a pixel less room puts it over at every scale and it stands at the floor. No kit
+  change; the question is in docs/OPEN.md 176. A rule added or changed at run time is seen now: the fit refits on a
+  change of the document's style sheets, and `document.dispatchEvent(new Event('sk-refit'))` asks for one refit.
+- **The kit's own page**: the fit's `MutationObserver` on `document.head` and the `sk-refit` listener run only when a
+  style sheet changes or a game asks; a normal play costs nothing.
+
+**Measured** (scale the fit gives, v0.66.4; the same windows at 1.5, Chromium):
+
+| Screen                               | Window     | v0.66.3 | v0.66.4 |
+| ------------------------------------ | ---------- | ------- | ------- |
+| Mini Games, Seasonal Target's result | 1280 x 630 | 0.90    | 1.04    |
+| Mini Games, Seasonal Target's result | 1279 x 663 | 1.04    | 1.06    |
+| Mini Games, Seasonal Target's result | 1024 x 600 | 0.6     | 0.6     |
+
+Cases' pictures (result at 1280 x 630 and 1279 x 663, the phone stage at 390 x 844) were looked at full size by the
+author: the foot is whole and the bar has its space above.

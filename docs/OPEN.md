@@ -23,5 +23,6 @@ rests** until Bingo, Mini Games and Cases have adopted v0.64.0, except for a def
 - 168\. In a list with a sticky row, rows arriving above the reader move the list: done when the owner decides.
 - 171\. Probe: some slices of a pass are still over 50 ms in a played match: done when none is, or the cause is shown to be the game's.
 - 173\. Repair audit 2026-12-13, rework at the cause: planned as one rework after the three games have adopted v0.64.0.
-- 175\. A screen whose box follows its content stands at the fit floor on a phone: done when the owner decides
-  its scale.
+- 176\. Mini Games' Seasonal Target result stands at 0.6 at 1280 x 630 and 1279 x 663 at 1.5 in their trial (not
+  reproduced here: 1.04 and 1.06 on v0.66.4): done when Mini Games has measured it again on v0.66.4 and sent its
+  match state, or it stands where its room allows.

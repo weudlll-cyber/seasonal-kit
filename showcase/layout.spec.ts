@@ -96,9 +96,12 @@ for (const [width, unset] of [
     );
     const bar = page.locator('.sk-game-bar');
     await expect(bar).toHaveCSS('padding-left', unset);
+    // The phone bar keeps the space above it that the screen's parts have (v0.66.4); a desktop bar does not.
+    await expect(bar).toHaveCSS('padding-top', view.view === 'phone' ? unset : '0px');
     await page.addStyleTag({ content: ':root { --sk-bar-gutter: 0px; }' });
     await expect(bar).toHaveCSS('padding-left', '0px');
     await expect(bar).toHaveCSS('padding-right', '0px');
+    await expect(bar).toHaveCSS('padding-top', '0px');
   });
 }
 

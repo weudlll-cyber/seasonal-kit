@@ -1929,3 +1929,8 @@ window loaded, then nudged by 1 px:
 
 Target's round with "Players" open still scrolls at 1024 x 600: the scene's picture at the floor is 246 px high
 where the stage has 137 to 182 px beside the panel. That size is the game's.
+
+**The delivery proof (2026-12-18, commit a72b8c5).** Two scratch consumers, one installed with pnpm and one with
+npm, both with `ignore-scripts`, React 19.3.1 and Vite 8.4.2, got version 0.66.2 with `.sk-list-area`, the least
+heights asked at each scale and the pinned copy at any depth; a strict `tsc` accepts the hooks; npm reports no
+vulnerability.

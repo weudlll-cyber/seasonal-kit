@@ -550,6 +550,37 @@ baseline with `settle` returning early in the installed `dist/fitSettle.js` show
 refit. A time under `ungrow` or `hidden` is mostly the restyle before them: they read first. The log of each
 probe's scale (`console.log` in the installed `probe`) says how many a refit needs.
 
+## Found while building v0.66.5 (2026-12-18)
+
+- **A one-pixel leak at a fractional display scale is found by a picture taken twice.** Take the box with its rows
+  shown, then with the rows `visibility: hidden`, and compare the band at the clip edge (`rowsShowAtEdge` in
+  `showcase/ownPin.spec.ts`, 1.5 scale, several fractional scroll positions). A single picture is not enough: text
+  fringes and anti-aliasing look like a leak. A fix is tried over a sweep of window heights (Bingo, 600 to 720 at
+  1279 wide: the old rule leaked at about a third of them, the new one at none), not at the one height reported.
+- **A real game's screen from a scratch clone, with the kit swapped in.** `pnpm --dir <kit> pack --pack-destination
+<folder> --silent` (without `--silent` it lists every file), then `tar --force-local -xzf <tgz> -U
+--strip-components=1 -C <clone>/node_modules/.pnpm/@seasonal+kit@*/node_modules/@seasonal/kit` (`-U` removes the
+  hard link first, or the store's copy is overwritten); delete `node_modules/.vite` and rebuild a game's client.
+  Mini Games: own ports in `previewWebsite.ts`, own PostgreSQL in Docker on a free port, `startDevPostgres` emptied,
+  `pnpm run preview:website`. Bingo: `previewPort` and `gamePort` in `package.json`, `SBR_PREVIEW_DATABASE_URL`, a
+  match started through its API. Cases: `pnpm review:pictures --screens <names> --out <folder> --port <free>`, no
+  database. The website's client imports none of the fit, scroll-box or least-rows parts, so it has no picture.
+- **WebKit in the browser specs.** Tab skips links (a spec that tabs to the brand focuses it first); Playwright's own
+  screenshot injects a style sheet that a `style-src 'self'` page refuses (the CSP spec ignores the report while a
+  picture is taken, a page's or a locator's, `showcase/csp.ts`; it showed only on the Linux runner); a constructed style sheet is refused under that policy too, which was the
+  kit's own fault until v0.66.5.
+- **Firefox's first 5000 wheel step stops 22 px short of a page's end**: a spec loops wheel steps until "More below"
+  is gone (`showcase/pageFit.spec.ts`); a person scrolls again.
+- **The runner's browsers on this machine**: `docker run --rm --cpus=2 --name <own name> -v <folder>:/in -v
+<folder>/out:/out mcr.microsoft.com/playwright:v<playwright version>-noble bash /in/run.sh` with a `git archive`
+  of the branch in the folder, `pnpm install --frozen-lockfile --ignore-scripts` and `SK_BROWSERS=all pnpm exec
+playwright test <spec> --project=webkit --workers=1 --repeat-each=<n>` inside (about 3 minutes for the install;
+  `MSYS_NO_PATHCONV=1` in Git Bash). WebKit there times out with two workers or `--ipc=host`; one worker works. It
+  shows what Windows does not (the Linux fonts and the CSP report of a locator's picture).
+- **Two nightly flakes are open**: WebKit `cases.spec.ts` "the fold does not depend on the way to 1536 px" (one
+  header folded differently once on CI, 10 of 10 pass locally) and Firefox `resultColumn.spec.ts` at 32 px (passes
+  alone, axe times out under six workers). Both are in docs/OPEN.md.
+
 ## Found while building v0.66.4 (2026-12-18)
 
 - **A fold that stands on a panel's foot is found in a unit test with `rect` heights, then in one browser spec.**

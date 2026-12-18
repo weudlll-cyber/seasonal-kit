@@ -22,6 +22,7 @@ test('a screen fitted on the page scrolls with the kit’s sign', async ({ page 
         more: html.getAttribute('data-sk-more'),
         sign: getComputedStyle(html, '::after').content,
         scrolls: html.scrollHeight - html.clientHeight,
+        top: html.scrollTop,
       };
     });
   await expect.poll(async () => (await read()).more).toBe('true');
@@ -29,6 +30,11 @@ test('a screen fitted on the page scrolls with the kit’s sign', async ({ page 
   expect([top.fit, top.boxed]).toEqual(['scroll', true]);
   expect(top.sign).toContain('More below');
   expect(top.scrolls).toBeGreaterThan(0);
-  await page.mouse.wheel(0, 5000);
+  // Firefox's first wheel step of 5000 stops 22 px (the sign's own height) short of the end: a person turns
+  // the wheel again, and so does the spec, until the sign goes or the steps are used up.
+  for (let step = 0; step < 5 && (await read()).more === 'true'; step += 1) {
+    await page.mouse.wheel(0, 5000);
+    await page.waitForTimeout(500);
+  }
   await expect.poll(async () => (await read()).more).toBe('false');
 });

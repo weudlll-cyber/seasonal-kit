@@ -173,3 +173,40 @@ describe('usePinFit', () => {
     expect(document.querySelector('[data-sk-pin]')).toBeNull();
   });
 });
+
+describe('usePinFit and an element that is gone', () => {
+  it('ignores a null element and an answer that comes after the element stopped', async () => {
+    Object.assign(size, { row: 100, room: 500 });
+    let ref: ReturnType<typeof usePinFit>['ref'] | null = null;
+    const seen: Array<PinFit | null> = [];
+    function Probe() {
+      const hook = usePinFit();
+      ref = hook.ref;
+      seen.push(hook.pin);
+      return null;
+    }
+    document.body.innerHTML = '<div class="sk-docked-main"><div id="row"></div></div>';
+    const main = document.body.firstElementChild as HTMLElement;
+    Object.defineProperty(main, 'clientHeight', { configurable: true, get: () => size.room });
+    const original = HTMLElement.prototype;
+    Object.defineProperty(original, 'offsetHeight', { configurable: true, get: () => size.row });
+    const root = createRoot(document.createElement('div'));
+    await act(async () => {
+      root.render(<Probe />);
+      await Promise.resolve();
+    });
+    const take = ref as unknown as (el: HTMLDivElement | null) => (() => void) | undefined;
+    expect(take(null)).toBeUndefined();
+    const stop = take(document.getElementById('row') as HTMLDivElement);
+    // The element stops before the microtask that would have rendered the answer.
+    stop?.();
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(seen.every((pin) => pin === null)).toBe(true);
+    delete (original as { offsetHeight?: number }).offsetHeight;
+    act(() => {
+      root.unmount();
+    });
+  });
+});

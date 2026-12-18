@@ -33,9 +33,16 @@ afterEach(() => {
 });
 
 // A panel 40 px of title and 4 px of foot around a box of rows at the given tops, each 30 px high.
-function panelOf(tops: readonly number[]) {
+// `after` is a line that is no row, after the rows inside the box (its top below the box's top, its style).
+function panelOf(tops: readonly number[], after?: { top: number; style?: string }) {
   const items = tops.map(() => '<li></li>').join('');
-  document.body.innerHTML = `<section style="min-height: 0px"><h2></h2><div class="sk-scroll-box" style="--sk-scroll-fade-height: 22px"><ul>${items}</ul></div></section>`;
+  const note =
+    after === undefined ? '' : `<p id="note" style="${after.style ?? ''}">a team line</p>`;
+  document.body.innerHTML = `<section style="min-height: 0px"><h2></h2><div class="sk-scroll-box" style="--sk-scroll-fade-height: 22px"><ul>${items}</ul>${note}</div></section>`;
+  const noteEl = document.getElementById('note');
+  if (noteEl !== null && after !== undefined) {
+    noteEl.getBoundingClientRect = () => new DOMRect(0, 40 + after.top, 100, 20);
+  }
   const part = document.querySelector('section') as HTMLElement;
   const box = document.querySelector<HTMLElement>('.sk-scroll-box') as HTMLElement;
   Object.defineProperty(part, 'offsetHeight', { get: () => 244 });
@@ -67,7 +74,43 @@ describe('watchLeastRows', () => {
     expect(part.style.minHeight).toBe('74px');
     stop();
   });
+});
 
+describe('watchLeastRows with content that is no row (v0.66.5)', () => {
+  // Mini Games' team line after the third placing made the box scroll with no strip counted.
+  it('counts the strip where a line that is no row follows the counted rows', () => {
+    const { part } = panelOf([0, 34, 68], { top: 102 });
+    const stop = watchLeastRows(part, 3);
+    // 44 around the box, 98 of rows, 22 of the strip.
+    expect(part.style.minHeight).toBe('164px');
+    stop();
+  });
+
+  it('counts no strip for a line that is out of flow, pinned, inside a row or has no height', () => {
+    for (const style of ['position: absolute', 'position: sticky', 'position: fixed']) {
+      const { part } = panelOf([0, 34, 68], { top: 102, style });
+      watchLeastRows(part, 3)();
+      expect(part.style.minHeight).toBe('0px');
+      const again = watchLeastRows(part, 3);
+      expect(part.style.minHeight).toBe('142px');
+      again();
+    }
+    const inside = panelOf([0, 34, 68]);
+    const span = document.createElement('span');
+    span.getBoundingClientRect = () => new DOMRect(0, 40 + 120, 100, 20);
+    inside.box.querySelector('li')?.append(span);
+    const stop = watchLeastRows(inside.part, 3);
+    expect(inside.part.style.minHeight).toBe('142px');
+    stop();
+    const flat = panelOf([0, 34, 68], { top: 102 });
+    (document.getElementById('note') as HTMLElement).getBoundingClientRect = () =>
+      new DOMRect(0, 40 + 102, 100, 0);
+    expect(watchLeastRows(flat.part, 3)).toBeTypeOf('function');
+    expect(flat.part.style.minHeight).toBe('142px');
+  });
+});
+
+describe('watchLeastRows, head rows and empty boxes', () => {
   it('leaves out a head row and measures rows without the room given to them', () => {
     const { part, box } = panelOf([0, 34, 68]);
     (box.querySelector('li') as HTMLElement).dataset['skRow'] = 'head';

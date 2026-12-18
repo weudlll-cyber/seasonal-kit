@@ -63,6 +63,11 @@
    ceiling. Beside a fitted root from the fit of the screen that fills the page (the bars alone read
    it, so a change restyles them only, since v0.64.0), inside one from that root's own. The app header
    sets `--sk-bar-cap` where it keeps one row only up to a scale under the ceiling (since v0.64.4). */
+/* The slot the page's fit is written into (src/fitPage.ts), through the CSS object model: 1 until a fit publishes. */
+:where(.sk-header, .sk-game-bar, .sk-phase-strip) {
+  --sk-fit-page: 1;
+}
+
 :where(.sk-header, .sk-game-bar, .sk-phase-strip):where(:not([data-sk-fit-scale] *)) {
   --sk-bar-scale: min(
     var(--sk-bar-cap, var(--sk-fit-ceiling)),

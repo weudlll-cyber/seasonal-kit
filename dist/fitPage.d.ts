@@ -11,7 +11,10 @@
  *                 kit's bars alone (../css/fit.css turns it into `--sk-bar-scale`, which the bar, game
  *                 bar and phase strip grow by above 1, ../css/bar.css). Since v0.64.0 the property is in
  *                 a rule of the kit's own for those bars, not on `<html>`: there it restyled the whole
- *                 page on every scale a fit tried (BACKLOG 158). A browser without constructed style
+ *                 page on every scale a fit tried (BACKLOG 158). Since v0.66.5 it is written into that rule
+ *                 (../css/fit.css) through the CSS object model, which a page policy without `unsafe-inline`
+ *                 allows: WebKit refused the constructed sheet the first version used there. A page that does
+ *                 not hold the kit's rule gets that sheet, and a browser without constructed style
  *                 sheets has it on `<html>` as before. A small fitted part does not publish. The last
  *                 screen to publish owns the value; `retractFit(root)` takes it off when that screen's
  *                 fit stops and no other starts. `announceFit()` tells `document` (`sk-fit-page`) that

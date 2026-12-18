@@ -63,6 +63,21 @@ fails if it breaks:
 
 ## Passes
 
+### 2026-12-18 — before v0.66.5 (branch `fix/v0.66.5`)
+
+| Scan                         | Tool and command                                  | Result                                             |
+| ---------------------------- | ------------------------------------------------- | -------------------------------------------------- |
+| Secrets in the whole history | gitleaks in the pre-commit hook and CI            | No leaks.                                          |
+| Dependencies                 | osv-scanner (CI), `pnpm audit --audit-level high` | No dependency was added; no known vulnerabilities. |
+| Code                         | CodeQL (javascript-typescript)                    | Read on the pull request before the merge.         |
+| The changes                  | review of the diff by the author                  | No finding; the points read are below.             |
+
+**Read:** the fit page's value is now written through the CSS object model into a rule the kit's own style sheet
+declares (`CSSStyleRule.style.setProperty` with a number the kit measured); the constructed sheet it replaces was
+refused by WebKit under `style-src 'self'`, so the page needs no `unsafe-inline` and no nonce. `leastRows` reads
+sizes and positions and writes one length. The pin's rule is CSS only. Nothing from a game or a member reaches
+markup or a rule's text.
+
 ### 2026-12-18 — before v0.66.4 (branch `fix/v0.66.4`)
 
 | Scan                         | Tool and command                                  | Result                                             |

@@ -1,13 +1,13 @@
 /**
  * @file   src/leastRows.ts
- * @brief  A list's least height in whole rows: its chrome, its first rows and, where more follow, the strip
- *         (v0.65.0).
+ * @brief  A list's least height in whole rows: its chrome, its first rows and, where the box goes on, the strip
+ *         (v0.65.0; anything past them, v0.66.5).
  *
  * Responsibility: `watchLeastRows(part, rows)` keeps `part`'s `min-height` at what shows the first `rows`
  *                 lines of its list whole: the part's height around its scroll box (`.sk-scroll-box`, or the
  *                 part itself), those lines as they are (cards side by side are one line; a line of two
  *                 lines of text is as high as it is; heading rows count with what they head, not as lines)
- *                 and, where more follow, the "More below" strip. Measured from the rows, without what
+ *                 and, where the box goes on past them (more rows, or a line, a note, a team line: v0.66.5), the "More below" strip. Measured from the rows, without what
  *                 ./wholeRowsRoom gave them. The fit reads it as any least height. It measures again after
  *                 a resize, new content and a fit, in the next frame, and puts the part's own `min-height`
  *                 back when stopped. Fewer rows give the height of those there are. It also writes what
@@ -32,6 +32,19 @@ const rowsOf = (box) => [...box.querySelectorAll(ROWS)].filter((row) => row.pare
     row.closest('thead') === null &&
     row.dataset['skRow'] !== 'head' &&
     getComputedStyle(row).position !== 'sticky');
+// Whether anything but a counted row goes on past `end` (a viewport y): a line after the rows, a note, a
+// team line. Such content makes the box scroll, so the strip belongs to the least height (v0.66.5). What
+// lies inside a row, around the counted rows (their wrapper's padding), out of flow or pinned is no content.
+function goesOn(box, rows, end) {
+    return [...box.querySelectorAll('*')].some((el) => {
+        if (el.getBoundingClientRect().bottom <= end + 1 || el.getBoundingClientRect().height <= 0)
+            return false;
+        if (el.closest(ROWS) !== null || rows.some((row) => el.contains(row)))
+            return false;
+        const style = getComputedStyle(el);
+        return style.position === 'static' || style.position === 'relative';
+    });
+}
 // The least height, in px; null without a row laid out.
 function leastOf(part, box, rows) {
     const found = rowsOf(box)
@@ -43,7 +56,7 @@ function leastOf(part, box, rows) {
         return null;
     const end = Math.max(...found.filter((r) => Math.round(r.top) <= last).map((r) => r.bottom));
     const shown = end - box.getBoundingClientRect().top + box.scrollTop;
-    const more = lines.length > rows;
+    const more = lines.length > rows || goesOn(box, rowsOf(box), end);
     const strip = more ? px(getComputedStyle(box).getPropertyValue('--sk-scroll-fade-height')) : 0;
     return Math.ceil(part.offsetHeight - box.offsetHeight + shown + strip);
 }

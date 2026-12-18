@@ -567,7 +567,7 @@ probe's scale (`console.log` in the installed `probe`) says how many a refit nee
   database. The website's client imports none of the fit, scroll-box or least-rows parts, so it has no picture.
 - **WebKit in the browser specs.** Tab skips links (a spec that tabs to the brand focuses it first); Playwright's own
   screenshot injects a style sheet that a `style-src 'self'` page refuses (the CSP spec ignores the report while a
-  picture is taken, `showcase/csp.ts`); a constructed style sheet is refused under that policy too, which was the
+  picture is taken, a page's or a locator's, `showcase/csp.ts`; it showed only on the Linux runner); a constructed style sheet is refused under that policy too, which was the
   kit's own fault until v0.66.5.
 - **Firefox's first 5000 wheel step stops 22 px short of a page's end**: a spec loops wheel steps until "More below"
   is gone (`showcase/pageFit.spec.ts`); a person scrolls again.

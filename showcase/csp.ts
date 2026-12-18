@@ -11,7 +11,7 @@
  * Depends on:     @playwright/test, ./policy
  * Source:         new in the kit.
  */
-import { expect, test as base, type Page } from '@playwright/test';
+import { expect, test as base, type Locator, type Page } from '@playwright/test';
 
 import { CSP } from './policy.js';
 
@@ -33,6 +33,32 @@ function watch(page: Page, seen: string[]): void {
     const at = message.location();
     seen.push(`${message.text().slice(0, 90)} at ${at.url}:${String(at.lineNumber)}`);
   });
+}
+
+// Runs a picture-taking while the page's console is not counted. The messages of a picture arrive a
+// little after it returns, so the count is let go one turn later.
+async function taking<T>(page: Page, take: () => Promise<T>): Promise<T> {
+  shooting.set(page, (shooting.get(page) ?? 0) + 1);
+  try {
+    return await take();
+  } finally {
+    await new Promise((done) => setTimeout(done, 50));
+    shooting.set(page, (shooting.get(page) ?? 1) - 1);
+  }
+}
+
+// A locator's picture (`header.screenshot()`) is Playwright's own too: its class is patched once.
+let locatorsGuarded = false;
+function guardLocators(page: Page): void {
+  if (locatorsGuarded) return;
+  locatorsGuarded = true;
+  const locator = Object.getPrototypeOf(page.locator('html')) as {
+    screenshot: (this: Locator, options?: Parameters<Locator['screenshot']>[0]) => Promise<Buffer>;
+  };
+  const picture = locator.screenshot;
+  locator.screenshot = function (this: Locator, options) {
+    return taking(this.page(), () => picture.call(this, options));
+  };
 }
 
 // Puts the spec's own `setContent` and `addStyleTag` in the policy's way.
@@ -70,15 +96,8 @@ async function allow(page: Page): Promise<void> {
   // (a refusal of the harness's, not of the page's, v0.66.5): what the console says while a picture is
   // being taken is not counted.
   const screenshot = page.screenshot.bind(page);
-  page.screenshot = async (options) => {
-    shooting.set(page, (shooting.get(page) ?? 0) + 1);
-    try {
-      return await screenshot(options);
-    } finally {
-      await Promise.resolve();
-      shooting.set(page, (shooting.get(page) ?? 1) - 1);
-    }
-  };
+  page.screenshot = (options) => taking(page, () => screenshot(options));
+  guardLocators(page);
   const addStyleTag = page.addStyleTag.bind(page);
   page.addStyleTag = (options) =>
     options?.content === undefined

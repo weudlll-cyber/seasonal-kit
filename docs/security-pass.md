@@ -63,6 +63,19 @@ fails if it breaks:
 
 ## Passes
 
+### 2026-12-18 — before v0.66.6 (branch `fix/v0.66.6`)
+
+| Scan                         | Tool and command                                  | Result                                             |
+| ---------------------------- | ------------------------------------------------- | -------------------------------------------------- |
+| Secrets in the whole history | gitleaks in the pre-commit hook and CI            | No leaks.                                          |
+| Dependencies                 | osv-scanner (CI), `pnpm audit --audit-level high` | No dependency was added; no known vulnerabilities. |
+| Code                         | CodeQL (javascript-typescript)                    | Read on the pull request before the merge.         |
+| The changes                  | review of the diff by the author                  | No finding; the points read are below.             |
+
+**Read:** the change is one CSS rule (`box-shadow` takes `var(--sk-own-pin-shadow, …)` before the kit's cover). The
+token is a game's own style value, set in its own style sheet; no script reads or writes it and nothing from a
+member reaches it. A document moved into `docs/notes/` (the repair audit's report) holds text only.
+
 ### 2026-12-18 — before v0.66.5 (branch `fix/v0.66.5`)
 
 | Scan                         | Tool and command                                  | Result                                             |

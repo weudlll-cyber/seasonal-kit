@@ -349,7 +349,7 @@ permissions:
   contents: read
 jobs:
   play:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.66.5
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.66.6
     # with:
     #   start: docker compose up -d db
     #   env: |
@@ -480,7 +480,7 @@ questions. A per-file line table only for files that grew by more than 30 lines 
 ```yaml
 jobs:
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.66.5
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.66.6
     # with: not-docs: '^docs/rules/.*$'  # Markdown under docs/ that the app or a test reads
   verify: # and every other full job
     needs: changes
@@ -714,7 +714,13 @@ It runs on the game's stand-in and its test database like its other browser test
   and `background-color` (the page's, opaque, so no row reads through; the card's wash and a game's own
   tint go on as a `background-image`). A `ScrollBox` does the rest; a game's own box takes `ref={useOwnPin()}`
   and the class `sk-scroll-box`. The copy shows only while the row would not show whole, never both, and
-  whole rows count it as a pin. A game writes no rule of its own for it.
+  whole rows count it as a pin. A game writes no rule of its own for it, with one exception: **a shadow of its own
+  on the viewer's row** (Bingo's accent bar, `inset 3px 0 0 var(--sk-color-accent)`). The kit's `box-shadow` on the
+  copy is `!important`, as it holds the copy's edge cover, so the game's `box-shadow` does not reach the copy. Its
+  place is the custom property `--sk-own-pin-shadow` (since v0.66.6, K202), a valid `box-shadow` list set on the row
+  itself next to its own `box-shadow`: `.rank-row.is-own { box-shadow: inset 3px 0 0 var(--sk-color-accent);
+--sk-own-pin-shadow: inset 3px 0 0 var(--sk-color-accent); }`. The copy then shows the game's shadows in front of
+  the kit's cover. Not set, the copy has the cover alone.
 - **The fold never cuts a part's heading** (since v0.65.0, `src/foldHeadings.ts`): on the docked screen, where
   the screen's foot would fall between a part's heading and the end of its first row (`li`, `tbody tr`,
   `[role=row]`, `[data-sk-row]`, else the element after the heading), the "More below" strip reaches up to where

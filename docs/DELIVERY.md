@@ -2053,3 +2053,10 @@ owner's three windows, every picture looked at full size, none written to):
 
 **Not fixed, noted:** two nightly browser flakes (docs/OPEN.md 177); TypeScript 7 stays out because
 `typescript-eslint` does not support it yet (OPEN 148).
+
+**The delivery proof (2026-12-18, commit dd41f83).** Two scratch consumers, one installed with pnpm and one with npm,
+both with `ignore-scripts`, React 19.3.1 and Vite 8.4.2, got version 0.66.5 from the commit. In both,
+`docs/DELIVERY.md` is in the installed package and holds this section, `css/scroll-box.css` has the pin's offset,
+`css/fit.css` the slot rule for `--sk-fit-page`, `dist/leastRows.js` the line count, `dist/fitPage.js` the write
+through the CSS object model and `dist/react/usePinFit.js` is present; both typecheck a file that imports
+`usePinFit` and `useLeastRows` under `--strict`; npm reports no vulnerability.

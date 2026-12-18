@@ -2014,3 +2014,42 @@ both with `ignore-scripts`, React 19.3.1 and Vite 8.4.2, got version 0.66.4 from
 `docs/DELIVERY.md` is in the installed package and holds this section, `dist/pinFit.js`, `dist/sightWatch.js` and the
 `usePinFit` export are present, `dist/foldHeadings.js` carries the foot test, `dist/fit.js` the style-sheet observer
 and the `sk-refit` listener, and `css/bar.css` the bar's top gutter; npm reports no vulnerability.
+
+## v0.66.5 for the games (2026-12-18)
+
+**Visible:** (1) the 1 px strip under a pinned own row is gone: the copy's ground reaches the box's edge at every
+display scale (Bingo's standings at 1279 x 663 at 1.5; the old rule leaked a row's pixels at about a third of the
+window heights between 600 and 720 px, the new one at none); the pin sits 1 px past the box's edge, and under a
+pinned table head the copy covers nothing outward. (2) A list's least height holds its rows whole and the line
+after them: Mini Games may put the team line back into the scroll box; "More below" then shows under the third
+whole placing and the line is reached by scrolling. (3) In Safari the fit page's value is written (it was refused
+since v0.64.0, so a fitted screen could stay at its first size under the website's policy). (4) The preview's chat
+stand-in is **unchanged**: it is the real dock's height (116 px); no game needs to measure again for it.
+
+- **Bingo**: the pin's rule is in `css/scroll-box.css` (`[data-sk-own-pin]`): delete any cover of your own at the
+  pinned row's foot. Note for the game: the pin's `box-shadow` is `!important` and replaces your own shadow on the
+  pinned copy (the accent bar `.rank-row.is-own { box-shadow: inset 3px 0 0 }`), as since v0.66.3; a question for
+  the owner is in docs/OPEN.md 178.
+- **Mini Games**: `useLeastRows(3)` counts a line after the rows by itself; the `.room-result-rows` team-line
+  workaround is not needed. Seasonal Target's result: strip 116 px in website-mode preview (the stand-in is the
+  real dock); 30 bots as host 0.90 (1280 x 630 at 1.5) and 1.10 (1279 x 663), as a member 0.93 and 1.05. The
+  trial's 0.76 and 0.74 with 31 players and a strip near 170 px are not reproduced: send the exact state (docs/OPEN.md
+  176).
+- **Cases**: no change needed.
+- **The website**: no change needed.
+
+**Checked in the real games** (HANDBOOK "Checking a release in the real games"; scratch clones with this build, the
+owner's three windows, every picture looked at full size, none written to):
+
+- Checked in Bingo at `fix/owner-answers-2026-12-15` 2288634: the standings of a running round (the bottom pin above
+  "More below") at 1280 x 630 and 1279 x 663 at 1.5 and at 390 x 844 (no pinned copy shown there), no fault.
+- Checked in Mini Games at `master` ee8b68ab: Guess The Number's team-match result (Placings with three whole rows
+  and the team line, "More below" under the lists) at the three windows, no fault. Seasonal Target's result is
+  measured above.
+- Checked in Cases at `fix/sc-n67` a7d0443: the start page (live and ended; the lobby list with `useLeastRows`) and the
+  result at the three windows, no fault.
+- Checked in the website (`seasonal-entertainment`) at `master` 02c1ab0: it uses none of the changed parts (no
+  scroll box, least rows or fit), so no picture.
+
+**Not fixed, noted:** two nightly browser flakes (docs/OPEN.md 177); TypeScript 7 stays out because
+`typescript-eslint` does not support it yet (OPEN 148).

@@ -25,4 +25,13 @@ rests** until Bingo, Mini Games and Cases have adopted v0.64.0, except for a def
 - 173\. Repair audit 2026-12-13, rework at the cause: planned as one rework after the three games have adopted v0.64.0.
 - 176\. Mini Games' Seasonal Target result stands at 0.6 at 1280 x 630 and 1279 x 663 at 1.5 in their trial (not
   reproduced here: 1.04 and 1.06 on v0.66.4): done when Mini Games has measured it again on v0.66.4 and sent its
-  match state, or it stands where its room allows.
+  match state, or it stands where its room allows. v0.66.5: with 30 bots in website-mode preview (host) 0.90 and
+  1.10, as a member 0.93 and 1.05; the stand-in chat strip is 116 px, the real dock's, not 170. Mini Games' 0.76 and
+  0.74 with 31 players, and a stand-in strip near 170 px, are not reproduced: done when Mini Games sends the exact
+  state (screen, host or player, build and branch, which strip was measured).
+- 177\. Two browser flakes of the nightly run, found while building v0.66.5: WebKit `cases.spec.ts` "the fold does
+  not depend on the way to 1536 px" (once on CI, 10 of 10 pass locally) and Firefox `resultColumn.spec.ts` long
+  boards at 32 px (passes alone): done when each is fixed at its cause or shown to be the runner's load.
+- 178\. The pin's `box-shadow: ... !important` (v0.66.3) replaces a game's own shadow on its pinned row (Bingo's
+  accent bar on `.rank-row.is-own`): done when the owner decides between a token for the game's shadow and a
+  game-side inset background.

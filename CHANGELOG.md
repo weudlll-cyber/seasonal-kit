@@ -7,6 +7,30 @@ applies it.
 
 ## [Unreleased]
 
+## [0.66.5] - 2026-12-18
+
+Findings of Bingo (a strip at the pinned row's foot), Mini Games (a line under a list) and the nightly browser runs
+(Safari), K201 (docs/DELIVERY.md "v0.66.5 for the games").
+
+### Fixed
+
+- The pinned own row's copy reaches the box's clip edge at every display scale: it is held 1 px past the edge and
+  covered 1 px outward (none under a pinned table head), so no pixel of the neighbouring row shows at 1.5 (Bingo's
+  standings at 1279 x 663). The v0.66.3 covers that hid a pixel of the neighbouring row are gone.
+- `leastRows` counts any content that goes on past the counted rows (a line, a note, a team line), not only more rows:
+  the least height then includes the "More below" strip, and three whole placings stay (Mini Games' Guess The Number
+  result).
+- The fit page's value is written through the CSS object model into the kit's own rule (`css/fit.css`), as WebKit
+  refused the constructed style sheet under the website's policy (`style-src 'self'`) since v0.64.0; the constructed
+  sheet and the root's inline style stay as fallbacks.
+
+### Changed
+
+- The browser specs do what a person does in WebKit (Tab skips links) and Firefox (a second wheel step reaches a
+  page's end); the CSP spec ignores the style sheet Playwright injects into a WebKit screenshot.
+- docs/HANDBOOK.md "Checking a release in the real games" (K201): reproduce first, check in the real games, write
+  to none of them.
+
 ## [0.66.4] - 2026-12-18
 
 Findings of Cases (the fold, the phone bar, its last own box measuring) and Mini Games (a style-only change), K200

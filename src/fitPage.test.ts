@@ -102,4 +102,25 @@ describe('the page’s fit in the kit’s own rule (v0.66.5)', () => {
     retractFit(screen);
     await Promise.resolve();
   });
+
+  it('passes a sheet of another origin and rules that hold no slot, then falls back to <html>', async () => {
+    vi.stubGlobal('CSSStyleSheet', undefined);
+    const unreadable = {
+      get cssRules(): never {
+        throw new DOMException('cross-origin', 'SecurityError');
+      },
+    };
+    const plain = { cssRules: [{ style: { getPropertyValue: () => '' } }, {}] };
+    vi.spyOn(document, 'styleSheets', 'get').mockReturnValue([
+      unreadable,
+      plain,
+    ] as unknown as StyleSheetList);
+    const screen = document.createElement('div');
+    publishFit(screen, root, 1.3);
+    expect(root.style.getPropertyValue('--sk-fit-page')).toBe('1.3');
+    retractFit(screen);
+    await Promise.resolve();
+    expect(root.style.getPropertyValue('--sk-fit-page')).toBe('');
+    vi.restoreAllMocks();
+  });
 });

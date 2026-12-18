@@ -198,6 +198,30 @@ Owner decision of 2026-12-15, for the kit and every game.
 
 Checked by `tests/renovate.test.ts` (the pins) and by review (the order of work).
 
+### Checking a release in the real games (K201)
+
+Owner decision of 2026-12-18, applied from v0.66.5.
+
+- **Reproduce first.** A finding is fixed only after the kit has seen it in that exact state (screen, mode,
+  player count, window) in a scratch clone of that repository on its current working branch. If it cannot be
+  reproduced, the exact state is asked for in the questions at the end of the report; "nothing to do" is never
+  concluded from a different setup.
+- **The final check is in the real users.** After the kit's own small tests, Bingo, Mini Games, Cases and the
+  website are cloned into scratch folders on their current working branches, the new kit build is put in, and
+  their review pictures are made for the screens that use a changed kit part, at the owner's three windows
+  only (1280 x 630 and 1279 x 663 at 1.5, 390 x 844). A shared part is checked in every repository that uses
+  it (found by search, not remembered); a repository that uses none has no picture, and DELIVERY says so.
+  Every picture is looked at full size. No played match, no long run, no other size or browser.
+- **Nothing is written to those repositories.** Scratch clones only, on the kit's own ports and folders, no
+  `.env`, no development database (a scratch PostgreSQL in Docker on a free port, or the game's own
+  in-memory test server). A game's own fault goes into the report as a note for that game; a fault of the
+  kit is fixed before the release.
+- **DELIVERY states it per repository**: "checked in <repository> at <branch> <commit>: screens …, no fault",
+  or the note for that game. The games adopt on that statement without a test of their own. When the scratch
+  clones are done, they and their pictures are deleted.
+
+Checked by review; a test cannot say what was cloned.
+
 ## How we check
 
 The one place for the working rule (owner decisions of 2026-11-06, 2026-11-23, 2026-11-25 (K82)
@@ -325,7 +349,7 @@ permissions:
   contents: read
 jobs:
   play:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.66.4
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.66.5
     # with:
     #   start: docker compose up -d db
     #   env: |
@@ -456,7 +480,7 @@ questions. A per-file line table only for files that grew by more than 30 lines 
 ```yaml
 jobs:
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.66.4
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.66.5
     # with: not-docs: '^docs/rules/.*$'  # Markdown under docs/ that the app or a test reads
   verify: # and every other full job
     needs: changes

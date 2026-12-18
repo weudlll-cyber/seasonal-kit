@@ -102,22 +102,25 @@
 }
 
 /* Its place is held against a game's rule for its rows (`position: relative` on every row would leave the
-   copy in the list), above rows the game lifts to 1 (v0.65.2). */
+   copy in the list), above rows the game lifts to 1 (v0.65.2). It is held a pixel beyond the scroll box's edge
+   and its ground reaches one more (`-1px` and the shadow; a copy under a pinned head has its offset instead,
+   and no shadow): at a display scale that is not a whole number the copy is painted by its own rounding and
+   the box's clip by another, so a copy held exactly at the edge could end a screen pixel or two short of it
+   and a pixel of the row under it showed there (Bingo's standings at 1279x663 and 1.5, v0.66.3). The box's
+   clip cuts what lies beyond its edge, so it shows nothing, hides no row, and the ground's own colour is
+   all it is (v0.66.5; v0.66.3's covers pointed at the rows, the wrong side, and changed nothing). */
 [data-sk-own-pin] {
   position: sticky !important;
-  top: var(--sk-own-pin-top, 0px) !important;
+  top: var(--sk-own-pin-top, -1px) !important;
   z-index: 2 !important;
   background-color: var(--sk-color-background) !important;
-  /* A pixel more toward the rows: at a display scale of 1.5 the copy's edge falls between two screen pixels
-     and a pixel of the row under it showed (v0.66.3, Bingo's standings at 1279x663). The cover is the
-     ground's own colour and never wider than the rounding it answers. */
-  box-shadow: 0 1px 0 0 var(--sk-color-background) !important;
+  box-shadow: 0 min(0px, calc(-1px + var(--sk-own-pin-top, 0px))) 0 0 var(--sk-color-background) !important;
 }
 
 [data-sk-own-pin='bottom'] {
   top: auto !important;
-  bottom: 0 !important;
-  box-shadow: 0 -1px 0 0 var(--sk-color-background) !important;
+  bottom: -1px !important;
+  box-shadow: 0 1px 0 0 var(--sk-color-background) !important;
 }
 
 /* The nearest scroll box says whether its copy shows, by marking the copy itself, so a box around it

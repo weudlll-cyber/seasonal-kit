@@ -44,6 +44,7 @@ import { ScrollScreen } from './ScrollScreen.js';
 import { SharedScreen } from './SharedScreen.js';
 import { Showcase } from './Showcase.js';
 import { ContentBoxScreen } from './ContentBoxScreen.js';
+import { LeastLineScreen } from './LeastLineScreen.js';
 import { ListRestScreen } from './ListRestScreen.js';
 import { OwnPinScreen } from './OwnPinScreen.js';
 import { PageFit } from './PageFit.js';
@@ -60,6 +61,7 @@ const BARE_SCREENS: Readonly<Record<string, () => ReactElement>> = {
   'whole-rows': WholeRowsScreen,
   plain: PlainScreen,
   names: NamesScreen,
+  'least-line': LeastLineScreen,
   'list-rest': ListRestScreen,
   'content-box': ContentBoxScreen,
   'own-pin': OwnPinScreen,

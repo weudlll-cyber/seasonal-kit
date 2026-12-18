@@ -1969,3 +1969,8 @@ no longer does. At display scale 1.5 no row shows under a pinned own row.
 | Mini Games, Seasonal Target's result | 1279 x 663 | 1.5     | 1.5     |
 | Mini Games, Seasonal Target's result | 1024 x 600 | 1.03    | 1.03    |
 | Mini Games, Seasonal Target's result | 1280 x 720 | 1.5     | 1.5     |
+
+**The delivery proof (2026-12-18, commit 09ddeb8).** Two scratch consumers, one installed with pnpm and one with npm,
+both with `ignore-scripts`, React 19.3.1 and Vite 8.4.2, got version 0.66.3 from the commit. In both,
+`docs/DELIVERY.md` is in the installed package and holds this section, and `dist/fitParts.js` and
+`dist/fitMeasure.js` carry the content-height check and the margin; npm reports no vulnerability.

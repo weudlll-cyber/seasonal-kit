@@ -17,6 +17,8 @@ import { CSP } from './policy.js';
 
 const ORIGIN = 'http://localhost:4317';
 const KEPT = 'data-spec-style';
+// How many pictures a page is being taken of now.
+const shooting = new WeakMap<Page, number>();
 
 // Runs while the written page is parsed, before its module scripts: the markup's styles.
 const APPLY = `<script>for (const el of document.querySelectorAll('[${KEPT}]')) {
@@ -27,6 +29,7 @@ const APPLY = `<script>for (const el of document.querySelectorAll('[${KEPT}]')) 
 function watch(page: Page, seen: string[]): void {
   page.on('console', (message) => {
     if (!/Content[- ]Security[- ]Policy/i.test(message.text())) return;
+    if ((shooting.get(page) ?? 0) > 0) return;
     const at = message.location();
     seen.push(`${message.text().slice(0, 90)} at ${at.url}:${String(at.lineNumber)}`);
   });
@@ -62,6 +65,19 @@ async function allow(page: Page): Promise<void> {
     if (!page.url().startsWith(ORIGIN))
       await page.goto(serve('text/html; charset=utf-8', '<!doctype html>'));
     await setContent(`${doc}${APPLY}`, options);
+  };
+  // Playwright's own picture-taking writes a style sheet into the page, which WebKit refuses under the policy
+  // (a refusal of the harness's, not of the page's, v0.66.5): what the console says while a picture is
+  // being taken is not counted.
+  const screenshot = page.screenshot.bind(page);
+  page.screenshot = async (options) => {
+    shooting.set(page, (shooting.get(page) ?? 0) + 1);
+    try {
+      return await screenshot(options);
+    } finally {
+      await Promise.resolve();
+      shooting.set(page, (shooting.get(page) ?? 1) - 1);
+    }
   };
   const addStyleTag = page.addStyleTag.bind(page);
   page.addStyleTag = (options) =>

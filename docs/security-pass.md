@@ -63,6 +63,18 @@ fails if it breaks:
 
 ## Passes
 
+### 2026-12-18 — before v0.66.2 (branch `fix/v0.66.2`)
+
+| Scan                         | Tool and command                                  | Result                                             |
+| ---------------------------- | ------------------------------------------------- | -------------------------------------------------- |
+| Secrets in the whole history | gitleaks in the pre-commit hook and CI            | No leaks.                                          |
+| Dependencies                 | osv-scanner (CI), `pnpm audit --audit-level high` | No dependency was added; no known vulnerabilities. |
+| Code                         | CodeQL (javascript-typescript)                    | Read on the pull request before the merge.         |
+| The changes                  | review of the diff by the author                  | No finding; the points read are below.             |
+
+**Read:** the fit sends an event of its own to elements that carry the kit's least height and reads their widths;
+the count line writes a number as text content. Nothing reads or writes outside the page.
+
 ### 2026-12-17 — before v0.66.1 (branch `fix/v0.66.1`)
 
 | Scan                         | Tool and command                                  | Result                                             |

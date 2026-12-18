@@ -27,7 +27,7 @@ afterEach(() => {
 });
 
 // A box of 100 px over rows of 20 px, the fifth the viewer's, with a copy of 20 px above them.
-function boxOf(edge: 'top' | 'bottom' = 'top') {
+function boxOf(edge: 'top' | 'bottom' = 'top', high = 100) {
   const items = Array.from({ length: 10 }, (_, i) => `<li${i === 4 ? ' data-sk-own' : ''}></li>`);
   document.body.innerHTML = `<div><p data-sk-own-pin="${edge}"><span data-sk-own></span></p><ul>${items.join('')}</ul></div>`;
   const box = document.querySelector('div') as HTMLElement;
@@ -36,7 +36,7 @@ function boxOf(edge: 'top' | 'bottom' = 'top') {
   const copy = (): number => (box.getAttribute('data-sk-own-seen') === 'false' ? 20 : 0);
   Object.defineProperties(box, {
     scrollTop: { value: 0, writable: true },
-    clientHeight: { get: () => 100 },
+    clientHeight: { get: () => high },
     scrollHeight: { get: () => 200 + copy() },
   });
   box.getBoundingClientRect = () => new DOMRect(0, 0, 100, 100);
@@ -52,13 +52,19 @@ function boxOf(edge: 'top' | 'bottom' = 'top') {
 }
 
 describe('watchOwnPin', () => {
-  it('answers only for a copy that is its own child, not for a list’s inside it', () => {
+  it('answers for a copy at any depth, not for one in a scroll box inside it (v0.66.2)', () => {
     document.body.innerHTML =
-      '<div><ol><li data-sk-own>1</li><li data-sk-own-pin="bottom">1</li></ol></div>';
-    const outer = document.querySelector('div') as HTMLElement;
-    const stop = watchOwnPin(outer);
-    expect(outer.hasAttribute('data-sk-own-seen')).toBe(false);
+      '<div><table><tbody><tr data-sk-own-pin="top"></tr><tr data-sk-own></tr></tbody></table></div>';
+    const box = document.querySelector('div') as HTMLElement;
+    const stop = watchOwnPin(box);
+    expect(box.getAttribute('data-sk-own-seen')).toBe('true');
     stop();
+    document.body.innerHTML =
+      '<div><ol class="sk-scroll-box"><li data-sk-own>1</li><li data-sk-own-pin="bottom">1</li></ol></div>';
+    const outer = document.querySelector('div') as HTMLElement;
+    const none = watchOwnPin(outer);
+    expect(outer.hasAttribute('data-sk-own-seen')).toBe(false);
+    none();
   });
 
   it('says the row is out of sight while it is, whether the copy shows or not', () => {
@@ -101,6 +107,52 @@ describe('watchOwnPin without a ResizeObserver', () => {
     box.dispatchEvent(new Event('scroll'));
     box.dispatchEvent(new Event('scroll'));
     expect(due).toHaveLength(1);
+    stop();
+  });
+});
+
+describe('watchOwnPin under a pinned head (v0.66.2)', () => {
+  it('counts a pinned head over the rows and stands the copy below it (v0.66.2)', () => {
+    const { box, at } = boxOf();
+    const pin = box.querySelector('p') as HTMLElement;
+    const head = document.createElement('h3');
+    head.style.position = 'sticky';
+    head.style.top = '0px';
+    head.getBoundingClientRect = () => new DOMRect(0, 0, 100, 30);
+    box.prepend(head);
+    const stop = watchOwnPin(box);
+    // The row lies at 80 to 100: whole down to a scroll of 50, under the head from there on.
+    expect([at(50), at(55)]).toEqual(['true', 'false']);
+    expect(pin.style.getPropertyValue('--sk-own-pin-top')).toBe('30px');
+    expect(pin.hasAttribute('data-sk-own-shown')).toBe(true);
+    stop();
+    expect([pin.hasAttribute('data-sk-own-shown'), pin.getAttribute('style')]).toEqual([false, '']);
+  });
+
+  it('counts a head that holds the copy, and leaves the copy where it stands in it (v0.66.2)', () => {
+    const { box, at } = boxOf();
+    const pin = box.querySelector('p') as HTMLElement;
+    const head = document.createElement('div');
+    head.style.position = 'sticky';
+    head.style.top = '0px';
+    head.getBoundingClientRect = () =>
+      new DOMRect(0, 0, 100, 30 + pin.getBoundingClientRect().height);
+    box.prepend(head);
+    head.append(pin);
+    const stop = watchOwnPin(box);
+    expect([at(50), at(55)]).toEqual(['true', 'false']);
+    expect(pin.style.getPropertyValue('--sk-own-pin-top')).toBe('');
+    stop();
+  });
+});
+
+describe('watchOwnPin in a box whose rows are cut (v0.66.2)', () => {
+  it('counts the scroll the cut box really has, so a row gone past its top gets its copy', () => {
+    // 200 px of content in a box of 100 of which 60 are cut: it scrolls up to 160.
+    const { box, at } = boxOf('top', 40);
+    box.style.setProperty('--sk-scroll-cut', '60px');
+    const stop = watchOwnPin(box);
+    expect(at(120)).toBe('false');
     stop();
   });
 });

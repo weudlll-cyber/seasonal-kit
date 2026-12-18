@@ -3,7 +3,8 @@
  * @brief  As many items as show whole, and the rest counted: "+N more" (v0.65.0).
  *
  * Responsibility: `watchWholeItems(box, options)` shows the children of `box` that fit it whole and hides the
- *                 others (inline `display: none`), never cutting one. The child marked `data-sk-more-line`
+ *                 others (inline `display: none`), never cutting one. The element marked `data-sk-more-line`,
+ *                 a child of the box or directly inside one (a game's button in a list's `li`, v0.66.2),
  *                 says how many are hidden: the kit writes the attribute's value into it, `{n}` as the count
  *                 ("+{n} more", "and {n} more"), and hides it where nothing is. The limit is the box's own
  *                 height, or `lines` rows of items (items side by side are one row, the count line
@@ -27,6 +28,26 @@ const show = (element, on) => {
     if (element.style.display !== value)
         element.style.display = value;
 };
+// The count line's mark on a child of the box: the child itself, or an element directly inside it.
+const markOf = (child) => child.hasAttribute(LINE) ? child : child.querySelector(`:scope > [${LINE}]`);
+// The count line among the children: itself and the element the kit writes into.
+function lineOf(all) {
+    for (const element of all) {
+        const mark = markOf(element);
+        if (mark !== null)
+            return [element, mark];
+    }
+    return null;
+}
+// How many more the game knows of than it renders.
+const restOf = (box) => Math.max(0, Math.trunc(Number(box.getAttribute(REST))) || 0);
+// Writes the number hidden into the count line and shows it.
+function say([line, mark], hidden) {
+    const text = String(mark.getAttribute(LINE)).replace('{n}', String(hidden));
+    if (mark.textContent !== text)
+        mark.textContent = text;
+    show(line, true);
+}
 // Whether what is shown ends inside the box's height and takes no more rows than allowed.
 function fits(box, shown, lines) {
     const rects = shown.map((element) => element.getBoundingClientRect());
@@ -38,14 +59,15 @@ function fits(box, shown, lines) {
 }
 function count(box, options) {
     const all = [...box.children].filter((c) => c instanceof HTMLElement);
-    const line = all.find((element) => element.hasAttribute(LINE));
+    const found = lineOf(all);
+    const line = found?.[0];
     const items = all.filter((element) => element !== line);
     const lines = options.lines ?? Number.POSITIVE_INFINITY;
     for (const item of items)
         show(item, true);
     if (line !== undefined)
         show(line, false);
-    const rest = Math.max(0, Math.trunc(Number(box.getAttribute(REST))) || 0);
+    const rest = restOf(box);
     if (rest === 0 && fits(box, items, lines))
         return;
     // The ones that may go, the first to go first.
@@ -54,12 +76,8 @@ function count(box, options) {
         free.reverse();
     let hidden = 0;
     const write = () => {
-        if (line === undefined)
-            return;
-        const text = String(line.getAttribute(LINE)).replace('{n}', String(hidden + rest));
-        if (line.textContent !== text)
-            line.textContent = text;
-        show(line, true);
+        if (found !== null)
+            say(found, hidden + rest);
     };
     const fitted = () => fits(box, all.filter((element) => element.style.display !== 'none'), lines);
     // The game's own rest stands in the line before anything is hidden.
@@ -108,6 +126,6 @@ export function watchWholeItems(box, options = {}) {
         size?.disconnect();
         content.disconnect();
         for (const child of box.children)
-            show(child, !child.hasAttribute(LINE));
+            show(child, markOf(child) === null);
     };
 }

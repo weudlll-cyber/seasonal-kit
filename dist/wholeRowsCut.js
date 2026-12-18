@@ -10,6 +10,9 @@
  *                 `liftCuts(root, box)` gives every cut box in them its full height while the fit
  *                 measures (./fitMeasure) and returns what puts the cuts back; what ./wholeRowsRoom set
  *                 is taken back and lifted with them.
+ *                 Where lowering the box would move nothing (it is the last thing in a parent that keeps
+ *                 its height), the box keeps its height instead and its sign's strip takes the cut, so the
+ *                 sign stands at the parent's foot and no band is blank under it (v0.66.2).
  *                 `holdBack(box, rows)` hides the rows a cut will take away and changes no size, for a
  *                 size observer's delivery; `unhold` shows them again, and `release` does too.
  * Depends on:     ./wholeRowsRoom
@@ -18,15 +21,51 @@
  */
 import { liftRoom, takeBack } from './wholeRowsRoom.js';
 const CUT = '--sk-scroll-cut';
-// The box's own inline `max-height` from before the cut.
 const cutBefore = new WeakMap();
+const ownOf = ({ style }) => [style.maxHeight, style.borderBottomWidth];
+function put({ style }, [maxHeight, border]) {
+    style.maxHeight = maxHeight;
+    style.borderBottomWidth = border;
+}
 export const cutOf = (box) => Number.parseFloat(box.style.getPropertyValue(CUT)) || 0;
+// The boxes whose sign's strip took the cut: they stand as high as before.
+const inStrip = new WeakSet();
+// How much lower than without its cut the box stands.
+export const loweredOf = (box) => (inStrip.has(box) ? 0 : cutOf(box));
+// The parent, where nothing after the box takes room in it (a text for screen readers only is out of
+// the flow).
+function endsParent(box) {
+    for (let next = box.nextElementSibling; next !== null; next = next.nextElementSibling) {
+        if (!/^(absolute|fixed)$/.test(getComputedStyle(next).position)) {
+            if (next.getClientRects().length > 0)
+                return null;
+        }
+    }
+    return box.parentElement;
+}
 export function setCut(box, cut, full) {
     if (cut === 0)
         return;
-    cutBefore.set(box, box.style.maxHeight);
+    const before = ownOf(box);
+    // A box that keeps its first rows as a least height (./react/usePlacingsFloor) is sized by them:
+    // its border stays as it is.
+    const last = box.style.getPropertyValue('--sk-scroll-keep') === '' ? endsParent(box) : null;
+    // 0 where nothing is laid out (a test's DOM): the box is lowered.
+    const held = last?.offsetHeight ?? 0;
+    const high = box.offsetHeight;
+    const long = last?.scrollHeight;
+    cutBefore.set(box, before);
     box.style.setProperty(CUT, `${String(cut)}px`);
     box.style.maxHeight = `${String(full - cut)}px`;
+    // Lowering moved something where the parent, or what it scrolls, came out shorter. A box that did
+    // not come down by the whole cut (its own least height holds it) has no room to give its sign.
+    if (held === 0 || last?.offsetHeight !== held || last.scrollHeight !== long)
+        return;
+    if (box.offsetHeight > high - cut + 1)
+        return;
+    inStrip.add(box);
+    box.style.maxHeight = before[0];
+    box.style.borderBottomWidth = `calc(var(--sk-scroll-fade-height) + ${String(cut)}px)`;
 }
 // The rows each box holds back, with their own inline `visibility`.
 const heldRows = new WeakMap();
@@ -52,7 +91,8 @@ export function uncut(box) {
     if (before === undefined)
         return;
     cutBefore.delete(box);
-    box.style.maxHeight = before;
+    inStrip.delete(box);
+    put(box, before);
     box.style.removeProperty(CUT);
 }
 export function release(box) {
@@ -68,12 +108,12 @@ export function liftCuts(root, box) {
         const before = cutBefore.get(each);
         if (before === undefined)
             continue;
-        lifted.push([each, each.style.maxHeight]);
-        each.style.maxHeight = before;
+        lifted.push([each, ownOf(each)]);
+        put(each, before);
     }
     return () => {
-        for (const [each, height] of lifted)
-            each.style.maxHeight = height;
+        for (const [each, own] of lifted)
+            put(each, own);
         for (const again of room)
             again();
     };

@@ -3,7 +3,8 @@
  * @brief  As many items as show whole, and the rest counted: "+N more" (v0.65.0).
  *
  * Responsibility: `watchWholeItems(box, options)` shows the children of `box` that fit it whole and hides the
- *                 others (inline `display: none`), never cutting one. The child marked `data-sk-more-line`
+ *                 others (inline `display: none`), never cutting one. The element marked `data-sk-more-line`,
+ *                 a child of the box or directly inside one (a game's button in a list's `li`, v0.66.2),
  *                 says how many are hidden: the kit writes the attribute's value into it, `{n}` as the count
  *                 ("+{n} more", "and {n} more"), and hides it where nothing is. The limit is the box's own
  *                 height, or `lines` rows of items (items side by side are one row, the count line

@@ -10,20 +10,28 @@
  *                 and, where more follow, the "More below" strip. Measured from the rows, without what
  *                 ./wholeRowsRoom gave them. The fit reads it as any least height. It measures again after
  *                 a resize, new content and a fit, in the next frame, and puts the part's own `min-height`
- *                 back when stopped. Fewer rows give the height of those there are.
- * Depends on:     ./refit, ./wholeRowsRoom
+ *                 back when stopped. Fewer rows give the height of those there are. It also writes what
+ *                 the first line alone takes, which a screen over at its fit floor gives way to
+ *                 (./fitScroll `stepLeast`, v0.66.2). The fit asks for both again at every scale it
+ *                 reads (./fitMeasure), so it never judges a scale by another's px, and a least height
+ *                 that grew with new content is fitted again (v0.66.2: a list filled after the fit left
+ *                 the screen over its box). A scroll asks for no fit, and a sticky row is no row to
+ *                 count: it stands where the box is scrolled to.
+ * Depends on:     ./fitScroll, ./refit, ./wholeRowsRoom
  * Used by:        ./react/useLeastRows, ./react/ScrollBox
  * Source:         Seasonal Cases packages/ui/src/pending/useLeastRows.ts and Mini Games
  *                 packages/ui/src/useRowsFloor.ts (2026-12-17), one kit part for both.
  */
-import { afterFit } from './refit.js';
+import { GIVEN, LEAST, LEAST_ASK, LEAST_FIRST } from './fitScroll.js';
+import { afterFit, DRAW_EVENT } from './refit.js';
 import { liftRoom } from './wholeRowsRoom.js';
 const ROWS = '[data-sk-row], li, tbody tr, [role="row"]';
 const px = (value) => Number.parseFloat(value) || 0;
-// The list's rows that count: no head rows, no row inside a row.
+// The list's rows that count: no head rows, no row inside a row, no pinned one.
 const rowsOf = (box) => [...box.querySelectorAll(ROWS)].filter((row) => row.parentElement?.closest(ROWS) == null &&
     row.closest('thead') === null &&
-    row.dataset['skRow'] !== 'head');
+    row.dataset['skRow'] !== 'head' &&
+    getComputedStyle(row).position !== 'sticky');
 // The least height, in px; null without a row laid out.
 function leastOf(part, box, rows) {
     const found = rowsOf(box)
@@ -39,41 +47,65 @@ function leastOf(part, box, rows) {
     const strip = more ? px(getComputedStyle(box).getPropertyValue('--sk-scroll-fade-height')) : 0;
     return Math.ceil(part.offsetHeight - box.offsetHeight + shown + strip);
 }
+// Writes the two heights on the part and the one in force as its least; true where the full one grew.
+function write(part, least, first) {
+    const grew = least > px(part.getAttribute(LEAST) ?? '') + 1;
+    part.setAttribute(LEAST, String(least));
+    part.setAttribute(LEAST_FIRST, String(first));
+    part.style.minHeight = `${String(part.hasAttribute(GIVEN) ? first : least)}px`;
+    return grew;
+}
 export function watchLeastRows(part, rows) {
     if (typeof ResizeObserver === 'undefined')
         return () => undefined;
     const before = part.style.minHeight;
     let frame = 0;
+    // New content since the last measure: only then is a grown least height the fit's business.
+    let filled = true;
     const boxOf = () => part.matches('.sk-scroll-box')
         ? part
         : (part.querySelector('.sk-scroll-box') ?? part);
-    const measure = () => {
-        frame = 0;
+    // True where the least height grew.
+    const take = () => {
         const box = boxOf();
         part.style.minHeight = before;
         const again = liftRoom(box);
         const least = leastOf(part, box, rows);
+        const first = leastOf(part, box, 1);
         again();
-        if (least !== null)
-            part.style.minHeight = `${String(least)}px`;
+        return least !== null && first !== null && write(part, least, first);
+    };
+    const measure = () => {
+        frame = 0;
+        // What the fit listens for (./fit): a least height is no size or content it would hear of.
+        if (take() && filled)
+            part.dispatchEvent(new Event(DRAW_EVENT, { bubbles: true }));
+        filled = false;
     };
     const later = () => {
         if (frame === 0)
             frame = requestAnimationFrame(measure);
     };
+    part.addEventListener(LEAST_ASK, take);
     measure();
     const size = new ResizeObserver(later);
     size.observe(part);
     for (const child of boxOf().children)
         size.observe(child);
-    const content = new MutationObserver(later);
+    const content = new MutationObserver(() => {
+        filled = true;
+        later();
+    });
     content.observe(part, { childList: true, subtree: true, characterData: true });
     const unfit = afterFit(part, later);
     return () => {
         cancelAnimationFrame(frame);
+        part.removeEventListener(LEAST_ASK, take);
         size.disconnect();
         content.disconnect();
         unfit();
         part.style.minHeight = before;
+        for (const name of [LEAST, LEAST_FIRST, GIVEN])
+            part.removeAttribute(name);
     };
 }

@@ -25,6 +25,8 @@
  *                 the floor is often a passing state of a loading screen, and its scale, started from
  *                 again, would stand once that has passed (since v0.64.5). Since v0.66.1 a screen that
  *                 ended there is tried at the floor first, and searched as before where it fits there.
+ *                 A screen still over at its floor gives its lists' least heights their first row only
+ *                 (./leastRows, v0.66.2).
  *                 Used by ./fit `watchFit`.
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (O111: `nextScale`,
  *                 `settle`), moved here from ./fit in v0.60.2.
@@ -33,7 +35,7 @@ import { limitOf, measure, type Fitting } from './fitMeasure.js';
 import { announceFit, publishFit } from './fitPage.js';
 import { growGrid } from './fitGrow.js';
 import { forget, keep, recall, type Recalled } from './fitMemory.js';
-import { clearFit, markFit, markFloor } from './fitScroll.js';
+import { clearFit, markFit, markFloor, stepLeast } from './fitScroll.js';
 
 // How far below the proportional scale the first guess stays, so it lands inside rather than on
 // the edge (Mini Games' useFit.ts, 866df03).
@@ -159,6 +161,16 @@ function noteFloor(root: HTMLElement, atFloor: boolean): void {
   floored[atFloor ? 'add' : 'delete'](root);
 }
 
+// Whether the screen is over as it is shown. At its floor it may change by the mark, so it is measured
+// again; still over there, its lists' least heights give way to their first row (v0.66.2) and it is
+// measured once more. The scale stays: the next fitting starts from the full least heights again.
+function shownOver(root: HTMLElement, box: HTMLElement, atFloor: boolean, last: Fitting): boolean {
+  if (!atFloor) return overflows(last);
+  if (!overflows(measure(root, box))) return false;
+  stepLeast(root, true);
+  return overflows(measure(root, box));
+}
+
 // The scale of a fitting: the search starts where the last one ended (./fitMemory), at 1 for a new screen.
 // (v0.64.1 tried the scale the box last settled on for a new screen: the same screen then came out a
 // hundredth larger or smaller in 2 of 170 looks, as the size it takes is not quite smooth in the scale.
@@ -221,7 +233,7 @@ export function settle(root: HTMLElement, box: HTMLElement, floor: number, ceili
   // At its floor the screen may change by the mark, so it is measured again as it is shown.
   const atFloor = changes && scale <= floor;
   noteFloor(root, atFloor);
-  const over = overflows(atFloor ? measure(root, box) : last);
+  const over = shownOver(root, box, atFloor, last);
   markFit(root, box, over);
   // A floor's result is never remembered: the next fitting searches anew (since v0.64.5).
   if (over || atFloor || !changes) forget(root);

@@ -14,6 +14,8 @@
  *                 the last one; also when the fit stops). `markFloor(root, atFloor)` sets or takes off
  *                 `data-sk-fit-floor`; `clearFit` takes it off too, so no fitting measures a screen with
  *                 the last one's mark, and a game's rule on it never reaches a tried scale (v0.64.4).
+ *                 `stepLeast(root, given)` gives way the least heights of lists (./leastRows) to their
+ *                 first row and back (v0.66.2).
  * Source:         new in the kit (owner decision of 2026-12-09, K168).
  */
 import { watchMore } from './scrollMore.js';
@@ -26,9 +28,26 @@ export function markFloor(root, atFloor) {
     if (root.hasAttribute(AT_FLOOR) !== atFloor)
         root.toggleAttribute(AT_FLOOR, atFloor);
 }
+// A list's least height in rows (./leastRows), and its first row only, which it gives way to on a screen
+// that is over at its floor. Marked on the part while it does, so ./leastRows keeps it there.
+// What the fit sends a part with a least height before it reads it at a scale (./leastRows).
+export const LEAST_ASK = 'sk-least';
+export const LEAST = 'data-sk-least';
+export const LEAST_FIRST = 'data-sk-least-first';
+export const GIVEN = 'data-sk-least-given';
+export function stepLeast(root, given) {
+    for (const part of [root, ...root.querySelectorAll(`[${LEAST_FIRST}]`)]) {
+        const px = part.getAttribute(given ? LEAST_FIRST : LEAST);
+        if (px === null || part.hasAttribute(GIVEN) === given)
+            continue;
+        part.toggleAttribute(GIVEN, given);
+        part.style.minHeight = `${px}px`;
+    }
+}
 // Everything a fitting says about the screen, off.
 export function clearFit(root, box) {
     markFloor(root, false);
+    stepLeast(root, false);
     unmarkScroll(root, box);
 }
 // What `markFit` set, off: the floor's mark stays.

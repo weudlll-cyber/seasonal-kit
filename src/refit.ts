@@ -15,8 +15,8 @@
  * Used by:        ./fit, ./scrollMore, ./wholeRows, ./drawingBox
  * Source:         new in the kit.
  */
-// What a drawing box (./drawingBox) tells the fit when its least height changes (./fit listens on the
-// fitted box).
+// What a drawing box (./drawingBox) and a list's least rows (./leastRows) tell the fit when a least
+// height changes (./fit listens on the fitted box).
 export const DRAW_EVENT = 'sk-draw';
 
 const redone = new WeakMap<Element, Set<() => void>>();

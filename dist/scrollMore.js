@@ -34,7 +34,7 @@
 import { clearScrolling, markScrolling } from './react/scrollingMark.js';
 import { afterFit } from './refit.js';
 import { floorIsOff, keepFloor } from './scrollFloor.js';
-import { cutOf } from './wholeRowsCut.js';
+import { cutOf, loweredOf } from './wholeRowsCut.js';
 // Less than a pixel of rounding is not "more".
 const hasMore = (box) => box.scrollHeight - box.scrollTop - box.clientHeight > 1;
 // What the box gives up of its height for the sign: the strip, the bottom border a scrolling box has
@@ -55,7 +55,7 @@ function hasRoom(box) {
     if (keep === 0)
         return true;
     const strip = Number.parseFloat(getComputedStyle(box).getPropertyValue('--sk-scroll-fade-height'));
-    return box.offsetHeight + cutOf(box) - (strip || 0) >= keep;
+    return box.offsetHeight + loweredOf(box) - (strip || 0) >= keep;
 }
 // The strip the box shows now, in px: room its content gets back once it no longer scrolls
 // (./fitMeasure).

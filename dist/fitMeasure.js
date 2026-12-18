@@ -46,6 +46,7 @@
  *                 from ./fit in v0.58.0); the width is new (Bingo wish 2, 2026-12-09).
  */
 import { hidden, HIDDEN_OVER_PX, naturalBottom, naturalBottoms, paintClipped, ungrow, visuallyHidden, } from './fitParts.js';
+import { LEAST, LEAST_ASK } from './fitScroll.js';
 import { stripShown } from './scrollMore.js';
 import { liftCuts } from './wholeRowsCut.js';
 // The pixel of rounding (K168): a box's size is a whole number of CSS px where its layout is a
@@ -155,12 +156,30 @@ function after(style, side) {
         return 0;
     return ((parseFloat(style[`padding${side}`]) || 0) + (parseFloat(style[`border${side}Width`]) || 0));
 }
+// A list box scrolls down, never sideways: a table wider than its box has a column cut at this scale
+// (v0.66.2, Mini Games' standings at 1024x600). Only a table: any other list may stand a few px wider
+// on purpose (a negative margin), and no scale would change that. The widest share decides.
+function cutSideways(root, found) {
+    let worst = found;
+    for (const list of root.querySelectorAll('.sk-scroll-box')) {
+        if (list.clientWidth <= 0 || list.scrollWidth - list.clientWidth <= ROUNDING_PX)
+            continue;
+        if (list.querySelector('table') === null)
+            continue;
+        const room = list.clientWidth + ROUNDING_PX;
+        worst = tighter(worst, { wide: true, used: list.scrollWidth, room });
+    }
+    return worst;
+}
 // How far the fixed parts reach in the box's content, from its top and left edge, and the box's
 // room: on the tighter axis.
 export function measure(root, box) {
     const parts = partsOf(root);
     // A list box cut to whole rows is read at its full height (./wholeRowsCut).
     const recut = liftCuts(root, box);
+    // A least height in px is read at the scale it is judged at, not at the last one (v0.66.2).
+    for (const part of root.querySelectorAll(`[${LEAST}]`))
+        part.dispatchEvent(new Event(LEAST_ASK));
     const restore = ungrow(parts, box);
     try {
         return reading(root, box, parts);
@@ -205,5 +224,5 @@ function reading(root, box, parts) {
         // overflow.
         room: box.clientWidth > 0 ? box.clientWidth + ROUNDING_PX : 0,
     };
-    return tighter(tighter(tall, wide), pastRoot(root, box, y.spilled, y.near));
+    return cutSideways(root, tighter(tighter(tall, wide), pastRoot(root, box, y.spilled, y.near)));
 }

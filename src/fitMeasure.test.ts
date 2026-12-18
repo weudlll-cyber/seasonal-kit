@@ -258,6 +258,18 @@ describe('a box with no height around content does not fit', () => {
   });
 });
 
+describe('a least height is read at the scale it is judged at (v0.66.2)', () => {
+  it('asks every part that has one before it measures', () => {
+    const root = collapsedRoot(true);
+    const part = root.firstElementChild as HTMLElement;
+    part.setAttribute('data-sk-least', '96');
+    const asked = vi.fn();
+    part.addEventListener('sk-least', asked);
+    measure(root, root);
+    expect(asked).toHaveBeenCalledTimes(1);
+  });
+});
+
 // A root 100 px wide in a box 160 px wide, whose one part's content is `content` px wide (v0.63.0,
 // BACKLOG 159: Bingo's standings column).
 function narrowRoot(

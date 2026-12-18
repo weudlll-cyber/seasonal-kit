@@ -2098,3 +2098,9 @@ owner's three windows, every picture looked at full size, none written to):
 
 **Not touched, as ordered:** the two nightly browser flakes (docs/OPEN.md 177); TypeScript 7 stays out until
 `typescript-eslint` supports it (OPEN 148).
+
+**The delivery proof (2026-12-18, commit 0c58502).** Two scratch consumers, one installed with pnpm and one with npm,
+both with `ignore-scripts`, React 19.3.1, Vite 8.4.2 and Playwright 1.66.0, got version 0.66.6 from the commit. In both,
+`docs/DELIVERY.md` is in the installed package and holds this section, `css/scroll-box.css` has the pin's
+`var(--sk-own-pin-shadow, 0 0 0 0 transparent)`, and `dist/react/ScrollBox.js` and `dist/react/useOwnPin.js` are
+present; both typecheck a file that imports `ScrollBox` and `useOwnPin` under `--strict`; npm reports no vulnerability.

@@ -34,6 +34,7 @@
 import { limitOf, measure } from './fitMeasure.js';
 import { announceFit, publishFit } from './fitPage.js';
 import { growGrid } from './fitGrow.js';
+import { forgetFollowed } from './fitParts.js';
 import { forget, keep, recall } from './fitMemory.js';
 import { clearFit, markFit, markFloor, stepLeast } from './fitScroll.js';
 // How far below the proportional scale the first guess stays, so it lands inside rather than on
@@ -184,6 +185,7 @@ export function settle(root, box, floor, ceiling = 1) {
     };
     // A new fitting starts clean: no mark of the last one, no scrollbar in the box's size.
     clearFit(root, box);
+    forgetFollowed(box);
     growGrid(root, box);
     const changes = floor < 1 || ceiling > 1;
     const run = (from) => {

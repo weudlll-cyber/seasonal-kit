@@ -108,11 +108,16 @@
   top: var(--sk-own-pin-top, 0px) !important;
   z-index: 2 !important;
   background-color: var(--sk-color-background) !important;
+  /* A pixel more toward the rows: at a display scale of 1.5 the copy's edge falls between two screen pixels
+     and a pixel of the row under it showed (v0.66.3, Bingo's standings at 1279x663). The cover is the
+     ground's own colour and never wider than the rounding it answers. */
+  box-shadow: 0 1px 0 0 var(--sk-color-background) !important;
 }
 
 [data-sk-own-pin='bottom'] {
   top: auto !important;
   bottom: 0 !important;
+  box-shadow: 0 -1px 0 0 var(--sk-color-background) !important;
 }
 
 /* The nearest scroll box says whether its copy shows, by marking the copy itself, so a box around it

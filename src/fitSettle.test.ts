@@ -271,8 +271,8 @@ describe('a screen that ended at its floor is tried there first (v0.66.1)', () =
     expect(s.root.dataset['skFit']).toBe('scroll');
   });
 
-  // A box that takes its height from its content has none of the pixel kept back, at any scale.
-  it('does so in a box that is as high as its content, and keeps the floor', () => {
+  // A box that padding does not make higher follows no content (v0.66.3 asks), so nothing fits.
+  it('does so in a box that is as high as its part, and keeps the floor', () => {
     const s = screenOf(500, 0, 0);
     Object.defineProperty(s.box, 'clientHeight', {
       get: () => s.part.getBoundingClientRect().height,

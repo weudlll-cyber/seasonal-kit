@@ -85,3 +85,21 @@ test('a table’s copy, a row of it, stands below the pinned head (v0.66.2)', as
   });
   await expect(copy).toBeHidden();
 });
+
+test.describe('at a display scale of 1.5 (v0.66.3)', () => {
+  test.use({ viewport: { width: 1279, height: 663 }, deviceScaleFactor: 1.5 });
+
+  test('the copy covers a pixel past its edge toward the rows, so no row shows under it', async ({
+    page,
+  }) => {
+    await page.goto('/?theme=light&screen=own-pin');
+    await settled(page);
+    const copy = page.locator('#ranks > [data-sk-own-pin]');
+    await expect(copy).toBeVisible();
+    // The bottom copy covers upward by a pixel of the ground's colour, and a top one downward.
+    await expect(copy).toHaveCSS('box-shadow', /0px -1px 0px 0px/);
+    const top = page.locator('#table [data-sk-own-pin]');
+    await page.locator('#table').evaluate((el) => (el.scrollTop = 200));
+    await expect(top).toHaveCSS('box-shadow', /0px 1px 0px 0px/);
+  });
+});

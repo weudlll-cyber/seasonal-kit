@@ -42,10 +42,14 @@
  *                 edge, and its growth counted as content (Cases' organiser's stage, held at the floor).
  *                 Since v0.64.1 (K184) the parts that end flush with the box's edge are all read at their
  *                 natural height in one layout, after the other reads (each was a layout of the whole screen).
+ *                 Since v0.66.3 (BACKLOG 175) a box whose height is its content's has no height limit
+ *                 (`free`): its width and the ceiling decide (Cases' phone stage stood at the floor).
+ *                 Since v0.66.3 a part's bottom margin is room it takes (`marginBelow`): a game's air under
+ *                 its lowest panel was uncounted, and a panel taller than its rows ate it.
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (the height, moved here
  *                 from ./fit in v0.58.0); the width is new (Bingo wish 2, 2026-12-09).
  */
-import { hidden, HIDDEN_OVER_PX, naturalBottom, naturalBottoms, paintClipped, ungrow, visuallyHidden, } from './fitParts.js';
+import { heightFollowsContent, hidden, HIDDEN_OVER_PX, marginBelow, naturalBottom, naturalBottoms, paintClipped, ungrow, visuallyHidden, } from './fitParts.js';
 import { LEAST, LEAST_ASK } from './fitScroll.js';
 import { stripShown } from './scrollMore.js';
 import { liftCuts } from './wholeRowsCut.js';
@@ -93,19 +97,24 @@ const isFlush = (part, r, edge) => part instanceof HTMLElement && r.bottom > edg
 // of its own, between reads of the others).
 function reachOf(parts, edge, y) {
     const flush = [];
+    // The air under each part that has a box (one with none, as in a test's DOM, takes none).
+    const air = new Map();
     for (const part of parts) {
         const r = part.getBoundingClientRect();
         y.low = Math.min(y.low, r.top);
+        air.set(part, r.width > 0 || r.height > 0 ? marginBelow(part) : 0);
         if (isFlush(part, r, edge))
             flush.push([part, r.top]);
         else
-            y.high = Math.max(y.high, r.bottom + hidden(part));
+            y.high = Math.max(y.high, r.bottom + hidden(part) + air.get(part));
         y.near = Math.min(y.near, r.left);
         y.far = Math.max(y.far, reach(part, r.right, r.left));
         y.spilled = Math.max(y.spilled, spills(part, r));
     }
-    for (const bottom of naturalBottoms(flush))
-        y.high = Math.max(y.high, bottom);
+    const natural = naturalBottoms(flush);
+    for (const [i, [part]] of flush.entries()) {
+        y.high = Math.max(y.high, natural[i] + air.get(part));
+    }
 }
 // The screen's fixed parts: the marked ones, else every child that is not for screen readers only
 // (a label beside the parts takes no room).
@@ -130,7 +139,7 @@ export function spilledOver(root, box) {
     return over;
 }
 // The most a measurement may use and still fit.
-export const limitOf = ({ room, wide }) => Math.max(wide === true ? room : room - ROUNDING_PX, 0);
+export const limitOf = ({ room, wide, free }) => free === true ? Number.POSITIVE_INFINITY : Math.max(wide === true ? room : room - ROUNDING_PX, 0);
 // The share of that a measurement uses (over 1 does not fit, so the axis with the larger share
 // decides for both); an axis with no room never decides, but a box that has collapsed around content
 // decides: nothing fits in it.
@@ -189,6 +198,13 @@ export function measure(root, box) {
         recut();
     }
 }
+// The height reading, or no limit where the box is as high as its content. That is asked only where the
+// content stands within a pixel of the box's edge, as it does at the largest scale that fits.
+function heightOf(box, found) {
+    const { used, room } = found;
+    const edge = used > room - ROUNDING_PX && used <= room + ROUNDING_PX;
+    return edge && heightFollowsContent(box) ? { used, room: 0, free: true } : found;
+}
 // The reading itself, of parts no layout growth stands in.
 function reading(root, box, parts) {
     const b = box.getBoundingClientRect();
@@ -216,7 +232,7 @@ function reading(root, box, parts) {
     }
     const tall = collapsedAround(box)
         ? { used: Math.max(y.high - y.low + tail, box.scrollHeight), room: 0, collapsed: true }
-        : { used: y.high - y.low + tail, room };
+        : heightOf(box, { used: y.high - y.low + tail, room });
     const wide = {
         wide: true,
         used: y.far - y.near + (parseFloat(style.paddingRight) || 0) + after(own, 'Right'),

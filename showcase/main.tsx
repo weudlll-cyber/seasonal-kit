@@ -43,6 +43,7 @@ import { PlainScreen } from './PlainScreen.js';
 import { ScrollScreen } from './ScrollScreen.js';
 import { SharedScreen } from './SharedScreen.js';
 import { Showcase } from './Showcase.js';
+import { ContentBoxScreen } from './ContentBoxScreen.js';
 import { ListRestScreen } from './ListRestScreen.js';
 import { OwnPinScreen } from './OwnPinScreen.js';
 import { PageFit } from './PageFit.js';
@@ -60,6 +61,7 @@ const BARE_SCREENS: Readonly<Record<string, () => ReactElement>> = {
   plain: PlainScreen,
   names: NamesScreen,
   'list-rest': ListRestScreen,
+  'content-box': ContentBoxScreen,
   'own-pin': OwnPinScreen,
   'page-fit': PageFit,
   draw: DrawScreen,

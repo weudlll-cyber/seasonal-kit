@@ -52,11 +52,11 @@ jobs:
   # The check tiers (docs/HANDBOOK.md "Check tiers", v0.56.0): what the change touches. A docs-only
   # change runs only `docs` and `gitleaks`; the image is built and scanned only when its files
   # changed. Fails closed: unclear means every job. Docs the tests read are code here: the
-  # templates, ADOPTION.md and OPERATIONS.md.
+  # templates, ADOPTION.md, OPERATIONS.md, HANDBOOK.md and DELIVERY.md.
   changes:
     uses: ./.github/workflows/changes.yml
     with:
-      not-docs: '^(docs/templates/.*|docs/ADOPTION\.md|docs/OPERATIONS\.md|docs/HANDBOOK\.md)$'
+      not-docs: '^(docs/templates/.*|docs/ADOPTION\.md|docs/OPERATIONS\.md|docs/HANDBOOK\.md|docs/DELIVERY\.md)$'
 
   # Every job has a time limit (night audit 2026-11-25): a hung step would otherwise hold a runner
   # for six hours. The limits are several times what each job takes (verify ~1 min).

@@ -202,3 +202,50 @@ describe('a list’s first row only at the floor (v0.66.2)', () => {
     ]);
   });
 });
+
+describe('a box as high as its content has no height limit (v0.66.3, BACKLOG 175)', () => {
+  // The part is 400 px at scale 1, in a box with 10 px of padding below. Where the box's height follows
+  // its content, its clientHeight is the part's and the padding with it (the 2 px the fit adds too).
+  const stage = (follows: boolean) => {
+    const s = screenOf(0, 0);
+    const part = s.root.firstElementChild as HTMLElement;
+    const high = () => 400 * Number(s.root.style.getPropertyValue('--fit') || 1);
+    s.box.style.paddingBottom = '10px';
+    part.getBoundingClientRect = () => new DOMRect(0, 0, 100, high());
+    const added = () => (s.box.style.paddingBottom.includes('calc') ? 2 : 0);
+    Object.defineProperty(s.box, 'clientHeight', {
+      get: () => (follows ? high() + 10 + added() : 450),
+    });
+    return s;
+  };
+
+  it('stands at the ceiling, not the floor, where nothing but its content gives the height', () => {
+    const s = stage(true);
+    expect(settle(s.root, s.box, MG, CEILING)).toBe(CEILING);
+    expect(s.root.hasAttribute('data-sk-fit-floor')).toBe(false);
+    expect(s.box.style.paddingBottom).toBe('10px');
+  });
+
+  it('keeps the limit of a box that has a height of its own', () => {
+    const s = stage(false);
+    expect(settle(s.root, s.box, MG, CEILING)).toBeCloseTo(1.1, 1);
+  });
+});
+
+describe('the air under a part is room it takes (v0.66.3)', () => {
+  it('counts a part’s bottom margin, so a screen that fits by its box alone shrinks', () => {
+    const plain = screenOf(380, 400);
+    expect(measure(plain.root, plain.box).used).toBe(380);
+    expect(settle(plain.root, plain.box, MG)).toBe(1);
+    const aired = screenOf(380, 400);
+    (aired.root.firstElementChild as HTMLElement).style.marginBottom = '30px';
+    expect(measure(aired.root, aired.box).used).toBe(410);
+    expect(settle(aired.root, aired.box, MG)).toBeLessThan(1);
+  });
+
+  it('counts it for a part at the box’s edge too, after its natural height is read', () => {
+    const flush = screenOf(400, 400);
+    (flush.root.firstElementChild as HTMLElement).style.marginBottom = '12px';
+    expect(measure(flush.root, flush.box).used).toBe(412);
+  });
+});

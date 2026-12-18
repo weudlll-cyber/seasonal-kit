@@ -1,6 +1,6 @@
 {
   "name": "@seasonal/kit",
-  "version": "0.66.2",
+  "version": "0.66.3",
   "description": "Shared shell, UI and platform parts of the Seasonal games.",
   "private": true,
   "license": "AGPL-3.0-or-later",
@@ -63,7 +63,7 @@
   "peerDependencies": {
     "@playwright/test": "^1.64.1",
     "react": "^19.3.1",
-    "vite": "^8.3.4"
+    "vite": "^8.3.7"
   },
   "peerDependenciesMeta": {
     "@playwright/test": {
@@ -124,6 +124,7 @@
     "browser",
     "css",
     "dist",
+    "docs/DELIVERY.md",
     "fonts",
     "ops/backup.sh",
     "ops/lib/admin.sh",

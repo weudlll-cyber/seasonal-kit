@@ -56,7 +56,7 @@ describe('a part that scrolls by design counts by its own box', () => {
 // as high as `high` says while its style is as given.
 function floored(high: (style: CSSStyleDeclaration) => number): Fitting {
   const box = document.createElement('div');
-  box.innerHTML = '<div><p>words</p><span></span></div>';
+  box.innerHTML = '<div><p style="margin: 0">words</p><span></span></div>';
   document.body.append(box);
   const root = box.firstElementChild as HTMLElement;
   const [words, floor] = [...root.children] as [HTMLElement, HTMLElement];

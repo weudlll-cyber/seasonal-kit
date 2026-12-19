@@ -27,6 +27,7 @@ export function OwnPinScreen(): ReactElement {
       <ScrollBox
         id="list"
         wholeRows
+        leastRows={1}
         boxRef={stop}
         aria-label="standings"
         style={{ height: 200, overflowY: 'auto' }}

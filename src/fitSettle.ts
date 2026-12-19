@@ -9,10 +9,14 @@
  *                 that fits and one that does not; so it depends on the box and the screen only,
  *                 never on the way the search went, and a larger box never settles on a smaller
  *                 scale (since v0.60.2, K168: the result used to be within 1 % of the largest, and
- *                 where it fell inside that depended on the first guess). Since v0.64.0 (K180) the
- *                 search starts at the last fitting's scale (./fitMemory), at 1 only for a new
- *                 screen: where nothing became smaller and it still fits, nothing is written at all
- *                 (no restyle, no skipped frame); else it steps out from there. Since v0.64.1 (K184)
+ *                 where it fell inside that depended on the first guess). Since v0.64.0 (K180) a
+ *                 refit looks at the last fitting's scale first (./fitMemory): where nothing became
+ *                 smaller and it still fits and holds, nothing is written at all (no restyle, no
+ *                 skipped frame). Since v0.66.7 (K203) it goes on from there only so far; where the
+ *                 memory no longer holds, the search is a load's, from 1 (`fromOne`), because the
+ *                 used height is not monotone in the scale and a search from elsewhere may end on
+ *                 another scale. The root is marked `data-sk-fit-scale` before the first reading, so
+ *                 the fitted text sizes (css/fit.css) are those of every later one. Since v0.64.1 (K184)
  *                 the next scale tried is where the line through two measurements crosses the limit
  *                 (`crossing`), and the scale the search ends on is not measured a second time:
  *                 fewer scales tried and fewer layouts of the whole screen, the same scale found.
@@ -172,30 +176,42 @@ function shownOver(root: HTMLElement, box: HTMLElement, atFloor: boolean, last: 
   return overflows(measure(root, box));
 }
 
-// The scale of a fitting: the search starts where the last one ended (./fitMemory), at 1 for a new screen.
-// (v0.64.1 tried the scale the box last settled on for a new screen: the same screen then came out a
-// hundredth larger or smaller in 2 of 170 looks, as the size it takes is not quite smooth in the scale.
-// A scale at rest does not depend on what the box held before.)
-function search(probe: Probe, last: Recalled | null, floor: number, ceiling: number): number {
-  const from = last?.scale ?? 1;
-  const first = probe(last === null ? from : undefined);
+// The search of a load: from 1, up to the ceiling where the screen fits, down to the floor where it does not.
+function fromOne(probe: Probe, floor: number, ceiling: number): number {
+  const first = probe(1);
   const { used, room } = first;
   if (fitsIn(first)) {
-    // Nothing is smaller than when this scale was the largest: it still is, and nothing is written.
-    if (from >= ceiling || last?.holds(first, ceiling) === true) return Math.min(from, ceiling);
-    // A new screen: where its parts grow with the scale, about to fill the room. Nothing to
-    // measure (a box not shown) takes the ceiling: 0 of 0 is no number.
-    const filling = used > 0 ? (from * room) / used : ceiling;
-    const predicted = Math.min(ceiling, Math.max(from + GRID, filling));
-    const tried = last === null ? predicted : from + GRID;
-    const above = { low: from, high: ceiling + GRID, first: tried, near: true };
-    return largestFitting(probe, { ...above, lowUsed: used, highUsed: Number.NaN });
+    // Where the parts grow with the scale, about to fill the room. Nothing to measure (a box not
+    // shown) takes the ceiling: 0 of 0 is no number.
+    const filling = used > 0 ? room / used : ceiling;
+    const above = {
+      low: 1,
+      high: ceiling + GRID,
+      first: Math.min(ceiling, Math.max(1 + GRID, filling)),
+    };
+    return largestFitting(probe, { ...above, near: true, lowUsed: used, highUsed: Number.NaN });
   }
-  if (from <= floor) return floor;
+  if (floor >= 1) return floor;
   // Where the parts shrink with the scale, about in proportion to it.
-  const guess = from <= 1 ? nextScale(from, used, room, floor) : (from * room) / used;
-  const below = { low: floor, high: from, first: guess, near: true };
+  const below = { low: floor, high: 1, first: nextScale(1, used, room, floor), near: true };
   return largestFitting(probe, { ...below, lowUsed: Number.NaN, highUsed: used });
+}
+
+// The scale of a fitting. The last one's scale (./fitMemory) only answers where it still holds, and then
+// nothing is written; every other search is a load's, whatever the last scale was. The size a screen takes
+// is not quite smooth in the scale (a line that wraps, a part that ends flush with the box: an isolated
+// scale may fit between two that do not), so two searches that began at different scales ended on
+// different ones: a screen's scale at rest is a function of its content and window only, never of the
+// order it was reached in (v0.66.7; v0.64.1 and v0.64.2 found the same for a new screen and for a
+// result that was over).
+function search(probe: Probe, last: Recalled | null, floor: number, ceiling: number): number {
+  if (last !== null) {
+    const held = probe();
+    if (fitsIn(held) && (last.scale >= ceiling || last.holds(held, ceiling))) {
+      return Math.min(last.scale, ceiling);
+    }
+  }
+  return fromOne(probe, floor, ceiling);
 }
 
 // One fitting: the largest scale between the floor and the ceiling at which the parts fit. A floor
@@ -206,6 +222,11 @@ export function settle(root: HTMLElement, box: HTMLElement, floor: number, ceili
   const seen = new Map<string, Fitting>();
   const probe: Probe = (scale) => {
     if (scale !== undefined) setScale(root, box, scale);
+    // The four text sizes follow `--fit` only on a root with its mark (../css/fit.css): a screen's first
+    // fitting was read with text that did not scale, and found another scale than every later one (v0.66.7).
+    if (root.dataset['skFitScale'] === undefined) {
+      root.dataset['skFitScale'] = root.style.getPropertyValue('--fit') || '1';
+    }
     const reading = measure(root, box);
     seen.set(root.style.getPropertyValue('--fit'), reading);
     return reading;
@@ -223,13 +244,7 @@ export function settle(root: HTMLElement, box: HTMLElement, floor: number, ceili
     setScale(root, box, scale);
     return { scale, last: seen.get(root.style.getPropertyValue('--fit')) ?? measure(root, box) };
   };
-  const memory = changes ? recall(root, box) : null;
-  let fitted = run(memory);
-  // A search that began at the scale of the last fitting and ends on a screen that does not fit is
-  // searched again as a fresh one would be: whatever the last scale and the window's order led to,
-  // the result is the one a load of this window gives (v0.64.2, Mini Games' Mind result at 1024 x 600).
-  if (memory !== null && overflows(fitted.last)) fitted = run(null);
-  const { scale, last } = fitted;
+  const { scale, last } = run(changes ? recall(root, box) : null);
   // Written only when it differs: a look that finds the same scale changes nothing a watcher could see.
   if (root.dataset['skFitScale'] !== String(scale)) root.dataset['skFitScale'] = String(scale);
   // At its floor the screen may change by the mark, so it is measured again as it is shown.

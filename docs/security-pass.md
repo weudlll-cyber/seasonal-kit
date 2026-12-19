@@ -63,6 +63,19 @@ fails if it breaks:
 
 ## Passes
 
+### 2026-12-19 — before v0.66.7 (branch `fix/v0.66.7`)
+
+| Scan                         | Tool and command                                  | Result                                             |
+| ---------------------------- | ------------------------------------------------- | -------------------------------------------------- |
+| Secrets in the whole history | gitleaks in the pre-commit hook and CI            | No leaks.                                          |
+| Dependencies                 | osv-scanner (CI), `pnpm audit --audit-level high` | No dependency was added; no known vulnerabilities. |
+| Code                         | CodeQL (javascript-typescript)                    | Read on the pull request before the merge.         |
+| The changes                  | review of the diff by the author                  | No finding; the points read are below.             |
+
+**Read:** the change reads and sets attributes the kit already owns (`data-sk-own-shown`, `data-sk-fit-scale`) on the
+page's own elements for the length of one measurement, and restores them in a `finally`. No text from a member, no
+URL and no network reaches it; nothing is written to the page as markup.
+
 ### 2026-12-18 — before v0.66.6 (branch `fix/v0.66.6`)
 
 | Scan                         | Tool and command                                  | Result                                             |

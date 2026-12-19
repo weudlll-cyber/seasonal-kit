@@ -16,13 +16,17 @@
  *                 reads (./fitMeasure), so it never judges a scale by another's px, and a least height
  *                 that grew with new content is fitted again (v0.66.2: a list filled after the fit left
  *                 the screen over its box). A scroll asks for no fit, and a sticky row is no row to
- *                 count: it stands where the box is scrolled to.
- * Depends on:     ./fitScroll, ./refit, ./wholeRowsRoom
+ *                 count: it stands where the box is scrolled to. Where the viewer's own row lies past the
+ *                 counted lines, the room of its pinned copy is counted once; the copy is hidden while
+ *                 the rows are read, so the height is the same whether it shows or not (./leastPin,
+ *                 v0.66.7).
+ * Depends on:     ./fitScroll, ./leastPin, ./refit, ./wholeRowsRoom
  * Used by:        ./react/useLeastRows, ./react/ScrollBox
  * Source:         Seasonal Cases packages/ui/src/pending/useLeastRows.ts and Mini Games
  *                 packages/ui/src/useRowsFloor.ts (2026-12-17), one kit part for both.
  */
 import { GIVEN, LEAST, LEAST_ASK, LEAST_FIRST } from './fitScroll.js';
+import { withCopyHidden } from './leastPin.js';
 import { afterFit, DRAW_EVENT } from './refit.js';
 import { liftRoom } from './wholeRowsRoom.js';
 const ROWS = '[data-sk-row], li, tbody tr, [role="row"]';
@@ -45,8 +49,9 @@ function goesOn(box, rows, end) {
         return style.position === 'static' || style.position === 'relative';
     });
 }
-// The least height, in px; null without a row laid out.
-function leastOf(part, box, rows) {
+// The least height, in px; null without a row laid out. The own row's copy is hidden (./leastPin), and counts
+// where the own row lies past the counted lines: there the box shows it above the rows.
+function leastOf(part, box, rows, pin) {
     const found = rowsOf(box)
         .map((row) => row.getBoundingClientRect())
         .filter((rect) => rect.height > 0);
@@ -58,7 +63,8 @@ function leastOf(part, box, rows) {
     const shown = end - box.getBoundingClientRect().top + box.scrollTop;
     const more = lines.length > rows || goesOn(box, rowsOf(box), end);
     const strip = more ? px(getComputedStyle(box).getPropertyValue('--sk-scroll-fade-height')) : 0;
-    return Math.ceil(part.offsetHeight - box.offsetHeight + shown + strip);
+    const copy = pin.own !== undefined && Math.round(pin.own.getBoundingClientRect().top) > last ? pin.room : 0;
+    return Math.ceil(part.offsetHeight - box.offsetHeight + shown + strip + copy);
 }
 // Writes the two heights on the part and the one in force as its least; true where the full one grew.
 function write(part, least, first) {
@@ -83,8 +89,7 @@ export function watchLeastRows(part, rows) {
         const box = boxOf();
         part.style.minHeight = before;
         const again = liftRoom(box);
-        const least = leastOf(part, box, rows);
-        const first = leastOf(part, box, 1);
+        const [least, first] = withCopyHidden(box, (pin) => [leastOf(part, box, rows, pin), leastOf(part, box, 1, pin)]);
         again();
         return least !== null && first !== null && write(part, least, first);
     };

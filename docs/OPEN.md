@@ -36,3 +36,4 @@ rests** until Bingo, Mini Games and Cases have adopted v0.64.0, except for a def
   runs with the current code (the one header 1504 px wide folded, a fresh load did not) and 0 in 8 with v0.66.4's
   `fitPage`, too few to say the release caused it; Firefox's 32 px placings passed 80 of 80; the browsers workflow was
   green on the last commit and red on the two before it (this fold once, Firefox's 32 px once).
+- 179\. Two things noticed while building v0.66.7: Mini Games' Seasonal Target player result needs 42 px less in its right column to leave the floor (the game's layout), and the flush-bottom reading in `reachOf` makes the used height dip at single scales: done when Mini Games has cut the column or decided otherwise, and the owner decides on the reading.

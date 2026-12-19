@@ -15,14 +15,14 @@
  *                 decides it. It looks again after a scroll, a resize and new rows; the returned function
  *                 stops it and takes its marks off.
  * Depends on:     ./wholeRowsCut
- * Used by:        ./react/useOwnPin, ./react/ScrollBox
+ * Used by:        ./react/useOwnPin, ./react/ScrollBox, ./leastPin (`copiesOf`, `ownRowOf`, `SHOWN`)
  * Source:         Bingo apps/web/src/components/useOwnRowPinned.ts and Mini Games
  *                 packages/ui/src/useOwnPin.ts (2026-12-17), one kit part for both.
  */
 import { cutOf } from './wholeRowsCut.js';
 
 const SEEN = 'data-sk-own-seen';
-const SHOWN = 'data-sk-own-shown';
+export const SHOWN = 'data-sk-own-shown';
 const OFFSET = '--sk-own-pin-top';
 // The rounding of a layout.
 const SLACK = 1;
@@ -35,6 +35,11 @@ function mine(box: HTMLElement, el: Element): boolean {
 
 const find = (box: HTMLElement, selector: string): HTMLElement[] =>
   [...box.querySelectorAll<HTMLElement>(selector)].filter((el) => mine(box, el));
+
+// The copies the box answers for, and the viewer's own row among its rows (not inside a copy).
+export const copiesOf = (box: HTMLElement): HTMLElement[] => find(box, '[data-sk-own-pin]');
+export const ownRowOf = (box: HTMLElement): HTMLElement | undefined =>
+  find(box, '[data-sk-own]').find((row) => row.closest('[data-sk-own-pin]') === null);
 
 // How far down the box a pinned element reaches; 0 for one that is not pinned at the top.
 function reach(el: Element): number {
@@ -59,7 +64,7 @@ function headOf(box: HTMLElement, pin: HTMLElement): { before: number; around: n
 
 // Whether the row shows whole without the copy; null where the box holds no row or no copy.
 function seenIn(box: HTMLElement, pin: HTMLElement | undefined): boolean | null {
-  const own = find(box, '[data-sk-own]').find((row) => pin?.contains(row) === false);
+  const own = ownRowOf(box);
   if (pin === undefined || own === undefined) return null;
   const copy = pin.getBoundingClientRect().height;
   const above = pin.dataset['skOwnPin'] === 'bottom' ? 0 : copy;

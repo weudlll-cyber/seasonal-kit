@@ -2104,3 +2104,54 @@ both with `ignore-scripts`, React 19.3.1, Vite 8.4.2 and Playwright 1.66.0, got 
 `docs/DELIVERY.md` is in the installed package and holds this section, `css/scroll-box.css` has the pin's
 `var(--sk-own-pin-shadow, 0 0 0 0 transparent)`, and `dist/react/ScrollBox.js` and `dist/react/useOwnPin.js` are
 present; both typecheck a file that imports `ScrollBox` and `useOwnPin` under `--strict`; npm reports no vulnerability.
+
+## v0.66.7 for the games (2026-12-19, K203)
+
+**Visible:** a screen stands at the same size however it was reached. A fresh load, a refit after the window changed
+and a resize away and back now give the same scale for the same content and window; before, Mini Games' Seasonal
+Target result stood at 0.6 after a load and at 0.69 after the window had been taller and back (0.79 and 0.88 at
+1279 x 663), and its next-round screen at 0.74 and 0.84. Seasonal Target's player result at 1280 x 630 at 1.5 stays
+at the floor 0.6 on every path: that is the game's layout, see the note below.
+
+**Three causes, each fixed where it sits** (no second search pass, no repeat until stable):
+
+- A list's least height was read with the pinned own row's copy on show or hidden, whichever the moment held (the
+  copy appears and goes with the scroll box's own mark; `./leastPin` hides it while the rows are read and counts its room
+  once, where the own row lies past the counted lines). Mini Games' standings list flipped between two heights
+  every 160 to 330 ms and the fit read the phase it caught.
+- A screen's first fitting read text sizes that scale only on a marked root, and the root was marked at the end; every
+  later fitting read them scaled. The root is marked before the first reading.
+- A refit started its search at the remembered scale, a load at 1, and the used height is not monotone in the scale
+  (a part that ends flush with the box's edge is read at its natural bottom, so single scales fit alone). A refit now
+  answers from memory only where the memory holds, and otherwise searches as a load does. **Cost:** a refit that no
+  longer holds takes one more layout (the bound in `src/fitMemory.test.ts` is four scales, was three).
+
+**What a game does:** nothing. No new API, token or class.
+
+**Note for Mini Games (Seasonal Target player result, `seasonal-target-result`):** at the floor 0.6 at 1280 x 630 at 1.5
+the room is 397 px and the right column is 438.8 px: the "Next round" panel (`room-result-next`, with the players
+list at its least) is 207 px and the "Match standings" panel (`room-result-more`) is 153 px (head, first row, the
+pinned copy's room, the strip), 42 px more than the room. The host's "Next round" panel is 35 to 40 px shorter and
+fits at 0.95. The kit cannot give more: the column needs about 42 px less at the floor (a shorter players list, fewer
+lines in the panel, or a standings panel without the pinned row's room). It is the game's layout; nothing was changed there.
+
+**Checked in the real games** (HANDBOOK "Checking a release in the real games"; scratch clones, this build against
+v0.66.6, the owner's three windows, every picture looked at full size, none written to):
+
+- Checked in Mini Games at `fix/kit-0665` 71a08485: Guess the Number, Safecracker, Seasonal Target and Bomb Defusal,
+  their waiting, round, result, next-round and match-over screens (Bomb Defusal: result and next round); the three-path
+  probe (load, two reloads, 90 px taller and back) on Seasonal Target's result and next round at 1280 x 630 and
+  1279 x 663: the same scale on every path (0.6 / 0.79 and 0.65 / 0.84), where v0.66.6 gave different ones. Guess the
+  Number's result at 1279 x 663 stands at 0.89 where it stood at 0.83 and its placings list scrolls behind its strip:
+  the largest scale that fits. Scales of every other screen unchanged (Safecracker's spectator result at 1279 x 663 was caught in another state by
+  the two runs, a round and its result, so it has no comparison). No fault.
+- Checked in Bingo at `fix/owner-answers-2026-12-15` 2a36a9d: lobby, waiting room, player round, host, spectator, between
+  rounds, cut card, phone standings and the three results: 13 of 31 pictures byte-identical, 18 differ only by the
+  drawn card numbers and the draw count, no layout change. No fault.
+- Checked in Cases at `fix/sc-n67` 0048e80: registration (organiser, player), start live, stage (player, organiser)
+  and result: the layouts as in v0.66.6 (the differences are avatars, times and the drawn winners). No fault.
+- Checked in the website (`seasonal-entertainment`) at `master` 02c1ab0: a search for the fit, `useLeastRows`,
+  `leastRows` and the pinned own row finds nothing, so it has no picture.
+
+**Not touched:** the flush-bottom reading in `src/fitMeasure.ts` (BACKLOG 179, a quirk of the measure that makes single
+scales fit alone); the two nightly browser flakes (OPEN 177); TypeScript 7 (OPEN 148).

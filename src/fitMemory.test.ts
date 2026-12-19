@@ -90,8 +90,9 @@ describe('a screen fitted again starts at the last scale (v0.64.0)', () => {
     s.size.natural = 540;
     s.tried();
     settle(s.root, s.box, FLOOR, CEILING);
-    // Two tries around the predicted scale and the result, at most.
-    expect(s.tried().length).toBeLessThanOrEqual(3);
+    // The remembered scale (it no longer holds), then a load's search: the scale 1, one guess and the
+    // result, at most (v0.66.7; up to v0.66.6 the search began at the last scale: three).
+    expect(s.tried().length).toBeLessThanOrEqual(4);
   });
 
   it('searches again where the last fitting stopped at a lower ceiling', () => {

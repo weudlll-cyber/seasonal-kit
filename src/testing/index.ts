@@ -2,7 +2,8 @@
  * @file   src/testing/index.ts
  * @brief  The `@seasonal/kit/testing` entry: what a game's own Vitest and Playwright suites use.
  *
- * Responsibility: name the test tools (`playMatch`, sk-play, since v0.61.0, K172: a demo match
+ * Responsibility: name the test tools (`checkServerBuild` and `headCommit`, since v0.66.8: is the
+ *                 server the game and commit under test; `playMatch`, sk-play, since v0.61.0, K172: a demo match
  *                 watched all the way through; `captureScreens`, since v0.51.0, K140: the screens as
  *                 images for the compare tool): the sizes, the theme switch, the screenshots of a look,
  *                 the probe and the sweep, the load check's measuring helpers, the website's
@@ -51,6 +52,7 @@ export {
 export type { PlayDeclared } from './playProbe.js';
 export { PLAY_DAY, PLAY_NIGHT, type PlayWindow } from './playWindows.js';
 export { findPrivacyGaps } from './privacyData.js';
+export { checkServerBuild, headCommit, type Expected as ExpectedBuild } from './serverBuild.js';
 export {
   probe,
   type IntendedOverlap,

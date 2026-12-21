@@ -3,13 +3,23 @@
  * @brief  A scrolling list box that shows whole rows only, without React (v0.62.0, K173).
  *
  * Responsibility: `watchWholeRows(box)` keeps the part of a `sk-scroll-box` above its "More below" strip to whole
- *                 rows, at rest and after each scroll. A box whose rows are cut is that much lower (its inline
- *                 `max-height`, since v0.64.4; up to v0.64.3 it kept its size and the room stood blank below
- *                 the sign): what stands below moves up. `--sk-scroll-cut` on the box says by how much.
+ *                 rows when a screen is shown and whenever its list is laid out anew (a fit, its size, the strip,
+ *                 rows that come or go), and at no other time. A box whose rows are cut is that much lower (its
+ *                 inline `max-height`, since v0.64.4; up to v0.64.3 it kept its size and the room stood blank
+ *                 below the sign): what stands below moves up. `--sk-scroll-cut` on the box says by how much.
  *                 Before a cut the parts around give a row its room, or the shown rows take what is left
  *                 (./wholeRowsRoom, since v0.65.0). Each pass gives the box its full height back, measures
- *                 and cuts again. After a scroll it moves a
- *                 cut top row out of view, in the direction of the scroll. Rows are `li`, `tr`, `[role=row]`
+ *                 and cuts again, once. Where a cut top row stands in a list that no user has scrolled,
+ *                 the pass moves it out of view.
+ *                 A user's scroll (a wheel, a touch that moves, a key, the scrollbar) is never answered
+ *                 (owner decision of 2026-12-21, v0.66.8): no pass at its end or while it runs, no scroll
+ *                 written, no height changed, no row hidden. A list stays where the user leaves it, a row
+ *                 may stand half under "More below", and the wheel reaches the list's true end. Up to v0.66.7
+ *                 a pass at the end of each scroll moved the list again (it swung, stopped short or hid rows
+ *                 for a frame); the plan no longer depends on the way a scroll went. Once a user has scrolled the box
+ *                 no script moves it, and until it is laid out anew (a fit, its own size, its strip)
+ *                 what its rows do is no reason to cut it again (./wholeRowsWatch).
+ *                 Rows are `li`, `tr`, `[role=row]`
  *                 and `[data-sk-row]`; any other block without blocks inside counts too (a title, a button),
  *                 cards in a grid included. A row that a transform is still moving
  *                 (a rank that rises into place) counts where it will rest. Headings (`h1` to `h6`, a table head's row,
@@ -31,7 +41,7 @@ import { afterFit } from './refit.js';
 import { cutOf, holdBack, release, setCut, uncut, unhold } from './wholeRowsCut.js';
 import { planRows, rowsPast, type Row } from './wholeRowsPlan.js';
 import { giveRoom } from './wholeRowsRoom.js';
-import { watchChanges, watchRest } from './wholeRowsWatch.js';
+import { watchChanges, watchUser } from './wholeRowsWatch.js';
 
 const ROW = 'li, tr, [role="row"], [data-sk-row]';
 const BLOCK = `${ROW}, p, h1, h2, h3, h4, h5, h6, div, ul, ol, table, section, header, footer`;
@@ -162,16 +172,13 @@ function measure(box: HTMLElement): View {
   return { height, rows, pinTop, pinBottom, sticky: pins.length > 0 };
 }
 
-// One pass: gives a row its room or the shown rows the room left (./wholeRowsRoom), cuts the foot to the
-// last whole row and, after a scroll, moves a cut top row away. The full height can pull a box
-// scrolled to its end back up: the position from before is what counts.
 const skipped = (box: HTMLElement, listsOnly: boolean): boolean =>
   box.dataset['skScrolls'] !== 'true' || (listsOnly && box.querySelector(ROW) === null);
 
 // Inside a size observer's delivery no size changes, an inner one included (another observer of the box
 // would be left with a notification: the "loop" notice): the rows now cut are hidden where they are,
 // and the pass of the next frame cuts the box anew.
-function hold(box: HTMLElement, downward: boolean, listsOnly: boolean): void {
+function hold(box: HTMLElement, listsOnly: boolean): void {
   if (skipped(box, listsOnly)) return;
   unhold(box);
   const view = measure(box);
@@ -180,16 +187,18 @@ function hold(box: HTMLElement, downward: boolean, listsOnly: boolean): void {
     height: view.height - cutOf(box),
     scrollTop: box.scrollTop,
     contentEnd: box.scrollHeight,
-    downward,
   };
-  const past = rowsPast(view.rows, room, planRows(view.rows, room).cut);
+  const past = rowsPast(view.rows, room, planRows(view.rows, room, false).cut);
   holdBack(
     box,
     past.map((row) => row.element),
   );
 }
 
-function fit(box: HTMLElement, downward: boolean, listsOnly: boolean): void {
+// One pass: gives a row its room or the shown rows the room left (./wholeRowsRoom) and cuts the foot to
+// the last whole row. `align`: where a cut top row stands, moves it away (a box no user has scrolled).
+// The full height can pull a box scrolled to its end back up: the position from before is what counts.
+function fit(box: HTMLElement, listsOnly: boolean, align: boolean): void {
   if (skipped(box, listsOnly)) {
     release(box);
     return;
@@ -208,12 +217,11 @@ function fit(box: HTMLElement, downward: boolean, listsOnly: boolean): void {
   // anchoring would then move the box, this would move it back, and so on without end: here only one
   // of the two places the box.
   if (view.sticky) box.style.setProperty('overflow-anchor', 'none');
-  const plan = planRows(view.rows, {
-    ...view,
-    scrollTop: box.scrollTop,
-    contentEnd: box.scrollHeight,
-    downward,
-  });
+  const plan = planRows(
+    view.rows,
+    { ...view, scrollTop: box.scrollTop, contentEnd: box.scrollHeight },
+    align,
+  );
   if (Math.abs(cutOf(box) - plan.cut) >= 0.5) {
     uncut(box);
     setCut(box, plan.cut, full);
@@ -226,49 +234,52 @@ function fit(box: HTMLElement, downward: boolean, listsOnly: boolean): void {
 export function watchWholeRows(box: HTMLElement, listsOnly = false): () => void {
   if (typeof ResizeObserver === 'undefined') return () => undefined;
   let frame = 0;
-  let last = box.scrollTop;
-  let downward = true;
-  const now = (): void => {
-    cancelAnimationFrame(frame);
-    run();
-  };
+  // A user has scrolled the box: no script moves it again, and until it is laid out anew its rows'
+  // doings call for nothing.
+  let moved = false;
+  let frozen = false;
   // The height a pass left the box at: a size report of that alone is its own cut, no reason to
   // measure again (up to v0.64.3 a cut changed no size).
   let left = -1;
   const run = (): void => {
     frame = 0;
-    const from = box.scrollTop;
-    fit(box, downward, listsOnly);
-    last = box.scrollTop;
+    fit(box, listsOnly, !moved);
     left = box.offsetHeight;
-    // A pass that moved the box looks again where it now rests (a sticky row may stand elsewhere).
-    if (Math.abs(last - from) >= 0.5) soon();
+  };
+  const now = (): void => {
+    cancelAnimationFrame(frame);
+    run();
   };
   // One pass per frame, whatever called for it, and never inside an observer's delivery.
   const soon = (): void => {
     if (frame === 0) frame = requestAnimationFrame(run);
   };
-  const stopRest = watchRest(box, () => {
-    // Back where it was (a pass's own step up and down included): the rows are as they were.
-    if (box.scrollTop === last) return;
-    downward = box.scrollTop > last;
-    soon();
+  const stopUser = watchUser(box, () => {
+    moved = true;
+    frozen = true;
   });
   const stopWatching = watchChanges(box, {
     left: () => left,
+    frozen: () => frozen,
+    thaw: () => {
+      frozen = false;
+    },
     soon,
     now,
     hold: () => {
-      hold(box, downward, listsOnly);
+      hold(box, listsOnly);
     },
   });
   // The first pass before the first paint, and one in the same step as each fit (./refit).
   run();
-  const stopRefit = afterFit(box, now);
+  const stopRefit = afterFit(box, () => {
+    frozen = false;
+    now();
+  });
   return () => {
     stopRefit();
     cancelAnimationFrame(frame);
-    stopRest();
+    stopUser();
     stopWatching();
     release(box);
     box.style.removeProperty('overflow-anchor');

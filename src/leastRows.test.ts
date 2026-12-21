@@ -265,3 +265,49 @@ describe('watchLeastRows, asked by the fit (v0.66.2)', () => {
     expect(part.hasAttribute('data-sk-least-first')).toBe(false);
   });
 });
+
+describe('watchLeastRows leaves the position of a box as it found it (v0.66.8)', () => {
+  // A box scrolled to its end, measured while its rows have no room and its content is shorter: the
+  // browser pulls it up (here: any row asked for its place while the room is lifted does so).
+  it('puts a position the measure disturbed back', () => {
+    const { part, box } = panelOf([0, 34, 68, 102, 136]);
+    let at = 50;
+    Object.defineProperty(box, 'scrollTop', { get: () => at, set: (to: number) => (at = to) });
+    for (const row of box.querySelectorAll('li')) {
+      const place = row.getBoundingClientRect.bind(row);
+      row.getBoundingClientRect = () => {
+        // The lifted room: a row has none of its own.
+        if (row.style.minHeight === '') at = Math.min(at, 40);
+        return place();
+      };
+    }
+    giveRoom(box, () => ({ height: 50, pinBottom: 0, sticky: false, rows: [] }));
+    const stop = watchLeastRows(part, 2);
+    expect(at).toBe(50);
+    stop();
+  });
+
+  // The box is taller while its least height is lifted (Mini Games' ranking at 390 px: 83 px for 65), so a
+  // position written then is cut to what that height allows: the position goes back once the least height
+  // is written and the box has its height again.
+  it('puts it back when the box has its height again', () => {
+    const { part, box } = panelOf([0, 34, 68, 102, 136]);
+    let at = 50;
+    Object.defineProperty(box, 'scrollTop', {
+      get: () => at,
+      // A box without its least height is taller, and so can scroll less far.
+      set: (to: number) => (at = Math.min(to, part.style.minHeight === '0px' ? 40 : 100)),
+    });
+    for (const row of box.querySelectorAll('li')) {
+      const place = row.getBoundingClientRect.bind(row);
+      row.getBoundingClientRect = () => {
+        if (row.style.minHeight === '') at = Math.min(at, 40);
+        return place();
+      };
+    }
+    giveRoom(box, () => ({ height: 50, pinBottom: 0, sticky: false, rows: [] }));
+    const stop = watchLeastRows(part, 2);
+    expect(at).toBe(50);
+    stop();
+  });
+});

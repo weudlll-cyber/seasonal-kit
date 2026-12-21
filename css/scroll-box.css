@@ -22,7 +22,9 @@
  *                 that follows its content grow and shrink on every frame (the "ResizeObserver loop") and
  *                 stayed after a resize. A game whose scroll box has its own `border-bottom` or is
  *                 `content-box` with a fixed height sets what it needs (ADOPTION). Where a browser has no anchor
- *                 positioning the words are not drawn; the strip stays.
+ *                 positioning the words are not drawn; the strip stays. A box that does not scroll
+ *                 (`data-sk-scrolls="false"`) gives the wheel on to what holds it, whatever the game set
+ *                 for `overscroll-behavior` (since v0.66.8).
  * Source:         seasonal-bingo-royale apps/web/src/scrollHint.css at 829864a (the same sign, the
  *                 class and the attribute carrying the kit's prefix, and not limited to the
  *                 docked screen).
@@ -61,6 +63,14 @@
 /* The strip: the box's bottom border while it scrolls (src/scrollMore.ts marks `data-sk-scrolls`). */
 .sk-scroll-box[data-sk-scrolls='true'] {
   border-bottom: var(--sk-scroll-fade-height) solid transparent;
+}
+
+/* A box that does not scroll gives the wheel on (since v0.66.8): a game's `overscroll-behavior: contain` on a list that
+   fits (Bingo's standings on the phone, where the page scrolls instead) took the wheel and passed it to nobody, so
+   the page stopped under the pointer. Nothing is contained where nothing scrolls; the game's own value stands
+   again as soon as the box scrolls. */
+.sk-scroll-box[data-sk-scrolls='false'] {
+  overscroll-behavior: auto !important;
 }
 
 /* The words, drawn over the strip: out of flow, anchored to the box's bottom edge. */

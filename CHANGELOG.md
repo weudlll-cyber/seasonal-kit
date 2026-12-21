@@ -7,6 +7,44 @@ applies it.
 
 ## [Unreleased]
 
+## [0.66.8] - 2026-12-21
+
+Finding of Bingo (a list that moves after the user has scrolled it), K204 (docs/DELIVERY.md "v0.66.8 for the games").
+
+### Fixed
+
+- A scroll box moves only by the user. The whole-rows watcher no longer plans at the end of a scroll
+  (`src/wholeRowsWatch.ts`: `watchRest` and its `scrollend` / 150 ms look are gone) and writes no `scrollTop`, no
+  cut and no hidden row after a wheel, a drag, a touch, a key or the scrollbar. A box a user has scrolled keeps
+  its position; the rows of a screen are whole where the screen is newly shown or laid out without a user scroll
+  (`src/wholeRows.ts`: one pass, the box set once; a kit-made scroll triggers no other pass). The fold's strip
+  (`src/foldHeadings.ts`) no longer changes its height by the scroll position at the end of a scroll, which stopped
+  the phone's page short of its end.
+- A cut larger than half the view is no cut (`src/wholeRowsPlan.ts`, `BAND`): the lobby's 183 px of a view of 299
+  was a blank band the wheel took without scrolling. The alignment goes to the nearest row start, no longer by the
+  direction of the last scroll.
+- A wheel over a scroll box's bottom border scrolls the box (`src/scrollStrip.ts`, `carryStripWheel`, BACKLOG 180):
+  Chromium at a display scale of 1.5 or 2 gives that wheel to nobody, so the "More below" strip and a cut band
+  were dead for the wheel in the owner's windows.
+
+- A measure no longer moves the box it measures (`src/leastRows.ts`, `take`): the least height lifts the rows'
+  room and hides the pinned copy while it reads, the content is shorter for that moment, and a box scrolled to its
+  end was pulled up by the browser (533 to 524 px in Bingo's host result, again at every wheel step, because the
+  note "More below" coming and going made the measure run). The position is put back as found, once the box has
+  its height again (it is taller while the least height is lifted: Mini Games' ranking at 390 px, 83 px for 65, so
+  a position put back before cut itself to 972 of 990 and the own-row copy came and went at the end, about every
+  400 ms); before, the list stepped back at its end and the wheel never settled there.
+- A box that does not scroll gives the wheel on (`css/scroll-box.css`, `data-sk-scrolls="false"`): a game's
+  `overscroll-behavior: contain` on a list that fits took the wheel and passed it to nobody (Bingo's standings on
+  the phone, where the page scrolls: the page stopped at 500 of 787 with the pointer over the list).
+- The whole-rows watcher lays a box out anew for a change of the strip's mark, not for a mark written `false` and
+  `true` again in one step (`src/wholeRowsWatch.ts`).
+
+### Added
+
+- `checkServerBuild`, `headCommit` and the type `ExpectedBuild` are exported from `@seasonal/kit/testing`
+  (`src/testing/index.ts`); a game no longer imports `dist/testing/serverBuild.js` by path.
+
 ## [0.66.7] - 2026-12-19
 
 Finding of Mini Games: a screen's fit depended on how it was reached (K203, docs/DELIVERY.md "v0.66.7 for the games").

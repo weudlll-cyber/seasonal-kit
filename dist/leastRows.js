@@ -87,11 +87,20 @@ export function watchLeastRows(part, rows) {
     // True where the least height grew.
     const take = () => {
         const box = boxOf();
+        // A measure leaves the box where it found it (v0.66.8): without the rows' room and the pinned copy
+        // the content is shorter, and a box scrolled to its end is pulled up by the browser, as a user's
+        // scroll to the end was undone by the note "More below" coming and going.
+        const at = box.scrollTop;
         part.style.minHeight = before;
         const again = liftRoom(box);
         const [least, first] = withCopyHidden(box, (pin) => [leastOf(part, box, rows, pin), leastOf(part, box, 1, pin)]);
         again();
-        return least !== null && first !== null && write(part, least, first);
+        const grew = least !== null && first !== null && write(part, least, first);
+        // After the write, when the box is as tall as it was: put back while it was taller (Mini Games'
+        // ranking: 83 px for 65 while its least height was lifted) the position is cut to what that allowed.
+        if (box.scrollTop !== at)
+            box.scrollTop = at;
+        return grew;
     };
     const measure = () => {
         frame = 0;

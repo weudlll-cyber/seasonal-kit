@@ -1,45 +1,63 @@
 /**
  * @file   src/wholeRowsWatch.ts
- * @brief  What calls for another whole-rows pass on a box: a scroll coming to rest, its size, content
- *         and strip.
+ * @brief  What calls for another whole-rows pass on a box: its size, content and strip, and what tells the
+ *         box a user is scrolling it.
  *
- * Responsibility: `watchRest` and `watchChanges` only listen; ./wholeRows decides and writes.
+ * Responsibility: `watchUser` and `watchChanges` only listen; ./wholeRows decides and writes. A scroll
+ *                 calls for no pass (v0.66.8, owner decision of 2026-12-21): a list the user scrolls stays
+ *                 where the user leaves it, so the box hears the user (a wheel, a touch that moves, a key
+ *                 that scrolls, the scrollbar taken hold of) and from then on only its own size and its
+ *                 strip lay it out anew; what its rows or their sizes do (a pinned copy coming and going
+ *                 with the scroll) is no reason to cut it again.
  * Depends on:     nothing
  * Used by:        ./wholeRows
- * Source:         moved out of ./wholeRows (v0.64.4).
+ * Source:         moved out of ./wholeRows (v0.64.4); `watchRest` (a pass when a scroll came to rest) is gone
+ *                 since v0.66.8.
  */
-// Where the browser has no `scrollend`, a scroll has ended when it is this long quiet.
-const REST_MS = 150;
-// Calls `rest` when a scroll has come to rest; the returned function stops listening.
-export function watchRest(box, rest) {
-    if ('onscrollend' in box) {
-        box.addEventListener('scrollend', rest, { passive: true });
-        return () => {
-            box.removeEventListener('scrollend', rest);
-        };
-    }
-    let timer;
-    const moved = () => {
-        clearTimeout(timer);
-        timer = setTimeout(rest, REST_MS);
+// The keys that scroll a box.
+const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+// Whether a press is on the box's own vertical scrollbar (the box itself is the target, to the right of
+// its padding box).
+function onScrollbar(box, event) {
+    if (event.target !== box)
+        return false;
+    return event.clientX >= box.getBoundingClientRect().left + box.clientLeft + box.clientWidth;
+}
+// Calls `used` when a user scrolls the box; the returned function stops listening.
+export function watchUser(box, used) {
+    const key = (event) => {
+        if (SCROLL_KEYS.has(event.key))
+            used();
     };
-    box.addEventListener('scroll', moved, { passive: true });
+    const press = (event) => {
+        if (onScrollbar(box, event))
+            used();
+    };
+    const own = { passive: true };
+    box.addEventListener('wheel', used, own);
+    box.addEventListener('touchmove', used, own);
+    box.addEventListener('keydown', key);
+    box.addEventListener('pointerdown', press, own);
     return () => {
-        clearTimeout(timer);
-        box.removeEventListener('scroll', moved);
+        box.removeEventListener('wheel', used);
+        box.removeEventListener('touchmove', used);
+        box.removeEventListener('keydown', key);
+        box.removeEventListener('pointerdown', press);
     };
 }
-// The size, the content and the strip of `box`: `soon` for a pass in the next frame, `now` for one in
-// the same step, `hold` to cover cut rows without resizing. `left` is the height the last pass gave
-// the box. The returned function stops.
+// The size, the content and the strip of `box`. The returned function stops.
 export function watchChanges(box, calls) {
-    const { left, soon, now, hold } = calls;
+    const { left, frozen, thaw, soon, now, hold } = calls;
     // Never lower the box inside the observer's delivery (the browser's "ResizeObserver loop"
     // notice). Rows re-set by what came (a web font that swapped in) are covered by the strip there,
     // before the paint.
     const size = new ResizeObserver((reported) => {
         const own = reported.length > 0 && reported.every((entry) => entry.target === box);
         if (own && box.offsetHeight === left())
+            return;
+        if (reported.some((entry) => entry.target === box))
+            thaw();
+        if (frozen())
             return;
         hold();
         soon();
@@ -53,14 +71,19 @@ export function watchChanges(box, calls) {
     observe();
     const content = new MutationObserver(() => {
         observe();
-        soon();
+        if (!frozen())
+            soon();
     });
     content.observe(box, { childList: true, subtree: true, characterData: true });
     // The strip comes or goes: cut in the same step, not a frame later with half a line in between
     // (since v0.64.0). The mark is never written inside a size observer's delivery (./scrollMore).
     const marks = new MutationObserver((records) => {
-        if (records.some((r) => r.oldValue !== box.getAttribute('data-sk-scrolls')))
-            now();
+        // By what it was before the batch and is after it: a mark written `false` and `true` again in one
+        // step (the floor coming at the end of a list) is no change, and no layout.
+        if (records[0]?.oldValue === box.getAttribute('data-sk-scrolls'))
+            return;
+        thaw();
+        now();
     });
     marks.observe(box, { attributeFilter: ['data-sk-scrolls'], attributeOldValue: true });
     return () => {

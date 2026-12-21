@@ -2190,3 +2190,93 @@ same content:
 
 **Not touched:** the flush-bottom reading in `src/fitMeasure.ts` (BACKLOG 179, a quirk of the measure that makes single
 scales fit alone); the two nightly browser flakes (OPEN 177); TypeScript 7 (OPEN 148).
+
+**The delivery proof (2026-12-21, commit 09c5292).** Two scratch consumers, one installed with pnpm and one with npm,
+both with `ignore-scripts`, React 19.3.1, Vite 8.4.2 and Playwright 1.66.0, got version 0.66.7 from the commit. In both,
+`docs/DELIVERY.md` is in the installed package and holds this section, `dist/fitClip.js` is present; both typecheck a
+file that imports `ScrollBox` and `useFitScale` under `--strict`; npm reports no vulnerability. CI on the merge commit
+was green (run 50704485388, CodeQL too).
+
+## v0.66.8 for the games (2026-12-21, K204)
+
+**Visible:** a list moves only by the user. While a person scrolls, and after they have let go, the list stays exactly
+where they left it: nothing is moved, cut, made shorter or hidden after the last wheel step, drag, touch or key, and a
+row may stand half under "More below". Every list reaches its true end with the wheel over any point of it, the
+"More below" strip included (it was dead for the wheel at the display scales of the owner's windows, 1.5 and 2). Whole
+rows are applied where a screen is shown or laid out anew without a user scroll, as before; the first three placings
+stay in sight without scrolling (K138). No screen's fit scale changes with this release.
+
+**Causes, found in the code and removed (not patched):**
+
+- The whole-rows watcher planned again when a scroll came to rest (`src/wholeRowsWatch.ts` `watchRest`: `scrollend`, or
+  150 ms of quiet, in v0.66.7) and wrote `scrollTop`, the cut and the hidden rows (`src/wholeRows.ts` 230-262, the
+  `downward` direction at `src/wholeRowsPlan.ts` 98), and a pass that moved the box started another. That was the
+  swing of Bingo's final list (scrollTop 71, 61, 40, 80, 103, 93 after five wheel steps, 2.1 s), the 4 to 6 px of
+  one more move after a wheel run (up to 56 px after a drag) and the rows hidden for one or two frames. Measured in
+  Bingo's host result at 1280 x 630: 281 kit writes of `scrollTop` in one 90-step wheel run, the end never reached
+  (494 of 543). All of it is gone: the plan runs when a screen is laid out (first run, `afterFit`, its own size, the
+  strip's mark changing); a box a user has scrolled is never given a position again.
+- The fold's watcher changed the strip's height by the scroll position at the end of each scroll
+  (`src/foldHeadings.ts` 161, `watchRest(box, soon)`), which stopped Bingo's phone page short of its end. Gone with
+  the rest pass.
+- A cut had no limit (`src/wholeRowsPlan.ts` 123): in Bingo's lobby, 50 matches in two columns at 1280 x 630, it was
+  183.4 px of a view of 299 (61 %), a blank band that took the wheel and did not scroll. A cut larger than half the
+  view is none (`BAND`, `footCut`).
+- Chromium at a display scale of 1.5 or 2 gives a wheel over a scroll box's border to nobody: the event reaches the
+  page with the box as target and nothing scrolls (a page of one box and nothing else: it scrolls at 1 and 1.25, not
+  at 1.5 and 2; the wheel's `deltaY` is the asked distance divided by the scale, 100 asked, 67 at 1.5, 50 at 2). The
+  strip and a cut band are border, so they were dead for the wheel in the owner's windows; the kit's showcase at
+  scale 1 never showed it. `src/scrollStrip.ts` carries that one wheel: the box is moved by the distance the browser
+  would have given it (BACKLOG 180). It is the one scroll the kit writes at a user's scroll, and it is the user's own
+  wheel; a touch that starts on the strip is not carried (BACKLOG 182).
+- A measure moved the box it measured (`src/leastRows.ts`, `take`): the least height lifts the rows' room and hides the
+  pinned copy while it reads, the content is shorter for that moment, and a box scrolled to its end was pulled up by the
+  browser. The note "More below" going away at the end made the measure run: Bingo's host result stepped between 533
+  and 524 px at every wheel step and never settled at its end (524 of 533 at 1280 x 630, 536 of 585 at 1279 x 663). The
+  position is put back as found, and after the least height is written: the box is taller while it is lifted (Mini
+  Games' ranking at 390 x 844, 83 px for 65), and a position put back at that moment is cut to what the taller box can
+  scroll. The first version of the fix put it back too early: Mini Games' safecracker ranking then swung between
+  1006, 988 and 1032 of 1032 at every wheel step at the list's end, the pinned own-row copy coming and going with it
+  (frame trace of the passes: `take` started at 990, ended at 972 with the box 83 px tall).
+- A game's `overscroll-behavior: contain` on a list that does not scroll took the wheel and passed it to nobody
+  (Bingo's standings on the phone, where the page scrolls instead: the page stopped at 500 of 787 with the pointer over
+  the list, 600 of 961 on the player's round). A box that does not scroll gives the wheel on whatever the game set
+  (`css/scroll-box.css`, `data-sk-scrolls="false"`).
+- The watcher laid a box out anew when its strip mark was written `false` and `true` again in one step; it now compares
+  the mark before and after (`src/wholeRowsWatch.ts`).
+
+**What a game does:** nothing. Bingo's `overscroll-behavior: contain` on its standings list (`matchSide.css`) may stay;
+it works again as soon as the list scrolls.
+
+**For Mini Games:** the review command on `fix/kit-0665` imports `node_modules/@seasonal/kit/dist/testing/serverBuild.js`
+by path. `checkServerBuild`, `headCommit` and the type `ExpectedBuild` are exported from `@seasonal/kit/testing` now:
+the command can switch to the export (a unit test of the package's testing entry, and both scratch consumers of the
+delivery proof import them from there).
+
+**Checked in the real games** (HANDBOOK "Checking a release in the real games"; scratch clones, this build against
+v0.66.7, the owner's three windows, every picture looked at full size, none written to). Per box and window the wheel
+over the middle and over the strip, and a drag of the scrollbar, frame by frame; after the user stops, `scrollTop`,
+height, cut and hidden rows were compared over 450 ms and more:
+
+- Checked in Bingo (`seasonal-bingo-royale`) at `fix/owner-answers-2026-12-15` 2a36a9d: the lobby, the player's round,
+  the host's running round, the host's result and the watcher's result at the three windows (15 pictures, 60 runs).
+  Every list reaches its true end by the wheel over the middle and over the strip; after the user stops nothing
+  changes (no `scrollTop`, height, cut or hidden row, no script write). Against v0.66.7 the pictures are identical or
+  differ only in the game's random content (ball numbers, card numbers, the match code); the fit scales are the same.
+  The phone page shows a row half under "More below" by design (K204). No fault.
+- Checked in Mini Games (`seasonal-mini-games`) at `fix/kit-0665` c3079024: Guess the Number, Safecracker and Seasonal
+  Target, waiting, round, result, spectator's result, next round and match over at the three windows (54 pictures a
+  build), and again Safecracker and Seasonal Target round and result with the final build. All 27 logged fit scales
+  are equal; every list (160 boxes and more) reaches its end by the wheel; nothing moves after rest. This check found
+  the early restore above (Safecracker's ranking at 390 x 844); with the final build it ends at 1022 of 1022 and
+  stays. Bomb Defusal and Mind Games were not shown: the review tool cannot show Bomb Defusal. Two things seen on
+  v0.66.7 as well are not the kit's: Seasonal Target waiting at 1280 x 630 has its "More below" touch the brown floor
+  band, and Seasonal Target's round at 390 x 844 has a blank band under the panel. No fault of this release.
+- Checked in Cases (`seasonal-cases`) at `fix/sc-n67` 0048e80: all 18 screens at the three windows (54 pictures). The
+  fit scale is identical on all 54; the 28 scroll boxes reach their true end by wheel and drag; nothing changes after
+  rest. Its only `leastRows` box (the lobby's) has no overflow on any review screen, so it was not exercised. No fault.
+- Checked in the website (`seasonal-entertainment`) at `master` 02c1ab0: a search for the fit, `useLeastRows`,
+  `leastRows` and the pinned own row finds nothing, so it has no picture.
+
+**Not touched:** the flush-bottom reading in `src/fitMeasure.ts` (BACKLOG 179); the two nightly browser flakes (OPEN
+177); TypeScript 7 (OPEN 148); a touch that starts on the strip (BACKLOG 182).

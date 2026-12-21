@@ -26,14 +26,16 @@
  *                 container, a scrolling ancestor or the window), `seen` while it shows, so ../css/scroll-box.css draws
  *                 the words (out of flow, on that edge) only where the edge is: one IntersectionObserver.
  *                 Which box takes the kit's least height (`data-sk-floor`, since v0.63.0) is ./scrollFloor.
- *                 Since v0.64.0 it looks again in the same step as a fit (./refit).
- * Depends on:     ./react/scrollingMark, ./refit, ./scrollFloor, ./wholeRowsCut
+ *                 Since v0.64.0 it looks again in the same step as a fit (./refit). Since v0.66.8 a wheel over the strip
+ *                 scrolls the box (./scrollStrip).
+ * Depends on:     ./react/scrollingMark, ./refit, ./scrollFloor, ./scrollStrip, ./wholeRowsCut
  * Source:         seasonal-bingo-royale apps/web/src/useScrollHint.ts at 829864a, moved out of
  *                 ./react/useScrollHint.
  */
 import { clearScrolling, markScrolling } from './react/scrollingMark.js';
 import { afterFit } from './refit.js';
 import { floorIsOff, keepFloor } from './scrollFloor.js';
+import { carryStripWheel } from './scrollStrip.js';
 import { cutOf, loweredOf } from './wholeRowsCut.js';
 
 // Less than a pixel of rounding is not "more".
@@ -188,12 +190,10 @@ export function watchMore(
   };
   scrollOf(box).addEventListener('scroll', onScroll, { passive: true });
   mark(false);
-  const stopEdge = watchEdge(box);
-  const stopRefit = afterFit(box, mark.bind(null, false));
+  const stops = [watchEdge(box), carryStripWheel(box), afterFit(box, mark.bind(null, false))];
   return () => {
     stopped = true;
-    stopRefit();
-    stopEdge();
+    for (const stop of stops) stop();
     arrivals.disconnect();
     watch.disconnect();
     scrollOf(box).removeEventListener('scroll', onScroll);

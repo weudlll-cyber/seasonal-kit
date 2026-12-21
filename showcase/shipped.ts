@@ -25,6 +25,7 @@ export const FIT_MODULES = [
   'dist/refit.js',
   'dist/wholeRowsRoom.js',
   'dist/wholeRowsCut.js',
+  'dist/scrollStrip.js',
   'dist/scrollMore.js',
   'dist/fitScroll.js',
   'dist/fitPage.js',

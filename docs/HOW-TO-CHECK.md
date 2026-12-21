@@ -567,6 +567,33 @@ baseline with `settle` returning early in the installed `dist/fitSettle.js` show
 refit. A time under `ungrow` or `hidden` is mostly the restyle before them: they read first. The log of each
 probe's scale (`console.log` in the installed `probe`) says how many a refit needs.
 
+## Found while building v0.66.8 (2026-12-21)
+
+- **Is a list moved by anything but the user?** Frame by frame, not by end state: after the last wheel step, sample
+  `scrollTop`, `clientHeight`, `--sk-scroll-cut` and the count of `[style*="visibility"]` in a `requestAnimationFrame`
+  loop for 1.5 s, and wrap `scrollTop` / `scrollTo` / `scrollBy` of the box to log every script write. Any change
+  after rest, or a write that is not the strip wheel, is the fault (`showcase/wholeRowsScroll.spec.ts` does the first
+  part). Bingo's review tool takes the probe as a hook after each screenshot in a scratch clone (a `SK_PROBE_DIR`
+  call in `e2e/reviewPictures.ts`, never committed), with `--kit <unpacked folder>`; Chromium must be started with
+  `ignoreDefaultArgs: ['--hide-scrollbars']` or a scrollbar drag cannot be made. tsx puts `__name` into a
+  `page.evaluate` callback: run `window.__name = (f) => f` as a string first.
+- **A dead wheel over a box's border is the display scale, not the page.** Playwright's wheel over a box's bottom
+  border scrolls it at scale 1 and 1.25 and does not at 1.5 and 2 (`deviceScaleFactor` in `test.use`); the event still
+  reaches the page with the box as target, with `deltaY` divided by the scale (100 asked, 67 at 1.5, 50 at 2). Every
+  CSS patch tried first (overflow, scrollbar-width, position, sticky, backdrop, anchoring) changed nothing; a page of
+  one box and nothing else showed it in ten minutes. Start there before bisecting a game's CSS.
+- **A spec that never scrolled passes.** `#even` of the whole-rows screen does not scroll at 1279 x 663; assert
+  `scrollHeight - clientHeight` is above the step before trusting an end-of-list check (`#above` of `&column=1` does).
+- Held matches of a game (Bingo's DNSA9S, NXYP5J) live in its development database: a scratch Postgres cannot show
+  them. Rebuild their box by geometry in the showcase instead, and say so.
+- **A box that flips at the end of a list, and the showcase does not.** The own-row copy coming and going at a list's
+  end (Mini Games' ranking at 390 x 844, 65 px) did not show in the showcase at any height, scale or row size tried: it
+  needed the game's layout (a flex box with a least height, 83 px while the measure lifted it). Do not guess more:
+  build the dist with `console.log('KT …', box.scrollTop, box.scrollHeight, box.clientHeight)` in the passes
+  (`ownPin` mark, `leastRows` take, `wholeRows` run), pack it, and let the game's review spec write the page's
+  `console` lines that start with `KT` to a file next to the probe (a scratch change, never committed). The trace
+  shows the order in one run, and a `clientHeight` that differs between two lines is the cause. Rebuild `dist` after.
+
 ## Found while building v0.66.7 (2026-12-19)
 
 - **Mini Games' review tool, `--port`** (`pnpm review:pictures --port <p>`): up to Mini Games' `53d81ea9` and `71a08485`

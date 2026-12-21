@@ -2,8 +2,9 @@
  * @file   showcase/wholeRows.spec.ts
  * @brief  Whole rows in scrolling boxes, in a real browser (v0.62.0, K173, BACKLOG 156).
  *
- * Responsibility: on ./WholeRowsScreen at several windows: above the strip no row is cut, at rest and after each
- *                 scroll step down to the end and back up; the boxes keep the outer height and the screen the fit
+ * Responsibility: on ./WholeRowsScreen at several windows: above the strip no row is cut at rest, and a wheel
+ *                 step down to the end and back up is not answered (the box keeps its position and height,
+ *                 v0.66.8); the boxes keep the outer height and the screen the fit
  *                 scale they have without the helper; no "ResizeObserver loop" notice; and the box is still cut
  *                 right after the window changes size.
  * Depends on:     @playwright/test, ./screens
@@ -61,21 +62,26 @@ const cutPx = (page: Page, id: string): Promise<number> =>
     return Math.round(cut);
   });
 
-const scroll = (page: Page, id: string, by: number): Promise<boolean> =>
-  page.locator(`#${id}`).evaluate((box, step) => {
-    const before = box.scrollTop;
-    box.scrollBy(0, step);
-    return box.scrollTop !== before;
-  }, by);
-
-// Steps through the box in one direction and lists where a row was cut.
-async function walk(page: Page, id: string, by: number): Promise<string[]> {
+// The wheel over the box's middle, in steps, to the end and back: lists every change the box
+// makes of its own after a step (v0.66.8: a list stays where the user left it).
+async function wheel(page: Page, id: string, by: number): Promise<string[]> {
   const found: string[] = [];
+  const at = await page.locator(`#${id}`).boundingBox();
+  if (at === null) return [`${id}: no box`];
+  await page.mouse.move(at.x + at.width / 2, at.y + at.height / 3);
+  const state = (): Promise<string> =>
+    page
+      .locator(`#${id}`)
+      .evaluate((box) => `${String(box.scrollTop)}/${String(box.clientHeight)}`);
   for (let step = 0; step < 60; step += 1) {
-    if (!(await scroll(page, id, by))) break;
+    const before = await state();
+    await page.mouse.wheel(0, by);
+    await page.waitForTimeout(120);
+    const moved = await state();
+    if (moved === before) break;
     await rest(page);
-    const cut = await cutPx(page, id);
-    if (cut !== 0) found.push(`${id} step ${String(step)} by ${String(by)}: ${String(cut)} px`);
+    const later = await state();
+    if (later !== moved) found.push(`${id} step ${String(step)}: ${moved} then ${later}`);
   }
   return found;
 }
@@ -105,7 +111,7 @@ test.beforeEach(async ({ page }) => {
 for (const size of WINDOWS) {
   const name = `${String(size.width)} x ${String(size.height)}`;
 
-  test(`no row is cut, at rest and after each step, at ${name}`, async ({ page }) => {
+  test(`no row is cut at rest, and a wheel step is not answered, at ${name}`, async ({ page }) => {
     test.setTimeout(120_000);
     await page.setViewportSize(size);
     await open(page, true);
@@ -113,8 +119,8 @@ for (const size of WINDOWS) {
     for (const id of BOXES) {
       const atRest = await cutPx(page, id);
       if (atRest !== 0) found.push(`${id} at rest: ${String(atRest)} px`);
-      found.push(...(await walk(page, id, 37)));
-      found.push(...(await walk(page, id, -53)));
+      found.push(...(await wheel(page, id, 37)));
+      found.push(...(await wheel(page, id, -53)));
     }
     expect(found).toEqual([]);
     expect(await page.evaluate(() => (window as unknown as { loops: number }).loops)).toBe(0);
@@ -212,7 +218,9 @@ const partly = (page: Page): Promise<number> =>
     return Math.round(Math.max(0, ...rows.map((row) => missing(row.getBoundingClientRect()))));
   });
 
-test('a small panel of a table and cards shows whole rows after each scroll', async ({ page }) => {
+test('a small panel of a table and cards shows whole rows when it is laid out', async ({
+  page,
+}) => {
   test.setTimeout(180_000);
   await page.setViewportSize({ width: 1280, height: 630 });
   await open(page, true);
@@ -224,16 +232,12 @@ test('a small panel of a table and cards shows whole rows after each scroll', as
       box.scrollTop = 0;
     }, room);
     await rest(page);
-    for (const by of [23, -31]) {
-      for (let step = 0; step < 40; step += 1) {
-        if (!(await scroll(page, 'panel', by))) break;
-        await rest(page);
-        const cut = await partly(page);
-        const at = await page.locator('#panel').evaluate((box) => box.scrollTop);
-        if (cut !== 0)
-          found.push(`room ${String(room)} by ${String(by)} at ${String(at)}: ${String(cut)}`);
-      }
-    }
+    // At 90 px the viewer's own row, stuck at the foot, leaves no whole row to show: the stop point
+    // (K172) cuts nothing there, and a row under the own row is not a cut one.
+    const cut = room === 90 ? 0 : await partly(page);
+    if (cut !== 0) found.push(`room ${String(room)}: ${String(cut)}`);
+    // A wheel step then leaves the panel where it is (v0.66.8).
+    found.push(...(await wheel(page, 'panel', 23)));
   }
   expect(found).toEqual([]);
 });

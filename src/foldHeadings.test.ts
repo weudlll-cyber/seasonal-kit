@@ -5,7 +5,7 @@
  *
  * Responsibility: `watchFold` widens the box's strip up to the start of a part the foot would cut before the
  *                 end of its first row, and takes it back; leaves a part that shows its first row, one more
- *                 than half the view high and a box that does not scroll alone. jsdom lays nothing out: the
+ *                 than half the view high and a box that does not scroll alone; looks at no scroll (v0.66.8). jsdom lays nothing out: the
  *                 places are set by hand. A real browser: showcase/foldHeadings.spec.ts.
  * Depends on:     vitest, jsdom
  * Source:         new in the kit.
@@ -211,6 +211,28 @@ describe('watchFold after new content', () => {
     await Promise.resolve();
     expect(due).toHaveLength(1);
     for (const run of due) run();
+    expect(box.style.borderBottomWidth).toBe('40px');
+    stop();
+  });
+});
+
+describe('watchFold and a scroll (v0.66.8)', () => {
+  it('looks at no scroll, and not again at what its parts do once a user has scrolled', async () => {
+    const due: Array<() => void> = [];
+    vi.stubGlobal('requestAnimationFrame', (run: () => void) => due.push(run));
+    vi.stubGlobal('cancelAnimationFrame', () => undefined);
+    const box = boxOf(180, 230);
+    const stop = watchFold(box);
+    expect(box.style.borderBottomWidth).toBe('40px');
+    // A scroll that came to rest, with or without `scrollend`: nothing to look at.
+    box.dispatchEvent(new Event('scroll'));
+    box.dispatchEvent(new Event('scrollend'));
+    expect(due).toHaveLength(0);
+    // The user scrolls: new content in it calls for no look either, the strip stays as it is.
+    box.dispatchEvent(new Event('wheel'));
+    box.append(document.createElement('p'));
+    await Promise.resolve();
+    expect(due).toHaveLength(0);
     expect(box.style.borderBottomWidth).toBe('40px');
     stop();
   });

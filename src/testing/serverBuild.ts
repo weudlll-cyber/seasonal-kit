@@ -40,7 +40,7 @@ const same = (badge: string, whole: string): boolean => {
   return commit.length >= 7 && whole.startsWith(commit);
 };
 
-interface Expected extends ServerBuild {
+export interface Expected extends ServerBuild {
   // The old state of a first adoption has no badge yet: it is then taken as it is.
   readonly mayLack?: boolean;
 }

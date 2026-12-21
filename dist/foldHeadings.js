@@ -10,16 +10,19 @@
  *                 holds nothing under the fold, only its own padding and border, gets that room from the top
  *                 paddings around it and its own (three quarters of each at most), so the fold stands below
  *                 its whole foot (v0.65.1; v0.66.4 counts the part's own padding and its background, and
- *                 no longer needs the foot to be within its border and padding). The box keeps its size. It looks again after a resize, new content, a fit and a scroll that came to
- *                 rest. A part more than half the view high is left to be scrolled through. The returned
- *                 function stops it and takes the strip back.
+ *                 no longer needs the foot to be within its border and padding). The box keeps its size. It looks again after a resize, new content and a fit, and not after a scroll
+ *                 (v0.66.8, owner decision of 2026-12-21: a list the user scrolls stays where the user leaves it;
+ *                 up to v0.66.7 the strip changed with the position at the end of each scroll, and the phone's page
+ *                 stopped short of its end). Once a user has scrolled the box only its own size, its strip and a
+ *                 fit look again (./wholeRowsWatch). A part more than half the view high is left to be
+ *                 scrolled through. The returned function stops it and takes the strip back.
  * Depends on:     ./refit, ./wholeRowsRoom, ./wholeRowsWatch
  * Used by:        ./react/DockedScreen
  * Source:         new in the kit.
  */
 import { afterFit } from './refit.js';
 import { set, takeBack } from './wholeRowsRoom.js';
-import { watchChanges, watchRest } from './wholeRowsWatch.js';
+import { watchChanges, watchUser } from './wholeRowsWatch.js';
 const HEADING = 'h1, h2, h3, h4, h5, h6';
 const ROW = 'li, tbody tr, [role="row"], [data-sk-row]';
 // What of a part has to show together: from where it starts to the end of its first row.
@@ -158,19 +161,30 @@ export function watchFold(box) {
         if (frame === 0)
             frame = requestAnimationFrame(now);
     };
-    const stopRest = watchRest(box, soon);
+    // A user has scrolled the box: until it is laid out anew its parts' doings call for nothing.
+    let frozen = false;
+    const stopUser = watchUser(box, () => {
+        frozen = true;
+    });
     const stopWatching = watchChanges(box, {
         left: () => seen,
+        frozen: () => frozen,
+        thaw: () => {
+            frozen = false;
+        },
         soon,
         now,
         hold: () => undefined,
     });
     now();
-    const stopRefit = afterFit(box, now);
+    const stopRefit = afterFit(box, () => {
+        frozen = false;
+        now();
+    });
     return () => {
         stopRefit();
         cancelAnimationFrame(frame);
-        stopRest();
+        stopUser();
         stopWatching();
         takeBack(box);
     };

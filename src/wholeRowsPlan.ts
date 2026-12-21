@@ -2,9 +2,11 @@
  * @file   src/wholeRowsPlan.ts
  * @brief  Whole rows in a scrolling box, the arithmetic: how much to cut at the foot and where to rest.
  *
- * Responsibility: `planRows(rows, room)` answers, for a box that has scrolled to `room.scrollTop`, how many px
+ * Responsibility: `planRows(rows, room, align)` answers, for a box that stands at `room.scrollTop`, how many px
  *                 more than its strip its bottom border takes (`cut`) and the scroll position whose top edge
- *                 cuts no row (`scrollTop`). A cut line is good where no row lies across it, so rows of one
+ *                 cuts no row (`scrollTop`: the nearest row start, v0.66.8; the box's own where `align` is
+ *                 off, for a box a user has scrolled). A cut larger than half the view is none (a band, not a
+ *                 cut row, v0.66.8). A cut line is good where no row lies across it, so rows of one
  *                 height, rows of mixed height and grids of cards need no case of their own. A heading is
  *                 never the last thing shown, and only a row that shows whole ends the view. Where the
  *                 position would show none but a heading with a card too high to follow it, the box
@@ -16,7 +18,7 @@
  * Used by:        ./wholeRows
  * Source:         seasonal-bingo-royale apps/web/src/components/useWholeRows.ts at b1e3c7e (branch
  *                 fix/kit-0.57.1): the same rule (the last whole row, no heading last), generalised to any
- *                 layout and to the top edge after a scroll (K173).
+ *                 layout and to the top edge (K173).
  */
 
 // One row or card, in the content's own coordinates (0 is the top of the scrolled content).
@@ -37,8 +39,6 @@ export interface Room {
   readonly pinBottom: number;
   // The content's own height (the box's scroll height).
   readonly contentEnd: number;
-  // The way the last scroll went.
-  readonly downward: boolean;
 }
 
 export interface Plan {
@@ -48,6 +48,9 @@ export interface Plan {
 
 // Less than this is a rounding, not a cut row.
 const SLACK = 0.75;
+
+// A cut of more than this part of the view is a band, not a cut row (the half).
+const BAND = 2;
 
 // The rows that lie across the line `y`.
 const across = (rows: readonly Row[], y: number): readonly Row[] =>
@@ -77,8 +80,8 @@ const readThrough = (row: Row, view: number): boolean =>
   row.bottom - row.top > (row.block === true ? view / 2 : view);
 
 // The scroll position to rest at: this one, unless its top edge cuts a row or nothing whole shows
-// below it (a heading with a card too high to follow it); then the next row's start in the scroll's
-// direction from which a whole row shows.
+// below it (a heading with a card too high to follow it); then the nearest row start from which a
+// whole row shows (the one after it where both are as far).
 function alignTop(rows: readonly Row[], room: Room): number {
   if (room.scrollTop <= SLACK) return room.scrollTop;
   const edge = room.scrollTop + room.pinTop;
@@ -95,17 +98,23 @@ function alignTop(rows: readonly Row[], room: Room): number {
   const before = tops.filter((top) => top < edge);
   const next = after.length > 0 ? Math.min(...after) : undefined;
   const prev = before.length > 0 ? Math.max(...before) : undefined;
-  const pick = room.downward ? (next ?? prev) : (prev ?? next);
+  const pick =
+    prev === undefined || (next !== undefined && next - edge <= edge - prev) ? next : prev;
   return pick === undefined ? room.scrollTop : Math.max(0, pick - room.pinTop);
 }
 
-// How far above the view's foot the last whole row ends.
+// How far above the view's foot the last whole row ends, and no more than half of the view: a bigger cut
+// would leave a blank band under the list, as K172's stop point leaves nothing cut where not one row fits
+// (two rows of 116 and 178 px in a view of 299 px: the second row stands whole but 2.5 px, and nothing
+// is cut, v0.66.8).
 function footCut(rows: readonly Row[], room: Room, scrollTop: number): number {
   if (allFits(rows, room, scrollTop)) return 0;
-  const over = across(rows, limitOf(room, scrollTop));
-  if (over.some((row) => readThrough(row, viewOf(room)))) return 0;
+  const limit = limitOf(room, scrollTop);
+  if (across(rows, limit).some((row) => readThrough(row, viewOf(room)))) return 0;
   const end = lastEnd(rows, room, scrollTop);
-  return end === undefined ? 0 : Math.max(0, limitOf(room, scrollTop) - end);
+  if (end === undefined) return 0;
+  const cut = Math.max(0, limit - end);
+  return cut > viewOf(room) / BAND ? 0 : cut;
 }
 
 // The rows that end below the last one shown when the foot is cut by `cut`.
@@ -115,8 +124,9 @@ export function rowsPast<R extends Row>(rows: readonly R[], room: Room, cut: num
   return rows.filter((row) => row.bottom > end + SLACK);
 }
 
-export function planRows(rows: readonly Row[], room: Room): Plan {
-  const scrollTop = alignTop(rows, room);
+// `align` false: the box stays where it is (a list the user has scrolled, never moved by a script).
+export function planRows(rows: readonly Row[], room: Room, align = true): Plan {
+  const scrollTop = align ? alignTop(rows, room) : room.scrollTop;
   // A position near the end stays reachable only while the view is short enough for it: without this
   // the browser would pull the scroll back and the top row would be cut again.
   const reach = scrollTop > SLACK ? scrollTop + room.height - room.contentEnd : 0;

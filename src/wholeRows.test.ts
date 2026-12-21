@@ -7,9 +7,9 @@
  *                 (`max-height`, a game's own put back) and `--sk-scroll-cut` says by how much (v0.64.4), its
  *                 scroll position kept; writes the first cut at once (v0.64.0), the later ones in a frame
  *                 and never inside a size observer's delivery; cuts again after a resize
- *                 and new rows; leaves a box that does not scroll alone; moves a cut top row away when a scroll
- *                 rests (`scrollend`, or a quiet moment without it); finds rows in lists, tables and card
- *                 grids, sticky pins included; observes the box's outer size.
+ *                 and new rows; leaves a box that does not scroll alone; answers no scroll (v0.66.8) and moves a
+ *                 cut top row away only where a box no user has scrolled is laid out anew; finds rows in lists,
+ *                 tables and card grids, sticky pins included; observes the box's outer size.
  *                 jsdom lays nothing out: the boxes' places are set by hand. A real browser:
  *                 showcase/wholeRows.spec.ts.
  * Depends on:     vitest, jsdom
@@ -180,40 +180,7 @@ describe('watchWholeRows: when it measures again', () => {
   });
 });
 
-describe('watchWholeRows: after a scroll, and what counts as a row', () => {
-  it('moves a cut top row away when a scroll rests (`scrollend`)', () => {
-    Object.defineProperty(HTMLElement.prototype, 'onscrollend', {
-      value: null,
-      configurable: true,
-    });
-    const { box } = boxOf(rows);
-    watchWholeRows(box);
-    frame();
-    box.scrollTop = 40;
-    box.dispatchEvent(new Event('scrollend'));
-    frame();
-    expect(box.scrollTop).toBe(60);
-    box.scrollTop = 20;
-    box.dispatchEvent(new Event('scrollend'));
-    frame();
-    expect(box.scrollTop).toBe(0);
-    delete (HTMLElement.prototype as { onscrollend?: null }).onscrollend;
-  });
-
-  it('without `scrollend`, waits for a quiet moment', () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    const { box } = boxOf(rows);
-    const stop = watchWholeRows(box);
-    frame();
-    box.scrollTop = 40;
-    box.dispatchEvent(new Event('scroll'));
-    expect(frames).toHaveLength(0);
-    vi.advanceTimersByTime(200);
-    frame();
-    expect(box.scrollTop).toBe(60);
-    stop();
-  });
-
+describe('watchWholeRows: what counts as a row', () => {
   it('finds cards, headings and a sticky head in any layout', () => {
     const { box, cut } = boxOf([20, 30, 30, 30], (i) =>
       i === 0 ? '<li style="position: sticky; top: 0px"></li>' : '<li><div><p></p></div></li>',
@@ -312,17 +279,17 @@ describe('watchWholeRows: scale, frames and movement', () => {
     expect(cut()).toBe(10);
   });
 
-  it('runs one pass a frame, and keeps the direction where a scroll ends where it began', () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  it('runs one pass a frame, whatever called for it', () => {
     const { box } = boxOf(rows);
     watchWholeRows(box);
     for (const deliver of resized) deliver([]);
+    for (const deliver of resized) deliver([]);
     expect(frames).toHaveLength(1);
     frame();
+    // A scroll that has ended calls for none.
     box.dispatchEvent(new Event('scroll'));
-    vi.advanceTimersByTime(200);
-    frame();
-    expect(box.scrollTop).toBe(0);
+    box.dispatchEvent(new Event('scrollend'));
+    expect(frames).toHaveLength(0);
   });
 
   it('plans a row that is still moving where it will rest', () => {

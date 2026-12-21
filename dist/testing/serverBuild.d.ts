@@ -4,7 +4,7 @@ interface ServerBuild {
     readonly commit: string;
 }
 export declare const headCommit: (repo?: string) => string;
-interface Expected extends ServerBuild {
+export interface Expected extends ServerBuild {
     readonly mayLack?: boolean;
 }
 export declare function checkServerBuild(page: Page, expected: Expected): Promise<void>;

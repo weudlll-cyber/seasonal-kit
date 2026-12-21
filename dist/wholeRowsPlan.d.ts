@@ -2,9 +2,11 @@
  * @file   src/wholeRowsPlan.ts
  * @brief  Whole rows in a scrolling box, the arithmetic: how much to cut at the foot and where to rest.
  *
- * Responsibility: `planRows(rows, room)` answers, for a box that has scrolled to `room.scrollTop`, how many px
+ * Responsibility: `planRows(rows, room, align)` answers, for a box that stands at `room.scrollTop`, how many px
  *                 more than its strip its bottom border takes (`cut`) and the scroll position whose top edge
- *                 cuts no row (`scrollTop`). A cut line is good where no row lies across it, so rows of one
+ *                 cuts no row (`scrollTop`: the nearest row start, v0.66.8; the box's own where `align` is
+ *                 off, for a box a user has scrolled). A cut larger than half the view is none (a band, not a
+ *                 cut row, v0.66.8). A cut line is good where no row lies across it, so rows of one
  *                 height, rows of mixed height and grids of cards need no case of their own. A heading is
  *                 never the last thing shown, and only a row that shows whole ends the view. Where the
  *                 position would show none but a heading with a card too high to follow it, the box
@@ -16,7 +18,7 @@
  * Used by:        ./wholeRows
  * Source:         seasonal-bingo-royale apps/web/src/components/useWholeRows.ts at b1e3c7e (branch
  *                 fix/kit-0.57.1): the same rule (the last whole row, no heading last), generalised to any
- *                 layout and to the top edge after a scroll (K173).
+ *                 layout and to the top edge (K173).
  */
 export interface Row {
     readonly top: number;
@@ -30,11 +32,10 @@ export interface Room {
     readonly pinTop: number;
     readonly pinBottom: number;
     readonly contentEnd: number;
-    readonly downward: boolean;
 }
 export interface Plan {
     readonly cut: number;
     readonly scrollTop: number;
 }
 export declare function rowsPast<R extends Row>(rows: readonly R[], room: Room, cut: number): readonly R[];
-export declare function planRows(rows: readonly Row[], room: Room): Plan;
+export declare function planRows(rows: readonly Row[], room: Room, align?: boolean): Plan;

@@ -29,7 +29,6 @@ const room = (rows: readonly Row[], over: Partial<Room>): Room => ({
   pinTop: 0,
   pinBottom: 0,
   contentEnd: end(rows),
-  downward: true,
   ...over,
 });
 
@@ -76,13 +75,21 @@ describe('the foot of a list', () => {
   });
 });
 
-describe('after a scroll', () => {
+describe('where a list is laid out with its top cut', () => {
   const rows = stack(Array.from({ length: 20 }, () => 30));
 
-  it('moves a cut top row away in the scroll’s direction', () => {
-    expect(planRows(rows, room(rows, { scrollTop: 40 })).scrollTop).toBe(60);
-    expect(planRows(rows, room(rows, { scrollTop: 40, downward: false })).scrollTop).toBe(30);
+  it('moves a cut top row to the nearest row start, to the next where both are as far', () => {
+    expect(planRows(rows, room(rows, { scrollTop: 40 })).scrollTop).toBe(30);
+    expect(planRows(rows, room(rows, { scrollTop: 50 })).scrollTop).toBe(60);
+    expect(planRows(rows, room(rows, { scrollTop: 45 })).scrollTop).toBe(60);
     expect(whole(rows, room(rows, { scrollTop: 40 }))).toBe(true);
+  });
+
+  it('leaves the position alone where it may not align (a list a user has scrolled)', () => {
+    const at = room(rows, { scrollTop: 40 });
+    expect(planRows(rows, at, false).scrollTop).toBe(40);
+    // The foot is still cut to the last whole row of that position.
+    expect(planRows(rows, at, false).cut).toBe(planRows(rows, { ...at, scrollTop: 40 }, false).cut);
   });
 
   it('leaves a whole top row where it is', () => {
@@ -106,12 +113,10 @@ describe('after a scroll', () => {
 describe('where a box rests', () => {
   const rows = stack(Array.from({ length: 20 }, () => 30));
 
-  it('scrolls past a heading whose card is too high to follow it, either way', () => {
+  it('scrolls past a heading whose card is too high to follow it', () => {
     // A heading of 20, a card of 57 that fits the view of 68 alone, a second card.
     const cards = stack([30, 20, 57, 57], [1]);
     expect(planRows(cards, room(cards, { height: 68, scrollTop: 30 })).scrollTop).toBe(50);
-    const up = room(cards, { height: 68, scrollTop: 30, downward: false });
-    expect(planRows(cards, up).scrollTop).toBe(0);
   });
 
   it('never cuts down to the end of a row that is half out at the top', () => {
@@ -123,15 +128,14 @@ describe('where a box rests', () => {
     });
   });
 
-  it('takes the other way where no row starts in the scroll’s own direction', () => {
+  it('takes the only row start that shows a whole row, before or after', () => {
     const four = stack([30, 30, 30, 30]);
-    // Scrolled into the last row going down: the row above is the only place to rest.
+    // Scrolled into the last row: the row above is the only place to rest.
     const last = room(four, { height: 40, scrollTop: 100, contentEnd: 140 });
     expect(planRows(four, last).scrollTop).toBe(90);
-    // Going up from the heading at the top, with nothing above it that shows a whole row.
+    // In the heading at the top, with nothing above it that shows a whole row.
     const under = stack([20, 57, 30], [0]);
-    const up = room(under, { height: 40, scrollTop: 10, downward: false });
-    expect(planRows(under, up).scrollTop).toBe(77);
+    expect(planRows(under, room(under, { height: 40, scrollTop: 10 })).scrollTop).toBe(77);
   });
 
   it('stays where no position would show a whole row', () => {
@@ -147,6 +151,29 @@ describe('where a box rests', () => {
   });
 });
 
+describe('no cut larger than half of the view (v0.66.8)', () => {
+  // Bingo's lobby at 1280 x 630: two cards of 115.6 and 177.9 px, 8 px apart, in a view of 299 px.
+  const lobby = [
+    { top: 0, bottom: 115.6, head: false },
+    { top: 123.6, bottom: 301.5, head: false },
+  ];
+  const view = { scrollTop: 0, height: 299, pinTop: 0, pinBottom: 0, contentEnd: 301.5 };
+
+  it('leaves the second card 2.5 px short instead of blanking 183 px under the first', () => {
+    expect(planRows(lobby, view).cut).toBe(0);
+  });
+
+  it('still cuts where the band is half of the view or less', () => {
+    const rows = stack([30, 30, 30, 30, 30]);
+    expect(planRows(rows, room(rows, { height: 100 })).cut).toBe(10);
+    // 50 of 100 px: the limit; 51: a band.
+    const tall = stack([50, 100]);
+    expect(planRows(tall, room(tall, { height: 100 })).cut).toBe(50);
+    const wide = stack([49, 100]);
+    expect(planRows(wide, room(wide, { height: 100 })).cut).toBe(0);
+  });
+});
+
 describe('a row too high to be shown whole or left out (v0.64.4)', () => {
   const room = {
     scrollTop: 0,
@@ -154,7 +181,6 @@ describe('a row too high to be shown whole or left out (v0.64.4)', () => {
     pinTop: 0,
     pinBottom: 0,
     contentEnd: 800,
-    downward: true,
   };
   const head = { top: 0, bottom: 100, head: false };
 
@@ -164,10 +190,10 @@ describe('a row too high to be shown whole or left out (v0.64.4)', () => {
   });
 
   it('is cut away where it is a list row or a small block', () => {
-    expect(planRows([head, { top: 200, bottom: 400, head: false }], room).cut).toBe(200);
-    expect(planRows([head, { top: 200, bottom: 340, head: false, block: true }], room).cut).toBe(
-      200,
-    );
+    const first = { top: 100, bottom: 250, head: false };
+    expect(planRows([head, first, { top: 260, bottom: 460, head: false }], room).cut).toBe(50);
+    const block = { top: 260, bottom: 400, head: false, block: true };
+    expect(planRows([head, first, block], room).cut).toBe(50);
   });
 
   it('names the rows a cut takes away', () => {

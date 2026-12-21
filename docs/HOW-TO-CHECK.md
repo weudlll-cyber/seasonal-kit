@@ -594,6 +594,19 @@ probe's scale (`console.log` in the installed `probe`) says how many a refit nee
   every 160 to 330 ms (the pinned copy's `data-sk-own-shown` on and off), and the fit read whichever phase it caught.
   `src/fitStart.test.ts` has the write-sequence comparison (a refit writes what a load of the same screen writes),
   `src/leastPin.test.ts` the copy shown and hidden.
+- **A part that is cut although the fit says it fits** is found by a DOM dump at the reading: for each fixed part,
+  its bottom, and for every ancestor up to the fit's box its `overflow-y`, client bottom and `scrollTop`. The cause
+  was an ancestor between the part and the box that scrolls by design and ends lower than the box
+  (`src/fitClip.ts`). A spill search by `scrollHeight` of the root saw nothing, because the parts are the panels and
+  not their column: look at the ancestors of the marked parts first.
+- **Same content on two kits, never random.** The review screens' rosters vary with bot timing and with whether a
+  second page joins. Run one game per run (six screens in one run hit Playwright's 30 minute limit), run
+  `next-round` alone for the small roster, and accept a pair only where the main root's reading at scale 1 is equal
+  in both kits' logs (about 1 px). A modified kit copy gets its own version (`0.66.7-clip1`): pnpm caches a `file:`
+  tarball by name and version, and an edit under the same version never reaches the page. The tool edits
+  `pnpm-workspace.yaml`, `package.json` and the lockfile in the clone: `git checkout --` them before every run.
+  Cases' review tool needs `--screens all` (or names), `--kit <folder> --scratch`; Bomb Defusal's screens cannot be
+  seen by the tool ("a bot ended the round before it was seen") on either kit.
 
 ## Found while building v0.66.5 (2026-12-18)
 

@@ -46,6 +46,9 @@
  *                 (`free`): its width and the ceiling decide (Cases' phone stage stood at the floor).
  *                 Since v0.66.3 a part's bottom margin is room it takes (`marginBelow`): a game's air under
  *                 its lowest panel was uncounted, and a panel taller than its rows ate it.
+ *                 Since v0.66.7 (K203, BACKLOG 179) a part that stands below a box that scrolls or clips
+ *                 between it and the fit's box counts the px as used (`clippedBy`, ./fitClip): that box is the
+ *                 part's room where it is lower than the fit's (a game's result grid 2 px lower).
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (the height, moved here
  *                 from ./fit in v0.58.0); the width is new (Bingo wish 2, 2026-12-09).
  */

@@ -46,11 +46,15 @@
  *                 (`free`): its width and the ceiling decide (Cases' phone stage stood at the floor).
  *                 Since v0.66.3 a part's bottom margin is room it takes (`marginBelow`): a game's air under
  *                 its lowest panel was uncounted, and a panel taller than its rows ate it.
+ *                 Since v0.66.7 (K203, BACKLOG 179) a part that stands below a box that scrolls or clips
+ *                 between it and the fit's box counts the px as used (`clippedBy`, ./fitClip): that box is the
+ *                 part's room where it is lower than the fit's (a game's result grid 2 px lower).
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (the height, moved here
  *                 from ./fit in v0.58.0); the width is new (Bingo wish 2, 2026-12-09).
  */
 import { heightFollowsContent, hidden, HIDDEN_OVER_PX, marginBelow, naturalBottom, naturalBottoms, paintClipped, ungrow, visuallyHidden, } from './fitParts.js';
 import { LEAST, LEAST_ASK } from './fitScroll.js';
+import { clippedBy } from './fitClip.js';
 import { stripShown } from './scrollMore.js';
 import { liftCuts } from './wholeRowsCut.js';
 // The pixel of rounding (K168): a box's size is a whole number of CSS px where its layout is a
@@ -95,13 +99,18 @@ const isFlush = (part, r, edge) => part instanceof HTMLElement && r.bottom > edg
 // Where the parts reach. Down, a part's bottom and what a clipping box in it has hidden; the flush
 // ones at their natural height, all read in one layout after the others (v0.64.1: each was a layout
 // of its own, between reads of the others).
-function reachOf(parts, edge, y) {
+function reachOf(parts, edge, y, box) {
     const flush = [];
     // The air under each part that has a box (one with none, as in a test's DOM, takes none).
     const air = new Map();
     for (const part of parts) {
         const r = part.getBoundingClientRect();
         y.low = Math.min(y.low, r.top);
+        // A box that scrolls or clips between the part and the fit's box is the part's room, where it is lower
+        // (v0.66.7, ./fitClip): what stands below it is used, as if it stood that far below the fit's box.
+        const past = clippedBy(part, r.bottom, box);
+        if (past > 0)
+            y.high = Math.max(y.high, edge + past);
         air.set(part, r.width > 0 || r.height > 0 ? marginBelow(part) : 0);
         if (isFlush(part, r, edge))
             flush.push([part, r.top]);
@@ -216,7 +225,7 @@ function reading(root, box, parts) {
     const own = box === root ? null : getComputedStyle(root);
     const tail = (parseFloat(style.paddingBottom) || 0) + after(own, 'Bottom');
     const edge = top + box.clientHeight - tail;
-    reachOf(parts, edge, y);
+    reachOf(parts, edge, y, box);
     // A root whose layout squeezes its parts under a height it is given (a grid of `auto` beside `1fr`)
     // shows them over one another and counts them as fitting: at its natural height they stack (v0.60.3).
     // A scrolling box's "More below" strip is room too: it goes once the content fits (./scrollMore).

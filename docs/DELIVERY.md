@@ -2111,9 +2111,11 @@ present; both typecheck a file that imports `ScrollBox` and `useOwnPin` under `-
 and a resize away and back now give the same scale for the same content and window; before, Mini Games' Seasonal
 Target result stood at 0.6 after a load and at 0.69 after the window had been taller and back (0.79 and 0.88 at
 1279 x 663), and its next-round screen at 0.74 and 0.84. Seasonal Target's player result at 1280 x 630 at 1.5 stays
-at the floor 0.6 on every path: that is the game's layout, see the note below.
+at the floor 0.6 on every path: that is the game's layout, see the note below. And no part stands past the box that
+holds it: Mini Games' host next-round screen at 1280 x 630 stood at 0.95 with its "Match standings" panel 1.6 px
+below the edge of its scrolling grid (the panel's corners cut off); it stands at 0.9 on every path, whole.
 
-**Three causes, each fixed where it sits** (no second search pass, no repeat until stable):
+**Four causes, each fixed where it sits** (no second search pass, no repeat until stable):
 
 - A list's least height was read with the pinned own row's copy on show or hidden, whichever the moment held (the
   copy appears and goes with the scroll box's own mark; `./leastPin` hides it while the rows are read and counts its room
@@ -2125,31 +2127,64 @@ at the floor 0.6 on every path: that is the game's layout, see the note below.
   (a part that ends flush with the box's edge is read at its natural bottom, so single scales fit alone). A refit now
   answers from memory only where the memory holds, and otherwise searches as a load does. **Cost:** a refit that no
   longer holds takes one more layout (the bound in `src/fitMemory.test.ts` is four scales, was three).
+- The reading compared the fixed parts with the fit's box only. A game's own box between them that scrolls or clips
+  (`overflow-y` other than visible) is their real room where it is lower: Mini Games' result grid scrolls by design
+  and is 2 px lower than the box, so the panel read as fitting (395.4 of 397 px) while it stood 1.6 px below the grid's
+  edge. A part that stands below such a box now counts the px as used (`src/fitClip.ts`). No game's names are read.
 
 **What a game does:** nothing. No new API, token or class.
 
 **Note for Mini Games (Seasonal Target player result, `seasonal-target-result`):** at the floor 0.6 at 1280 x 630 at 1.5
 the room is 397 px and the right column is 438.8 px: the "Next round" panel (`room-result-next`, with the players
 list at its least) is 207 px and the "Match standings" panel (`room-result-more`) is 153 px (head, first row, the
-pinned copy's room, the strip), 42 px more than the room. The host's "Next round" panel is 35 to 40 px shorter and
-fits at 0.95. The kit cannot give more: the column needs about 42 px less at the floor (a shorter players list, fewer
-lines in the panel, or a standings panel without the pinned row's room). It is the game's layout; nothing was changed there.
+pinned copy's room, the strip), 42 px more than the room (with the large roster of the review: 31 placings, 8 team
+members). The kit cannot give more: the column needs about 42 px less at the floor (a shorter players list, fewer
+lines in the panel, or a standings panel without the pinned row's room). It is the game's layout; nothing was changed
+there. Also for Mini Games: the result grid's side column has `min-height: 0`, so the "Match standings" panel's own
+minimum (133 px) is not honoured when the column is short; the fit now sees it (above), the column keeps its layout.
 
 **Checked in the real games** (HANDBOOK "Checking a release in the real games"; scratch clones, this build against
 v0.66.6, the owner's three windows, every picture looked at full size, none written to):
 
-- Checked in Mini Games at `fix/kit-0665` 71a08485: Guess the Number, Safecracker, Seasonal Target and Bomb Defusal,
-  their waiting, round, result, next-round and match-over screens (Bomb Defusal: result and next round); the three-path
-  probe (load, two reloads, 90 px taller and back) on Seasonal Target's result and next round at 1280 x 630 and
-  1279 x 663: the same scale on every path (0.6 / 0.79 and 0.65 / 0.84), where v0.66.6 gave different ones. Guess the
-  Number's result at 1279 x 663 stands at 0.89 where it stood at 0.83 and its placings list scrolls behind its strip:
-  the largest scale that fits. Scales of every other screen unchanged (Safecracker's spectator result at 1279 x 663 was caught in another state by
-  the two runs, a round and its result, so it has no comparison). No fault.
+**Screens whose scale changed against v0.66.6** (same content on both kits: the main root's reading at scale 1 equal
+within 1 px; Mini Games' Seasonal Target at 1280 x 630 and 1279 x 663 at 1.5, small roster = the host's next round
+with one standings row, large roster = 31 placings; the paths are load / back after +90 px of height / reload):
+
+| Screen                                         | Window     | v0.66.6 (load / back / reload) | v0.66.7 (every path) |                     |
+| ---------------------------------------------- | ---------- | ------------------------------ | -------------------- | ------------------- |
+| Seasonal Target, host next round, small roster | 1280 x 630 | 0.8 / 0.9 / 0.8                | 0.9                  | higher              |
+| Seasonal Target, host next round, small roster | 1279 x 663 | 1.05 on all                    | 1.05                 | same                |
+| Seasonal Target, next round, large roster      | 1279 x 663 | 0.74 / 0.84 / 0.74             | 0.84                 | higher              |
+| Seasonal Target, next round, large roster      | 1280 x 630 | 0.66 on all                    | 0.65                 | **lower**           |
+| Seasonal Target, player result, large roster   | 1279 x 663 | 0.79 / 0.88 / 0.79             | 0.79                 | back path **lower** |
+| Seasonal Target, player result, large roster   | 1280 x 630 | 0.6 / 0.69 / 0.6               | 0.6                  | back path **lower** |
+| Guess the Number, result and next round        | 1279 x 663 | 0.83 / 0.89 / 0.83             | 0.89                 | higher              |
+
+Every other screen of the four games, at the three windows, stands at the same scale (Safecracker 0.74 / 0.62 / 0.6,
+Guess the Number at 1280 x 630 0.72, every phone 0.6). Proof for each lower one, with v0.66.6's own readings of the
+same content:
+
+- _Next round, large roster, 1280 x 630: 0.66 to 0.65._ The owner's decision of 2026-12-20: 1 px of the copy's room,
+  which the reading now counts. Both pictures are whole; nothing was cut at 0.66, nothing is cut at 0.65.
+- _Player result at 1279 x 663, back path 0.88 to 0.79._ v0.66.6 read 434.8 px used of 430 at 0.85 and 444.4 at 0.92:
+  0.88 stood about 8 px over its room, and was kept only by the memory path (the bug of this release). The picture at
+  0.79 is whole.
+- _Player result at 1280 x 630, back path 0.69 to 0.6._ v0.66.6 read 451.8 px used of 397 at 0.61 and 462.5 at 0.76:
+  0.69 stood about 55 px over. The earlier picture at 0.69 showed "Match standings" cut at the stage's bottom; the
+  one at 0.6 is whole (the column is still 42 px over its room at the floor: the note above).
+
+- Checked in Mini Games at `fix/kit-0665` 71a08485 (the branch's tip c3079024 differs only in docs and
+  `e2e/review.spec.ts`; the app is the same): Guess the Number, Safecracker and Seasonal Target, their result and
+  next-round screens at the three windows, every picture looked at full size, and the three-path probe on Seasonal
+  Target, Guess the Number and Safecracker. Bomb Defusal's screens cannot be shown by the review tool (a bot ends the
+  round before they are seen, on either kit): no picture, and no scale was compared. No fault.
 - Checked in Bingo at `fix/owner-answers-2026-12-15` 2a36a9d: lobby, waiting room, player round, host, spectator, between
-  rounds, cut card, phone standings and the three results: 13 of 31 pictures byte-identical, 18 differ only by the
-  drawn card numbers and the draw count, no layout change. No fault.
-- Checked in Cases at `fix/sc-n67` 0048e80: registration (organiser, player), start live, stage (player, organiser)
-  and result: the layouts as in v0.66.6 (the differences are avatars, times and the drawn winners). No fault.
+  rounds, cut card, phone standings and the three results: 13 of 31 pictures byte-identical, 18 differ only inside
+  small boxes (the card numbers and the draw count; one between-rounds picture caught another carousel slide);
+  every picture looked at or boxed by its differing pixels, no layout change. No fault.
+- Checked in Cases at `fix/sc-n67` 0048e80: all 18 screens at the three windows on both kits, and with one seed
+  (`--seed fixed1`) the screens that differ most (ceremony end, stage, owner player, opened player, result): the same
+  layout; what differs is the case colours and avatars the game draws at random. No fault.
 - Checked in the website (`seasonal-entertainment`) at `master` 02c1ab0: a search for the fit, `useLeastRows`,
   `leastRows` and the pinned own row finds nothing, so it has no picture.
 

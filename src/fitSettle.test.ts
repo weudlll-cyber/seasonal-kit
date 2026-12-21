@@ -15,8 +15,7 @@
  *                 - `watchFit` on a box whose size changes after every fitting fits at most three more
  *                   times in a row, and again at once for a reason from outside (the root font, a later
  *                   notification).
- *                 The fixed screens of ./fit.test.ts, ./fitEdges.test.ts and ./fitGuarantee.test.ts
- *                 carry the rest.
+ *                 The fixed screens of ./fit.test.ts, ./fitEdges.test.ts, ./fitGuarantee.test.ts carry the rest.
  * Depends on:     vitest, jsdom
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -299,8 +298,7 @@ describe('a look that began at the last scale ends where a fresh one would (v0.6
   it('searches again as a new screen where the last scale led to a screen that does not fit', () => {
     const s = screenOf(500, 0, 330);
     expect(settle(s.root, s.box, FLOOR, CEILING)).toBeLessThan(0.7);
-    // The screen changes (a result for a round): small at the scales above 0.8, large below them, so a
-    // search that goes down from the last scale finds nothing, and one that starts at 1 finds it.
+    // Small above 0.8, large below: a search down from the last scale finds nothing, one from 1 does.
     const taken = (at: number): number => (at < 0.8 ? 900 : 200 * at);
     s.part.getBoundingClientRect = () =>
       new DOMRect(0, 0, 100, taken(parseFloat(s.root.style.getPropertyValue('--fit')) || 1));
@@ -311,18 +309,20 @@ describe('a look that began at the last scale ends where a fresh one would (v0.6
 });
 
 describe('a look that finds the same scale changes nothing a watcher could see (v0.64.1)', () => {
-  it('writes data-sk-fit-scale only when its value differs', () => {
+  it('writes data-sk-fit-scale only when its value differs', async () => {
     const s = screenOf(500, 0, 400);
     const changes: string[] = [];
     new MutationObserver((list) => {
-      for (const m of list) changes.push(m.attributeName ?? '');
+      changes.push(...list.map((m) => m.attributeName ?? ''));
     }).observe(s.root, { attributes: true, attributeFilter: ['data-sk-fit-scale'] });
     const first = settle(s.root, s.box, FLOOR, CEILING);
-    const again = settle(s.root, s.box, FLOOR, CEILING);
-    return Promise.resolve().then(() => {
-      expect(again).toBe(first);
-      expect(changes).toHaveLength(1);
-    });
+    await Promise.resolve();
+    // The first fitting marks the root before it measures (v0.66.7), then writes its result.
+    const count = changes.length;
+    expect(count).toBeLessThanOrEqual(2);
+    expect(settle(s.root, s.box, FLOOR, CEILING)).toBe(first);
+    await Promise.resolve();
+    expect(changes).toHaveLength(count);
   });
 });
 

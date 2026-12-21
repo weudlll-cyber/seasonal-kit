@@ -7,6 +7,25 @@ applies it.
 
 ## [Unreleased]
 
+## [0.66.7] - 2026-12-19
+
+Finding of Mini Games: a screen's fit depended on how it was reached (K203, docs/DELIVERY.md "v0.66.7 for the games").
+
+### Fixed
+
+- A list's least height no longer depends on whether the pinned own row's copy is on show at the moment of reading
+  (`src/leastPin.ts`): the copy is hidden while the rows are read and its room is counted once, where the own row lies
+  past the counted lines. Before, the standings list flipped between two heights every few hundred milliseconds and
+  the fit read whichever it caught.
+- A screen's first fitting reads the fitted text sizes as every later one does: the root is marked before the first
+  reading (`src/fitSettle.ts`), not at its end.
+- A refit starts from the remembered scale only where that scale still holds; otherwise it searches as a load of the
+  screen would (`src/fitSettle.ts`, `fromOne`). A refit that no longer holds costs one more layout.
+- A fixed part that stands below a box that scrolls or clips between it and the fit's box is read as using the px
+  (`src/fitClip.ts`, `clippedBy`): that box is the part's room where it is lower than the fit's. Mini Games' result
+  grid scrolls by design and is 2 px lower than the box; its "Match standings" panel ended 1.6 px below the grid's edge,
+  lost its corners and was read as fitting (seasonal-target-next-round at 1280 x 630: 0.95 where 0.9 fits).
+
 ## [0.66.6] - 2026-12-18
 
 Finding of Bingo (the accent bar missing on the pinned own row since v0.66.3), K202 (docs/DELIVERY.md "v0.66.6 for

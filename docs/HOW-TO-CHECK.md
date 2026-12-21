@@ -567,6 +567,47 @@ baseline with `settle` returning early in the installed `dist/fitSettle.js` show
 refit. A time under `ungrow` or `hidden` is mostly the restyle before them: they read first. The log of each
 probe's scale (`console.log` in the installed `probe`) says how many a refit needs.
 
+## Found while building v0.66.7 (2026-12-19)
+
+- **Mini Games' review tool, `--port`** (`pnpm review:pictures --port <p>`): up to Mini Games' `53d81ea9` and `71a08485`
+  on `fix/kit-0665` the flag reached the browser but not the server, which kept its own port. Before those commits run
+  it as `env SMG_PREVIEW_PORT=<p> pnpm review:pictures --port <p> …`; on them `--port` alone is enough.
+- **Mini Games from a scratch clone, whole recipe.** (1) A Docker PostgreSQL on a free port with the credentials of
+  its `ops/.env.dev.example` (`smg` / `change-me-dev-only`), named for the scratch (`sk-scratch-pg-smg`): the review's
+  teardown reads that file, so without this it reaches the owner's dev database on 5510. (2) In the clone only:
+  `SMG_DEV_POSTGRES_PORT` in `.env.dev.example` to that port and `startDevPostgres();` in
+  `apps/server/tools/previewWebsite.ts` emptied. (3) `env DATABASE_URL=postgres://smg:change-me-dev-only@127.0.0.1:<port>/smg`
+  before `pnpm`. (4) `git checkout pnpm-workspace.yaml pnpm-lock.yaml` before every `--kit <tarball>` run (the second
+  run fails with a duplicate `@seasonal/kit` key otherwise), and a new folder for each build's tarball. (5) `--screens all`
+  stops on a review-tool flake ("a bot ended the round before it was seen", Bomb Defusal) with the pictures of the games
+  before it kept: name the screens that matter.
+- **Finding a fit that depends on the way to it.** Log `used` and `room` per probe in `fitSettle`'s `probe`, by
+  patching `dist/` inside the unpacked tarball and repacking it into a new folder (a patch in the installed
+  `node_modules` is undone by the next install). Compare three states at one window: a fresh load, a refit (two
+  reloads), and a resize away and back (+90 px of height and back). Inside `settle`, a grid sweep of `used` over the
+  scale, started by `document.dispatchEvent(new Event('sk-refit'))`, gives `used(s)` per state: where the sweeps agree
+  and the scales differ, the search's start is the cause, not the measure. A sweep after a second `sk-refit` at a
+  window 2 px lower changes the room and hides flush effects: keep the room. Snapshot the inline styles and `data-sk-*`
+  of the parts per state and compare them. The content of the review screens varies between some runs: compare
+  only within a run.
+- **A flipping measure is found by logging it over time**, not by a single read: the standings' least height flipped
+  every 160 to 330 ms (the pinned copy's `data-sk-own-shown` on and off), and the fit read whichever phase it caught.
+  `src/fitStart.test.ts` has the write-sequence comparison (a refit writes what a load of the same screen writes),
+  `src/leastPin.test.ts` the copy shown and hidden.
+- **A part that is cut although the fit says it fits** is found by a DOM dump at the reading: for each fixed part,
+  its bottom, and for every ancestor up to the fit's box its `overflow-y`, client bottom and `scrollTop`. The cause
+  was an ancestor between the part and the box that scrolls by design and ends lower than the box
+  (`src/fitClip.ts`). A spill search by `scrollHeight` of the root saw nothing, because the parts are the panels and
+  not their column: look at the ancestors of the marked parts first.
+- **Same content on two kits, never random.** The review screens' rosters vary with bot timing and with whether a
+  second page joins. Run one game per run (six screens in one run hit Playwright's 30 minute limit), run
+  `next-round` alone for the small roster, and accept a pair only where the main root's reading at scale 1 is equal
+  in both kits' logs (about 1 px). A modified kit copy gets its own version (`0.66.7-clip1`): pnpm caches a `file:`
+  tarball by name and version, and an edit under the same version never reaches the page. The tool edits
+  `pnpm-workspace.yaml`, `package.json` and the lockfile in the clone: `git checkout --` them before every run.
+  Cases' review tool needs `--screens all` (or names), `--kit <folder> --scratch`; Bomb Defusal's screens cannot be
+  seen by the tool ("a bot ended the round before it was seen") on either kit.
+
 ## Found while building v0.66.5 (2026-12-18)
 
 - **A one-pixel leak at a fractional display scale is found by a picture taken twice.** Take the box with its rows

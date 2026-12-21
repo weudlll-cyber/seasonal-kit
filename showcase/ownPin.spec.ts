@@ -177,6 +177,36 @@ async function rowsShowAtEdge(page: Page, id: 'ranks' | 'list', fraction: number
   return differing;
 }
 
+// A list's least height does not depend on whether the copy shows at the moment it is read (v0.66.7, K203): it stood
+// at two heights, one with the copy on show and the rows pushed down by it, and the fit read whichever it caught.
+test('a list’s least height is the same with the copy on show and without (v0.66.7)', async ({
+  page,
+}) => {
+  await page.goto('/?theme=light&screen=own-pin');
+  await settled(page);
+  const list = page.locator('#list');
+  const size = page.viewportSize() as { width: number; height: number };
+  const least = async (top: number, wide: number) => {
+    // The own row's place (row 15) or the head: the copy is on show at the head, away at the row.
+    await list.evaluate((box, to) => {
+      const own = box.querySelector<HTMLElement>('li[data-sk-own]') as HTMLElement;
+      box.scrollTop = to < 0 ? own.offsetTop - 60 : to;
+    }, top);
+    // A resize makes the list measure again, in the next frame.
+    await page.setViewportSize({ width: size.width + wide, height: size.height });
+    await page.waitForTimeout(400);
+    return list.evaluate((box) => ({
+      min: Math.round(parseFloat(getComputedStyle(box).minHeight)),
+      copy: box.querySelector('[data-sk-own-pin]')?.hasAttribute('data-sk-own-shown') ?? false,
+    }));
+  };
+  const withCopy = await least(0, 1);
+  const without = await least(-1, 2);
+  expect([withCopy.copy, without.copy]).toEqual([true, false]);
+  expect(withCopy.min).toBeGreaterThan(0);
+  expect(without.min).toBe(withCopy.min);
+});
+
 test.describe('at a display scale of 1.5 (v0.66.3, v0.66.5)', () => {
   test.use({ viewport: { width: 1279, height: 663 }, deviceScaleFactor: SCALE });
 

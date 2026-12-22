@@ -54,11 +54,15 @@ function foldCut(box) {
     const style = getComputedStyle(box);
     const top = outer.top + (Number.parseFloat(style.borderTopWidth) || 0);
     const foot = outer.bottom - (Number.parseFloat(style.borderBottomWidth) || 0);
+    // What the sign covers is cut as well: the fold is judged at the sign's top, and a part it moves
+    // waits below the box's own foot, so the sign stands in the empty room above it (v0.67.0).
+    const sign = foot - (Number.parseFloat(style.getPropertyValue('--sk-scroll-fade-height')) || 0);
     const spans = [...box.querySelectorAll(HEADING)].map((heading) => spanOf(box, heading));
-    let fold = foot;
+    let fold = sign;
     // From the last part up: a fold moved above one part may cut the one before.
     for (const span of spans.reverse()) {
-        if (span.top >= fold - 0.5 || span.bottom <= fold + 0.5)
+        // A part that starts in the sign's own room is under it, and moves as well; one below the foot is not seen.
+        if (span.top >= (fold === sign ? foot : fold) - 0.5 || span.bottom <= fold + 0.5)
             continue;
         // A heading that the foot shows whole stays where it stands, its first row partly under the strip: no
         // blank band (v0.66.10, owner decision of 2026-12-22; Cases' rows are 90 px high, so a band of 20 to 53 px
@@ -66,10 +70,10 @@ function foldCut(box) {
         // fold with its row, and under `bandFits`.
         if (span.head <= fold + 0.5)
             continue;
-        if (span.top > top && bandFits(foot - span.top, span.bottom - span.top, foot - top))
+        if (span.top > top && bandFits(Math.max(0, sign - span.top), span.bottom - span.top, sign - top))
             fold = span.top;
     }
-    return foot - fold;
+    return fold === sign ? 0 : foot - fold;
 }
 const px = (value) => Number.parseFloat(value) || 0;
 // Whether a part draws a foot of its own: a border, a background or a shadow.

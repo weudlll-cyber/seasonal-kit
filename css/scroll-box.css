@@ -47,6 +47,8 @@
 :where(.sk-scroll-box) {
   /* The fold's border (src/foldHeadings.ts) counts in the box's own height. */
   box-sizing: border-box;
+  /* No border, but one with a style, so the fold can give it a width (a border with no style has none). */
+  border-bottom: 0 solid transparent;
   /* What the keyboard scrolls to stops above the sign. */
   scroll-padding-bottom: var(--sk-scroll-fade-height);
 }

@@ -79,12 +79,16 @@ test('a table’s copy, a row of it, stands below the pinned head (v0.66.2)', as
   const copy = box.locator('[data-sk-own-pin]');
   await expect(copy).toBeVisible();
   await box.evaluate((el) => (el.scrollTop = 200));
-  const under = await box.evaluate((el) => {
-    const head = el.querySelector('thead')?.getBoundingClientRect();
-    const pin = el.querySelector('[data-sk-own-pin]')?.getBoundingClientRect();
-    return (pin?.top ?? 0) - (head?.bottom ?? 0);
-  });
-  expect(Math.abs(under)).toBeLessThanOrEqual(1);
+  // The copy follows the scroll in its own time (a frame or two on a busy machine): poll, do not read once.
+  await expect
+    .poll(() =>
+      box.evaluate((el) => {
+        const head = el.querySelector('thead')?.getBoundingClientRect();
+        const pin = el.querySelector('[data-sk-own-pin]')?.getBoundingClientRect();
+        return Math.abs((pin?.top ?? 0) - (head?.bottom ?? 0)) <= 1;
+      }),
+    )
+    .toBe(true);
   // The row in its place: the copy goes.
   await box.evaluate((el) => {
     const own = el.querySelector<HTMLElement>('tr[data-sk-own]') as HTMLElement;

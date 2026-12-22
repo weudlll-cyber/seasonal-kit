@@ -241,6 +241,33 @@ describe('watchFold after new content', () => {
   });
 });
 
+describe('watchFold at the sign (v0.67.0)', () => {
+  it('moves a part the sign would cover below the fold, the sign standing in the room above it', () => {
+    // Foot 200, the sign 22 px high from 178: a heading at 170 to 200 is covered by it; the part starts at 170.
+    const box = boxOf(170, 230);
+    box.style.setProperty('--sk-scroll-fade-height', '22px');
+    const stop = watchFold(box);
+    // The box ends at the part: 220 - 170 = 50 px of room, the 20 px border it had included.
+    expect(box.style.borderBottomWidth).toBe('50px');
+    stop();
+  });
+});
+
+describe('watchFold at a part that starts under the sign (v0.67.0)', () => {
+  it('moves it as well, and leaves one that starts below the foot', () => {
+    // Foot 200, the sign from 178: a part starting at 190 is seen, but under the sign.
+    const box = boxOf(190, 260);
+    box.style.setProperty('--sk-scroll-fade-height', '22px');
+    const stop = watchFold(box);
+    expect(box.style.borderBottomWidth).toBe('30px');
+    stop();
+    const out = boxOf(205, 260);
+    out.style.setProperty('--sk-scroll-fade-height', '22px');
+    watchFold(out)();
+    expect(out.style.borderBottomWidth).toBe('20px');
+  });
+});
+
 describe('watchFold after a refit', () => {
   it('looks again when the screen was fitted anew', () => {
     const box = boxOf(180, 230);

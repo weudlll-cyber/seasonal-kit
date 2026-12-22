@@ -45,7 +45,7 @@ afterEach(() => {
 // beside the box. `at` says what lies at a point.
 function page(strip: number, at: (box: Element) => Element[] = () => []): Element {
   document.body.innerHTML =
-    `<div id="box" data-sk-scrolls="true" data-box="0 0 100 100" style="border-bottom: ${String(strip)}px solid transparent">` +
+    `<div id="box" data-sk-scrolls="true" data-box="0 0 100 100" style="--sk-scroll-fade-height: ${String(strip)}px">` +
     '<p id="flow" data-box="0 80 100 20">row</p>' +
     '<p id="row" data-box="0 80 100 20" style="position: absolute"><b id="name">Anna</b></p>' +
     '<p id="above" data-box="0 0 100 20" style="position: absolute">badge</p></div>' +
@@ -152,7 +152,7 @@ const words = (
   wrap = '',
   blockStyle: Partial<CSSStyleDeclaration> = {},
 ): void => {
-  document.body.innerHTML = `<div id="wrap" data-box="0 0 100 80" style="${wrap}"><div id="box" data-sk-more="true" data-box="0 0 100 100" style="border-bottom: 30px solid transparent"></div></div>`;
+  document.body.innerHTML = `<div id="wrap" data-box="0 0 100 80" style="${wrap}"><div id="box" data-sk-more="true" data-box="0 0 100 100" style="--sk-scroll-fade-height: 30px"></div></div>`;
   Object.defineProperty(document.documentElement, 'clientHeight', {
     value: 600,
     configurable: true,

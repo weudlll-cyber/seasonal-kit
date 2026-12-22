@@ -28,6 +28,7 @@ export const FIT_MODULES = [
   'dist/scrollStrip.js',
   'dist/scrollLimit.js',
   'dist/scrollMore.js',
+  'dist/fitInner.js',
   'dist/fitScroll.js',
   'dist/fitPage.js',
   'dist/viewMarks.js',

@@ -889,6 +889,8 @@ column flex), a box as high as it stands is not limited, has no strip and no sig
 (`showcase/stripHold.spec.ts`). Nothing moves after the user scrolls (K204) is untouched: the probe puts the position
 back.
 
+A screen that is still over at its floor is never cut flat. The fit marks it `data-sk-fit="scroll"` and its box scrolls with the sign; where a scroller of the game's own lies between the parts and the box (`overflow: auto` on a grid: Mini Games' `.round-result`), it takes the overflow itself, so the kit gives every such scroller inside the box (more content than height) the strip and the sign while the screen is over (`src/fitInner.ts`). Scrolled to the end, every panel's bottom edge stands whole above the strip. What a game does: nothing; where the screen is over at the floor by a few dozen px (Seasonal Target's right column at 0.60), the column is the game's to shorten.
+
 ### A part that gives way first (since v0.66.11, K207)
 
 A game marks a fitted part `data-sk-gives-way` (owner decision of 2026-12-22). Where the screen does not fit at

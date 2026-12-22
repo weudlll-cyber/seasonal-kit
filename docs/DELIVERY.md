@@ -2432,6 +2432,7 @@ tarball, with `ignore-scripts`, with pnpm and with npm (React 19.3.1, Vite 8.4.2
 - Bingo's result_player at 1280 x 630: nine whole rows, then the pinned own row; row #10 is no longer half over it
   (v0.66.9 and v0.66.10 had it; v0.66.8 did not).
 - Bingo's "My matches" rows keep their 24 px where they stood 67 px high (v0.66.8 too).
+- A screen that is still over at its floor is never cut flat: Seasonal Target's result at 1280 x 630 at 0.60 had its "Match standings" panel cut 17.6 px at the foot of the game's scroller with no sign; it now scrolls with "More below" and ends with every panel's bottom edge whole above the strip.
 - Where the strip would cut a heading in half, the heading moves below the fold with its row and a band smaller than
   the heading is accepted (owner decision of 2026-12-22, written down in DECISIONS K207; the rule itself is v0.66.10's).
 - New: a part marked `data-sk-gives-way` is dropped before anything is scaled below 1.
@@ -2457,8 +2458,12 @@ that gives way first".
   uncut; above a pinned row it is cut within half the view.
 - The stretched rows: `spread` in `src/wholeRowsRoom.ts` filled the room under the last whole row; it is gone.
 
-**What a game does:** nothing. Optional: mark a part `data-sk-gives-way`. Bingo may mark the lines of a match card
-`data-sk-row` (BACKLOG 195, below).
+**What each game does** (owner answers of 2026-12-22):
+
+- Bingo: marks the lines of a lobby match card `data-sk-row`, so the plan cuts between a card's lines (BACKLOG 195; the kit's band rule stays).
+- Mini Games: shortens the right column of Seasonal Target's player result (about 42 px too tall at the floor, 0.60 at 1280 x 630); puts the Mind Games log column into the fitted root (BACKLOG 191); may mark the Mind Games winners' board `data-sk-gives-way`.
+- Cases: nothing; looks at its own account delete-question at 390 x 844 (a strip in some runs, a 10 px overrun in others, on v0.66.10 too).
+- The website: nothing.
 
 **Checked in the real games** (HANDBOOK "Checking a release in the real games"; scratch clones, this build against
 v0.66.10 and v0.66.8, the owner's three windows, light theme, pictures looked at full size, none written to):
@@ -2485,6 +2490,23 @@ v0.66.10 and v0.66.8, the owner's three windows, light theme, pictures looked at
   delete-question at 390 x 844 flips between a strip and a 10 px overrun from run to run on v0.66.10 and this build.
 - Checked in the website (`seasonal-entertainment`) at `master`: it uses none of the fit or scroll box parts, so it has
   no picture.
+
+**The floor fix, checked on the screens that can reach the floor** (this build; the owner's three windows; pictures at
+full size, top and end state):
+
+- Mini Games: Seasonal Target's result at 1280 x 630 (0.60, four runs; the state comes with the standings' tie order):
+  the screen scrolls 40 px in a 373 px scroller with "More below"; at the end the "Match standings" panel's bottom
+  edge stands whole above the strip (444.95 against an inner edge of 445.4), the sign gone. At 1279 x 663 the screen is
+  0.74 and fits, no strip. All 87 screens x windows: fit scales equal to the build before, but Seasonal Target's
+  tie-order flip, Safecracker's scratch content (the same on v0.66.10 in the same session) and Mind Games' 0.01.
+  Safecracker's result at 390 x 844 (0.6): "More below", the page goes on.
+- Cases: 141 light pictures, fit scales equal to the build before; every picture with a root at 0.6 (start
+  registration-30-full at both desktop windows, player-registration-yours, stage organiser-opening at 390 x 844):
+  every scroller's last child whole above its strip at the end (gap 0 to +33 px, one 0.6 px), the sign gone, except
+  "All shows" at 1280 x 630, where its own list goes on and the sign stays, as it should. Nothing cut flat; the
+  stage's spotlight and shadow shapes are cut by the scroller (decoration, not content).
+- Bingo: no screen reaches the floor (the lowest scale is 0.88), so no new picture; the build's other changes were
+  checked above.
 
 **Not touched:** the flush-bottom reading in `src/fitMeasure.ts` (BACKLOG 179); the docked column the fit does not read
 (BACKLOG 191); TypeScript 7 (OPEN 148).

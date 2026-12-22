@@ -33,6 +33,7 @@ Findings of Mini Games' pre-test round (BACKLOG 188 to 190) and a requested part
 - Above a pinned row the band under the last whole row is cut within the half of the view (`footCut` in
   `src/wholeRowsPlan.ts`): Bingo's result_player at 1280 x 630 had row #10 half over the pinned own row, cut through its
   text (v0.66.9, v0.66.10). A half row under the strip stays allowed (K205).
+- A screen that is over at its floor is never cut flat at a scroller of the game's own: `markInner` (`src/fitInner.ts`, called by `markFit`) gives the scrollers inside the fit's box the strip and the sign. Mini Games' seasonal-target-result at 1280 x 630 (0.60) had its "Match standings" panel cut 17.6 px at the foot of `.round-result` with no sign.
 - A box whose height follows its content never gets the strip: `limited(box)` (`src/scrollLimit.ts`) is asked before a
   box counts as scrolling. Bingo's standings box was 1123 px with the sign and 1101 without (390 x 844); a row sliding
   by a transform was past the box and the strip made it 22 px higher for half a second.

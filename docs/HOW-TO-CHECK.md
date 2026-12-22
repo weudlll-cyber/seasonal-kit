@@ -773,3 +773,4 @@ playwright test <spec> --project=webkit --workers=1 --repeat-each=<n>` inside (a
 - **Compare a kit with itself first.** A stretched row hides what lies under it: taking the stretch away (v0.66.11)
   showed a tall card cut through a line in Bingo's lobby that v0.66.10 had pushed out of sight (BACKLOG 195). Read the
   rows under the foot, not only the ones in sight, when a rule stops filling room.
+- **The floor state of a Mini Games screen comes and goes with the data** (seasonal-target-result at 1280 x 630: the standings' tie order). To see it, run the one screen four times and keep the runs at 0.60; to see the end of a scroller take the picture after scrolling only that element (`el.scrollTop = el.scrollHeight`, then 400 ms): scrolling every box, the game's inner lists too, moved the screen and read as if the scroller had not scrolled.

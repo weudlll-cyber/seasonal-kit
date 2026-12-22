@@ -10,7 +10,8 @@
 import { expect, test } from './csp.js';
 import { settled } from './screens.js';
 
-// Cases 2026-12-17: the fold stood in the heading of "All cases".
+// Cases 2026-12-17: the fold stood in the heading of "All cases" (15 px of it above the fold): the band is
+// smaller than the part's first stretch, so the part waits below the fold (v0.66.10 keeps it).
 test('a part whose heading the fold would cut waits below it', async ({ page }) => {
   await page.setViewportSize({ width: 1279, height: 663 });
   await page.goto('/?theme=light&screen=shared');
@@ -23,7 +24,7 @@ test('a part whose heading the fold would cut waits below it', async ({ page }) 
     above.style.height = '2000px';
     box.append(above);
     const fold = box.getBoundingClientRect().height;
-    above.style.height = `${String(fold - 40)}px`;
+    above.style.height = `${String(fold - 15)}px`;
     const part = document.createElement('section');
     part.id = 'part';
     part.style.flex = 'none';
@@ -58,8 +59,11 @@ test('a part whose heading the fold would cut waits below it', async ({ page }) 
   expect(last.height).toBe(first.height);
 });
 
-// Mini Games 2026-12-17: moving above "Players" left a blank band; the heading was whole.
-test('a whole heading stays and its row is cut where the band would be wide', async ({ page }) => {
+// Mini Games 2026-12-17: moving above "Players" left a blank band; the heading was whole. Since v0.66.10 (owner
+// decision of 2026-12-22) the heading stays where the band under it is as high as its first row or higher.
+test('a whole heading stays and its row stands partly under the strip where the band is as high as the row', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/?theme=light&screen=shared');
   await settled(page);
@@ -74,11 +78,22 @@ test('a whole heading stays and its row is cut where the band would be wide', as
     heading.textContent = 'Players';
     const list = document.createElement('ul');
     const row = document.createElement('li');
-    row.style.height = '400px';
+    row.style.height = '90px';
     list.append(row);
     part.append(heading, list);
     box.replaceChildren(above, part);
-    above.style.height = `${String(Math.round(box.clientHeight * 0.75))}px`;
+    above.style.height = `${String(box.clientHeight)}px`;
+  });
+  await page.waitForTimeout(400);
+  // The part's top 100 px above the fold (the strip is there now): a band of 100 px under a heading of about
+  // 28 px and a row of 90 px, below the sixth of the view that v0.66.9 still moved the part for.
+  await main.evaluate((box) => {
+    const foot = (): number =>
+      box.getBoundingClientRect().bottom - parseFloat(getComputedStyle(box).borderBottomWidth);
+    const part = document.getElementById('part') as HTMLElement;
+    const above = box.firstElementChild as HTMLElement;
+    const gap = foot() - 100 - part.getBoundingClientRect().top;
+    above.style.height = `${String(above.getBoundingClientRect().height + gap)}px`;
   });
   await page.waitForTimeout(400);
   const under = await main.evaluate((box) => {
@@ -86,7 +101,7 @@ test('a whole heading stays and its row is cut where the band would be wide', as
       box.getBoundingClientRect().bottom - parseFloat(getComputedStyle(box).borderBottomWidth);
     return (document.getElementById('part')?.getBoundingClientRect().top ?? 0) - foot;
   });
-  expect(under).toBeLessThan(0);
+  expect(under).toBeCloseTo(-100, 0);
 });
 
 // Cases 2026-12-18 (v0.66.4): a panel with a border and 16 px of padding whose content ends at the fold stood

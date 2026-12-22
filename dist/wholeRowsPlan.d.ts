@@ -17,7 +17,7 @@
  *                 through, and so is a block that is no list row and takes more than half the view (a
  *                 board, since v0.64.4): cutting it would hide most of the box and show nothing whole.
  *                 `rowsPast` names the rows a cut takes away. No DOM: ./wholeRows measures and writes.
- * Used by:        ./wholeRows
+ * Used by:        ./wholeRows, ./foldHeadings (`bandFits`, the one limit of a blank band, v0.66.10)
  * Source:         seasonal-bingo-royale apps/web/src/components/useWholeRows.ts at b1e3c7e (branch
  *                 fix/kit-0.57.1): the same rule (the last whole row, no heading last), generalised to any
  *                 layout and to the top edge (K173).
@@ -39,5 +39,6 @@ export interface Plan {
     readonly cut: number;
     readonly scrollTop: number;
 }
+export declare function bandFits(band: number, row: number, view: number): boolean;
 export declare function rowsPast<R extends Row>(rows: readonly R[], room: Room, cut: number): readonly R[];
 export declare function planRows(rows: readonly Row[], room: Room, align?: boolean): Plan;

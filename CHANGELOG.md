@@ -7,6 +7,27 @@ applies it.
 
 ## [Unreleased]
 
+## [0.66.10] - 2026-12-22
+
+Finding of Cases (BACKLOG 187), K206 (docs/DELIVERY.md "v0.66.10 for the games").
+
+### Fixed
+
+- The heading fold leaves no blank band above "More below" (`src/foldHeadings.ts`, `foldCut`): a heading that the
+  foot shows whole stays where it stands, its first row partly under the strip; only a heading the foot itself cuts
+  moves below the fold with its row, under the one limit the whole-rows cut has (`bandFits` in
+  `src/wholeRowsPlan.ts`, used by both: one rule, not a copy). The sixth-of-the-view rule of v0.65.1 and the moving of
+  a part for a cut first row are gone. Cases' bands of 80 px (organiser result at 1279 x 663), 47 px (1280 x 630),
+  57 px (admin settings) and 120 px (the phone's start screen) came from this fold: the first rows there are 90 px
+  high, so a band of 20 to 53 px was always smaller than the row (measured; a rule of "band smaller than the first
+  row" alone kept them, and gave Mini Games' waiting screens at 390 x 844 a band of 131 px). Unit tests in
+  `src/foldHeadings.test.ts`, `bandFits` in `src/wholeRowsPlan.test.ts`, `showcase/foldHeadings.spec.ts` (a whole
+  heading 100 px above the fold stays; it failed with v0.66.9's fold).
+
+### Docs
+
+- `docs/DELIVERY.md`: the v0.66.9 delivery proof; the v0.66.10 section.
+
 ## [0.66.9] - 2026-12-22
 
 Findings of Bingo (BACKLOG 182), Mini Games (BACKLOG 184) and the nightly (BACKLOG 185), K205 (docs/DELIVERY.md

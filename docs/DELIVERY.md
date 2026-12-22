@@ -2354,3 +2354,62 @@ v0.66.8, the owner's three windows, pictures looked at full size, none written t
 **Not touched:** the flush-bottom reading in `src/fitMeasure.ts` (BACKLOG 179); the nightly browsers' `wholeFirst`
 load flake and WebKit's Cases fold (OPEN 177); a sticky cell with both offsets read as a top pin only (BACKLOG 186); the heading fold's band (BACKLOG 187);
 TypeScript 7 (OPEN 148).
+
+**The delivery proof (2026-12-22, commit e0a914f).** Two scratch consumers, one installed with pnpm and one with npm,
+both with `ignore-scripts`, React 19.3.1, Vite 8.4.2, Playwright 1.66.0 and TypeScript 5.9.3, got version 0.66.9 from
+the tag. In both, `docs/DELIVERY.md` is in the installed package and holds the section above, `dist/scrollStrip.js` is
+present; both typecheck under `--strict` (NodeNext) a file that imports `ScrollBox` and `useFitScale` from
+`@seasonal/kit/react` and `checkServerBuild` and `headCommit` from `@seasonal/kit/testing`; npm reports no
+vulnerability. CI on the merge commit was green (run 50951688075, CodeQL 50951688126).
+
+## v0.66.10 for the games (2026-12-22, K206)
+
+**Visible:** no blank band above "More below" from the heading fold. A heading that the screen's foot shows whole stays
+where it stands, with its first row partly under the strip; until now the whole part (heading and rows) waited below
+the fold, which left a band of 20 to 120 px blank above the strip (Cases: the phone's start screen 120 px, the
+organiser's result screen 80 px at 1279 x 663; Bingo's spectator round on the phone about 84 px; before, in
+v0.65.1, the same fold had a band of up to half the view). Only a heading the foot itself cuts moves below the fold with
+its row, as before, so a heading is never shown cut in half. Nothing moves after the user scrolls (K204), and no screen's
+fit scale changes.
+
+**Causes, found in the code and removed (not patched):**
+
+- `src/foldHeadings.ts` `foldCut` raised the strip to the top of any part whose heading and first row the foot would cut,
+  with a limit of its own (half the view, a sixth where the heading was whole): a second rule beside the whole-rows
+  cut's. Measured in Cases (`fix/sc-n67` d7a8987), the raised part's first row is a card of 90 to 91 px, the band 20 to
+  53 px: a band smaller than the first row was always the case, so a rule of "the band is smaller than the first row"
+  alone (the first reading of the owner decision of 2026-12-22) would have kept every band the decision names and, in
+  Mini Games' waiting screens at 390 x 844, made a 131 px band where v0.66.9 had none; it was measured and not kept
+  (DECISIONS K206).
+- Now one limit for both rules: `bandFits` in `src/wholeRowsPlan.ts` (the band is smaller than the row it hides and no
+  more than half the view) is asked by the whole-rows cut and by the fold, which uses it for a heading that the foot cuts.
+  The sixth rule and the moving of a part for a cut first row are gone.
+
+**What a game does:** nothing.
+
+**Checked in the real games** (HANDBOOK "Checking a release in the real games"; scratch clones, this build against
+v0.66.9, the owner's three windows, pictures looked at full size, none written to):
+
+- Checked in Cases (`seasonal-cases`) at `fix/sc-n67` d7a8987: all review screens, 368 boxes at the three windows,
+  light theme (dark at 1280 x 630). Fold changed: the phone's start screen "live" and "ended" (120.4 px band, none now,
+  client height 542 to 640: "All shows" and its first row above "More below"), and the organiser's, player's and
+  viewer's result screen at 1279 x 663 (86.5 px, none now, client height 397 to 461). Not changed, a heading cut by the
+  foot moves below the fold with its row: the result screen at 1280 x 630 (band 25 px) and admin settings at
+  1279 x 663 (35 px); each is under the height of its heading. No heading cut in half, no heading alone. The other 328
+  boxes are equal; the differing ones carry a different scroll height (random content).
+- Checked in Bingo (`seasonal-bingo-royale`) at `fix/owner-answers-2026-12-15` a49c22d: 14 screens at the three
+  windows. One fold changed: the spectator's round at 390 x 844 (68.6 px of band, none now: "Patterns this round" and its
+  first row stand above "More below"). 83 boxes equal; the phone swipe from the strip equals the swipe on the rows
+  (45 px) there.
+- Checked in Mini Games (`seasonal-mini-games`) at `fix/kit-0665` a271518f: 28 screens at the three windows. No fold
+  changed; the waiting screens at 390 x 844 have none (they would have had 153.6 px with the first reading), and
+  Seasonal Target's round at 390 x 844 stays without a cut. Bomb Defusal's round and Mind Games' match over cannot
+  be shown by the review tool. One thing was seen once and did not repeat: in the Seasonal Target result at 1280 x 630,
+  two rows in "Match standings" stood flush to the foot in one run; the fold of that screen is unchanged, so it is not
+  attributed to this release.
+- Checked in the website (`seasonal-entertainment`) at `master` 02c1ab0: it uses none of the kit's docked screen or
+  scroll box, so it has no picture.
+
+**Not touched:** the flush-bottom reading in `src/fitMeasure.ts` (BACKLOG 179); a sticky cell with both offsets read as
+a top pin only (BACKLOG 186); the nightly browsers' `wholeFirst` load flake and WebKit's Cases fold (OPEN 177);
+TypeScript 7 (OPEN 148).

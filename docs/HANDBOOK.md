@@ -349,7 +349,7 @@ permissions:
   contents: read
 jobs:
   play:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.66.9
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.66.10
     # with:
     #   start: docker compose up -d db
     #   env: |
@@ -480,7 +480,7 @@ questions. A per-file line table only for files that grew by more than 30 lines 
 ```yaml
 jobs:
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.66.9
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.66.10
     # with: not-docs: '^docs/rules/.*$'  # Markdown under docs/ that the app or a test reads
   verify: # and every other full job
     needs: changes
@@ -721,11 +721,13 @@ It runs on the game's stand-in and its test database like its other browser test
   itself next to its own `box-shadow`: `.rank-row.is-own { box-shadow: inset 3px 0 0 var(--sk-color-accent);
 --sk-own-pin-shadow: inset 3px 0 0 var(--sk-color-accent); }`. The copy then shows the game's shadows in front of
   the kit's cover. Not set, the copy has the cover alone.
-- **The fold never cuts a part's heading** (since v0.65.0, `src/foldHeadings.ts`): on the docked screen, where
+- **The fold keeps a heading with its row only where that leaves no wide blank band** (since v0.65.0, `src/foldHeadings.ts`): on the docked screen, where
   the screen's foot would fall between a part's heading and the end of its first row (`li`, `tbody tr`,
   `[role=row]`, `[data-sk-row]`, else the element after the heading), the "More below" strip reaches up to where
-  the part starts, and a scroll shows it. Where that would leave more than a sixth of the screen blank and the
-  heading is whole, the first row is cut instead (since v0.65.1). A part whose bottom border or padding alone
+  the part starts, and a scroll shows it, but only where the foot cuts the heading itself and the band that leaves
+  is no more than half the screen (the limit of the whole-rows cut, `bandFits`, v0.66.10, owner decision of
+  2026-12-22). A heading the foot shows whole stays where it stands and its first row may stand partly under the
+  strip: no blank band above "More below". A part whose bottom border or padding alone
   the fold would cut is moved up out of it, by at most half of the top paddings around it (since v0.65.1).
 - **A frame in the open phone chat sheet** keeps one message line and a field, 4.25rem (since v0.65.1): the
   kit cannot see into the website's chat. A part more than half the screen high is scrolled through. A game

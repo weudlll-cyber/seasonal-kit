@@ -17,7 +17,7 @@
  *                 through, and so is a block that is no list row and takes more than half the view (a
  *                 board, since v0.64.4): cutting it would hide most of the box and show nothing whole.
  *                 `rowsPast` names the rows a cut takes away. No DOM: ./wholeRows measures and writes.
- * Used by:        ./wholeRows
+ * Used by:        ./wholeRows, ./foldHeadings (`bandFits`, the one limit of a blank band, v0.66.10)
  * Source:         seasonal-bingo-royale apps/web/src/components/useWholeRows.ts at b1e3c7e (branch
  *                 fix/kit-0.57.1): the same rule (the last whole row, no heading last), generalised to any
  *                 layout and to the top edge (K173).
@@ -105,6 +105,13 @@ function alignTop(rows: readonly Row[], room: Room): number {
   return pick === undefined ? room.scrollTop : Math.max(0, pick - room.pinTop);
 }
 
+// The one limit of a blank band above the strip (v0.66.8, v0.66.9, v0.66.10): it is smaller than the row it
+// hides and no more than half of the view; else it is blank room, and the box is left as it stands. The cut
+// of whole rows and the heading fold (./foldHeadings) both ask it.
+export function bandFits(band: number, row: number, view: number): boolean {
+  return band < row && band <= view / BAND;
+}
+
 // How high the row is that a cut at `end` hides: the first row under it that is no heading (a heading goes
 // with the row it heads, and the band is compared with that row alone, not with heading plus row).
 function hiddenAfter(rows: readonly Row[], end: number): number {
@@ -125,7 +132,7 @@ function footCut(rows: readonly Row[], room: Room, scrollTop: number): number {
   const end = lastEnd(rows, room, scrollTop);
   if (end === undefined) return 0;
   const cut = Math.max(0, limit - end);
-  return cut < hiddenAfter(rows, end) && cut <= viewOf(room) / BAND ? cut : 0;
+  return bandFits(cut, hiddenAfter(rows, end), viewOf(room)) ? cut : 0;
 }
 
 // The rows that end below the last one shown when the foot is cut by `cut`.

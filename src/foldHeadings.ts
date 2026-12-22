@@ -1,12 +1,15 @@
 /**
  * @file   src/foldHeadings.ts
- * @brief  The fold of a scrolling screen never cuts a part's heading (v0.65.0).
+ * @brief  The fold of a scrolling screen does not cut a part's heading in half (v0.65.0, v0.66.10).
  *
  * Responsibility: `watchFold(box)`, on a box that scrolls as a whole (the docked screen's content): where the
- *                 box's foot would cut a part between its heading and the end of its first row, the strip of
- *                 "More below" reaches up to where the part starts, so the part waits below the fold. Where
- *                 that would leave more than a sixth of the view blank and the heading is whole, the first row is
- *                 cut instead (v0.65.1). A part that draws a foot (border, background or shadow) and
+ *                 box's foot would cut a part's heading, the strip of "More below" reaches up to where the part
+ *                 starts, so the part waits below the fold (a band of no more than half the view, the one limit
+ *                 `bandFits` of ./wholeRowsPlan). A heading the foot shows whole stays where it stands and its
+ *                 first row may stand partly under the strip: no blank band above "More below" (v0.66.10, owner
+ *                 decision of 2026-12-22; v0.65.0 moved the part for a cut first row, v0.65.1 for a band of up to
+ *                 half the view and a sixth where the heading was whole, and Cases' rows of 90 px left bands of 20
+ *                 to 53 px blank). A part that draws a foot (border, background or shadow) and
  *                 holds nothing under the fold, only its own padding and border, gets that room from the top
  *                 paddings around it and its own (three quarters of each at most), so the fold stands below
  *                 its whole foot (v0.65.1; v0.66.4 counts the part's own padding and its background, and
@@ -16,11 +19,12 @@
  *                 stopped short of its end). Once a user has scrolled the box only its own size, its strip and a
  *                 fit look again (./wholeRowsWatch). A part more than half the view high is left to be
  *                 scrolled through. The returned function stops it and takes the strip back.
- * Depends on:     ./refit, ./wholeRowsRoom, ./wholeRowsWatch
+ * Depends on:     ./refit, ./wholeRowsPlan, ./wholeRowsRoom, ./wholeRowsWatch
  * Used by:        ./react/DockedScreen
  * Source:         new in the kit.
  */
 import { afterFit } from './refit.js';
+import { bandFits } from './wholeRowsPlan.js';
 import { set, takeBack } from './wholeRowsRoom.js';
 import { watchChanges, watchUser } from './wholeRowsWatch.js';
 
@@ -54,10 +58,13 @@ function foldCut(box: HTMLElement): number {
   // From the last part up: a fold moved above one part may cut the one before.
   for (const span of spans.reverse()) {
     if (span.top >= fold - 0.5 || span.bottom <= fold + 0.5) continue;
-    const blank = foot - span.top;
-    // A whole heading is not cut: a wide blank band is worse than its first row cut (v0.65.1).
-    if (span.head <= fold + 0.5 && blank > (foot - top) / 6) continue;
-    if (span.top > top && blank <= (foot - top) / 2) fold = span.top;
+    // A heading that the foot shows whole stays where it stands, its first row partly under the strip: no
+    // blank band (v0.66.10, owner decision of 2026-12-22; Cases' rows are 90 px high, so a band of 20 to 53 px
+    // is always smaller than the row and stood blank). Only a heading the foot itself cuts moves below the
+    // fold with its row, and under the one limit of ./wholeRowsPlan `bandFits`.
+    if (span.head <= fold + 0.5) continue;
+    if (span.top > top && bandFits(foot - span.top, span.bottom - span.top, foot - top))
+      fold = span.top;
   }
   return foot - fold;
 }

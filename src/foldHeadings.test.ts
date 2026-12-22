@@ -33,7 +33,15 @@ const rect = (top: number, bottom: number): DOMRect =>
   ({ top, bottom, height: bottom - top }) as DOMRect;
 
 // A box 0 to `foot` px over a part that starts at `part` with its first row ending at `row`.
-function boxOf(part: number, row: number, foot = 200, scrolls = true) {
+function boxOf(
+  part: number,
+  row: number,
+  {
+    foot = 200,
+    scrolls = true,
+    rowTop = part,
+  }: { foot?: number; scrolls?: boolean; rowTop?: number } = {},
+) {
   document.body.innerHTML =
     '<div id="box"><div></div><div id="part"><h2>All cases</h2><ol><li></li></ol></div></div>';
   const box = document.getElementById('box') as HTMLElement;
@@ -41,7 +49,9 @@ function boxOf(part: number, row: number, foot = 200, scrolls = true) {
   box.style.borderBottom = '20px solid';
   box.getBoundingClientRect = () => rect(0, foot + 20);
   (document.getElementById('part') as HTMLElement).getBoundingClientRect = () => rect(part, row);
-  (box.querySelector('li') as HTMLElement).getBoundingClientRect = () => rect(part, row);
+  (box.querySelector('li') as HTMLElement).getBoundingClientRect = () => rect(rowTop, row);
+  // The heading is 30 px high unless a test says otherwise.
+  (box.querySelector('h2') as HTMLElement).getBoundingClientRect = () => rect(part, part + 30);
   return box;
 }
 
@@ -54,22 +64,36 @@ describe('watchFold', () => {
     expect(box.style.borderBottomWidth).toBe('20px');
   });
 
-  it('cuts the first row where the heading is whole and a sixth of the view would stay blank', () => {
-    // 50 of 220 px blank: the heading ends above the foot (175) or is cut itself (210).
-    for (const [head, strip] of [
-      [175, '20px'],
-      [210, '70px'],
-    ] as const) {
-      const box = boxOf(150, 230);
-      (box.querySelector('h2') as HTMLElement).getBoundingClientRect = () => rect(150, head);
-      const stop = watchFold(box);
-      expect(box.style.borderBottomWidth).toBe(strip);
-      stop();
+  it('moves the part below the fold where the foot cuts its heading itself', () => {
+    // Part at 150, first row 150 to 230: the heading is cut by the foot at 200 (it ends at 210).
+    const box = boxOf(150, 230);
+    (box.querySelector('h2') as HTMLElement).getBoundingClientRect = () => rect(150, 210);
+    const stop = watchFold(box);
+    expect(box.style.borderBottomWidth).toBe('70px');
+    stop();
+  });
+
+  it('leaves a whole heading where it stands, its first row partly under the strip (v0.66.10)', () => {
+    // Part at 100, heading to 130 (whole above the foot at 200), first row 140 to 230 or 260: a row of 90 px
+    // (the band of 100 px is bigger) and one of 120 px (the band is smaller, and the part moved below the fold
+    // before v0.66.10) both stay.
+    for (const bottom of [230, 260]) {
+      const box = boxOf(100, bottom, { rowTop: 140 });
+      (box.querySelector('h2') as HTMLElement).getBoundingClientRect = () => rect(100, 130);
+      watchFold(box)();
+      expect(box.style.borderBottomWidth).toBe('20px');
     }
   });
 
+  it('leaves a part whose band is more than half of the view', () => {
+    const wide = boxOf(80, 400, { rowTop: 90 });
+    (wide.querySelector('h2') as HTMLElement).getBoundingClientRect = () => rect(80, 250);
+    watchFold(wide)();
+    expect(wide.style.borderBottomWidth).toBe('20px');
+  });
+
   it('leaves a part that shows its first row, a high part and a box that does not scroll', () => {
-    for (const box of [boxOf(100, 150), boxOf(80, 300), boxOf(180, 230, 200, false)]) {
+    for (const box of [boxOf(100, 150), boxOf(80, 300), boxOf(180, 230, { scrolls: false })]) {
       watchFold(box)();
       expect(box.style.borderBottomWidth).toBe('20px');
     }
@@ -252,7 +276,8 @@ describe('watchFold and the box’s own size', () => {
       },
     );
     // Taller while the page loads: 260 px above the strip, cut above a part at 230; then 200, above it.
-    const box = boxOf(230, 290, 260);
+    const box = boxOf(230, 290, { foot: 260 });
+    (box.querySelector('h2') as HTMLElement).getBoundingClientRect = () => rect(230, 270);
     let height = 280;
     Object.defineProperty(box, 'offsetHeight', { get: () => height });
     const stop = watchFold(box);

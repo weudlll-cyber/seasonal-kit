@@ -728,3 +728,16 @@ playwright test <spec> --project=webkit --workers=1 --repeat-each=<n>` inside (a
   `fix/owner-answers-2026-12-15`.
 - **Margins in a unit test.** A `<p>` has the browser's default bottom margin in jsdom too; a part's margin counts
   since v0.66.3 where the part has a box, so a fixture says `margin: 0` where it means none.
+
+## Found while building v0.66.10 (2026-12-22)
+
+- **Measure the inputs of a rule before the games decide it.** The first reading of the fold decision ("a part moves
+  below the fold where the band is smaller than its first row") was written, unit-tested and passed the showcase, and
+  was wrong in two real games: Cases' first rows are 90 px high (a band of 20 to 53 px is always smaller) and Mini
+  Games' waiting screens have a tall first block (a band of 131 px where there was none). A one-page probe that prints,
+  per heading in `.sk-docked-main`, the part's top, the heading's bottom, the first row's height and the foot (the
+  inputs of `foldCut`), costs one run in the game and decides the rule.
+- **A test of the old rule fails first.** `showcase/foldHeadings.spec.ts` "a whole heading stays": put the new file's
+  `src/foldHeadings.ts` aside with `git stash push src/foldHeadings.ts`, run the spec (it must fail), `git stash pop`.
+- **jsdom headings have no height.** `src/foldHeadings.test.ts` gives every heading 30 px in `boxOf`; a test that wants
+  a whole heading says so.

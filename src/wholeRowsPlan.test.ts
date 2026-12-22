@@ -11,7 +11,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { planRows, rowsPast, type Room, type Row } from './wholeRowsPlan.js';
+import { bandFits, planRows, rowsPast, type Room, type Row } from './wholeRowsPlan.js';
 
 const stack = (heights: readonly number[], heads: readonly number[] = []): Row[] => {
   let top = 0;
@@ -207,6 +207,15 @@ describe('the band is smaller than the row it hides (v0.66.9, one limit with the
     // 100 px view: the band of 40 px under the first row hides a row of 60; a band of 60 does not.
     expect(planRows(rows, { ...view, height: 100, contentEnd: 130 }).cut).toBe(40);
     expect(planRows(rows, { ...view, height: 120, contentEnd: 130 }).cut).toBe(0);
+  });
+});
+
+describe('bandFits, the one limit of a blank band (v0.66.10)', () => {
+  it('holds a band smaller than the row it hides and no more than half of the view', () => {
+    expect(bandFits(40, 60, 100)).toBe(true);
+    expect(bandFits(60, 60, 200)).toBe(false);
+    expect(bandFits(50, 300, 100)).toBe(true);
+    expect(bandFits(51, 300, 100)).toBe(false);
   });
 });
 

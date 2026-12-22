@@ -97,7 +97,12 @@ function footCut(rows, room, scrollTop) {
     if (end === undefined)
         return 0;
     const cut = Math.max(0, limit - end);
-    return bandFits(cut, hiddenAfter(rows, end), viewOf(room)) ? cut : 0;
+    // Above a pinned row the foot is the pin's top, not the strip: a row left standing half over it is cut through
+    // its text, so the band is cut whatever its size within the half of the view (v0.66.11, K207; Bingo's own row).
+    const fits = room.pinBottom > 0
+        ? cut <= viewOf(room) / BAND
+        : bandFits(cut, hiddenAfter(rows, end), viewOf(room));
+    return fits ? cut : 0;
 }
 // The rows that end below the last one shown when the foot is cut by `cut`.
 export function rowsPast(rows, room, cut) {

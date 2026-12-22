@@ -84,36 +84,14 @@ function squeeze(box, look) {
     const fits = () => split(look()).shown.length > wanted && box.scrollHeight > box.clientHeight + 1;
     closeGaps(box, look());
     if (fits())
-        return true;
+        return;
     closePaddings(box);
     if (fits())
-        return true;
+        return;
     closeFrames(box);
     if (fits())
-        return true;
+        return;
     takeBack(box);
-    return false;
-}
-// Each shown line of rows takes the same share of the room left under the last one; every row of the
-// list grows by it, so that any scroll position shows the same.
-function spread(box, look) {
-    // With sticky rows the rows that count change with the scroll position; a block that is no row
-    // cannot take a share. Both keep the cut alone.
-    if (look.sticky || look.rows.some((row) => row.block && !row.head))
-        return;
-    const { shown, next } = split(look);
-    const lines = new Set(shown.filter((row) => !row.head).map((row) => Math.round(row.top)));
-    const left = look.height - look.pinBottom - Math.max(0, ...shown.map((row) => row.bottom));
-    if (next === undefined || lines.size === 0 || left < 1)
-        return;
-    const share = left / lines.size;
-    for (const row of look.rows) {
-        if (row.head || !(row.element instanceof HTMLElement))
-            continue;
-        const property = row.element.tagName === 'TR' ? 'height' : 'min-height';
-        set(box, row.element, 'box-sizing', 'border-box');
-        set(box, row.element, property, `${String(row.bottom - row.top + share)}px`);
-    }
 }
 export function giveRoom(box, look) {
     const first = split(look());
@@ -122,8 +100,8 @@ export function giveRoom(box, look) {
         return;
     const view = look().height - look().pinBottom;
     const freed = view - Math.max(0, ...first.shown.map((row) => row.bottom));
-    // A row that misses by more than a cut frees is more than half out: the parts keep their room.
-    if (next.bottom - view <= freed && squeeze(box, look))
-        return;
-    spread(box, look());
+    // A row that misses by more than a cut frees is more than half out: the parts keep their room, and the rows keep
+    // theirs (a row is never stretched to fill what is left under the last whole one, v0.66.11).
+    if (next.bottom - view <= freed)
+        squeeze(box, look);
 }

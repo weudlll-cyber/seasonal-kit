@@ -741,3 +741,35 @@ playwright test <spec> --project=webkit --workers=1 --repeat-each=<n>` inside (a
   `src/foldHeadings.ts` aside with `git stash push src/foldHeadings.ts`, run the spec (it must fail), `git stash pop`.
 - **jsdom headings have no height.** `src/foldHeadings.test.ts` gives every heading 30 px in `boxOf`; a test that wants
   a whole heading says so.
+
+## Found while building v0.66.11 (2026-12-22)
+
+- **A fit scale that "regressed" may be the same kit run twice.** Mini Games' Seasonal Target player result gave 0.76,
+  0.76, 0.76, 0.60 on v0.66.8 and 0.76, 0.76, 0.60, 0.60 on v0.66.10: the standings' tie order (host row first or own
+  row first) changes the list's least height (112 px against 153 px). Before a bisect, run the screen four times on the
+  one kit; a flip inside one kit is the game's content, not the release (HANDBOOK "Checking a release in the real
+  games", the table of fit scales).
+- **A panel the fit does not read.** Print `root.contains(box)` and the list of `[data-sk-fit-scale]` elements from the
+  installed kit (a `sed -i` on `node_modules/@seasonal/kit/dist/fitMeasure.js` that pushes into `window.__fitlog`; the
+  scratch probe reads it) before building a fix in `measure`: Mind Games' round column carries the scale but is outside
+  the scene's root, so a reading in `measure` never saw it.
+- **`rp.mjs <label> none …` puts the clone's own kit back.** Pass the tarball path to test a build; `none` is the
+  pinned one (the first demo run used it and showed no `data-sk-gave-way`).
+- **The play tool from a scratch clone** needs `SK_GAME_CONFIG` (JSON with the port of the preview) and `SK_PLAY_OUT`
+  (the report folder); the game's fixed port is refused otherwise. A Guess the Number match is 3.5 minutes, Mind Games
+  8.4.
+- **A play finding that is "only while moving"** is a state that lasted a frame: take the box's snapshot (marks, inline
+  `max-height`, rows) at the finding before reading the code; here the strip's border made the box scroll and the box
+  scrolling kept the border.
+- **Bingo's review tool** is `e2e/reviewPictures.ts` (`--screens`, `--windows a,b,c`, `--kit <tarball>` directly, its own
+  Postgres, the game port in `SBR_E2E_GAME_PORT`, `C:\Windows\System32` first in `PATH`); it writes no measures, so a
+  scratch patch adds one probe line per picture. Standings flips need a played 7-minute demo match (`/#/quicktest`,
+  `choose-demo`) sampled at 390 x 844 at 2: count a height change of 20 to 23 px together with `data-sk-scrolls`
+  flipping; zero is the goal. A probe that releases a box's alignment in a column flex parent narrows it and rewraps
+  its text: the first `limited` did and kept 38 flips each role, the next one (parent-aware) 0.
+- **Cases' review** needs a patch for the `390x844@2` window and a probe line per picture; it runs on an in-memory
+  server (ports 6700 to 6709). Compare two kits one after the other on one clone; a state that flips between runs
+  (the account delete-question at 390 x 844) needs three runs per kit before it counts.
+- **Compare a kit with itself first.** A stretched row hides what lies under it: taking the stretch away (v0.66.11)
+  showed a tall card cut through a line in Bingo's lobby that v0.66.10 had pushed out of sight (BACKLOG 195). Read the
+  rows under the foot, not only the ones in sight, when a rule stops filling room.

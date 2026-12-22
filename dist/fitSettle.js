@@ -30,13 +30,15 @@
  *                 again, would stand once that has passed (since v0.64.5). Since v0.66.1 a screen that
  *                 ended there is tried at the floor first, and searched as before where it fits there.
  *                 A screen still over at its floor gives its lists' least heights their first row only
- *                 (./leastRows, v0.66.2).
+ *                 (./leastRows, v0.66.2). A part a game marks `data-sk-gives-way` is dropped before any
+ *                 scale below 1 is tried, and stays wherever the screen fits at 1 with it (./fitGiveWay, v0.66.11).
  *                 Used by ./fit `watchFit`.
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (O111: `nextScale`,
  *                 `settle`), moved here from ./fit in v0.60.2.
  */
 import { limitOf, measure } from './fitMeasure.js';
 import { announceFit, publishFit } from './fitPage.js';
+import { giveWay } from './fitGiveWay.js';
 import { growGrid } from './fitGrow.js';
 import { forgetFollowed } from './fitParts.js';
 import { forget, keep, recall } from './fitMemory.js';
@@ -147,6 +149,14 @@ function shownOver(root, box, atFloor, last) {
     stepLeast(root, true);
     return overflows(measure(root, box));
 }
+// A part marked "gives way first" is dropped before any scale below 1 is tried (./fitGiveWay, v0.66.11): the
+// screen is read at 1 as it stands, and the scale the search starts from is put back after.
+function droppedFirst(root, box, probe) {
+    const was = root.style.getPropertyValue('--fit');
+    if (!giveWay(root, () => fitsIn(probe(1))))
+        return;
+    setScale(root, box, was === '' ? 1 : Number.parseFloat(was));
+}
 // The search of a load: from 1, up to the ceiling where the screen fits, down to the floor where it does not.
 function fromOne(probe, floor, ceiling) {
     const first = probe(1);
@@ -206,6 +216,7 @@ export function settle(root, box, floor, ceiling = 1) {
     clearFit(root, box);
     forgetFollowed(box);
     growGrid(root, box);
+    droppedFirst(root, box, probe);
     const changes = floor < 1 || ceiling > 1;
     const run = (from) => {
         let scale = 1;

@@ -212,6 +212,14 @@ Owner decision of 2026-12-18, applied from v0.66.5.
   only (1280 x 630 and 1279 x 663 at 1.5, 390 x 844). A shared part is checked in every repository that uses
   it (found by search, not remembered); a repository that uses none has no picture, and DELIVERY says so.
   Every picture is looked at full size. No played match, no long run, no other size or browser.
+- **A table of fit scales, and every drop explained (v0.66.11).** The final check compares the fit scale of
+  every screen it makes (`measures.json`) with the previous release's and with the one before it, in one
+  table: screen x window x kit. A scale that is lower than the previous release's is a fault to fix or to explain
+  with the used height against the room; it is never passed over because the pictures look whole. A scale can
+  differ between two runs of the same kit (a game's tie order or content changes the least height of a list:
+  Mini Games' Seasonal Target standings gave 0.76 and 0.60 on one build), so a difference is run again at least
+  three times on both builds before it is attributed to the change. A single run per screen is no comparison
+  (the v0.66.9 and v0.66.10 checks saw a changed standings panel once and did not repeat it).
 - **Nothing is written to those repositories.** Scratch clones only, on the kit's own ports and folders, no
   `.env`, no development database (a scratch PostgreSQL in Docker on a free port, or the game's own
   in-memory test server). A game's own fault goes into the report as a note for that game; a fault of the
@@ -349,7 +357,7 @@ permissions:
   contents: read
 jobs:
   play:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.66.10
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.66.11
     # with:
     #   start: docker compose up -d db
     #   env: |
@@ -480,7 +488,7 @@ questions. A per-file line table only for files that grew by more than 30 lines 
 ```yaml
 jobs:
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.66.10
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.66.11
     # with: not-docs: '^docs/rules/.*$'  # Markdown under docs/ that the app or a test reads
   verify: # and every other full job
     needs: changes
@@ -740,11 +748,14 @@ It runs on the game's stand-in and its test database like its other browser test
   a key or the scrollbar the kit writes no scroll position, cut or hidden row (the strip wheel and a swipe that starts on the strip are the user's own and move the box as the browser would), and a row may stand half under
   "More below". A cut is a band under the last whole row that is smaller than the row it hides and no more than half the view, else the box is not cut and only its strip is under the rows (v0.66.9). Nothing stands blank (since v0.65.0): where the next row misses by no more than a cut would
   free, the parts around give that much, the gaps first (the box's parent and the list, each at most halved),
-  then the paddings of the box's neighbours, then of the frames around it up to the first that scrolls; where they cannot, the shown rows take the room, each the same
-  share, so the box keeps its height and what follows stays where it was. Only a box with sticky rows, or with
-  blocks between its rows that are no rows, is instead that much lower than the layout made it
+  then the paddings of the box's neighbours, then of the frames around it up to the first that scrolls; where they cannot, the box is that much lower than the layout made it
   (`--sk-scroll-cut`, beside `--sk-scroll-fade-height`; a game never copies or overrides it), and what
-  follows moves up. Where the box ends its panel, so nothing would move, it keeps its height and the strip takes
+  follows moves up. **A row keeps its own height** (v0.66.11, owner decision of 2026-12-22): the kit never stretches
+  rows to fill the room under the last whole one (until v0.66.10 the shown rows took it, each the same share: Bingo's
+  "My matches" rows of 24 px stood 67 px high); spare room stays below the rows or goes to what follows. **Above a
+  pinned row the band is always cut** (v0.66.11): where an own row is pinned at the foot, a row left standing half
+  over the pin is cut through its text, so the band under the last whole row is cut within the half of the view, the
+  rule "smaller than the row it hides" being for a row that stands partly under the strip. Where the box ends its panel, so nothing would move, it keeps its height and the strip takes
   the cut: "More below" stands at the panel's foot (since v0.66.2). A row is an `li`, a `tr`, a `[role=row]` or a
   `[data-sk-row]`, and any other block without blocks inside (a title, a button): a game marks a card that is
   none of the first three `data-sk-row`, and a group or divider row `data-sk-row="head"`, so it is never the
@@ -863,6 +874,31 @@ height, so 1.5 leaves room for wider windows. `FIT_FLOORS` is exported from the 
 A screen meant to fit shows everything in one view with no scrollbar, in every desktop window from 1024 x 600 CSS px up, at any browser zoom and display scale (1280 x 630 and 1279 x 663 at devicePixelRatio 1.5 are must-fit windows); its text never goes below the 14 px floor, the fit floor stays 0.6, and the docked chat strip stays within 100 to 190 px (the fit never scales it). **Fits means not one pixel over:** `settle` keeps 1 px of the box's height back for rounding and lets a width stand up to 1 px past the box (`ROUNDING_PX`; a box's size is whole px, its content's is not, so a fraction of a pixel never shrinks a screen), counts the root's own padding and border after its last part, and measures box and content in the same CSS px, so no overflow is left but such a fraction of a width; it fits again on every notification of `viewMarks` (load, resize, `sk-root-font`) and on a change of the root font size itself (a 1 rem gauge), so a browser font setting refits without a resize. **Scrolling is the last resort, and the only one besides the phone layout:** in a window under 1024 x 600, where the fit at its 0.6 floor cannot hold the screen, the fit marks the root (and the box that holds it) `data-sk-fit="scroll"` (else `fit`), and the screen scrolls as a whole, whatever `overflow` the game gave its box, with the kit's thin scrollbar and "More below"; it is not shrunk further, it does not switch to the phone layout, nothing is cut. The kit's game bar, phase strip and app header grow with the fit above 1 by `max(1, --fit)` up to the shared 1.5 (below 1, and for the 44 px targets, nothing changes); the header's fold is decided at scale 1, so it never depends on the fit, and an unfolded header grows only as far as it keeps one row (v0.60.1). A part that ends flush with the box's bottom edge (a grid or flex that fills it) is measured at its natural height, so a layout that fills its box fits when its content does; the settled scale is the largest hundredth that fits, so a larger window never settles on a smaller scale; and the echoes of one fitting (a box that answers the scale with a new size) fit again at most three times in a row (v0.60.2). A game writes no zoom or size rule of its own (K155) and no `overflow: hidden` it needs to fit. The probe reports a `scroll` mark at 1024 x 600 or more at the default font where the marked screen overflows (`fitScrolls`; since v0.65.1 a mark on a screen that a game's rule on it made fit is no finding) and any clipped content inside a fitted root (`clippedFits`). The kit proves all of it once, for every game, on its fitted test screen (`showcase/fitGuarantee.spec.ts`, 23 windows, in the sweep workflow's `fit` job and nightly); a game's sweep checks its own screens at the kit's check sizes and 32 px, and the kit's proof covers the windows in between.
 
 **Fit states a game reads, by marks and not by scale numbers** (v0.64.1 and v0.64.2). The fitted root carries `data-sk-fit-scale` once its first fit has settled (set before the first paint, never removed; a look that finds the same scale writes nothing), `data-sk-fit="fit|scroll"` and, while the screen is fitted down to its floor, **`data-sk-fit-floor`** (since v0.64.2: set where the scale is the game's floor, taken off where it is not; a screen that never changes size has none). A game's list that gives way by whole rows at the floor keys on that attribute, never on a number such as `--fit: 0.6`, which the next floor would make wrong. An animation that must not play while the fit still restyles the screen takes the class **`sk-after-fit`** (it stays paused until `data-sk-fit-scale` is there).
+
+### The strip never changes a box's height (since v0.66.11, K207)
+
+The strip is the scroll box's bottom border while it scrolls. A box with a limit on its height (a maximum, a fixed or
+flex height, a cut, a grid track) keeps its outer height whether the strip shows or not: it is `border-box`. A box
+whose height follows its content has no limit, so nothing in it can scroll for want of room: what lies past its edge is
+a row moved by a transform (Bingo's standings: a row that slides up is 1 to 18 px past the box for half a second), and
+the strip made the box 22 px higher each time it came and lower each time it went, the page jumping with it
+(1123 against 1101 px at 390 x 844). `src/scrollLimit.ts` `limited(box)` asks it before a box counts as scrolling: with
+its height and maximum released for a moment, and what its parent holds it by (a column flex's basis; a row flex's or
+a grid's alignment, never a column's, where it would narrow the box and rewrap its text: Bingo's standings panel is a
+column flex), a box as high as it stands is not limited, has no strip and no sign. The sign's words are out of flow, so the sign showing or hiding in a limited box changes nothing either
+(`showcase/stripHold.spec.ts`). Nothing moves after the user scrolls (K204) is untouched: the probe puts the position
+back.
+
+### A part that gives way first (since v0.66.11, K207)
+
+A game marks a fitted part `data-sk-gives-way` (owner decision of 2026-12-22). Where the screen does not fit at
+scale 1 with it, the fit drops the marked parts before it scales anything below 1, the last in document order first
+and only as many as are needed (`data-sk-gave-way` on the part, `display: none`); where the screen fits at 1 or
+more with it, it stays. Each fitting starts with every part shown again, so the decision depends on the content and
+the window only, never on the path (K203): a larger window brings the part back. The part is a nicety, never the
+only place a fact is told. Mini Games' Mind Games winners' board (`.mg-winners`) is the first user. A game does not
+hide the part by a rule of its own (`display: none` on a view); it marks it. Checked by `src/fitGiveWay.test.ts`
+and `showcase/giveWay.spec.ts`.
 
 ### The docked chat strip's height (since v0.58.0, K159)
 

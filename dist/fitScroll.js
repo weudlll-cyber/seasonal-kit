@@ -15,9 +15,11 @@
  *                 `data-sk-fit-floor`; `clearFit` takes it off too, so no fitting measures a screen with
  *                 the last one's mark, and a game's rule on it never reaches a tried scale (v0.64.4).
  *                 `stepLeast(root, given)` gives way the least heights of lists (./leastRows) to their
- *                 first row and back (v0.66.2).
+ *                 first row and back (v0.66.2). `clearFit` also shows the parts the last
+ *                 fitting dropped again (./fitGiveWay, v0.66.11).
  * Source:         new in the kit (owner decision of 2026-12-09, K168).
  */
+import { showAgain } from './fitGiveWay.js';
 import { watchMore } from './scrollMore.js';
 // What a scrolling box holds on to: what to put back when it stops scrolling.
 const held = new WeakMap();
@@ -46,6 +48,7 @@ export function stepLeast(root, given) {
 }
 // Everything a fitting says about the screen, off.
 export function clearFit(root, box) {
+    showAgain(root);
     markFloor(root, false);
     stepLeast(root, false);
     unmarkScroll(root, box);

@@ -64,6 +64,7 @@ import {
   ungrow,
   visuallyHidden,
 } from './fitParts.js';
+import { GAVE_WAY } from './fitGiveWay.js';
 import { LEAST, LEAST_ASK } from './fitScroll.js';
 import { clippedBy } from './fitClip.js';
 import { stripShown } from './scrollMore.js';
@@ -149,8 +150,10 @@ function reachOf(parts: readonly Element[], edge: number, y: Reach, box: Element
 // The screen's fixed parts: the marked ones, else every child that is not for screen readers only
 // (a label beside the parts takes no room).
 function partsOf(root: HTMLElement): Element[] {
-  const marked = root.querySelectorAll('[data-sk-fit-fixed]');
-  return marked.length > 0 ? [...marked] : [...root.children].filter((c) => !visuallyHidden(c));
+  const marked = root.querySelectorAll('[data-sk-fit-fixed]:not([' + GAVE_WAY + '])');
+  return marked.length > 0
+    ? [...marked]
+    : [...root.children].filter((c) => !visuallyHidden(c) && !c.hasAttribute(GAVE_WAY));
 }
 
 // How much the box, the root and its parts hold past their own sizes, in px: what grows when a

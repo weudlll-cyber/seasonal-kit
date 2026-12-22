@@ -210,6 +210,25 @@ describe('the band is smaller than the row it hides (v0.66.9, one limit with the
   });
 });
 
+describe('above a pinned row a row is never left half over it (v0.66.11)', () => {
+  // Bingo's result_player at 1280 x 630 at 1.5: nine rows, the heading "Out of the match" (22 px), then row #10
+  // of 22 px; the pinned own row covers the foot, 14.1 px of #10 stand above it. The band under row 9 (36.1 px)
+  // is bigger than the row it hides (22 px), which left the row cut through its text (v0.66.9, v0.66.10).
+  const rows = stack([22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22], [9]);
+  const view = { scrollTop: 0, height: 234.1, pinTop: 0, pinBottom: 0, contentEnd: 264 };
+
+  it('cuts the band where a pin covers the foot', () => {
+    // Nine rows end at 198; the pin covers the last 50 px of 284.1, so rows show to 234.1: the band is the
+    // heading (22) and the 14.1 px of the next row, 36.1 px.
+    const pinned = { ...view, height: 284.1, pinBottom: 50 };
+    expect(planRows(rows, pinned).cut).toBeCloseTo(36.1, 1);
+  });
+
+  it('keeps the box uncut without a pin, where the row stands under the strip as the owner accepted', () => {
+    expect(planRows(rows, { ...view, height: 234.1 }).cut).toBe(0);
+  });
+});
+
 describe('bandFits, the one limit of a blank band (v0.66.10)', () => {
   it('holds a band smaller than the row it hides and no more than half of the view', () => {
     expect(bandFits(40, 60, 100)).toBe(true);

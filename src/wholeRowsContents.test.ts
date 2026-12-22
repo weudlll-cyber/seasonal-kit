@@ -13,6 +13,9 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 import { watchWholeRows } from './wholeRows.js';
 
+// jsdom lays nothing out: the box counts as limited (./scrollLimit, v0.66.11).
+vi.mock('./scrollLimit.js', () => ({ limited: () => true }));
+
 const rect = (top: number, height: number): DOMRect =>
   ({ top, bottom: top + height, height }) as DOMRect;
 

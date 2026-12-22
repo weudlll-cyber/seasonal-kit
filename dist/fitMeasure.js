@@ -53,6 +53,7 @@
  *                 from ./fit in v0.58.0); the width is new (Bingo wish 2, 2026-12-09).
  */
 import { heightFollowsContent, hidden, HIDDEN_OVER_PX, marginBelow, naturalBottom, naturalBottoms, paintClipped, ungrow, visuallyHidden, } from './fitParts.js';
+import { GAVE_WAY } from './fitGiveWay.js';
 import { LEAST, LEAST_ASK } from './fitScroll.js';
 import { clippedBy } from './fitClip.js';
 import { stripShown } from './scrollMore.js';
@@ -128,8 +129,10 @@ function reachOf(parts, edge, y, box) {
 // The screen's fixed parts: the marked ones, else every child that is not for screen readers only
 // (a label beside the parts takes no room).
 function partsOf(root) {
-    const marked = root.querySelectorAll('[data-sk-fit-fixed]');
-    return marked.length > 0 ? [...marked] : [...root.children].filter((c) => !visuallyHidden(c));
+    const marked = root.querySelectorAll('[data-sk-fit-fixed]:not([' + GAVE_WAY + '])');
+    return marked.length > 0
+        ? [...marked]
+        : [...root.children].filter((c) => !visuallyHidden(c) && !c.hasAttribute(GAVE_WAY));
 }
 // How much the box, the root and its parts hold past their own sizes, in px: what grows when a
 // content grows in a box that keeps its size. A root or part that scrolls by design holds what it

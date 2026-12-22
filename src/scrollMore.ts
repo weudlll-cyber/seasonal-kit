@@ -28,13 +28,14 @@
  *                 Which box takes the kit's least height (`data-sk-floor`, since v0.63.0) is ./scrollFloor.
  *                 Since v0.64.0 it looks again in the same step as a fit (./refit). Since v0.66.8 a wheel over the strip
  *                 scrolls the box, and since v0.66.9 so does a swipe that starts there (./scrollStrip).
- * Depends on:     ./react/scrollingMark, ./refit, ./scrollFloor, ./scrollStrip, ./wholeRowsCut
+ * Depends on:     ./react/scrollingMark, ./refit, ./scrollFloor, ./scrollLimit, ./scrollStrip, ./wholeRowsCut
  * Source:         seasonal-bingo-royale apps/web/src/useScrollHint.ts at 829864a, moved out of
  *                 ./react/useScrollHint.
  */
 import { clearScrolling, markScrolling } from './react/scrollingMark.js';
 import { afterFit } from './refit.js';
 import { floorIsOff, keepFloor } from './scrollFloor.js';
+import { limited } from './scrollLimit.js';
 import { carryStrip } from './scrollStrip.js';
 import { cutOf, loweredOf } from './wholeRowsCut.js';
 
@@ -119,13 +120,21 @@ function taller(box: HTMLElement): boolean {
 
 // Writes whether the box scrolls, and whether it takes the kit's least height (./scrollFloor).
 function writeScrolls(box: HTMLElement): void {
-  const scrolls = (): boolean => taller(box) && hasRoom(box);
+  const scrolls = (): boolean => taller(box) && hasRoom(box) && limited(box);
   box.dataset['skScrolls'] = String(scrolls());
   // A floored box that still scrolls keeps it: taking it off to look would move the page.
   const floor = box.dataset['skFloor'];
   keepFloor(box, scrolls);
   // Where the floor came or went, the box has another height: the answer is read again.
   if (box.dataset['skFloor'] !== floor) box.dataset['skScrolls'] = String(scrolls());
+}
+
+// Judges the box again now, outside any observer's delivery, and writes the mark: true where it still scrolls.
+// ./wholeRows asks before it cuts a box, so a box whose rows now fit whole is not cut for the frame the size
+// observer would take to say so (v0.66.11, K207).
+export function rejudge(box: HTMLElement): boolean {
+  writeScrolls(box);
+  return box.dataset['skScrolls'] === 'true';
 }
 
 // The box's content changes size inside a box that keeps its own. By their outer size, which is

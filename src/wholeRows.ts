@@ -7,7 +7,7 @@
  *                 rows that come or go), and at no other time. A box whose rows are cut is that much lower (its
  *                 inline `max-height`, since v0.64.4; up to v0.64.3 it kept its size and the room stood blank
  *                 below the sign): what stands below moves up. `--sk-scroll-cut` on the box says by how much.
- *                 Before a cut the parts around give a row its room, or the shown rows take what is left
+ *                 Before a cut the parts around give a row its room (a row is never stretched, v0.66.11)
  *                 (./wholeRowsRoom, since v0.65.0). Each pass gives the box its full height back, measures
  *                 and cuts again, once. Where a cut top row stands in a list that no user has scrolled,
  *                 the pass moves it out of view.
@@ -38,6 +38,7 @@
  *                 fix/kit-0.57.1): its measuring, its frame-deferred write and its `max-height`.
  */
 import { afterFit } from './refit.js';
+import { rejudge } from './scrollMore.js';
 import { cutOf, holdBack, release, setCut, uncut, unhold } from './wholeRowsCut.js';
 import { planRows, rowsPast, type Row } from './wholeRowsPlan.js';
 import { giveRoom } from './wholeRowsRoom.js';
@@ -195,7 +196,7 @@ function hold(box: HTMLElement, listsOnly: boolean): void {
   );
 }
 
-// One pass: gives a row its room or the shown rows the room left (./wholeRowsRoom) and cuts the foot to
+// One pass: gives a row its room (./wholeRowsRoom) and cuts the foot to
 // the last whole row. `align`: where a cut top row stands, moves it away (a box no user has scrolled).
 // The full height can pull a box scrolled to its end back up: the position from before is what counts.
 function fit(box: HTMLElement, listsOnly: boolean, align: boolean): void {
@@ -206,6 +207,9 @@ function fit(box: HTMLElement, listsOnly: boolean, align: boolean): void {
   const at = box.scrollTop;
   const cut = cutOf(box);
   release(box);
+  // Cut and strip are one decision: a box whose rows fit whole without its strip is judged so here, in the
+  // pass that would cut it, and no frame of it stands cut with the sign on (v0.66.11, K207).
+  if (!rejudge(box)) return;
   giveRoom(box, () => measure(box));
   // The full height, the old cut put back: the rows (a sticky one included) are measured as they
   // show. All in one step, so no size observer hears of a height in between.

@@ -15,9 +15,13 @@
  *                 `data-sk-fit-floor`; `clearFit` takes it off too, so no fitting measures a screen with
  *                 the last one's mark, and a game's rule on it never reaches a tried scale (v0.64.4).
  *                 `stepLeast(root, given)` gives way the least heights of lists (./leastRows) to their
- *                 first row and back (v0.66.2).
+ *                 first row and back (v0.66.2). `clearFit` also shows the parts the last
+ *                 fitting dropped again (./fitGiveWay, v0.66.11). A screen that is over at its floor also gives the
+ *                 scrollers inside its box the strip and the sign (./fitInner, v0.66.11).
  * Source:         new in the kit (owner decision of 2026-12-09, K168).
  */
+import { showAgain } from './fitGiveWay.js';
+import { markInner } from './fitInner.js';
 import { watchMore } from './scrollMore.js';
 
 // What a scrolling box holds on to: what to put back when it stops scrolling.
@@ -50,6 +54,7 @@ export function stepLeast(root: HTMLElement, given: boolean): void {
 
 // Everything a fitting says about the screen, off.
 export function clearFit(root: HTMLElement, box: HTMLElement): void {
+  showAgain(root);
   markFloor(root, false);
   stepLeast(root, false);
   unmarkScroll(root, box);
@@ -80,7 +85,10 @@ export function markFit(root: HTMLElement, box: HTMLElement, scrolls: boolean): 
     : requestAnimationFrame(() => {
         stop = watchMore(box);
       });
+  // The scrollers a game laid inside the box take the overflow themselves (./fitInner, v0.66.11).
+  const putBack = markInner(box);
   held.set(box, () => {
+    putBack();
     cancelAnimationFrame(frame);
     stop();
     if (!own) box.classList.remove('sk-scroll-box');

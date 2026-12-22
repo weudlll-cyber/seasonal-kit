@@ -10,6 +10,9 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+// jsdom lays nothing out: the box counts as limited, as it was judged before ./scrollLimit (v0.66.11).
+vi.mock('./scrollLimit.js', () => ({ limited: () => true }));
+
 import { stripShown, stripWhenScrolling, watchMore } from './scrollMore.js';
 
 afterEach(() => {

@@ -17,6 +17,9 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// jsdom lays nothing out: the box counts as limited, as it was judged before ./scrollLimit (v0.66.11).
+vi.mock('./scrollLimit.js', () => ({ limited: () => true }));
+
 import { refitted } from './refit.js';
 import { watchWholeRows } from './wholeRows.js';
 
@@ -361,5 +364,14 @@ describe('watchWholeRows: in the same step (v0.64.0)', () => {
     room = 100;
     refitted(box, box);
     expect(box.style.getPropertyValue('--sk-scroll-cut')).toBe('');
+  });
+});
+
+describe('watchWholeRows: the strip and the cut are one decision (v0.66.11)', () => {
+  it('judges a box whose rows fit whole without its strip as not scrolling, in the pass, and cuts nothing', () => {
+    const { box, cut } = boxOf([20, 20, 20, 20]);
+    const stop = watchWholeRows(box);
+    expect([box.dataset['skScrolls'], cut(), box.style.maxHeight]).toEqual(['false', 0, '']);
+    stop();
   });
 });

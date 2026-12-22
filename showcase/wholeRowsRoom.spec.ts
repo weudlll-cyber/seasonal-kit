@@ -3,7 +3,7 @@
  * @brief  The room a cut would leave, in a real browser (v0.64.4, reworked in v0.65.0).
  *
  * Responsibility: on ./WholeRowsScreen's columns, no room stands blank: a row that misses by a little gets it
- *                 from the gaps around the list (&column=gaps), else the shown rows take it (&column=1);
+ *                 from the gaps around the list (&column=gaps), else no row is stretched (&column=1, v0.66.11);
  *                 the box ends under its last whole row and its sign, and what follows stands there.
  * Depends on:     @playwright/test, ./screens
  * Source:         new in the kit.
@@ -45,14 +45,13 @@ test('the gaps around the list give a row the room it misses', async ({ page }) 
   expect(Math.abs(seen.underAfter)).toBeLessThanOrEqual(3);
 });
 
-// Cases BACKLOG 151: the room a cut left stood blank between "More below" and what follows.
-test('where no row fits, the shown rows take the room and nothing stands blank', async ({
-  page,
-}) => {
+// Bingo 2026-12-22 (v0.66.11): rows of 24 px stood 67 px high with the room spread over them. A row keeps its own
+// height; the room stays below the rows or goes to what follows.
+test('where no row fits, no row is stretched', async ({ page }) => {
   const seen = await look(page, '1');
   expect([seen.lines, seen.cutRows]).toEqual([3, 0]);
-  expect(Math.abs(seen.underRow)).toBeLessThanOrEqual(1);
-  // The column's own gap, and nothing else; the line after ends at the column's end.
-  expect(Math.abs(seen.underBox - 4)).toBeLessThanOrEqual(1);
-  expect(Math.abs(seen.underAfter)).toBeLessThanOrEqual(1);
+  const stretched = await page
+    .locator('#above li')
+    .evaluateAll((rows) => rows.filter((r) => (r as HTMLElement).style.minHeight !== '').length);
+  expect(stretched).toBe(0);
 });

@@ -91,6 +91,14 @@
   overflow-y: auto !important;
 }
 
+/* A part that gives way first (since v0.66.11, DECISIONS K207; src/fitGiveWay.ts): a game marks it
+   `data-sk-gives-way`, and the fit that could not fit the screen at scale 1 with it drops it before it
+   tries a scale below 1 and marks it `data-sk-gave-way`. Not drawn and not counted, whatever `display` the
+   game gave it. */
+[data-sk-gave-way] {
+  display: none !important;
+}
+
 /* The grid a fitted root is a row of, in the phone view (since v0.60.3, K168; src/fitGrow.ts marks it):
    a row of `minmax(0, max-content)` beside a floor that takes the page's height is 0 px high in a grid
    of the page's height, and the root's content lies over the rows below it. The grid is as high as its

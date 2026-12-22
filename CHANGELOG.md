@@ -7,6 +7,43 @@ applies it.
 
 ## [Unreleased]
 
+## [0.66.11] - 2026-12-22
+
+Findings of Mini Games' pre-test round (BACKLOG 188 to 190) and a requested part, K207 (docs/DELIVERY.md
+"v0.66.11 for the games").
+
+### Added
+
+- A fitted part may be marked `data-sk-gives-way`: where the screen does not fit at scale 1 with it, the fit drops
+  it (`data-sk-gave-way`, `display: none`) before it scales below 1, the last first and only as many as needed;
+  where it fits at 1 with it, it stays (`src/fitGiveWay.ts`, used by `src/fitSettle.ts`; `css/fit.css`).
+
+### Fixed
+
+- A list's least height no longer stands out of a panel that cuts it for good: the part takes the room the panel
+  gives it, so its box is whole and shows its strip (`src/leastRows.ts`, `clippedBy` with `forGood` in
+  `src/fitClip.ts`). Mind Games' round log in the host view had 99 px in a slot of 23 px and its first row half cut.
+- The whole-rows pass judges the strip again after it releases a cut (`rejudge` in `src/scrollMore.ts`): a box whose
+  rows fit the room it has shows no strip, so its height does not depend on its sign (Guess the Number's "just in"
+  box, 80 px against 78 px).
+
+- A row keeps its own height: the kit no longer stretches the shown rows to fill the room under the last whole one
+  (`spread` in `src/wholeRowsRoom.ts` is gone, with `Look.sticky` that only it read). Bingo's "My matches" rows of
+  24 px stood 67 px high at 1280 x 630 (and the same on v0.66.8).
+- Above a pinned row the band under the last whole row is cut within the half of the view (`footCut` in
+  `src/wholeRowsPlan.ts`): Bingo's result_player at 1280 x 630 had row #10 half over the pinned own row, cut through its
+  text (v0.66.9, v0.66.10). A half row under the strip stays allowed (K205).
+- A screen that is over at its floor is never cut flat at a scroller of the game's own: `markInner` (`src/fitInner.ts`, called by `markFit`) gives the scrollers inside the fit's box the strip and the sign. Mini Games' seasonal-target-result at 1280 x 630 (0.60) had its "Match standings" panel cut 17.6 px at the foot of `.round-result` with no sign.
+- A box whose height follows its content never gets the strip: `limited(box)` (`src/scrollLimit.ts`) is asked before a
+  box counts as scrolling. Bingo's standings box was 1123 px with the sign and 1101 without (390 x 844); a row sliding
+  by a transform was past the box and the strip made it 22 px higher for half a second.
+
+### Docs
+
+- `docs/HANDBOOK.md`: the part that gives way; the rows keep their height; the pin; the strip and the height; the table of
+  fit scales in the final check. `docs/DECISIONS.md` K207.
+  `docs/DELIVERY.md`: the v0.66.10 delivery proof and the v0.66.11 section.
+
 ## [0.66.10] - 2026-12-22
 
 Finding of Cases (BACKLOG 187), K206 (docs/DELIVERY.md "v0.66.10 for the games").

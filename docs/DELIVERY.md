@@ -2413,3 +2413,100 @@ v0.66.9, the owner's three windows, pictures looked at full size, none written t
 **Not touched:** the flush-bottom reading in `src/fitMeasure.ts` (BACKLOG 179); a sticky cell with both offsets read as
 a top pin only (BACKLOG 186); the nightly browsers' `wholeFirst` load flake and WebKit's Cases fold (OPEN 177);
 TypeScript 7 (OPEN 148).
+
+**Delivery proof** (2026-12-22, tag v0.66.10, merge commit bf13fc9): scratch consumers installed from the release
+tarball, with `ignore-scripts`, with pnpm and with npm (React 19.3.1, Vite 8.4.2, Playwright 1.66.0, TypeScript
+5.9.3): both installs, `tsc` and the import of every entry ran green; `npm audit` reported 0 vulnerabilities. CI run
+51034755291 and CodeQL run 51034755025 on the merge commit: green.
+
+## v0.66.11 for the games (2026-12-22, K207)
+
+**Visible first:**
+
+- Mind Games' round log (host and player out, after "Joining this round has closed") stands whole in its panel, with
+  its "More below", where its first row was half cut.
+- Guess The Number's just-in box at 390 x 844 keeps its height whichever way its sign shows (80 px with the sign and 78
+  flipped before).
+- Bingo's standings box at 390 x 844 no longer changes its height by 22 px when "More below" shows or hides; a played
+  7-minute match (spectator and player) has 0 such changes where v0.66.10 had 24 and 27.
+- Bingo's result_player at 1280 x 630: nine whole rows, then the pinned own row; row #10 is no longer half over it
+  (v0.66.9 and v0.66.10 had it; v0.66.8 did not).
+- Bingo's "My matches" rows keep their 24 px where they stood 67 px high (v0.66.8 too).
+- A screen that is still over at its floor is never cut flat: Seasonal Target's result at 1280 x 630 at 0.60 had its "Match standings" panel cut 17.6 px at the foot of the game's scroller with no sign; it now scrolls with "More below" and ends with every panel's bottom edge whole above the strip.
+- Where the strip would cut a heading in half, the heading moves below the fold with its row and a band smaller than
+  the heading is accepted (owner decision of 2026-12-22, written down in DECISIONS K207; the rule itself is v0.66.10's).
+- New: a part marked `data-sk-gives-way` is dropped before anything is scaled below 1.
+
+**The new part and how Mini Games uses it:** `data-sk-gives-way` on an element of a fitted screen. `settle` drops the
+marked parts, last first, while the screen does not fit at scale 1 (`data-sk-gave-way`, `display: none`), and shows them
+again at the next fit. A dropped part counts for nothing in the measure. Mini Games' Mind Games `.mg-winners` is the first
+user: shown at 1920 x 1200 at 1.5 (scale 1.5) and dropped at 1280 x 630 and 1279 x 663, where the scales stay 0.77/0.86
+and 0.88/1.01 (shown in a scratch clone with the mark on `WinnersPanel`; the game adopts it itself). HANDBOOK "A part
+that gives way first".
+
+**Causes, found in the code and removed (not patched):**
+
+- The round log: the box's least height stood inline (99 px) in a wrapper slot of 23 px inside an `overflow: hidden`
+  panel; the column is outside the fitted root, so no fit reading sees it (BACKLOG 191, open). `capToSlot`
+  (`src/leastRows.ts`) gives the least height the room the panel leaves.
+- The box heights: a box whose height follows its content was counted as scrolling whenever a row stood a few px past
+  it by a transform; the strip's border then made it 22 px higher. `limited(box)` (`src/scrollLimit.ts`) asks first
+  whether anything limits the height, released inside its parent (a column flex's basis; the alignment only in a row
+  flex or a grid). Guess The Number's box also held itself scrolling by its own border: the whole-rows fit judges
+  again after releasing it.
+- The half row over the pin: the band was bigger than the row it hides, so v0.66.9's one band limit left the box
+  uncut; above a pinned row it is cut within half the view.
+- The stretched rows: `spread` in `src/wholeRowsRoom.ts` filled the room under the last whole row; it is gone.
+
+**What each game does** (owner answers of 2026-12-22):
+
+- Bingo: marks the lines of a lobby match card `data-sk-row`, so the plan cuts between a card's lines (BACKLOG 195; the kit's band rule stays).
+- Mini Games: shortens the right column of Seasonal Target's player result (about 42 px too tall at the floor, 0.60 at 1280 x 630); puts the Mind Games log column into the fitted root (BACKLOG 191); may mark the Mind Games winners' board `data-sk-gives-way`.
+- Cases: nothing; looks at its own account delete-question at 390 x 844 (a strip in some runs, a 10 px overrun in others, on v0.66.10 too).
+- The website: nothing.
+
+**Checked in the real games** (HANDBOOK "Checking a release in the real games"; scratch clones, this build against
+v0.66.10 and v0.66.8, the owner's three windows, light theme, pictures looked at full size, none written to):
+
+- Checked in Mini Games (`seasonal-mini-games`) at `fix/kit-0665` 7ad0091e: all review screens, 87 screens x windows.
+  Fit scales equal on all but 13, each explained by a same-session run of v0.66.10: Seasonal Target's result and next
+  round flip between 0.76/0.94 and 0.60/0.74 on one kit, whichever of the standings' tie order comes up (v0.66.8 four
+  runs 0.76, 0.76, 0.76, 0.60; v0.66.10 0.76, 0.76, 0.60, 0.60; this build 0.60/0.74 and, in the earlier run, 0.76/0.94:
+  at 0.60 the game's own `.round-result` scroller takes the overflow and the kit shows no sign); Safecracker's result
+  screens (0.71/0.79 in an early run, 0.62/0.74 and 0.6 on the phone in the later ones, on v0.66.10 too: the scratch
+  content). Mind Games' round log whole (26 px, with the sign, at both desktop windows). No drop is the kit's.
+- Checked in Bingo (`seasonal-bingo-royale`) at `fix/owner-answers-2026-12-15` deb19be: all screens at the three
+  windows; fit scales identical on v0.66.8, v0.66.10 and this build (player round 0.96/1.05, host running 1.08/1.08,
+  spectator round 1.05/1.14, between rounds 0.98/0.98, result_player 0.88/0.88, result_host 1.42/1.50). result_player:
+  nine whole rows and the pin, band 56 px, cut 35.34 px at 1280 x 630. lobby rows 24/26/26/26 px. Standings: 0 height
+  changes in a 7-minute match, both roles. New there, from the rows no longer stretched: the lobby's first match card
+  at 1280 x 630 stands 149 px in sight with its last line cut flat above "More below" (BACKLOG 195, open); v0.66.8 and
+  v0.66.10 showed no card there at all.
+- Checked in Cases (`seasonal-cases`) at `fix/sc-n67` 3728364: all review screens, 141 light pictures; fit scales equal
+  to v0.66.10 in every one. 98 boxes with a strip: none changes its height with the strip. The registration boards now
+  end at two whole rows of their own height with blank room under the legend (client 285 to 264, 318 to 264, 297 to
+  264, 291 to 222, 297 to 222 px) where the rows were stretched. Not the kit's: the page-level scroll box
+  (`docked-main`) cuts text at the foot in both kits (phone start screens and admin inputs); the account
+  delete-question at 390 x 844 flips between a strip and a 10 px overrun from run to run on v0.66.10 and this build.
+- Checked in the website (`seasonal-entertainment`) at `master`: it uses none of the fit or scroll box parts, so it has
+  no picture.
+
+**The floor fix, checked on the screens that can reach the floor** (this build; the owner's three windows; pictures at
+full size, top and end state):
+
+- Mini Games: Seasonal Target's result at 1280 x 630 (0.60, four runs; the state comes with the standings' tie order):
+  the screen scrolls 40 px in a 373 px scroller with "More below"; at the end the "Match standings" panel's bottom
+  edge stands whole above the strip (444.95 against an inner edge of 445.4), the sign gone. At 1279 x 663 the screen is
+  0.74 and fits, no strip. All 87 screens x windows: fit scales equal to the build before, but Seasonal Target's
+  tie-order flip, Safecracker's scratch content (the same on v0.66.10 in the same session) and Mind Games' 0.01.
+  Safecracker's result at 390 x 844 (0.6): "More below", the page goes on.
+- Cases: 141 light pictures, fit scales equal to the build before; every picture with a root at 0.6 (start
+  registration-30-full at both desktop windows, player-registration-yours, stage organiser-opening at 390 x 844):
+  every scroller's last child whole above its strip at the end (gap 0 to +33 px, one 0.6 px), the sign gone, except
+  "All shows" at 1280 x 630, where its own list goes on and the sign stays, as it should. Nothing cut flat; the
+  stage's spotlight and shadow shapes are cut by the scroller (decoration, not content).
+- Bingo: no screen reaches the floor (the lowest scale is 0.88), so no new picture; the build's other changes were
+  checked above.
+
+**Not touched:** the flush-bottom reading in `src/fitMeasure.ts` (BACKLOG 179); the docked column the fit does not read
+(BACKLOG 191); TypeScript 7 (OPEN 148).

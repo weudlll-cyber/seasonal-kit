@@ -266,6 +266,44 @@ describe('watchLeastRows, asked by the fit (v0.66.2)', () => {
   });
 });
 
+describe('watchLeastRows in a slot a panel cuts (v0.66.11)', () => {
+  // The part is laid 44 + 64 + 22 = 130 px from y 0; a panel around it that clips ends at `edge`.
+  function inPanel(overflowY: string, edge: number): HTMLElement {
+    const { part } = panelOf([0, 0, 34, 34, 68]);
+    const panel = document.createElement('div');
+    panel.style.overflowY = overflowY;
+    panel.getBoundingClientRect = () => new DOMRect(0, 0, 100, edge);
+    Object.defineProperty(panel, 'clientHeight', { get: () => edge });
+    part.before(panel);
+    panel.append(part);
+    part.getBoundingClientRect = () => new DOMRect(0, 0, 100, 130);
+    return part;
+  }
+
+  it('takes the slot where a panel that clips ends above its least height', () => {
+    const part = inPanel('hidden', 100);
+    const stop = watchLeastRows(part, 2);
+    expect(part.style.minHeight).toBe('214px');
+    // The attribute stays what the part needs: the fit and the next measure read that.
+    expect(part.getAttribute('data-sk-least')).toBe('130');
+    stop();
+  });
+
+  it('keeps the least height where the panel holds it', () => {
+    const part = inPanel('hidden', 200);
+    const stop = watchLeastRows(part, 2);
+    expect(part.style.minHeight).toBe('130px');
+    stop();
+  });
+
+  it('keeps it where the panel scrolls and shows the rest', () => {
+    const part = inPanel('auto', 100);
+    const stop = watchLeastRows(part, 2);
+    expect(part.style.minHeight).toBe('130px');
+    stop();
+  });
+});
+
 describe('watchLeastRows leaves the position of a box as it found it (v0.66.8)', () => {
   // A box scrolled to its end, measured while its rows have no room and its content is shorter: the
   // browser pulls it up (here: any row asked for its place while the room is lifted does so).

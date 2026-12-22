@@ -4,8 +4,8 @@
  * @brief  The room a cut would leave (v0.65.0).
  *
  * Responsibility: `giveRoom` halves the gaps, then the neighbours' paddings, where the next row misses by no
- *                 more than a cut would free and the box goes on scrolling; else the shown rows take the
- *                 freed room, not in a box with sticky rows or with blocks that are no rows; `takeBack` and
+ *                 more than a cut would free and the box goes on scrolling; else the room stays below the rows and
+ *                 no row is given more height (v0.66.11); `takeBack` and
  *                 `liftRoom` undo it. jsdom lays nothing out: `look` computes the rows from the styles set.
  *                 A real browser: showcase/wholeRowsRoom.spec.ts.
  * Depends on:     vitest, jsdom
@@ -22,8 +22,6 @@ afterEach(() => {
 interface Setup {
   height: number;
   rows?: number;
-  sticky?: boolean;
-  block?: boolean;
   scrolls?: boolean;
 }
 
@@ -42,11 +40,11 @@ function column(of: Setup) {
     let top = 0;
     const rows = [...list.children].map((element) => {
       const height = rowHeight(element as HTMLElement);
-      const row = { top, bottom: top + height, head: false, block: of.block ?? false, element };
+      const row = { top, bottom: top + height, head: false, block: false, element };
       top += height + gap();
       return row;
     });
-    return { height: of.height + given(), rows, pinBottom: 0, sticky: of.sticky ?? false };
+    return { height: of.height + given(), rows, pinBottom: 0 };
   };
   Object.defineProperties(box, {
     clientHeight: { get: () => of.height + given() },
@@ -74,26 +72,18 @@ describe('giveRoom: the parts around give', () => {
     expect(beside.style.paddingTop).toBe('3px');
   });
 
-  it('lets the shown rows take the room where the parts cannot give', () => {
+  // Bingo's "My matches" rows (24 px of their own) stood 67 px high with the room spread over them (v0.66.10).
+  it('leaves every row its own height where the parts cannot give', () => {
     const { box, outer, list, look } = column({ height: 150 });
     giveRoom(box, look);
     expect([outer.style.rowGap, list.style.rowGap]).toEqual(['8px', '8px']);
-    expect((list.firstElementChild as HTMLElement).style.minHeight).toBe('150px');
-    expect((list.lastElementChild as HTMLElement).style.minHeight).toBe('150px');
+    for (const row of list.children) expect((row as HTMLElement).style.minHeight).toBe('');
   });
 
   it('gives nothing to a box that would then stop scrolling', () => {
     const { box, outer, look } = column({ height: 200, scrolls: false });
     giveRoom(box, look);
     expect(outer.style.rowGap).toBe('8px');
-  });
-
-  it('leaves rows as they are under sticky rows and between blocks', () => {
-    for (const of of [{ sticky: true }, { block: true }]) {
-      const { box, list, look } = column({ height: 150, ...of });
-      giveRoom(box, look);
-      expect((list.firstElementChild as HTMLElement).style.minHeight).toBe('');
-    }
   });
 
   it('does nothing where every row shows', () => {
@@ -146,29 +136,6 @@ describe('takeBack and liftRoom', () => {
   });
 });
 
-describe('giveRoom with a table', () => {
-  it('grows table rows by their height, heads left out', () => {
-    document.body.innerHTML =
-      '<div id="box"><table><thead><tr></tr></thead><tbody><tr></tr><tr></tr></tbody></table></div>';
-    const box = document.getElementById('box') as HTMLElement;
-    const rows = [...box.querySelectorAll('tr')];
-    giveRoom(box, () => ({
-      height: 110,
-      pinBottom: 0,
-      sticky: false,
-      rows: rows.map((element, i) => ({
-        element,
-        top: i * 40,
-        bottom: i * 40 + 40,
-        head: i === 0,
-        block: false,
-      })),
-    }));
-    expect(rows.map((row) => row.style.height)).toEqual(['', '70px', '70px']);
-    takeBack(box);
-  });
-});
-
 describe('giveRoom around parts that take no style', () => {
   it('passes by a box without a parent, a drawing beside it and a drawn row', () => {
     const box = document.createElement('div');
@@ -177,7 +144,6 @@ describe('giveRoom around parts that take no style', () => {
     const look = (): Look => ({
       height: 75,
       pinBottom: 0,
-      sticky: false,
       rows: rows.map((element, i) => ({
         element,
         top: i * 40,

@@ -19,12 +19,15 @@
  *                 count: it stands where the box is scrolled to. Where the viewer's own row lies past the
  *                 counted lines, the room of its pinned copy is counted once; the copy is hidden while
  *                 the rows are read, so the height is the same whether it shows or not (./leastPin,
- *                 v0.66.7).
- * Depends on:     ./fitScroll, ./leastPin, ./refit, ./wholeRowsRoom
+ *                 v0.66.7). Where a panel above the part cuts for good and its slot is smaller than the least
+ *                 (Mind Games' round log, 99 px in 23 px), the part's `min-height` takes the slot instead,
+ *                 so the box is as high as its room and shows its strip (v0.66.11, K207).
+ * Depends on:     ./fitClip, ./fitScroll, ./leastPin, ./refit, ./wholeRowsRoom
  * Used by:        ./react/useLeastRows, ./react/ScrollBox
  * Source:         Seasonal Cases packages/ui/src/pending/useLeastRows.ts and Mini Games
  *                 packages/ui/src/useRowsFloor.ts (2026-12-17), one kit part for both.
  */
+import { clippedBy } from './fitClip.js';
 import { GIVEN, LEAST, LEAST_ASK, LEAST_FIRST } from './fitScroll.js';
 import { withCopyHidden, type Pin } from './leastPin.js';
 import { afterFit, DRAW_EVENT } from './refit.js';
@@ -81,7 +84,17 @@ function write(part: HTMLElement, least: number, first: number): boolean {
   part.setAttribute(LEAST, String(least));
   part.setAttribute(LEAST_FIRST, String(first));
   part.style.minHeight = `${String(part.hasAttribute(GIVEN) ? first : least)}px`;
+  capToSlot(part);
   return grew;
+}
+
+// A least height stands out of a panel that cuts it for good, in a slot a game's layout made smaller than the
+// least (Mind Games' round log: 99 px in a slot of 23 px, its first row half cut, no sign): the part takes
+// the slot, so its box is as high as the room it has and shows its strip (v0.66.11, K207). Measured with the
+// least written, so a panel that grows with it is not capped; the written attributes stay the full least.
+function capToSlot(part: HTMLElement): void {
+  const out = clippedBy(part, part.getBoundingClientRect().bottom, document.documentElement, true);
+  if (out > 0) part.style.minHeight = `${String(Math.max(0, part.offsetHeight - out))}px`;
 }
 
 export function watchLeastRows(part: HTMLElement, rows: number): () => void {

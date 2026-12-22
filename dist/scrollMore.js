@@ -59,7 +59,9 @@ function hasRoom(box) {
 export const stripShown = (box) => box.dataset['skScrolls'] === 'true' ? borderOf(box) : 0;
 // The strip the box shows while it scrolls, in px: 0 for a box that is not a kit scroll box
 // (./react/useResultBox).
-export const stripWhenScrolling = (box) => box.classList.contains('sk-scroll-box') ? px(getComputedStyle(box).getPropertyValue('--sk-scroll-fade-height')) : 0;
+export const stripWhenScrolling = (box) => box.classList.contains('sk-scroll-box')
+    ? px(getComputedStyle(box).getPropertyValue('--sk-scroll-fade-height'))
+    : 0;
 // Whether the box's bottom edge shows, as `data-sk-edge` ("seen" or "cut"). The words are fixed to that edge, so no
 // container's clip reaches them: they are drawn only while the edge is in view. Fine steps, so a clip that moves a
 // few pixels is heard (1 px of rounding is not a cut).

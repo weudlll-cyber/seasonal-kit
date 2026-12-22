@@ -12,9 +12,8 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  *                 is rendered and the first part is one column. `middle` (since v0.15.0) is a card
  *                 of its own between the first part and `more`, fixed in the fitting like the
  *                 first part (Mini Games' "Closest to winning"). `more` follows at its own
- *                 height (standings, team result). A game whose web fonts load late passes
- *                 `fit={{ afterFonts: true }}` (v0.18.0, as StartCard's, K48) to fit again once
- *                 they have loaded; it matters where the frame is `fitted`.
+ *                 height (standings, team result). Web fonts that load late fit it
+ *                 again where the frame is `fitted` (always since v0.67.0; `game` and `fit` props are gone).
  *                 Both boxes say "More below" while more lies under their edge and show whole
  *                 list rows (since v0.64.0; ../scrollMore).
  *                 The reveal box scrolls where the screen is low; since v0.48.1 it is then a Tab
@@ -106,7 +105,7 @@ function variants(p, hasReveal) {
 export function ResultFrame(p) {
     useViewMarks();
     // `self` stays false as before; only the game's options are added (T423, as StartCard).
-    const fit = useFitScale(p.game, p.signature, false, p.fit);
+    const fit = useFitScale(p.signature, false);
     // The first part is as high as the box the result scrolls in (since v0.52.1, K138).
     const box = useResultBox();
     const words = useLongWords();

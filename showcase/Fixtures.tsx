@@ -35,7 +35,6 @@ export function Places(p: { readonly dense: boolean }): ReactElement {
           callId={null}
         >
           <ResultFrame
-            game="bingo"
             panel={{ level: 2 }}
             dense={p.dense}
             headline="Final placement"

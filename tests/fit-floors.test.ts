@@ -1,12 +1,12 @@
 /**
  * @file   tests/fit-floors.test.ts
  * @brief  The floor guard: one set of floors for every game, and css/fit.css equal to
- *         `FIT_FLOORS` (DECISIONS K14).
+ *         `FLOORS` (DECISIONS K14).
  *
  * Responsibility: `OWNER` is the one set the owner decided (2026-11-30): 14 px text, 24 px display
- *                 values, 22 px rows, 44 px touch targets, 14 px badges and the scale 0.6. Every
- *                 game's entry equals it, so none can drift. A CSS value differing from
- *                 `FIT_FLOORS` fails, as does a second rule with values of its own. In CSS the
+ *                 values, 22 px rows, 44 px touch targets, 14 px badges and the scale 0.6. `FLOORS`
+ *                 equals it, so none can drift. A CSS value differing from
+ *                 `FLOORS` fails, as does a second rule with values of its own. In CSS the
  *                 text, display, row and badge floors are `max(<px>, <px / 16>rem)`, so at a 32 px
  *                 root font they are twice the px: no fitted text of the kit drops below 14 px
  *                 times root / 16. The target floor is 44 px at every root font. Every target
@@ -21,9 +21,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { FIT_FLOORS, MIN_POINTER_TARGET, type FitFloors, type FitGame } from '../src/fit.js';
+import { FLOORS } from '../src/fit.js';
 
-const OWNER: FitFloors = {
+const OWNER = {
   scale: 0.6,
   ceiling: 1.5,
   text: 14,
@@ -32,7 +32,8 @@ const OWNER: FitFloors = {
   target: 44,
   badge: 14,
 };
-const GAMES: readonly FitGame[] = ['mini-games', 'bingo', 'seasonal-party', 'cases'];
+// WCAG 2.5.8 (AA, K33): the least any pointer target may be.
+const MIN_POINTER_TARGET = 24;
 const KINDS = ['text', 'display', 'row', 'target', 'badge'] as const;
 const dir = new URL('../css/', import.meta.url);
 const css = readFileSync(new URL('fit.css', dir), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -51,9 +52,8 @@ const floorAt = (kind: string, root: number): number => {
 };
 
 describe('the floor guard', () => {
-  it('gives every game the owner’s one set, and knows no other game', () => {
-    expect(Object.keys(FIT_FLOORS).sort()).toEqual([...GAMES].sort());
-    for (const game of GAMES) expect(FIT_FLOORS[game]).toEqual(OWNER);
+  it('is the owner’s one set', () => {
+    expect(FLOORS).toEqual(OWNER);
   });
 
   it('writes that set into fit.css once, for the page and each named game', () => {
@@ -85,15 +85,13 @@ describe('the floor guard', () => {
     expect(MIN_POINTER_TARGET).toBe(24);
     const inCss = /--sk-min-target:\s*([\d.]+)px/.exec(css)?.[1];
     expect(Number(inCss)).toBe(MIN_POINTER_TARGET);
-    for (const floors of Object.values(FIT_FLOORS)) {
-      expect(floors.target).toBeGreaterThanOrEqual(MIN_POINTER_TARGET);
-    }
+    expect(FLOORS.target).toBeGreaterThanOrEqual(MIN_POINTER_TARGET);
   });
 });
 
 describe('the ceiling (K158)', () => {
-  it('is one value for every game, written into fit.css as the title cap', () => {
-    for (const game of GAMES) expect(FIT_FLOORS[game].ceiling).toBe(OWNER.ceiling);
+  it('is one value, written into fit.css as the title cap', () => {
+    expect(FLOORS.ceiling).toBe(OWNER.ceiling);
     expect(Number(/--sk-fit-ceiling:\s*([\d.]+)\s*;/.exec(css)?.[1])).toBe(OWNER.ceiling);
   });
 

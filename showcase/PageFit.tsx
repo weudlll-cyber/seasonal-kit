@@ -12,7 +12,7 @@ import type { ReactElement } from 'react';
 import { useFitScale } from '../src/react/useFitScale.js';
 
 export function PageFit(): ReactElement {
-  const root = useFitScale<HTMLDivElement>('bingo', 'page-fit');
+  const root = useFitScale<HTMLDivElement>('page-fit');
   return (
     <div ref={root}>
       <div data-sk-fit-fixed="" style={{ height: 900 }}>

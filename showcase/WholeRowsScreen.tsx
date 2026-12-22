@@ -177,7 +177,7 @@ function Round(): ReactElement {
 
 export function WholeRowsScreen(): ReactElement {
   const query = new URLSearchParams(window.location.search);
-  const root = useFitScale<HTMLDivElement>('mini-games', 'whole-rows', true);
+  const root = useFitScale<HTMLDivElement>('whole-rows', true);
   if (query.get('column') === 'gaps') return <Gaps />;
   if (query.get('column') === 'round') return <Round />;
   if (query.has('column')) return <Column />;

@@ -7,7 +7,7 @@
  * Responsibility: the start card names its heading, tints by season or not at all, shows the
  *                 icon only with a season, the special and facts only when given, and counts
  *                 down in whole seconds never below 0 as a timer not read out, and listens for web
- *                 fonts only when its `fit` option asks (v0.16.0), and the result frame the same when it is
+ *                 fonts (v0.16.0; always since v0.67.0), and the result frame the same when it is
  *                 fitted (v0.18.0). The result frame
  *                 holds headline, lines, proof, reveal, placings and more in their places, marks
  *                 its first part fixed, takes the board layout, and fits only when told. In a
@@ -32,7 +32,6 @@ describe('the start card', () => {
   it('names its heading, tints by season and counts down as a quiet timer', () => {
     render(
       <StartCard
-        game="mini-games"
         season="winter"
         title="Winter"
         icon={<svg data-testid="icon" />}
@@ -62,7 +61,6 @@ describe('the start card', () => {
   it('shows a seasonless game without tint, icon, special or facts, never below 0 s', () => {
     render(
       <StartCard
-        game="bingo"
         season={null}
         title="Seasonal Bingo Royale"
         icon={<svg data-testid="icon" />}
@@ -81,15 +79,7 @@ describe('the start card', () => {
 
 describe('the start card without a countdown (v0.22.0)', () => {
   it('has no countdown at all without opensIn, and still has the rest (v0.22.0)', () => {
-    render(
-      <StartCard
-        game="cases"
-        season={null}
-        title="Seasonal Cases"
-        facts={['12 cases']}
-        signature="r3"
-      />,
-    );
+    render(<StartCard season={null} title="Seasonal Cases" facts={['12 cases']} signature="r3" />);
     expect(screen.queryByTestId('countdown')).toBeNull();
     expect(screen.queryByRole('timer')).toBeNull();
     expect(screen.getByTestId('start-card').textContent).not.toMatch(/Opens in/);
@@ -97,13 +87,13 @@ describe('the start card without a countdown (v0.22.0)', () => {
   });
 
   it('keeps the countdown for a round that opens at 0 s: 0 is a time, not "none"', () => {
-    render(<StartCard game="cases" season={null} title="T" opensIn={0} signature="r4" />);
+    render(<StartCard season={null} title="T" opensIn={0} signature="r4" />);
     expect(screen.getByTestId('countdown').textContent).toBe('Opens in 0 s');
   });
 });
 
 describe('the start card fitting', () => {
-  it('fits again after web fonts load only when its `fit` option asks (v0.16.0)', () => {
+  it('fits again after web fonts load, once and not again on a new render (always since v0.67.0)', () => {
     vi.stubGlobal('ResizeObserver', undefined);
     const fonts = {
       addEventListener: vi.fn(),
@@ -111,11 +101,10 @@ describe('the start card fitting', () => {
       ready: new Promise(() => {}),
     };
     Object.defineProperty(document, 'fonts', { value: fonts, configurable: true });
-    // Props as an object, so "no `fit` at all" is tested as a game that leaves it out.
-    const base = { game: 'mini-games', season: 'spring', title: 'Spring', opensIn: 3 } as const;
+    const base = { season: 'spring', title: 'Spring', opensIn: 3 } as const;
     const { rerender, unmount } = render(<StartCard {...base} signature="a" />);
-    expect(fonts.addEventListener).not.toHaveBeenCalled();
-    rerender(<StartCard {...base} signature="a" fit={{ afterFonts: true }} />);
+    expect(fonts.addEventListener).toHaveBeenCalledTimes(1);
+    rerender(<StartCard {...base} signature="a" />);
     expect(fonts.addEventListener).toHaveBeenCalledTimes(1);
     unmount();
     Reflect.deleteProperty(document, 'fonts');
@@ -123,7 +112,7 @@ describe('the start card fitting', () => {
 });
 
 describe('the result frame fitting', () => {
-  it('fits again after web fonts load only when its `fit` option asks (v0.18.0)', () => {
+  it('fits again after web fonts load, once and not again on a new render (always since v0.67.0)', () => {
     vi.stubGlobal('ResizeObserver', undefined);
     const fonts = {
       addEventListener: vi.fn(),
@@ -131,17 +120,16 @@ describe('the result frame fitting', () => {
       ready: new Promise(() => {}),
     };
     Object.defineProperty(document, 'fonts', { value: fonts, configurable: true });
-    // Props as an object, so "no `fit` at all" is a game that leaves it out.
-    const base = { game: 'mini-games', headline: 'Done', placings: <ol />, fitted: true } as const;
+    const base = { headline: 'Done', placings: <ol />, fitted: true } as const;
     const { rerender, unmount } = render(<ResultFrame {...base} signature="a" />);
-    expect(fonts.addEventListener).not.toHaveBeenCalled();
-    rerender(<ResultFrame {...base} signature="a" fit={{ afterFonts: true }} />);
+    expect(fonts.addEventListener).toHaveBeenCalledTimes(1);
+    rerender(<ResultFrame {...base} signature="a" />);
     expect(fonts.addEventListener).toHaveBeenCalledTimes(1);
     unmount();
     expect(fonts.removeEventListener).toHaveBeenCalledTimes(1);
-    // A frame that is not fitted is never watched, so `fit` has nothing to ask of it.
+    // A frame that is not fitted is never watched.
     const plain = { ...base, fitted: false };
-    render(<ResultFrame {...plain} signature="b" fit={{ afterFonts: true }} />);
+    render(<ResultFrame {...plain} signature="b" />);
     expect(fonts.addEventListener).toHaveBeenCalledTimes(1);
     Reflect.deleteProperty(document, 'fonts');
   });
@@ -151,7 +139,6 @@ describe('the result frame', () => {
   it('holds every slot in its place, the first part fixed', () => {
     render(
       <ResultFrame
-        game="mini-games"
         headline="Walter found it first"
         lines={<p>found it 0.4 s before Anna</p>}
         proof={<details>Fairness proof</details>}
@@ -177,7 +164,6 @@ describe('the result frame', () => {
   it('takes the board layout, fits when asked, and leaves out what is not given', () => {
     render(
       <ResultFrame
-        game="mini-games"
         headline="Time is up"
         reveal={<p>grid</p>}
         placings={<p>none</p>}
@@ -204,14 +190,10 @@ describe('both frames in the docked screen', () => {
       </DockedScreen>
     );
     const { rerender } = render(
-      dock(
-        <StartCard game="mini-games" season="spring" title="Spring" opensIn={3} signature="a" />,
-      ),
+      dock(<StartCard season="spring" title="Spring" opensIn={3} signature="a" />),
     );
     const chat = screen.getByTestId('chat-dock');
-    rerender(
-      dock(<ResultFrame game="mini-games" headline="Done" reveal="7" placings="–" signature="b" />),
-    );
+    rerender(dock(<ResultFrame headline="Done" reveal="7" placings="–" signature="b" />));
     expect(screen.getByTestId('chat-dock')).toBe(chat);
     expect(screen.getByTestId('result')).not.toBeNull();
   });

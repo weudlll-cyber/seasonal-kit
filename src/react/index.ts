@@ -23,9 +23,7 @@ export {
   type HeaderLink,
 } from './AppHeader.js';
 export { BackLink, type BackLinkProps } from './BackLink.js';
-export { ChatDock, type ChatDockProps } from './ChatDock.js';
 export { DockedScreen, type DockedScreenProps } from './DockedScreen.js';
-export { useOpenDockChat } from './dockHandOver.js';
 export {
   useDockArrivals,
   useDockSight,
@@ -46,12 +44,7 @@ export {
 export { PhaseStrip, type PhasePart, type PhaseStripProps } from './PhaseStrip.js';
 export { useFocusMode } from './useFocusMode.js';
 export { useFullscreen, type Fullscreen } from './useFullscreen.js';
-export {
-  BackToCall,
-  SharedCallSlot,
-  type BackToCallProps,
-  type SharedCallSlotProps,
-} from './SharedCall.js';
+export { BackToCall, type BackToCallProps } from './SharedCall.js';
 export { StepBadges, type StepBadgesProps } from './StepBadges.js';
 export { useApiGet, type Loaded } from './useApiGet.js';
 export { useCountdown } from './useCountdown.js';
@@ -70,7 +63,6 @@ export {
 } from './TestRound.js';
 export { ThemeToggle, useShownTheme, useTheme } from './theme.js';
 export { useDisclosure, type Disclosure } from './useDisclosure.js';
-export { useDockReserve } from './useDockReserve.js';
 export { useFitScale } from './useFitScale.js';
 export { ScrollBox } from './ScrollBox.js';
 export { useScrollHint } from './useScrollHint.js';

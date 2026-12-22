@@ -15,11 +15,11 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { FIT_FLOORS, nextScale, settle, watchFit } from './fit.js';
+import { FLOORS, nextScale, settle, watchFit } from './fit.js';
 import { limitOf, measure } from './fitMeasure.js';
 
-const MG = FIT_FLOORS['mini-games'].scale;
-const CEILING = FIT_FLOORS['mini-games'].ceiling;
+const MG = FLOORS.scale;
+const CEILING = FLOORS.ceiling;
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -74,7 +74,7 @@ describe('the watch follows the visual viewport and the frames it asks for', () 
     const remove = vi.spyOn(viewport, 'removeEventListener');
     vi.stubGlobal('visualViewport', viewport);
     const s = screenOf(300, 400);
-    const stop = watchFit(s.root, 'mini-games', false);
+    const stop = watchFit(s.root, false);
     expect(add).toHaveBeenCalledWith('resize', expect.any(Function));
     expect(remove).not.toHaveBeenCalled();
     stop();
@@ -90,7 +90,7 @@ describe('the watch follows the visual viewport and the frames it asks for', () 
     const s = screenOf(300, 400);
     Object.defineProperty(s.root, 'clientHeight', { get: () => room, configurable: true });
     // `self`: the root's own box is the one that is watched.
-    const stop = watchFit(s.root, 'mini-games', true);
+    const stop = watchFit(s.root, true);
     room = 410;
     viewport.dispatchEvent(new Event('resize'));
     cancel.mockClear();

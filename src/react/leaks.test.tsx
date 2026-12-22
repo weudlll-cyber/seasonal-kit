@@ -32,12 +32,10 @@ import {
   WebsiteChatFrame,
   useDisclosure,
   useDockArrivals,
-  useDockReserve,
   useDockSight,
   useDockView,
   useFocusMode,
   useFullscreen,
-  useOpenDockChat,
   usePanels,
   useShownTheme,
   useTheme,
@@ -138,7 +136,7 @@ afterEach(() => {
   Reflect.deleteProperty(document.documentElement, 'requestFullscreen');
 });
 
-const base = { game: 'mini-games', signature: 'a' } as const;
+const base = { signature: 'a' } as const;
 const header = {
   websiteMode: true,
   brand: { href: '#/', emblem: <span />, name: 'Game' },
@@ -156,7 +154,7 @@ function Bar(): ReactElement {
 }
 
 function Fitted(): ReactElement {
-  const ref = useFitScale<HTMLDivElement>('bingo', 'a', false, { afterFonts: true });
+  const ref = useFitScale<HTMLDivElement>('a', false);
   return <div ref={ref} />;
 }
 
@@ -187,7 +185,7 @@ const components: [string, () => ReactElement][] = [
   ['PhaseStrip', () => <PhaseStrip parts={[]} at={null} label="Phases" />],
   [
     'StartCard (refit after fonts)',
-    () => <StartCard {...base} season={null} title="T" opensIn={3} fit={{ afterFonts: true }} />,
+    () => <StartCard {...base} season={null} title="T" opensIn={3} />,
   ],
   ['ResultFrame (fitted)', () => <ResultFrame {...base} headline="H" placings={<ol />} fitted />],
   [
@@ -224,7 +222,6 @@ const components: [string, () => ReactElement][] = [
 const hooks: [string, () => unknown][] = [
   ['useDisclosure', () => useDisclosure()],
   ['useDockArrivals', () => useDockArrivals()],
-  ['useDockReserve', () => useDockReserve()],
   ['useDockSight', () => useDockSight()],
   ['useDockView', () => useDockView()],
   [
@@ -233,7 +230,6 @@ const hooks: [string, () => unknown][] = [
       useFocusMode();
     },
   ],
-  ['useOpenDockChat', () => useOpenDockChat()],
   ['usePanels', () => usePanels()],
   ['useShownTheme', () => useShownTheme()],
   ['useTheme', () => useTheme()],
@@ -269,11 +265,6 @@ describe('the counting sees the parts that listen', () => {
     const make = components.find(([n]) => n === name)?.[1];
     render((make ?? (() => <p />))());
     expect([...live].some((entry) => entry.startsWith(expected))).toBe(true);
-  });
-
-  it('useDockReserve adds a window resize listener', () => {
-    renderHook(() => useDockReserve());
-    expect([...live].some((entry) => entry.startsWith('window:resize'))).toBe(true);
   });
 });
 

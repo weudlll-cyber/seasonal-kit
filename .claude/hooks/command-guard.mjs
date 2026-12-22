@@ -9,7 +9,7 @@
  *                 instead. It blocks, for the Bash and PowerShell tools, a command that has outside
  *                 single and double quotes any of `&&`, `||`, `;`, a pipe `|` or a second line (a
  *                 heredoc is one command only when it is the only command; ./shell-scan.mjs reads
- *                 the command); `git worktree` (any subcommand); `git push` with `--force`, `-f`
+ *                 the command) unless the chain is read-only (below); `git worktree` (any subcommand); `git push` with `--force`, `-f`
  *                 (also inside a cluster such as `-fu`), `--force-with-lease` or a `+refspec`; and
  *                 `git filter-branch`, `git filter-repo` and `git replace`. A shell started to run a
  *                 string (`bash -c`, `sh -c`, `pwsh -Command`, `cmd /c`) has that string judged by
@@ -19,21 +19,30 @@
  *                 Since v0.53.0 the text of a command substitution, `$(...)` or a pair of backticks,
  *                 is judged as a command line of its own, the same rules (a chain, a worktree, a
  *                 force-push inside it is blocked); and the EnterWorktree tool is blocked.
- *                 Everything else passes. No dependencies; Node only, the same on Windows and
- *                 Linux. `check` is exported for tests/command-guard.test.ts.
- * Depends on:     ./shell-scan.mjs, node:fs, node:url
+ *                 Since v0.67.0 (owner decision 2026-12-22) a chain (`&&`, `||`, `;`, a pipe, a
+ *                 second line, a background `&`) passes when EVERY command in it, and in a command
+ *                 substitution inside it, is on the read-only list in ./readOnly.mjs and no
+ *                 redirection writes a file (`2>&1` and `>/dev/null` are fine); the worktree,
+ *                 force-push and rewrite blocks apply to every command of a chain, and a chain with
+ *                 any other command is blocked with the order to run it alone. A single command
+ *                 is judged as before. Everything else passes. No dependencies; Node only, the
+ *                 same on Windows and Linux. `check` is exported for tests/command-guard.test.ts.
+ * Depends on:     ./shell-scan.mjs, ./readOnly.mjs, node:fs, node:url
  * Source:         new (owner decision 2026-12-03: the rules are enforced by a hook, not only by
- *                 instructions).
+ *                 instructions; read-only chains: 2026-12-22).
  */
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
+import { notReadOnly, redirectOk } from './readOnly.mjs';
 import { scan } from './shell-scan.mjs';
 
 export { scan };
 
-const ONE_COMMAND =
-  'Run one command per tool call: no &&, ||, ; or pipe and no second line outside quotes (a heredoc only as the sole command).';
+// A chain (&&, ||, ;, a pipe, a second line) passes only when every command in it is on the read-only
+// list in ./readOnly.mjs and nothing writes a file; anything else runs alone, one command per call.
+const chainBlocked = (/** @type {string} */ what) =>
+  `Run one command per tool call: a chain passes only when every command in it is read-only (git status/log/diff/show, ls, cat, rg, wc, ...) and writes no file; run ${what} alone.`;
 const UNREADABLE =
   'Cannot read this command reliably (an unbalanced quote or a heredoc that does not end): send one plain command.';
 const NO_WORKTREE = 'No git worktree: work on a branch in this checkout.';
@@ -144,18 +153,38 @@ function wordsReason(words, depth) {
  * @param {string} command
  * @param {boolean} powershell
  * @param {number} depth
+ * @param {boolean} [strict] this command runs inside a chain: it must be read-only too
  * @returns {string | null}
  */
-function commandReason(command, powershell, depth) {
+function commandReason(command, powershell, depth, strict = false) {
   const scanned = scan(command, powershell);
   if (scanned.problem !== null) return UNREADABLE;
-  if (scanned.separators.length > 0) return ONE_COMMAND;
+  // A chain passes only when all of it is read-only (v0.67.0); so does what a chain runs inside.
+  const chain = strict || scanned.separators.length > 0;
   // What a `$(...)` or a pair of backticks runs is a command line too (since v0.53.0).
   for (const inner of depth >= 3 ? [] : scanned.substitutions) {
-    const reason = commandReason(inner, powershell, depth + 1);
+    const reason = commandReason(inner, powershell, depth + 1, chain);
     if (reason !== null) return reason;
   }
-  return wordsReason(scanned.words, depth);
+  for (const words of scanned.segments) {
+    const reason = wordsReason(words, depth);
+    if (reason !== null) return reason;
+  }
+  return chain ? chainReason(scanned) : null;
+}
+
+/**
+ * Why a chain is blocked: a command not on the read-only list, or a redirection that writes.
+ * @param {{ segments: string[][], redirects: string[] }} scanned
+ * @returns {string | null}
+ */
+function chainReason(scanned) {
+  for (const words of scanned.segments) {
+    const name = notReadOnly(words);
+    if (name !== null) return chainBlocked(`"${name}"`);
+  }
+  const write = scanned.redirects.find((token) => !redirectOk(token));
+  return write === undefined ? null : chainBlocked(`the command with "${write}"`);
 }
 
 /**

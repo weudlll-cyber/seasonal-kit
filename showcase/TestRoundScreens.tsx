@@ -19,7 +19,6 @@ function TestRound(): ReactElement {
     <main className="showcase-panel" data-sk-game="cases">
       <TestRoundSwitch checked={on} onChange={setOn} />
       <ResultFrame
-        game="cases"
         headline="Maximilian found the main prize first"
         lines={<TestBadge />}
         placings={

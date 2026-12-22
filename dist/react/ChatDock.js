@@ -24,9 +24,7 @@ import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-run
  *                 announced in a polite live region (role status, since v0.10.1), never on the
  *                 first render. `onUnread` hands each new count to the game, for its bar's chat
  *                 button (since v0.11.0). The same element holds
- *                 the chat in both layouts, so turning a phone does not reload it. Inside a
- *                 ./DockedScreen it tells the game what "open the chat" means (./dockHandOver,
- *                 since v0.13.0).
+ *                 the chat in both layouts, so turning a phone does not reload it.
  * Source:         seasonal-mini-games apps/web/src/match/ChatDock.tsx and chatDock.css at 866df03
  *                 (`useArrivals`, `PhoneBar`, `Body`); Bingo's chat is a side panel instead
  *                 (apps/web/src/shell/ChatDock.tsx at a43209a). Built on ../chatArrivals
@@ -34,12 +32,11 @@ import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-run
  *                 ./useDisclosure.
  * Spec:           Seasonal Entertainment docs/GAME-INTEGRATION.md §5 and §9 (at e7b995c)
  */
-import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, } from 'react';
 import { createChatArrivals } from '../chatArrivals.js';
 import { watchSheetLeast } from '../sheetLeast.js';
 import { CallSlotBox } from './CallSlotBox.js';
 import { ChatBarLine, chatBarLabel } from './ChatBarLine.js';
-import { DockHandOver } from './dockHandOver.js';
 import { DockSight, useViewMarks } from './dockSight.js';
 import { SharedCallSlot } from './SharedCall.js';
 import { useDisclosure } from './useDisclosure.js';
@@ -90,30 +87,6 @@ function Body(p) {
     }, [p.phone, p.sheet.open, p.element]);
     return (_jsxs("div", { ref: p.element, id: p.sheet.panelId, className: "sk-chat-dock-body", role: p.phone ? 'dialog' : undefined, "aria-label": p.phone ? 'Chat' : undefined, hidden: p.phone && !p.sheet.open, children: [p.phone ? (_jsxs("header", { className: "sk-chat-dock-head", children: [_jsx("h2", { children: "Chat" }), _jsx("button", { ref: closeButton, type: "button", className: "sk-chat-dock-close", onClick: p.sheet.close, children: "Close" })] })) : null, p.children] }));
 }
-// The first thing in the strip a person can type into or press: the website's frame, or a
-// game's own field.
-const FIRST_FOCUSABLE = 'iframe, input, textarea, select, button, a[href], [tabindex]';
-// Tells a game's `useOpenDockChat` what opening the chat means here (./dockHandOver): the sheet
-// on a phone (it takes the focus itself), the focus into the always visible strip on a desktop.
-function useHandOver(phone, sheet, body) {
-    const slot = useContext(DockHandOver);
-    const { show } = sheet;
-    useEffect(() => {
-        if (slot === null)
-            return undefined;
-        slot.current = () => {
-            if (phone) {
-                show();
-                return;
-            }
-            // `focus` scrolls the strip into view itself.
-            body.current?.querySelector(FIRST_FOCUSABLE)?.focus();
-        };
-        return () => {
-            slot.current = null;
-        };
-    }, [slot, phone, show, body]);
-}
 // The slot's content: the shared call's view where the game asks for it, else the linked call's.
 function DockCall(p) {
     const { callId, callPath, onSharedCall } = p.dock;
@@ -124,7 +97,6 @@ export function ChatDock(p) {
     useViewMarks();
     const sheet = useDisclosure();
     const body = useRef(null);
-    useHandOver(p.phone, sheet, body);
     const sight = useArrivals(!p.phone || sheet.open);
     const announced = useUnreadAnnouncement(sight.state.unread);
     const { onUnread } = p;

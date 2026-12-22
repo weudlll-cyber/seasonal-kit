@@ -52,7 +52,6 @@ export function NamesScreen(): ReactElement {
       />
       <DockedScreen chat={<OwnChat name={who} />} bar="line" callId={null}>
         <ResultFrame
-          game="mini-games"
           headline={`${sentence} ${who}`}
           placings={
             <ul className="sk-plain-list">

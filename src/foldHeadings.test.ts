@@ -13,6 +13,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { watchFold } from './foldHeadings.js';
+import { refitted } from './refit.js';
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -235,6 +236,17 @@ describe('watchFold after new content', () => {
     await Promise.resolve();
     expect(due).toHaveLength(1);
     for (const run of due) run();
+    expect(box.style.borderBottomWidth).toBe('40px');
+    stop();
+  });
+});
+
+describe('watchFold after a refit', () => {
+  it('looks again when the screen was fitted anew', () => {
+    const box = boxOf(180, 230);
+    const stop = watchFold(box);
+    box.style.borderBottomWidth = '20px';
+    refitted(box, box);
     expect(box.style.borderBottomWidth).toBe('40px');
     stop();
   });

@@ -14,11 +14,11 @@
  */
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { FIT_FLOORS, settle } from './fit.js';
+import { FLOORS, settle } from './fit.js';
 import { GAVE_WAY, giveWay, GIVES_WAY, showAgain } from './fitGiveWay.js';
 import { clearFit } from './fitScroll.js';
 
-const { scale: FLOOR } = FIT_FLOORS['mini-games'];
+const { scale: FLOOR } = FLOORS;
 
 afterEach(() => {
   document.body.replaceChildren();

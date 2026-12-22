@@ -15,7 +15,7 @@ import { DockedScreen, useFitScale } from '../../src/react/index.js';
 import { FitContent } from './FitContent.js';
 
 export function FittedGridScreen(): ReactElement {
-  const fitted = useFitScale<HTMLElement>('mini-games', 'fitted-grid', false, { afterFonts: true });
+  const fitted = useFitScale<HTMLElement>('fitted-grid', false);
   return (
     <div className="sweep-docked">
       <DockedScreen

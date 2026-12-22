@@ -23,7 +23,6 @@ afterEach(() => {
 });
 
 const props: ResultFrameProps = {
-  game: 'bingo',
   headline: 'Final placement',
   placings: <ol />,
   signature: 'final',

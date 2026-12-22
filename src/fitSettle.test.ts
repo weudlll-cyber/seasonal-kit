@@ -20,9 +20,9 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { FIT_FLOORS, settle, watchFit } from './fit.js';
+import { FLOORS, settle, watchFit } from './fit.js';
 
-const { scale: FLOOR, ceiling: CEILING } = FIT_FLOORS['mini-games'];
+const { scale: FLOOR, ceiling: CEILING } = FLOORS;
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -236,7 +236,7 @@ describe('a screen fitted down to its floor says so (v0.64.2)', () => {
   it('takes the mark off when the fit stops', () => {
     const s = screenOf(500, 0, 100);
     s.box.style.overflowY = 'auto';
-    const stop = watchFit(s.root, 'mini-games');
+    const stop = watchFit(s.root);
     expect(s.root.hasAttribute('data-sk-fit-floor')).toBe(true);
     stop();
     expect(s.root.hasAttribute('data-sk-fit-floor')).toBe(false);
@@ -343,7 +343,7 @@ function watched() {
   vi.stubGlobal('cancelAnimationFrame', vi.fn());
   const s = screenOf(300, 0, 400);
   s.box.style.overflowY = 'auto';
-  const stop = watchFit(s.root, 'mini-games');
+  const stop = watchFit(s.root);
   return { s, stop, frames, fire: observed as unknown as () => void };
 }
 

@@ -22,7 +22,7 @@ const COLUMN = {
 const LINE = { margin: 0, fontSize: 'var(--sk-fit-font-size-title)' } as const;
 
 export function ListRestScreen(): ReactElement {
-  const root = useFitScale<HTMLDivElement>('cases', 'list-rest', true);
+  const root = useFitScale<HTMLDivElement>('list-rest', true);
   const stop = useScrollTabStop();
   return (
     <div ref={root} style={COLUMN}>

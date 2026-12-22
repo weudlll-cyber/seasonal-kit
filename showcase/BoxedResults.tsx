@@ -26,7 +26,6 @@ import {
 function Result(p: { readonly layout: 'list' | 'board' }): ReactElement {
   return (
     <ResultFrame
-      game="cases"
       layout={p.layout}
       frameless={new URLSearchParams(window.location.search).get('frameless') === '1'}
       headline="The winners"
@@ -111,7 +110,6 @@ function panel(bounded: boolean): () => ReactElement {
       <main className="showcase-panel" data-sk-game="cases" data-sk-tall={bounded ? '' : undefined}>
         <h1 className="sk-visually-hidden">The replay</h1>
         <ResultFrame
-          game="cases"
           panel={{ level: 2 }}
           layout="board"
           headline="Maximilian found the main prize first, after nine opened cases"

@@ -14,7 +14,7 @@
  *                 changes only what the screen's sizes multiply by `--fit`: never the root font, a
  *                 pointer target (44 px at every scale) or a size a game wrote in px.
  *                 `watchFit` fits again when the box's size or the visual viewport changes, and,
- *                 when asked (`afterFonts`, since v0.12.0), once web fonts have loaded, in the
+ *                 once web fonts have loaded, in the
  *                 next frame, never inside the observer's own delivery, so nothing loops; a new size
  *                 that came with a change of the page's content is fitted before the paint (since
  *                 v0.63.0, ./fitFollow). Since v0.64.0 (K180) a fitting starts at the last one's scale
@@ -31,11 +31,9 @@
  *                 Since v0.60.2 the search itself (`settle`, `nextScale`) is ./fitSettle, whose result is
  *                 the largest scale of a fixed grid, and when a notification asks for a new fitting
  *                 (and how often the fit's own echoes may) is ./fitFollow; both are exported from here.
- *                 `FIT_FLOORS` holds each game's floors and ceiling: one set for every game, with no
- *                 value of a game's own (the owner, 2026-11-30, DECISIONS K14); the lookup by game
- *                 stays, so callers need no change. tests/fit-floors.test.ts keeps the entries equal and
- *                 ../css/fit.css equal to them. `MIN_POINTER_TARGET` is the 24 px every pointer
- *                 target keeps in every game (WCAG 2.5.8, K33).
+ *                 `FLOORS` holds the floors and the ceiling: one set for every game (the owner, 2026-11-30, DECISIONS
+ *                 K14; since v0.67.0 a fit takes no game). tests/fit-floors.test.ts keeps ../css/fit.css equal to it.
+ *                 Late fonts always fit again (since v0.67.0;  was an option from v0.12.0).
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (O111: `nextScale`,
  *                 `settle`, the measuring, the effect's watching, without React; its scale floor
  *                 and 24/22 px); the 14 px and 44 px from seasonal-bingo-royale
@@ -51,17 +49,15 @@ import { settle } from './fitSettle.js';
 import { DRAW_EVENT, REFIT_EVENT, refitted } from './refit.js';
 import { watchView } from './viewMarks.js';
 export { nextScale, settle } from './fitSettle.js';
-// WCAG 2.5.8 (AA): every pointer target in every game is at least 24 × 24 CSS px, or has that
-// much room around it (DECISIONS K33, since v0.11.0). The 44 px touch-target floor below stays;
-// this is the least any target anywhere may be. ../css/fit.css has it as `--sk-min-target`; the
-// showcase's axe run checks it (`target-size`).
-export const MIN_POINTER_TARGET = 24;
-// The one set (the owner, 2026-11-30, K14): 14 px text, 24 px display values, 22 px rows, 44 px
-// touch targets (24 px in a dense list, K117), 14 px badges, and the scale 0.6 (2026-11-28). The
-// ceiling, 1.5 (K158, v0.58.0), is one value for every game: a 1920x950 window is 1.32 times a
-// 1280x720 one by height, so 1.5 leaves room for wider windows without a screen ever growing past
-// what its text caps (../css/fit.css) allow.
-const FLOORS = {
+// The one set for every game (the owner, 2026-11-30, K14; since v0.67.0 there is no lookup by game): the smallest
+// scale 0.6 (2026-11-28), the ceiling 1.5 (K158, v0.58.0: a 1920x950 window is 1.32 times a 1280x720 one by height, so
+// 1.5 leaves room for wider windows without a screen growing past what its text caps in ../css/fit.css allow), and
+// the least CSS px at a 16 px root font of each kind of size: 14 px text, 24 px display values, 22 px rows, 44 px
+// touch targets on a phone (24 px in a dense list, K117) and 14 px badges. A larger root font raises text, display,
+// row and badge in proportion (../css/fit.css writes them in rem too); the target stays its px.
+// tests/fit-floors.test.ts keeps ../css/fit.css equal to it, and the 24 px every pointer target keeps (WCAG 2.5.8,
+// K33; `--sk-min-target`).
+export const FLOORS = {
     scale: 0.6,
     ceiling: 1.5,
     text: 14,
@@ -69,12 +65,6 @@ const FLOORS = {
     row: 22,
     target: 44,
     badge: 14,
-};
-export const FIT_FLOORS = {
-    'mini-games': FLOORS,
-    bingo: FLOORS,
-    'seasonal-party': FLOORS,
-    cases: FLOORS,
 };
 // The box the screen's fixed parts must fit: the root itself when it clips or scrolls, else
 // the nearest such ancestor.
@@ -87,9 +77,9 @@ export function boxOf(root) {
     return document.documentElement;
 }
 // Hears what may give the box a new room: its size, a change of the page's content, the visual
-// viewport, a change of the stylesheets (or the asking event) and, with `afterFonts`, late fonts. Returns
+// viewport, a change of the stylesheets (or the asking event) and late fonts. Returns
 // the stop.
-function listen(box, fitting, afterFonts) {
+function listen(box, fitting) {
     let live = true;
     // Browsers only; a test's DOM may have no ResizeObserver.
     const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fitting.resized);
@@ -114,7 +104,7 @@ function listen(box, fitting, afterFonts) {
     box.addEventListener(DRAW_EVENT, fitting.own);
     // Undefined in a DOM without a font set; a late font changes the text, not the box's size, so
     // this fits again whatever the size is.
-    const fonts = afterFonts ? document.fonts : undefined;
+    const fonts = document.fonts;
     fonts?.addEventListener('loadingdone', fitting.reason);
     void fonts?.ready.then(() => {
         if (live)
@@ -132,11 +122,11 @@ function listen(box, fitting, afterFonts) {
     };
 }
 // Fits the screen now and again on each new size of its box or of the visual viewport (a
-// phone's keyboard), and, with `afterFonts`, once web fonts have loaded. A size the fitting itself
+// phone's keyboard), and once web fonts have loaded. A size the fitting itself
 // gave the box is not a reason to fit again, and the echoes of one fitting are bounded (./fitFollow).
 // Returns the stop. `self`: the root fills a height of its own, so its own box is the one to fit.
-export function watchFit(root, game, self = false, options = {}) {
-    const { scale: floor, ceiling: top } = FIT_FLOORS[game];
+export function watchFit(root, self = false, options = {}) {
+    const { scale: floor, ceiling: top } = FLOORS;
     const ceiling = options.grow === false ? 1 : top;
     // A mark of a fitting that was not stopped would make the root its own box.
     clearFit(root, root);
@@ -156,7 +146,7 @@ export function watchFit(root, game, self = false, options = {}) {
     });
     fitting.fit();
     started = true;
-    const unheard = listen(box, fitting, options.afterFonts === true);
+    const unheard = listen(box, fitting);
     return () => {
         fitting.cancel();
         unheard();

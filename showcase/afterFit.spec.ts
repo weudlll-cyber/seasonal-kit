@@ -35,7 +35,7 @@ test('an animation with sk-after-fit waits for the first fit, and runs on from i
   await page.addScriptTag({
     type: 'module',
     content: `${fitScript()}
-window.stop = watchFit(root, 'mini-games', true);`,
+window.stop = watchFit(root, true);`,
   });
   await expect(page.locator('#root')).toHaveAttribute('data-sk-fit-scale', /.+/);
   expect(await stateOf(page, 'a')).toBe('running');

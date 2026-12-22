@@ -15,7 +15,7 @@ delivery (docs/DELIVERY.md).
 | Secrets in the whole history | gitleaks 8.30.1 (the image CI uses)             | `gitleaks git /repo --log-opts="--all" --redact`                                      |
 | Dependencies                 | osv-scanner 2.7.0 (the image CI uses)           | `osv-scanner scan source --config=osv-scanner.toml --lockfile=pnpm-lock.yaml`         |
 | Code                         | CodeQL (javascript-typescript, CI)              | `.github/workflows/codeql.yml`; results in the repository's code scanning alerts      |
-| Install behaviour            | pnpm 12.14.0                                    | a scratch consumer installs the tag with scripts off and builds (docs/DELIVERY.md)    |
+| Install behaviour            | pnpm 12.29.0 (the pin in `package.json`)        | a scratch consumer installs the tag with scripts off and builds (docs/DELIVERY.md)    |
 | Package contents             | `git ls-tree` of the tag against `package.json` | only the folders in `"files"`, `LICENSE`, `README.md` and `package.json` reach a game |
 | Frame messages and redirects | review against the rules below, and the tests   | `src/*.test.ts` for the chat link, the call link and the sign-in helpers              |
 
@@ -62,6 +62,9 @@ fails if it breaks:
   elsewhere.
 
 ## Passes
+
+No pass entry exists for v0.66.8 to v0.66.11: the passes below stop at v0.66.7. Their changes are in the
+CHANGELOG; the entries are written when a pass is run for them (the v0.67.0 pass is due before its release).
 
 ### 2026-12-19 — before v0.66.7 (branch `fix/v0.66.7`)
 

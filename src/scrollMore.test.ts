@@ -116,6 +116,14 @@ describe('what the watch hears', () => {
     expect(box.dataset['skEdge']).toBeUndefined();
   });
 
+  it('marks the page itself as seen, and takes the mark back', () => {
+    observers();
+    const stop = watchMore(document.documentElement);
+    expect(document.documentElement.dataset['skEdge']).toBe('seen');
+    stop();
+    expect(document.documentElement.dataset['skEdge']).toBeUndefined();
+  });
+
   it('is nothing without a ResizeObserver', () => {
     vi.stubGlobal('ResizeObserver', undefined);
     const box = tall();

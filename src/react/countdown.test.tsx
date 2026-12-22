@@ -110,7 +110,6 @@ describe('the start card with opensAt', () => {
   it('counts by itself: nothing until measured, and over opensIn', () => {
     const card = (offsetMs: number | null) => (
       <StartCard
-        game="cases"
         season={null}
         title="T"
         signature="s"

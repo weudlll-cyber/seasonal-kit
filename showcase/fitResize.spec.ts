@@ -21,7 +21,7 @@ test('content a game renders after the resize is fitted again', async ({ page })
   await page.addScriptTag({
     type: 'module',
     content: `${fitScript()}
-window.stop = watchFit(root, 'mini-games', true, { grow: false });
+window.stop = watchFit(root, true, { grow: false });
 window.addEventListener('resize', () => setTimeout(() => { content.style.height = '200px'; content.textContent = 'compact'; }, 50));`,
   });
   const scale = (): Promise<string | null> =>

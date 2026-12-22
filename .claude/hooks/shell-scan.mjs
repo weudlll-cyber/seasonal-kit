@@ -16,8 +16,10 @@
  *                 runs it) and of every pair of backticks (Bash only; for PowerShell the backtick is the
  *                 escape), nested ones inside their outer one, as `substitutions`, for the guard to
  *                 judge as command lines of their own. An unclosed one is a problem.
+ *                 Since v0.67.0 it also splits the words into `segments` (one per command), puts the
+ *                 redirections into `redirects`, and a lone Bash `&` is a separator.
  * Depends on:     nothing
- * Source:         new (owner decision 2026-12-03; substitutions: 2026-12-05).
+ * Source:         new (owner decision 2026-12-03; substitutions 12-05; segments 12-22).
  */
 
 const NEWLINE = String.fromCharCode(10);
@@ -25,7 +27,8 @@ const BACKSLASH = String.fromCharCode(92);
 
 /**
  * @typedef {{
- *   words: string[], separators: string[], substitutions: string[], problem: string | null
+ *   words: string[], segments: string[][], redirects: string[], separators: string[],
+ *   substitutions: string[], problem: string | null
  * }} Scanned
  * @typedef {{
  *   text: string, i: number, word: string | null, quote: string | null, powershell: boolean,
@@ -69,8 +72,17 @@ function bodiesEnd(text, at, delimiters) {
 
 /** @param {State} s */
 function finish(s) {
-  if (s.word !== null) s.out.words.push(s.word);
+  if (s.word !== null) {
+    s.out.words.push(s.word);
+    s.out.segments[s.out.segments.length - 1]?.push(s.word);
+  }
   s.word = null;
+}
+
+/** A separator was found: the words that follow are the next command's. */
+function cut(/** @type {State} */ s, /** @type {string} */ separator) {
+  s.out.separators.push(separator);
+  s.out.segments.push([]);
 }
 
 /**
@@ -155,14 +167,14 @@ function quoted(s) {
 function newline(s) {
   finish(s);
   if (s.pending.length === 0) {
-    if (s.text.slice(s.i).trim() !== '') s.out.separators.push('a second line');
+    if (s.text.slice(s.i).trim() !== '') cut(s, 'a second line');
     s.i += 1;
     return;
   }
   const end = bodiesEnd(s.text, s.i, s.pending);
   s.pending.length = 0;
   if (end === -1) s.out.problem = 'a heredoc that does not end';
-  else if (s.text.slice(end).trim() !== '') s.out.separators.push('a command after the heredoc');
+  else if (s.text.slice(end).trim() !== '') cut(s, 'a command after the heredoc');
   s.i = end === -1 ? s.text.length : end;
 }
 
@@ -173,8 +185,29 @@ function operator(s) {
   const double = (c === '&' || c === '|') && s.text[s.i + 1] === c;
   if (!double && c !== '|' && c !== ';') return false;
   finish(s);
-  s.out.separators.push(double ? c + c : c);
+  cut(s, double ? c + c : c);
   s.i += double ? 2 : 1;
+  return true;
+}
+
+// A redirection (`2>&1`, `>f`, `<f`, `&>f`; a leading fd digit belongs to it) or, in Bash, a lone
+// `&` (a background command, a separator): true where there was one.
+const REDIRECT = /^(?:&>>?|>>?&?|<<<|<\(|<&?)[^\s;|&<>()]*/;
+/** @param {State} s */
+function redirect(s) {
+  const found = REDIRECT.exec(s.text.slice(s.i));
+  if (found === null) {
+    if (s.text[s.i] !== '&' || s.powershell) return false;
+    finish(s);
+    cut(s, '&');
+    s.i += 1;
+    return true;
+  }
+  const fd = s.word !== null && /^\d+$/.test(s.word) ? s.word : '';
+  if (fd === '') finish(s);
+  s.word = null;
+  s.out.redirects.push(fd + found[0]);
+  s.i += found[0].length;
   return true;
 }
 
@@ -221,6 +254,7 @@ function comment(s) {
 function outside(s) {
   const c = s.text[s.i] ?? '';
   if (substitution(s) || quoteOrEscape(s) || comment(s) || heredoc(s) || operator(s)) return;
+  if (redirect(s)) return;
   if (c === NEWLINE) {
     newline(s);
   } else if (/[ \t\r]/.test(c)) {
@@ -246,7 +280,14 @@ export function scan(text, powershell) {
     quote: null,
     powershell,
     pending: [],
-    out: { words: [], separators: [], substitutions: [], problem: null },
+    out: {
+      words: [],
+      segments: [[]],
+      redirects: [],
+      separators: [],
+      substitutions: [],
+      problem: null,
+    },
   };
   while (s.i < text.length) {
     if (s.quote === null) outside(s);

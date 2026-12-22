@@ -7,6 +7,44 @@ applies it.
 
 ## [Unreleased]
 
+## [0.67.0] - 2026-12-23
+
+Simplification (owner decisions of 2026-12-22, K208 to K217; docs/DELIVERY.md "v0.67.0 for the games"). A breaking
+release for the games' code, with no new kit part: the kit ends smaller in code and in docs.
+
+### Changed
+
+- "More below" is an overlay on the box's bottom edge, on a fade of the page's ground, and no longer the box's
+  bottom border (K210, K213). A box's height never depends on its sign, and a wheel or a swipe over the sign scrolls
+  the box as anywhere. `scroll-padding-bottom` keeps what the keyboard scrolls to above it (`css/scroll-box.css`).
+- Lists show their least rows whole and, below them, whatever fits: a half row under the sign is allowed, also when
+  a screen is newly shown. No row is moved, shrunk or hidden to end the view on a whole one. A heading is never cut:
+  where the foot would cut one, the part goes below the fold and a narrow empty band stays above the sign
+  (`src/foldHeadings.ts`; K213 replaces K204, K205 and K206 on lists).
+- A fit takes no game and always fits again after web fonts have loaded: `useFitScale(signature, self?, { grow? })`,
+  `watchFit(root, self?, { grow? })`, `StartCard` and `ResultFrame` without `game` and `fit` props. One set of floors
+  (`FLOORS` in `src/fit.ts`, not exported from the package).
+- The deprecated `--sk-dock-low-height` is gone; `--sk-dock-strip-height` is the one token for the strip's height.
+
+### Removed
+
+- The whole-rows cut: `<ScrollBox wholeRows>`, `useWholeRows`, `src/wholeRows*.ts`, `--sk-scroll-cut`. What the heading
+  fold needs of them stays in `src/foldRoom.ts` and `src/foldWatch.ts`.
+- The strip's probe and carry: `src/scrollLimit.ts` and `src/scrollStrip.ts` (the overlay needs neither).
+- Exports no repository used: `useDockReserve`, `lowStripHeight`, `FIT_FLOORS`, `FitFloors`, `FitOptions`, `FitGame`,
+  `MIN_POINTER_TARGET`, `ChatDock` and `ChatDockProps`, `useOpenDockChat` (and its slot in `DockedScreen`),
+  `SharedCallSlot` and its props type, and `<ScrollBox as="ul">`.
+- The showcase specs of the whole-rows cut and the strip carry, and the specs' fixture `whole` switch.
+
+### Docs
+
+- `docs/HANDBOOK.md` is the one shared rule page, rewritten (1453 to about 940 lines); the tool manuals are in
+  `docs/tools/`; settled decisions and old release sections are in `docs/archive/`; `CLAUDE.md` is a pointer and the
+  kit's own rules (K208, K215).
+- The command guard lets read-only commands be chained (`.claude/hooks/readOnly.mjs`, K214).
+- The fit's memory was timed with it off and is kept (K216): 300 refits of a screen of 20 rows, 627 ms against
+  8932 ms of main-thread work.
+
 ## [0.66.11] - 2026-12-22
 
 Findings of Mini Games' pre-test round (BACKLOG 188 to 190) and a requested part, K207 (docs/DELIVERY.md
@@ -3246,7 +3284,7 @@ byte for byte the one of v0.19.0), and no game has to do anything.
 
 ### Changed
 
-- **Night audit** (2026-11-25; [docs/AUDIT-2026-11-25.md](docs/AUDIT-2026-11-25.md); nothing a game
+- **Night audit** (2026-11-25; docs/AUDIT-2026-11-25.md; nothing a game
   sees changes in its API): `css/frames.css` writes the three result cards' chrome once;
   `css/motion.css`'s glow takes `--sk-color-autumn` instead of the same colour as a literal; in the
   folded header menu a long account chip now wraps inside the panel instead of running up to 130 px
@@ -3931,7 +3969,7 @@ The API breaks, before → after (no game pins the kit yet; each adoption step t
 
 ## [0.9.1] - 2026-11-22
 
-The fixes of the audit of 2026-11-22 ([docs/AUDIT-2026-11-22.md](docs/AUDIT-2026-11-22.md)) that
+The fixes of the audit of 2026-11-22 (docs/AUDIT-2026-11-22.md) that
 change nothing a game relies on. Nothing for a game to migrate.
 
 ### Security

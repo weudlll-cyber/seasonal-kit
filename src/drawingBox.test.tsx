@@ -176,7 +176,7 @@ describe('watchDrawingBox, after the first look', () => {
     document.body.innerHTML = '<div style="overflow: hidden"><div></div></div>';
     const root = document.body.firstElementChild as HTMLElement;
     const el = sized(root.firstElementChild as HTMLElement);
-    const stop = watchFit(root, 'cases', true);
+    const stop = watchFit(root, true);
     nextFrame();
     watchDrawingBox(el, { least: 10 }, () => undefined);
     expect(frames).toHaveLength(1);
@@ -188,7 +188,7 @@ describe('watchDrawingBox, after the first look', () => {
     const root = document.body.firstElementChild as HTMLElement;
     const el = sized(root.firstElementChild as HTMLElement);
     let next = 0;
-    const stop = watchFit(root, 'cases', true);
+    const stop = watchFit(root, true);
     watchDrawingBox(el, { least: () => (next += 1) }, () => undefined);
     let runs = 0;
     while (frames.length > 0 && runs < 20) {

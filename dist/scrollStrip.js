@@ -1,8 +1,14 @@
 /**
  * @file   src/scrollStrip.ts
- * @brief  A wheel over a scroll box's strip scrolls the box (v0.66.8).
+ * @brief  A wheel or a swipe on a scroll box's strip scrolls the box (v0.66.8, the swipe v0.66.9).
  *
- * Responsibility: `carryStripWheel(box)` makes the wheel work over the strip, the bottom border the sign's words stand
+ * Responsibility: `carryStrip(box)` does both below, in Chromium only (v0.66.9): Firefox and WebKit scroll the strip
+ *                 themselves and report a wheel's pixels undivided (the nightly: 150 px for a step of 100 at 1.5 where
+ *                 the carry was on). `carryStripTouch(box)` does the same for a vertical swipe that starts on the strip: the box follows
+ *                 the finger exactly from the browser's touch slop on (as the rows do), stops where the finger
+ *                 leaves it, and nothing is written after the touch ends (K204); a sideways swipe is the browser's. The touch's target may be a
+ *                 descendant: the browser gives a touch near the strip to a control close by.
+ *                 `carryStripWheel(box)` makes the wheel work over the strip, the bottom border the sign's words stand
  *                 on, and over what a whole-rows cut adds to it (./wholeRowsCut). Chromium at a display scale of
  *                 1.5 or 2 (the owner's windows: 1280 x 630 and 1279 x 663 at 1.5, the phone at 2) gives a
  *                 wheel over a scroll box's border to nobody: the event reaches the page, with the box as its
@@ -27,19 +33,75 @@ function distance(event, box) {
     // scrolled by what the screen was given (measured: 100 asked, deltaY 67 at 1.5 and 50 at 2).
     return event.deltaY * (box.ownerDocument.defaultView?.devicePixelRatio ?? 1);
 }
-// Whether the event's place is on the box's bottom border.
-function overStrip(event, box) {
-    if (event.target !== box)
-        return false;
-    const rect = box.getBoundingClientRect();
-    return event.clientY > rect.top + box.clientTop + box.clientHeight;
+// Whether a point (the wheel's or a finger's) is on the box's bottom border, the strip.
+function onStrip(box, clientY) {
+    return clientY > box.getBoundingClientRect().top + box.clientTop + box.clientHeight;
+}
+// The distance a finger goes before the browser takes a touch for a swipe and the rows begin to follow it (Chromium's
+// touch slop; measured: a swipe of 150 px on the rows moves the box 135). The strip does the same, so a swipe
+// on it and one on the rows end in the same place.
+const SLOP = 15;
+// A swipe that starts on the strip scrolls the box exactly with the finger, from the slop on, and stops where the
+// finger leaves it: nothing is written after the touch ends. Chromium at a display scale of 1.5 or 2 gives a touch on
+// a scroll box's border to nobody, as it does the wheel. A swipe that goes sideways is left to the browser.
+function carryStripTouch(box) {
+    if (box === box.ownerDocument.documentElement)
+        return () => undefined;
+    let swipe = null;
+    const start = (event) => {
+        const touch = event.touches[0];
+        swipe = null;
+        // A finger near the strip's top edge is given to a control close by (the browser's touch adjustment): a
+        // descendant as target counts, the place is what says it is the strip's.
+        if (touch === undefined || event.touches.length !== 1 || !box.contains(event.target))
+            return;
+        if (box.scrollHeight <= box.clientHeight || !onStrip(box, touch.clientY))
+            return;
+        swipe = { x: touch.clientX, y: touch.clientY, top: box.scrollTop, anchor: null };
+    };
+    const move = (event) => {
+        const touch = event.touches[0];
+        if (swipe === null || touch === undefined || event.touches.length !== 1) {
+            swipe = null;
+            return;
+        }
+        // The browser takes a touch on the border for the page's (nobody's box): it is held back from the first move on,
+        // while the slop is still being counted, as only the first moves of a touch can be stopped.
+        if (event.cancelable)
+            event.preventDefault();
+        if (swipe.anchor === null) {
+            const up = swipe.y - touch.clientY;
+            if (Math.hypot(touch.clientX - swipe.x, up) < SLOP)
+                return;
+            if (Math.abs(touch.clientX - swipe.x) > Math.abs(up)) {
+                swipe = null;
+                return;
+            }
+            swipe.anchor = swipe.y - Math.sign(up) * SLOP;
+        }
+        const to = swipe.top + swipe.anchor - touch.clientY;
+        box.scrollTop = Math.min(Math.max(to, 0), box.scrollHeight - box.clientHeight);
+    };
+    const end = () => {
+        swipe = null;
+    };
+    box.addEventListener('touchstart', start, { passive: true });
+    box.addEventListener('touchmove', move, { passive: false });
+    box.addEventListener('touchend', end);
+    box.addEventListener('touchcancel', end);
+    return () => {
+        box.removeEventListener('touchstart', start);
+        box.removeEventListener('touchmove', move);
+        box.removeEventListener('touchend', end);
+        box.removeEventListener('touchcancel', end);
+    };
 }
 // The page itself (the document element) has no strip of its own to carry a wheel over.
-export function carryStripWheel(box) {
+function carryStripWheel(box) {
     if (box === box.ownerDocument.documentElement)
         return () => undefined;
     const carry = (event) => {
-        if (event.ctrlKey || event.deltaY === 0 || !overStrip(event, box))
+        if (event.ctrlKey || event.deltaY === 0 || event.target !== box || !onStrip(box, event.clientY))
             return;
         const to = box.scrollTop + distance(event, box);
         const top = Math.min(Math.max(to, 0), box.scrollHeight - box.clientHeight);
@@ -51,5 +113,19 @@ export function carryStripWheel(box) {
     box.addEventListener('wheel', carry, { passive: false });
     return () => {
         box.removeEventListener('wheel', carry);
+    };
+}
+// Only Chromium gives a wheel or a touch on a box's border to nobody, and only it reports a wheel's pixels divided by
+// the display scale (Firefox and WebKit scroll the strip themselves, a step of 100 moves the box 100: measured by
+// the nightly, where carrying it moved 150 at 1.5). `userAgentData` is theirs alone.
+const chromium = () => 'userAgentData' in navigator;
+// Both: the wheel and a swipe on the strip. The returned function stops them.
+export function carryStrip(box) {
+    if (!chromium())
+        return () => undefined;
+    const stops = [carryStripWheel(box), carryStripTouch(box)];
+    return () => {
+        for (const stop of stops)
+            stop();
     };
 }

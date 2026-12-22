@@ -567,6 +567,43 @@ baseline with `settle` returning early in the installed `dist/fitSettle.js` show
 refit. A time under `ungrow` or `hidden` is mostly the restyle before them: they read first. The log of each
 probe's scale (`console.log` in the installed `probe`) says how many a refit needs.
 
+## Found while building v0.66.9 (2026-12-21)
+
+- **A real touch swipe in a spec.** `test.use({ hasTouch: true, deviceScaleFactor: 2 })`, then a CDP session
+  (`page.context().newCDPSession(page)`) and `Input.dispatchTouchEvent`: `touchStart`, twelve `touchMove` 16 ms apart,
+  a 150 ms stand still (without it the browser flings on the rows and the end state is not the finger's), `touchEnd`
+  (`showcase/stripTouch.spec.ts`). Playwright's own `touchscreen` only taps. The browser takes the first 15 px of a
+  swipe for its touch slop: a swipe of 150 px on the rows moves the box 135, so a check against the rows compares the
+  two boxes' ends and never the finger's distance.
+- **A wheel step over the strip against one over the rows** is a measure, not a guess: reset `scrollTop`, move the
+  mouse to the middle, then to 2 px under the view, `page.mouse.wheel(0, n)` for one and three steps, wait 700 ms, read
+  `scrollTop`; log `deltaY` and `target.id` of a capturing `wheel` listener to see that the strip's event is the box's.
+  Equal at 1.5 and 2 (BACKLOG 183).
+- **The nightly's red** was read first, as the order says: `gh run list --repo <repo> --event schedule --limit 8`
+  names the workflow's runs (the sheet's `--json` form needs the repository flag outside the folder), `gh run view
+<id> --log-failed` saved to a file, and `Grep` for `^\S+ in (webkit|firefox)\s+UNKNOWN STEP\s+\S+\s+  \d+\) ` finds
+  each failed test in 500 KB of log.
+- **A red nightly that Windows does not show: the runner's image, with a volume and an overlay.** Pull
+  `mcr.microsoft.com/playwright:v<playwright version>-noble` once; `git archive -o src.tar HEAD` into a scratch folder with
+  `run.sh`, and a named volume for `/work` so the install is made once (`env MSYS_NO_PATHCONV=1 docker run --rm
+--cpus=2 --name <own name> -v <volume>:/work -v <folder>:/in -v <folder>/out:/out … bash /in/run.sh`). The script
+  installs pnpm (the container is new each time), extracts `src showcase` from the tar again (a file changed in an
+  earlier try stays in the volume otherwise), copies `/in/overlay/.` over `/work`, and runs the spec named in `/in/args`
+  with the project in `/in/project` and `--workers` from `/in/workers`; a try is one changed file in the overlay and about
+  a minute. Only that way the Firefox "a small panel" failure showed (5 of 5; 0 of 3 on Windows).
+- **Trace a pass without breaking the page.** `console.log` in `src/wholeRows.ts` and a `page.on('console')` in a copy of
+  the spec worked; the same line in `src/wholeRowsPlan.ts` (shipped to the fit's probe as one script) left the page
+  without its content. Put the log in `fit` and print `view.rows`, `pinTop`, `pinBottom`, `plan`.
+- **A box's rows that take the room hide a cut.** In a box with no sticky part the shown rows stretch to fill the freed
+  room (`src/wholeRowsRoom.ts`), so a fixture's blank band never shows: `showcase/WholeRowsScreen.tsx` `&column=round`
+  has a sticky 1 px part for that. Check a fixture with the planner of the release before: it must fail there.
+- **Chromium in the container is not CI's.** `wholeRowsScroll.spec.ts` "a list that does not scroll gives the wheel to
+  the page" and, in WebKit, one px after rest in "a small panel" fail there on the unchanged sources and pass on CI:
+  compare with the unchanged sources before reading a failure as the change's.
+- **A touch near the strip goes to a control close by.** Cases' SVG case token and Mini Games' cells took the touchstart
+  although `elementFromPoint` named the box (the browser's touch adjustment, also with a radius of 1): a swipe handler
+  checks the place, not `event.target === box`.
+
 ## Found while building v0.66.8 (2026-12-21)
 
 - **Is a list moved by anything but the user?** Frame by frame, not by end state: after the last wheel step, sample

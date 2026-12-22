@@ -69,7 +69,7 @@ describe('the foot of a list', () => {
   });
 
   it('never ends on a heading', () => {
-    const grouped = stack([20, 30, 30, 20, 30, 30], [0, 3]);
+    const grouped = stack([20, 30, 30, 20, 40, 30], [0, 3]);
     // The second heading would fit, but nothing under it would: the view ends above it.
     expect(planRows(grouped, room(grouped, { height: 110 })).cut).toBe(30);
   });
@@ -171,6 +171,42 @@ describe('no cut larger than half of the view (v0.66.8)', () => {
     expect(planRows(tall, room(tall, { height: 100 })).cut).toBe(50);
     const wide = stack([49, 100]);
     expect(planRows(wide, room(wide, { height: 100 })).cut).toBe(0);
+  });
+});
+
+describe('the band is smaller than the row it hides (v0.66.9, one limit with the half of the view)', () => {
+  // Mini Games' round at 390 x 844 after the first guess: the last whole row (the input) ends at 598.6, the
+  // ranking card's own row is 41.9 px high and starts 40.8 px further down; the view is 655.8 px.
+  const round = [
+    { top: 0, bottom: 44, head: false },
+    { top: 546.6, bottom: 598.6, head: false },
+    { top: 639.4, bottom: 681.3, head: false },
+  ];
+  const view = { scrollTop: 0, height: 655.8, pinTop: 0, pinBottom: 0, contentEnd: 760 };
+
+  it('leaves the box uncut where the band (57.2 px) is bigger than the row it hides (41.9 px)', () => {
+    expect(planRows(round, view).cut).toBe(0);
+  });
+
+  it('compares the band with the row alone, not with the heading above it', () => {
+    // Mini Games' ranking at the same screen: a heading of 16.8 px, then rows of 39 to 40 px; the band of
+    // 57.3 px is bigger than the row (39 px) although heading plus row (105 px) is higher.
+    const ranked = [
+      { top: 546.6, bottom: 598.6, head: false },
+      { top: 614.6, bottom: 631.4, head: true },
+      { top: 681.3, bottom: 720.1, head: false },
+    ];
+    expect(planRows(ranked, { ...view, contentEnd: 760 }).cut).toBe(0);
+  });
+
+  it('cuts where the band is smaller than the row it hides, and not where it is as high', () => {
+    const rows = [
+      { top: 0, bottom: 60, head: false },
+      { top: 70, bottom: 130, head: false },
+    ];
+    // 100 px view: the band of 40 px under the first row hides a row of 60; a band of 60 does not.
+    expect(planRows(rows, { ...view, height: 100, contentEnd: 130 }).cut).toBe(40);
+    expect(planRows(rows, { ...view, height: 120, contentEnd: 130 }).cut).toBe(0);
   });
 });
 

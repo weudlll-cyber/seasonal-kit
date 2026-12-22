@@ -7,6 +7,48 @@ applies it.
 
 ## [Unreleased]
 
+## [0.66.9] - 2026-12-22
+
+Findings of Bingo (BACKLOG 182), Mini Games (BACKLOG 184) and the nightly (BACKLOG 185), K205 (docs/DELIVERY.md
+"v0.66.9 for the games").
+
+### Fixed
+
+- A swipe that starts on a scroll box's strip scrolls the box (`src/scrollStrip.ts`, `carryStripTouch`, hooked with the
+  wheel in `watchMore` through `carryStrip`): Chromium at a display scale of 1.5 or 2 gives a touch on a box's border
+  to nobody, so a swipe on "More below" moved nothing on the phone. A vertical swipe now follows the finger exactly
+  from the browser's touch slop (15 px) on, as a swipe on the rows does (150 px of finger: 135 px of scroll on both),
+  and stops where the finger leaves it: no momentum, nothing written after the touch ends; the browser is held back
+  from the first move on (a page that scrolls as a whole stays put). The touch's target may be a descendant of the
+  box (the browser gives a touch near the strip to a control close by: Cases' SVG case token, Mini Games' cells).
+  A sideways swipe, a second finger and a box that has nowhere to go are left to the browser.
+  `showcase/stripTouch.spec.ts` (touch events at 390 x 844 at 2).
+- A whole-rows cut is one rule (`src/wholeRowsPlan.ts`, `footCut`, `hiddenAfter`): the band under the last whole row
+  is smaller than the row it hides (a heading is not counted: the row alone, as the owner reads it) and no more than half the view, else the
+  box is not cut and only its strip is under the rows. The half-view limit of v0.66.8 and this one are the same
+  limit now, not two. Mini Games' `seasonal-target-round` at 390 x 844 was cut by 57.33 px (79 with the strip): the
+  last whole row ended at 598.6, the ranking card's own row is 41.9 px high and starts 40.8 px further down, so the
+  band was bigger than the row it hides (`showcase/wholeRowsBand.spec.ts`, `&column=round`: 9 rows, a gap, a row of
+  100 px across the foot; the old planner cut 109 px there).
+- The strip carry is for Chromium only (`src/scrollStrip.ts`, `carryStrip`): Firefox and WebKit scroll the strip
+  themselves and report a wheel's pixels undivided, so v0.66.8's carry moved the box 150 px for a step of 100 at 1.5
+  (the nightly's `wholeRowsScroll.spec.ts` in both).
+
+### Tests
+
+- `showcase/wholeRows.spec.ts` "a small panel …": the viewer's own row (a cell with `top` and `bottom` both) stuck at
+  the foot covers the rows from its top down, whose end lies past the foot and is not seen; the test counted those
+  px as a cut row (Firefox on the runner's image, BACKLOG 185; seen in the browsers run of v0.66.8 on master).
+
+### Checked
+
+- A wheel step over the strip moves the box exactly as far as the same step over the rows (steps of 53, 100, 120 and
+  240, one and three, at 1.5 and 2: equal in every case in Chromium, BACKLOG 183); `distance` is unchanged.
+
+### Docs
+
+- `docs/DELIVERY.md`: the v0.66.8 delivery proof; the v0.66.9 section.
+
 ## [0.66.8] - 2026-12-21
 
 Finding of Bingo (a list that moves after the user has scrolled it), K204 (docs/DELIVERY.md "v0.66.8 for the games").

@@ -49,5 +49,4 @@ export { useOwnPin } from './useOwnPin.js';
 export { useWholeItems } from './useWholeItems.js';
 export { useDrawingBox } from './useDrawingBox.js';
 export { usePinFit } from './usePinFit.js';
-export { useWholeRows } from './useWholeRows.js';
 export { OriginChatFrame, WebsiteChatFrame, } from './WebsiteChatFrame.js';

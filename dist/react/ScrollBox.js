@@ -3,7 +3,7 @@ import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-run
  * @file   src/react/ScrollBox.tsx
  * @brief  A box that may scroll and says so: "More below" while its content continues.
  *
- * Responsibility: an element (`as`: div, section, aside, ol or ul) with the attributes it is given and the
+ * Responsibility: an element (`as`: div, section, aside or ol) with the attributes it is given and the
  *                 class `sk-scroll-box`, marked by ./useScrollHint so ../../css/scroll-box.css
  *                 draws the sign at its bottom edge. The sign is a picture for the eye
  *                 (it has an empty alternative); while more lies below, the box is described by
@@ -13,11 +13,10 @@ import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-run
  *                 and a name from its caller (WCAG 2.1.1, axe `scrollable-region-focusable`), as
  *                 `.sk-docked-main` does. It needs a height the content can exceed, from the
  *                 caller's style (`overflow-y: auto`). The sweep's probe and floors know the sign
- *                 and do not count it as a cover. With `wholeRows` (since v0.62.0) the box, a list,
- *                 shows whole rows only above the strip (./useWholeRows). With `leastRows` (since
+ *                 and do not count it as a cover. With `leastRows` (since
  *                 v0.65.0) it is at least as high as that many lines of rows (./useLeastRows). The viewer's
  *                 row (`data-sk-own`) is pinned while out of sight where the box holds its copy (./useOwnPin).
- * Depends on:     react, ./useLeastRows, ./useOwnPin, ./useScrollHint, ./useWholeRows, ../../css/scroll-box.css (a game imports it)
+ * Depends on:     react, ./useLeastRows, ./useOwnPin, ./useScrollHint, ../../css/scroll-box.css (a game imports it)
  * Source:         seasonal-bingo-royale apps/web/src/components/ScrollBox.tsx at 829864a, with the
  *                 class, the described-by note and a `ref` of the caller's.
  */
@@ -25,11 +24,9 @@ import { useCallback, useId, useRef, } from 'react';
 import { useLeastRows } from './useLeastRows.js';
 import { useOwnPin } from './useOwnPin.js';
 import { useScrollHint } from './useScrollHint.js';
-import { useWholeRows } from './useWholeRows.js';
-export function ScrollBox({ as: Tag = 'div', boxRef, wholeRows = false, leastRows, className, ...props }) {
+export function ScrollBox({ as: Tag = 'div', boxRef, leastRows, className, ...props }) {
     const box = useRef(null);
     const more = useScrollHint(box);
-    useWholeRows(box, wholeRows);
     const floor = useLeastRows(leastRows);
     // Pins the viewer's row where the box holds one and its copy (v0.65.0, ../ownPin).
     const pin = useOwnPin();

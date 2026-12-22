@@ -5,24 +5,20 @@
  * Responsibility: since v0.60.6 `:root` defines `--sk-scroll-fade-height` (it was set on the box itself), so
  *                 a parent reads it too. A box with the class `sk-scroll-box` (./react ScrollBox, or a game's own element that
  *                 ./react useScrollHint marks) that scrolls (`data-sk-scrolls="true"`, ../src/scrollMore)
- *                 keeps its bottom border as the sign's own strip (since v0.60.4, K170): transparent,
- *                 as high as the words need (`--sk-scroll-fade-height`: the small text's size plus one
- *                 `--sk-space-1`, 1.375rem, 22 px at a 16 px root, so it follows the root font; 2.25rem
- *                 up to v0.60.4), outside the scrolled area, so no row ever lies under the sign and the box's
- *                 outer height does not change when the strip comes or goes (the box is `border-box`).
- *                 While more lies below (`data-sk-more="true"`, K135) the words are drawn in that strip
- *                 by the box's own `::after`: out of flow (`position: fixed`, placed by anchor
- *                 positioning on the box itself), so they take no height and no cell, and it does not
- *                 scroll or clip with the content, and only while the box's bottom edge shows
- *                 (`data-sk-edge`, ../src/scrollMore: a container that clips the box hides them with it).
- *                 They are the muted text colour, 4.5:1 or more on the page,
- *                 surface and card in both themes (tests/contrast.test.ts); clicks go through, and a screen
- *                 reader gets an empty alternative (the box says it, ./react ScrollBox). Before v0.60.4 the
- *                 sign was a sticky line inside the scrolled content, which lay over the rows, made a box
- *                 that follows its content grow and shrink on every frame (the "ResizeObserver loop") and
- *                 stayed after a resize. A game whose scroll box has its own `border-bottom` or is
- *                 `content-box` with a fixed height sets what it needs (ADOPTION). Where a browser has no anchor
- *                 positioning the words are not drawn; the strip stays. A box that does not scroll
+ *                 says so while more lies below (`data-sk-more="true"`, K135): the words are drawn over the
+ *                 box's bottom edge by its own `::after`, on a fade of the page's ground, as high as the words
+ *                 need (`--sk-scroll-fade-height`: the small text's size plus one `--sk-space-1`, 1.375rem,
+ *                 22 px at a 16 px root, so it follows the root font). Since v0.67.0 the sign is an overlay and
+ *                 no longer the box's bottom border (v0.60.4 to v0.66.11): it takes no height, so the box's height
+ *                 does not change when it comes or goes, and a wheel or a swipe over it scrolls the box as it does
+ *                 anywhere. The sign is out of flow (`position: fixed`, placed by anchor positioning on the box
+ *                 itself), so it takes no cell, does not scroll or clip with the content, and is drawn only
+ *                 while the box's bottom edge shows (`data-sk-edge`, ../src/scrollMore: a container that
+ *                 clips the box hides it with it). The words are the muted text colour, 4.5:1 or more on the
+ *                 page, surface and card in both themes (tests/contrast.test.ts); clicks go through, and a
+ *                 screen reader gets an empty alternative (the box says it, ./react ScrollBox). A row the
+ *                 keyboard brings into view stops above the sign (`scroll-padding`). Where a browser has no
+ *                 anchor positioning the words are not drawn. A box that does not scroll
  *                 (`data-sk-scrolls="false"`) gives the wheel on to what holds it, whatever the game set
  *                 for `overscroll-behavior` (since v0.66.8).
  * Source:         seasonal-bingo-royale apps/web/src/scrollHint.css at 829864a (the same sign, the
@@ -49,20 +45,17 @@
 }
 
 :where(.sk-scroll-box) {
-  /* The box's border is the sign's strip: its height counts in the box's own height. */
+  /* The fold's border (src/foldHeadings.ts) counts in the box's own height. */
   box-sizing: border-box;
+  /* What the keyboard scrolls to stops above the sign. */
+  scroll-padding-bottom: var(--sk-scroll-fade-height);
 }
 
 /* The least a box that scrolls keeps: one row above its strip (since v0.63.0, BACKLOG 165), though a
    flex layout writes `min-height: 0`. src/scrollFloor.ts marks only a box with no least height of
-   its own, so a game's own floor stands. */
+   its own, so a game's own floor stands. The strip in it is the sign's room, so the first rows stand above it. */
 .sk-scroll-box[data-sk-floor='true'] {
   min-height: calc(var(--sk-floor-row, max(22px, 1.375rem)) + var(--sk-scroll-fade-height));
-}
-
-/* The strip: the box's bottom border while it scrolls (src/scrollMore.ts marks `data-sk-scrolls`). */
-.sk-scroll-box[data-sk-scrolls='true'] {
-  border-bottom: var(--sk-scroll-fade-height) solid transparent;
 }
 
 /* A box that does not scroll gives the wheel on (since v0.66.8): a game's `overscroll-behavior: contain` on a list that
@@ -73,7 +66,8 @@
   overscroll-behavior: auto !important;
 }
 
-/* The words, drawn over the strip: out of flow, anchored to the box's bottom edge. */
+/* The sign, drawn over the box's bottom edge: out of flow, anchored to it, on a fade of the page's ground (the
+   words stand on the opaque part, so no row's text shows through them). */
 .sk-scroll-box[data-sk-more='true']:not([data-sk-edge='cut'])::after {
   content: '↓ More below' / '';
   position: fixed;
@@ -88,6 +82,7 @@
   align-items: center;
   justify-content: center;
   pointer-events: none;
+  background: linear-gradient(transparent, var(--sk-color-background) 40%);
   color: var(--sk-color-text-muted);
   font-size: var(--sk-font-size-small);
   line-height: 1;

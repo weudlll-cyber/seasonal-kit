@@ -15,7 +15,7 @@
  *                 `fit={{ afterFonts: true }}` (v0.18.0, as StartCard's, K48) to fit again once
  *                 they have loaded; it matters where the frame is `fitted`.
  *                 Both boxes say "More below" while more lies under their edge and show whole
- *                 list rows (since v0.64.0; ../scrollMore, ../wholeRows).
+ *                 list rows (since v0.64.0; ../scrollMore).
  *                 The reveal box scrolls where the screen is low; since v0.48.1 it is then a Tab
  *                 stop and a `role="region"` named by `revealLabel` (./useScrollTabStop). Where
  *                 the result is narrower than 42 rem on a desktop window (large text), head,
@@ -48,7 +48,6 @@ import { useCallback, type ReactElement, type ReactNode } from 'react';
 
 import type { FitGame, FitOptions } from '../fit.js';
 import { watchMore } from '../scrollMore.js';
-import { watchWholeRows } from '../wholeRows.js';
 import { useViewMarks } from './dockSight.js';
 import { useFitScale } from './useFitScale.js';
 import { useLongWords } from './useLongWords.js';
@@ -116,12 +115,9 @@ function RevealBox(p: {
       const stops = stop(box);
       // Deep: the game's one child keeps the box's height while what is in it grows.
       const unsigned = watchMore(box, undefined, true);
-      // A list in the reveal (a grid of cases) shows whole rows; a picture is left as it is.
-      const uncut = watchWholeRows(box, true);
       return () => {
         stops?.();
         unsigned();
-        uncut();
       };
     },
     [stop],
@@ -149,12 +145,10 @@ function PlacingsBox(p: {
       const stops = stop(box);
       const floors = floor(box);
       const unsigned = watchMore(box, undefined, true);
-      const uncut = watchWholeRows(box, true);
       return () => {
         stops?.();
         floors?.();
         unsigned();
-        uncut();
       };
     },
     [stop, floor],

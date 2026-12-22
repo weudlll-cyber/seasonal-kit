@@ -82,7 +82,6 @@ export { useDrawingBox } from './useDrawingBox.js';
 export type { DrawingBox, DrawingBoxOptions } from '../drawingBox.js';
 export { usePinFit } from './usePinFit.js';
 export type { PinFit, PinFitOptions } from '../pinFit.js';
-export { useWholeRows } from './useWholeRows.js';
 export {
   OriginChatFrame,
   WebsiteChatFrame,

@@ -53,8 +53,7 @@ function meet(a: Rect, b: Rect): Rect {
 }
 
 // Where a box that clips shows its content: inside its borders (its padding box), as a browser clips.
-// The kit's "More below" strip and its whole-row cut are a bottom border (../../css/scroll-box.css),
-// so a row under them is not seen (since v0.64.0).
+// The heading fold's cut (../foldHeadings) is a bottom border, so a row under it is not seen (since v0.64.0).
 function paddingBox(el: Element): Rect {
   const box = el.getBoundingClientRect();
   const style = getComputedStyle(el);

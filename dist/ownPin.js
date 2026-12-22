@@ -14,12 +14,11 @@
  *                 v0.66.2). The answer is read without the copy's own height, so showing it moves nothing that
  *                 decides it. It looks again after a scroll, a resize and new rows; the returned function
  *                 stops it and takes its marks off.
- * Depends on:     ./wholeRowsCut
+ * Depends on:     nothing
  * Used by:        ./react/useOwnPin, ./react/ScrollBox, ./leastPin (`copiesOf`, `ownRowOf`, `SHOWN`)
  * Source:         Bingo apps/web/src/components/useOwnRowPinned.ts and Mini Games
  *                 packages/ui/src/useOwnPin.ts (2026-12-17), one kit part for both.
  */
-import { cutOf } from './wholeRowsCut.js';
 const SEEN = 'data-sk-own-seen';
 export const SHOWN = 'data-sk-own-shown';
 const OFFSET = '--sk-own-pin-top';
@@ -69,12 +68,11 @@ function seenIn(box, pin) {
         pin.style.removeProperty(OFFSET);
     const inner = box.getBoundingClientRect().top + box.clientTop;
     const row = own.getBoundingClientRect();
-    // Where the row lies in the content without the copy, and the view without the strip's cut.
+    // Where the row lies in the content without the copy.
     const top = row.top - inner + box.scrollTop - above;
-    const view = box.clientHeight + cutOf(box);
-    // How far it can have scrolled is by the height it really has, its cut taken off: a box with a
-    // little content past a large cut scrolled further than `view` allows (v0.66.2).
-    const scrolled = Math.min(box.scrollTop, Math.max(0, box.scrollHeight - copy - box.clientHeight));
+    const view = box.clientHeight;
+    // How far it can have scrolled: the content without the copy.
+    const scrolled = Math.min(box.scrollTop, Math.max(0, box.scrollHeight - copy - view));
     const y = top - scrolled;
     const covered = Math.max(head.before, head.around);
     return y >= covered - SLACK && y + row.height <= view + SLACK;

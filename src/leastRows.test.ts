@@ -15,7 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LEAST_ASK, stepLeast } from './fitScroll.js';
 import { watchLeastRows } from './leastRows.js';
 import { DRAW_EVENT } from './refit.js';
-import { giveRoom } from './wholeRowsRoom.js';
+import { set } from './foldRoom.js';
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -111,21 +111,10 @@ describe('watchLeastRows with content that is no row (v0.66.5)', () => {
 });
 
 describe('watchLeastRows, head rows and empty boxes', () => {
-  it('leaves out a head row and measures rows without the room given to them', () => {
+  it('leaves out a head row and measures rows without what the fold set', () => {
     const { part, box } = panelOf([0, 34, 68]);
     (box.querySelector('li') as HTMLElement).dataset['skRow'] = 'head';
-    giveRoom(box, () => ({
-      height: 50,
-      pinBottom: 0,
-      sticky: false,
-      rows: [...box.querySelectorAll('li')].map((element, i) => ({
-        element,
-        top: i * 34,
-        bottom: i * 34 + 30,
-        head: false,
-        block: false,
-      })),
-    }));
+    set(box, box, 'row-gap', '4px');
     const stop = watchLeastRows(part, 2);
     // Rows 2 and 3 are the two lines, the head row above them: they end at 98, and none follows.
     expect(part.style.minHeight).toBe('142px');
@@ -319,7 +308,7 @@ describe('watchLeastRows leaves the position of a box as it found it (v0.66.8)',
         return place();
       };
     }
-    giveRoom(box, () => ({ height: 50, pinBottom: 0, sticky: false, rows: [] }));
+    set(box, box, 'row-gap', '4px');
     const stop = watchLeastRows(part, 2);
     expect(at).toBe(50);
     stop();
@@ -343,7 +332,7 @@ describe('watchLeastRows leaves the position of a box as it found it (v0.66.8)',
         return place();
       };
     }
-    giveRoom(box, () => ({ height: 50, pinBottom: 0, sticky: false, rows: [] }));
+    set(box, box, 'row-gap', '4px');
     const stop = watchLeastRows(part, 2);
     expect(at).toBe(50);
     stop();

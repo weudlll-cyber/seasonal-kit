@@ -97,58 +97,30 @@ const metrics = (box: HTMLElement, scrollHeight: number, clientHeight: number): 
   }
 };
 
-const stripOf = (px: number): void => {
-  vi.spyOn(window, 'getComputedStyle').mockReturnValue({
-    // The box has no least height of its own (src/scrollFloor.ts).
-    minHeight: '0px',
-    getPropertyValue: () => `${String(px)}px`,
-  } as unknown as CSSStyleDeclaration);
-};
-
-describe('ScrollBox’s strip', () => {
-  it('scrolls while the content is taller than the box, and says so with the strip on', () => {
+describe('ScrollBox’s sign', () => {
+  // Since v0.67.0 the sign is drawn over the box and takes no room: the box scrolls where its content is more than a
+  // pixel taller than its inside, whatever the sign does.
+  it('scrolls while the content is taller than the box, and not where it fits', () => {
     const box = boxWith({ scrollHeight: 340, clientHeight: 290 });
     scrolled(box);
     expect(box.dataset['skScrolls']).toBe('true');
-    stripOf(33);
-    // The strip is in: the border takes 33 px of the inside, the content is the same.
-    metrics(box, 340, 257);
-    scrolled(box);
-    expect(box.dataset['skScrolls']).toBe('true');
-  });
-
-  // A box that follows its content (Cases' start card): the strip made it 15 px higher and the content fits the
-  // whole inside again; with the strip released it does not overflow, whichever state it is in.
-  it('does not scroll where the content fits the inside with the strip released', () => {
-    const box = boxWith({ scrollHeight: 270, clientHeight: 255 });
-    scrolled(box);
-    expect(box.dataset['skScrolls']).toBe('true');
-    stripOf(22);
-    metrics(box, 270, 248);
-    scrolled(box);
-    expect(box.dataset['skScrolls']).toBe('false');
-    // Off, the answer is the same on every call: no state to flip.
-    metrics(box, 270, 270);
+    metrics(box, 340, 339.5);
     scrolled(box);
     expect(box.dataset['skScrolls']).toBe('false');
   });
 });
 
-// Bingo's held match: the strip came on at 1024 x 600; the window then gave the box room (630, then 663 high,
-// +33 = the strip's height). The end is the answer of a fresh load, and no height from before is remembered.
-describe('ScrollBox’s strip after the window resizes', () => {
+// Bingo's held match: the box got room as the window grew (630, then 663 high); the end is the answer of a fresh
+// load, and no height from before is remembered.
+describe('ScrollBox after the window resizes', () => {
   it('ends as a fresh load does', () => {
     const box = boxWith({ scrollHeight: 340, clientHeight: 290 });
     scrolled(box);
-    stripOf(33);
-    metrics(box, 340, 257);
-    scrolled(box);
-    expect(box.dataset['skScrolls']).toBe('true');
-    // 630 and 663: the inside is 33 px higher each time; at 663 it holds the content with the strip released.
-    metrics(box, 340, 290);
-    scrolled(box);
     expect(box.dataset['skScrolls']).toBe('true');
     metrics(box, 340, 323);
+    scrolled(box);
+    expect(box.dataset['skScrolls']).toBe('true');
+    metrics(box, 340, 356);
     scrolled(box);
     expect(box.dataset['skScrolls']).toBe('false');
     cleanup();

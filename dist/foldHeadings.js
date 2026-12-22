@@ -70,7 +70,8 @@ function foldCut(box) {
         // fold with its row, and under `bandFits`.
         if (span.head <= fold + 0.5)
             continue;
-        if (span.top > top && bandFits(Math.max(0, sign - span.top), span.bottom - span.top, sign - top))
+        if (span.top > top &&
+            bandFits(Math.max(0, sign - span.top), span.bottom - span.top, sign - top))
             fold = span.top;
     }
     return fold === sign ? 0 : foot - fold;

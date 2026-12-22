@@ -5,8 +5,10 @@
  * Responsibility: `planRows(rows, room, align)` answers, for a box that stands at `room.scrollTop`, how many px
  *                 more than its strip its bottom border takes (`cut`) and the scroll position whose top edge
  *                 cuts no row (`scrollTop`: the nearest row start, v0.66.8; the box's own where `align` is
- *                 off, for a box a user has scrolled). A cut larger than half the view is none (a band, not a
- *                 cut row, v0.66.8). A cut line is good where no row lies across it, so rows of one
+ *                 off, for a box a user has scrolled). A cut is a band under the last whole row, and one limit
+ *                 holds for it (v0.66.8, v0.66.9): it is smaller than the row it hides and no more than half
+ *                 the view, else the box is not cut (only its strip): a band that is as high as the row
+ *                 under it, or the half of the view, is blank room, not a cut row. A cut line is good where no row lies across it, so rows of one
  *                 height, rows of mixed height and grids of cards need no case of their own. A heading is
  *                 never the last thing shown, and only a row that shows whole ends the view. Where the
  *                 position would show none but a heading with a card too high to follow it, the box
@@ -49,7 +51,7 @@ export interface Plan {
 // Less than this is a rounding, not a cut row.
 const SLACK = 0.75;
 
-// A cut of more than this part of the view is a band, not a cut row (the half).
+// A band of more than this part of the view is blank room, not a cut row (the half).
 const BAND = 2;
 
 // The rows that lie across the line `y`.
@@ -103,10 +105,19 @@ function alignTop(rows: readonly Row[], room: Room): number {
   return pick === undefined ? room.scrollTop : Math.max(0, pick - room.pinTop);
 }
 
-// How far above the view's foot the last whole row ends, and no more than half of the view: a bigger cut
-// would leave a blank band under the list, as K172's stop point leaves nothing cut where not one row fits
-// (two rows of 116 and 178 px in a view of 299 px: the second row stands whole but 2.5 px, and nothing
-// is cut, v0.66.8).
+// How high the row is that a cut at `end` hides: the first row under it that is no heading (a heading goes
+// with the row it heads, and the band is compared with that row alone, not with heading plus row).
+function hiddenAfter(rows: readonly Row[], end: number): number {
+  const past = rows.filter((row) => row.bottom > end + SLACK).sort((a, b) => a.top - b.top);
+  const last = past.find((row) => !row.head) ?? past[past.length - 1];
+  return last === undefined ? Infinity : last.bottom - last.top;
+}
+
+// How far above the view's foot the last whole row ends, where that band is smaller than the row it hides and
+// no more than half of the view; else nothing is cut, as K172's stop point leaves nothing cut where not one
+// row fits. Two rows of 116 and 178 px in a view of 299 px: the band of 183 px is bigger than the 178 px row
+// it hides (v0.66.8). Mini Games' round at 390 x 844: the last whole row ends at 598.6, the next row is 41.9
+// px high and starts 40.8 px further down, the band of 57.3 px is bigger than that row (v0.66.9).
 function footCut(rows: readonly Row[], room: Room, scrollTop: number): number {
   if (allFits(rows, room, scrollTop)) return 0;
   const limit = limitOf(room, scrollTop);
@@ -114,7 +125,7 @@ function footCut(rows: readonly Row[], room: Room, scrollTop: number): number {
   const end = lastEnd(rows, room, scrollTop);
   if (end === undefined) return 0;
   const cut = Math.max(0, limit - end);
-  return cut > viewOf(room) / BAND ? 0 : cut;
+  return cut < hiddenAfter(rows, end) && cut <= viewOf(room) / BAND ? cut : 0;
 }
 
 // The rows that end below the last one shown when the foot is cut by `cut`.

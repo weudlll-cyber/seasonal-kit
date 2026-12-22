@@ -27,7 +27,7 @@
  *                 the words (out of flow, on that edge) only where the edge is: one IntersectionObserver.
  *                 Which box takes the kit's least height (`data-sk-floor`, since v0.63.0) is ./scrollFloor.
  *                 Since v0.64.0 it looks again in the same step as a fit (./refit). Since v0.66.8 a wheel over the strip
- *                 scrolls the box (./scrollStrip).
+ *                 scrolls the box, and since v0.66.9 so does a swipe that starts there (./scrollStrip).
  * Depends on:     ./react/scrollingMark, ./refit, ./scrollFloor, ./scrollStrip, ./wholeRowsCut
  * Source:         seasonal-bingo-royale apps/web/src/useScrollHint.ts at 829864a, moved out of
  *                 ./react/useScrollHint.
@@ -35,7 +35,7 @@
 import { clearScrolling, markScrolling } from './react/scrollingMark.js';
 import { afterFit } from './refit.js';
 import { floorIsOff, keepFloor } from './scrollFloor.js';
-import { carryStripWheel } from './scrollStrip.js';
+import { carryStrip } from './scrollStrip.js';
 import { cutOf, loweredOf } from './wholeRowsCut.js';
 // Less than a pixel of rounding is not "more".
 const hasMore = (box) => box.scrollHeight - box.scrollTop - box.clientHeight > 1;
@@ -168,7 +168,7 @@ export function watchMore(box, onChange, deep = false) {
     };
     scrollOf(box).addEventListener('scroll', onScroll, { passive: true });
     mark(false);
-    const stops = [watchEdge(box), carryStripWheel(box), afterFit(box, mark.bind(null, false))];
+    const stops = [watchEdge(box), carryStrip(box), afterFit(box, mark.bind(null, false))];
     return () => {
         stopped = true;
         for (const stop of stops)

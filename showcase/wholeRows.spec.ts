@@ -191,7 +191,8 @@ test('a box of a fractional height is cut to the pixel', async ({ page, browserN
 });
 
 // The px of a row that fits the room below the sticky head, yet shows only in part. The viewer's
-// own row, stuck under the head, covers what passes beneath it.
+// own row, stuck under the head or at the foot, covers what passes beneath it (at the foot: the rows from its
+// top down, whose end lies past the foot and is not seen; its cell has `top` and `bottom` both).
 const partly = (page: Page): Promise<number> =>
   page.locator('#panel').evaluate((box) => {
     const room = (): { top: number; foot: number; own: Element | null } => {
@@ -203,16 +204,21 @@ const partly = (page: Page): Promise<number> =>
       const top = head !== null && head.top <= inner + 1 ? Math.max(inner, head.bottom) : inner;
       const cell = box.querySelector('[data-own] td');
       const own = cell?.getBoundingClientRect() ?? null;
-      if (own === null || own.top > top + 1 || own.bottom <= top) return { top, foot, own: null };
+      if (own === null || own.top > top + 1 || own.bottom <= top) {
+        return { top, foot, own: null };
+      }
       return { top: own.bottom, foot, own: cell?.parentElement ?? null };
     };
     const { top, foot, own } = room();
+    const stuck = box.querySelector('[data-own] td')?.getBoundingClientRect();
+    const low = stuck !== undefined && stuck.bottom >= foot - 1 ? stuck.top : Infinity;
+    const under = (r: DOMRect): number => (r.top < top - 1 && r.bottom > top + 1 ? top - r.top : 0);
     const missing = (r: DOMRect): number => {
       // The stop point: a row higher than the room is left to be scrolled through.
       if (r.height > foot - top) return 0;
-      const below = r.top < foot - 1 && r.bottom > foot + 1 ? r.bottom - foot : 0;
-      const under = r.top < top - 1 && r.bottom > top + 1 ? top - r.top : 0;
-      return Math.max(below, under);
+      // A row that starts at or under the own row at the foot is covered by it.
+      if (r.top >= low - 1) return Math.max(0, under(r));
+      return Math.max(r.top < foot - 1 && r.bottom > foot + 1 ? r.bottom - foot : 0, under(r));
     };
     const rows = [...box.querySelectorAll('tbody tr, li')].filter((row) => row !== own);
     return Math.round(Math.max(0, ...rows.map((row) => missing(row.getBoundingClientRect()))));

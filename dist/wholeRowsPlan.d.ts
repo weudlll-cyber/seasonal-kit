@@ -5,8 +5,10 @@
  * Responsibility: `planRows(rows, room, align)` answers, for a box that stands at `room.scrollTop`, how many px
  *                 more than its strip its bottom border takes (`cut`) and the scroll position whose top edge
  *                 cuts no row (`scrollTop`: the nearest row start, v0.66.8; the box's own where `align` is
- *                 off, for a box a user has scrolled). A cut larger than half the view is none (a band, not a
- *                 cut row, v0.66.8). A cut line is good where no row lies across it, so rows of one
+ *                 off, for a box a user has scrolled). A cut is a band under the last whole row, and one limit
+ *                 holds for it (v0.66.8, v0.66.9): it is smaller than the row it hides and no more than half
+ *                 the view, else the box is not cut (only its strip): a band that is as high as the row
+ *                 under it, or the half of the view, is blank room, not a cut row. A cut line is good where no row lies across it, so rows of one
  *                 height, rows of mixed height and grids of cards need no case of their own. A heading is
  *                 never the last thing shown, and only a row that shows whole ends the view. Where the
  *                 position would show none but a heading with a card too high to follow it, the box

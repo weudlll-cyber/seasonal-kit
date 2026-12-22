@@ -2280,3 +2280,77 @@ height, cut and hidden rows were compared over 450 ms and more:
 
 **Not touched:** the flush-bottom reading in `src/fitMeasure.ts` (BACKLOG 179); the two nightly browser flakes (OPEN
 177); TypeScript 7 (OPEN 148); a touch that starts on the strip (BACKLOG 182).
+
+**The delivery proof (2026-12-21, commit 63b34a7).** Two scratch consumers, one installed with pnpm and one with npm,
+both with `ignore-scripts`, React 19.3.1, Vite 8.4.2, Playwright 1.66.0 and TypeScript 5.9.3, got version 0.66.8 from
+the tag. In both, `docs/DELIVERY.md` is in the installed package and holds the section above, `dist/scrollStrip.js` is
+present; both typecheck under `--strict` (NodeNext) a file that imports `ScrollBox` and `useFitScale` from
+`@seasonal/kit/react` and `checkServerBuild` and `headCommit` from `@seasonal/kit/testing`, and a runtime import prints
+the version and the three functions; npm reports no vulnerability. CI on the merge commit was green (run 50748670987).
+
+## v0.66.9 for the games (2026-12-22, K205)
+
+**Visible:** a swipe that starts on a list's "More below" strip scrolls that list exactly with the finger, as a swipe on
+its rows does, and stops where the finger leaves it (nothing moves after the finger is up). Until now it moved nothing
+in Chromium at the display scales of the owner's windows (1.5 and 2). And no blank band stands under a large card above
+"More below": where the band under the last whole row is as high as the row it hides or higher, the list is not cut
+(Mini Games' Seasonal Target round at 390 x 844: the band of 57.3 px under the "Wait 1 s" button is gone, the ranking
+card starts right under it). A wheel step over the strip and over the rows is the same distance (measured, nothing
+changed there). No screen's fit scale changes with this release.
+
+**Causes, found in the code and removed (not patched):**
+
+- A touch on a scroll box's border (the strip, a cut band) goes to nobody in Chromium at a display scale of 1.5 or 2,
+  as the wheel did (v0.66.8). `src/scrollStrip.ts` carries the swipe now: the box follows the finger from the point
+  where the browser's own touch slop (15 px, which a swipe on the rows loses as well: 150 px of finger give 135 of
+  scroll) is used up, so strip and rows move alike; only a first move that is cancelable can be taken, so the swipe is
+  taken from the first move; a sideways swipe, a second finger and a box that does not scroll are left to the browser.
+  The touch target may be an element in the strip's first pixels (the browser retargets a touch to a control near
+  it: Cases' SVG `rect`, Mini Games' cell, select and button), so the box's descendants count. Nothing is written after
+  the finger is up.
+- Firefox and WebKit scroll the strip natively and report the wheel's `deltaY` undivided; the first build of the carry
+  moved the box a second time there (150 against 100 over rows at scale 1.5 in the nightly browsers run 50914973833).
+  The carry runs only in Chromium (`'userAgentData' in navigator`).
+- The band's limit was two rules (v0.66.8's half of the view, and nothing about the row). One rule now
+  (`src/wholeRowsPlan.ts` `footCut`): a cut is made where it is smaller than the first row under it (a heading goes
+  with its row and is not counted: Mini Games' ranking, heading 16.8 px, rows of 39 px, band 57.3 px) and no more than
+  half of the view. Measured in Mini Games' round-view (677 px box, view 655.8): last whole row ends at 598.6, the
+  next row is 39 to 42 px high, the band 57.2 px was allowed by the half-view limit alone; now none.
+
+**What a game does:** nothing.
+
+**Checked in the real games** (HANDBOOK "Checking a release in the real games"; scratch clones, this build against
+v0.66.8, the owner's three windows, pictures looked at full size, none written to):
+
+- Checked in Bingo (`seasonal-bingo-royale`) at `fix/owner-answers-2026-12-15` a49c22d: its 11 review screens and three
+  crowded-lobby screens (30 bots, not started) at the three windows, 92 boxes. No box differs from v0.66.8 in cut or
+  height (the cuts are 0.02 to 35 px, small against the rows they hide). Touch on all 36 strip boxes: the strip swipe
+  equals the rows swipe (45 px or the box's end), also with a touch radius of 12 px; nothing moves after the finger is
+  up; the page does not scroll; sideways moves nothing; the wheel is equal over rows and strip (v0.66.8 gave 0 for the
+  swipe on the strip). The check ran on the build before the last planner change (the heading no longer counts in the
+  row the band is compared with); that change can only turn a cut into none and was not measured again in Bingo, where no cut is large;
+  seen on both builds: the result screen at 1280 x 630 has a band of 35 px (smaller than a row, so allowed).
+
+- Checked in Mini Games (`seasonal-mini-games`) at `fix/kit-0665` c70a89df: Guess the Number, Safecracker, Seasonal
+  Target and Bomb Defusal's result screens at the three windows, 148 boxes probed with touch. The strip swipe equals
+  the rows swipe (45 px for 60 of finger) in all but the three 29 and 30 px Safecracker boxes (1 px); nothing moves
+  after the finger is up; sideways moves nothing; a wheel of 100 is 100 over rows and strip. Seasonal Target's round at
+  390 x 844: the cut of 57.33 px is gone (client height 598 to 655), the ranking card starts under the button, and
+  both boxes scroll by touch and wheel. Bomb Defusal's round cannot be shown by the review tool (a bot ends it within
+  1.5 s) and Mind Games' match over times out in the game's own spec; they are the game's to add. Seen on both builds
+  and not the kit's: Seasonal Target round's second box has its strip under the docked call frame in one run; Guess
+  the Number's ranking at 1280 x 630 has a band under two rows (rows of 100 px).
+- Checked in Cases (`seasonal-cases`) at `fix/sc-n67` d7a8987: all screens at the three windows, 66 boxes with a
+  swipe: 64 give 45 px from the rows and from the strip, nothing moves after the finger is up, and the two others are
+  the nested scroller of the 30-registrations screen. A wheel of 100 is equal over rows and strip. 271 of 277 boxes
+  have the same cut and height as v0.66.8, the other six differ by random content. Seen on both builds and not
+  changed by this release: blank bands under the winners card on the result screen (47 px at 1280 x 630, 80 px at
+  1279 x 663), on admin settings (57 px) and on the phone start screen (120 px). They are not a whole-rows cut (no
+  `--sk-scroll-cut`) but the heading fold's raised strip (`src/foldHeadings.ts` 147), a rule of its own: BACKLOG 187,
+  a question for the owner.
+- Checked in the website (`seasonal-entertainment`) at `master` 02c1ab0: it uses none of the kit's scroll box, so it
+  has no picture.
+
+**Not touched:** the flush-bottom reading in `src/fitMeasure.ts` (BACKLOG 179); the nightly browsers' `wholeFirst`
+load flake and WebKit's Cases fold (OPEN 177); a sticky cell with both offsets read as a top pin only (BACKLOG 186); the heading fold's band (BACKLOG 187);
+TypeScript 7 (OPEN 148).

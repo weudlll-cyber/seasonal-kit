@@ -349,7 +349,7 @@ permissions:
   contents: read
 jobs:
   play:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.66.8
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.66.9
     # with:
     #   start: docker compose up -d db
     #   env: |
@@ -480,7 +480,7 @@ questions. A per-file line table only for files that grew by more than 30 lines 
 ```yaml
 jobs:
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.66.8
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.66.9
     # with: not-docs: '^docs/rules/.*$'  # Markdown under docs/ that the app or a test reads
   verify: # and every other full job
     needs: changes
@@ -735,8 +735,8 @@ It runs on the game's stand-in and its test database like its other browser test
   `useScrollHint` on a game's own scroll box. A page or a column that scrolls as a whole does not. Above the
   strip only whole rows show where a screen is newly shown or laid out without a user scroll (a cut top row
   moves to the nearest row start). A list moves only by the user (v0.66.8, K204): after a wheel, a drag, a touch,
-  a key or the scrollbar the kit writes no scroll position, cut or hidden row, and a row may stand half under
-  "More below". A cut larger than half the view is none. Nothing stands blank (since v0.65.0): where the next row misses by no more than a cut would
+  a key or the scrollbar the kit writes no scroll position, cut or hidden row (the strip wheel and a swipe that starts on the strip are the user's own and move the box as the browser would), and a row may stand half under
+  "More below". A cut is a band under the last whole row that is smaller than the row it hides and no more than half the view, else the box is not cut and only its strip is under the rows (v0.66.9). Nothing stands blank (since v0.65.0): where the next row misses by no more than a cut would
   free, the parts around give that much, the gaps first (the box's parent and the list, each at most halved),
   then the paddings of the box's neighbours, then of the frames around it up to the first that scrolls; where they cannot, the shown rows take the room, each the same
   share, so the box keeps its height and what follows stays where it was. Only a box with sticky rows, or with

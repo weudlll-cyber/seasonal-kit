@@ -7,7 +7,10 @@
  *                 of cards (`#cards`), groups under headings (`#grouped`) and a table with a sticky head
  *                 (`#table`) and a result panel of a titled table and titled cards (`#panel`). `&column=1`
  *                 shows instead a box of high rows (`#above`) over a line after it (`#after`, v0.64.4), and
- *                 `&column=gaps` a box of four cards a row whose second row misses by 10 px (v0.65.0). `&whole=0`
+ *                 `&column=gaps` a box of four cards a row whose second row misses by 10 px (v0.65.0), and
+ *                 `&column=round` a box of 600 px as Mini Games' round after the first guess (v0.66.9): nine rows of
+ *                 52 px, then, 41 px further down, a row of 60 px that stands across the foot (a cut would be a blank
+ *                 band of about 86 px, bigger than the row it hides). `&whole=0`
  *                 leaves the rows as the kit had them before. ./wholeRows.spec.ts reads it. Never shipped.
  * Source:         new in the kit.
  */
@@ -149,11 +152,37 @@ function Gaps({ whole }: { whole: boolean }): ReactElement {
   );
 }
 
+// Mini Games' round at 390 x 844 (v0.66.9): the last whole row, a gap, and the ranking card's own row across the foot.
+function Round({ whole }: { whole: boolean }): ReactElement {
+  return (
+    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ height: 600, display: 'flex' }}>
+        <Box id="round" whole={whole}>
+          {/* A sticky part keeps the shown rows from taking the room (./wholeRowsRoom), as Mini Games' bar does. */}
+          <div style={{ position: 'sticky', top: 0, height: 1 }} />
+          <ul style={PLAIN}>
+            {list(9).map((i) => (
+              <li key={i} style={{ height: 52 }}>
+                row {i}
+              </li>
+            ))}
+          </ul>
+          <ul style={{ ...PLAIN, paddingTop: 41 }}>
+            <li style={{ height: 100 }}>own row</li>
+            <li style={{ height: 52 }}>after it</li>
+          </ul>
+        </Box>
+      </div>
+    </div>
+  );
+}
+
 export function WholeRowsScreen(): ReactElement {
   const query = new URLSearchParams(window.location.search);
   const whole = query.get('whole') !== '0';
   const root = useFitScale<HTMLDivElement>('mini-games', 'whole-rows', true);
   if (query.get('column') === 'gaps') return <Gaps whole={whole} />;
+  if (query.get('column') === 'round') return <Round whole={whole} />;
   if (query.has('column')) return <Column whole={whole} />;
   return (
     <div

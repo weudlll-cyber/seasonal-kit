@@ -45,7 +45,7 @@ import { releaseGrid } from './fitGrow.js';
 import { retractFit } from './fitPage.js';
 import { follow, type Follow } from './fitFollow.js';
 import { spilledOver } from './fitMeasure.js';
-import { clearFit } from './fitScroll.js';
+import { clearFit, floorOver } from './fitScroll.js';
 import { settle } from './fitSettle.js';
 import { DRAW_EVENT, REFIT_EVENT, refitted } from './refit.js';
 import { watchView } from './viewMarks.js';
@@ -143,15 +143,27 @@ export function watchFit(root: HTMLElement, self = false, options: FitOptions = 
   // A mark of a fitting that was not stopped would make the root its own box.
   clearFit(root, root);
   const box = self ? root : boxOf(root);
+  // A fitting that ends over at its floor is looked at once more (v0.67.0): the lists give way to their first row
+  // there, which frees room no size change tells of (the strip's border made one, and with it the fit looked again
+  // by accident). The look is the fit's own echo, bounded as any (./fitFollow), and does not ask for another.
+  let lookAgain = (): void => undefined;
+  let looking = false;
   const fitting = follow(
     box,
     () => {
+      const echo = looking;
+      looking = false;
       settle(root, box, floor, ceiling);
       // The scroll boxes look again before anything is painted (./refit, since v0.64.0).
       refitted(root, box);
+      if (!echo && floorOver(root)) {
+        looking = true;
+        lookAgain();
+      }
     },
     () => spilledOver(root, box),
   );
+  lookAgain = fitting.own;
   // The same marks and notifications as the layout's (./viewMarks): the first fitting measures the
   // page in its view, and a change of the root font size fits again (K168). The first call of the
   // listener is the watch's own start.

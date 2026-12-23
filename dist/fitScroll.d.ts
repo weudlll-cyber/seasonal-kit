@@ -1,4 +1,5 @@
 export declare function markFloor(root: HTMLElement, atFloor: boolean): void;
+export declare const floorOver: (root: HTMLElement) => boolean;
 export declare const LEAST_ASK = "sk-least";
 export declare const LEAST = "data-sk-least";
 export declare const LEAST_FIRST = "data-sk-least-first";

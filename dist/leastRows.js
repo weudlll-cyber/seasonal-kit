@@ -69,14 +69,14 @@ function leastOf(part, box, rows, pin) {
     const copy = pin.own !== undefined && Math.round(pin.own.getBoundingClientRect().top) > last ? pin.room : 0;
     return Math.ceil(part.offsetHeight - box.offsetHeight + shown + strip + copy);
 }
-// Writes the two heights on the part and the one in force as its least; says by how much the full one changed.
+// Writes the two heights on the part and the one in force as its least; true where the full one grew.
 function write(part, least, first) {
-    const change = least - px(part.getAttribute(LEAST) ?? '');
+    const grew = least > px(part.getAttribute(LEAST) ?? '') + 1;
     part.setAttribute(LEAST, String(least));
     part.setAttribute(LEAST_FIRST, String(first));
     part.style.minHeight = `${String(part.hasAttribute(GIVEN) ? first : least)}px`;
     capToSlot(part);
-    return change;
+    return grew;
 }
 // A least height stands out of a panel that cuts it for good, in a slot a game's layout made smaller than the
 // least (Mind Games' round log: 99 px in a slot of 23 px, its first row half cut, no sign): the part takes
@@ -86,16 +86,6 @@ function capToSlot(part) {
     const out = clippedBy(part, part.getBoundingClientRect().bottom, document.documentElement, true);
     if (out > 0)
         part.style.minHeight = `${String(Math.max(0, part.offsetHeight - out))}px`;
-}
-// Tells the fit of a change of the least height where it is the fit's business: a grown one after new content, and a
-// shrunk one while the screen stands at its floor (v0.67.0): the scale was found with the old, higher one, and nothing
-// else tells the fit that room came free (a box that keeps its size gives no notice, and the strip's border, which
-// once did, is gone).
-function tellFit(part, change, filled) {
-    const floored = part.closest('[data-sk-fit-floor]') !== null;
-    if ((change > 1 && filled) || (change < -1 && floored)) {
-        part.dispatchEvent(new Event(DRAW_EVENT, { bubbles: true }));
-    }
 }
 export function watchLeastRows(part, rows) {
     if (typeof ResizeObserver === 'undefined')
@@ -107,7 +97,7 @@ export function watchLeastRows(part, rows) {
     const boxOf = () => part.matches('.sk-scroll-box')
         ? part
         : (part.querySelector('.sk-scroll-box') ?? part);
-    // By how much the least height changed, in px (0 where nothing was laid out).
+    // True where the least height grew.
     const take = () => {
         const box = boxOf();
         // A measure leaves the box where it found it (v0.66.8): without the rows' room and the pinned copy
@@ -118,17 +108,18 @@ export function watchLeastRows(part, rows) {
         const again = liftRoom(box);
         const [least, first] = withCopyHidden(box, (pin) => [leastOf(part, box, rows, pin), leastOf(part, box, 1, pin)]);
         again();
-        const change = least !== null && first !== null ? write(part, least, first) : 0;
+        const grew = least !== null && first !== null && write(part, least, first);
         // After the write, when the box is as tall as it was: put back while it was taller (Mini Games'
         // ranking: 83 px for 65 while its least height was lifted) the position is cut to what that allowed.
         if (box.scrollTop !== at)
             box.scrollTop = at;
-        return change;
+        return grew;
     };
     const measure = () => {
         frame = 0;
-        // What the fit listens for (./fit): a least height is no size or content.
-        tellFit(part, take(), filled);
+        // What the fit listens for (./fit): a least height is no size or content it would hear of.
+        if (take() && filled)
+            part.dispatchEvent(new Event(DRAW_EVENT, { bubbles: true }));
         filled = false;
     };
     const later = () => {

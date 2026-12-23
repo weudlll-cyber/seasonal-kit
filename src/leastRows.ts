@@ -78,14 +78,14 @@ function leastOf(part: HTMLElement, box: HTMLElement, rows: number, pin: Pin): n
   return Math.ceil(part.offsetHeight - box.offsetHeight + shown + strip + copy);
 }
 
-// Writes the two heights on the part and the one in force as its least; says by how much the full one changed.
-function write(part: HTMLElement, least: number, first: number): number {
-  const change = least - px(part.getAttribute(LEAST) ?? '');
+// Writes the two heights on the part and the one in force as its least; true where the full one grew.
+function write(part: HTMLElement, least: number, first: number): boolean {
+  const grew = least > px(part.getAttribute(LEAST) ?? '') + 1;
   part.setAttribute(LEAST, String(least));
   part.setAttribute(LEAST_FIRST, String(first));
   part.style.minHeight = `${String(part.hasAttribute(GIVEN) ? first : least)}px`;
   capToSlot(part);
-  return change;
+  return grew;
 }
 
 // A least height stands out of a panel that cuts it for good, in a slot a game's layout made smaller than the
@@ -95,17 +95,6 @@ function write(part: HTMLElement, least: number, first: number): number {
 function capToSlot(part: HTMLElement): void {
   const out = clippedBy(part, part.getBoundingClientRect().bottom, document.documentElement, true);
   if (out > 0) part.style.minHeight = `${String(Math.max(0, part.offsetHeight - out))}px`;
-}
-
-// Tells the fit of a change of the least height where it is the fit's business: a grown one after new content, and a
-// shrunk one while the screen stands at its floor (v0.67.0): the scale was found with the old, higher one, and nothing
-// else tells the fit that room came free (a box that keeps its size gives no notice, and the strip's border, which
-// once did, is gone).
-function tellFit(part: HTMLElement, change: number, filled: boolean): void {
-  const floored = part.closest('[data-sk-fit-floor]') !== null;
-  if ((change > 1 && filled) || (change < -1 && floored)) {
-    part.dispatchEvent(new Event(DRAW_EVENT, { bubbles: true }));
-  }
 }
 
 export function watchLeastRows(part: HTMLElement, rows: number): () => void {
@@ -118,8 +107,8 @@ export function watchLeastRows(part: HTMLElement, rows: number): () => void {
     part.matches('.sk-scroll-box')
       ? part
       : (part.querySelector<HTMLElement>('.sk-scroll-box') ?? part);
-  // By how much the least height changed, in px (0 where nothing was laid out).
-  const take = (): number => {
+  // True where the least height grew.
+  const take = (): boolean => {
     const box = boxOf();
     // A measure leaves the box where it found it (v0.66.8): without the rows' room and the pinned copy
     // the content is shorter, and a box scrolled to its end is pulled up by the browser, as a user's
@@ -132,16 +121,16 @@ export function watchLeastRows(part: HTMLElement, rows: number): () => void {
       (pin) => [leastOf(part, box, rows, pin), leastOf(part, box, 1, pin)] as const,
     );
     again();
-    const change = least !== null && first !== null ? write(part, least, first) : 0;
+    const grew = least !== null && first !== null && write(part, least, first);
     // After the write, when the box is as tall as it was: put back while it was taller (Mini Games'
     // ranking: 83 px for 65 while its least height was lifted) the position is cut to what that allowed.
     if (box.scrollTop !== at) box.scrollTop = at;
-    return change;
+    return grew;
   };
   const measure = (): void => {
     frame = 0;
-    // What the fit listens for (./fit): a least height is no size or content.
-    tellFit(part, take(), filled);
+    // What the fit listens for (./fit): a least height is no size or content it would hear of.
+    if (take() && filled) part.dispatchEvent(new Event(DRAW_EVENT, { bubbles: true }));
     filled = false;
   };
   const later = (): void => {

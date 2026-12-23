@@ -1048,6 +1048,57 @@ full size, top and end state):
 **Not touched:** the flush-bottom reading in `src/fitMeasure.ts` (BACKLOG 179); the docked column the fit does not read
 (BACKLOG 191); TypeScript 7 (OPEN 148).
 
-## v0.67.0 for the games (2026-12-23, K2xx)
+## v0.67.0 for the games (2026-12-23, K218)
+
+Simplification (K208 to K217). A breaking release for the games' code with no new kit part: the kit is smaller, and
+what a game has to change is a list of names, not of behaviour.
+
+**Visible first** (each is a decision of 2026-12-22, K210 and K213; anything else in a picture is a fault):
+
+- "More below" is an overlay over the box's bottom edge, on a fade of the page's ground, no longer a transparent
+  border under the box. A box's height never depends on its sign: the open chest in Cases' stage on a phone is about
+  20 px taller (225 against 205 px) because the strip no longer takes that height.
+- A list shows its least rows whole and below them whatever fits, so a half row stands under the sign (Cases'
+  registration board at 1280 x 630: two whole rows and a half one, where it was two whole rows and a blank band; a
+  phone's lists, shelves and grids end in a half line under the sign where they ended flat on a blank band; Bingo's
+  and Mini Games' lists the same). No row is moved, shrunk or hidden to end on a whole one.
+- A heading is never cut: the part goes below the fold and a narrow empty band stays above the sign.
+- Where a page-level box (a phone's docked screen) ends in a dark panel, the sign's pale ground crosses the panel's
+  foot full width; the words are readable. A panel with its own ground sets `--sk-scroll-ground` (below).
+
+**What each repository changes** (names; nothing else is needed unless it says so):
+
+- Everywhere: `useFitScale(signature, self?, { grow? })` and `watchFit(root, self?, { grow? })` take no game, and
+  `afterFonts` is gone (late fonts always fit again): a call `useFitScale(sig, 'bingo', true, { afterFonts: true })`
+  becomes `useFitScale(sig, true)`. `StartCard` and `ResultFrame` take no `game` and no `fit` prop.
+- `<ScrollBox wholeRows>` and `useWholeRows` are gone: delete the prop and the call. Where a game relied on them to
+  keep N whole rows at the floor it declares `useLeastRows(n)`: Cases' registration board, `const floor =
+useLeastRows(2)` with a merged ref `ref={(el) => { fitRef.current = el; return floor(el); }}` (the board's start
+  card at 1280 x 630 was 0.93 without it and 1.02 with it, the build before 0.98).
+- Removed exports, unused in every repository: `useDockReserve`, `lowStripHeight`, `FIT_FLOORS`, `FitFloors`,
+  `FitOptions`, `FitGame`, `MIN_POINTER_TARGET`, `ChatDock` and `ChatDockProps`, `useOpenDockChat`, `SharedCallSlot` and
+  its props type, `<ScrollBox as="ul">`; the CSS variables `--sk-dock-low-height` (use `--sk-dock-strip-height`) and
+  `--sk-scroll-cut`.
+- A panel that sets its own ground and its own `--sk-color-text-muted` (a dark card on a light page) sets
+  `--sk-scroll-ground` to that ground too, or the sign's words stand on a pale band they cannot be read on. Mini
+  Games: `match/waiting.css` (two places), `round/roomResult.css`, `games/guess-the-number/web/studioLists.css`.
+- A test of a game that mocks or asserts `wholeRows`, `useWholeRows` or the `game` argument follows the new names
+  (Bingo's `LobbyScroll.test.tsx` and `wideScreens.test.tsx`, Mini Games' `fitFonts.test.tsx`).
+
+**Checked in the repositories** (this build, the owner's three windows, every picture viewed by the author at full
+size, none by a sub-agent; the games' own picture tools in scratch clones, with the patches above and nothing else):
+
+- Website (`seasonal-entertainment` at `master` `8a1deb0`): builds on both kits to the same main bundle, every kit
+  import exists, no removed name is used; no patch.
+- Cases (`seasonal-cases` at `master` `fbe0ed9`): patches in `RegistrationBoard.tsx` (`useLeastRows(2)`, no
+  `wholeRows`), `Lobby.tsx`, `Result.tsx`, `StartPage.tsx` and `Stage.tsx`. 54 pairs; no cell lower than the build
+  before in any of three runs.
+- Mini Games (`seasonal-mini-games` at `master` `0e68918`): the patches listed in the pull request of the game's
+  adoption (twelve files). Seasonal Target's result at 1280 x 630 and 1279 x 663 flips between 0.60 / 0.74 and 0.76 /
+  0.94 with the standings' tie order on both builds (v0.67.0 3 of 6 runs at 0.60, v0.66.11 5 of 6), as in v0.66.11.
+- Bingo (`seasonal-bingo-royale` at `master` `e4694dc`): see the paragraph below.
+
+**Delivery proof of v0.66.11** (2026-12-22, merge commit `6260068`): a pnpm and an npm consumer installed
+`github:weudlll-cyber/seasonal-kit#v0.66.11` with install scripts off and typechecked.
 
 Written at release.

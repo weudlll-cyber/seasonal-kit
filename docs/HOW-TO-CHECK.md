@@ -552,5 +552,16 @@ night, its sheet branch). Verified 2026-12-09.
   guard blocks chained state-changing commands and heredocs that hide a second command.
 - The fit-memory timing run (K216) is a one-off script over 300 refits, with and without the memory: 627 ms against
   8932 ms. Rerun it only if `src/fitMemory.ts` changes.
-- A dark panel on a light page needs `--sk-scroll-ground` set to its own ground, or the sign's pale band covers its
+- (Before v0.67.1) A dark panel on a light page needed `--sk-scroll-ground` set to its own ground, or the sign's pale band covered its
   last row; look for it in the pictures of every game's dark panels.
+
+**Notes from the v0.67.1 final check** (2026-12-23):
+
+- Mini Games' `review:pictures` rewrites `pnpm-workspace.yaml` with the kit override: run `git checkout -- pnpm-workspace.yaml`
+  in the scratch clone before every run, or pnpm stops on a duplicate key. Bingo's takes `--kit` as an unpacked folder
+  (its own `tar` call reads `C:` as a host): unpack the tarball first.
+- Two pictures of one game differ in data (codes, times, the order of a live call): compare the two kits with the kit's
+  own `compareImages` (`dist/testing/compareImages.js`), view the side-by-side, and read a changed clock as no change.
+- The sign has no ground since v0.67.1 (K220): a row under it shows as a faint ghost behind the words. Look for it in
+  the pictures of every list with a half row.
+- The Mini Games fit of seasonal-target-result no longer flips with the standings' tie order: three runs, 0.60 and 0.74.

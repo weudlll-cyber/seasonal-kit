@@ -31,7 +31,10 @@ const props: ResultFrameProps = {
 };
 
 // By path from the repository's root: under jsdom `URL` is jsdom's, which node:fs refuses.
-const css = readFileSync('css/frames.css', 'utf8');
+// The frame's rules are in frames.css and, since v0.67.1, in the base sheet it imports first.
+const css = ['css/frames-base.css', 'css/frames.css']
+  .map((file) => readFileSync(file, 'utf8'))
+  .join('\n');
 
 // The declarations of the rule whose selector is exactly `selector`.
 function rule(selector: string): string {

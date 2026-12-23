@@ -17,11 +17,12 @@
  *                 `stepLeast(root, given)` gives way the least heights of lists (./leastRows) to their
  *                 first row and back (v0.66.2). `clearFit` also shows the parts the last
  *                 fitting dropped again (./fitGiveWay, v0.66.11). A screen that is over at its floor also gives the
- *                 scrollers inside its box the strip and the sign (./fitInner, v0.66.11).
+ *                 scrollers inside its box the strip and the sign (`markInner`, v0.66.11; K207, found in Mini Games'
+ *                 seasonal-target-result).
  * Source:         new in the kit (owner decision of 2026-12-09, K168).
  */
 import { showAgain } from './fitGiveWay.js';
-import { markInner } from './fitInner.js';
+import { HIDDEN_OVER_PX } from './fitParts.js';
 import { watchMore } from './scrollMore.js';
 // What a scrolling box holds on to: what to put back when it stops scrolling.
 const held = new WeakMap();
@@ -62,6 +63,35 @@ function unmarkScroll(root, box) {
     delete root.dataset['skFit'];
     delete box.dataset['skFit'];
 }
+// Whether an element scrolls on its own and has content past its edge.
+const scrollsInside = (el) => /auto|scroll/.test(getComputedStyle(el).overflowY) &&
+    el.scrollHeight - el.clientHeight > HIDDEN_OVER_PX;
+// Every element inside the fit's box that scrolls on its own becomes a kit scroll box (`sk-scroll-box`, watched
+// by ./scrollMore), and what it returns puts it all back (K207, v0.66.11; it was ./fitInner). A screen that is over
+// at its floor scrolls, with "More below" where its content goes on (K168); but a game's own scroller between the
+// parts and the box (Mini Games' `.round-result`, `overflow: auto`) takes that overflow itself: the box has no more
+// content than room, so it showed no sign, and the last panel stood cut flat at the scroller's edge with nothing to
+// say the rest was below (seasonal-target-result at 1280 x 630, 0.60: the standings panel 17.6 px past the edge).
+// The overflow is the scroller's, so the strip and the sign are too. A scroller that is a kit scroll box already
+// keeps its own watcher. Only asked of a screen over at its floor.
+export function markInner(box) {
+    const inner = [...box.querySelectorAll('*')].filter((el) => !el.classList.contains('sk-scroll-box') && scrollsInside(el));
+    for (const el of inner)
+        el.classList.add('sk-scroll-box');
+    // Started a frame later, outside the size observer's delivery that marks the fit (as `markFit` does for the box).
+    const stops = [];
+    const frame = requestAnimationFrame(() => {
+        for (const el of inner)
+            stops.push(watchMore(el));
+    });
+    return () => {
+        cancelAnimationFrame(frame);
+        for (const stop of stops)
+            stop();
+        for (const el of inner)
+            el.classList.remove('sk-scroll-box');
+    };
+}
 export function markFit(root, box, scrolls) {
     unmarkScroll(root, box);
     const state = scrolls ? 'scroll' : 'fit';
@@ -80,7 +110,7 @@ export function markFit(root, box, scrolls) {
         : requestAnimationFrame(() => {
             stop = watchMore(box);
         });
-    // The scrollers a game laid inside the box take the overflow themselves (./fitInner, v0.66.11).
+    // The scrollers a game laid inside the box take the overflow themselves (`markInner`, v0.66.11).
     const putBack = markInner(box);
     held.set(box, () => {
         putBack();

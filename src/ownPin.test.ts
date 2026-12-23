@@ -158,14 +158,3 @@ describe('watchOwnPin under a pinned head (v0.66.2)', () => {
     stop();
   });
 });
-
-describe('watchOwnPin in a box whose rows are cut (v0.66.2)', () => {
-  it('counts the scroll the cut box really has, so a row gone past its top gets its copy', () => {
-    // 200 px of content in a box of 100 of which 60 are cut: it scrolls up to 160.
-    const { box, at } = boxOf('top', 40);
-    box.style.setProperty('--sk-scroll-cut', '60px');
-    const stop = watchOwnPin(box);
-    expect(at(120)).toBe('false');
-    stop();
-  });
-});

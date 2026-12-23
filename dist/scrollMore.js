@@ -24,24 +24,51 @@
  *                 It marks `data-sk-edge` too (since v0.60.4, K170): `cut` while the box's bottom edge is clipped (by a
  *                 container, a scrolling ancestor or the window), `seen` while it shows, so ../css/scroll-box.css draws
  *                 the words (out of flow, on that edge) only where the edge is: one IntersectionObserver.
- *                 Which box takes the kit's least height (`data-sk-floor`, since v0.63.0) is ./scrollFloor.
+ *                 Which box takes the kit's least height (`data-sk-floor`, since v0.63.0) is `keepFloor` below.
  *                 Since v0.64.0 it looks again in the same step as a fit (./refit).
- * Depends on:     ./react/scrollingMark, ./refit, ./scrollFloor
+ * Depends on:     ./react/scrollingMark, ./refit, ./px
  * Source:         seasonal-bingo-royale apps/web/src/useScrollHint.ts at 829864a, moved out of
  *                 ./react/useScrollHint.
  */
 import { clearScrolling, markScrolling } from './react/scrollingMark.js';
 import { afterFit } from './refit.js';
-import { floorIsOff, keepFloor } from './scrollFloor.js';
+import { px } from './px.js';
+// Which scrolling box takes the kit's least height (v0.63.0, BACKLOG 165; it was ./scrollFloor until v0.67.1):
+// `keepFloor(box, overflows)` sets `data-sk-floor` where ../css/scroll-box.css is to keep a box at one row above
+// its strip: only a box with no least height of its own (none, or 0, as a flex layout often writes it), so a
+// game's larger floor is never replaced, and only where the box still scrolls at that height, so content shorter
+// than a row cannot switch it on and off. `floorIsOff(box)` says, inside a size observer's delivery, whether the
+// mark no longer fits the box.
+// The box's own least height, read without the kit's rule. Style only: nothing is laid out while the mark is
+// off, so no scroll position around the box can move.
+function hasNoFloor(box) {
+    const kept = box.dataset['skFloor'];
+    delete box.dataset['skFloor'];
+    const own = getComputedStyle(box).minHeight;
+    if (kept !== undefined)
+        box.dataset['skFloor'] = kept;
+    return own === '' || own === 'auto' || Number.parseFloat(own) === 0;
+}
+// The box could take the floor and has not, or has it though it now has one of its own (a rule that applies
+// since a resize): looked at again outside the delivery.
+export const floorIsOff = (box) => hasNoFloor(box) === (box.dataset['skFloor'] === undefined);
+export function keepFloor(box, overflows) {
+    if (!hasNoFloor(box)) {
+        delete box.dataset['skFloor'];
+        return;
+    }
+    box.dataset['skFloor'] = 'true';
+    if (!overflows())
+        delete box.dataset['skFloor'];
+}
 // Less than a pixel of rounding is not "more".
 const hasMore = (box) => box.scrollHeight - box.scrollTop - box.clientHeight > 1;
-const px = (value) => Number.parseFloat(value) || 0;
 // The strip a scrolling box has: its bottom border, `--sk-scroll-fade-height` (a length ../css/scroll-box.css
 // registers, so it is read in px) and what the heading fold added to it (./foldHeadings).
 const borderOf = (box) => px(getComputedStyle(box).borderBottomWidth);
 const KEEP = '--sk-scroll-keep';
 // What the box, or a box in it, keeps in sight at once, in px (the placings' first three rows,
-// ./react/usePlacingsFloor).
+// ./react/useLeastRows).
 const keptIn = (box) => Number.parseFloat((box.style.getPropertyValue(KEEP) === ''
     ? box.querySelector(`[style*="${KEEP}"]`)
     : box)?.style.getPropertyValue(KEEP) ?? '') || 0;
@@ -94,7 +121,7 @@ function watchEdge(box) {
 function taller(box) {
     return box.scrollHeight - (box.clientHeight + stripShown(box)) > 1;
 }
-// Writes whether the box scrolls, and whether it takes the kit's least height (./scrollFloor).
+// Writes whether the box scrolls, and whether it takes the kit's least height (`keepFloor`).
 function writeScrolls(box) {
     const scrolls = () => taller(box) && hasRoom(box);
     box.dataset['skScrolls'] = String(scrolls());

@@ -32,10 +32,9 @@ import { GIVEN, LEAST, LEAST_ASK, LEAST_FIRST } from './fitScroll.js';
 import { withCopyHidden, type Pin } from './leastPin.js';
 import { afterFit, DRAW_EVENT } from './refit.js';
 import { liftRoom } from './foldRoom.js';
+import { px } from './px.js';
 
 const ROWS = '[data-sk-row], li, tbody tr, [role="row"]';
-
-const px = (value: string): number => Number.parseFloat(value) || 0;
 
 // The list's rows that count: no head rows, no row inside a row, no pinned one.
 const rowsOf = (box: Element): HTMLElement[] =>
@@ -73,8 +72,10 @@ function leastOf(part: HTMLElement, box: HTMLElement, rows: number, pin: Pin): n
   const shown = end - box.getBoundingClientRect().top + box.scrollTop;
   const more = lines.length > rows || goesOn(box, rowsOf(box), end);
   const strip = more ? px(getComputedStyle(box).getPropertyValue('--sk-scroll-fade-height')) : 0;
-  const copy =
-    pin.own !== undefined && Math.round(pin.own.getBoundingClientRect().top) > last ? pin.room : 0;
+  // Counted wherever the own row stands (v0.67.1): where it lay among the counted lines the room was left out,
+  // so two tied players swapping places moved the least height by the copy's height and the fit flipped (Mini
+  // Games' seasonal-target-result: 0.76 or 0.60 at 1280 x 630 with the standings' tie order).
+  const copy = pin.own === undefined ? 0 : pin.room;
   return Math.ceil(part.offsetHeight - box.offsetHeight + shown + strip + copy);
 }
 

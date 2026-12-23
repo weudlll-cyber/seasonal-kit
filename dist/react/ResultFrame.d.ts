@@ -20,7 +20,7 @@
  *                 the result is narrower than 42 rem on a desktop window (large text), head,
  *                 reveal and placings stand in one column and the placings box scrolls too, as
  *                 a Tab stop named "The placings" (since v0.49.2). Its least height is its first three rows as
- *                 they are, measured (./usePlacingsFloor, since v0.50.1, K138).
+ *                 they are, measured (./useLeastRows, since v0.50.1, K138).
  *                 The first part is as high as the box the result scrolls in, found at any depth
  *                 (a game's own `<main>` between is fine; ./useResultBox, since v0.52.1).
  *                 Inside a docked screen (./DockedScreen) the frame fills the height above the

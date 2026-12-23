@@ -329,3 +329,35 @@ describe('watchFold and the box’s own size', () => {
     stop();
   });
 });
+
+describe('watchFold at a drawing (K219)', () => {
+  // A box whose foot is at 200 px (strip 20, sign at 180) with a drawing from `top` to `bottom`.
+  const drawn = (top: number, bottom: number) => {
+    document.body.innerHTML = '<div id="box"><div id="draw" data-sk-draw></div></div>';
+    const box = document.getElementById('box') as HTMLElement;
+    box.dataset['skScrolls'] = 'true';
+    box.style.borderBottom = '20px solid';
+    box.style.setProperty('--sk-scroll-fade-height', '20px');
+    box.getBoundingClientRect = () => rect(0, 220);
+    (document.getElementById('draw') as HTMLElement).getBoundingClientRect = () =>
+      rect(top, bottom);
+    return box;
+  };
+
+  it('moves a drawing the sign would cover below the fold whole, whatever band that leaves', () => {
+    // From 40 to 195: only 15 px of it is under the sign, and the band above the fold is 140 px, far more
+    // than a heading's band may be; the drawing is not cut, the box ends at its top.
+    const box = drawn(40, 195);
+    const stop = watchFold(box);
+    expect(box.style.borderBottomWidth).toBe('180px');
+    stop();
+    expect(box.style.borderBottomWidth).toBe('20px');
+  });
+
+  it('leaves a drawing that shows whole above the sign and one as high as the view', () => {
+    for (const box of [drawn(40, 170), drawn(0, 195)]) {
+      watchFold(box)();
+      expect(box.style.borderBottomWidth).toBe('20px');
+    }
+  });
+});

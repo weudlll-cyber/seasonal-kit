@@ -19,10 +19,11 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-const css = readFileSync(new URL('../css/frames.css', import.meta.url), 'utf8').replace(
-  /\/\*[\s\S]*?\*\//g,
-  '',
-);
+// The frame's rules are in frames.css and, since v0.67.1, in the base sheet it imports first.
+const css = ['frames-base.css', 'frames.css']
+  .map((file) => readFileSync(new URL(`../css/${file}`, import.meta.url), 'utf8'))
+  .join('\n')
+  .replace(/\/\*[\s\S]*?\*\//g, '');
 
 describe('the result without a reveal', () => {
   const rule = /\.sk-result\[data-sk-reveal='none'\] \.sk-result-first\s*\{([^}]*)\}/.exec(css);

@@ -1121,3 +1121,23 @@ with install scripts off; both typechecked a file that calls `useFitScale('sig',
 
 **Delivery proof of v0.66.11** (2026-12-22, merge commit `6260068`): a pnpm and an npm consumer installed
 `github:weudlll-cyber/seasonal-kit#v0.66.11` with install scripts off and typechecked.
+
+## v0.67.1 for the games (2026-12-23, K219 to K222)
+
+A fix release with no new kit part (K210).
+
+**What each game changes:** delete the lines that set `--sk-scroll-ground` (v0.67.0 added it; the sign has no ground
+of its own now, K220). Mini Games: `match/waiting.css` (two places), `round/roomResult.css`,
+`games/guess-the-number/web/studioLists.css`. The words take the box's own text colour at 85 %, so a dark card needs no `--sk-color-text-muted` for the sign either (Mini Games' phone page showed dark words on a dark card where the game's override did not reach the scroller).
+No other name changes; the merged modules (`fitInner`, `scrollFloor`, `ancestorStop`, `usePlacingsFloor`) were never
+public.
+
+**Visible:** a result list's least height no longer depends on where the own row stands among tied rows (Mini Games'
+seasonal-target-result held two fit scales for the same screen); a game's drawing is never under the sign (K219);
+no pale band under the sign on gradient, transparent or dark grounds (K220).
+
+**Yours, not the kit's:** Cases' registration page scrolls 5 px at 1280 x 630 (K221, Cases fixes it).
+"More below" on Cases' result screens is correct (about 760 px lie below); the first part fills the box and the
+heading fold leaves a blank band over which the sign stands (K222 stays open, see OPEN).
+
+**Settings file (K224, K225):** `templates/claude-settings.json` is new, and the HANDBOOK has a section "Project settings" with the GitHub settings a new project needs. All five projects already match the template in substance (checked on 2026-12-23); the games adopt the file at their next settings change. No action tonight. Where a repository's GitHub settings differ from the list, the HANDBOOK names it.

@@ -5,7 +5,7 @@
  * Responsibility: `?screen=scroll-box` shows a box 120 px high with twelve rows of 24 px, which
  *                 scrolls and so shows the sign, one with three rows, which does not, and `#near`, a box with only
  *                 a limit of 120 px and content 6 px over it.
- *                 ./scrollBox.spec.ts reads the sign, its room, and the probe's and the floors'
+ *                 ./scroll-box.spec.ts reads the sign, its room, and the probe's and the floors'
  *                 counts with and without it. Never shipped.
  * Source:         new in the kit.
  */

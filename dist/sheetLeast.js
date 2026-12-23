@@ -19,6 +19,7 @@
  * Source:         new in the kit (Mini Games' measure of 2026-12-16).
  */
 import { watchView } from './viewMarks.js';
+import { px } from './px.js';
 const NEED = '--sk-sheet-need';
 const OVER = 'data-sk-sheet-over';
 // One line of a message.
@@ -60,7 +61,6 @@ function turned(el, styles) {
 function givesWay(el) {
     return el.tagName === 'IFRAME' || /auto|scroll/.test(getComputedStyle(el).overflowY);
 }
-const px = (value) => parseFloat(value) || 0;
 function edges(style) {
     const sides = [
         style.paddingTop,

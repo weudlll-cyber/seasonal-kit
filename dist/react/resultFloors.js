@@ -22,7 +22,7 @@
  * Source:         new in the kit (Seasonal Cases, phone result, 2026-12-15); the height for Firefox
  *                 from the nightly browser run of 2026-12-16 (K186).
  */
-const px = (value) => Number.parseFloat(value) || 0;
+import { px } from '../px.js';
 // What the part is made of, apart from the reveal's own content; null where it has no head and
 // reveal to add up.
 function figures(part) {

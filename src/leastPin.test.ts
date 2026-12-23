@@ -69,9 +69,10 @@ describe('a list with a pinned own row (v0.66.7)', () => {
     expect(least(panelOf('top', false).part, 1)).toBe(44 + 30 + 22 + 40);
   });
 
-  it('counts no copy where the own row is among the counted lines', () => {
-    // 44 around the box, two rows (30, 4, 30), the strip of 22.
-    expect(least(panelOf('top', true).part, 2)).toBe(44 + 64 + 22);
+  it('counts the copy wherever the own row stands, so the order of tied rows moves nothing (v0.67.1)', () => {
+    // 44 around the box, two rows (30, 4, 30), the strip of 22 and the copy's 40: the own row among the
+    // counted lines gives the same height as one past them.
+    expect(least(panelOf('top', true).part, 2)).toBe(44 + 64 + 22 + 40);
   });
 
   it('leaves a bottom copy out: it moves no row', () => {

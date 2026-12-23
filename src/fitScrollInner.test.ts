@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * @file   src/fitInner.test.ts
+ * @file   src/fitScrollInner.test.ts
  * @brief  The scrollers inside a screen that is over at its floor become kit scroll boxes (v0.66.11, K207).
  *
  * Responsibility: `markInner` gives the class `sk-scroll-box` and a watcher to an element inside the box that scrolls on
@@ -12,7 +12,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { markInner } from './fitInner.js';
+import { markInner } from './fitScroll.js';
 
 const stopped = vi.fn();
 vi.mock('./scrollMore.js', () => ({ watchMore: vi.fn(() => stopped) }));

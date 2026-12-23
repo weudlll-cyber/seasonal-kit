@@ -17,7 +17,7 @@ import { cleanup, render } from '@testing-library/react';
 import type { ReactElement, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { usePlacingsFloor } from './usePlacingsFloor.js';
+import { usePlacingsFloor } from './useLeastRows.js';
 
 const sizes: { fire: () => void } = { fire: () => undefined };
 

@@ -22,12 +22,13 @@
  *                 is `after` where the placings then stand before the reveal (v0.64.5, K138). It also sets the part's least
  *                 height as `--sk-first-min` (K186), in the page too, which css/frames.css takes as
  *                 `min-height`: Firefox sizes `min-content` on the grid to the head alone. Reused: the ResizeObserver and MutationObserver pair and the
- *                 ref-callback form of ./useScrollTabStop and ./usePlacingsFloor.
+ *                 ref-callback form of ./useScrollTabStop and ./useLeastRows.
  * Source:         new in the kit; Seasonal Mini Games sweep run 47226553425 and Seasonal Cases
  *                 SC-N23 (2026-12-04).
  */
 import { useCallback, type RefCallback } from 'react';
 
+import { px } from '../px.js';
 import { stripShown, stripWhenScrolling } from '../scrollMore.js';
 import { floorsHeight, revealWhole } from './resultFloors.js';
 
@@ -45,8 +46,6 @@ function scrollBoxOf(el: HTMLElement): HTMLElement | null {
   }
   return null;
 }
-
-const px = (value: string): number => Number.parseFloat(value) || 0;
 
 // What the part's wrappers add under it, up to the box: its margin and their padding and border
 // (since v0.64.0: a game's padded <main> made a result that fits scroll by those few px).

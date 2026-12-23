@@ -1,6 +1,10 @@
 /**
  * @file   src/foldHeadings.ts
- * @brief  The fold of a scrolling screen does not cut a part's heading in half (v0.65.0, v0.66.10).
+ * @brief  The fold of a scrolling screen does not cut a part's heading in half (v0.65.0, v0.66.10), and never a
+ *         game's drawing or board (v0.67.1, K219).
+ *
+ * A drawing (`data-sk-draw`, ./drawingBox) is shown whole or below the fold, whatever blank band that leaves,
+ * unless it is as high as the view: the page scrolls rather than cut a board. Half rows are for lists only.
  *
  * Responsibility: `watchFold(box)`, on a box that scrolls as a whole (the docked screen's content): where the
  *                 box's foot would cut a part's heading, the strip of "More below" reaches up to where the part
@@ -26,6 +30,7 @@
 import { afterFit } from './refit.js';
 import { set, takeBack } from './foldRoom.js';
 import { watchChanges, watchUser } from './foldWatch.js';
+import { px } from './px.js';
 const HEADING = 'h1, h2, h3, h4, h5, h6';
 // A blank band above the strip is smaller than the row it hides and no more than half of the view; else it is
 // blank room, and the box is left as it stands.
@@ -48,6 +53,25 @@ function spanOf(box, heading) {
         bottom: first.getBoundingClientRect().bottom,
     };
 }
+// A game's drawing (./drawingBox) or board is no list: it is shown whole or not at all (K219). Its span is
+// the whole element, so the sign never lies over a part of it.
+const drawingSpan = (el) => {
+    const rect = el.getBoundingClientRect();
+    return { top: rect.top, head: rect.bottom, bottom: rect.bottom, board: true };
+};
+// What has to show whole or not at all, from the top down: each part's heading with its first row, and
+// each drawing as a whole.
+function spansOf(box) {
+    return [
+        ...[...box.querySelectorAll(HEADING)].map((heading) => spanOf(box, heading)),
+        ...[...box.querySelectorAll('[data-sk-draw]')].map(drawingSpan),
+    ].sort((a, b) => a.top - b.top);
+}
+// Whether a part the fold cuts waits below it: one that starts under the box's top, a drawing whatever band that
+// leaves (K219), a heading under `bandFits`.
+const movesBelow = (span, sign, top) => span.top > top &&
+    (span.board === true ||
+        bandFits(Math.max(0, sign - span.top), span.bottom - span.top, sign - top));
 // How far above its own foot the box has to end so that no part is cut there.
 function foldCut(box) {
     const outer = box.getBoundingClientRect();
@@ -57,26 +81,24 @@ function foldCut(box) {
     // What the sign covers is cut as well: the fold is judged at the sign's top, and a part it moves
     // waits below the box's own foot, so the sign stands in the empty room above it (v0.67.0).
     const sign = foot - (Number.parseFloat(style.getPropertyValue('--sk-scroll-fade-height')) || 0);
-    const spans = [...box.querySelectorAll(HEADING)].map((heading) => spanOf(box, heading));
     let fold = sign;
     // From the last part up: a fold moved above one part may cut the one before.
-    for (const span of spans.reverse()) {
+    for (const span of spansOf(box).reverse()) {
         // A part that starts in the sign's own room is under it, and moves as well; one below the foot is not seen.
         if (span.top >= (fold === sign ? foot : fold) - 0.5 || span.bottom <= fold + 0.5)
             continue;
         // A heading that the foot shows whole stays where it stands, its first row partly under the strip: no
         // blank band (v0.66.10, owner decision of 2026-12-22; Cases' rows are 90 px high, so a band of 20 to 53 px
         // is always smaller than the row and stood blank). Only a heading the foot itself cuts moves below the
-        // fold with its row, and under `bandFits`.
+        // fold with its row, and under `bandFits`. A drawing the fold cuts moves whole, whatever band that
+        // leaves (K219): the page scrolls rather than cut a board; one as high as the view cannot move.
         if (span.head <= fold + 0.5)
             continue;
-        if (span.top > top &&
-            bandFits(Math.max(0, sign - span.top), span.bottom - span.top, sign - top))
+        if (movesBelow(span, sign, top))
             fold = span.top;
     }
     return fold === sign ? 0 : foot - fold;
 }
-const px = (value) => Number.parseFloat(value) || 0;
 // Whether a part draws a foot of its own: a border, a background or a shadow.
 function drawsFoot(style) {
     const filled = !/^(|transparent|rgba\(\s*0,\s*0,\s*0,\s*0\))$/.test(style.backgroundColor);

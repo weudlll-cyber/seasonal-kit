@@ -38,7 +38,8 @@ describe('the last resort', () => {
 });
 
 describe('the open chat sheet on a phone without room (v0.64.4)', () => {
-  const dock = css('dock.css');
+  // The sheet's rules are in dock-sheet.css since v0.67.1.
+  const dock = css('dock-sheet.css');
 
   it('is fixed to the window, so a game’s scrolling box cannot cut it off', () => {
     expect(dock).toContain("[data-sk-sheet-over='fixed'] .sk-chat-dock-body { position: fixed;");

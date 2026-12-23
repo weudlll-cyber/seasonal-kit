@@ -63,6 +63,41 @@ describe('the theme toggle', () => {
     act(() => systemChanged?.());
     expect(result.current.theme).toBe('dark');
   });
+});
+
+describe('the theme state of a page (K228)', () => {
+  it('keeps one state per page: two toggles never differ', () => {
+    render(
+      <>
+        <ThemeToggle />
+        <ThemeToggle />
+      </>,
+    );
+    const [first, second] = screen.getAllByTestId('theme-toggle');
+    fireEvent.click(first as HTMLElement);
+    expect(first?.getAttribute('data-sk-theme-now')).toBe('dark');
+    expect(second?.getAttribute('data-sk-theme-now')).toBe('dark');
+    fireEvent.click(second as HTMLElement);
+    expect(first?.getAttribute('data-sk-theme-now')).toBe('light');
+    expect(second?.getAttribute('data-sk-theme-now')).toBe('light');
+  });
+
+  it('follows <html data-theme> when something else sets it, and the system with no toggle clicked', async () => {
+    render(
+      <>
+        <ThemeToggle />
+        <ThemeToggle />
+      </>,
+    );
+    document.documentElement.setAttribute('data-theme', 'dark');
+    await act(() => Promise.resolve());
+    for (const toggle of screen.getAllByTestId('theme-toggle'))
+      expect(toggle.getAttribute('data-sk-theme-now')).toBe('dark');
+    systemDark = false;
+    act(() => systemChanged?.());
+    for (const toggle of screen.getAllByTestId('theme-toggle'))
+      expect(toggle.getAttribute('data-sk-theme-now')).toBe('light');
+  });
 
   it('shows the theme <html> has', async () => {
     const { result } = renderHook(() => useShownTheme());

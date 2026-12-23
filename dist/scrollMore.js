@@ -26,11 +26,13 @@
  *                 the words (out of flow, on that edge) only where the edge is: one IntersectionObserver.
  *                 Which box takes the kit's least height (`data-sk-floor`, since v0.63.0) is `keepFloor` below.
  *                 Since v0.64.0 it looks again in the same step as a fit (./refit).
- * Depends on:     ./react/scrollingMark, ./refit, ./px
+ *                 Since v0.67.2 (K227) "more" is real content below the edge (./contentBelow), not scroll height alone.
+ * Depends on:     ./react/scrollingMark, ./refit, ./px, ./contentBelow
  * Source:         seasonal-bingo-royale apps/web/src/useScrollHint.ts at 829864a, moved out of
  *                 ./react/useScrollHint.
  */
 import { clearScrolling, markScrolling } from './react/scrollingMark.js';
+import { contentBelow } from './contentBelow.js';
 import { afterFit } from './refit.js';
 import { px } from './px.js';
 // Which scrolling box takes the kit's least height (v0.63.0, BACKLOG 165; it was ./scrollFloor until v0.67.1):
@@ -61,8 +63,10 @@ export function keepFloor(box, overflows) {
     if (!overflows())
         delete box.dataset['skFloor'];
 }
-// Less than a pixel of rounding is not "more".
-const hasMore = (box) => box.scrollHeight - box.scrollTop - box.clientHeight > 1;
+// Less than a pixel of rounding is not "more", and neither is what is no content: bottom padding, a margin, an
+// empty band (v0.67.2, K227; ./contentBelow). The size test comes first: it is cheap, and it answers "no" for
+// every box that does not scroll.
+const hasMore = (box) => box.scrollHeight - box.scrollTop - box.clientHeight > 1 && contentBelow(box);
 // The strip a scrolling box has: its bottom border, `--sk-scroll-fade-height` (a length ../css/scroll-box.css
 // registers, so it is read in px) and what the heading fold added to it (./foldHeadings).
 const borderOf = (box) => px(getComputedStyle(box).borderBottomWidth);

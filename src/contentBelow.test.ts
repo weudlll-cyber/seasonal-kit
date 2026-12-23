@@ -104,7 +104,40 @@ describe('contentBelow, what is content', () => {
     (lit.firstElementChild as HTMLElement).style.boxShadow = '0 0 2px rgb(0, 0, 0)';
     expect(contentBelow(lit)).toBe(true);
   });
+});
 
+describe('contentBelow, what draws', () => {
+  it.each([
+    'img',
+    'svg',
+    'canvas',
+    'video',
+    'iframe',
+    'input',
+    'textarea',
+    'select',
+    'progress',
+    'meter',
+  ])('counts a %s below the edge, which has no text of its own', (tag) => {
+    expect(contentBelow(box([[tag, 100, 140]]))).toBe(true);
+  });
+
+  it.each(['Top', 'Right', 'Bottom', 'Left'])(
+    'counts a border on the %s side, and not a clear or absent one',
+    (side) => {
+      const line = box([['div', 100, 103]]);
+      const el = line.firstElementChild as HTMLElement;
+      el.style.setProperty(`border-${side.toLowerCase()}`, '1px solid rgb(10, 20, 30)');
+      expect(contentBelow(line)).toBe(true);
+      el.style.setProperty(`border-${side.toLowerCase()}-color`, 'transparent');
+      expect(contentBelow(line)).toBe(false);
+      el.style.setProperty(`border-${side.toLowerCase()}`, '1px none rgb(10, 20, 30)');
+      expect(contentBelow(line)).toBe(false);
+    },
+  );
+});
+
+describe('contentBelow, containers and the page', () => {
   it('judges a container by what it holds, not by its own padding or ground', () => {
     const root = box([['section', 60, 130]]);
     const card = root.firstElementChild as HTMLElement;

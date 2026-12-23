@@ -7,6 +7,10 @@ applies it.
 
 ## [Unreleased]
 
+### Fixed
+
+- `mutation.yml` names the Vitest runner plugin (`--plugins`): under pnpm Stryker did not find it on the first run of v0.67.3.
+
 ## [0.67.3] - 2026-12-23
 
 Owner decisions of 2026-12-23 (K233 to K237). No new kit part (K210); games change nothing.

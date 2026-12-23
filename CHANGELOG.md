@@ -7,6 +7,27 @@ applies it.
 
 ## [Unreleased]
 
+## [0.67.3] - 2026-12-23
+
+Owner decisions of 2026-12-23 (K233 to K237). No new kit part (K210); games change nothing.
+
+### Fixed
+
+- A half row under "More below" is wiped, not ghosted: the sign's layer blurs 12 px and fades in over the 12 px before
+  the strip (K235). It reaches 8 px below the box, not 24, so no lighter band shows over a dark room (K234).
+- The phone chat bar's text matches its `aria-label` with an unread count (axe `label-content-name-mismatch`, WCAG 2.5.3).
+
+### Added
+
+- `showcase/axe.spec.ts`: axe over 44 showcase screens at the owner's three windows in both themes (K236); the showcase's
+  scroll boxes are Tab stops while they scroll.
+- `.github/workflows/mutation.yml`: Stryker over the fit and scroll core, by hand only, report only (K237).
+
+### Documented
+
+- Cases' result band above the sign was measured: 7, 40 (15 painted) and 0 px, the 2026-12-22 rule's band, so it stays (K233).
+- `docs/TAGS.md` has the lines of v0.67.1 to v0.67.3.
+
 ## [0.67.2] - 2026-12-23
 
 Owner decisions of 2026-12-23 (K226 to K232). No new kit part (K210); games change nothing.

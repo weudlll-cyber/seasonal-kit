@@ -11,8 +11,7 @@ the kit gets only fixes and simplification (K210).
 - 9\. React wrappers: `ChatDock` and the call slot are in the kit since v0.4.0, open until a game
   uses them (the chat frame's link, the dock's arrivals and `DockedScreen` are closed).
 - 14\. Framing a host chat from another https origin (T412): deferred, decided 2026-11-23.
-- 142\. Nightly mutation testing: not planned for any release (check tiers, K150; Stryker was not shown to run
-  under 30 minutes): the owner's question whether to keep it.
+- 142\. Mutation testing: a manual GitHub workflow since v0.67.3 (K237), not a check; its first report is in BACKLOG 142.
 - 143\. Player figure (K153): released in v0.57.0; open until the website hands the code to the games
   (`X-Acting-User-Figure`, the website's own task).
 - 144\. Figure animations: wave, cheer, nod, jump, walk; reduced motion stands still (the static cheer pose is in v0.58.0).
@@ -37,16 +36,6 @@ the kit gets only fixes and simplification (K210).
   in v0.67.1, `src/leastRows.ts`). The kit's part is finished (v0.66.11, BACKLOG 196: a game scroller takes the strip and sign at the floor;
   BACKLOG 176 is part of this entry): done when Mini Games has cut the column or decided otherwise, and the owner
   decides on the flush-bottom reading in `reachOf`.
-- 233\. The sign's blur layer reaches 24 px below the box's edge (`--sk-sign-reach`, K226) and takes in what lies there:
-  where a light panel lies right under a dark box (Mini Games' bomb-defusal waiting room over the call stand-in) the
-  band behind the words is a little lighter than the room. Proposal: reach 8 px below, not 24, and judge the ghost of a
-  half row again at the three windows; not done without the owner, as it trades a lighter band for a sharper edge row.
-- 222\. Cases' result screens show "More below" over a blank band (K222; the sign is true, about 760 px lie below):
-  the first part fills the box and the heading fold leaves a narrow empty band over which the sign stands
-  (`css/frames.css`, `src/foldHeadings.ts`). Proposal: let the first part end one sign's height short so the next
-  part's top shows above the sign; it lowers fit scales, so not done without the owner. Cases' registration page
-  scrolling 5 px at 1280 x 630 (K221) is Cases' own. Checked again in v0.67.2 (the sign now needs real content
-  below, K227): Cases' result screens still show it at all three windows, because the content below is real (the
-  prizes' rows), so K227 does not remove it; the blank band over which it stands is the fold's.
+- 222\. Cases' result screens show "More below" over a band (K222, K233): measured in v0.67.3 at the three windows, 7, 40 (15 painted) and 0 px, the band of the rule of 2026-12-22 (35 px or less): it stays, no kit change. Cases' registration page scrolling 5 px at 1280 x 630 (K221) is Cases' own.
 - 191\. A column in the docked main follows the fit's scale but is not read by it (Mini Games' Mind Games host view):
   done when Mini Games puts the log column into the fitted root (owner answer of 2026-12-22; the kit's part is finished).

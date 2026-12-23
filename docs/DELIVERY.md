@@ -1161,3 +1161,13 @@ theme state per page (K228): two toggles on one page agree, and a page follows a
 **Checks that came with it:** the test image takes Alpine's fixed packages (19 HIGH Trivy findings of the 2026-12-23
 scan, all with a fixed version, no critical); Trivy now also scans the repository in the nightly static analysis
 (K229); the Firefox failure of `leastLine.spec.ts` (80 for 82) was the showcase fixture, not the kit.
+
+## v0.67.3 for the games (2026-12-23, K233 to K237)
+
+A fix release with no new kit part (K210).
+
+**What each game changes:** nothing is required. Mini Games still puts `data-sk-ground="dark"` on its dark waiting room and drops its two muted-text overrides (v0.67.2, K232).
+
+**Visible:** a half row under "More below" is wiped across the strip's whole width instead of ghosting (the layer blurs 12 px and fades in over the 12 px before the strip, K235); the layer reaches 8 px below the box, so a dark room on a light page shows no lighter band (K234). Cases' result screens keep their band above the sign (7, 40 and 0 px at the three windows; 15 px painted at 1279 x 663), the rule of 2026-12-22 (K233).
+
+**Checks that came with it:** axe over every showcase screen at the three windows in both themes found two faults, both fixed (K236); Stryker is a manual GitHub workflow (K237, result in BACKLOG 142); the eight low zizmor findings stay (BACKLOG 223).

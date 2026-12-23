@@ -344,7 +344,7 @@ run under 30 minutes, BACKLOG 142).
 ```yaml
 jobs:
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.67.2
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.67.3
     # with: not-docs: '^docs/rules/.*$'  # Markdown under docs/ that the app or a test reads
   verify: # and every other full job
     needs: changes

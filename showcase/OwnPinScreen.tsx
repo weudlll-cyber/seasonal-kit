@@ -9,6 +9,7 @@
 import type { ReactElement } from 'react';
 
 import { ScrollBox } from '../src/react/ScrollBox.js';
+import { StopBox } from './StopBox.js';
 import { useScrollTabStop } from '../src/react/useScrollTabStop.js';
 
 const ROWS = Array.from({ length: 30 }, (_, i) => (
@@ -37,7 +38,7 @@ export function OwnPinScreen(): ReactElement {
         <ol style={LIST}>{ROWS}</ol>
       </ScrollBox>
       {/* A list that is itself the box, its copy the last row, under a game's rule for its rows. */}
-      <ScrollBox
+      <StopBox
         as="ol"
         id="ranks"
         className="ranks"
@@ -46,7 +47,7 @@ export function OwnPinScreen(): ReactElement {
       >
         {ROWS}
         <li data-sk-own-pin="bottom">15. you (pinned)</li>
-      </ScrollBox>
+      </StopBox>
       <Table />
     </div>
   );
@@ -55,7 +56,7 @@ export function OwnPinScreen(): ReactElement {
 // A table under a pinned head, its copy a row of the table, deep in the box (v0.66.2).
 function Table(): ReactElement {
   return (
-    <ScrollBox id="table" aria-label="table" style={{ height: 140, overflowY: 'auto' }}>
+    <StopBox id="table" aria-label="table" style={{ height: 140, overflowY: 'auto' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead style={HEAD}>
           <tr>
@@ -73,6 +74,6 @@ function Table(): ReactElement {
           ))}
         </tbody>
       </table>
-    </ScrollBox>
+    </StopBox>
   );
 }

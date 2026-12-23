@@ -1,0 +1,52 @@
+# @file   .github/workflows/mutation.yml
+# @brief  Mutation testing of the fit and scroll core, by hand only, report only (K236, v0.67.3).
+#
+# Responsibility: Stryker changes the core modules one small step at a time (a `>` to `>=`, a `+ 1`
+#                 removed) and runs the unit tests for each change; a change no test notices is a
+#                 "survivor", a gap in the tests. The score and the survivors of every file go to the
+#                 run's summary. Stryker and its Vitest runner are pinned to an exact version and
+#                 added for this run only (no devDependency, no change to the lockfile that is kept);
+#                 `--ignore-scripts` keeps any install script from running. No push, pull request or
+#                 schedule trigger, no required check: a low score never fails the run, only a Stryker
+#                 that cannot run does (docs/HANDBOOK.md "Check tiers", tier 3).
+# Depends on:     .nvmrc, pnpm-lock.yaml, vitest.config.ts (the unit tests it runs)
+# Source:         new in the kit.
+name: mutation testing
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# bash with pipefail: a Stryker that cannot run is not hidden by the `tee` after it.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  stryker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Install
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      # Added after the frozen install, for this run only; the files it changes are not kept.
+      - name: Add Stryker
+        run: pnpm add --save-dev --save-exact --ignore-scripts @stryker-mutator/core@10.1.1 @stryker-mutator/vitest-runner@10.1.1
+      # The fit and scroll modules (BACKLOG 142); the tests of each are the unit tests that name it.
+      # Without a threshold Stryker exits 0 whatever the score.
+      - name: Stryker (report only)
+        run: |
+          pnpm exec stryker run --testRunner vitest --coverageAnalysis perTest --reporters clear-text --concurrency 2 \
+            --mutate 'src/fit*.ts,src/barFit.ts,src/pinFit.ts,src/refit.ts,src/scrollMore.ts,src/contentBelow.ts,src/wholeItems.ts,src/leastRows.ts,src/leastPin.ts,src/ownPin.ts,src/sheetLeast.ts,!src/**/*.test.ts' \
+            | tee "$RUNNER_TEMP/stryker.txt"
+          { echo '## Stryker'; echo '```'; tail -c 60000 "$RUNNER_TEMP/stryker.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

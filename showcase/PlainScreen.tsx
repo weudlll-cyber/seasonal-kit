@@ -10,7 +10,8 @@
  */
 import type { ReactElement } from 'react';
 
-import { Ball, ScrollBox, type BallSize, type BallTone } from '../src/react/index.js';
+import { Ball, type BallSize, type BallTone } from '../src/react/index.js';
+import { StopBox } from './StopBox.js';
 
 const TONES: readonly BallTone[] = ['spring', 'summer', 'autumn', 'winter', 'accent'];
 const SIZES: readonly BallSize[] = ['large', 'medium', 'small'];
@@ -64,13 +65,13 @@ export function PlainScreen(): ReactElement {
       </h2>
       <List dense={false} id="normal" />
       <List dense id="dense" />
-      <ScrollBox id="boxed" style={{ height: 96, width: 260, overflowY: 'auto' }}>
+      <StopBox id="boxed" style={{ height: 96, width: 260, overflowY: 'auto' }}>
         <ul className="sk-plain-list sk-plain-list--dense">
           {Array.from({ length: 12 }, (_, i) => (
             <li key={i}>Player {i + 1}</li>
           ))}
         </ul>
-      </ScrollBox>
+      </StopBox>
       <section id="prose">
         <p>A list in prose keeps its markers:</p>
         <ul>

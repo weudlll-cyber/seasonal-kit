@@ -120,6 +120,8 @@ function PhoneBar(p: {
         <ChatBarLine newest={p.state.newest} />
         {p.state.unread === 0 ? null : (
           <span className="sk-chat-bar-badge" data-testid="chat-unread">
+            {/* A space the layout trims at the line's start: the bar's text then reads "… 12 unread",
+                what its aria-label says (axe `label-content-name-mismatch`, WCAG 2.5.3, v0.67.3). */}{' '}
             {p.state.unread}
             <span className="sk-visually-hidden"> unread</span>
           </span>

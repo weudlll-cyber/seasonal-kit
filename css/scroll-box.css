@@ -44,6 +44,8 @@
   --sk-scroll-fade-height: calc(var(--sk-font-size-small) + var(--sk-space-1));
   /* How far the sign's blur layer reaches beyond the strip (v0.67.2, below); the kit's own, no game sets it. */
   --sk-sign-reach: 24px;
+  /* ... and below it (v0.67.3, K234): little, so the layer takes in as little of what lies under the box as it can. */
+  --sk-sign-below: 8px;
 }
 
 :where(.sk-scroll-box) {
@@ -110,9 +112,12 @@
 
 /* What hides the text under the words (v0.67.2, K226). A backdrop blur is cut off at its own element's edge, where it
    blurs little: on the 22 px strip alone the next row's text stayed legible (Bingo's lobby, the phone's list). So the
-   blur lives on `::before`, a layer that reaches one reach above the strip and one below the box's edge, where the
+   blur lives on `::before`, a layer that reaches 24 px above the strip and 8 px below the box's edge (v0.67.3, K234:
+   what lies under the box is taken in as little as can be, a lighter band over a dark room came from it), where the
    blur has real pixels to take, and a mask shows only the strip (fading in over its top 4 px): the sign's own
-   `::after` keeps its size and place. No ground and no setting of a game's. */
+   `::after` keeps its size and place. The blur is 48 px (v0.67.3, K235): a half row under the strip is a smear
+   no stronger than the ground's own texture, across the strip's whole width, with no colour of its own, so it
+   works on flat, dark and gradient grounds. No ground and no setting of a game's. */
 .sk-scroll-box[data-sk-more='true']:not([data-sk-edge='cut'])::before {
   content: '';
   position: fixed;
@@ -120,16 +125,16 @@
   position-visibility: anchors-visible;
   left: anchor(left);
   width: anchor-size(width);
-  bottom: calc(anchor(bottom) - var(--sk-sign-reach));
-  height: calc(var(--sk-scroll-fade-height) + 2 * var(--sk-sign-reach));
+  bottom: calc(anchor(bottom) - var(--sk-sign-below));
+  height: calc(var(--sk-scroll-fade-height) + var(--sk-sign-reach) + var(--sk-sign-below));
   pointer-events: none;
   z-index: 1;
-  backdrop-filter: blur(24px);
+  backdrop-filter: blur(48px);
   mask-image: linear-gradient(
     transparent var(--sk-sign-reach),
     black calc(var(--sk-sign-reach) + 4px),
-    black calc(100% - var(--sk-sign-reach)),
-    transparent calc(100% - var(--sk-sign-reach))
+    black calc(100% - var(--sk-sign-below)),
+    transparent calc(100% - var(--sk-sign-below))
   );
 }
 

@@ -50,9 +50,10 @@ test('the blur layer reaches past the strip and shows only the strip (K226)', as
       wordsHeight: Number.parseFloat(words.height) - strip,
     };
   });
-  expect(seen.blur).toContain('blur(24px)');
+  expect(seen.blur).toContain('blur(48px)');
   expect([seen.events, seen.position]).toEqual(['none', 'fixed']);
-  expect(seen.reach).toBe(48);
+  // 24 px above the strip and 8 px below the box's edge (K234).
+  expect(seen.reach).toBe(32);
   expect(seen.wordsBlur).toBe('none');
   expect(Math.abs(seen.wordsHeight)).toBeLessThanOrEqual(1);
 });

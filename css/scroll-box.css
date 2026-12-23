@@ -87,6 +87,10 @@
   align-items: center;
   justify-content: center;
   pointer-events: none;
+  /* Above every row that has no z-index of its own (the layer below and the words both, in this order): a row that
+     is positioned or has an opacity or a transform stands later in the tree and painted over both, so its text
+     stood sharp beside the words (Mini Games' result tables, v0.67.2, K226). The pinned copy (z-index 2) stays above. */
+  z-index: 1;
   /* No ground of its own (K220), and nothing of its own under the words: the blur that hides a row's text there
      is `::before`'s (below, v0.67.2, K226). The element is the strip itself, as high as the words and no higher,
      so the probe and the floors read the geometry they always did. */
@@ -119,6 +123,7 @@
   bottom: calc(anchor(bottom) - var(--sk-sign-reach));
   height: calc(var(--sk-scroll-fade-height) + 2 * var(--sk-sign-reach));
   pointer-events: none;
+  z-index: 1;
   backdrop-filter: blur(24px);
   mask-image: linear-gradient(
     transparent var(--sk-sign-reach),

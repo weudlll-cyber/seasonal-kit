@@ -12,6 +12,7 @@
 import type { Page } from '@playwright/test';
 
 import { expect, test } from './csp.js';
+import { compareImages } from '../src/testing/compareImages.js';
 import { settled } from './screens.js';
 
 async function open(page: Page): Promise<void> {
@@ -99,4 +100,22 @@ test('a dark ground keeps its text 4.5:1 and its marks 3:1 in the light theme (K
   expect(ratio(read.text, read.ground)).toBeGreaterThanOrEqual(4.5);
   expect(ratio(read.muted, read.ground)).toBeGreaterThanOrEqual(4.5);
   expect(ratio(read.mark, read.ground)).toBeGreaterThanOrEqual(3);
+});
+
+test('a row with a stacking of its own is hidden under the sign like any other (K226)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 800, height: 600 });
+  await page.goto('/?theme=light&screen=scroll-box-padded');
+  await settled(page);
+  // The left of each sign strip, where the cut row's text stands and the words do not.
+  const strip = async (id: string): Promise<Buffer> => {
+    const box = await page.locator(id).boundingBox();
+    if (box === null) throw new Error(`${id} is not drawn`);
+    return page.screenshot({
+      clip: { x: box.x + 2, y: box.y + box.height - 22, width: 80, height: 22 },
+    });
+  };
+  const [plain, lifted] = [await strip('#cut'), await strip('#lifted')];
+  expect(compareImages(plain, lifted).changed).toBe(false);
 });

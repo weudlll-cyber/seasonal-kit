@@ -35,6 +35,11 @@ export function PaddedScreen(): ReactElement {
         {rows(5, 'cut')}
         <p style={{ margin: 0, height: 6 }}>edge</p>
       </ScrollBox>
+      {/* The same box with its cut row positioned: a game's row that has its own stacking (K226). */}
+      <ScrollBox id="lifted" style={{ height: 120, width: 300, overflowY: 'auto' }}>
+        <div style={{ position: 'relative' }}>{rows(5, 'cut')}</div>
+        <p style={{ margin: 0, height: 6 }}>edge</p>
+      </ScrollBox>
       {/* A game's night room on a light page (K232): its own dark ground, marked as one. */}
       <div
         id="night"

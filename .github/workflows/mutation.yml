@@ -46,7 +46,7 @@ jobs:
       # Without a threshold Stryker exits 0 whatever the score.
       - name: Stryker (report only)
         run: |
-          pnpm exec stryker run --testRunner vitest --coverageAnalysis perTest --reporters clear-text --concurrency 2 \
+          pnpm exec stryker run --plugins @stryker-mutator/vitest-runner --testRunner vitest --coverageAnalysis perTest --reporters clear-text --concurrency 2 \
             --mutate 'src/fit*.ts,src/barFit.ts,src/pinFit.ts,src/refit.ts,src/scrollMore.ts,src/contentBelow.ts,src/wholeItems.ts,src/leastRows.ts,src/leastPin.ts,src/ownPin.ts,src/sheetLeast.ts,!src/**/*.test.ts' \
             | tee "$RUNNER_TEMP/stryker.txt"
           { echo '## Stryker'; echo '```'; tail -c 60000 "$RUNNER_TEMP/stryker.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

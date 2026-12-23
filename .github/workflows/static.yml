@@ -1,9 +1,9 @@
 # @file   .github/workflows/static.yml
-# @brief  The kit's own copy of docs/templates/static.yml: five static-analysis tools, nightly and by
-#         hand, report only (K165, v0.58.0).
+# @brief  The kit's own copy of docs/templates/static.yml: six static-analysis tools, nightly and by
+#         hand, report only (K165, v0.58.0; Trivy fs since v0.67.2, K229).
 #
 # Responsibility: zizmor and actionlint over the workflows, jscpd for copied code, Semgrep with its
-#                 default rules, dependency-cruiser with .dependency-cruiser.cjs. Each tool is its
+#                 default rules, Trivy over the repository's files, dependency-cruiser with .dependency-cruiser.cjs. Each tool is its
 #                 own job, pinned to an exact version and installed for that run (no devDependency,
 #                 no change to the lockfile). A finding never fails a run (each tool's exit code
 #                 for findings is turned off, its report goes to the run's summary); a job is red
@@ -80,6 +80,21 @@ jobs:
         run: |
           pipx run --spec semgrep==1.188.0 semgrep scan --config p/default --metrics off --quiet --exclude dist --exclude node_modules --text --output "$RUNNER_TEMP/semgrep.txt" .
           { echo '## Semgrep'; echo '```'; head -c 60000 "$RUNNER_TEMP/semgrep.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  trivy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The repository's files (lockfile, workflows, scripts, Dockerfiles) for known vulnerabilities, secrets and
+      # misconfigurations (K229); the same pinned image as the kit's scan workflow, mounted read-only. Without
+      # `--exit-code` Trivy exits 0 for findings.
+      - name: Trivy fs (report only)
+        run: |
+          docker run --rm -v "$PWD:/src:ro" ghcr.io/aquasecurity/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222 fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --skip-dirs node_modules --no-progress /src | tee "$RUNNER_TEMP/trivy.txt"
+          { echo '## Trivy fs'; echo '```'; head -c 60000 "$RUNNER_TEMP/trivy.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
   dependencies:
     runs-on: ubuntu-latest

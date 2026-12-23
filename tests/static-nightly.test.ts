@@ -4,7 +4,8 @@
  *         change, every tool pinned, and the kit's dependency rules mean what they say.
  *
  * Responsibility: the template workflow and the kit's copy start only by hand or on a schedule,
- *                 read the repository only, run each of the five tools pinned to an exact version,
+ *                 read the repository only, run each of the six tools pinned to an exact version
+ *                 (Trivy fs by digest too, v0.67.2, K229),
  *                 and run in bash with pipefail (a tool that cannot run is not hidden by `tee`);
  *                 the kit's .dependency-cruiser.cjs and the games' template name their rules, all
  *                 `warn`, and the kit's patterns forbid exactly the imports they name. Stryker is
@@ -43,8 +44,9 @@ describe.each(['docs/templates/static.yml', '.github/workflows/static.yml'])(
       expect(text).toContain('defaults:\n  run:\n    shell: bash\n');
     });
 
-    it('runs the five tools, each pinned to an exact version', () => {
+    it('runs the six tools, each pinned to an exact version', () => {
       for (const pinned of [
+        /ghcr\.io\/aquasecurity\/trivy:\d+\.\d+\.\d+@sha256:[0-9a-f]{64} fs /,
         /zizmor==\d+\.\d+\.\d+ zizmor/,
         /actionlint@v\d+\.\d+\.\d+/,
         /jscpd@\d+\.\d+\.\d+/,

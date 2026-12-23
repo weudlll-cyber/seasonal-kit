@@ -7,6 +7,27 @@ applies it.
 
 ## [Unreleased]
 
+## [0.67.2] - 2026-12-23
+
+Owner decisions of 2026-12-23 (K226 to K231). No new kit part (K210); games change nothing.
+
+### Fixed
+
+- Row text no longer ghosts behind "More below": the words stand on a blur layer that reaches past the strip (K226).
+- "More below" shows only where real content lies below the edge, not for padding, margins or an empty band
+  (`src/contentBelow.ts`, K227).
+- A viewer's pinned own row stands whole above the sign of the box that scrolls around its list, for rows of any
+  height (`src/ownPin.ts`, K230).
+- `useTheme` shares one state per page and follows the theme that is shown, so two toggles agree and a live
+  system-theme change is followed (K228).
+- Firefox `leastLine.spec.ts` (80 for 82): the showcase fixture depended on the font's line height, not the kit (K231).
+- The test image takes Alpine's fixed packages (19 HIGH Trivy findings).
+
+### Changed
+
+- Trivy `fs` joins the nightly static analysis (K229).
+- Dead exports removed, `dependency-cruiser` is a devDependency, stale `ops/` paths in the docs name the games' files.
+
 ## [0.67.1] - 2026-12-23
 
 Owner decisions of 2026-12-23 (K219 to K222) and the leftovers of v0.67.0.

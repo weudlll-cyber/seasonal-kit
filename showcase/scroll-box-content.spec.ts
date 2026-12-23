@@ -67,3 +67,36 @@ test('where the sign is gone the layer is too', async ({ page }) => {
     .evaluate((box) => getComputedStyle(box, '::before').content);
   expect(['none', 'normal', '']).toContain(content);
 });
+
+// WCAG contrast of two computed `rgb(…)` colours.
+const channel = (v: number): number =>
+  v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4;
+const luminance = (css: string): number => {
+  const [r = 0, g = 0, b = 0] = (css.match(/[\d.]+/g) ?? []).map(Number);
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+};
+const ratio = (a: string, b: string): number => {
+  const [hi = 0, lo = 0] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+test('a dark ground keeps its text 4.5:1 and its marks 3:1 in the light theme (K232)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 800, height: 600 });
+  await page.goto('/?theme=light&screen=scroll-box-padded');
+  await settled(page);
+  const read = await page.evaluate(() => {
+    const style = (sel: string): CSSStyleDeclaration =>
+      getComputedStyle(document.querySelector(sel) as HTMLElement);
+    return {
+      ground: style('#night').backgroundColor,
+      text: style('#night p').color,
+      muted: style('#night-muted').color,
+      mark: style('#night-mark').borderTopColor,
+    };
+  });
+  expect(ratio(read.text, read.ground)).toBeGreaterThanOrEqual(4.5);
+  expect(ratio(read.muted, read.ground)).toBeGreaterThanOrEqual(4.5);
+  expect(ratio(read.mark, read.ground)).toBeGreaterThanOrEqual(3);
+});

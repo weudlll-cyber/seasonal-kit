@@ -144,6 +144,24 @@
   color-scheme: dark;
 }
 
+/* A dark ground inside a page of either theme (v0.67.2, K232): a box that paints a dark ground of its own (a
+   game's night room, a dark card) marks itself `data-sk-ground='dark'`, and inside it the text, the muted text,
+   the lines and the marks take their dark-theme values, whichever theme the page shows. It sets no colour of its
+   own and needs no per-game token: the values are the dark theme's above (tests/contrast.test.ts holds the two
+   alike). The box's own background stays the game's. */
+[data-sk-ground='dark'] {
+  --sk-color-active-bg: rgb(255 255 255 / 10%);
+  --sk-color-text: #f1f4fa;
+  --sk-color-text-muted: #b3bcd0;
+  --sk-color-border: rgb(255 255 255 / 12%);
+  --sk-color-border-strong: #5b6788;
+  --sk-color-danger: #ff8a80;
+  --sk-color-success: #4acb8a;
+  --sk-color-solid: #f1f4fa;
+  --sk-color-on-solid: #0a1233;
+  color-scheme: dark;
+}
+
 /* The least text size of the header, the bar and the dock for a game that loads no fit.css
    (since v0.13.0, Bingo's wish, DECISIONS K41): every game's text floor. Zero
    specificity (`:where`), so wherever ./fit.css is loaded its own values win whatever the

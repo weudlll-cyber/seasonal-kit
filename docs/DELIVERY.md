@@ -1146,8 +1146,11 @@ heading fold leaves a blank band over which the sign stands (K222 stays open, se
 
 A fix release with no new kit part (K210).
 
-**What each game changes:** nothing. Mini Games may delete any `--sk-scroll-ground` line still left (the name has
-no meaning since v0.67.1; no game sets a ground value for the sign now, K226).
+**What each game changes:** nothing is required. Mini Games may delete any `--sk-scroll-ground` line still left (the
+name has no meaning since v0.67.1; no game sets a ground value for the sign now, K226), and puts
+`data-sk-ground="dark"` on its dark waiting room (`.match-waiting.smg-room`) and drops the two
+`--sk-color-text-muted: var(--smg-scene-on-bg)` lines of `match/waiting.css` (K232: the kit's tokens inside a dark ground
+take their dark-theme values in either page theme).
 
 **Visible:** the words of "More below" no longer have row text ghosting behind them on dark, flat or gradient
 grounds (the sign's blur layer reaches past the strip, K226); the sign shows only where real content lies below the

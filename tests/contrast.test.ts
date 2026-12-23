@@ -170,3 +170,26 @@ describe('the WCAG arithmetic', () => {
     expect(() => parseColour('var(--x)')).toThrow(/Not a colour/);
   });
 });
+
+describe('a dark ground in a page of either theme (K232)', () => {
+  const block = /\[data-sk-ground='dark'\] \{([^}]*)\}/.exec(css)?.[1] ?? '';
+  const ground = new Map(
+    [...block.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1] ?? '', (m[2] ?? '').trim()]),
+  );
+  const dark = readTokens(css).dark;
+
+  it('sets the dark theme’s own value for every token it names, so the two cannot drift', () => {
+    expect(ground.size).toBeGreaterThan(5);
+    for (const [name, value] of ground) expect(dark.get(name)).toBe(value);
+  });
+
+  it('reads 4.5:1 for text and muted text, and 3:1 for the marks, on the dark ground', () => {
+    const on = parseColour(dark.get('--sk-color-background') ?? '');
+    for (const text of ['--sk-color-text', '--sk-color-text-muted']) {
+      expect(contrast(parseColour(ground.get(text) ?? ''), on)).toBeGreaterThanOrEqual(4.5);
+    }
+    for (const mark of ['--sk-color-danger', '--sk-color-success', '--sk-color-border-strong']) {
+      expect(contrast(parseColour(ground.get(mark) ?? ''), on)).toBeGreaterThanOrEqual(3);
+    }
+  });
+});

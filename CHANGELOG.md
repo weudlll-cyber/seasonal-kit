@@ -9,7 +9,7 @@ applies it.
 
 ## [0.67.2] - 2026-12-23
 
-Owner decisions of 2026-12-23 (K226 to K231). No new kit part (K210); games change nothing.
+Owner decisions of 2026-12-23 (K226 to K232). No new kit part (K210); games change nothing.
 
 ### Fixed
 
@@ -22,6 +22,9 @@ Owner decisions of 2026-12-23 (K226 to K231). No new kit part (K210); games chan
   system-theme change is followed (K228).
 - Firefox `leastLine.spec.ts` (80 for 82): the showcase fixture depended on the font's line height, not the kit (K231).
 - The test image takes Alpine's fixed packages (19 HIGH Trivy findings).
+- A box that paints a dark ground of its own marks itself `data-sk-ground="dark"`: inside it the text, muted text,
+  line and mark tokens take their dark-theme values in either page theme, so a dark room on a light page needs no
+  colour override of its own (`css/tokens.css`, K232).
 
 ### Changed
 

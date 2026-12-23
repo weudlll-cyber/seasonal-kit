@@ -24,6 +24,7 @@ export const FIT_MODULES = [
   'dist/react/scrollingMark.js',
   'dist/refit.js',
   'dist/foldRoom.js',
+  'dist/contentBelow.js',
   'dist/scrollMore.js',
   'dist/fitScroll.js',
   'dist/fitPage.js',

@@ -22,7 +22,7 @@
  */
 import type { Base, Steps } from './probeBase.js';
 
-export function* fixedOverlaps(b: Base): Steps<string[]> {
+function* fixedOverlaps(b: Base): Steps<string[]> {
   const found: string[] = [];
   for (const root of document.body.querySelectorAll('[data-sk-fit-scale]')) {
     if (!b.shown(root)) continue;
@@ -54,7 +54,7 @@ export function* fixedOverlaps(b: Base): Steps<string[]> {
 // A fitted root or one of its fixed parts that is laid out with no height while content stands in it
 // (a grid row squeezed to 0 px, a flex item shrunk away): the content is not seen and the fit may not
 // call the screen fitting. A finding of the screen, as the fit's own measure counts it as not fitting.
-export function* collapsedParts(b: Base): Steps<string[]> {
+function* collapsedParts(b: Base): Steps<string[]> {
   const found: string[] = [];
   for (const root of document.body.querySelectorAll('[data-sk-fit-scale]')) {
     // Not `b.shown`: a box with no height is what is looked for.

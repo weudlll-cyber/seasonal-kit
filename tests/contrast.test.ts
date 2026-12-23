@@ -134,7 +134,12 @@ describe('the "More below" words (K143, K170)', () => {
     expect(declarations).not.toMatch(/^\s*border[\w-]*:/m);
     // A colour of its own is the pale rectangle on a gradient or a dark panel.
     expect(declarations).not.toMatch(/^\s*background[\w-]*:/m);
-    expect(declarations).toContain('backdrop-filter: blur(');
+    // The blur is on the layer behind it (K226), not on the words' own strip.
+    expect(declarations).not.toContain('backdrop-filter');
+    const layer = sign.slice(
+      sign.indexOf("[data-sk-more='true']:not([data-sk-edge='cut'])::before {"),
+    );
+    expect(layer.slice(0, layer.indexOf('}'))).toContain('backdrop-filter: blur(');
   });
 
   it('has its words 4.5:1 or more on the page, the surface and the card in both themes', () => {
@@ -163,5 +168,28 @@ describe('the WCAG arithmetic', () => {
     expect(parseColour('rgb(16 26 66 / 72%)')).toEqual([16, 26, 66, 0.72]);
     expect(parseColour('rgb(1 2 3)')).toEqual([1, 2, 3, 1]);
     expect(() => parseColour('var(--x)')).toThrow(/Not a colour/);
+  });
+});
+
+describe('a dark ground in a page of either theme (K232)', () => {
+  const block = /\[data-sk-ground='dark'\] \{([^}]*)\}/.exec(css)?.[1] ?? '';
+  const ground = new Map(
+    [...block.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1] ?? '', (m[2] ?? '').trim()]),
+  );
+  const dark = readTokens(css).dark;
+
+  it('sets the dark theme’s own value for every token it names, so the two cannot drift', () => {
+    expect(ground.size).toBeGreaterThan(5);
+    for (const [name, value] of ground) expect(dark.get(name)).toBe(value);
+  });
+
+  it('reads 4.5:1 for text and muted text, and 3:1 for the marks, on the dark ground', () => {
+    const on = parseColour(dark.get('--sk-color-background') ?? '');
+    for (const text of ['--sk-color-text', '--sk-color-text-muted']) {
+      expect(contrast(parseColour(ground.get(text) ?? ''), on)).toBeGreaterThanOrEqual(4.5);
+    }
+    for (const mark of ['--sk-color-danger', '--sk-color-success', '--sk-color-border-strong']) {
+      expect(contrast(parseColour(ground.get(mark) ?? ''), on)).toBeGreaterThanOrEqual(3);
+    }
   });
 });

@@ -42,6 +42,8 @@
    around it, 22 px at a 16 px root. The scroll box inherits it; a game may set another on a container. */
 :root {
   --sk-scroll-fade-height: calc(var(--sk-font-size-small) + var(--sk-space-1));
+  /* How far the sign's blur layer reaches beyond the strip (v0.67.2, below); the kit's own, no game sets it. */
+  --sk-sign-reach: 24px;
 }
 
 :where(.sk-scroll-box) {
@@ -85,12 +87,13 @@
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  /* No ground of its own (K220): what lies under the words is blurred where they stand, so a row's text under
-     them is a soft smear and the words read, on a gradient, a photo or a dark panel as on the page, and no
-     rectangle shows. The element is the strip itself, as high as the words and no higher, so the probe and
-     the floors read the geometry they always did; the mask fades the band in over its top 4 px. */
-  backdrop-filter: blur(16px);
-  mask-image: linear-gradient(transparent, black 4px);
+  /* Above every row that has no z-index of its own (the layer below and the words both, in this order): a row that
+     is positioned or has an opacity or a transform stands later in the tree and painted over both, so its text
+     stood sharp beside the words (Mini Games' result tables, v0.67.2, K226). The pinned copy (z-index 2) stays above. */
+  z-index: 1;
+  /* No ground of its own (K220), and nothing of its own under the words: the blur that hides a row's text there
+     is `::before`'s (below, v0.67.2, K226). The element is the strip itself, as high as the words and no higher,
+     so the probe and the floors read the geometry they always did. */
   color: color-mix(in srgb, currentColor 85%, transparent);
   font-size: var(--sk-font-size-small);
   line-height: 1;
@@ -103,6 +106,44 @@
   position: fixed;
   inset: auto 0 0;
   width: auto;
+}
+
+/* What hides the text under the words (v0.67.2, K226). A backdrop blur is cut off at its own element's edge, where it
+   blurs little: on the 22 px strip alone the next row's text stayed legible (Bingo's lobby, the phone's list). So the
+   blur lives on `::before`, a layer that reaches one reach above the strip and one below the box's edge, where the
+   blur has real pixels to take, and a mask shows only the strip (fading in over its top 4 px): the sign's own
+   `::after` keeps its size and place. No ground and no setting of a game's. */
+.sk-scroll-box[data-sk-more='true']:not([data-sk-edge='cut'])::before {
+  content: '';
+  position: fixed;
+  position-anchor: auto;
+  position-visibility: anchors-visible;
+  left: anchor(left);
+  width: anchor-size(width);
+  bottom: calc(anchor(bottom) - var(--sk-sign-reach));
+  height: calc(var(--sk-scroll-fade-height) + 2 * var(--sk-sign-reach));
+  pointer-events: none;
+  z-index: 1;
+  backdrop-filter: blur(24px);
+  mask-image: linear-gradient(
+    transparent var(--sk-sign-reach),
+    black calc(var(--sk-sign-reach) + 4px),
+    black calc(100% - var(--sk-sign-reach)),
+    transparent calc(100% - var(--sk-sign-reach))
+  );
+}
+
+/* The page's own foot is the window's: nothing lies below it, so the layer reaches upward only. */
+:root.sk-scroll-box[data-sk-more='true']::before {
+  content: '';
+  position: fixed;
+  inset: auto 0 0;
+  width: auto;
+  height: calc(var(--sk-scroll-fade-height) + var(--sk-sign-reach));
+  mask-image: linear-gradient(
+    transparent var(--sk-sign-reach),
+    black calc(var(--sk-sign-reach) + 4px)
+  );
 }
 
 /* The viewer's own row, pinned (BACKLOG 157, ../src/ownPin): the game's copy of it stands at the box's edge
@@ -142,6 +183,15 @@
   box-shadow:
     var(--sk-own-pin-shadow, 0 0 0 0 transparent),
     0 4px 0 0 var(--sk-color-background) !important;
+}
+
+/* A list that fits and holds a copy is no scroll container (v0.67.2, K230): the copy is `position: sticky`, which
+   sticks in the nearest scroll container, and a list that does not scroll (the phone's standings, where the screen's
+   box scrolls instead) is one only by its `overflow-y: auto`, so the copy stayed at the list's own end, under the
+   sign of the box around it. Nothing is cut in a box that does not scroll, so nothing changes in what shows; the
+   moment its content outgrows it, it scrolls again (`data-sk-scrolls`) and the game's rule stands. */
+.sk-scroll-box[data-sk-scrolls='false']:has([data-sk-own-pin]) {
+  overflow-y: visible !important;
 }
 
 /* The nearest scroll box says whether its copy shows, by marking the copy itself, so a box around it

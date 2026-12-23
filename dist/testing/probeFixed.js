@@ -1,4 +1,4 @@
-export function* fixedOverlaps(b) {
+function* fixedOverlaps(b) {
     const found = [];
     for (const root of document.body.querySelectorAll('[data-sk-fit-scale]')) {
         if (!b.shown(root))
@@ -27,7 +27,7 @@ export function* fixedOverlaps(b) {
 // A fitted root or one of its fixed parts that is laid out with no height while content stands in it
 // (a grid row squeezed to 0 px, a flex item shrunk away): the content is not seen and the fit may not
 // call the screen fitting. A finding of the screen, as the fit's own measure counts it as not fitting.
-export function* collapsedParts(b) {
+function* collapsedParts(b) {
     const found = [];
     for (const root of document.body.querySelectorAll('[data-sk-fit-scale]')) {
         // Not `b.shown`: a box with no height is what is looked for.

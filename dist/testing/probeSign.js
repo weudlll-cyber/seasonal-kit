@@ -1,5 +1,5 @@
 // Put into the page as source text, a rule holds its helpers inside itself.
-export function* signOverlaps(b) {
+function* signOverlaps(b) {
     // Text of its own or a picture: what a reader sees as content, not a wrapper or a background.
     const isContent = (el) => /^(IMG|SVG|CANVAS|VIDEO|INPUT|SELECT|TEXTAREA)$/i.test(el.tagName) ||
         [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '');
@@ -58,7 +58,7 @@ export function* signOverlaps(b) {
     return found;
 }
 // A box whose outer height changes when its marks are flipped: its size depends on the sign.
-export function* signJumps(b) {
+function* signJumps(b) {
     const found = [];
     const marks = ['data-sk-more', 'data-sk-scrolls'];
     for (const box of document.body.querySelectorAll('[data-sk-scrolls="true"]')) {
@@ -95,7 +95,7 @@ export function* signJumps(b) {
 // shows. They are `position: fixed`, so an ancestor that makes a containing block (a transform, a filter, a perspective
 // or a `contain` of layout or paint; a `container-type` makes none, as Chromium resolves it) moves them, and no scroll container clips them.
 // `visible` is what of the box shows: its box cut by every ancestor that clips.
-export function* signWords(b) {
+function* signWords(b) {
     const num = Number.parseFloat;
     const makesBlock = (s) => [s.transform, s.filter, s.perspective, s.backdropFilter].some((v) => !!v && v !== 'none') ||
         /layout|paint|strict|content/.test(s.contain) ||

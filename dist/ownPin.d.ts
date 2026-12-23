@@ -13,7 +13,10 @@
  *                 around it) covers the rows under it, and the copy stands below it (`--sk-own-pin-top`,
  *                 v0.66.2). The answer is read without the copy's own height, so showing it moves nothing that
  *                 decides it. It looks again after a scroll, a resize and new rows; the returned function
- *                 stops it and takes its marks off.
+ *                 stops it and takes its marks off. Where the box does not scroll itself (a list that fits, on a phone)
+ *                 the row is read against the scrolling kit box around it, whose edge and "More below" sign the row
+ *                 must stand clear of, and the copy sticks in that box (since v0.67.2, K230: Bingo's phone standings
+ *                 had the viewer's second line under the sign).
  * Depends on:     nothing
  * Used by:        ./react/useOwnPin, ./react/ScrollBox, ./leastPin (`copiesOf`, `ownRowOf`, `SHOWN`)
  * Source:         Bingo apps/web/src/components/useOwnRowPinned.ts and Mini Games

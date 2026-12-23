@@ -28,14 +28,9 @@ test('the least height of three rows holds the strip a line after them makes', a
         height: view.height,
       };
     });
-  // A font that arrives after the first measure changes the rows; the least height follows it (Firefox on CI
-  // read 80 for rows that end at 60 with a strip of 22 once): wait for it, and name what was read if it does not.
-  await expect
-    .poll(async () => {
-      const seen = await look();
-      return seen.least >= seen.thirdEnd + seen.strip - 1 ? 'follows' : JSON.stringify(seen);
-    })
-    .toBe('follows');
+  // The lines are 20 px in any font (./LeastLineScreen): the nightly Firefox run on Linux read 80 for 82 when
+  // the screen took its font's lines and the slot of 80 px capped the least height (K207), not a rounding.
+  await expect(box).toHaveAttribute('data-sk-least', /^\d+$/);
   const read = await look();
   // The third row ends above the strip the box's foot holds.
   expect(read.least, JSON.stringify(read)).toBeGreaterThanOrEqual(read.thirdEnd + read.strip - 1);

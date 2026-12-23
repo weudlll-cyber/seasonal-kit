@@ -52,7 +52,6 @@
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (the height, moved here
  *                 from ./fit in v0.58.0); the width is new (Bingo wish 2, 2026-12-09).
  */
-export declare const ROUNDING_PX = 1;
 export declare function spilledOver(root: HTMLElement, box: HTMLElement): number;
 export interface Fitting {
     readonly used: number;

@@ -89,12 +89,12 @@ export interface Finding extends At, Seen {
   readonly picture: Buffer;
 }
 
-export interface PhasePicture extends At {
+interface PhasePicture extends At {
   readonly when: 'change' | 'end';
   readonly picture: Buffer;
 }
 
-export interface Frames extends At {
+interface Frames extends At {
   readonly pictures: readonly Buffer[];
 }
 

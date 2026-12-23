@@ -75,7 +75,7 @@ import { liftAround } from './foldRoom.js';
 // way it goes on each axis: a height must stay this far under the box, so nothing is a pixel over; a
 // width may stand this far past it (since v0.64.0), since no smaller scale moves a column that ends
 // a fraction past an edge.
-export const ROUNDING_PX = 1;
+const ROUNDING_PX = 1;
 
 // How far a part reaches to the right: its own box, and what spills out of it visibly (a card
 // wider than its parent). A part that scrolls sideways by design is its own box.

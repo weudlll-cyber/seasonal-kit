@@ -1141,3 +1141,23 @@ no pale band under the sign on gradient, transparent or dark grounds (K220).
 heading fold leaves a blank band over which the sign stands (K222 stays open, see OPEN).
 
 **Settings file (K224, K225):** `templates/claude-settings.json` is new, and the HANDBOOK has a section "Project settings" with the GitHub settings a new project needs. All five projects already match the template in substance (checked on 2026-12-23); the games adopt the file at their next settings change. No action tonight. Where a repository's GitHub settings differ from the list, the HANDBOOK names it.
+
+## v0.67.2 for the games (2026-12-23, K226 to K230)
+
+A fix release with no new kit part (K210).
+
+**What each game changes:** nothing is required. Mini Games may delete any `--sk-scroll-ground` line still left (the
+name has no meaning since v0.67.1; no game sets a ground value for the sign now, K226), and puts
+`data-sk-ground="dark"` on its dark waiting room (`.match-waiting.smg-room`) and drops the two
+`--sk-color-text-muted: var(--smg-scene-on-bg)` lines of `match/waiting.css` (K232: the kit's tokens inside a dark ground
+take their dark-theme values in either page theme).
+
+**Visible:** the words of "More below" no longer have row text ghosting behind them on dark, flat or gradient
+grounds (the sign's blur layer reaches past the strip, K226); the sign shows only where real content lies below the
+edge, not for padding, margins or an empty band (K227); a viewer's pinned own row stands whole above the sign of the
+box that scrolls around its list, for rows of any height (Bingo's phone standings, K230). `useTheme` keeps one
+theme state per page (K228): two toggles on one page agree, and a page follows a live system-theme change.
+
+**Checks that came with it:** the test image takes Alpine's fixed packages (19 HIGH Trivy findings of the 2026-12-23
+scan, all with a fixed version, no critical); Trivy now also scans the repository in the nightly static analysis
+(K229); the Firefox failure of `leastLine.spec.ts` (80 for 82) was the showcase fixture, not the kit.

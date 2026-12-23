@@ -23,7 +23,7 @@
 import type { Base, Steps } from './probeBase.js';
 
 // Put into the page as source text, a rule holds its helpers inside itself.
-export function* signOverlaps(b: Base): Steps<string[]> {
+function* signOverlaps(b: Base): Steps<string[]> {
   // Text of its own or a picture: what a reader sees as content, not a wrapper or a background.
   const isContent = (el: Element): boolean =>
     /^(IMG|SVG|CANVAS|VIDEO|INPUT|SELECT|TEXTAREA)$/i.test(el.tagName) ||
@@ -81,7 +81,7 @@ export function* signOverlaps(b: Base): Steps<string[]> {
 }
 
 // A box whose outer height changes when its marks are flipped: its size depends on the sign.
-export function* signJumps(b: Base): Steps<string[]> {
+function* signJumps(b: Base): Steps<string[]> {
   const found: string[] = [];
   const marks = ['data-sk-more', 'data-sk-scrolls'];
   for (const box of document.body.querySelectorAll('[data-sk-scrolls="true"]')) {
@@ -116,7 +116,7 @@ type Edges = { left: number; right: number; top: number; bottom: number };
 // shows. They are `position: fixed`, so an ancestor that makes a containing block (a transform, a filter, a perspective
 // or a `contain` of layout or paint; a `container-type` makes none, as Chromium resolves it) moves them, and no scroll container clips them.
 // `visible` is what of the box shows: its box cut by every ancestor that clips.
-export function* signWords(b: Base): Steps<string[]> {
+function* signWords(b: Base): Steps<string[]> {
   const num = Number.parseFloat;
   const makesBlock = (s: CSSStyleDeclaration): boolean =>
     [s.transform, s.filter, s.perspective, s.backdropFilter].some((v) => !!v && v !== 'none') ||

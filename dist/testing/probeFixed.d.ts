@@ -21,10 +21,11 @@
  * Source:         new in the kit (Mini Games, round 15 and 16, kit finding; owner brief of 2026-12-11).
  */
 import type { Base, Steps } from './probeBase.js';
-export declare function fixedOverlaps(b: Base): Steps<string[]>;
-export declare function collapsedParts(b: Base): Steps<string[]>;
+declare function fixedOverlaps(b: Base): Steps<string[]>;
+declare function collapsedParts(b: Base): Steps<string[]>;
 export declare const FIXED: {
     fixedOverlaps: typeof fixedOverlaps;
     collapsedParts: typeof collapsedParts;
 };
 export type Fixed = typeof FIXED;
+export {};

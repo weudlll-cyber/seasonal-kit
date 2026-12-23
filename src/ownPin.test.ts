@@ -124,6 +124,65 @@ describe('watchOwnPin without a ResizeObserver', () => {
   });
 });
 
+describe('watchOwnPin in a list that fits, inside a box that scrolls (v0.67.2, K230)', () => {
+  // A list of 140 px that does not scroll (`data-sk-scrolls="false"`), its own row at 100 to 140, in a kit box of 120
+  // px (`outer`) around a kit box that does not scroll either (`middle`).
+  function nested(outerScrolls: string) {
+    document.body.innerHTML =
+      `<div class="sk-scroll-box" data-sk-scrolls="${outerScrolls}"><div class="sk-scroll-box" data-sk-scrolls="false">` +
+      '<ol data-sk-scrolls="false"><li data-sk-own></li><li data-sk-own-pin="bottom"></li></ol></div></div>';
+    const [outer, middle] = [...document.querySelectorAll<HTMLElement>('.sk-scroll-box')] as [
+      HTMLElement,
+      HTMLElement,
+    ];
+    const list = document.querySelector('ol') as HTMLElement;
+    const sizes = (el: HTMLElement, high: number, content: number): void => {
+      Object.defineProperties(el, {
+        scrollTop: { value: 0, writable: true },
+        clientHeight: { value: high },
+        scrollHeight: { value: content },
+      });
+      el.getBoundingClientRect = () => new DOMRect(0, 0, 100, high);
+    };
+    sizes(outer, 120, 300);
+    sizes(middle, 140, 140);
+    sizes(list, 140, 140);
+    (document.querySelector('li[data-sk-own]') as HTMLElement).getBoundingClientRect = () =>
+      new DOMRect(0, 100, 100, 40);
+    (document.querySelector('li[data-sk-own-pin]') as HTMLElement).getBoundingClientRect = () =>
+      new DOMRect(0, 0, 100, 0);
+    return list;
+  }
+
+  it('reads the row against the scrolling box around the list: cut by its edge, the row is not seen', () => {
+    const list = nested('true');
+    const stop = watchOwnPin(list);
+    expect(list.getAttribute('data-sk-own-seen')).toBe('false');
+    stop();
+  });
+
+  it('reads it against the list itself where no box around it scrolls', () => {
+    const list = nested('false');
+    const stop = watchOwnPin(list);
+    expect(list.getAttribute('data-sk-own-seen')).toBe('true');
+    stop();
+  });
+
+  it('hears the scroll of the box around, and not that of a box elsewhere', () => {
+    const list = nested('true');
+    const stop = watchOwnPin(list);
+    const outer = list.closest('.sk-scroll-box[data-sk-scrolls="true"]') as HTMLElement;
+    list.setAttribute('data-sk-own-seen', 'stale');
+    const elsewhere = document.createElement('div');
+    document.body.append(elsewhere);
+    elsewhere.dispatchEvent(new Event('scroll'));
+    expect(list.getAttribute('data-sk-own-seen')).toBe('stale');
+    outer.dispatchEvent(new Event('scroll'));
+    expect(list.getAttribute('data-sk-own-seen')).toBe('false');
+    stop();
+  });
+});
+
 describe('watchOwnPin under a pinned head (v0.66.2)', () => {
   it('counts a pinned head over the rows and stands the copy below it (v0.66.2)', () => {
     const { box, at } = boxOf();

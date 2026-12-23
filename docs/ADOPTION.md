@@ -269,7 +269,7 @@ Each step pins the newest tag; a step never mixes two tags.
 
 ### Since v0.25.0
 
-- **Backup split and route file** (K71, K72): its copy at `$SMG_ROOT/kit/backup.sh` (`ops/lib/backup.sh` line 21) becomes a copy of the kit's whole `ops/` folder, keeping the layout, since `ops/backup.sh` loads `ops/lib/` from beside itself; `ops/lib/website-route.sh` is replaced by the kit's with its names as `SK_ROUTE_*`, its end-of-install check (`verify_website`) staying. Its route's authorize and metrics rules are the kit's. Only on the owner's word.
+- **Backup split and route file** (K71, K72): its copy at `$SMG_ROOT/kit/backup.sh` (Mini Games' `ops/lib/backup.sh` line 21) becomes a copy of the kit's whole `ops/` folder, keeping the layout, since `ops/backup.sh` loads `ops/lib/` from beside itself; `ops/lib/website-route.sh` is replaced by the kit's with its names as `SK_ROUTE_*`, its end-of-install check (`verify_website`) staying. Its route's authorize and metrics rules are the kit's. Only on the owner's word.
 - **Load helpers** (K73): `load/measure.mjs`'s `spread` and `metricsSampler` become `latencies` and `watchServer({ prefix: 'smg_' })`; its percentiles move one rank down (nearest rank). Only on the owner's word.
 
 ### Since v0.26.0
@@ -450,7 +450,7 @@ A match that has reached its result: `pnpm preview-matches` (Bingo's operator gu
   `apps/server/demo-league.mjs` and the server's integration tests.
 - **The backup scripts:** the kit's `ops/backup.sh` loads `lib/` beside itself, so the kit's whole
   `ops/` folder is installed as one folder (say `ops/kit/`), not file by file. Bingo's
-  `sbr update` installs `lib/*.sh` and `lib/*.sql` only (`ops/lib/config.sh:186`), and the update
+  `sbr update` installs `lib/*.sh` and `lib/*.sql` only (Bingo's `ops/lib/config.sh:186`), and the update
   that brings a new version runs the **old** `install_files`. So an older install takes two
   steps. The first version adds `ops/kit/` to `install_files` and to `STACK_FILES` (`save_stack`
   skips a name that does not exist yet) and works without the folder: updating to it still runs
@@ -518,7 +518,7 @@ scrolling at every desktop size, and the chat bar must stay reachable on every p
 - **Health routes** (K64): `routes/health.ts` answers with `readiness`; its `openRouteLimit` and names stay. Only on the owner's word.
 - **Session cookie, CSRF, headers** (K63): `cookieConfig`, `setSessionCookie` and `clearSessionCookie` become `sessionCookie` and `sessionCookieOptions` (the same names and lifetime); `writeCheck` is added next to its token; `securityHeaders.ts` becomes `securityHeaderSet({ mode, devPage as inlineStyles, blobImages: true })`. Only on the owner's word.
 - **Guarded fetch** (K62): Bingo has no guarded fetch of its own today (`git grep` for an address block list or `redirect: 'error'` over `origin/master` finds none in `apps/`). Where it later calls an address it was handed (a webhook, a feed), it takes the kit's `guardedFetch`, with `allowLocal` only in development and tests. Only on the owner's word.
-- **Backups** (K61): `ops/lib/backup.sh` (248 lines) is the kit's script's source: it moves to the kit's `ops/backup.sh` (its `ops/` folder installed whole, as above) with `SK_BACKUP_PREFIX=sbr`, its seed and recovery keys as `SK_BACKUP_SECRET_FILES`, its schema as `SK_BACKUP_DB_SCHEMA=sbr`. What stays in Bingo: the compose calls, `apply_db_roles` after a restore, and the seed-key check of its drill (run after the kit's drill, or in `SK_BACKUP_START_CMD`). Only on the owner's word.
+- **Backups** (K61): Bingo's `ops/lib/backup.sh` (248 lines) is the kit's script's source: it moves to the kit's `ops/backup.sh` (its `ops/` folder installed whole, as above) with `SK_BACKUP_PREFIX=sbr`, its seed and recovery keys as `SK_BACKUP_SECRET_FILES`, its schema as `SK_BACKUP_DB_SCHEMA=sbr`. What stays in Bingo: the compose calls, `apply_db_roles` after a restore, and the seed-key check of its drill (run after the kit's drill, or in `SK_BACKUP_START_CMD`). Only on the owner's word.
 
 ### Since v0.22.0
 
@@ -769,7 +769,7 @@ A show that has reached its result: website mode has no "Fill with bots" and no 
 ### Since v0.28.0
 
 - **Icons, operator address** (K83, K85): season icons from the kit if it shows any; its Docker installer calls `sk_operator_email`. Only on the owner's word.
-- **Install and guide** (K86): `deploy/install.sh` moves to `ops/install.sh`; `docs/INSTALL.md` and `docs/OPERATIONS-CASES.md` (branch `kit/v0.17-adoption`) are joined into `docs/operator-guide.md`, keeping their content, at its next adoption.
+- **Install and guide** (K86): Cases' `deploy/install.sh` moves to its own `ops/install.sh` (the kit has none); `docs/INSTALL.md` and `docs/OPERATIONS-CASES.md` (branch `kit/v0.17-adoption`) are joined into `docs/operator-guide.md`, keeping their content, at its next adoption.
 
 ### Since v0.29.0
 

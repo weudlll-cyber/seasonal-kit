@@ -132,8 +132,8 @@ nightly run it. Time: under a minute (23 windows, 7 workers). Output: read the l
 `Expected` and `Received`. Verified 2026-12-09. The name `showcase/fitGuarantee` is a filter that takes both files, `fitGuarantee.spec.ts` and `fitGuaranteeFill.spec.ts` (v0.60.2). A debugging spec that prints boxes in the page is the fastest way to
 see why a fit chose a scale: write one in `showcase/`, run it with `--reporter=line`, delete it.
 
-**Whole rows in list boxes** (`src/wholeRows*.ts`, `css/scroll-box.css`; v0.62.0, K173): `pnpm exec vitest run
-src/wholeRows.test.ts src/wholeRowsPlan.test.ts --reporter=dot` and the spec `showcase/wholeRows.spec.ts` (about
+**Whole rows in list boxes** (`src/wholeItems.ts`, `src/placingRows.ts`, `css/scroll-box.css`; v0.62.0, K173): `pnpm exec vitest run
+src/wholeItems.test.ts src/leastRows.test.ts --reporter=dot` and the spec `showcase/scroll-box.spec.ts` (about
 half a minute). A test that moves rows needs a box that scrolls at its window (`data-sk-scrolls="true"`; at 1280 x
 630 `#even` does not) and an offset that is not one row high, or it passes without the helper doing anything.
 Verified 2026-12-13.
@@ -237,7 +237,7 @@ guarantees at a 32 px root font fail on a few px that the unit tests cannot see.
 Playwright at the same time here: Vitest's workers time out. Verified 2026-12-14.
 
 **What a painted frame shows** is read in a `ResizeObserver` made anew in each frame's callback
-(`showcase/wholeFirst.spec.ts`): a task queued from the frame can run before anything is painted and
+(`showcase/scroll-box.spec.ts`): a task queued from the frame can run before anything is painted and
 reports frames nobody saw. **A "ResizeObserver loop" notice** names no element: wrap `ResizeObserver`
 in an init script, keep each observed element's size at its last delivery and print those that differ
 when the error fires. Verified 2026-12-14.
@@ -286,7 +286,7 @@ change), then `pnpm build` in Bingo (its website spec serves the built web app).
 -e POSTGRES_PASSWORD=<p> -e POSTGRES_DB=<d> -p 127.0.0.1:<port>:5432 postgres:17-alpine`. Bingo takes it by
   environment (`SBR_E2E_DATABASE_URL`, and `SBR_E2E_GAME_PORT`, `SBR_E2E_SMTP_HOST`, `SBR_E2E_SMTP_PORT`,
   `SBR_E2E_MAILPIT_URL`, the last three a closed port where no mail is read). Mini Games reads
-  `ops/.env.dev.example` (set `SMG_DEV_POSTGRES_PORT`), and its `apps/server/tools/database.ts`
+  its own `ops/.env.dev.example` (set `SMG_DEV_POSTGRES_PORT`), and its `apps/server/tools/database.ts`
   `startDevPostgres` is emptied in the clone so it starts no container. Stop your container afterwards.
 - **Ports** that a developer's servers hold are moved in the clone's `e2e/` only; never stop those servers.
 - **A spec of your own** lives in the clone's `e2e/` and runs with `--project=chromium --no-deps` (Mini Games,

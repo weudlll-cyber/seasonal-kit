@@ -52,7 +52,7 @@ function* outsideOf(b, root) {
     }
     return null;
 }
-export function* clippedFits(b) {
+function* clippedFits(b) {
     const found = [];
     for (const root of document.body.querySelectorAll('[data-sk-fit-scale]')) {
         const part = b.shown(root) ? yield* outsideOf(b, root) : null;
@@ -65,7 +65,7 @@ export function* clippedFits(b) {
 // more at the default root font (K168). Counted by the box that scrolls, the page's included. A
 // mark on a box that holds everything is none (since v0.65.1): a game's own rule on the mark may
 // give the room back, and then nothing scrolls.
-export function fitScrolls(b) {
+function fitScrolls(b) {
     const html = document.documentElement;
     const plain = parseFloat(getComputedStyle(html).fontSize) <= 16;
     const room = window.innerWidth >= 1024 && window.innerHeight >= 600;

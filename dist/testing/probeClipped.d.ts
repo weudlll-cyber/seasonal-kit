@@ -14,8 +14,8 @@ declare function clipsInside(el: Element, root: Element): boolean;
 declare function ascentRise(el: Element, first: Rect): number;
 declare function unseenSvg(b: Base, el: Element): boolean;
 declare function outsideOf(b: Base, root: Element): Steps<string | null>;
-export declare function clippedFits(b: Base): Steps<string[]>;
-export declare function fitScrolls(b: Base): string[];
+declare function clippedFits(b: Base): Steps<string[]>;
+declare function fitScrolls(b: Base): string[];
 export declare const CLIPPED: {
     clipsInside: typeof clipsInside;
     ascentRise: typeof ascentRise;

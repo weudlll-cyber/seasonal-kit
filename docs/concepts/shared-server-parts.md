@@ -13,6 +13,9 @@ Mini Games `1988346`, Seasonal Cases `073f9ad`. "Alike" is the share of a file's
 lines and comments left out) that the other file has too, trimmed and compared line by line: a
 rough measure, good for ordering, not for proof. Bingo and Cases pin kit v0.11.1 on `master`; Mini Games has adopted the kit and pins v0.18.0 (PRs #53 to #55).
 
+Every `ops/…` path in this page is a file of a game at the commit named above, not of the kit (the kit has no
+`install.sh`; its own ops parts are `ops/backup.sh` and `ops/lib/`).
+
 ## At a glance
 
 | Part                     | Bingo                                     | Mini Games                                  | Cases                                  | Alike (Bingo / Mini Games) | Kit part worth it |

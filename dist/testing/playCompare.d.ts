@@ -5,7 +5,7 @@ export interface Run {
     readonly phases: readonly string[];
     readonly findings: readonly Known[];
 }
-export interface Differences {
+interface Differences {
     readonly new: readonly Known[];
     readonly gone: readonly Known[];
     readonly stayed: readonly Known[];
@@ -26,3 +26,4 @@ export declare function runsIn(folder: string, branch: string): {
     last: () => Run | undefined;
     keep: (run: Run) => void;
 };
+export {};

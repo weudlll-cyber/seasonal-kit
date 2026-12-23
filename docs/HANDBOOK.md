@@ -102,7 +102,7 @@ later pins are in **Seasonal Mini Games** (`0bed072`).
 3. **Pin the kit by tag** in `package.json` (see "The repository and the kit"), and take the
    stylesheets and parts the game uses from it.
 4. **Plan for Docker on the server.** Every game runs in Docker there, as the website, Bingo Royale
-   and Mini Games do (K76): a `Dockerfile`, `ops/compose.yml` and the database in a container, from
+   and Mini Games do (K76): a `Dockerfile`, the game's own `ops/compose.yml` and the database in a container, from
    Mini Games while Cases has none.
 5. **One first PR** carries the skeleton; it merges when every required check is green and the
    owner has approved. Cases' `pnpm verify` (format check, lint, typecheck, test and the kit's
@@ -115,7 +115,7 @@ later pins are in **Seasonal Mini Games** (`0bed072`).
 
 **The stack** is pinned in the games' own files, never copied here (it changes with every Renovate PR):
 TypeScript and ES modules (root `package.json`, `tsconfig.base.json`); React and Vite (`apps/web/package.json`);
-Fastify, Socket.IO and zod (`apps/server/package.json`); PostgreSQL 17 by image digest (`ops/compose.yml`);
+Fastify, Socket.IO and zod (`apps/server/package.json`); PostgreSQL 17 by image digest (each game's `ops/compose.yml`);
 pnpm (`packageManager`); Node 22 (`engines.node`, `.nvmrc`, the image); Vitest, Playwright, ESLint, Prettier
 and lefthook (root `devDependencies`). The website is a different stack (JavaScript, npm), pinned in its own
 `package.json`; a game does not copy it.
@@ -924,7 +924,7 @@ Owner decisions of 2026-12-03, for every game. A test round lets the owner try t
 ## Before production
 
 A game goes onto the real server only after a review and a rehearsal (Bingo's move onto the
-website's VPS was decided on 2026-11-22). Every game has its `ops/install.sh` and
+website's VPS was decided on 2026-11-22). Every game has its own `ops/install.sh` (the kit has none) and
 `docs/operator-guide.md` as "How we work" describes them (K86), and the rehearsal follows the guide
 word for word. The worked example is Bingo Royale's, read from its `master` `2380ea7` and not copied:
 [docs/concepts/prod-readiness.md](https://github.com/weudlll-cyber/seasonal-bingo-royale/blob/master/docs/concepts/prod-readiness.md)

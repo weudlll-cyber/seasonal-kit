@@ -33,7 +33,7 @@ export interface Run {
   readonly findings: readonly Known[];
 }
 
-export interface Differences {
+interface Differences {
   readonly new: readonly Known[];
   readonly gone: readonly Known[];
   readonly stayed: readonly Known[];

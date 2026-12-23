@@ -8,7 +8,8 @@
 #                 them, the app started again when a restore fails. Update, rollback and uninstall are
 #                 ./admin-update.test.sh. Needs Linux as root, no Docker, no database.
 #                 Run: sudo bash ops/test/admin.test.sh (CI job `ops`). The folder is removed.
-# shellcheck source=admin.lib.sh
+# shellcheck disable=SC2154
+# shellcheck source=SCRIPTDIR/admin.lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/admin.lib.sh"
 
 fresh

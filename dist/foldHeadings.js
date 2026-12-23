@@ -70,7 +70,8 @@ function spansOf(box) {
 // Whether a part the fold cuts waits below it: one that starts under the box's top, a drawing whatever band that
 // leaves (K219), a heading under `bandFits`.
 const movesBelow = (span, sign, top) => span.top > top &&
-    (span.board === true || bandFits(Math.max(0, sign - span.top), span.bottom - span.top, sign - top));
+    (span.board === true ||
+        bandFits(Math.max(0, sign - span.top), span.bottom - span.top, sign - top));
 // How far above its own foot the box has to end so that no part is cut there.
 function foldCut(box) {
     const outer = box.getBoundingClientRect();

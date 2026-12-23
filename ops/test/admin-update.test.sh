@@ -8,7 +8,8 @@
 #                 refusing unknown options, keeping backups, the other environment and the game until its last one
 #                 goes. Needs Linux as root, no Docker, no database. Run: sudo bash ops/test/admin-update.test.sh
 #                 (CI job `ops`). The folder is removed.
-# shellcheck source=admin.lib.sh
+# shellcheck disable=SC2154
+# shellcheck source=SCRIPTDIR/admin.lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/admin.lib.sh"
 
 # A stack name the update could not keep stays, and a file is put back by renaming (v0.36.0).

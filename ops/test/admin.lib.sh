@@ -143,6 +143,7 @@ fresh() {
   : >"$LOG"
 }
 # game <args…>: its output in $work/out, its status in $status. `answer` is typed at a question.
+# shellcheck disable=SC2034 # status is read by the test files that source this one
 game() {
   status=0
   printf '%s\n' "${answer:-}" | bash "$work/game" "$@" >"$work/out" 2>&1 || status=$?

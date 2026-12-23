@@ -54,6 +54,8 @@ function headOf(box, pin) {
     }
     return { before, around };
 }
+// The height of the sign the box draws over its bottom edge, in px (../css/scroll-box.css registers the length).
+const signOf = (box) => Number.parseFloat(getComputedStyle(box).getPropertyValue('--sk-scroll-fade-height')) || 0;
 // Whether the row shows whole without the copy; null where the box holds no row or no copy.
 function seenIn(box, pin) {
     const own = ownRowOf(box);
@@ -70,9 +72,11 @@ function seenIn(box, pin) {
     const row = own.getBoundingClientRect();
     // Where the row lies in the content without the copy.
     const top = row.top - inner + box.scrollTop - above;
-    const view = box.clientHeight;
     // How far it can have scrolled: the content without the copy.
-    const scrolled = Math.min(box.scrollTop, Math.max(0, box.scrollHeight - copy - view));
+    const scrolled = Math.min(box.scrollTop, Math.max(0, box.scrollHeight - copy - box.clientHeight));
+    // While more lies below, the sign is drawn over the box's last rows (v0.67.0): a row there is under it, not in sight.
+    const sign = scrolled + box.clientHeight < box.scrollHeight - copy - SLACK ? signOf(box) : 0;
+    const view = box.clientHeight - sign;
     const y = top - scrolled;
     const covered = Math.max(head.before, head.around);
     return y >= covered - SLACK && y + row.height <= view + SLACK;

@@ -114,7 +114,7 @@ test('the copy keeps the game’s own shadow, from its token, beside the edge co
   const game = await shadow('#ranks > [data-sk-own-pin]');
   // Both, the game's first; the game's own `box-shadow` stays beaten by the cover.
   expect(game).toMatch(
-    /^rgb\(200, 0, 0\) 3px 0px 0px 0px inset, rgb\(\d+, \d+, \d+\) 0px 1px 0px 0px$/,
+    /^rgb\(200, 0, 0\) 3px 0px 0px 0px inset, rgb\(\d+, \d+, \d+\) 0px 4px 0px 0px$/,
   );
   expect(game).not.toContain('rgb(0, 0, 200)');
   // A copy without the token has the cover alone, as before (a zero, see-through shadow stands in the list).
@@ -158,7 +158,10 @@ async function rowsShowAtEdge(page: Page, id: 'ranks' | 'list', fraction: number
       right: p.right,
       edge:
         box === 'ranks'
-          ? b.bottom - parseFloat(cs.borderBottomWidth)
+          ? // The bottom copy stands above the sign (v0.67.0).
+            b.bottom -
+            parseFloat(cs.borderBottomWidth) -
+            parseFloat(cs.getPropertyValue('--sk-scroll-fade-height'))
           : b.top + parseFloat(cs.borderTopWidth),
     };
   }, id);

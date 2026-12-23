@@ -88,6 +88,19 @@ describe('watchOwnPin', () => {
     stop();
   });
 
+  it('counts a row under the sign as out of sight, and the foot of the list as free of it (v0.67.0)', () => {
+    const { box, at } = boxOf();
+    box.style.setProperty('--sk-scroll-fade-height', '20px');
+    const stop = watchOwnPin(box);
+    // The row lies at 80 to 100 of 100, more below: the sign's 20 px lie over it.
+    expect(at(0)).toBe('false');
+    // The own row is the last: at the foot there is no sign, and the row shows whole.
+    const own = document.querySelector('li[data-sk-own]') as HTMLElement;
+    own.getBoundingClientRect = () => new DOMRect(0, 180 - box.scrollTop, 100, 20);
+    expect(at(100)).toBe('true');
+    stop();
+  });
+
   it('writes nothing without a row or a copy', () => {
     document.body.innerHTML = '<div><ul><li></li></ul></div>';
     const box = document.querySelector('div') as HTMLElement;

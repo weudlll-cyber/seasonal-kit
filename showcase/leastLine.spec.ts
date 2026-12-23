@@ -28,7 +28,7 @@ test('the least height of three rows holds the strip a line after them makes', a
     };
   });
   // The third row ends above the strip the box's foot holds.
-  expect(read.least).toBeGreaterThanOrEqual(read.thirdEnd + read.strip - 1);
+  expect(read.least, JSON.stringify(read)).toBeGreaterThanOrEqual(read.thirdEnd + read.strip - 1);
   expect(read.height).toBeGreaterThanOrEqual(read.least - 1);
   await expect(box).toHaveAttribute('data-sk-more', 'true');
   // The picture to look at.

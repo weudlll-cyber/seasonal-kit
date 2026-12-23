@@ -344,7 +344,7 @@ run under 30 minutes, BACKLOG 142).
 ```yaml
 jobs:
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.67.0
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.67.1
     # with: not-docs: '^docs/rules/.*$'  # Markdown under docs/ that the app or a test reads
   verify: # and every other full job
     needs: changes
@@ -446,7 +446,12 @@ its sign, a wheel or a swipe over the sign scrolls the box as anywhere, and the 
   moved, shrunk or cut to make the view end on a whole row;
 - **a heading is never cut**: where the foot of a docked screen's content would cut a heading, the part goes below
   the fold and a narrow empty band (smaller than the part's first row, no more than half of the view) stays above
-  the sign (`src/foldHeadings.ts`). A heading the foot shows whole stays where it is.
+  the sign (`src/foldHeadings.ts`). A heading the foot shows whole stays where it is;
+- **a board is never a list** (K219, v0.67.1): half rows under the sign are for lists only. A game board or a game's
+  drawing (`useDrawingBox`, `data-sk-draw`) is always shown whole and never lies under the sign; the fold takes a
+  drawing the sign would cover below the foot as a whole, and at the floor the page scrolls rather than cut a board;
+- **the sign has no ground of its own** (K220): a blurred band over whatever lies there, so a gradient, a transparent
+  panel or a dark card shows no pale rectangle. A game sets no colour for it.
 
 A screen that is still over at its floor is never cut flat. The fit marks it `data-sk-fit="scroll"` and its box scrolls
 with the sign; where a scroller of the game's own lies between the parts and the box (`overflow: auto` on a grid: Mini

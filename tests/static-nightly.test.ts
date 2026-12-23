@@ -111,3 +111,23 @@ describe('the kit’s own folder rules', () => {
     expect(forbids('no-test-import', 'tests/x.test.ts', 'src/fit.test.ts')).toBe(false);
   });
 });
+
+// Mutation testing (v0.67.3, K236): by hand only, report only, Stryker pinned and added for the run.
+describe('the mutation workflow', () => {
+  const text = read('.github/workflows/mutation.yml');
+
+  it('starts only by hand and reads the repository only', () => {
+    const triggers = /\non:\n((?: .*\n|\n)+)/.exec(text)?.[1] ?? '';
+    expect([...triggers.matchAll(/^ {2}(\w+):/gm)].map((m) => m[1])).toEqual(['workflow_dispatch']);
+    expect(text).toContain('permissions:\n  contents: read\n');
+    expect(text).toContain('defaults:\n  run:\n    shell: bash\n');
+  });
+
+  it('pins both Stryker packages to the same exact version, runs no install script, sets no threshold', () => {
+    const core = /@stryker-mutator\/core@(\d+\.\d+\.\d+)/.exec(text)?.[1];
+    expect(core).toBeDefined();
+    expect(text).toContain(`@stryker-mutator/vitest-runner@${core ?? ''}`);
+    expect(text.match(/run: pnpm (?:install|add) .*--ignore-scripts/g)?.length).toBe(2);
+    expect(text).not.toMatch(/--thresholds|"break"/);
+  });
+});

@@ -66,7 +66,7 @@ function useUnreadAnnouncement(unread) {
     return said;
 }
 function PhoneBar(p) {
-    return (_jsxs(_Fragment, { children: [_jsxs("button", { ref: p.sheet.button, type: "button", className: "sk-chat-bar", "aria-expanded": p.sheet.open, "aria-label": chatBarLabel(p.state.newest, p.state.unread), "aria-controls": p.sheet.panelId, "data-testid": "chat-bar", onClick: p.sheet.toggle, children: [_jsx(ChatBarLine, { newest: p.state.newest }), p.state.unread === 0 ? null : (_jsxs("span", { className: "sk-chat-bar-badge", "data-testid": "chat-unread", children: [p.state.unread, _jsx("span", { className: "sk-visually-hidden", children: " unread" })] }))] }), p.field] }));
+    return (_jsxs(_Fragment, { children: [_jsxs("button", { ref: p.sheet.button, type: "button", className: "sk-chat-bar", "aria-expanded": p.sheet.open, "aria-label": chatBarLabel(p.state.newest, p.state.unread), "aria-controls": p.sheet.panelId, "data-testid": "chat-bar", onClick: p.sheet.toggle, children: [_jsx(ChatBarLine, { newest: p.state.newest }), p.state.unread === 0 ? null : (_jsxs("span", { className: "sk-chat-bar-badge", "data-testid": "chat-unread", children: [' ', p.state.unread, _jsx("span", { className: "sk-visually-hidden", children: " unread" })] }))] }), p.field] }));
 }
 function Body(p) {
     // The phone's sheet takes the focus when it opens; Close and Escape give it back to the chat

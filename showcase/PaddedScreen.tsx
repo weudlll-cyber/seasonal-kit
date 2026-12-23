@@ -13,6 +13,7 @@
 import type { ReactElement } from 'react';
 
 import { ScrollBox } from '../src/react/ScrollBox.js';
+import { StopBox } from './StopBox.js';
 
 const rows = (count: number, name: string): ReactElement[] =>
   Array.from({ length: count }, (_, i) => (
@@ -31,15 +32,15 @@ export function PaddedScreen(): ReactElement {
         {rows(5, 'padded')}
         <div style={{ height: 10 }} />
       </ScrollBox>
-      <ScrollBox id="cut" style={{ height: 120, width: 300, overflowY: 'auto' }}>
+      <StopBox id="cut" style={{ height: 120, width: 300, overflowY: 'auto' }}>
         {rows(5, 'cut')}
         <p style={{ margin: 0, height: 6 }}>edge</p>
-      </ScrollBox>
+      </StopBox>
       {/* The same box with its cut row positioned: a game's row that has its own stacking (K226). */}
-      <ScrollBox id="lifted" style={{ height: 120, width: 300, overflowY: 'auto' }}>
+      <StopBox id="lifted" style={{ height: 120, width: 300, overflowY: 'auto' }}>
         <div style={{ position: 'relative' }}>{rows(5, 'cut')}</div>
         <p style={{ margin: 0, height: 6 }}>edge</p>
-      </ScrollBox>
+      </StopBox>
       {/* A game's night room on a light page (K232): its own dark ground, marked as one. */}
       <div
         id="night"

@@ -11,6 +11,7 @@
  */
 import { useScrollTabStop } from '../src/react/useScrollTabStop.js';
 import { ScrollBox } from '../src/react/ScrollBox.js';
+import { StopBox } from './StopBox.js';
 import type { ReactElement } from 'react';
 
 const rows = (count: number, name: string): ReactElement[] =>
@@ -37,10 +38,10 @@ export function ScrollScreen(): ReactElement {
       </ScrollBox>
       {/* No height of its own, only a limit, and content a little over it: the box the strip's own
           line once made grow and shrink on every frame (Cases, K168). */}
-      <ScrollBox id="near" style={{ maxHeight: 120, width: 300, overflowY: 'auto' }}>
+      <StopBox id="near" style={{ maxHeight: 120, width: 300, overflowY: 'auto' }}>
         {rows(5, 'near')}
         <p style={{ margin: 0, height: 6 }}>edge</p>
-      </ScrollBox>
+      </StopBox>
     </div>
   );
 }

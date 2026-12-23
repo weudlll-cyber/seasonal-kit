@@ -43,6 +43,7 @@ test('the blur layer reaches past the strip and shows only the strip (K226)', as
     );
     return {
       blur: layer.backdropFilter,
+      mask: layer.maskImage,
       events: layer.pointerEvents,
       position: layer.position,
       reach: Number.parseFloat(layer.height) - strip,
@@ -50,9 +51,12 @@ test('the blur layer reaches past the strip and shows only the strip (K226)', as
       wordsHeight: Number.parseFloat(words.height) - strip,
     };
   });
-  expect(seen.blur).toContain('blur(24px)');
+  expect(seen.blur).toContain('blur(12px)');
+  // Clear 14 px into the layer, whole 12 px later, where the strip's top is (K235): a half row is wiped, not ghosted.
+  expect(seen.mask).toContain('rgba(0, 0, 0, 0) 14px, rgb(0, 0, 0) 26px');
   expect([seen.events, seen.position]).toEqual(['none', 'fixed']);
-  expect(seen.reach).toBe(48);
+  // 24 px above the strip and 8 px below the box's edge (K234).
+  expect(seen.reach).toBe(32);
   expect(seen.wordsBlur).toBe('none');
   expect(Math.abs(seen.wordsHeight)).toBeLessThanOrEqual(1);
 });

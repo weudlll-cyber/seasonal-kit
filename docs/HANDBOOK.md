@@ -336,15 +336,15 @@ the website runs the same, `seasonal-entertainment` `e6792a1`).
 
 **Sabotage proofs** (break the behaviour once, see the test go red, restore) only for tests of sign-in and
 sessions, 2FA and recovery, roles and rights, encryption, CSRF/Origin/proxy trust, and deletion and personal
-data. Coverage stays at 95 % of lines, branches and functions. Mutation testing is not in use (Stryker was not
-run under 30 minutes, BACKLOG 142).
+data. Coverage stays at 95 % of lines, branches and functions. Mutation testing is a manual GitHub workflow of the kit
+(`mutation.yml`, K237), not a check.
 
 **A game's `ci.yml`** calls the detection first and gates its jobs on it:
 
 ```yaml
 jobs:
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.67.2
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.67.3
     # with: not-docs: '^docs/rules/.*$'  # Markdown under docs/ that the app or a test reads
   verify: # and every other full job
     needs: changes

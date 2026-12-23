@@ -164,7 +164,7 @@ describe('the dock sight hook', () => {
   it('follows the phone sheet, and its arrivals count only while it is shut', () => {
     render(<ChatDock chat={<OwnFrame />} phone bar="line" callId={null} />);
     expect(screen.getByTestId('sight').textContent).toBe('false');
-    expect(screen.getByTestId('chat-unread').textContent).toBe('1 unread');
+    expect(screen.getByTestId('chat-unread').textContent.trim()).toBe('1 unread');
     fireEvent.click(screen.getByTestId('chat-bar'));
     expect(screen.getByTestId('sight').textContent).toBe('true');
     expect(screen.queryByTestId('chat-unread')).toBeNull();

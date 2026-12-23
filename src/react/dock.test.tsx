@@ -74,7 +74,7 @@ describe('the dock on a desktop', () => {
 describe('the dock on a phone', () => {
   it('names the newest message and counts it while the sheet is closed', () => {
     render(<ChatDock chat={<Room author="Ana" text="gg" />} phone bar="line" callId={null} />);
-    expect(screen.getByTestId('chat-bar').textContent).toBe('Chat · Ana: gg1 unread');
+    expect(screen.getByTestId('chat-bar').textContent).toBe('Chat · Ana: gg 1 unread');
     fireEvent.click(screen.getByTestId('chat-bar'));
     expect(screen.queryByTestId('chat-unread')).toBeNull();
     expect(screen.getByRole('dialog', { name: 'Chat' }).hidden).toBe(false);
@@ -190,17 +190,17 @@ describe('the website chat frame in a dock', () => {
         count: 4,
       });
     });
-    expect(screen.getByTestId('chat-unread').textContent).toBe('4 unread');
+    expect(screen.getByTestId('chat-unread').textContent.trim()).toBe('4 unread');
     // A message that is no count changes no count.
     act(() => {
       deliver(frame.contentWindow, { source: 'seasonal-chat', type: 'resize', height: 300 });
     });
-    expect(screen.getByTestId('chat-unread').textContent).toBe('4 unread');
+    expect(screen.getByTestId('chat-unread').textContent.trim()).toBe('4 unread');
     // Another window's message is not the frame's.
     act(() => {
       deliver(window, { source: 'seasonal-chat', type: 'unread', room: 'bingo', count: 9 });
     });
-    expect(screen.getByTestId('chat-unread').textContent).toBe('4 unread');
+    expect(screen.getByTestId('chat-unread').textContent.trim()).toBe('4 unread');
   });
 
   it('posts and counts nothing outside a dock, and takes a class of the game’s', () => {

@@ -34,6 +34,6 @@ it('keeps an author’s first 10 characters as a part of their own, the whole na
   const bar = screen.getByTestId('chat-bar');
   expect(bar.querySelector('.sk-chat-bar-name')?.textContent).toBe('Maximilian');
   expect(bar.querySelector('.sk-chat-bar-newest')?.getAttribute('title')).toBe(AUTHOR);
-  expect(bar.textContent).toBe(`Chat · ${AUTHOR}: gg1 unread`);
+  expect(bar.textContent).toBe(`Chat · ${AUTHOR}: gg 1 unread`);
   expect(bar.getAttribute('aria-label')).toBe(`Chat · ${AUTHOR}: gg 1 unread`);
 });

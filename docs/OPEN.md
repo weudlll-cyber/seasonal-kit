@@ -36,6 +36,6 @@ the kit gets only fixes and simplification (K210).
   in v0.67.1, `src/leastRows.ts`). The kit's part is finished (v0.66.11, BACKLOG 196: a game scroller takes the strip and sign at the floor;
   BACKLOG 176 is part of this entry): done when Mini Games has cut the column or decided otherwise, and the owner
   decides on the flush-bottom reading in `reachOf`.
-- 222\. Cases' result screens show "More below" over a band (K222, K233): measured in v0.67.3 at the three windows, 7, 40 (15 painted) and 0 px, the band of the rule of 2026-12-22 (35 px or less): it stays, no kit change. Cases' registration page scrolling 5 px at 1280 x 630 (K221) is Cases' own.
+- 222\. Cases' result screens show "More below" over a band (K222, K233): measured in v0.67.3 at the three windows, 7, 40 (painted 15 to 38) and 0 px; the band is the heading the fold of 2026-12-22 moves whole below the sign (`src/foldHeadings.ts`), its height with the margins, not a cause of Cases': it stays, no kit change. Cases' registration page scrolling 5 px at 1280 x 630 (K221) is Cases' own.
 - 191\. A column in the docked main follows the fit's scale but is not read by it (Mini Games' Mind Games host view):
   done when Mini Games puts the log column into the fitted root (owner answer of 2026-12-22; the kit's part is finished).

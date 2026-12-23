@@ -25,7 +25,7 @@ Owner decisions of 2026-12-23 (K233 to K237). No new kit part (K210); games chan
 
 ### Documented
 
-- Cases' result band above the sign was measured: 7, 40 (15 painted) and 0 px, the 2026-12-22 rule's band, so it stays (K233).
+- Cases' result band above the sign was measured: 7, 40 (painted 15 to 38) and 0 px, the heading fold's band of the 2026-12-22 rule, so it stays (K233).
 - `docs/TAGS.md` has the lines of v0.67.1 to v0.67.3.
 
 ## [0.67.2] - 2026-12-23

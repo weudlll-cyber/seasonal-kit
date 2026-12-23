@@ -9,7 +9,8 @@ applies it.
 
 ### Fixed
 
-- `mutation.yml` names the Vitest runner plugin (`--plugins`): under pnpm Stryker did not find it on the first run of v0.67.3.
+- `mutation.yml` names the Vitest runner plugin (`--plugins`): under pnpm Stryker did not find it on the first run of v0.67.3. The first report (79.40 %) is in BACKLOG 142.
+- `src/contentBelow.test.ts` names every drawn tag and every border side Stryker showed untested.
 
 ## [0.67.3] - 2026-12-23
 

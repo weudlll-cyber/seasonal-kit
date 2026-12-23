@@ -450,7 +450,7 @@ its sign, a wheel or a swipe over the sign scrolls the box as anywhere, and the 
 - **a board is never a list** (K219, v0.67.1): half rows under the sign are for lists only. A game board or a game's
   drawing (`useDrawingBox`, `data-sk-draw`) is always shown whole and never lies under the sign; the fold takes a
   drawing the sign would cover below the foot as a whole, and at the floor the page scrolls rather than cut a board;
-- **the sign has no ground of its own** (K220): a blurred band over whatever lies there, so a gradient, a transparent
+- **the sign has no ground of its own** (K220): a blurred band over whatever lies there, its words in the box's own text colour, so a gradient, a transparent
   panel or a dark card shows no pale rectangle. A game sets no colour for it.
 
 A screen that is still over at its floor is never cut flat. The fit marks it `data-sk-fit="scroll"` and its box scrolls

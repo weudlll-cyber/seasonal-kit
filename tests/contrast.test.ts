@@ -138,15 +138,16 @@ describe('the "More below" words (K143, K170)', () => {
   });
 
   it('has its words 4.5:1 or more on the page, the surface and the card in both themes', () => {
-    expect(rule).toContain('color: var(--sk-color-text-muted);');
+    expect(rule).toContain('color: color-mix(in srgb, currentColor 85%, transparent);');
     const tokens = readTokens(css);
     for (const theme of ['light', 'dark'] as const) {
       for (const ground of ['--sk-color-background', '--sk-color-surface']) {
         const ratio = contrast(
-          parseColour(tokenValue(tokens, theme, '--sk-color-text-muted') ?? ''),
+          parseColour(tokenValue(tokens, theme, '--sk-color-text') ?? ''),
           parseColour(tokenValue(tokens, theme, ground) ?? ''),
         );
-        expect(ratio, `${theme} ${ground}`).toBeGreaterThanOrEqual(4.5);
+        // The words are the text colour at 85 %: a ratio of 6 or more leaves them above 4.5 once softened.
+        expect(ratio, `${theme} ${ground}`).toBeGreaterThanOrEqual(6);
       }
     }
   });

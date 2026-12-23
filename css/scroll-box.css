@@ -70,7 +70,7 @@
 
 /* The sign, drawn over the box's bottom edge: out of flow, anchored to it, with no ground of its own (since
    v0.67.1, K220): a blurred band, so a game needs no single colour and no rectangle shows on a gradient, a
-   transparent panel or a dark card. A dark card sets its own `--sk-color-text-muted` for its words. */
+   transparent panel or a dark card. The words take the box's own text colour, a little softer, so a dark card needs no colour of its own. */
 .sk-scroll-box[data-sk-more='true']:not([data-sk-edge='cut'])::after {
   content: '↓ More below' / '';
   position: fixed;
@@ -89,9 +89,9 @@
      them is a soft smear and the words read, on a gradient, a photo or a dark panel as on the page, and no
      rectangle shows. The element is the strip itself, as high as the words and no higher, so the probe and
      the floors read the geometry they always did; the mask fades the band in over its top 4 px. */
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(16px);
   mask-image: linear-gradient(transparent, black 4px);
-  color: var(--sk-color-text-muted);
+  color: color-mix(in srgb, currentColor 85%, transparent);
   font-size: var(--sk-font-size-small);
   line-height: 1;
 }

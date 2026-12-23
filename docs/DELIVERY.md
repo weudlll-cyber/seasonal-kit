@@ -1128,7 +1128,7 @@ A fix release with no new kit part (K210).
 
 **What each game changes:** delete the lines that set `--sk-scroll-ground` (v0.67.0 added it; the sign has no ground
 of its own now, K220). Mini Games: `match/waiting.css` (two places), `round/roomResult.css`,
-`games/guess-the-number/web/studioLists.css`. A dark card still sets its own `--sk-color-text-muted` for the words.
+`games/guess-the-number/web/studioLists.css`. The words take the box's own text colour at 85 %, so a dark card needs no `--sk-color-text-muted` for the sign either (Mini Games' phone page showed dark words on a dark card where the game's override did not reach the scroller).
 No other name changes; the merged modules (`fitInner`, `scrollFloor`, `ancestorStop`, `usePlacingsFloor`) were never
 public.
 

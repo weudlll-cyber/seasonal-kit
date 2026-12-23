@@ -19,7 +19,7 @@ Owner decisions of 2026-12-23 (K219 to K222) and the leftovers of v0.67.0.
   at 1280 x 630 and 1279 x 663 with the standings' tie order).
 - "More below" has no ground of its own (K220): a blurred band, so no pale rectangle shows over a gradient, a
   transparent panel or a dark card. `--sk-scroll-ground` is gone (v0.67.0 added it): a game that set it deletes the
-  line. A dark card still sets its own `--sk-color-text-muted` for the words.
+  line. The words take the box's own text colour at 85 %, so a dark card needs no colour of its own for them (its `--sk-color-text-muted` line for the sign can go too).
 - The heading fold also keeps a game's drawing whole (K219, `src/foldHeadings.ts`): a drawing (`data-sk-draw`) the
   sign would cover waits below the fold as a whole, and the page scrolls rather than cut a board.
 

@@ -133,7 +133,7 @@ describe('the "More below" words (K143, K170)', () => {
     const declarations = rule.slice(0, rule.indexOf('}')).replace(/\/\*[\s\S]*?\*\//g, '');
     expect(declarations).not.toMatch(/^\s*border[\w-]*:/m);
     expect(declarations).toContain(
-      'background: linear-gradient(transparent, var(--sk-color-background) 40%);',
+      'background: linear-gradient(transparent, var(--sk-color-background) 4px);',
     );
   });
 

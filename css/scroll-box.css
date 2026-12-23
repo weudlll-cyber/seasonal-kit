@@ -69,7 +69,8 @@
 }
 
 /* The sign, drawn over the box's bottom edge: out of flow, anchored to it, on a fade of the page's ground (the
-   words stand on the opaque part, so no row's text shows through them). */
+   words stand on the opaque part, so no row's text shows through them: the fade is as high as the room above the
+   words (4 px of the 22), so a half row under the sign is cut by a soft edge and never reads through the words). */
 .sk-scroll-box[data-sk-more='true']:not([data-sk-edge='cut'])::after {
   content: '↓ More below' / '';
   position: fixed;
@@ -84,7 +85,7 @@
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  background: linear-gradient(transparent, var(--sk-color-background) 40%);
+  background: linear-gradient(transparent, var(--sk-color-background) 4px);
   color: var(--sk-color-text-muted);
   font-size: var(--sk-font-size-small);
   line-height: 1;

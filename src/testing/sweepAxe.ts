@@ -77,17 +77,30 @@ export function underOpenSheet(selectors: readonly string[]): string[] {
   });
 }
 
+// In the page: those of the selectors whose element the sign's fade has dimmed (v0.67.4, K239): it came part into the
+// strip of a box that says "More below", where the words and the blur lie over it and nobody is to read it. Axe takes
+// the element's opacity into the contrast, and a half-faded line cannot pass. Self-contained, as `underOpenSheet`.
+export function dimmedBySign(selectors: readonly string[]): string[] {
+  return selectors.filter((selector) => {
+    const el = document.querySelector(selector);
+    if (el === null) return false;
+    const style = getComputedStyle(el);
+    return style.animationName.includes('sk-sign-enter') && Number.parseFloat(style.opacity) < 1;
+  });
+}
+
 type Violation = Awaited<ReturnType<AxeLike['analyze']>>['violations'][number];
 
 // A target of a finding as one selector of this page; null for one inside a frame or a shadow root.
 const plain = (target: unknown[]): string | null =>
   target.length === 1 && typeof target[0] === 'string' ? target[0] : null;
 
-// The finding without the controls the open sheet covers in part.
+// The finding without the controls the open sheet covers in part, and without the text the sign's fade has dimmed.
 async function withoutCovered(page: Page, found: Violation): Promise<Violation> {
-  if (found.id !== 'target-size') return found;
+  if (found.id !== 'target-size' && found.id !== 'color-contrast') return found;
+  const rule = found.id === 'target-size' ? underOpenSheet : dimmedBySign;
   const selectors = found.nodes.flatMap((node) => plain(node.target) ?? []);
-  const covered = new Set(await page.evaluate(underOpenSheet, selectors));
+  const covered = new Set(await page.evaluate(rule, selectors));
   return {
     ...found,
     nodes: found.nodes.filter((node) => !covered.has(plain(node.target) ?? '')),
@@ -121,6 +134,8 @@ function movedAmong(selectors: readonly string[]): string[] {
     typeof document.getAnimations === 'function'
       ? document
           .getAnimations()
+          // A scroll drives some (the sign's fade, v0.67.4): they move with the scroll, not by themselves.
+          .filter((a) => !Reflect.has(a.timeline ?? {}, 'source'))
           .map((a) => (a.effect as { target?: Element | null } | null)?.target)
           .filter((t): t is Element => t !== null && t !== undefined)
       : [];

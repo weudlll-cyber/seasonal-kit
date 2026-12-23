@@ -1171,3 +1171,13 @@ A fix release with no new kit part (K210).
 **Visible:** a half row under "More below" is wiped across the strip's whole width instead of ghosting (the layer blurs 12 px and fades in over the 12 px before the strip, K235); the layer reaches 8 px below the box, so a dark room on a light page shows no lighter band (K234). Cases' result screens keep their band above the sign (7, 40 and 0 px by the text at the three windows; painted 15 to 38 px at 1279 x 663 with the names), the rule of 2026-12-22 (K233).
 
 **Checks that came with it:** axe over every showcase screen at the three windows in both themes found two faults, both fixed (K236); Stryker is a manual GitHub workflow (K237, result in BACKLOG 142); the eight low zizmor findings stay (BACKLOG 223).
+
+## v0.67.4 for the games (2026-12-24, K238 to K240)
+
+A fix release with no new kit part (K210).
+
+**What each game changes:** nothing is required. Mini Games still puts `data-sk-ground="dark"` on its dark waiting room and drops its two muted-text overrides (v0.67.2, K232).
+
+**Visible:** a thing half under "More below" fades out instead of leaving a smudge: a control, a picture or any text with nothing inside it fades in as it comes in at the box's foot (a scroll-driven animation of its own opacity, K239), so a half-hidden dark button beside the sign (Bingo's lobby on the phone) is gone on flat, dark and gradient grounds; a bigger thing (a card, a row's wrapper) is left alone. A list's least height counts the viewer's own row once wherever it stands (K240): Mini Games' seasonal-target-next-round at 1279 x 663 at 1.5 gives the same fit scale (1.04) whichever of the tied players stands first, not 0.88 or 1.04 by luck (BACKLOG 179). Where a game's own test counts rows or text seen under the sign, a row in the strip is now faded (no opacity), so the count falls by the row the sign covers; the kit's own testing helpers do not wait for the fade as motion and leave out a contrast finding on text it has dimmed.
+
+**Checks that came with it:** `showcase/scroll-box-fade.spec.ts`, `src/leastPin.test.ts` (a tall own row at every place), the helpers' tests. The owner's answers of 2026-12-23: rule A's band is up to about 40 px (K233), and Stryker's survivors are closed file by file after the owner's test (K238).

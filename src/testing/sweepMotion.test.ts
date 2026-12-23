@@ -44,6 +44,18 @@ afterEach(() => {
 });
 
 describe('motionEnded', () => {
+  it("does not wait for an animation that a scroll drives (the sign's fade, v0.67.4)", async () => {
+    const driven = animation(() => true);
+    Object.assign(driven, { timeline: { source: document.body } });
+    states(() => [driven]);
+    await expect(motionEnded(page, [], 200, 0)).resolves.toBeNull();
+    // The document's timeline has no source: an animation on it is time's.
+    const timed = animation(() => true);
+    Object.assign(timed, { timeline: { currentTime: 0 } });
+    states(() => [timed]);
+    await expect(motionEnded(page, [], 200, 0)).resolves.toContain('div.card');
+  });
+
   it('waits for an animation that starts after the first look', async () => {
     const start = Date.now();
     const age = (): number => Date.now() - start;

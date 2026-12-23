@@ -57,6 +57,55 @@ const least = (part: HTMLElement, lines: number): number => {
   return value;
 };
 
+// Four rows with 4 between, the viewer's own the one at `ownAt` and three lines high (90 px, the others 30), as
+// Mini Games' standings row with its diamonds; `beside` puts the own row on the line of the first row. A top copy
+// of 40 px that moves nothing while it is hidden.
+function tallPanel(ownAt: number, beside = false) {
+  const items = [0, 1, 2, 3].map((i) => `<li${i === ownAt ? ' data-sk-own' : ''}></li>`).join('');
+  document.body.innerHTML = `<section style="min-height: 0px"><h2></h2><div class="sk-scroll-box" style="--sk-scroll-fade-height: 22px"><ul><li data-sk-own-pin="top" style="position: sticky"></li>${items}</ul></div></section>`;
+  const part = document.querySelector('section') as HTMLElement;
+  const box = document.querySelector('.sk-scroll-box') as HTMLElement;
+  const [copy, ...rows] = [...box.querySelectorAll('li')] as HTMLElement[];
+  Object.defineProperty(part, 'offsetHeight', { get: () => 244 });
+  Object.defineProperty(box, 'offsetHeight', { get: () => 200 });
+  box.getBoundingClientRect = () => new DOMRect(0, 40, 100, 200);
+  (copy as HTMLElement).getBoundingClientRect = () =>
+    new DOMRect(0, 40, 100, copy?.hasAttribute('data-sk-own-shown') === true ? 40 : 0);
+  let top = 40;
+  rows.forEach((row, i) => {
+    const high = i === ownAt ? 90 : 30;
+    const at = beside && i === ownAt ? 40 : top;
+    row.getBoundingClientRect = () => new DOMRect(0, at, 100, high);
+    if (!(beside && i === ownAt)) top += high + 4;
+  });
+  return part;
+}
+
+describe("the viewer's own row is counted once, wherever it stands (v0.67.4)", () => {
+  // 44 around the box, the first two of the others (30, 4, 30), the strip of 22 and the copy's 40.
+  it.each([0, 1, 2, 3])('gives one least height with a tall own row at place %i', (at) => {
+    expect(least(tallPanel(at), 2)).toBe(44 + 64 + 22 + 40);
+  });
+
+  it('takes nothing out for an own row that shares a line with another', () => {
+    // The first line holds the own row beside a row of 30: two lines of the others (30, 4, 30) and the copy's room.
+    expect(least(tallPanel(0, true), 1)).toBe(44 + 90 + 22 + 40);
+  });
+
+  it('counts a list that holds only the own row as a row, with no copy added', () => {
+    document.body.innerHTML = `<section style="min-height: 0px"><div class="sk-scroll-box" style="--sk-scroll-fade-height: 22px"><ul><li data-sk-own-pin="top" style="position: sticky"></li><li data-sk-own></li></ul></div></section>`;
+    const part = document.querySelector('section') as HTMLElement;
+    const box = document.querySelector('.sk-scroll-box') as HTMLElement;
+    const [copy, own] = [...box.querySelectorAll('li')] as HTMLElement[];
+    Object.defineProperty(part, 'offsetHeight', { get: () => 244 });
+    Object.defineProperty(box, 'offsetHeight', { get: () => 200 });
+    box.getBoundingClientRect = () => new DOMRect(0, 40, 100, 200);
+    (copy as HTMLElement).getBoundingClientRect = () => new DOMRect(0, 40, 100, 40);
+    (own as HTMLElement).getBoundingClientRect = () => new DOMRect(0, 40, 100, 30);
+    expect(least(part, 1)).toBe(44 + 30);
+  });
+});
+
 describe('a list with a pinned own row (v0.66.7)', () => {
   it('has the same least height with its copy shown and hidden', () => {
     const hidden = least(panelOf('top', false).part, 1);

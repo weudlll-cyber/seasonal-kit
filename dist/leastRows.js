@@ -52,24 +52,44 @@ function goesOn(box, rows, end) {
         return style.position === 'static' || style.position === 'relative';
     });
 }
-// The least height, in px; null without a row laid out. The own row's copy is hidden (./leastPin), and counts
-// where the own row lies past the counted lines: there the box shows it above the rows.
+const linesOf = (rects) => [...new Set(rects.map((rect) => Math.round(rect.top)))].sort((a, b) => a - b);
+// The rows the least height counts, and what the viewer's own row adds to it (v0.67.4, K240). The own row is counted
+// once, by its copy's room, wherever it stands: the lines counted are the others' and the row's height is taken out
+// of the span where it lies inside it. Standing among the counted lines it was counted twice (as a row and as the
+// copy's room that v0.67.1 added), and past them once: two tied players swapping places moved the least height by the
+// row's height and the fit flipped (Mini Games' seasonal-target-next-round at 1279 x 663: 0.88 with the host's row
+// first, 1.04 with it third; its row is three lines high, the others one). A row beside another on a line (cards) is
+// part of that line and stays counted; a list of the own row alone has no copy to show.
+function countedOf(laid, pin) {
+    const mine = pin.room > 0 ? laid.find(({ row }) => row === pin.own) : undefined;
+    const others = laid.filter((one) => one !== mine);
+    const beside = mine !== undefined &&
+        others.some(({ rect }) => Math.round(rect.top) === Math.round(mine.rect.top));
+    const apart = mine !== undefined && !beside && others.length > 0 ? mine.rect : undefined;
+    const alone = mine !== undefined && others.length === 0;
+    return {
+        rects: (apart === undefined ? laid : others).map(({ rect }) => rect),
+        apart,
+        copy: pin.own === undefined || alone ? 0 : pin.room,
+    };
+}
+// The least height, in px; null without a row laid out. The own row's copy is hidden (./leastPin).
 function leastOf(part, box, rows, pin) {
-    const found = rowsOf(box)
-        .map((row) => row.getBoundingClientRect())
-        .filter((rect) => rect.height > 0);
-    const lines = [...new Set(found.map((rect) => Math.round(rect.top)))].sort((a, b) => a - b);
+    const laid = rowsOf(box)
+        .map((row) => ({ row, rect: row.getBoundingClientRect() }))
+        .filter(({ rect }) => rect.height > 0);
+    const { rects, apart, copy } = countedOf(laid, pin);
+    const lines = linesOf(rects);
     const last = lines[Math.min(rows, lines.length) - 1];
     if (last === undefined)
         return null;
-    const end = Math.max(...found.filter((r) => Math.round(r.top) <= last).map((r) => r.bottom));
-    const shown = end - box.getBoundingClientRect().top + box.scrollTop;
-    const more = lines.length > rows || goesOn(box, rowsOf(box), end);
+    const end = Math.max(...rects.filter((r) => Math.round(r.top) <= last).map((r) => r.bottom));
+    // Where the own row lies inside the span, what it takes out is its pitch: its height and the gap to the line under it.
+    const under = apart === undefined ? undefined : lines.find((top) => top >= Math.round(apart.bottom) - 1);
+    const inside = apart === undefined || apart.bottom > end + 1 ? 0 : (under ?? apart.bottom) - apart.top;
+    const shown = end - box.getBoundingClientRect().top + box.scrollTop - inside;
+    const more = linesOf(laid.map(({ rect }) => rect)).length > rows || goesOn(box, rowsOf(box), end);
     const strip = more ? px(getComputedStyle(box).getPropertyValue('--sk-scroll-fade-height')) : 0;
-    // Counted wherever the own row stands (v0.67.1): where it lay among the counted lines the room was left out,
-    // so two tied players swapping places moved the least height by the copy's height and the fit flipped (Mini
-    // Games' seasonal-target-result: 0.76 or 0.60 at 1280 x 630 with the standings' tie order).
-    const copy = pin.own === undefined ? 0 : pin.room;
     return Math.ceil(part.offsetHeight - box.offsetHeight + shown + strip + copy);
 }
 // Writes the two heights on the part and the one in force as its least; true where the full one grew.

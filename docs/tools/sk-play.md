@@ -70,7 +70,7 @@ permissions:
   contents: read
 jobs:
   play:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.67.3
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.67.4
     # with:
     #   start: docker compose up -d db
     #   env: |

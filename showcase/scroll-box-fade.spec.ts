@@ -6,6 +6,8 @@
  *                 rows above the strip's margin are whole, the one that is part in is partly faded, the ones past it
  *                 are clear, and a box with nothing below, a box with the sign cut off, the viewer's pinned copy
  *                 and the page itself are left as they were.
+ *                 A faded control stays reachable by the keyboard and in the accessibility tree (only opacity moves),
+ *                 and a browser without scroll-driven animations (Firefox 157) leaves every row whole.
  * Depends on:     @playwright/test, ./screens
  * Source:         new in the kit (v0.67.4).
  */
@@ -20,6 +22,11 @@ async function open(page: Page, screen = 'scroll-box'): Promise<void> {
   await settled(page);
 }
 
+// Whether this browser has scroll-driven animations: Firefox 157 has not, Chromium and WebKit have. Where it has not, the
+// rule is not applied (@supports) and every row stays whole, as before v0.67.4.
+const drives = (page: Page): Promise<boolean> =>
+  page.evaluate(() => CSS.supports('animation-timeline', 'view()'));
+
 // Each row's opacity as the browser computes it, from the first.
 const opacities = (box: Locator): Promise<number[]> =>
   box.evaluate((el) =>
@@ -30,6 +37,7 @@ test('a row whole above the strip is clear, the one half in is faded, the rest a
   page,
 }) => {
   await open(page);
+  test.skip(!(await drives(page)), 'no scroll-driven animations in this browser');
   const seen = await opacities(page.locator('#long'));
   // The port ends 34 px above the box's foot (the strip's 22 and a margin of 12): rows 1 to 3 (0 to 72 px) are in,
   // row 4 (72 to 96) is 14 px in, rows 5 on have not come in.
@@ -41,6 +49,7 @@ test('a row whole above the strip is clear, the one half in is faded, the rest a
 
 test('a row fades as it comes in with the scroll and is whole when it is in', async ({ page }) => {
   await open(page);
+  test.skip(!(await drives(page)), 'no scroll-driven animations in this browser');
   const box = page.locator('#long');
   await box.evaluate((el) => {
     el.scrollTop = 40;
@@ -67,6 +76,7 @@ test('the viewer’s pinned copy is left out, and so is a thing that holds other
   page,
 }) => {
   await open(page, 'own-pin');
+  test.skip(!(await drives(page)), 'no scroll-driven animations in this browser');
   const copy = page.locator('#ranks > [data-sk-own-pin]');
   await expect(copy).toBeVisible();
   await expect(copy).toHaveCSS('animation-name', 'none');
@@ -77,4 +87,47 @@ test('the viewer’s pinned copy is left out, and so is a thing that holds other
     return [name('ol'), name('ol > li')];
   });
   expect(names).toEqual(['none', 'sk-sign-enter']);
+});
+
+test('a control that has faded is still reached by the keyboard and read out by a screen reader', async ({
+  page,
+}) => {
+  await open(page);
+  test.skip(!(await drives(page)), 'no scroll-driven animations in this browser');
+  const box = page.locator('#long');
+  // A button past the strip's margin: faded to nothing, yet in the page as any other.
+  await box.evaluate((el) => {
+    const button = document.createElement('button');
+    button.id = 'faded-button';
+    button.textContent = 'Open the table';
+    el.append(button);
+  });
+  const button = page.locator('#faded-button');
+  await expect(button).toHaveCSS('opacity', '0');
+  await expect(button).toHaveCSS('visibility', 'visible');
+  await expect(button).toHaveCSS('display', 'inline-block');
+  // The accessibility tree still holds it, by role and name.
+  await expect(page.getByRole('button', { name: 'Open the table' })).toHaveCount(1);
+  // Tab on from the page's start until the button has it, as a keyboard user would.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  for (
+    let i = 0;
+    i < 12 && !(await button.evaluate((el) => el === document.activeElement));
+    i += 1
+  ) {
+    await page.keyboard.press('Tab');
+  }
+  await expect(button).toBeFocused();
+  // Focus scrolls it in, so it is whole when it is used.
+  await expect.poll(async () => button.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+});
+
+test('where the browser has no scroll-driven animations every row stays whole and in reach', async ({
+  page,
+}) => {
+  await open(page);
+  test.skip(await drives(page), 'this browser fades');
+  const box = page.locator('#long');
+  await expect(box).toHaveAttribute('data-sk-more', 'true');
+  expect(await opacities(box)).toEqual(Array.from({ length: 12 }, () => 1));
 });

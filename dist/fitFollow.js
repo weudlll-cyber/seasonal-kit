@@ -63,6 +63,16 @@ function fitter(box, run, over) {
         },
     };
 }
+// Whether the box's screen stands at its fit floor (./fitScroll marks the fitted root, which is the box or in it).
+const atFloor = (box) => box.closest('[data-sk-fit-floor]') !== null || box.querySelector('[data-sk-fit-floor]') !== null;
+// Whether nothing changed: the box's size, and what its content holds past its boxes. Content that holds less is no
+// notification, except at the floor (v0.67.0): the lists give way to their first row after the fitting, and what that
+// frees is no size change (the strip's border made one, and with it the fit looked again by accident).
+function unchanged(box, last, spills) {
+    if (sizeOf(box) !== last.size || spills > last.spilled)
+        return false;
+    return spills === last.spilled || !atFloor(box);
+}
 // `over` says how much the screen's content holds past its boxes now.
 export function follow(box, run, over) {
     const fitted = fitter(box, run, over);
@@ -95,7 +105,7 @@ export function follow(box, run, over) {
     const changed = (run) => {
         const now = sizeOf(box);
         const spills = over();
-        if (now === last.size && spills <= last.spilled)
+        if (unchanged(box, last, spills))
             return;
         last.size = now;
         last.spilled = spills;

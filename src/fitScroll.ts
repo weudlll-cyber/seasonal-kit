@@ -35,11 +35,6 @@ export function markFloor(root: HTMLElement, atFloor: boolean): void {
   if (root.hasAttribute(AT_FLOOR) !== atFloor) root.toggleAttribute(AT_FLOOR, atFloor);
 }
 
-// Whether the last fitting left the screen over at its floor: the lists gave way to their first row and the root
-// scrolls (./fit looks once more then, v0.67.0).
-export const floorOver = (root: HTMLElement): boolean =>
-  root.hasAttribute(AT_FLOOR) && root.dataset['skFit'] === 'scroll';
-
 // A list's least height in rows (./leastRows), and its first row only, which it gives way to on a screen
 // that is over at its floor. Marked on the part while it does, so ./leastRows keeps it there.
 // What the fit sends a part with a least height before it reads it at a scale (./leastRows).

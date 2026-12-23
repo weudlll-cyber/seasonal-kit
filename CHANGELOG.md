@@ -32,9 +32,10 @@ release for the games' code, with no new kit part: the kit ends smaller in code 
 - The viewer's own row pinned at the foot stands above the sign, and a row under the sign counts as out of sight, so
   the copy shows for it (`css/scroll-box.css`, `src/ownPin.ts`; found in Bingo's standings, where the copy covered the
   sign). The copy's cover is 4 px under it, so no row shows between it and the sign.
-- A screen that ends at its fit floor looks once more (`src/fit.ts`): the lists give way to their first line there and the
-  room that frees is no size change any more (the strip's border made one, and with it the fit looked again by accident;
-  found in Bingo's cut screen, 0.6 against 1.0).
+- A screen that stands over at its fit floor fits again when its content holds less than before
+  (`src/fitFollow.ts`): the lists give way to their first line there, and the room that frees is no size change any
+  more (the strip's border made one, and with it the fit looked again by accident; found in Bingo's cut screen, 0.6
+  against 1.0).
 - The heading fold judges the fold at the sign's top and gives the box a border style; the probe reads the sign's
   height from `--sk-scroll-fade-height`, not the border.
 

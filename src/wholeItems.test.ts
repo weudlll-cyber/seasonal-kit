@@ -150,7 +150,7 @@ describe('watchWholeItems in other boxes', () => {
     vi.stubGlobal(
       'ResizeObserver',
       class {
-        constructor(private readonly heard: () => void) {
+        constructor(heard: () => void) {
           sized.push(heard);
         }
         observe(): void {}

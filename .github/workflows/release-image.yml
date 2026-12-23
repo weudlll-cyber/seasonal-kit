@@ -187,6 +187,8 @@ jobs:
         env:
           REFERENCE: ${{ steps.done.outputs.reference }}
         run: |
+          # The backticks are markdown, in single quotes on purpose.
+          # shellcheck disable=SC2016
           {
             echo "## Signed release image"
             echo

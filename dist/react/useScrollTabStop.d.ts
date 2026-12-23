@@ -29,6 +29,4 @@
  *                 as a hook; the style and the class are watched too.
  */
 import { type RefCallback, type RefObject } from 'react';
-export declare function settleAncestors(box: HTMLElement): HTMLElement[];
-export declare function releaseAncestors(box: HTMLElement): void;
 export declare function useScrollTabStop(box?: RefObject<HTMLElement | null>, label?: string): RefCallback<HTMLElement>;

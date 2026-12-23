@@ -456,7 +456,7 @@ its sign, a wheel or a swipe over the sign scrolls the box as anywhere, and the 
 A screen that is still over at its floor is never cut flat. The fit marks it `data-sk-fit="scroll"` and its box scrolls
 with the sign; where a scroller of the game's own lies between the parts and the box (`overflow: auto` on a grid: Mini
 Games' `.round-result`), it takes the overflow itself, so the kit gives every such scroller inside the box (more
-content than height) the sign while the screen is over (`src/fitInner.ts`). What a game does: nothing; where the
+content than height) the sign while the screen is over (`markInner` in `src/fitScroll.ts`). What a game does: nothing; where the
 screen is over at the floor by a few dozen px (Seasonal Target's right column at 0.60), the column is the game's to
 shorten. Nothing moves after the user scrolls (K204): the probe puts the position back.
 

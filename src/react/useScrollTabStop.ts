@@ -78,7 +78,7 @@ function ancestorsOf(box: HTMLElement): HTMLElement[] {
 }
 
 // The ancestors that scroll, so the caller can watch their size too.
-export function settleAncestors(box: HTMLElement): HTMLElement[] {
+function settleAncestors(box: HTMLElement): HTMLElement[] {
   const scrolling: HTMLElement[] = [];
   for (const up of ancestorsOf(box)) {
     const needs = scrolls(up) && !hasFocusable(up);
@@ -94,7 +94,7 @@ export function settleAncestors(box: HTMLElement): HTMLElement[] {
   return scrolling;
 }
 
-export function releaseAncestors(box: HTMLElement): void {
+function releaseAncestors(box: HTMLElement): void {
   for (const up of ancestorsOf(box)) {
     if (!up.hasAttribute(MARK)) continue;
     up.removeAttribute('tabindex');

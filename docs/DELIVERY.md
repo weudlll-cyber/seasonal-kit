@@ -1091,14 +1091,28 @@ size, none by a sub-agent; the games' own picture tools in scratch clones, with 
 - Website (`seasonal-entertainment` at `master` `8a1deb0`): builds on both kits to the same main bundle, every kit
   import exists, no removed name is used; no patch.
 - Cases (`seasonal-cases` at `master` `fbe0ed9`): patches in `RegistrationBoard.tsx` (`useLeastRows(2)`, no
-  `wholeRows`), `Lobby.tsx`, `Result.tsx`, `StartPage.tsx` and `Stage.tsx`. 54 pairs; no cell lower than the build
-  before in any of three runs.
+  `wholeRows`), `Lobby.tsx`, `Result.tsx`, `StartPage.tsx` and `Stage.tsx`. 54 pictures of the final build viewed (191
+  over the check's rounds); no fit scale lower than the build before in three runs. One difference no decision
+  names: the registration board for a player at 1280 x 630 (floor 0.6) is 14 px taller than before, because
+  v0.66.11's `wholeRowsRoom` halved the board's row gap to fit whole rows and v0.67.0 has no such squeeze (K213), so
+  that window's page scrolls 5 px under a second "More below" over the prize legend. Left for the owner (question in
+  the report).
 - Mini Games (`seasonal-mini-games` at `master` `0e68918`): the patches listed in the pull request of the game's
-  adoption (twelve files). Seasonal Target's result at 1280 x 630 and 1279 x 663 flips between 0.60 / 0.74 and 0.76 /
-  0.94 with the standings' tie order on both builds (v0.67.0 3 of 6 runs at 0.60, v0.66.11 5 of 6), as in v0.66.11.
-- Bingo (`seasonal-bingo-royale` at `master` `e4694dc`): see the paragraph below.
+  adoption (twelve files, and the three `--sk-scroll-ground` places above). About 90 pictures of the final build
+  viewed. Seasonal Target's result at 1280 x 630 and 1279 x 663 flips between 0.60 / 0.74 and 0.76 / 0.94 with the
+  standings' tie order on both builds (v0.67.0 3 of 6 runs at 0.60, v0.66.11 5 of 6), as in v0.66.11; at 0.60 the
+  board grid, sized to the box, ends under the sign (about 30 px), where the strip took that room before.
+- Bingo (`seasonal-bingo-royale` at `master` `e4694dc`): patches in `WideArena.tsx`, `WideConsole.tsx`,
+  `wideScreens.test.tsx`, `FinalPlacement.tsx`, `MatchLogLink.tsx`, `Standings.tsx`, `LobbyScroll.tsx`,
+  `Playback.tsx` and `PlayerPills.tsx` (compile only; `LobbyScroll.test.tsx` lines 24 to 36 and 83 still name
+  `wholeRows`). 33 pictures viewed; every fit scale equal to the build before (cut card 1.0 / 0.99).
+- The overlay leaves a sliver of the row under the sign visible above the sign's band where a list's box ends
+  between rows (Mini Games' bomb and Seasonal Target next-round lists at 1279 x 663 and 1280 x 630).
+
+**Two fixes the check found at their cause**: a pinned own row (`src/ownPin.ts`) stands above the sign and a row
+under the sign is out of sight; at its fit floor a screen fits again when its content holds less, so the lists
+giving way free room the fit hears of (`src/fitFollow.ts`, `atFloor`). Before, the border strip's second settle did
+this by accident.
 
 **Delivery proof of v0.66.11** (2026-12-22, merge commit `6260068`): a pnpm and an npm consumer installed
 `github:weudlll-cyber/seasonal-kit#v0.66.11` with install scripts off and typechecked.
-
-Written at release.

@@ -540,3 +540,17 @@ CodeQL on the merge commit. The delivery proof (DELIVERY.md) runs before the mer
 
 Output: one line per branch; besides `master` only Renovate's open branches (and, during an unattended
 night, its sheet branch). Verified 2026-12-09.
+
+**Notes from the v0.67.0 final check** (2026-12-23; what had to be searched or retried):
+
+- `gh pr checks <n> --watch` returns early while checks are still queued: sleep, then poll `gh pr checks <n>`.
+- A scratch game consumes the kit from the packed tarball (`pnpm pack`), not from `dist/`: its CSS is read from the
+  tarball, so repack after every source or CSS change and reinstall in the scratch clone.
+- Never put backticks inside a double-quoted shell string (`node -e "..."`): the shell runs them as command
+  substitution. Text with backticks goes in through the Edit or Write tool.
+- A multi-step script goes into the scratchpad with the Write tool and runs as `node <path>` alone; the command
+  guard blocks chained state-changing commands and heredocs that hide a second command.
+- The fit-memory timing run (K216) is a one-off script over 300 refits, with and without the memory: 627 ms against
+  8932 ms. Rerun it only if `src/fitMemory.ts` changes.
+- A dark panel on a light page needs `--sk-scroll-ground` set to its own ground, or the sign's pale band covers its
+  last row; look for it in the pictures of every game's dark panels.

@@ -57,7 +57,7 @@ import { GAVE_WAY } from './fitGiveWay.js';
 import { LEAST, LEAST_ASK } from './fitScroll.js';
 import { clippedBy } from './fitClip.js';
 import { stripShown } from './scrollMore.js';
-import { liftCuts } from './wholeRowsCut.js';
+import { liftAround } from './foldRoom.js';
 // The pixel of rounding (K168): a box's size is a whole number of CSS px where its layout is a
 // fraction (a browser zoom, a display scale of 150 %), and so is the content's. `limitOf` says which
 // way it goes on each axis: a height must stay this far under the box, so nothing is a pixel over; a
@@ -196,8 +196,8 @@ function cutSideways(root, found) {
 // room: on the tighter axis.
 export function measure(root, box) {
     const parts = partsOf(root);
-    // A list box cut to whole rows is read at its full height (./wholeRowsCut).
-    const recut = liftCuts(root, box);
+    // What the fold set around the box is read lifted (./foldRoom).
+    const recut = liftAround(root, box);
     // A least height in px is read at the scale it is judged at, not at the last one (v0.66.2).
     for (const part of root.querySelectorAll(`[${LEAST}]`))
         part.dispatchEvent(new Event(LEAST_ASK));

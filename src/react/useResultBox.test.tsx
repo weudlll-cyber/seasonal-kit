@@ -252,9 +252,8 @@ describe('useResultBox, what else is in the box (v0.64.0)', () => {
       </div>,
     );
     expect(value()).toBe('438px');
-    // The strip comes: the box's inside is 22 px lower, the answer is the same.
+    // The sign comes (an overlay, no border): the box keeps its inside, the answer is the same.
     const box = document.querySelector<HTMLElement>('.sk-scroll-box');
-    box?.setAttribute('data-height', '478');
     if (box !== null) box.dataset['skScrolls'] = 'true';
     sizes.fire();
     expect(value()).toBe('438px');

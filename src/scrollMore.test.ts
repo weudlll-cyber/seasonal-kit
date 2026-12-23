@@ -10,9 +10,6 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-// jsdom lays nothing out: the box counts as limited, as it was judged before ./scrollLimit (v0.66.11).
-vi.mock('./scrollLimit.js', () => ({ limited: () => true }));
-
 import { stripShown, stripWhenScrolling, watchMore } from './scrollMore.js';
 
 afterEach(() => {
@@ -89,11 +86,11 @@ describe('a box that keeps something in sight', () => {
 describe('the strip', () => {
   it('is counted while it shows, and only for a kit scroll box when asked ahead', () => {
     const box = tall();
-    box.style.setProperty('--sk-scroll-cut', '8px');
+    box.style.borderBottom = '8px solid transparent';
     expect(stripShown(box)).toBe(0);
-    expect(stripWhenScrolling(box)).toBe(30);
+    expect(stripWhenScrolling(box)).toBe(22);
     box.dataset['skScrolls'] = 'true';
-    expect(stripShown(box)).toBe(30);
+    expect(stripShown(box)).toBe(8);
     box.className = '';
     expect(stripWhenScrolling(box)).toBe(0);
   });
@@ -117,6 +114,14 @@ describe('what the watch hears', () => {
     expect(box.dataset['skEdge']).toBe('seen');
     stop();
     expect(box.dataset['skEdge']).toBeUndefined();
+  });
+
+  it('marks the page itself as seen, and takes the mark back', () => {
+    observers();
+    const stop = watchMore(document.documentElement);
+    expect(document.documentElement.dataset['skEdge']).toBe('seen');
+    stop();
+    expect(document.documentElement.dataset['skEdge']).toBeUndefined();
   });
 
   it('is nothing without a ResizeObserver', () => {

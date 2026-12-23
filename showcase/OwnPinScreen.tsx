@@ -26,7 +26,6 @@ export function OwnPinScreen(): ReactElement {
     <div className="sk-scroll-box">
       <ScrollBox
         id="list"
-        wholeRows
         leastRows={1}
         boxRef={stop}
         aria-label="standings"

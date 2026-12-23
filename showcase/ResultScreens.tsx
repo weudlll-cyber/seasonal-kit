@@ -17,7 +17,6 @@ function ShortResult(): ReactElement {
   return (
     <main className="showcase-panel" data-sk-game="cases">
       <ResultFrame
-        game="cases"
         headline="Maximilian found the main prize"
         reveal={<p>The number was 42.</p>}
         placings={
@@ -36,7 +35,6 @@ function TallReveal(): ReactElement {
   return (
     <main className="showcase-panel" data-sk-game="cases" data-sk-tall="">
       <ResultFrame
-        game="cases"
         layout="board"
         headline="Maximilian found the main prize first"
         reveal={
@@ -63,7 +61,6 @@ function Winners(): ReactElement {
   return (
     <main className="showcase-panel" data-sk-game="cases">
       <ResultFrame
-        game="cases"
         headline="The winners"
         proof={<p data-testid="proof">Seed 7f3a9c, hash 5e1d, checked by every player.</p>}
         reveal={<p>The number was 42.</p>}

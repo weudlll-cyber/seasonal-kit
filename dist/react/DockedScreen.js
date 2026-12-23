@@ -31,7 +31,6 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  */
 import { useEffect, useId, useLayoutEffect, useRef, } from 'react';
 import { ChatDock } from './ChatDock.js';
-import { DockHandOver } from './dockHandOver.js';
 import { useDockView } from './dockSight.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
 import { watchFold } from '../foldHeadings.js';
@@ -156,8 +155,6 @@ function useDockNeed(screen, withChat) {
 export function DockedScreen(p) {
     const view = useDockView();
     useVisibleHeight(view === 'phone');
-    // The dock puts "open the chat" here; the game's bar calls it (./dockHandOver, v0.13.0).
-    const openChat = useRef(null);
     const name = useId();
     // The content's box: a Tab stop only while it scrolls (BACKLOG 34 gave it a stop for keyboard
     // access), and marked for "More below" while more lies under its edge (since v0.64.0).
@@ -179,5 +176,5 @@ export function DockedScreen(p) {
     const screen = useRef(null);
     useDockNeed(screen, p.withoutChat !== true);
     const dock = p.withoutChat === true ? null : _jsx(ChatDock, { ...p, phone: view === 'phone' });
-    return (_jsx(DockHandOver.Provider, { value: openChat, children: _jsxs("div", { ref: screen, className: "sk-docked", "data-sk-view": view, "data-testid": "docked-screen", children: [_jsx("div", { ref: main, className: "sk-docked-main sk-scroll-box", role: "group", "aria-labelledby": name, children: p.children }), _jsx("span", { id: name, hidden: true, children: "Game screen" }), dock] }) }));
+    return (_jsxs("div", { ref: screen, className: "sk-docked", "data-sk-view": view, "data-testid": "docked-screen", children: [_jsx("div", { ref: main, className: "sk-docked-main sk-scroll-box", role: "group", "aria-labelledby": name, children: p.children }), _jsx("span", { id: name, hidden: true, children: "Game screen" }), dock] }));
 }

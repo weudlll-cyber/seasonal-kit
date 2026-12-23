@@ -44,7 +44,7 @@ export function DrawScreen(): ReactElement {
 }
 
 function FittedDrawing(): ReactElement {
-  const root = useFitScale<HTMLDivElement>('cases', 'draw', true);
+  const root = useFitScale<HTMLDivElement>('draw', true);
   const { ref, box } = useDrawingBox({ least });
   return (
     <div

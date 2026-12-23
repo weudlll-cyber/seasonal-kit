@@ -17,6 +17,8 @@
  *                 command line of its own: a chain, a worktree, a force-push in it is blocked, nesting
  *                 is followed three levels down, an unclosed one cannot be read, and in PowerShell
  *                 `$(...)` counts and the backtick stays its escape.
+ *                 Since v0.67.0 a chain of read-only commands passes (its tests are in
+ *                 tests/command-guard-readonly.test.ts); the chains here use commands that are not.
  * Depends on:     vitest, node:child_process, node:fs
  * Source:         new (owner decision 2026-12-03).
  */
@@ -82,15 +84,15 @@ describe('what passes', () => {
 describe('one command per call', () => {
   const one = /^Run one command per tool call/;
   it.each([
-    'git status && git log',
-    'git status || git log',
-    'git status; git log',
-    'git log | head',
-    'git status' + NL + 'git log',
-    'git status' + NL + NL + 'git log',
+    'git status && pnpm build',
+    'git status || git fetch',
+    'git status; git commit -m x',
+    'git log | xargs rm',
+    'git status' + NL + 'git push',
+    'git status' + NL + NL + 'rm x',
     'cd x' + NL + 'cat <<EOF' + NL + 'a' + NL + 'EOF',
-    'cat <<EOF' + NL + 'a' + NL + 'EOF' + NL + 'ls',
-    'echo "ok" && echo "no"',
+    'cat <<EOF' + NL + 'a' + NL + 'EOF' + NL + 'rm x',
+    'echo "ok" && touch no',
     'bash -c "a && b"',
     "sh -c 'a; b'",
     'cmd /c "a && b"',
@@ -99,7 +101,7 @@ describe('one command per call', () => {
   });
 
   it('blocks the same in PowerShell, and a string run by pwsh', () => {
-    for (const command of ['a; b', 'a | b', 'a && b', 'a || b', 'a' + NL + 'b']) {
+    for (const command of ['a; b', 'a | b', 'a && b', 'a || b', 'a' + NL + 'b', 'ls; rm x']) {
       expect(ps(command)).toMatch(one);
     }
     expect(bash('pwsh -Command "a; b"')).toMatch(one);
@@ -200,9 +202,9 @@ describe('a command inside $(...) or backticks is a command line too (v0.53.0)',
 
   const one = /^Run one command per tool call/;
   it.each([
-    ['echo $(git status && git log)', one],
-    ['echo "$(git status; git log)"', one],
-    ['echo `git status | cat`', one],
+    ['echo $(git status && npm test)', one],
+    ['echo "$(git status; git commit -m x)"', one],
+    ['echo `git status | xargs rm`', one],
     ['echo $(echo $(a || b))', one],
     ['echo $(git worktree add x)', /^No git worktree/],
     ['echo "$(git worktree list)"', /^No git worktree/],
@@ -221,7 +223,8 @@ describe('a command inside $(...) or backticks is a command line too (v0.53.0)',
   it('judges PowerShell’s $(...) the same, and its backtick as the escape it is', () => {
     expect(ps('Write-Output $(git status)')).toBeNull();
     expect(ps('Write-Output "a `$(b; c)"')).toBeNull();
-    expect(ps('Write-Output $(git status; git log)')).toMatch(/^Run one command/);
+    expect(ps('Write-Output $(git status; git push)')).toMatch(/^Run one command/);
+    expect(ps('Write-Output $(git status; git log)')).toBeNull();
     expect(ps('Write-Output "$(git worktree list)"')).toMatch(/^No git worktree/);
   });
 
@@ -260,7 +263,7 @@ describe('the hook as Claude Code runs it', () => {
   });
 
   it('exits 2 with one line on stderr for a command that is blocked', () => {
-    const done = run(call('Bash', { command: 'git status && git log' }));
+    const done = run(call('Bash', { command: 'git status && npm test' }));
     expect(done.status).toBe(2);
     expect(done.stderr.trim().split(NL)).toHaveLength(1);
     expect(done.stderr).toMatch(/^command-guard: Run one command per tool call/);

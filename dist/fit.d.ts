@@ -14,7 +14,7 @@
  *                 changes only what the screen's sizes multiply by `--fit`: never the root font, a
  *                 pointer target (44 px at every scale) or a size a game wrote in px.
  *                 `watchFit` fits again when the box's size or the visual viewport changes, and,
- *                 when asked (`afterFonts`, since v0.12.0), once web fonts have loaded, in the
+ *                 once web fonts have loaded, in the
  *                 next frame, never inside the observer's own delivery, so nothing loops; a new size
  *                 that came with a change of the page's content is fitted before the paint (since
  *                 v0.63.0, ./fitFollow). Since v0.64.0 (K180) a fitting starts at the last one's scale
@@ -31,11 +31,9 @@
  *                 Since v0.60.2 the search itself (`settle`, `nextScale`) is ./fitSettle, whose result is
  *                 the largest scale of a fixed grid, and when a notification asks for a new fitting
  *                 (and how often the fit's own echoes may) is ./fitFollow; both are exported from here.
- *                 `FIT_FLOORS` holds each game's floors and ceiling: one set for every game, with no
- *                 value of a game's own (the owner, 2026-11-30, DECISIONS K14); the lookup by game
- *                 stays, so callers need no change. tests/fit-floors.test.ts keeps the entries equal and
- *                 ../css/fit.css equal to them. `MIN_POINTER_TARGET` is the 24 px every pointer
- *                 target keeps in every game (WCAG 2.5.8, K33).
+ *                 `FLOORS` holds the floors and the ceiling: one set for every game (the owner, 2026-11-30, DECISIONS
+ *                 K14; since v0.67.0 a fit takes no game). tests/fit-floors.test.ts keeps ../css/fit.css equal to it.
+ *                 Late fonts always fit again (since v0.67.0;  was an option from v0.12.0).
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (O111: `nextScale`,
  *                 `settle`, the measuring, the effect's watching, without React; its scale floor
  *                 and 24/22 px); the 14 px and 44 px from seasonal-bingo-royale
@@ -43,21 +41,17 @@
  * Spec:           Mini Games DECISIONS O111; Bingo docs/concepts/fit-audit.md; kit DECISIONS K14
  */
 export { nextScale, settle } from './fitSettle.js';
-export type FitGame = 'mini-games' | 'bingo' | 'seasonal-party' | 'cases';
-export declare const MIN_POINTER_TARGET = 24;
-export interface FitFloors {
-    readonly scale: number;
-    readonly ceiling: number;
-    readonly text: number;
-    readonly display: number;
-    readonly row: number;
-    readonly target: number;
-    readonly badge: number;
-}
-export declare const FIT_FLOORS: Readonly<Record<FitGame, FitFloors>>;
+export declare const FLOORS: {
+    scale: number;
+    ceiling: number;
+    text: number;
+    display: number;
+    row: number;
+    target: number;
+    badge: number;
+};
 export declare function boxOf(root: HTMLElement): HTMLElement;
 export interface FitOptions {
-    readonly afterFonts?: boolean;
     readonly grow?: boolean;
 }
-export declare function watchFit(root: HTMLElement, game: FitGame, self?: boolean, options?: FitOptions): () => void;
+export declare function watchFit(root: HTMLElement, self?: boolean, options?: FitOptions): () => void;

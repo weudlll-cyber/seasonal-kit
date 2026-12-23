@@ -13,7 +13,7 @@ import { useFitScale } from '../src/react/useFitScale.js';
 const BLOCK = { margin: 0, padding: '1rem', fontSize: 'var(--sk-fit-font-size-title)' } as const;
 
 export function ContentBoxScreen(): ReactElement {
-  const root = useFitScale<HTMLDivElement>('cases', 'content-box', true);
+  const root = useFitScale<HTMLDivElement>('content-box', true);
   return (
     <div ref={root}>
       <p style={BLOCK}>A screen as high as what it holds</p>

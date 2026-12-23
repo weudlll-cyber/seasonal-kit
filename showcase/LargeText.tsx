@@ -80,7 +80,6 @@ function Card(): ReactElement {
   return (
     <Docked>
       <StartCard
-        game="cases"
         season="winter"
         title="Winter"
         icon={<span className="sk-season-icon" data-sk-season="winter" />}
@@ -129,7 +128,6 @@ function PanelScreen(): ReactElement {
         </div>
       </div>
       <ResultFrame
-        game="cases"
         panel={{ level: 2 }}
         headline="Maximilian found the main prize first, after nine opened cases"
         placings={<p>Walter, Ana, Kai</p>}
@@ -155,7 +153,6 @@ function BoardResult(): ReactElement {
   return (
     <main className="showcase-panel" data-sk-game="cases">
       <ResultFrame
-        game="cases"
         layout="board"
         headline="Maximilian found the main prize first, after nine opened cases"
         reveal={
@@ -195,7 +192,6 @@ function longResult(layout: 'list' | 'board', docked = false, multi = false): ()
     return (
       <Wrap>
         <ResultFrame
-          game="cases"
           layout={layout}
           headline="The winners"
           proof={<p>Seed 7f3a9c, hash 5e1d.</p>}

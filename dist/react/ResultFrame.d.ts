@@ -11,11 +11,10 @@
  *                 is rendered and the first part is one column. `middle` (since v0.15.0) is a card
  *                 of its own between the first part and `more`, fixed in the fitting like the
  *                 first part (Mini Games' "Closest to winning"). `more` follows at its own
- *                 height (standings, team result). A game whose web fonts load late passes
- *                 `fit={{ afterFonts: true }}` (v0.18.0, as StartCard's, K48) to fit again once
- *                 they have loaded; it matters where the frame is `fitted`.
+ *                 height (standings, team result). Web fonts that load late fit it
+ *                 again where the frame is `fitted` (always since v0.67.0; `game` and `fit` props are gone).
  *                 Both boxes say "More below" while more lies under their edge and show whole
- *                 list rows (since v0.64.0; ../scrollMore, ../wholeRows).
+ *                 list rows (since v0.64.0; ../scrollMore).
  *                 The reveal box scrolls where the screen is low; since v0.48.1 it is then a Tab
  *                 stop and a `role="region"` named by `revealLabel` (./useScrollTabStop). Where
  *                 the result is narrower than 42 rem on a desktop window (large text), head,
@@ -45,9 +44,7 @@
  * Spec:           Mini Games DECISIONS T145, O111; kit DECISIONS K14
  */
 import { type ReactElement, type ReactNode } from 'react';
-import type { FitGame, FitOptions } from '../fit.js';
 export interface ResultFrameProps {
-    readonly game: FitGame;
     readonly headline: ReactNode;
     readonly lines?: ReactNode;
     readonly proof?: ReactNode;
@@ -59,7 +56,6 @@ export interface ResultFrameProps {
     readonly more?: ReactNode;
     readonly layout?: 'list' | 'board';
     readonly fitted?: boolean;
-    readonly fit?: FitOptions;
     readonly signature: string;
     readonly panel?: {
         readonly level: 2 | 3 | 4 | 5 | 6;

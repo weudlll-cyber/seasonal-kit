@@ -47,16 +47,6 @@ function endsInEllipsis(el: Element): boolean {
   return false;
 }
 
-// True where a text lies wholly in the part of a list box that the kit's whole-row cut holds back
-// (`--sk-scroll-cut`, ../wholeRows): the row is left out on purpose, not cut (since v0.64.0).
-function heldBack(b: Base, el: Element, text: Rect): boolean {
-  for (let a = el.parentElement; a !== null && a !== document.body; a = a.parentElement) {
-    const cut = Number.parseFloat(a.style.getPropertyValue('--sk-scroll-cut')) || 0;
-    if (cut > 0 && text.top >= b.paddingBox(a).bottom - 1.5) return true;
-  }
-  return false;
-}
-
 // True when a hard clip takes more than a pixel and a half off a text box that a scroll shows.
 function isCut(b: Base, el: Element, boxes: Rect[]): boolean {
   if (el.closest(kitEllipses()) !== null || endsInEllipsis(el)) return false;
@@ -64,7 +54,6 @@ function isCut(b: Base, el: Element, boxes: Rect[]): boolean {
   return boxes.some((box) => {
     const seen = b.meet(box, scroll);
     if (seen.right - seen.left < 1 || seen.bottom - seen.top < 1) return false;
-    if (heldBack(b, el, seen)) return false;
     const left = b.meet(seen, hard);
     const lostX = seen.right - seen.left - Math.max(0, left.right - left.left);
     const lostY = seen.bottom - seen.top - Math.max(0, left.bottom - left.top);
@@ -206,7 +195,6 @@ function* overlaps(b: Base, meant: readonly Meant[]): Steps<string[]> {
 export const RULES = {
   kitEllipses,
   endsInEllipsis,
-  heldBack,
   isCut,
   cutBy,
   cutText,

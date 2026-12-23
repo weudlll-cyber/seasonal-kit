@@ -11,9 +11,8 @@
  *                 docked chat, a small phone), every size shrinks with the screen's scale
  *                 (`--fit`, ./useFitScale) down to the game's floors (../../css/fit.css). A game
  *                 whose rounds show no season passes `season` null: no tint, no icon. The words
- *                 and icons are the game's; the frame holds only their places. A game whose web
- *                 fonts load late passes `fit={{ afterFonts: true }}` (v0.16.0) to fit again
- *                 once they have loaded. With `opensAt` (v0.24.0) the card counts down itself on the
+ *                 and icons are the game's; the frame holds only their places. Web fonts that load late
+ *                 fit it again (always since v0.67.0; `game` and `fit` props are gone). With `opensAt` (v0.24.0) the card counts down itself on the
  *                 server's clock (./useCountdown).
  * Source:         seasonal-mini-games apps/web/src/round/RoundIntro.tsx and roundIntro.css at
  *                 866df03 (its season names, specials and facts stay in the game). Built on
@@ -21,10 +20,8 @@
  * Spec:           Mini Games DECISIONS O36, O93, O111; kit DECISIONS K14
  */
 import { type ReactElement, type ReactNode } from 'react';
-import type { FitGame, FitOptions } from '../fit.js';
 export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
 export interface StartCardProps {
-    readonly game: FitGame;
     readonly season: Season | null;
     readonly title: string;
     readonly icon?: ReactNode;
@@ -37,6 +34,5 @@ export interface StartCardProps {
         readonly offsetMs: number | null;
     };
     readonly signature: string;
-    readonly fit?: FitOptions;
 }
 export declare function StartCard(p: StartCardProps): ReactElement;

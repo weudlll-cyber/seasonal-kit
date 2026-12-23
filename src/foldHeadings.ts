@@ -4,8 +4,8 @@
  *
  * Responsibility: `watchFold(box)`, on a box that scrolls as a whole (the docked screen's content): where the
  *                 box's foot would cut a part's heading, the strip of "More below" reaches up to where the part
- *                 starts, so the part waits below the fold (a band of no more than half the view, the one limit
- *                 `bandFits` of ./wholeRowsPlan). A heading the foot shows whole stays where it stands and its
+ *                 starts, so the part waits below the fold (a band of no more than half the view and smaller than
+ *                 the part's first row). A heading the foot shows whole stays where it stands and its
  *                 first row may stand partly under the strip: no blank band above "More below" (v0.66.10, owner
  *                 decision of 2026-12-22; v0.65.0 moved the part for a cut first row, v0.65.1 for a band of up to
  *                 half the view and a sixth where the heading was whole, and Cases' rows of 90 px left bands of 20
@@ -17,18 +17,22 @@
  *                 (v0.66.8, owner decision of 2026-12-21: a list the user scrolls stays where the user leaves it;
  *                 up to v0.66.7 the strip changed with the position at the end of each scroll, and the phone's page
  *                 stopped short of its end). Once a user has scrolled the box only its own size, its strip and a
- *                 fit look again (./wholeRowsWatch). A part more than half the view high is left to be
+ *                 fit look again (./foldWatch). A part more than half the view high is left to be
  *                 scrolled through. The returned function stops it and takes the strip back.
- * Depends on:     ./refit, ./wholeRowsPlan, ./wholeRowsRoom, ./wholeRowsWatch
+ * Depends on:     ./foldRoom, ./foldWatch, ./refit
  * Used by:        ./react/DockedScreen
  * Source:         new in the kit.
  */
 import { afterFit } from './refit.js';
-import { bandFits } from './wholeRowsPlan.js';
-import { set, takeBack } from './wholeRowsRoom.js';
-import { watchChanges, watchUser } from './wholeRowsWatch.js';
+import { set, takeBack } from './foldRoom.js';
+import { watchChanges, watchUser } from './foldWatch.js';
 
 const HEADING = 'h1, h2, h3, h4, h5, h6';
+// A blank band above the strip is smaller than the row it hides and no more than half of the view; else it is
+// blank room, and the box is left as it stands.
+const BAND = 2;
+const bandFits = (band: number, row: number, view: number): boolean =>
+  band < row && band <= view / BAND;
 const ROW = 'li, tbody tr, [role="row"], [data-sk-row]';
 
 // What of a part has to show together: from where it starts to the end of its first row.
@@ -53,20 +57,27 @@ function foldCut(box: HTMLElement): number {
   const style = getComputedStyle(box);
   const top = outer.top + (Number.parseFloat(style.borderTopWidth) || 0);
   const foot = outer.bottom - (Number.parseFloat(style.borderBottomWidth) || 0);
+  // What the sign covers is cut as well: the fold is judged at the sign's top, and a part it moves
+  // waits below the box's own foot, so the sign stands in the empty room above it (v0.67.0).
+  const sign = foot - (Number.parseFloat(style.getPropertyValue('--sk-scroll-fade-height')) || 0);
   const spans = [...box.querySelectorAll(HEADING)].map((heading) => spanOf(box, heading));
-  let fold = foot;
+  let fold = sign;
   // From the last part up: a fold moved above one part may cut the one before.
   for (const span of spans.reverse()) {
-    if (span.top >= fold - 0.5 || span.bottom <= fold + 0.5) continue;
+    // A part that starts in the sign's own room is under it, and moves as well; one below the foot is not seen.
+    if (span.top >= (fold === sign ? foot : fold) - 0.5 || span.bottom <= fold + 0.5) continue;
     // A heading that the foot shows whole stays where it stands, its first row partly under the strip: no
     // blank band (v0.66.10, owner decision of 2026-12-22; Cases' rows are 90 px high, so a band of 20 to 53 px
     // is always smaller than the row and stood blank). Only a heading the foot itself cuts moves below the
-    // fold with its row, and under the one limit of ./wholeRowsPlan `bandFits`.
+    // fold with its row, and under `bandFits`.
     if (span.head <= fold + 0.5) continue;
-    if (span.top > top && bandFits(foot - span.top, span.bottom - span.top, foot - top))
+    if (
+      span.top > top &&
+      bandFits(Math.max(0, sign - span.top), span.bottom - span.top, sign - top)
+    )
       fold = span.top;
   }
-  return foot - fold;
+  return fold === sign ? 0 : foot - fold;
 }
 
 const px = (value: string): number => Number.parseFloat(value) || 0;

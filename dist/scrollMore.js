@@ -6,12 +6,11 @@
  * Responsibility: `watchMore(box, onChange)` keeps `data-sk-more` ("true" or "false") on the box: true while
  *                 some of its content lies below the visible part, so ../css/scroll-box.css can draw
  *                 "More below" on it. It keeps `data-sk-scrolls` too (since v0.60.3; since v0.60.4, K170):
- *                 whether the content is taller than the box's whole inner height with the sign's strip
- *                 released. The strip is the box's bottom border while it scrolls, outside the scrolled area,
- *                 so the answer does not depend on it: showing or hiding the strip moves nothing but the
- *                 border against the inside, the box's outer height stays (it is `border-box`), and the
- *                 answer stays the same, so a resized window ends as a fresh load does and a box that
- *                 follows its content settles. A change the size observer sees is written a frame later,
+ *                 whether the content is taller than the box's inner height. The sign is drawn over the
+ *                 box's bottom edge and takes no room (v0.67.0; up to v0.66.11 it was the box's bottom border, and a
+ *                 wheel or a swipe over it had to be carried to the box, and a box as high as its content had to be probed
+ *                 for a limit). Only the heading fold lowers the box's inside, with a
+ *                 border of its own (./foldHeadings), and that border is read here. A change the size observer sees is written a frame later,
  *                 outside its delivery: a size changed inside it is the browser's "ResizeObserver loop"
  *                 notice. Follows scrolling, the box's own size, the size of its direct children (rows
  *                 arriving, a panel growing; with `deep`, theirs too) and content put into the box or
@@ -26,25 +25,20 @@
  *                 container, a scrolling ancestor or the window), `seen` while it shows, so ../css/scroll-box.css draws
  *                 the words (out of flow, on that edge) only where the edge is: one IntersectionObserver.
  *                 Which box takes the kit's least height (`data-sk-floor`, since v0.63.0) is ./scrollFloor.
- *                 Since v0.64.0 it looks again in the same step as a fit (./refit). Since v0.66.8 a wheel over the strip
- *                 scrolls the box, and since v0.66.9 so does a swipe that starts there (./scrollStrip).
- * Depends on:     ./react/scrollingMark, ./refit, ./scrollFloor, ./scrollLimit, ./scrollStrip, ./wholeRowsCut
+ *                 Since v0.64.0 it looks again in the same step as a fit (./refit).
+ * Depends on:     ./react/scrollingMark, ./refit, ./scrollFloor
  * Source:         seasonal-bingo-royale apps/web/src/useScrollHint.ts at 829864a, moved out of
  *                 ./react/useScrollHint.
  */
 import { clearScrolling, markScrolling } from './react/scrollingMark.js';
 import { afterFit } from './refit.js';
 import { floorIsOff, keepFloor } from './scrollFloor.js';
-import { limited } from './scrollLimit.js';
-import { carryStrip } from './scrollStrip.js';
-import { cutOf, loweredOf } from './wholeRowsCut.js';
 // Less than a pixel of rounding is not "more".
 const hasMore = (box) => box.scrollHeight - box.scrollTop - box.clientHeight > 1;
-// What the box gives up of its height for the sign: the strip, the bottom border a scrolling box has
-// (`--sk-scroll-fade-height`, a length ../css/scroll-box.css registers, so it is read in px; 0 where
-// there is none), and a cut box's cut.
-const stripOf = (box) => (Number.parseFloat(getComputedStyle(box).getPropertyValue('--sk-scroll-fade-height')) || 0) +
-    cutOf(box);
+const px = (value) => Number.parseFloat(value) || 0;
+// The strip a scrolling box has: its bottom border, `--sk-scroll-fade-height` (a length ../css/scroll-box.css
+// registers, so it is read in px) and what the heading fold added to it (./foldHeadings).
+const borderOf = (box) => px(getComputedStyle(box).borderBottomWidth);
 const KEEP = '--sk-scroll-keep';
 // What the box, or a box in it, keeps in sight at once, in px (the placings' first three rows,
 // ./react/usePlacingsFloor).
@@ -58,14 +52,16 @@ function hasRoom(box) {
     if (keep === 0)
         return true;
     const strip = Number.parseFloat(getComputedStyle(box).getPropertyValue('--sk-scroll-fade-height'));
-    return box.offsetHeight + loweredOf(box) - (strip || 0) >= keep;
+    return box.offsetHeight - (strip || 0) >= keep;
 }
 // The strip the box shows now, in px: room its content gets back once it no longer scrolls
 // (./fitMeasure).
-export const stripShown = (box) => box.dataset['skScrolls'] === 'true' ? stripOf(box) : 0;
+export const stripShown = (box) => box.dataset['skScrolls'] === 'true' ? borderOf(box) : 0;
 // The strip the box shows while it scrolls, in px: 0 for a box that is not a kit scroll box
 // (./react/useResultBox).
-export const stripWhenScrolling = (box) => box.classList.contains('sk-scroll-box') ? stripOf(box) : 0;
+export const stripWhenScrolling = (box) => box.classList.contains('sk-scroll-box')
+    ? px(getComputedStyle(box).getPropertyValue('--sk-scroll-fade-height'))
+    : 0;
 // Whether the box's bottom edge shows, as `data-sk-edge` ("seen" or "cut"). The words are fixed to that edge, so no
 // container's clip reaches them: they are drawn only while the edge is in view. Fine steps, so a clip that moves a
 // few pixels is heard (1 px of rounding is not a cut).
@@ -100,7 +96,7 @@ function taller(box) {
 }
 // Writes whether the box scrolls, and whether it takes the kit's least height (./scrollFloor).
 function writeScrolls(box) {
-    const scrolls = () => taller(box) && hasRoom(box) && limited(box);
+    const scrolls = () => taller(box) && hasRoom(box);
     box.dataset['skScrolls'] = String(scrolls());
     // A floored box that still scrolls keeps it: taking it off to look would move the page.
     const floor = box.dataset['skFloor'];
@@ -109,16 +105,8 @@ function writeScrolls(box) {
     if (box.dataset['skFloor'] !== floor)
         box.dataset['skScrolls'] = String(scrolls());
 }
-// Judges the box again now, outside any observer's delivery, and writes the mark: true where it still scrolls.
-// ./wholeRows asks before it cuts a box, so a box whose rows now fit whole is not cut for the frame the size
-// observer would take to say so (v0.66.11, K207).
-export function rejudge(box) {
-    writeScrolls(box);
-    return box.dataset['skScrolls'] === 'true';
-}
 // The box's content changes size inside a box that keeps its own. By their outer size, which is
-// what the box's scroll height follows: a child that is a list box cut to whole rows changes its
-// inside only, inside this observer's delivery (./wholeRows).
+// what the box's scroll height follows.
 function observeContent(watch, box, deep) {
     const outer = { box: 'border-box' };
     for (const child of box.children) {
@@ -160,7 +148,7 @@ export function watchMore(box, onChange, deep = false) {
     const watch = new ResizeObserver(() => {
         mark(true);
     });
-    // The outer size: the strip and a whole-row cut change only the inside.
+    // The outer size: the strip changes only the inside.
     watch.observe(box, { box: 'border-box' });
     observeContent(watch, box, deep);
     // Content that arrives without the box or a watched child changing its size.
@@ -176,7 +164,7 @@ export function watchMore(box, onChange, deep = false) {
     };
     scrollOf(box).addEventListener('scroll', onScroll, { passive: true });
     mark(false);
-    const stops = [watchEdge(box), carryStrip(box), afterFit(box, mark.bind(null, false))];
+    const stops = [watchEdge(box), afterFit(box, mark.bind(null, false))];
     return () => {
         stopped = true;
         for (const stop of stops)

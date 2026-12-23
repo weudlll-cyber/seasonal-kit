@@ -61,3 +61,26 @@ describe('the look after a reason from outside', () => {
     expect(run).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('follow at the fit floor (v0.67.0)', () => {
+  it('takes content that holds less as a change only where the screen stands at its floor', () => {
+    const box = document.createElement('div');
+    const root = document.createElement('div');
+    box.append(root);
+    document.body.append(box);
+    let spilled = 120;
+    const run = vi.fn();
+    const fitting = follow(box, run, () => spilled);
+    fitting.fit();
+    spilled = 0;
+    fitting.mutated();
+    expect(run).toHaveBeenCalledTimes(1);
+    spilled = 120;
+    fitting.fit();
+    root.setAttribute('data-sk-fit-floor', '');
+    spilled = 0;
+    fitting.mutated();
+    expect(run).toHaveBeenCalledTimes(3);
+    box.remove();
+  });
+});

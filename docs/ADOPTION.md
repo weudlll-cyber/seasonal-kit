@@ -1093,8 +1093,8 @@ Since v0.56.0 (SC-N35), two fixes:
 
 The rule is HANDBOOK "Check tiers" (K150). What a game changes:
 
-- **`CLAUDE.md`:** its "Working cheaply" (or "Every change") section takes the four tiers as they are
-  written there: locally only lint and format of the touched files, typecheck, the touched packages'
+- **`CLAUDE.md`:** points to the HANDBOOK's "How we check" and "Check tiers" (K208) and copies
+  nothing of them; the four tiers are: locally only lint and format of the touched files, typecheck, the touched packages'
   fast tests (dot reporter) and a browser spec only for what the change touches; the audit before the
   first push; never a full local run unless a red GitHub run's log cannot explain it; sabotage proofs
   only for the security tests named there; short reports. A game whose `CLAUDE.md` already says this

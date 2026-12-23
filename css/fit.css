@@ -22,12 +22,12 @@
  *                 never scaled below what they chose (since v0.42.0); a smaller root font keeps
  *                 the px. The target floor is 44 px at every root font (since v0.42.1): a control
  *                 grows beyond it only as far as its own text needs, so give it as its
- *                 `min-height`, never as its height. The px are `FIT_FLOORS` in
+ *                 `min-height`, never as its height. The px are `FLOORS` in
  *                 src/fit.ts; tests/fit-floors.test.ts keeps both equal. The scale floor, 0.6, is
  *                 src/fit.ts's alone. `--sk-min-target` is the 24 px every pointer target keeps
  *                 (WCAG 2.5.8, K33).
  *                 Since v0.58.0 the scale also grows, to the ceiling `--sk-fit-ceiling` (1.5, equal to
- *                 `FIT_FLOORS`' `ceiling`, K158): each scaled text size is capped at the next
+ *                 `FLOORS.ceiling`, K158): each scaled text size is capped at the next
  *                 larger token (small at body, body at lead, lead at title, title at the ceiling
  *                 times itself), so text never outgrows its place in the scale; below 1 nothing
  *                 changes. No game writes a text cap of its own (K14).
@@ -55,7 +55,7 @@
   /* Every pointer target in every game: 24 px at least (WCAG 2.5.8, DECISIONS K33). The 44 px
      touch-target floor above stays; this is the least anywhere. */
   --sk-min-target: 24px;
-  /* The largest scale a fit reaches (src/fit.ts `FIT_FLOORS.ceiling`, K158). */
+  /* The largest scale a fit reaches (src/fit.ts `FLOORS.ceiling`, K158). */
   --sk-fit-ceiling: 1.5;
 }
 

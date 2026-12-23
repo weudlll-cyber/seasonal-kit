@@ -5,9 +5,7 @@
  *
  * Responsibility: name everything a game's browser code may import from the package root: the
  *                 theme, the website sign-in, the chat embed and its arrivals, the call-view slot
- *                 with its messages, `clockText`, `MIN_POINTER_TARGET` (24 px, WCAG 2.5.8, for a
- *                 game's own size tests), and the `FrameLink` and `FitGame` types (`FitGame`
- *                 names the `game` that StartCard, ResultFrame and useFitScale take), and the
+ *                 with its messages, `clockText`, the `FrameLink` type and the
  *                 player figure (K153): its catalogue for pickers, its code and parser, the seeded
  *                 random figure and its SVG, pure so the website's server uses them too.
  *                 The CSS files and the early theme script are their own exports; the Vite
@@ -73,14 +71,7 @@ export {
   type CallSlotForm,
   type CallSlotInput,
 } from './callSlot.js';
-export { dockStripHeight, lowStripHeight } from './dockStrip.js';
-export {
-  FIT_FLOORS,
-  MIN_POINTER_TARGET,
-  type FitFloors,
-  type FitGame,
-  type FitOptions,
-} from './fit.js';
+export { dockStripHeight } from './dockStrip.js';
 export type { FrameLink } from './frameMessages.js';
 export { clockText } from './clock.js';
 export {

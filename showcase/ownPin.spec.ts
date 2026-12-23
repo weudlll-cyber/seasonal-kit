@@ -79,12 +79,16 @@ test('a table’s copy, a row of it, stands below the pinned head (v0.66.2)', as
   const copy = box.locator('[data-sk-own-pin]');
   await expect(copy).toBeVisible();
   await box.evaluate((el) => (el.scrollTop = 200));
-  const under = await box.evaluate((el) => {
-    const head = el.querySelector('thead')?.getBoundingClientRect();
-    const pin = el.querySelector('[data-sk-own-pin]')?.getBoundingClientRect();
-    return (pin?.top ?? 0) - (head?.bottom ?? 0);
-  });
-  expect(Math.abs(under)).toBeLessThanOrEqual(1);
+  // The copy follows the scroll in its own time (a frame or two on a busy machine): poll, do not read once.
+  await expect
+    .poll(() =>
+      box.evaluate((el) => {
+        const head = el.querySelector('thead')?.getBoundingClientRect();
+        const pin = el.querySelector('[data-sk-own-pin]')?.getBoundingClientRect();
+        return Math.abs((pin?.top ?? 0) - (head?.bottom ?? 0)) <= 1;
+      }),
+    )
+    .toBe(true);
   // The row in its place: the copy goes.
   await box.evaluate((el) => {
     const own = el.querySelector<HTMLElement>('tr[data-sk-own]') as HTMLElement;
@@ -110,7 +114,7 @@ test('the copy keeps the game’s own shadow, from its token, beside the edge co
   const game = await shadow('#ranks > [data-sk-own-pin]');
   // Both, the game's first; the game's own `box-shadow` stays beaten by the cover.
   expect(game).toMatch(
-    /^rgb\(200, 0, 0\) 3px 0px 0px 0px inset, rgb\(\d+, \d+, \d+\) 0px 1px 0px 0px$/,
+    /^rgb\(200, 0, 0\) 3px 0px 0px 0px inset, rgb\(\d+, \d+, \d+\) 0px 4px 0px 0px$/,
   );
   expect(game).not.toContain('rgb(0, 0, 200)');
   // A copy without the token has the cover alone, as before (a zero, see-through shadow stands in the list).
@@ -154,7 +158,10 @@ async function rowsShowAtEdge(page: Page, id: 'ranks' | 'list', fraction: number
       right: p.right,
       edge:
         box === 'ranks'
-          ? b.bottom - parseFloat(cs.borderBottomWidth)
+          ? // The bottom copy stands above the sign (v0.67.0).
+            b.bottom -
+            parseFloat(cs.borderBottomWidth) -
+            parseFloat(cs.getPropertyValue('--sk-scroll-fade-height'))
           : b.top + parseFloat(cs.borderTopWidth),
     };
   }, id);

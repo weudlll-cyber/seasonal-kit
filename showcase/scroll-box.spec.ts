@@ -2,13 +2,10 @@
  * @file   showcase/scroll-box.spec.ts
  * @brief  The kit's "More below" sign in a real browser (v0.47.0, K135).
  *
- * Responsibility: on ./ScrollScreen's boxes with the real stylesheet and tokens: a long list shows
- *                 the sign and a short one does not; since v0.60.4 (K170) the strip is the scrolling
- *                 box's own bottom border and the words are out of flow over it (no ground, no border,
- *                 4.5:1 or more in both themes, empty for a screen reader), so the box's outer height
- *                 never changes when the sign comes or goes; at the end of the list the words go; a box
- *                 that gets room after the strip came on takes it off; and the probe and the sweep's
- *                 floors give the same counts with the sign as without it.
+ * Responsibility: on ./ScrollScreen's boxes with the real stylesheet: a long list shows the sign and a short one
+ *                 does not; the words are out of flow over the box's bottom edge (an overlay since v0.67.0; a
+ *                 border up to v0.66.11), so the box's height never changes when the sign comes or goes; at the
+ *                 end of the list the words go; and the probe and the floors count the same with the sign.
  * Depends on:     @playwright/test, ../src/testing/probe, ./screens
  * Source:         seasonal-bingo-royale e2e/scrollSign.spec.ts at 829864a, for the kit's sign.
  */
@@ -45,7 +42,7 @@ test('a long list shows the sign, a short one does not', async ({ page }) => {
   await expect(page.locator('#short')).not.toHaveAttribute('aria-describedby', /.+/);
 });
 
-test("the words lie out of flow over the box's border strip and take no room (G2)", async ({
+test("the words lie out of flow over the box's bottom edge and take no room (G2)", async ({
   page,
 }) => {
   await open(page);
@@ -58,13 +55,16 @@ test("the words lie out of flow over the box's border strip and take no room (G2
       border: s.borderTopWidth,
     };
     const outer = (): number => box.getBoundingClientRect().height;
-    const strip = Number.parseFloat(getComputedStyle(box).borderBottomWidth);
+    const strip = Number.parseFloat(
+      getComputedStyle(box).getPropertyValue('--sk-scroll-fade-height'),
+    );
+    const border = Number.parseFloat(getComputedStyle(box).borderBottomWidth);
     const sizing = getComputedStyle(box).boxSizing;
     const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
     const withStrip = outer();
     box.setAttribute('data-sk-scrolls', 'false');
     box.setAttribute('data-sk-more', 'false');
-    return { ...words, strip, rem, sizing, withStrip, without: outer() };
+    return { ...words, strip, border, rem, sizing, withStrip, without: outer() };
   });
   expect([seen.position, seen.events, seen.sizing]).toEqual(['fixed', 'none', 'border-box']);
   // The words' need (v0.60.5): the small text, 0.875rem, and one --sk-space-1, 0.5rem: 1.375rem (2.25rem before).
@@ -72,7 +72,8 @@ test("the words lie out of flow over the box's border strip and take no room (G2
   // G2: the outer height is the same with the strip and without it.
   expect(seen.withStrip).toBe(seen.without);
   expect(seen.ground).toMatch(/rgba\(0, 0, 0, 0\)$/);
-  expect(seen.border).toBe('0px');
+  // The strip is no border of the box (v0.67.0): the box's own bottom border stays 0 until the fold sets one.
+  expect(seen.border).toBe(0);
 });
 
 test("the words stand on the strip: the box's width, down to its bottom edge", async ({ page }) => {
@@ -83,7 +84,8 @@ test("the words stand on the strip: the box's width, down to its bottom edge", a
     return {
       width: Number.parseFloat(s.width) - r.width,
       height:
-        Number.parseFloat(s.height) - Number.parseFloat(getComputedStyle(box).borderBottomWidth),
+        Number.parseFloat(s.height) -
+        Number.parseFloat(getComputedStyle(box).getPropertyValue('--sk-scroll-fade-height')),
       gap: window.innerHeight - Number.parseFloat(s.bottom) - r.bottom,
     };
   });
@@ -105,20 +107,18 @@ test('the probe and the floors give the same counts with the sign and without it
   page,
 }) => {
   await open(page);
-  // Four rows of the long list stand whole above the strip of its 120 px: the strip is the box's
-  // border, so the browser cuts the fifth there (the probe counted it as seen up to v0.63.x).
+  // The sign lies over the box's last 22 px (an overlay since v0.67.0): the rows whole in the box count, with
+  // the sign and without it.
   const withSign = { rows: await wholeCount(page, '#long .row'), probe: await probe(page) };
   await page.locator('#long').evaluate((box) => {
     box.setAttribute('data-sk-more', 'false');
   });
   const without = { rows: await wholeCount(page, '#long .row'), probe: await probe(page) };
-  expect(withSign.rows).toBe(4);
+  expect(withSign.rows).toBe(5);
   expect(withSign).toEqual(without);
 });
 
-test("the strip is the box's own border: the last row scrolls clear above it, and nothing jumps when it goes", async ({
-  page,
-}) => {
+test('the last row scrolls clear of the sign, and nothing jumps when it goes', async ({ page }) => {
   await open(page);
   const box = page.locator('#long');
   await expect(box).toHaveAttribute('data-sk-scrolls', 'true');
@@ -126,15 +126,17 @@ test("the strip is the box's own border: the last row scrolls clear above it, an
   const seen = await box.evaluate((el) => {
     const outer = (): number => el.getBoundingClientRect().height;
     const before = outer();
-    const strip = Number.parseFloat(getComputedStyle(el).borderBottomWidth);
+    const strip = Number.parseFloat(
+      getComputedStyle(el).getPropertyValue('--sk-scroll-fade-height'),
+    );
     const rows = [...el.querySelectorAll('.row')];
     el.scrollTop = el.scrollHeight;
     const last = rows[rows.length - 1]?.getBoundingClientRect().bottom ?? 0;
     return { strip, gap: el.getBoundingClientRect().bottom - last, before, after: outer() };
   });
-  // At the end the last row stands a whole strip above the box's bottom edge; the box never changed size.
+  // At the end the last row stands at the box's bottom edge, clear of the sign, which goes; the box never changed size.
   expect(seen.strip).toBeGreaterThan(20);
-  expect(seen.gap).toBeGreaterThanOrEqual(seen.strip - 1);
+  expect(seen.gap).toBeGreaterThanOrEqual(-1);
   expect(seen.after).toBe(seen.before);
   await expect(box).toHaveAttribute('data-sk-more', 'false');
 });

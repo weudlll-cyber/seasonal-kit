@@ -128,11 +128,13 @@ describe('the "More below" words (K143, K170)', () => {
   const sign = readFileSync(new URL('../css/scroll-box.css', import.meta.url), 'utf8');
   const rule = sign.slice(sign.indexOf("[data-sk-more='true']:not([data-sk-edge='cut'])::after {"));
 
-  it('is drawn in the box’s own strip with no band: no border and no ground of its own', () => {
-    // The strip is transparent.
-    expect(sign).toContain('border-bottom: var(--sk-scroll-fade-height) solid transparent;');
+  it('is an overlay on the page ground: it takes no border, and the words stand on the opaque part of the fade', () => {
+    expect(sign).not.toContain('border-bottom: var(--sk-scroll-fade-height)');
     const declarations = rule.slice(0, rule.indexOf('}')).replace(/\/\*[\s\S]*?\*\//g, '');
-    expect(declarations).not.toMatch(/^\s*(border[\w-]*|background[\w-]*):/m);
+    expect(declarations).not.toMatch(/^\s*border[\w-]*:/m);
+    expect(declarations).toContain(
+      'background: linear-gradient(transparent, var(--sk-scroll-ground, var(--sk-color-background)) 4px);',
+    );
   });
 
   it('has its words 4.5:1 or more on the page, the surface and the card in both themes', () => {

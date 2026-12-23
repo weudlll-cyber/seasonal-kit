@@ -37,7 +37,7 @@ function rootClass(asked: URLSearchParams): string {
 
 export function FittedScreen(): ReactElement {
   const panels = usePanels<'chat' | 'players'>();
-  const fitted = useFitScale<HTMLElement>('mini-games', 'fitted', false, { afterFonts: true });
+  const fitted = useFitScale<HTMLElement>('fitted', false);
   return (
     <div className="sweep-docked">
       <AppHeader

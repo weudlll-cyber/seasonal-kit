@@ -11,17 +11,17 @@
  *                 floor, and a floor of 1 never shrinks. Added: the box is the
  *                 nearest one that clips or scrolls; a part's hidden overflow counts; `watchFit`
  *                 fits again in the next frame only when the size changed, and stops cleanly.
- *                 With `afterFonts` (v0.12.0) it also fits again after `loadingdone` and
+ *                 It also fits again (since v0.12.0, always since v0.67.0) after `loadingdone` and
  *                 `fonts.ready`; without it, never.
  * Depends on:     vitest, jsdom
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { boxOf, FIT_FLOORS, nextScale, settle, watchFit } from './fit.js';
+import { boxOf, FLOORS, nextScale, settle, watchFit } from './fit.js';
 
-const CEILING = FIT_FLOORS['mini-games'].ceiling;
+const CEILING = FLOORS.ceiling;
 
-const MG = FIT_FLOORS['mini-games'].scale;
+const MG = FLOORS.scale;
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -219,11 +219,11 @@ describe('watchFit grows by default', () => {
     vi.stubGlobal('ResizeObserver', undefined);
     const roomy = screenOf(200, 0, 400);
     roomy.box.style.overflowY = 'auto';
-    watchFit(roomy.root, 'mini-games')();
+    watchFit(roomy.root)();
     expect(roomy.root.dataset['skFitScale']).toBe(String(CEILING));
     const kept = screenOf(200, 0, 400);
     kept.box.style.overflowY = 'auto';
-    watchFit(kept.root, 'mini-games', false, { grow: false })();
+    watchFit(kept.root, false, { grow: false })();
     expect(kept.root.dataset['skFitScale']).toBe('1');
   });
 });
@@ -261,7 +261,7 @@ describe('watchFit', () => {
     vi.stubGlobal('cancelAnimationFrame', vi.fn());
     const s = screenOf(300, 0, 400);
     s.box.style.overflowY = 'auto';
-    const stop = watchFit(s.root, 'mini-games', false, { grow: false });
+    const stop = watchFit(s.root, false, { grow: false });
     expect(s.root.dataset['skFitScale']).toBe('1');
     const fire = observed as unknown as () => void;
     fire();
@@ -279,10 +279,19 @@ describe('watchFit', () => {
     vi.stubGlobal('ResizeObserver', undefined);
     const s = screenOf(300, 0, 400);
     Object.defineProperty(s.root, 'clientHeight', { value: 100 });
-    const stop = watchFit(s.root, 'mini-games', true);
+    const stop = watchFit(s.root, true);
     expect(Number(s.root.dataset['skFitScale'])).toBeLessThan(1);
     stop();
   });
+});
+
+it('fits without a ResizeObserver or a MutationObserver', () => {
+  vi.stubGlobal('ResizeObserver', undefined);
+  vi.stubGlobal('MutationObserver', undefined);
+  const s = screenOf(300, 0, 400);
+  const stop = watchFit(s.root);
+  expect(Number(s.root.dataset['skFitScale'])).toBeLessThan(1);
+  stop();
 });
 
 describe('watchFit after a change of the page (v0.63.0, BACKLOG 155)', () => {
@@ -293,7 +302,7 @@ describe('watchFit after a change of the page (v0.63.0, BACKLOG 155)', () => {
     vi.stubGlobal('cancelAnimationFrame', vi.fn());
     const s = screenOf(300, 0, 400);
     s.box.style.overflowY = 'auto';
-    const stop = watchFit(s.root, 'mini-games', false, { grow: false });
+    const stop = watchFit(s.root, false, { grow: false });
     // A change that leaves the box as it is fits nothing again.
     s.setNatural(500);
     document.body.append(document.createElement('p'));
@@ -352,10 +361,7 @@ describe('watchFit after web fonts (v0.12.0)', () => {
   it('fits again on loadingdone and on fonts.ready, in the next frame, and stops listening', async () => {
     const fonts = fakeFonts();
     const { s, frames } = lateScreen();
-    const stop = watchFit(s.root, 'mini-games', false, {
-      afterFonts: true,
-      grow: false,
-    });
+    const stop = watchFit(s.root, false, { grow: false });
     expect(s.root.dataset['skFitScale']).toBe('1');
     // The late font wraps the text: 500 px now, the box still 400 px.
     s.setNatural(500);
@@ -377,23 +383,16 @@ describe('watchFit after web fonts (v0.12.0)', () => {
   it('does not fit again once stopped before the fonts were ready', async () => {
     const fonts = fakeFonts();
     const { s, frames } = lateScreen();
-    watchFit(s.root, 'mini-games', false, { afterFonts: true })();
+    watchFit(s.root, false)();
     fonts.ready();
     await Promise.resolve();
     expect(frames).toHaveLength(0);
   });
 
-  it('does nothing with fonts by default, and nothing where there is no font set', () => {
-    const fonts = fakeFonts();
-    const off = lateScreen();
-    const stopOff = watchFit(off.s.root, 'mini-games');
-    fonts.target.dispatchEvent(new Event('loadingdone'));
-    expect(off.frames).toHaveLength(0);
-    stopOff();
-    Reflect.deleteProperty(document, 'fonts');
+  it('does nothing where there is no font set', () => {
     const none = lateScreen();
     expect(() => {
-      watchFit(none.s.root, 'mini-games', false, { afterFonts: true })();
+      watchFit(none.s.root, false)();
     }).not.toThrow();
   });
 });

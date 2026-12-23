@@ -56,8 +56,8 @@ export interface CallSlotInput {
   readonly collapsed: boolean;
   // The window's inner height in CSS px.
   readonly windowHeight: number;
-  // The low strip's height a game set (`--sk-dock-low-height`, v0.54.0, ./dockStrip
-  // `lowStripHeight`), kept between 100 and 190; unset, 100.
+  // The low strip's height a game set (`--sk-dock-strip-height`, ./dockStrip), kept between 100 and 190;
+  // unset, 100.
   readonly stripHeight?: number;
 }
 

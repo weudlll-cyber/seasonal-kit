@@ -150,7 +150,7 @@ describe('the back link', () => {
 
 describe('the fit hook', () => {
   function Screen(p: { readonly signature: string }) {
-    const ref = useFitScale<HTMLDivElement>('mini-games', p.signature, true);
+    const ref = useFitScale<HTMLDivElement>(p.signature, true);
     return (
       <div ref={ref} data-testid="screen">
         <p>content</p>
@@ -170,14 +170,14 @@ describe('the fit hook', () => {
   it('keeps the scale at 1 at most with grow: false (v0.58.0)', () => {
     vi.stubGlobal('ResizeObserver', undefined);
     function Fixed() {
-      const ref = useFitScale<HTMLDivElement>('mini-games', 'a', true, { grow: false });
+      const ref = useFitScale<HTMLDivElement>('a', true, { grow: false });
       return <div ref={ref} data-testid="fixed" />;
     }
     render(<Fixed />);
     expect(screen.getByTestId('fixed').dataset['skFitScale']).toBe('1');
   });
 
-  it('listens for web fonts only when asked (v0.12.0), and not again on a new options object', () => {
+  it('listens for web fonts, once, and not again on a new render (v0.67.0: always)', () => {
     vi.stubGlobal('ResizeObserver', undefined);
     const fonts = {
       addEventListener: vi.fn(),
@@ -185,15 +185,13 @@ describe('the fit hook', () => {
       ready: new Promise(() => {}),
     };
     Object.defineProperty(document, 'fonts', { value: fonts, configurable: true });
-    const Fonts = (p: { readonly on: boolean }) => {
-      const ref = useFitScale<HTMLDivElement>('mini-games', 'a', true, { afterFonts: p.on });
+    const Fonts = () => {
+      const ref = useFitScale<HTMLDivElement>('a', true);
       return <div ref={ref} />;
     };
-    const { rerender, unmount } = render(<Fonts on={false} />);
-    expect(fonts.addEventListener).not.toHaveBeenCalled();
-    rerender(<Fonts on />);
+    const { rerender, unmount } = render(<Fonts />);
     expect(fonts.addEventListener).toHaveBeenCalledTimes(1);
-    rerender(<Fonts on />);
+    rerender(<Fonts />);
     expect(fonts.addEventListener).toHaveBeenCalledTimes(1);
     unmount();
     expect(fonts.removeEventListener).toHaveBeenCalledTimes(1);
@@ -201,7 +199,7 @@ describe('the fit hook', () => {
   });
 
   it('does nothing without an element', () => {
-    const { result } = renderHook(() => useFitScale('bingo', 'x'));
+    const { result } = renderHook(() => useFitScale('x'));
     expect(result.current.current).toBeNull();
   });
 });

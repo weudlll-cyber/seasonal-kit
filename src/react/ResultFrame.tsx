@@ -11,11 +11,10 @@
  *                 is rendered and the first part is one column. `middle` (since v0.15.0) is a card
  *                 of its own between the first part and `more`, fixed in the fitting like the
  *                 first part (Mini Games' "Closest to winning"). `more` follows at its own
- *                 height (standings, team result). A game whose web fonts load late passes
- *                 `fit={{ afterFonts: true }}` (v0.18.0, as StartCard's, K48) to fit again once
- *                 they have loaded; it matters where the frame is `fitted`.
+ *                 height (standings, team result). Web fonts that load late fit it
+ *                 again where the frame is `fitted` (always since v0.67.0; `game` and `fit` props are gone).
  *                 Both boxes say "More below" while more lies under their edge and show whole
- *                 list rows (since v0.64.0; ../scrollMore, ../wholeRows).
+ *                 list rows (since v0.64.0; ../scrollMore).
  *                 The reveal box scrolls where the screen is low; since v0.48.1 it is then a Tab
  *                 stop and a `role="region"` named by `revealLabel` (./useScrollTabStop). Where
  *                 the result is narrower than 42 rem on a desktop window (large text), head,
@@ -46,9 +45,7 @@
  */
 import { useCallback, type ReactElement, type ReactNode } from 'react';
 
-import type { FitGame, FitOptions } from '../fit.js';
 import { watchMore } from '../scrollMore.js';
-import { watchWholeRows } from '../wholeRows.js';
 import { useViewMarks } from './dockSight.js';
 import { useFitScale } from './useFitScale.js';
 import { useLongWords } from './useLongWords.js';
@@ -57,7 +54,6 @@ import { useResultBox } from './useResultBox.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
 
 export interface ResultFrameProps {
-  readonly game: FitGame;
   readonly headline: ReactNode;
   // Lines under the headline: the margin, the closest miss.
   readonly lines?: ReactNode;
@@ -82,10 +78,6 @@ export interface ResultFrameProps {
   readonly layout?: 'list' | 'board';
   // Shrink the first part to the screen where it has not the room.
   readonly fitted?: boolean;
-  // Options for the fitting, passed to useFitScale as they are (since v0.18.0, as StartCard's
-  // `fit`, K48): `afterFonts` fits again once web fonts have loaded. They matter only where the
-  // frame is `fitted`. Without it the frame fits as before.
-  readonly fit?: FitOptions;
   // Changes when the result's content does, so it fits again.
   readonly signature: string;
   // A panel inside a screen instead of a page of its own (since v0.11.0, Bingo R4): its
@@ -116,12 +108,9 @@ function RevealBox(p: {
       const stops = stop(box);
       // Deep: the game's one child keeps the box's height while what is in it grows.
       const unsigned = watchMore(box, undefined, true);
-      // A list in the reveal (a grid of cases) shows whole rows; a picture is left as it is.
-      const uncut = watchWholeRows(box, true);
       return () => {
         stops?.();
         unsigned();
-        uncut();
       };
     },
     [stop],
@@ -149,12 +138,10 @@ function PlacingsBox(p: {
       const stops = stop(box);
       const floors = floor(box);
       const unsigned = watchMore(box, undefined, true);
-      const uncut = watchWholeRows(box, true);
       return () => {
         stops?.();
         floors?.();
         unsigned();
-        uncut();
       };
     },
     [stop, floor],
@@ -180,7 +167,7 @@ function variants(p: ResultFrameProps, hasReveal: boolean): Record<string, strin
 export function ResultFrame(p: ResultFrameProps): ReactElement {
   useViewMarks();
   // `self` stays false as before; only the game's options are added (T423, as StartCard).
-  const fit = useFitScale<HTMLElement>(p.game, p.signature, false, p.fit);
+  const fit = useFitScale<HTMLElement>(p.signature, false);
   // The first part is as high as the box the result scrolls in (since v0.52.1, K138).
   const box = useResultBox();
   const words = useLongWords();

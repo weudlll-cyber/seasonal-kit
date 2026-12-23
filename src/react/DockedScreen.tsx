@@ -39,7 +39,6 @@ import {
 } from 'react';
 
 import { ChatDock, type ChatDockProps } from './ChatDock.js';
-import { DockHandOver, type OpenChat } from './dockHandOver.js';
 import { useDockView } from './dockSight.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
 import { watchFold } from '../foldHeadings.js';
@@ -180,8 +179,6 @@ export type DockedScreenProps = { readonly children: ReactNode } & (
 export function DockedScreen(p: DockedScreenProps): ReactElement {
   const view = useDockView();
   useVisibleHeight(view === 'phone');
-  // The dock puts "open the chat" here; the game's bar calls it (./dockHandOver, v0.13.0).
-  const openChat = useRef<OpenChat>(null);
   const name = useId();
   // The content's box: a Tab stop only while it scrolls (BACKLOG 34 gave it a stop for keyboard
   // access), and marked for "More below" while more lies under its edge (since v0.64.0).
@@ -203,25 +200,18 @@ export function DockedScreen(p: DockedScreenProps): ReactElement {
   useDockNeed(screen, p.withoutChat !== true);
   const dock = p.withoutChat === true ? null : <ChatDock {...p} phone={view === 'phone'} />;
   return (
-    <DockHandOver.Provider value={openChat}>
-      <div ref={screen} className="sk-docked" data-sk-view={view} data-testid="docked-screen">
-        {/* When it scrolls the keyboard must reach it (axe scrollable-region-focusable): the
+    <div ref={screen} className="sk-docked" data-sk-view={view} data-testid="docked-screen">
+      {/* When it scrolls the keyboard must reach it (axe scrollable-region-focusable): the
             hook gives it the stop then; a name needs a role, and a group is no landmark around
             the game's own `main` (axe landmark-main-is-top-level, since v0.36.0). */}
-        <div
-          ref={main}
-          className="sk-docked-main sk-scroll-box"
-          role="group"
-          aria-labelledby={name}
-        >
-          {p.children}
-        </div>
-        {/* Hidden: a name's source may be, and nothing of it is read or drawn on its own. */}
-        <span id={name} hidden>
-          Game screen
-        </span>
-        {dock}
+      <div ref={main} className="sk-docked-main sk-scroll-box" role="group" aria-labelledby={name}>
+        {p.children}
       </div>
-    </DockHandOver.Provider>
+      {/* Hidden: a name's source may be, and nothing of it is read or drawn on its own. */}
+      <span id={name} hidden>
+        Game screen
+      </span>
+      {dock}
+    </div>
   );
 }

@@ -95,9 +95,9 @@ describe('the docked strip token (K159)', () => {
   it('has a low strip a game may set from 100 to 190 px, the bounds of `clampStrip`', () => {
     const dock = readFileSync(new URL('../css/dock.css', import.meta.url), 'utf8');
     const low = dock.slice(dock.indexOf(query)).replace(/\s+/g, ' ');
-    // The strip token first at every height (v0.58.0, K159), the deprecated low token behind it.
+    // The strip token at every height (v0.58.0, K159), 100 px without it (the deprecated low token is gone, v0.67.0).
     expect(low).toContain(
-      `--sk-dock-height: clamp( ${px(CALL_SLOT.lowHeight)}, var(--sk-dock-strip-height, var(--sk-dock-low-height, ${px(CALL_SLOT.lowHeight)})), ${px(CALL_SLOT.height)} );`,
+      `--sk-dock-height: clamp(${px(CALL_SLOT.lowHeight)}, var(--sk-dock-strip-height, ${px(CALL_SLOT.lowHeight)}), ${px(CALL_SLOT.height)});`,
     );
     // Tall windows: the same token, 190 px without it.
     expect(dock.replace(/\s+/g, ' ')).toContain(

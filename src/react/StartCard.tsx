@@ -11,9 +11,8 @@
  *                 docked chat, a small phone), every size shrinks with the screen's scale
  *                 (`--fit`, ./useFitScale) down to the game's floors (../../css/fit.css). A game
  *                 whose rounds show no season passes `season` null: no tint, no icon. The words
- *                 and icons are the game's; the frame holds only their places. A game whose web
- *                 fonts load late passes `fit={{ afterFonts: true }}` (v0.16.0) to fit again
- *                 once they have loaded. With `opensAt` (v0.24.0) the card counts down itself on the
+ *                 and icons are the game's; the frame holds only their places. Web fonts that load late
+ *                 fit it again (always since v0.67.0; `game` and `fit` props are gone). With `opensAt` (v0.24.0) the card counts down itself on the
  *                 server's clock (./useCountdown).
  * Source:         seasonal-mini-games apps/web/src/round/RoundIntro.tsx and roundIntro.css at
  *                 866df03 (its season names, specials and facts stay in the game). Built on
@@ -22,7 +21,6 @@
  */
 import { useId, type ReactElement, type ReactNode } from 'react';
 
-import type { FitGame, FitOptions } from '../fit.js';
 import { useCountdown } from './useCountdown.js';
 import { useFitScale } from './useFitScale.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
@@ -30,7 +28,6 @@ import { useScrollTabStop } from './useScrollTabStop.js';
 export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
 
 export interface StartCardProps {
-  readonly game: FitGame;
   // The round's season, or null for a game whose rounds show no season.
   readonly season: Season | null;
   // The season's name, or the game's own for a seasonless game.
@@ -49,9 +46,6 @@ export interface StartCardProps {
   readonly opensAt?: { readonly at: number | null; readonly offsetMs: number | null };
   // Changes when the card's content does, so it fits again.
   readonly signature: string;
-  // Options for the fitting, passed to useFitScale as they are (since v0.16.0): `afterFonts` fits
-  // again once web fonts have loaded. Without it the card fits as before.
-  readonly fit?: FitOptions;
 }
 
 // The countdown line: the game's seconds, or counted here to `opensAt`; nothing without either.
@@ -72,7 +66,7 @@ function Countdown(p: {
 export function StartCard(p: StartCardProps): ReactElement {
   const headingId = useId();
   // `self` stays false as before; only the game's options are added (T404, T423).
-  const fit = useFitScale<HTMLElement>(p.game, p.signature, false, p.fit);
+  const fit = useFitScale<HTMLElement>(p.signature, false);
   // Where even the smallest scale does not fit, the card scrolls and the keyboard reaches it.
   useScrollTabStop(fit);
   const facts = p.facts ?? [];

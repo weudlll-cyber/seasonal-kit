@@ -12,10 +12,10 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { FIT_FLOORS, settle, watchFit } from './fit.js';
+import { FLOORS, settle, watchFit } from './fit.js';
 import { keep, recall } from './fitMemory.js';
 
-const { scale: FLOOR, ceiling: CEILING } = FIT_FLOORS['mini-games'];
+const { scale: FLOOR, ceiling: CEILING } = FLOORS;
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -206,9 +206,9 @@ describe("the page's value is written only where it changes (v0.64.0)", () => {
     const heard: MutationRecord[] = [];
     const writes = new MutationObserver((records) => heard.push(...records));
     writes.observe(document.documentElement, { attributeFilter: ['data-sk-fit-page'] });
-    const first = watchFit(s.root, 'mini-games');
+    const first = watchFit(s.root);
     first();
-    const second = watchFit(s.root, 'mini-games');
+    const second = watchFit(s.root);
     await Promise.resolve();
     expect([...heard, ...writes.takeRecords()]).toHaveLength(1);
     expect(document.documentElement.dataset['skFitPage']).toBe('1');
@@ -220,7 +220,7 @@ describe("the page's value is written only where it changes (v0.64.0)", () => {
 describe('content that grows in a box of the same size fits again (v0.64.0, Bingo D)', () => {
   it('takes a grown overflow as a change, and the same overflow only once', async () => {
     const s = screenOf(300, 400);
-    const stop = watchFit(s.root, 'mini-games');
+    const stop = watchFit(s.root);
     const delivered = (): Promise<unknown> => new Promise((r) => setTimeout(r, 0));
     const change = async (text: string): Promise<string[]> => {
       s.part.textContent = text;
@@ -242,7 +242,7 @@ describe('a stylesheet change or the sk-refit event fits again (v0.66.4)', () =>
   const later = (): Promise<unknown> => new Promise((r) => setTimeout(r, 60));
   async function grown(tell: () => void): Promise<string[]> {
     const s = screenOf(300, 400);
-    const stop = watchFit(s.root, 'mini-games');
+    const stop = watchFit(s.root);
     await later();
     s.tried();
     s.size.natural = 600;
@@ -281,7 +281,7 @@ describe('a stylesheet change or the sk-refit event fits again (v0.66.4)', () =>
   it('does nothing for a change nothing tells it of, and listens no more once stopped', async () => {
     expect(await grown(() => undefined)).toEqual([]);
     const s = screenOf(300, 400);
-    watchFit(s.root, 'mini-games')();
+    watchFit(s.root)();
     await later();
     s.tried();
     s.size.natural = 600;

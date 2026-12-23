@@ -14,9 +14,9 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { FIT_FLOORS, settle, watchFit } from './fit.js';
+import { FLOORS, settle, watchFit } from './fit.js';
 
-const MG = FIT_FLOORS['mini-games'].scale;
+const MG = FLOORS.scale;
 
 // A screen whose one fixed part is `natural` px high at scale 1, in a box `room` high.
 function screenOf(natural: number, room: number) {
@@ -83,7 +83,7 @@ describe('the mark data-sk-fit', () => {
     const s = screenOf(2_000, 400);
     s.box.classList.add('sk-scroll-box');
     s.box.style.overflowY = 'auto';
-    const stop = watchFit(s.root, 'mini-games', false);
+    const stop = watchFit(s.root, false);
     expect(s.root.dataset['skFit']).toBe('scroll');
     stop();
     expect(s.root.dataset['skFit']).toBeUndefined();
@@ -94,7 +94,7 @@ describe('the mark data-sk-fit', () => {
   it('takes the scroll mark and class off a box when the fit stops', () => {
     const s = screenOf(2_000, 400);
     s.box.style.overflowY = 'hidden';
-    const stop = watchFit(s.root, 'mini-games', false);
+    const stop = watchFit(s.root, false);
     expect(s.box.dataset['skFit']).toBe('scroll');
     stop();
     expect(s.box.dataset['skFit']).toBeUndefined();
@@ -150,7 +150,7 @@ describe('a root font change fits again (K168)', () => {
     vi.stubGlobal('requestAnimationFrame', (run: () => void) => frames.push(run));
     vi.stubGlobal('cancelAnimationFrame', () => undefined);
     const s = screenOf(300, 400);
-    const stop = watchFit(s.root, 'mini-games', false);
+    const stop = watchFit(s.root, false);
     expect(frames).toHaveLength(0);
     document.dispatchEvent(new Event('sk-root-font'));
     expect(frames).toHaveLength(1);
@@ -168,7 +168,7 @@ describe('a root font change fits again (K168)', () => {
     vi.stubGlobal('requestAnimationFrame', (run: () => void) => frames.push(run));
     vi.stubGlobal('cancelAnimationFrame', () => undefined);
     const s = screenOf(300, 400);
-    const stop = watchFit(s.root, 'mini-games', false);
+    const stop = watchFit(s.root, false);
     const gauge = document.body.querySelector<HTMLElement>('span[aria-hidden="true"]');
     expect(gauge).not.toBeNull();
     let width = 16;
@@ -192,7 +192,7 @@ describe('the page’s fit, for the bars beside the screen', () => {
   it('is on <html> while a screen that fills the page is fitted, and goes with it', async () => {
     const s = screenOf(300, window.innerHeight);
     fill(s.box);
-    const stop = watchFit(s.root, 'mini-games', false);
+    const stop = watchFit(s.root, false);
     expect(document.documentElement.dataset['skFitPage']).toBe('1.5');
     stop();
     await Promise.resolve();
@@ -202,7 +202,7 @@ describe('the page’s fit, for the bars beside the screen', () => {
   it('is not published by a part that fills less than half the window', () => {
     const s = screenOf(300, 100);
     Object.defineProperty(s.box, 'clientWidth', { get: () => 100 });
-    const stop = watchFit(s.root, 'mini-games', false);
+    const stop = watchFit(s.root, false);
     expect(document.documentElement.dataset['skFitPage']).toBeUndefined();
     stop();
   });
@@ -211,8 +211,8 @@ describe('the page’s fit, for the bars beside the screen', () => {
     const first = screenOf(300, window.innerHeight);
     fill(first.box);
     const second = screenOf(300, 100);
-    const stopFirst = watchFit(first.root, 'mini-games', false);
-    const stopSecond = watchFit(second.root, 'mini-games', false);
+    const stopFirst = watchFit(first.root, false);
+    const stopSecond = watchFit(second.root, false);
     stopSecond();
     expect(document.documentElement.dataset['skFitPage']).toBe('1.5');
     stopFirst();

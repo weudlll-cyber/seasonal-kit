@@ -83,7 +83,6 @@ function BarScreen(): ReactElement {
         panels={panels}
       />
       <StartCard
-        game="mini-games"
         season="winter"
         title="Winter"
         facts={['Guess the number', '12 players']}

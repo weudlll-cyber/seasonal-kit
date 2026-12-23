@@ -373,7 +373,7 @@ describe('a box that scrolls and is fitted to', () => {
 
   it('has its "More below" strip as room too: it goes once the content fits', () => {
     const { root, box } = scrolling();
-    box.style.setProperty('--sk-scroll-fade-height', '22px');
+    box.style.borderBottom = '22px solid transparent';
     size(box, 'clientHeight', 178);
     expect(measure(root, box).room).toBe(178);
     box.dataset['skScrolls'] = 'true';

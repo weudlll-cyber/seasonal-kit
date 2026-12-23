@@ -1,6 +1,6 @@
 /**
  * @file   showcase/WholeRowsScreen.tsx
- * @brief  List boxes of every shape, with and without whole rows (v0.62.0, K173).
+ * @brief  List boxes of every shape (v0.62.0, K173).
  *
  * Responsibility: `?screen=whole-rows` shows, in one fitted screen as high as the window, six list boxes of the
  *                 kit's `ScrollBox`: rows of one height (`#even`), rows of one and two lines (`#mixed`), a grid
@@ -10,8 +10,7 @@
  *                 `&column=gaps` a box of four cards a row whose second row misses by 10 px (v0.65.0), and
  *                 `&column=round` a box of 600 px as Mini Games' round after the first guess (v0.66.9): nine rows of
  *                 52 px, then, 41 px further down, a row of 60 px that stands across the foot (a cut would be a blank
- *                 band of about 86 px, bigger than the row it hides). `&whole=0`
- *                 leaves the rows as the kit had them before. ./wholeRows.spec.ts reads it. Never shipped.
+ *                 band of about 86 px, bigger than the row it hides).  Never shipped.
  * Source:         new in the kit.
  */
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
@@ -26,12 +25,11 @@ const PLAIN: CSSProperties = { listStyle: 'none', margin: 0, padding: 0 };
 const GRID: CSSProperties = { ...PLAIN, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4 };
 const HEAD: CSSProperties = { position: 'sticky', top: 0, background: 'var(--sk-color-surface)' };
 
-function Box(p: { id: string; whole: boolean; children: ReactNode }): ReactElement {
+function Box(p: { id: string; children: ReactNode }): ReactElement {
   const stop = useScrollTabStop();
   return (
     <ScrollBox
       id={p.id}
-      wholeRows={p.whole}
       boxRef={stop}
       aria-label={p.id}
       style={{ flex: '1 1 0', minHeight: 0, minWidth: 0, overflowY: 'auto' }}
@@ -112,10 +110,10 @@ const Panel = (): ReactElement => (
 );
 
 // A column as Cases' registration board: a box of high rows, then what follows it.
-function Column({ whole }: { whole: boolean }): ReactElement {
+function Column(): ReactElement {
   return (
     <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <Box id="above" whole={whole}>
+      <Box id="above">
         <ul style={PLAIN}>
           {list(6).map((i) => (
             <li key={i} style={{ height: 161 }}>
@@ -132,11 +130,11 @@ function Column({ whole }: { whole: boolean }): ReactElement {
 }
 
 // Cases' pick-a-case list at 1280x630 (v0.65.0): a second row of cards that misses by 10 px.
-function Gaps({ whole }: { whole: boolean }): ReactElement {
+function Gaps(): ReactElement {
   return (
     <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', gap: 8 }}>
       <p style={{ margin: 0, height: 40 }}>open a case</p>
-      <Box id="above" whole={whole}>
+      <Box id="above">
         <ul style={{ ...GRID, gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
           {list(12).map((i) => (
             <li key={i} style={{ height: 247 }}>
@@ -153,12 +151,12 @@ function Gaps({ whole }: { whole: boolean }): ReactElement {
 }
 
 // Mini Games' round at 390 x 844 (v0.66.9): the last whole row, a gap, and the ranking card's own row across the foot.
-function Round({ whole }: { whole: boolean }): ReactElement {
+function Round(): ReactElement {
   return (
     <div style={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
       <div style={{ height: 600, display: 'flex' }}>
-        <Box id="round" whole={whole}>
-          {/* A sticky part keeps the shown rows from taking the room (./wholeRowsRoom), as Mini Games' bar does. */}
+        <Box id="round">
+          {/* A sticky part keeps the shown rows from taking the room, as Mini Games' bar does. */}
           <div style={{ position: 'sticky', top: 0, height: 1 }} />
           <ul style={PLAIN}>
             {list(9).map((i) => (
@@ -179,25 +177,24 @@ function Round({ whole }: { whole: boolean }): ReactElement {
 
 export function WholeRowsScreen(): ReactElement {
   const query = new URLSearchParams(window.location.search);
-  const whole = query.get('whole') !== '0';
-  const root = useFitScale<HTMLDivElement>('mini-games', 'whole-rows', true);
-  if (query.get('column') === 'gaps') return <Gaps whole={whole} />;
-  if (query.get('column') === 'round') return <Round whole={whole} />;
-  if (query.has('column')) return <Column whole={whole} />;
+  const root = useFitScale<HTMLDivElement>('whole-rows', true);
+  if (query.get('column') === 'gaps') return <Gaps />;
+  if (query.get('column') === 'round') return <Round />;
+  if (query.has('column')) return <Column />;
   return (
     <div
       ref={root}
       data-testid="fitted"
       style={{ height: '100vh', display: 'flex', gap: 8, padding: 8, boxSizing: 'border-box' }}
     >
-      <Box id="even" whole={whole}>
+      <Box id="even">
         <ul style={PLAIN}>
           {list(30).map((i) => (
             <li key={i}>row {i}</li>
           ))}
         </ul>
       </Box>
-      <Box id="mixed" whole={whole}>
+      <Box id="mixed">
         <ul style={PLAIN}>
           {list(20).map((i) => (
             <li key={i}>
@@ -207,7 +204,7 @@ export function WholeRowsScreen(): ReactElement {
           ))}
         </ul>
       </Box>
-      <Box id="cards" whole={whole}>
+      <Box id="cards">
         <ul style={GRID}>
           {list(24).map((i) => (
             <li key={i} style={{ height: 52 }}>
@@ -216,13 +213,13 @@ export function WholeRowsScreen(): ReactElement {
           ))}
         </ul>
       </Box>
-      <Box id="grouped" whole={whole}>
+      <Box id="grouped">
         <Grouped />
       </Box>
-      <Box id="table" whole={whole}>
+      <Box id="table">
         <Table />
       </Box>
-      <Box id="panel" whole={whole}>
+      <Box id="panel">
         <Panel />
       </Box>
     </div>

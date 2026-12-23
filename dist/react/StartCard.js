@@ -12,9 +12,8 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  *                 docked chat, a small phone), every size shrinks with the screen's scale
  *                 (`--fit`, ./useFitScale) down to the game's floors (../../css/fit.css). A game
  *                 whose rounds show no season passes `season` null: no tint, no icon. The words
- *                 and icons are the game's; the frame holds only their places. A game whose web
- *                 fonts load late passes `fit={{ afterFonts: true }}` (v0.16.0) to fit again
- *                 once they have loaded. With `opensAt` (v0.24.0) the card counts down itself on the
+ *                 and icons are the game's; the frame holds only their places. Web fonts that load late
+ *                 fit it again (always since v0.67.0; `game` and `fit` props are gone). With `opensAt` (v0.24.0) the card counts down itself on the
  *                 server's clock (./useCountdown).
  * Source:         seasonal-mini-games apps/web/src/round/RoundIntro.tsx and roundIntro.css at
  *                 866df03 (its season names, specials and facts stay in the game). Built on
@@ -36,7 +35,7 @@ function Countdown(p) {
 export function StartCard(p) {
     const headingId = useId();
     // `self` stays false as before; only the game's options are added (T404, T423).
-    const fit = useFitScale(p.game, p.signature, false, p.fit);
+    const fit = useFitScale(p.signature, false);
     // Where even the smallest scale does not fit, the card scrolls and the keyboard reaches it.
     useScrollTabStop(fit);
     const facts = p.facts ?? [];

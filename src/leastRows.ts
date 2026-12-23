@@ -8,7 +8,7 @@
  *                 part itself), those lines as they are (cards side by side are one line; a line of two
  *                 lines of text is as high as it is; heading rows count with what they head, not as lines)
  *                 and, where the box goes on past them (more rows, or a line, a note, a team line: v0.66.5), the "More below" strip. Measured from the rows, without what
- *                 ./wholeRowsRoom gave them. The fit reads it as any least height. It measures again after
+ *                 the fold set (./foldRoom). The fit reads it as any least height. It measures again after
  *                 a resize, new content and a fit, in the next frame, and puts the part's own `min-height`
  *                 back when stopped. Fewer rows give the height of those there are. It also writes what
  *                 the first line alone takes, which a screen over at its fit floor gives way to
@@ -22,7 +22,7 @@
  *                 v0.66.7). Where a panel above the part cuts for good and its slot is smaller than the least
  *                 (Mind Games' round log, 99 px in 23 px), the part's `min-height` takes the slot instead,
  *                 so the box is as high as its room and shows its strip (v0.66.11, K207).
- * Depends on:     ./fitClip, ./fitScroll, ./leastPin, ./refit, ./wholeRowsRoom
+ * Depends on:     ./fitClip, ./fitScroll, ./foldRoom, ./leastPin, ./refit
  * Used by:        ./react/useLeastRows, ./react/ScrollBox
  * Source:         Seasonal Cases packages/ui/src/pending/useLeastRows.ts and Mini Games
  *                 packages/ui/src/useRowsFloor.ts (2026-12-17), one kit part for both.
@@ -31,7 +31,7 @@ import { clippedBy } from './fitClip.js';
 import { GIVEN, LEAST, LEAST_ASK, LEAST_FIRST } from './fitScroll.js';
 import { withCopyHidden, type Pin } from './leastPin.js';
 import { afterFit, DRAW_EVENT } from './refit.js';
-import { liftRoom } from './wholeRowsRoom.js';
+import { liftRoom } from './foldRoom.js';
 
 const ROWS = '[data-sk-row], li, tbody tr, [role="row"]';
 

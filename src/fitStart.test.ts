@@ -12,9 +12,9 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { FIT_FLOORS, settle } from './fit.js';
+import { FLOORS, settle } from './fit.js';
 
-const { scale: FLOOR, ceiling: CEILING } = FIT_FLOORS['mini-games'];
+const { scale: FLOOR, ceiling: CEILING } = FLOORS;
 
 afterEach(() => {
   vi.restoreAllMocks();

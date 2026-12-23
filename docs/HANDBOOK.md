@@ -1,42 +1,41 @@
 # Handbook: how we build a Seasonal game
 
-One place for every new game, and for every game that changes. Each rule names where it is
-enforced: a CI job (`.github/workflows/ci.yml`), a lint rule (`eslint.config.js`), a test, a
-git hook (`lefthook.yml`) or a working rule (`CLAUDE.md`). A rule enforced only by a working rule
-is checked in review (`docs/code-review-checklist.md`). This handbook says how to build a game;
-how a game is embedded in the website is the website's own docs, linked in the last section.
+The one shared rule page for every Seasonal project: the kit, the games and the website (owner decision of
+2026-12-22, K208). Only rules that apply to all projects and make sense are here. Each project's own
+`CLAUDE.md` holds a pointer to this page and only its truly own rules. Each rule names where it is
+enforced: a CI job (`.github/workflows/ci.yml`), a lint rule (`eslint.config.js`), a test, a git hook
+(`lefthook.yml`) or a working rule (`CLAUDE.md`). A rule enforced only by a working rule is checked in review
+(`docs/code-review-checklist.md`). How a game is embedded in the website is the website's own docs, linked in
+the last section.
 
-**Keeping it current.** Every kit release updates this handbook in the same PR where its parts or
-rules change (K51, [RELEASING.md](RELEASING.md) step 1). **Every rule names its check.** Where
-a test makes no sense, the row says why and that review checks it (K52).
+**Keeping it current.** Every kit release updates this handbook in the same PR where its parts or rules
+change (K51, [RELEASING.md](RELEASING.md) step 1). Every rule names its check; where a test makes no sense,
+the row says why and that review checks it (K52).
+
+Tool manuals are not rules and live in [tools/](tools/): [sk-play](tools/sk-play.md) (the played match),
+[sk-compare](tools/sk-compare.md) (before/after images), [the sweep in parts](tools/sweep.md) and
+[a game with phases in real time](tools/phased-games.md).
 
 ## Working principles (K169)
 
-Five principles that every game, the kit and the website follow, on every topic (owner decision
-of 2026-12-10). On 2026-12-08/09 each game solved the same need (fitting every window) on its
-own, every own solution broke at another size, and fixes were piled on symptoms: it cost days.
+The principles that every game, the kit and the website follow, on every topic (owner decision of
+2026-12-10; the five of K169 are four rules since K208, the goal in numbers being part of the first). On 2026-12-08/09 each game solved the same need (fitting every window) on its own, every own
+solution broke at another size, and fixes were piled on symptoms: it cost days.
 
-1. **One solution for everyone.** A need that more than one project has is solved once, in the
-   kit (or in the website, for the website's own things). No project builds its own workaround;
-   a missing piece is reported as a "Kit finding", not built.
-2. **The goal in numbers first.** A recurring topic first gets a measurable target the owner
-   sets (for example: text at least 14 px; the docked strip 100 to 190 px; fits from 1024 x 600
-   up). Then it is built, and everyone measures against the same target.
-3. **Compute and look** (amended 2026-12-12, K171). A solution holds by construction: numbers
-   say whether a rule holds. The kit proves it once, with seeded samples and the hard cases; a
-   project checks that it uses the solution. A person looking at the full-size picture says
-   whether it makes sense, and a green measurement never replaces that look ("A played match
-   proves it" below). Ever longer scans of cases are not a fix.
-4. **Cause before fix.** A finding is traced to its cause before anything changes; the same
-   symptom is not patched in several places.
-5. **Done means frozen.** When the target is met and the owner has seen it, the topic is frozen:
-   new wishes are collected, and only a defect is fixed ("The working routine for faults", K182).
+1. **One solution for everyone, and the goal in numbers first.** A need that more than one project has is
+   solved once, in the kit (or in the website, for the website's own things). No project builds its own
+   workaround; a missing piece is reported as a "Kit finding", not built. A recurring topic first gets a
+   number the owner sets (text at least 14 px; the docked strip 100 to 190 px; fits from 1024 x 600 up);
+   everyone measures against it.
+2. **Compute and look** (K171). Numbers say whether a rule holds; the kit proves it once, with seeded samples
+   and the hard cases, and a project checks that it uses the solution. A person looking at the full-size
+   picture says whether it makes sense; a green measurement never replaces that look.
+3. **Cause before fix.** A finding is traced to its cause before anything changes; the same symptom is not
+   patched in several places ("The working routine for faults").
+4. **Done means frozen.** When the target is met and the owner has seen it, the topic is frozen: new wishes
+   are collected, and only a defect is fixed.
 
-The first application is the fit: no game-own size rule ([K155](DECISIONS.md)), the check sheet
-([K156](DECISIONS.md), [HOW-TO-CHECK.md](HOW-TO-CHECK.md)) and the fit's guarantee
-([K168](DECISIONS.md), "A screen meant to fit" below). Enforced by review
-(`docs/code-review-checklist.md`) and by the working rule in `CLAUDE.md`; a test cannot say
-whether a need was solved twice.
+Enforced by review (`docs/code-review-checklist.md`); a test cannot say whether a need was solved twice.
 
 ### A player's name (K177)
 
@@ -53,27 +52,27 @@ Every rule that lets a part shrink or grow (a fit, a floor, a strip, a dock, a c
 states the point where it stops: big enough to read as itself, or not shown. A rule without a
 stop point is a defect of the rule. A game states it for each of its own parts; the kit's rules:
 
-| Part                                                      | Shrinks or grows             | Stops at                                                                                                  |
-| --------------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Screen fit (`--fit`, `src/fit.ts`)                        | down and up                  | 0.6 to 1.5; at 0.6 and still over, the screen scrolls as a whole (K168)                                   |
-| Scaled text (`--sk-fit-font-size-*`, `css/fit.css`)       | with the fit                 | never under 14 px (display 24 px), never past the next larger size                                        |
-| Rows, badges, targets (`css/fit.css`)                     | floors                       | rows 22 px, badges 14 px, touch targets 44 px (24 px in a dense list)                                     |
-| Game bar, phase strip, app header (`--sk-bar-scale`)      | up only                      | 1 to 1.5                                                                                                  |
-| App header's steps and items (`useHeaderFold`)            | give way                     | step badges: all, the first, none (still read out), then the Menu; the brand never under its longest word |
-| Phone game bar and back link (`css/bar.css`, `shell.css`) | words give way               | the words are not shown (still read out); the buttons stay 44 px                                          |
-| Phase strip's parts (`css/bar.css`)                       | wrap                         | a part never under its own words; a second row                                                            |
-| Docked chat strip (`--sk-dock-strip-height`, K159)        | a game's choice              | 100 to 190 px                                                                                             |
-| Call slot (`src/callSlot.ts`)                             | fixed forms                  | 338 x 190, 267 x 100, a 48 px column or bar, 16:9 on a phone; hidden without a call                       |
-| Phone's open chat on a short window (`css/dock.css`)      | shrinks                      | its head, a gap and one line of a message                                                                 |
-| "More below" (`css/scroll-box.css`, K170)                 | strip 1.375rem               | the words whole in the strip, or not drawn (bottom edge out of view, or no anchor positioning)            |
-| Whole rows in a list box (`src/wholeRows.ts`, K173)       | the view ends at a whole row | at least one whole row; if not one fits, nothing is cut and the box scrolls                               |
-| Result's placings and reveal (K138)                       | the reveal gives way first   | header and 3 rows whole; the reveal at least 4rem; then the result scrolls                                |
-| Result headline (`css/frames.css`)                        | shrinks with the fit         | 14 px; always whole, as many lines as its words take                                                      |
-| Start card (`css/frames-start.css`)                       | with the fit and the window  | icon at least 2.5rem, title at least 16 px                                                                |
-| A box that scrolls (`css/scroll-box.css`)                 | the game's layout            | one row and its "More below" strip (44 px), where the box has no `min-height` of its own (or 0)           |
-| Glossy ball (`css/ball.css`)                              | with the fit                 | 1.5rem (24 px), the phone's small ball                                                                    |
-| Phone's open chat on a tall window (`css/dock.css`)       | shrinks above a keyboard     | its head, a gap and one line of a message                                                                 |
-| Closed chat bar's newest line (`css/dock.css`)            | ellipsis                     | 6em, or 60 % of the bar where that is less                                                                |
+| Part                                                             | Shrinks or grows            | Stops at                                                                                                               |
+| ---------------------------------------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Screen fit (`--fit`, `src/fit.ts`)                               | down and up                 | 0.6 to 1.5; at 0.6 and still over, the screen scrolls as a whole (K168)                                                |
+| Scaled text (`--sk-fit-font-size-*`, `css/fit.css`)              | with the fit                | never under 14 px (display 24 px), never past the next larger size                                                     |
+| Rows, badges, targets (`css/fit.css`)                            | floors                      | rows 22 px, badges 14 px, touch targets 44 px (24 px in a dense list)                                                  |
+| Game bar, phase strip, app header (`--sk-bar-scale`)             | up only                     | 1 to 1.5                                                                                                               |
+| App header's steps and items (`useHeaderFold`)                   | give way                    | step badges: all, the first, none (still read out), then the Menu; the brand never under its longest word              |
+| Phone game bar and back link (`css/bar.css`, `shell.css`)        | words give way              | the words are not shown (still read out); the buttons stay 44 px                                                       |
+| Phase strip's parts (`css/bar.css`)                              | wrap                        | a part never under its own words; a second row                                                                         |
+| Docked chat strip (`--sk-dock-strip-height`, K159)               | a game's choice             | 100 to 190 px                                                                                                          |
+| Call slot (`src/callSlot.ts`)                                    | fixed forms                 | 338 x 190, 267 x 100, a 48 px column or bar, 16:9 on a phone; hidden without a call                                    |
+| Phone's open chat on a short window (`css/dock.css`)             | shrinks                     | its head, a gap and one line of a message                                                                              |
+| "More below" (`css/scroll-box.css`, K170, overlay since v0.67.0) | drawn over the box's edge   | the words whole on their fade over the last 1.375rem, or not drawn (bottom edge out of view, or no anchor positioning) |
+| A list box (`src/leastRows.ts`, K213)                            | rows past the least rows    | the least rows (a result's three placings) always whole; below them whatever fits, a half row under the sign allowed   |
+| Result's placings and reveal (K138)                              | the reveal gives way first  | header and 3 rows whole; the reveal at least 4rem; then the result scrolls                                             |
+| Result headline (`css/frames.css`)                               | shrinks with the fit        | 14 px; always whole, as many lines as its words take                                                                   |
+| Start card (`css/frames-start.css`)                              | with the fit and the window | icon at least 2.5rem, title at least 16 px                                                                             |
+| A box that scrolls (`css/scroll-box.css`)                        | the game's layout           | one row and its "More below" strip (44 px), where the box has no `min-height` of its own (or 0)                        |
+| Glossy ball (`css/ball.css`)                                     | with the fit                | 1.5rem (24 px), the phone's small ball                                                                                 |
+| Phone's open chat on a tall window (`css/dock.css`)              | shrinks above a keyboard    | its head, a gap and one line of a message                                                                              |
+| Closed chat bar's newest line (`css/dock.css`)                   | ellipsis                    | 6em, or 60 % of the bar where that is less                                                                             |
 
 The figure's size is the game's own number, so the game states its stop.
 
@@ -114,45 +113,47 @@ later pins are in **Seasonal Mini Games** (`0bed072`).
 | The settings of step 1 are on GitHub.              | The repository's settings, read back in [RELEASING.md](RELEASING.md); review: a test cannot read them from the repository's files                         |
 | The skeleton's files of step 2 are the template's. | The first PR's CI (`verify`, `osv-scanner`, `gitleaks`, `docs`, `analyze` in the kit; the template's `ci.yml` in a game); review for which file is needed |
 
-**The stack as the games' repositories record it** (the pin is in the file named; the games
-differ in patch versions, and where they do the later pin is Mini Games', and the kit's own where it
-is later still is named; nothing is decided here):
-
-| Part             | Choice                                                                                                                                                                    | Pinned in                                                                                      |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Language         | TypeScript 5.9.3, ES modules                                                                                                                                              | root `package.json` (`typescript`, `"type": "module"`), `tsconfig.base.json`                   |
-| UI               | React 19.3.1 and react-dom, built with Vite (8.3.4 Cases and Bingo; 8.3.8 Mini Games; 8.4.0 the kit)                                                                      | `apps/web/package.json`                                                                        |
-| Server           | Fastify (5.12.7; Mini Games 5.12.8), Socket.IO 4.8.4, zod 4.6.7                                                                                                           | `apps/server/package.json`                                                                     |
-| Database         | PostgreSQL 17 (image by digest) with `pg` 8.23.1 in Bingo and Mini Games; Cases still installs a local PostgreSQL role or takes a database URL, and moves to Docker (K76) | `ops/compose.yml` (Bingo, Mini Games); `deploy/install.sh` (Cases); `apps/server/package.json` |
-| Package manager  | pnpm 12.14.0 (Bingo, Cases, Seasonal Party); 12.21.0 (Mini Games); 12.23.0 (the kit)                                                                                      | `packageManager` in the root `package.json`                                                    |
-| Node             | 22 (`engines.node` `>=22`); `.nvmrc` `22` (Bingo, Cases), `v22.23.5` (Mini Games); image `node:22-alpine` by digest                                                       | `package.json`, `.nvmrc`, `Dockerfile` (Mini Games)                                            |
-| Tests and checks | Vitest 5.0.5 (Mini Games 5.1.1), Playwright 1.64.1 (1.65.1), ESLint 10.13.0 (10.15.0), Prettier 3.9.10 (3.10.1), lefthook 2.2.2 (the kit: Vitest 5.1.2, lefthook 2.2.4)   | root `package.json` devDependencies                                                            |
-
-The website is a different stack (JavaScript on Node `v26.13.1`, npm), pinned in its
+**The stack** is pinned in the games' own files, never copied here (it changes with every Renovate PR):
+TypeScript and ES modules (root `package.json`, `tsconfig.base.json`); React and Vite (`apps/web/package.json`);
+Fastify, Socket.IO and zod (`apps/server/package.json`); PostgreSQL 17 by image digest (`ops/compose.yml`);
+pnpm (`packageManager`); Node 22 (`engines.node`, `.nvmrc`, the image); Vitest, Playwright, ESLint, Prettier
+and lefthook (root `devDependencies`). The website is a different stack (JavaScript, npm), pinned in its own
 `package.json`; a game does not copy it.
 
 ## How we work
 
-| Rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Enforced by                                                                                                       |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| The owner decides. A decision is written down as a dated fact, never as a quote, in the repository's `docs/DECISIONS.md`, in the commit of the work it governs.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | CLAUDE.md "Source of truth"                                                                                       |
-| Planning happens in the Seasonal Entertainment planning chat. It writes one English task block per session; the session does that task and no other.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | DECISIONS K25; CLAUDE.md                                                                                          |
-| Every game speaks English to its players (decided 2026-11-24, K53).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | review: no test can tell a language; the game's e2e reads its own texts                                           |
-| Every game is licensed AGPL-3.0-or-later (decided 2026-11-24, K54): a `LICENSE` file with the AGPL's text and `"license": "AGPL-3.0-or-later"` in `package.json`. The Luxora Grotesk font is the one exception, shipped under the owner's approval (K8).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | review; the kit has no test for another repository's licence (none found)                                         |
-| Everything in a repository is English: code, comments, commit messages, docs.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | CLAUDE.md "Language"                                                                                              |
-| Every game has a one-command install and an operator guide (decided 2026-11-26, K86). **`ops/install.sh`:** one command installs the game on Ubuntu 24.04, in Docker, standalone or inside the website; it asks only what it cannot find itself (the operator's contact address through the kit's `sk_operator_email`), can be re-run and keeps earlier answers, and ends with a check through the game's `/readyz` (and through the website in website mode). The kit's ops parts (backup, route file, operator address) are used, not copied. **`docs/operator-guide.md`:** written for an owner who is not technical, works from a Windows PC and copies commands exactly. Sections, in this order: what to prepare; install standalone; install inside the website; update; backup, restore and the drill; uninstall; when something fails. Every command in a box exactly as typed; `<...>` for the owner's own value. The worked example is Mini Games' [operator guide](https://github.com/weudlll-cyber/seasonal-mini-games/blob/ae8fe40/docs/operator-guide.md) (linked, not copied; it has no uninstall section there). | review; the "Before production" rehearsal follows the guide word for word                                         |
-| CI runs on push only for `master` (after a merge) and on `pull_request` against `master`; a work branch has a draft PR from its first push, so each push is checked exactly once. Schedules and `workflow_dispatch` stay allowed (K80).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | review                                                                                                            |
-| `master` is protected. Work happens on a branch and goes in through a PR; a PR merges only when every required check is green and the owner has approved, as a merge commit.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | branch protection (K13, K19); the repository's settings (K24, RELEASING)                                          |
-| Push always: every commit is pushed, so nothing lives only on one PC.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | CLAUDE.md; the night's morning sheet                                                                              |
-| After a merge the branch is deleted on origin and locally; only `master` (and, during a night, its sheet branch) stays on origin.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `delete_branch_on_merge` (K24); CLAUDE.md "Git"                                                                   |
-| After a merge, CI on the merge commit is checked (`gh run list --branch master`) before the next merge and before the report; if it is red, master is fixed first, on a new branch.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | RELEASING step 6 (the kit); Bingo's CLAUDE.md "Testing" and "Git"; review: what a session checks cannot be tested |
-| How a session checks its work, and what it reports: [How we check](#how-we-check) (K82, K110).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | see there                                                                                                         |
-| The report names, per file, the lines before and after, what was removed, what was reused and what was noticed but left alone, the coverage and the CI results (Bingo's also names what was extracted).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | CLAUDE.md "Before reporting"; Bingo's CLAUDE.md "Before reporting"; review: a report is read, not run             |
-| Never force-push, never reset published history, never amend a pushed commit.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | branch protection; CLAUDE.md "Git"                                                                                |
-| A night runs as a chain of pieces: after each piece commit, push and update the night's morning sheet (`docs/NIGHT-<date>.md`: done, running, open, the owner's word, the SHAs, where to resume).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | the night's task block; CLAUDE.md                                                                                 |
-| Screenshots are never committed and never pile up: each run deletes the last run's first.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `.gitignore`; the showcase's global setup (K16)                                                                   |
-| One command at a time; no chains with `&&`, `;` or `\|` unless one tool needs the pipe.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | CLAUDE.md "Git"                                                                                                   |
-| The other repositories are read-only from a session: read with `git fetch` and `git show origin/<branch>:<path>`; something that looks wrong there is reported, not changed.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | CLAUDE.md "Source of truth"                                                                                       |
+- **The owner decides.** A decision is written down as a dated fact, never as a quote, in the repository's
+  `docs/DECISIONS.md`, in the commit of the work it governs; settled ones move to `docs/archive/` (K215).
+  One DECISIONS file per repository.
+- **Language.** Everything in a repository is English: code, comments, commit messages, docs. Every game
+  speaks English to its players (K53). Review only.
+- **Licence.** Every game is AGPL-3.0-or-later (K54): a `LICENSE` file and `"license"` in `package.json`.
+  The Luxora Grotesk font is the one exception, shipped under the owner's approval (K8). Review only.
+- **Branches and merges** (K211). `master` is protected: changes come by pull request, as a merge commit,
+  when every required check is green and the owner has approved (branch protection, K13, K19; settings in
+  [RELEASING.md](RELEASING.md)). All working states are merged to `master` now and regularly: a branch lives
+  as long as one task, is merged when the task is finished and checked, and is deleted on origin and locally
+  after the merge (`delete_branch_on_merge`, K24). The server changes only when the owner runs his update; he
+  tests `master`. Every commit is pushed.
+- **CI** runs on push only for `master` and on `pull_request` against `master`; a work branch has a draft PR
+  from its first push, so each push is checked once. Schedules and `workflow_dispatch` stay allowed (K80;
+  `ci.yml`, `tests/workflows.test.ts`).
+- **After a merge**, CI on the merge commit is checked (`gh run list --branch master`) before the next merge
+  and before the report; if it is red, `master` is fixed first, on a new branch (RELEASING step 6).
+- **Never** force-push, reset published history or amend a pushed commit (branch protection; the command
+  guard in the kit's `CLAUDE.md`).
+- **Other repositories are read-only** from a session: read with `git fetch` and `git show origin/<branch>:<path>`;
+  something that looks wrong there is reported, not changed.
+- **Screenshots** are never committed and never pile up: each run deletes the last run's first (`.gitignore`;
+  the showcase's global setup, K16).
+- **Install and operator guide** (K86): see "Before production".
+- **Backups** on the owner's PC follow one standard (K133): [OPERATIONS.md](OPERATIONS.md#backups-on-the-owners-pc-since-v0450-k133).
+- **Reports are short** (K150): the commits, the CI run and its result, what was checked, the open questions;
+  what was removed, reused and noticed but left alone, one short list each; a per-file line table only for
+  files that grew by more than 30 lines or crossed 300.
+- **Commands.** One command per tool call where the project's command guard says so; read-only commands
+  (git status, log, diff, show, grep, ls, cat, rg, wc and similar) may be chained, anything that changes
+  state stays one command (K214).
 
 ## The working routine for faults (K182)
 
@@ -161,19 +162,20 @@ Owner decision of 2026-12-14, for the kit and every game.
 - A fault found during the work is fixed right away, not reported. A report comes only when no known
   fault is left. A cosmetic fault is a fault and is fixed too.
 - When a fault appears, first check whether the last change caused it. If so, that change is reworked
-  so that the old fault stays fixed and the new one is gone. Never a patch on top.
+  so that the old fault stays fixed and the new one is gone. Never a patch on top (K175: a repair must not
+  create a new fault; a NEW finding of a played match is traced to its commit and line).
 - Before a spot is repaired, its git history is read. A spot repaired more than once is reworked at
   its cause.
-- After each change, a small test of exactly what changed: the unit tests of the touched files, and
-  the changed part on one screen at the three windows. One larger test comes at the end, only when
-  every small test passes. No played matches and no long runs for it.
+- After each change, a small test of exactly what changed ("How we check"). One larger test comes at the
+  end, only when every small test passes.
 - A matter for the owner (a change of how screens look at rest, or whether something is meant) does
   not stop the work: that item stays as it is, everything else is finished, and the report ends with
   it as a question, with its picture and a proposal.
 - The kit has no solution for a single game. Every fix is general, so the fault is gone in every game
   that uses the part. Where a game uses a kit part wrongly, that goes on the game's list in the
   report, not into kit code.
-- The owner's windows are 1280x630@1.5, 1279x663@1.5 and 390x844.
+- The owner's windows are 1280x630@1.5, 1279x663@1.5 and 390x844. Every other rule names these three
+  and no others.
 
 Checked by review; a test cannot say in which order a session worked.
 
@@ -181,79 +183,87 @@ Checked by review; a test cannot say in which order a session worked.
 
 Owner decision of 2026-12-15, for the kit and every game.
 
-- **Nightly runs always check the current state.** Every nightly workflow (the browser suite in every
-  browser the project supports, the played match, the layout sweep, the security and quality jobs) runs
-  on `master` with the kit version `master` uses. When the kit version changes, a workflow that names a
-  kit version (`uses: weudlll-cyber/seasonal-kit/.github/workflows/<name>.yml@<tag>`) moves to it in the
-  same change; Renovate keeps such pins current as well (`renovate.json`, its regex manager), so none
-  falls behind again.
-- **Every order starts with the last nightly runs.** Before any other work, the results of the last
-  night's scheduled workflows are read (`gh run list --event schedule`, per workflow). Anything red, and
-  every finding a nightly run lists, goes on the order's fault list and is fixed under the routine above,
-  not reported apart. A run that could not run at all (install, timeout, runner) is an obstacle and is
-  removed.
-- The kit's own nightly runs: CI's schedule (the season check and every job), the sweep and the fit's
-  guarantee, the static and knip checks, the Firefox and WebKit showcase (`browsers.yml`), CodeQL weekly.
-  The kit has no game, so no played match; its Chromium showcase is a check of every pull request.
+- **Nightly runs always check the current state.** Every nightly workflow runs on `master` with the kit
+  version `master` uses. When the kit version changes, a workflow that names a kit version
+  (`uses: weudlll-cyber/seasonal-kit/.github/workflows/<name>.yml@<tag>`) moves to it in the same change;
+  Renovate keeps such pins current as well (`renovate.json`, its regex manager).
+- **Every order starts with the last nightly runs** (`gh run list --event schedule`, per workflow).
+  Anything red, and every finding a nightly run lists, goes on the order's fault list and is fixed under
+  the routine above, not reported apart. A run that could not run at all (install, timeout, runner) is an
+  obstacle and is removed.
 
-Checked by `tests/renovate.test.ts` (the pins) and by review (the order of work).
+Checked by `tests/renovate.test.ts` (the pins) and by review (the order of work). What runs nightly is
+"Check tiers", tier 3.
 
 ### Checking a release in the real games (K201)
 
-Owner decision of 2026-12-18, applied from v0.66.5.
+Owner decision of 2026-12-18, applied from v0.66.5; the owner's windows are the three above.
 
-- **Reproduce first.** A finding is fixed only after the kit has seen it in that exact state (screen, mode,
-  player count, window) in a scratch clone of that repository on its current working branch. If it cannot be
-  reproduced, the exact state is asked for in the questions at the end of the report; "nothing to do" is never
-  concluded from a different setup.
-- **The final check is in the real users.** After the kit's own small tests, Bingo, Mini Games, Cases and the
-  website are cloned into scratch folders on their current working branches, the new kit build is put in, and
-  their review pictures are made for the screens that use a changed kit part, at the owner's three windows
-  only (1280 x 630 and 1279 x 663 at 1.5, 390 x 844). A shared part is checked in every repository that uses
-  it (found by search, not remembered); a repository that uses none has no picture, and DELIVERY says so.
-  Every picture is looked at full size. No played match, no long run, no other size or browser.
-- **A table of fit scales, and every drop explained (v0.66.11).** The final check compares the fit scale of
-  every screen it makes (`measures.json`) with the previous release's and with the one before it, in one
-  table: screen x window x kit. A scale that is lower than the previous release's is a fault to fix or to explain
-  with the used height against the room; it is never passed over because the pictures look whole. A scale can
-  differ between two runs of the same kit (a game's tie order or content changes the least height of a list:
-  Mini Games' Seasonal Target standings gave 0.76 and 0.60 on one build), so a difference is run again at least
-  three times on both builds before it is attributed to the change. A single run per screen is no comparison
-  (the v0.66.9 and v0.66.10 checks saw a changed standings panel once and did not repeat it).
-- **Nothing is written to those repositories.** Scratch clones only, on the kit's own ports and folders, no
-  `.env`, no development database (a scratch PostgreSQL in Docker on a free port, or the game's own
-  in-memory test server). A game's own fault goes into the report as a note for that game; a fault of the
-  kit is fixed before the release.
-- **DELIVERY states it per repository**: "checked in <repository> at <branch> <commit>: screens …, no fault",
-  or the note for that game. The games adopt on that statement without a test of their own. When the scratch
-  clones are done, they and their pictures are deleted.
+Before a release that changes a screen, the kit checks it in Bingo, Mini Games, Cases and the website.
+
+1. **Reproduce first.** A reported fault is fixed only after the kit saw it in that exact state (screen,
+   mode, players, window) in a scratch clone on the game's current working branch. If it cannot be
+   reproduced, ask for the state; never conclude "nothing to do" from another one.
+2. **Pictures.** Put the new kit build into the scratch clones and make the review pictures for each
+   screen that uses a changed kit part, at the three windows only. Open every picture at full size. A shared
+   part is checked in every repository that uses it (found by search); a repository that uses none has no
+   picture, and DELIVERY says so.
+3. **A table of fit scales** per screen, window and kit version (K207, `measures.json`). A scale lower than
+   the last release's is a fault to fix or to explain with the height used against the room. A scale can
+   differ between runs of the same kit (a game's tie order changes a list's least height), so a differing
+   screen is repeated at least three times on both builds before the change is blamed.
+4. **Write nothing into the games:** scratch clones only, no `.env`, no development database (a scratch
+   PostgreSQL in Docker on a free port, or the game's own in-memory server). No played match, no long run.
+5. **A fault of the kit is fixed before the release;** a fault of a game goes into DELIVERY as a note.
+6. **DELIVERY says per repository:** "checked in <repo> at <branch> <commit>: screens …, no fault". Then
+   clones and pictures are deleted. A game adopts on that statement; when its task opens a working branch,
+   it names it in its HOW-TO-CHECK in the first commit and sets `master` again in the last.
 
 Checked by review; a test cannot say what was cloned.
 
 ## How we check
 
-The one place for the working rule (owner decisions of 2026-11-06, 2026-11-23, 2026-11-25 (K82)
-and 2026-11-27 (K110); every Seasonal project). Which events start CI is K80, in the table above.
-A game takes this section into its own `CLAUDE.md` with its next kit move.
+The one working rule for checking, for every Seasonal project (owner decisions of 2026-11-06, 2026-11-23,
+2026-11-25 (K82), 2026-12-14 (K182) and 2026-12-22 (K212)). A game copies nothing of it: its `CLAUDE.md`
+points here. Check what you changed, look at it, and do not repeat a check on an unchanged tree. "Done" for a
+piece means built, pushed and quick-checked.
 
-**Why it is written down.** Until 2026-11-25 there was no shared rule: a task asking for "each
-piece with its own check" was read as a full check after every piece, and "the full checks run only
-on GitHub" does not mean waiting for GitHub after each push. Without an explicit rule a session
-checks too much. **"Done" for a piece means built, pushed and quick-checked.**
+1. Read `docs/HOW-TO-CHECK.md` (the repository's sheet of commands, K156) before the first check. What you had
+   to search or guess goes into it in the same commit; a sheet that does not answer is a defect of the sheet.
+2. A fault found is fixed at once, a cosmetic one too. If your last change caused it, rework that change;
+   never a patch on top. A spot repaired before is reworked at its cause.
+3. After each change: unit tests of the touched files (dot reporter), lint, typecheck, and the changed part
+   on one screen. A browser spec only if the change touches what it checks: one spec, one browser.
+4. Before a task's first push, and after a red security job: `pnpm audit --audit-level high` (`npm audit
+--audit-level=high` in an npm project), development dependencies included; what it reports is fixed in the
+   same push (K132). It is not a hook.
+5. The draft PR exists from the first push and CI runs the full checks there. Do not wait for CI between
+   pieces; look once at the end and before a merge, with one blocking command (`gh pr checks <n> --watch`).
+   Never re-run a check on an unchanged tree. A flaky test is fixed at its cause the first time it flakes.
+6. Once, at the end, when every small check passes: the screens you changed at 1280x630@1.5, 1279x663@1.5 and
+   390x844, every picture opened at full size by the author. A played match only where the change can have
+   altered what the match shows (K212, below); no sweep, no other sizes or browsers: the nightly runs do those.
+7. Start every task with the last nightly runs (`gh run list --event schedule`). Red runs and their findings
+   go on the fault list.
+8. Merge when CI is green and no known fault is left at the three windows. Then check CI on the merge commit.
+9. A fault in the kit is reported with screen, window, branch and commit; build nothing around it.
+10. Long logs (an install, a delivery proof, CI job logs) go to a git-ignored folder (`logs/`) and only the
+    failing part is read.
 
 ### Under the website's policy (since v0.64.6, K192)
 
-The website answers with `style-src 'self'`: a style attribute, written in markup or by script, and a
-style element are refused. Kit code writes styles through the CSSOM (`el.style.setProperty`,
-`el.style.cssText`) or a constructed stylesheet, never `setAttribute('style', …)`. Every showcase and
-browser spec takes `test` from `showcase/csp.ts`: the built showcase and a spec's own page run under
-the policy, and a violation fails the test (`tests/inline-style.test.ts` keeps both).
+The website answers with `style-src 'self'`: a style attribute, written in markup or by script, and a style
+element are refused. Kit code writes styles through the CSSOM (`el.style.setProperty`, `el.style.cssText`) or a
+constructed stylesheet, never `setAttribute('style', …)`. Every showcase and browser spec takes `test` from
+`showcase/csp.ts`: the built showcase and a spec's own page run under the policy, and a violation fails the test
+(`tests/inline-style.test.ts` keeps both).
 
 ### The way games use it (since v0.65.0, K194)
 
 - A release's DELIVERY section starts with whether anything visible changes and which screens a game must look
-  at when adopting; "nothing visible" when so. Since v0.66.3 the file ships in the package
-  (`node_modules/@seasonal/kit/docs/DELIVERY.md`), so a game finds each release's steps beside the code it installed.
+  at when adopting ("nothing visible" when so). The file ships in the package
+  (`node_modules/@seasonal/kit/docs/DELIVERY.md`), so a game finds each release's steps beside the code it
+  installed.
 - The kit tests the way games use it: under `style-src 'self'`, in Firefox and WebKit, at a large root font,
   with a game's own content in kit parts.
 - Comparisons after a change use fixed, hardest test data. The nightly runs add one random case per game a
@@ -261,164 +271,16 @@ the policy, and a violation fails the test (`tests/inline-style.test.ts` keeps b
   hour.
 - A game that needs something the kit lacks reports it before building it.
 
-### A played match proves it (K171)
+### A played match (K171, amended K212)
 
-Owner decision of 2026-12-12, for the kit and every game. A change that can alter a screen is
-proven by **one played demo match that is watched all the way through and looked at**, not by
-measurements of single screens at chosen moments: a fixed moment is a sample and can miss a fault
-that appears later.
-
-- **The match.** Animations on (reduced motion only as a case of its own), lobby to final result,
-  in every role (player, player out, spectator, host), at 1280 x 630 at 150 %, 1279 x 663 at
-  150 % and 390 x 844, captured as the page really renders there.
-- **The demo match forces the hard cases** instead of hoping for them: every seat taken (about 30
-  players), the longest allowed names, the viewer's own row last so that it is pinned, a full
-  live feed.
-- **The probe follows the whole match:** every 5 seconds and at every change of phase. Every
-  finding comes with its match time and a picture.
-- **Pictures for the eye** at every change of phase and at the end of each phase (when lists are
-  fullest), plus a short frame sequence for anything that moves. Every picture is looked at at
-  full size by the author, then by the planner, before the owner tests.
-- **Only the last run's pictures are kept:** a new run deletes the earlier ones, on GitHub and on
-  the owner's disk. The full sweep runs only at night. (This replaces the rule of 2026-12-10 that
-  the 150 % windows run only nightly.)
-- A docs-only change, or one that cannot alter a screen, needs no match; the report says why.
-- **A repair must not create a new fault** (owner decision of 2026-12-13, K175). Every played-match run is
-  compared with the previous run of the same game and branch (sk-play does it). A NEW finding counts
-  as caused by a change since that run: the author names the commit and line and reworks that change
-  so that the old fault and the new one are both fixed, with no second patch on top. The report of
-  every run that can alter a screen carries the table, the causes of the NEW findings and the counts by
-  kind. The owner tests only a state whose last run has no NEW finding and no known fault at the
-  owner's windows.
-
-### The played match: sk-play (since v0.61.0, K172)
-
-The tool for the rule above. A game's own browser test calls `playMatch` (`@seasonal/kit/testing`)
-with a play script; sk-play opens every role in every window with animations on, follows the match
-and writes one picture page. It never fails for what one run shows; since v0.63.0 it compares the run
-with the previous one of the same branch and fails for a NEW finding.
-
-**What a game provides.**
-
-1. **A demo match on its test server** with the hard cases built in: every seat taken (about 30
-   players, the others as bots or scripted players), the longest allowed names, the viewer's own row
-   last so that it is pinned, a full live feed. Made-up names and data only (the repositories are
-   public, so are a run's pictures).
-2. **One button on its test server that starts that match**, so the owner watches a whole match on
-   their laptop and phone. The play script presses the same button.
-3. **The play script and its spec** (`e2e/play.spec.ts`), and the script `"play"` in
-   `package.json` that runs that spec alone under Playwright, whose `webServer` starts the test
-   server:
-
-```ts
-import { test } from '@playwright/test';
-import { playMatch, type PlayScript } from '@seasonal/kit/testing';
-
-const script: PlayScript = {
-  game: 'bingo',
-  // host, player, player out, spectator: `open` signs the role in and brings it to the lobby.
-  roles: [
-    {
-      name: 'host',
-      open: async (page) => {
-        await page.goto('/demo?as=host');
-      },
-    },
-  ],
-  // Lobby to final result, as `phase` names them; the last one ends the match.
-  phases: ['lobby', 'draw', 'final'],
-  start: async (pages) => {
-    await pages['host']?.getByTestId('start-demo').click();
-  },
-  phase: async (pages) => (await pages['host']?.getByTestId('phase').textContent()) ?? '',
-  // Exactly what the game's sweep declares: intendedTextSizes, intendedTargets, intendedMotion,
-  // overlaps. Left out, the game's own decided sizes are reported as findings.
-  declared: {},
-};
-
-test('the demo match', async ({ browser, baseURL }) => {
-  test.setTimeout(900_000);
-  await playMatch(browser, script, { context: { baseURL: baseURL ?? '' } });
-});
-```
-
-4. **`data-sk-motion`** on a part while it moves (a ball rolling, a drum turning, a reveal): sk-play
-   takes a short frame sequence when it appears. A motion under half a second may be missed, and on
-   a busy machine one of a few seconds.
-5. **The nightly call**, a workflow of its own:
-
-```yaml
-name: Played match
-on:
-  schedule:
-    - cron: '7 1 * * *' # its own minute, apart from the other games
-  workflow_dispatch:
-permissions:
-  contents: read
-jobs:
-  play:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.66.11
-    # with:
-    #   start: docker compose up -d db
-    #   env: |
-    #     SBR_REGISTRY=mirror.gcr.io/
-```
-
-The trailing slash in the example is for a game that writes the value straight in front of an image name
-(`${SBR_REGISTRY}node:…`, Bingo); a game that writes the slash itself sets `mirror.gcr.io`.
-
-`env` (since v0.64.6) gives the job the game's own variables, one `name=value` a line, for every step
-from the install on. A value is one line and is no secret (the input stands in the run's page). Names
-starting `SK_PLAY_`, `GITHUB_` or `RUNNER_`, and `PLAY` and `START`, are the workflow's and are
-refused with a warning.
-
-**What a run does.** The probe (the sweep's, without its wait for motion) runs before the start, at
-every change of phase and every 5 seconds. A finding taken while something moved (the game marks a
-moving part `data-sk-motion`, or an animation that ends was running) is of a class of its own, "while
-moving" (since v0.64.0), until it is seen at rest. Its
-checks run in slices with the page free between them, inside a check that goes through many elements
-too (since v0.63.0), so a pass does not stall the match it measures. It scrolls no list (since
-v0.63.0), so every picture is the page as the player sees it. A page or box scrollbar is noted. A finding is kept once per role, window, kind and place, with its match
-time and a full-size picture. Pictures are taken at every change of phase and at the end of each
-phase (the last one before the change, at most about a second earlier). The page lists the findings
-first, then the pictures by phase, role and window, and says what the probe cost: the longest
-unbroken slice of a pass (and over 50 ms in which check) and a whole pass. The findings at rest stand in a
-list of their own, those while moving in a second one. It and `summary.md` and `findings.json` are in `SK_PLAY_OUT`, else
-the game's own folder ("Ports and folders of a game" below); a new run deletes
-the previous one's pictures, and only a folder sk-play made or an empty one is touched.
-A game's own lines for `summary.md`, such as the night's random seed, go in the option `summaryLines` (since
-v0.65.1), not appended afterwards: a run with a new finding throws, and they are in the file all the same.
-
-```ts
-await playMatch(browser, script, { summaryLines: () => [`Random seed: ${seed}`] });
-```
-
-**The comparison** (since v0.63.0). The run's folder keeps each branch's last findings in `history/`. At
-the end of a run sk-play prints, and writes to `compare.md` (with `previous-findings.json` beside it),
-a NEW / GONE / STAYED table, each finding with its phase, role, window and match time, and the counts
-by kind (text size, overlap, cut, sign, other). The findings while moving have a second such table
-(since v0.64.0): they are neither dropped nor counted as findings at rest, and the owner decides on
-each NEW one (K181). Every finding while moving and every NEW one links its picture (`compare/`). With
-a NEW finding of either class `playMatch` then throws, so the game's test fails; the reports are
-written before that. Two findings are the same where the screen they name (or the phase), the role,
-the window, the kind and the element are the same: names and numbers are not compared, so a part that
-moved a few px STAYED, and in a list the place is the row's number, not the name a test id carries
-(since v0.64.0). Only what both runs watched is compared. A play script's spec that goes on after a failed match keeps the error's message.
-
-**The windows** (`PLAY_DAY`, `PLAY_NIGHT`):
-
-| Set                         | Windows                                                                                                                                         | Where                                        |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| day (`pnpm play`)           | 1280x630 and 1279x663 at 150 %, 390x844                                                                                                         | locally, after a change that alters a screen |
-| night (`SK_PLAY_SET=night`) | the day's; 1024x600 at 150 %, 1366x768, 1920x1080, 1920x950, 360x800, 320x568; a 24 px and a 32 px font at the owner's two windows (13 windows) | GitHub, in four parts, each its own match    |
-
-**What it costs on GitHub** (read 2026-12-12). The kit's and the games' repositories are **public**:
-standard runners are free and unlimited there (4 vCPU, 16 GB), so every game plays nightly. The
-pictures are artifacts kept one day: the kit's own proof run (two roles, two windows) was a 39 s job with 1.4 MB.
-A game's night is four such jobs, each the setup and one whole match: about 45 runner minutes with a match of ten
-minutes (an estimate), some 1,400 a month. (In a private repository on the Free plan, 2,000 Linux minutes
-and 500 MB a month, a nightly match of three games would not fit; then each game would take a night
-of its own.) No paid setting is used or needed.
+A played match is a demo match watched all the way through and looked at: lobby to final result, in every role,
+at the three windows, animations on. It is needed only where the change can have altered what the match shows
+(owner decision of 2026-12-22, K212, in line with K182 and K201); a docs-only change, or one that cannot alter
+a screen, needs none, and the report says why. Then it forces the hard cases (every seat taken, the longest
+names, the viewer's own row last), the probe follows the whole match, every picture is looked at at full size,
+and only the last run's pictures are kept. Every run is compared with the previous run of the same game and
+branch; a NEW finding is traced to its commit and reworked (K175). The tool, its commands, windows and cost
+are in [tools/sk-play.md](tools/sk-play.md).
 
 ### Ports and folders of a game (since v0.63.1, K178)
 
@@ -447,48 +309,42 @@ port and folder**, and there is no shared default:
 
 ### Check tiers (since v0.56.0, K150)
 
-The single source the games and the website follow for what runs where (owner decisions of
-2026-11-23, 2026-11-26 and 2026-12-06; the website runs the same since 2026-12-06,
-`seasonal-entertainment` `e6792a1`). A game copies the four tiers into its `CLAUDE.md` and wires its
-`ci.yml` as below; the sections after this one give the detail of the first two tiers.
+The single source for what runs where (owner decisions of 2026-11-23, 2026-11-26, 2026-12-06 and 2026-12-22;
+the website runs the same, `seasonal-entertainment` `e6792a1`).
 
-1. **Every change, locally:** lint and format check of the touched files; typecheck; the fast tests
-   of the touched packages with a quiet reporter (dot); a browser spec only when the change touches
-   what that spec checks (a UI text, test id, route, event wording), that one spec in one browser.
-   The dependency audit (`pnpm audit --audit-level high`, K132) before a task's first push and after
-   a red security job. A change that can alter a screen is also proven by the played demo match
-   above (K171). **Never a full local run** (`verify`, the whole browser suite, the showcase,
-   full coverage), unless a GitHub run is red and its log cannot explain why.
-2. **On GitHub, per pull request:** the full `verify`; the browser specs of what changed only (the
-   kit's own showcase stays on every pull request, K113); the container image build and scan only
-   when a Dockerfile, a compose file or a lockfile changed. A **docs-only change** (Markdown at the
-   root, `docs/**`, `reports/**`, `.github/**/*.md`; never Markdown the app reads at runtime, and in
-   the kit never a template or a doc a test reads) runs only a docs job with the format check of the
-   changed files and gitleaks; the other jobs report as skipped, which satisfies a required check.
-   The change detection **fails closed**: no base, a base it cannot fetch or a failed diff runs
-   every job. CodeQL runs as today. Both rules come from one reusable workflow,
-   `.github/workflows/changes.yml` (outputs `docs_only`, `image`, `files`; inputs `docs`,
-   `not-docs`, `image`, `base`), which the kit's own `ci.yml` uses.
-3. **Nightly:** the whole browser suite (K106), the image build and scan, knip
-   (`docs/templates/knip.yml`, report only, K151), the static analysis of `docs/templates/static.yml` (zizmor, actionlint, jscpd, Semgrep's default rules and dependency-cruiser with the game's `.dependency-cruiser.cjs`, each pinned, report only, never on a pull request, since v0.58.0, K165) and the tools that come later (mutation testing: Stryker was not run under 30 minutes on the kit, so it is not in the workflow, BACKLOG 142).
-4. **Before any production release:** everything, including the sweep (in parts, K145; the last
-   night's run of the release commit, since the full sweep runs only at night, K171), the
-   before/after images for the owner (`sk-compare`, K140) and ZAP (`scan.yml`).
+1. **On your PC, per change:** lint and format of the touched files, typecheck, fast tests of the touched
+   packages (dot reporter), and one browser spec in one browser only if it checks what changed. The audit of
+   "How we check" 4 before a task's first push. Never the full `verify`, the whole browser suite, the
+   showcase or full coverage, unless a red GitHub run cannot be explained by its log.
+2. **On GitHub, per pull request:** the full `verify` and the browser specs of what changed (the kit's own
+   showcase stays on every pull request, K113). The image build and scan run only when a Dockerfile, a compose
+   file or a lockfile changed. A **docs-only change** (Markdown at the root, `docs/**`, `reports/**`,
+   `.github/**/*.md`; never Markdown the app reads at runtime, and in the kit never a template or a doc a test
+   reads) runs only a docs job with the format check of the changed files and gitleaks; the other jobs report
+   as skipped, which satisfies a required check. The change detection **fails closed**: if it cannot tell,
+   every job runs. CI cancels a run that a newer push to the same work branch replaced (`ci.yml`
+   `concurrency`, not on `master`). Both rules come from the kit's `.github/workflows/changes.yml`
+   (outputs `docs_only`, `image`, `files`; inputs `docs`, `not-docs`, `image`, `base`).
+3. **Nightly on master:** a game's whole browser suite in every supported browser (K106), the image build and
+   scan, knip (`docs/templates/knip.yml`, K151), the static checks (`docs/templates/static.yml`: zizmor,
+   actionlint, jscpd, Semgrep, dependency-cruiser; report only, never on a pull request, K165) and the layout
+   sweep. The kit's own nightly: CI's schedule (the season check and every job), the sweep and the fit's
+   guarantee, the static and knip checks, the Firefox and WebKit showcase (`browsers.yml`), CodeQL weekly. The
+   kit has no game, so no played match there. Each runs with the kit version `master` uses.
+4. **Before any production release:** everything, including the last night's sweep of the release commit, the
+   before/after images ([tools/sk-compare.md](tools/sk-compare.md)) and ZAP (`scan.yml`).
 
-**Sabotage proofs** (break the behaviour once, see the test go red, restore) only for the tests that
-guard sign-in and sessions, 2FA and recovery, roles and rights, encryption, CSRF, Origin and proxy
-trust, deletion and personal data. Everywhere else a new test needs none; nightly mutation testing
-is to cover the rest (planned for the next release).
-
-**Reports are short:** the commits, the CI run and its result, what was checked locally, the open
-questions. A per-file line table only for files that grew by more than 30 lines or crossed 300.
+**Sabotage proofs** (break the behaviour once, see the test go red, restore) only for tests of sign-in and
+sessions, 2FA and recovery, roles and rights, encryption, CSRF/Origin/proxy trust, and deletion and personal
+data. Coverage stays at 95 % of lines, branches and functions. Mutation testing is not in use (Stryker was not
+run under 30 minutes, BACKLOG 142).
 
 **A game's `ci.yml`** calls the detection first and gates its jobs on it:
 
 ```yaml
 jobs:
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.66.11
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.67.0
     # with: not-docs: '^docs/rules/.*$'  # Markdown under docs/ that the app or a test reads
   verify: # and every other full job
     needs: changes
@@ -505,359 +361,60 @@ jobs:
 
 ### The check sheet (K156)
 
-Owner decision of 2026-12-09, for every Seasonal game and the kit: **every repository keeps
-`docs/HOW-TO-CHECK.md`**, because a run spent much of its time working out again how to run its checks
-(preview, sign-in as host or player, test rounds, one spec, the sweep, `sk-compare`, screenshots, waiting
-for CI) and met doc references to files that did not exist.
-
-- The sheet of a game has the played demo match (K171): the command, the button that starts the
-  match for the owner, the windows and roles, and where the last run's pictures are. It says that each
-  run is compared with the previous one of the same branch (K175): where `compare.md` is, that a NEW
-  finding fails the run and is traced to its commit and line and reworked, and that the owner tests
-  only a state with no NEW finding and no known fault at the owner's windows.
-- The sheet holds the exact, copyable command for every check and helper the repository uses, one per
-  line, no chaining, each with when to use it, what it touches (database, port), its rough duration,
-  where its output goes and how to read a failure.
-- A session reads the sheet before the first check of every task.
-- Whenever a check had to be searched, guessed or retried, the way that worked is written into the sheet
-  in the same commit.
-- A run that searches for something the sheet already answers shows a defect of the sheet, and the
-  sheet is fixed.
-- Every doc reference in `CLAUDE.md` points to a file that exists, and `CLAUDE.md` links the sheet.
-
-The kit's own sheet is [HOW-TO-CHECK.md](HOW-TO-CHECK.md).
-
-### A small task (K82)
-
-| Rule                                                                                                                                                                                                                                                                                                                                                                                                | Enforced by |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| Locally, before each push, run the fast tests of the files you changed, quiet (the kit: `pnpm exec vitest run <files> --reporter=dot`); when the change touches what a browser spec checks, also that one spec file in one browser (about a minute), never the whole browser suite. A browser failure found only on GitHub costs a push, a wait and reading the run's log, again for every attempt. | review      |
-| The full checks run on GitHub through the draft PR, which exists from the branch's first push.                                                                                                                                                                                                                                                                                                      | `ci.yml`    |
-| A session does not wait for CI between the pieces of a chain; it looks at the latest run once at the end of the chain and before every merge, and fixes a red run on the same branch.                                                                                                                                                                                                               | review      |
-
-### A big move (K110)
-
-A kit adoption, a migration, or a task of many known changes. Its task block says this order in one
-line.
-
-| Rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Enforced by |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| 1. Build all changes first. Between them run only the typecheck, the lint of the touched files and the unit tests of the touched package. Then one round of the real checks, each once: the browser specs that cover the changes, the sweep, a rehearsal where ops changed, the draft PR's CI. A fault is fixed and only what the fix can have changed is checked again.                                                                                                                                                                                                                      | review      |
-| 2. The full sweep runs at night only (K171), never between the pieces. It runs in a workflow of its own ([templates/sweep.yml](templates/sweep.yml), K130): nightly on `master`, never in a push's or a pull request's run (started by hand only for the re-check below). What it finds is fixed together, and only this is checked again: for a colour change, the contrast check of the screens concerned; for a size or spacing change of a shared part (fit, base component, token, shared stylesheet), the screens that show it; for anything else, the one screen. No further full run. | review      |
-| 3. No walks or measurements between the pieces. A walk of its own only for what the sweep cannot check, named with its reason.                                                                                                                                                                                                                                                                                                                                                                                                                                                                | review      |
-| 4. The report says how many full runs there were and why. An exemption names its reason: a kit part (`file:line` in the kit) or an owner decision (its number). Anything else is fixed.                                                                                                                                                                                                                                                                                                                                                                                                       | review      |
-| 5. Line counts (before and after per file, removed, moved out, noticed but left) come once, at the hand-over, for the whole branch against `master`.                                                                                                                                                                                                                                                                                                                                                                                                                                          | review      |
-| 6. One written report: the night sheet or the branch's report file holds the fixes, exemptions, decisions and kit findings once. The final message gives only the pushed commits, the CI result, the open questions with a proposal, new kit findings and the report's path.                                                                                                                                                                                                                                                                                                                  | review      |
-| 7. A rehearsal covers only what the change can have altered: first list what changed in those paths (the CHANGELOG and the diff, `file:line`), then rehearse those. Nothing changed there: no rehearsal.                                                                                                                                                                                                                                                                                                                                                                                      | review      |
-| 8. **A kit adoption makes before/after images and deletes them after the merge** (K140, owner decision of 2026-12-03, every game): `sk-compare` shows what changed visibly, old kit against new, before the game's release goes to the server; the owner looks; after the merge `sk-compare --clean <game>`. An adoption is not done until its report says "comparison folder deleted" (or what is left); `sk-compare --clean <game>` exits 0.                                                                                                                                                |
-
-### Before/after images of a kit adoption (K140)
-
-Owner decision of 2026-12-03, for every game. The sweep checks that things fit; this shows what changed.
-
-**What it makes.** For each screen the game's sweep declares, at 1920x950, 390x844 and, since v0.60.2, the owner's two windows 1280x630 and 1279x663 at a device pixel ratio of 1.5, at a 16 px root font, in light: one picture on the game's current `master` (the old kit) and one on the adoption branch (the new kit). Each pair is compared pixel by pixel; the owner gets only the screens that changed visibly, one image each, old on the left and new on the right, the changed area outlined, and a short `index.md` that lists changed, unchanged and not comparable screens. A pixel differs where a colour channel is more than 48 (of 255) away, and a screen is changed from 16 differing pixels: the faint fringe anti-aliasing leaves on a glyph's edge is below both (`PIXEL_DELTA`, `MIN_PIXELS` in `src/testing/compareImages.ts`; the tool's numbers, nothing the owner sets). A screen that changes by itself (a clock, a timer, a random value the stand-in does not pin) is "not comparable", with that reason, never "changed": each screen is taken twice a moment apart and the two must agree.
-
-**Where it goes.** `<the game's folder>-compare\<game>\<kit-version>\` (the game's folder of "Ports and folders of a game", since v0.63.1; before, one shared `SeasonalCompare`): outside every repository, never committed, never a CI artifact. A new comparison first deletes the previous one of the same game, so at most one exists per game; it deletes only what the tool made, the version folders that carry a `.sk-compare` marker (one line, version and date), never a file of the game's own in that folder (since v0.58.0, SC-N43), and the game folder and the root only when they are then empty. `--clean` deletes the whole game folder, being explicit. `--root <folder>` or the variable `SK_COMPARE_ROOT` (the option wins) names another root. The tool writes only there and in its temporary clone (`<temp>/SeasonalCompareClone/<game>`).
-
-**The game declares one thing:** a browser test (its capture command) that takes the screens its sweep already lists and calls the kit:
-
-```ts
-import { captureScreens } from '@seasonal/kit/testing';
-
-test('capture for sk-compare', async ({ page }) => {
-  await captureScreens(page, SWEEP_SCREENS, { out: process.env.SK_COMPARE_OUT ?? '' });
-});
-```
-
-It runs on the game's stand-in and its test database like its other browser tests (K125, K127); the tool opens no database and stops only the processes it started.
-
-**What the pictures must show: the kit's effect, not random data (v0.52.1).**
-
-- **Fixed test data.** A game's capture test uses fixed data, the same in both runs: fixed names, ids, dates and counts (the stand-in's states pin them). A difference that is only data (a name, a number, a date that differs between the two runs) is a **game finding**: the game's capture data is not fixed, and it is fixed there, not excused here. The index shows the size of the changed area (`area WxH`) for each changed screen, so a small data-only patch is told from a layout change.
-- **Time stands still.** `captureScreens` fixes the page's clock (Playwright's `page.clock.setFixedTime`) at `2026-01-15T12:00:00.000Z` (`COMPARE_INSTANT`) before each screen opens: `Date.now()` and `new Date()` give that instant in both runs, so a clock or a "5 min ago" built on them reads the same. A timer that counts its own ticks still runs: mark it.
-- **`data-sk-volatile`.** An element with this attribute (a counter such as "running for 2 min", a value no fixed data can pin) is painted over with one flat colour in every picture, the same in both runs, so it never makes a screen changed. Put it on the smallest element that holds the value. The mask covers the element's box: a value whose text is wider in one run than in the other (a random number) paints a wider mask and shows as a small changed area, so give the element a width of its own (`display: inline-block; min-width: …`) where the text varies.
-- **Several games in one repository.** Call `captureScreens` once for each game into the **same** folder (`SK_COMPARE_OUT`) with **unique screen names** (prefix them with the game): each call adds to `captures.json`; a name given twice, in one call or across calls, is an error naming it. One call with all the screens works as well.
-
-**The first adoption, nothing of the compare set-up in the base (no capture test, no `compare` script, no `node_modules`).** `sk-compare` does these by itself (v0.53.0); nothing needs a scratch script:
-
-- **The base is installed.** The clone has no `node_modules`: before `--build`, `sk-compare` installs it with the clone's own package manager from its lockfile, frozen, **without install scripts** (`pnpm install --frozen-lockfile --ignore-scripts`, `npm ci --ignore-scripts`, `yarn install --frozen-lockfile --ignore-scripts`; no lockfile, no install). A build that needs an install script says so with `--install "<command>"`, which replaces the automatic one (`--install ""` installs nothing). `--build` is then only the build (`pnpm build`), not `pnpm install && pnpm build`.
-- **The run command may not exist on the base.** `--run "pnpm compare"` where the base has no `compare` script (and the working tree has): the base runs the working tree's script body, with the arguments after its name, with the clone's `node_modules/.bin` on the `PATH`, and says so. A script the base has, and any other command, run as they are.
-- **The capture test and config are copied.** `--capture <files>` (comma separated) copies those files from the working tree into the temporary base clone, at the same paths. Default: the spec file the (resolved) run command names **and the Playwright config it uses** (`--config`/`-c`, else the nearest `playwright.config.*` from the spec up to the repository's root). Anything else the spec imports (a helper, a fixture folder) is named with `--capture`, e.g. `--capture e2e/capture.spec.ts,e2e/helpers`.
-- **The base takes `captureScreens` from the adoption's kit.** After the base's own build, the new kit's `dist` is copied beside the old as `dist-compare`, and the old `@seasonal/kit/testing` entry re-exports it; the base's pages, CSS and server stay the old kit's, which is what is compared. The kit in the base is never written through a link: a kit outside the clone is refused.
-
-**The limit:** the base must still build and serve the same screens as the capture test opens; a screen the base cannot open is "not comparable", with the reason. A run command that names no spec file (itself or in its package script's body) and comes without `--capture` is **refused before anything is cloned**, naming both ways out (since v0.58.0, Seasonal Cases SC-N42: a filter by name such as `--project=screens compare` copied nothing into the base, whose run then walked the whole project for 45 minutes and ended "old has no captures.json"). A game whose base has a capture of its own passes `--capture`.
-
-**A screen that advances on time (since v0.60.6).** The capture holds the page's clock at one instant, so a screen whose end depends on time (Cases' ceremony, which ends some seconds after it starts) never reaches it. Give that screen `advanceClockMs`: after `open` the fixed clock is set that many ms later, the same in both runs, then the pictures are taken. Example: `{ name: "Ceremony end", advanceClockMs: 6000, open: openCeremony }` shows the ceremony as it stands 6 s after it began. The sweep ignores the field; without it the clock does not move.
-
-**A screen's data is on it before the first picture.** After a screen opens, `captureScreens` waits until the page has no request in flight and has had none for half a second (at most 5 s, `idleMs`; an event stream is not counted), and then for the motion to end, and only then takes the two pictures. A screen's `open` must leave it showing its data: what the screen asks for after a longer time than that (a poll, a delay of its own) is not in the picture, and the screen is "not comparable" where its two pictures then differ. **The first compare after a game adds `data-sk-volatile`** shows that text once as a change (the base has no attribute, so it is the old text against a flat colour): that is expected, and the owner is told so.
-
-**The adoption step, in this order:**
-
-1. On the adoption branch, with the new kit installed: `pnpm exec sk-compare --game <game> --build "<the game's build>" --run "<its capture command>"` (`--base` is the old state, default `origin/master`; no git worktree: a plain temporary clone is made and deleted). It prints the folder and the count of changed screens.
-2. Tell the owner the folder and the changed screens. **Do not release before the owner has looked.**
-3. After the merge: `pnpm exec sk-compare --clean <game>`. It deletes the game's folder (and the `-compare` folder when that is then empty) and any clone, says each, and ends non-zero naming what it could not delete.
-4. The adoption's report ends with the line **comparison folder deleted**, or what is left. Without that line the adoption is not done.
-
-**The sweep, what to know and what a game declares** (K115, K116, K118, K122):
-
-- **A game server's request limit is a trap of the sweep:** its many looks, one open each, pass
-  the kit's `RateLimiter` (Mini Games: 120 requests per session and minute) on a fast runner, and
-  later screens get 429 answers. The answer is the screen's `setup` hook, which runs before the
-  screen is opened (a fresh sign-in, say), with `setupPerSize` before each window size's looks
-  where one run does not carry them all. The limit is not loosened for tests.
-- **A control under the open chat sheet** is not judged for `target-size` by `axeFinder` while the
-  sheet lies over part of it; a screen with the sheet shut judges it.
-- **axe looks again where a fade was running** (v0.47.0): a contrast finding on an element on
-  which motion began during the run is judged once more when the screen is still, and only the
-  second run is reported; a game needs no look with animations off for it.
-- **A held clock** (`page.clock.pauseAt`) stops a script's motion, not the browser's: CSS
-  animations and transitions run on and the kit's wait still waits them out (v0.40.0). Two more
-  things it stops (v0.46.0): **a fit re-fits in an animation frame** (`watchFit`, `src/fit.ts`),
-  which a held clock never gives, so a screen resized while the clock is held keeps its old fit:
-  resume the clock before a resize, as Seasonal Cases does; and **an axe run under `pauseAt` may
-  never return**, because axe uses timers of its own: release the clock for axe.
-- **Motion that is meant is declared** (`intendedMotion` on the screen, or `settle`'s and
-  `setTheme`'s last argument, with the decision's number; K122).
-- **An overlap that is meant is declared to the sweep** (`intendedOverlaps` on the screen, with
-  the decision's number; K118), not exempted by its text.
-- **A page's own size logic hears the root font.** The sweep sets it on a page that is already
-  open and then dispatches `sk-root-font` on `document` (`detail.fontSize` in px). Size logic of a
-  game's own (anything computed in script from the font) listens for that event, or watches a box
-  sized in `rem` with a `ResizeObserver` (the root element's own box need not change with the
-  font), which also hears a reader's change that no script announces. The kit's fit needs
-  neither.
-- **A text size that follows its component** (a drawn ball's number) is declared once for the
-  whole sweep (`intendedTextSizes`: the selector and the decision's number), not allowed screen by
-  screen.
-- **A target smaller than 44 px by design** (a card's cells) is declared the same way
-  (`intendedTargets`); it still has to be 24 px or more (K33).
-- **A control at a scroll edge is judged where it is whole** (v0.44.0). One only partly seen, at the
-  edge of its scrolling box or of the window, is left out of the size rule in that look. One of
-  which nothing is seen is judged as before. axe's own `target-size` is unchanged.
-- **"More below" is the kit's** (v0.47.0, K135): a box of a game that scrolls and should say so is a
-  `ScrollBox` with `@seasonal/kit/scroll-box.css`. The probe and the floors know that sign and do
-  not count it as a cover; a game's own sticky `::before` or `::after` still is one. **Since v0.60.4 (K170) the sign
-  has its own space**: while a box scrolls, its bottom border is the strip (as high as the words need, in the root
-  font: `--sk-scroll-fade-height` is the small text plus one `--sk-space-1`, 1.375rem, 22 px at a 16 px root; 2.25rem
-  up to v0.60.4), `.sk-scroll-box` is `box-sizing: border-box` (a `:where` rule a game may
-  override), and the box's outer height never changes when the strip comes or goes. **Since v0.60.6 the variable is
-  defined once, on `:root`** (it was set on the box, so a parent read 0px): a game reads `var(--sk-scroll-fade-height)`
-  anywhere, a floor part or a parent of the box included, and never copies the formula. The words are the box's
-  `::after`, out of flow (`position: fixed`, anchored to the box's bottom edge), clear on the page, in
-  `--sk-color-text-muted` at the small size, 4.5:1 or more in both themes; nothing lies under them. "Scrolls" is
-  decided with the strip released: content taller than the box's whole inside, strip included. `--sk-scroll-fade`
-  and the fade are gone; a game that set it deletes the line. A game that gives a scroll box a `border-bottom`
-  of its own or a fixed content-box height adapts (docs/ADOPTION.md). **The words need CSS anchor positioning**:
-  Chrome 125, Firefox 147, Safari 26. Without it the strip stays and the words are not drawn; a screen reader is
-  told by the box's description as before. The words show only while the box's bottom edge is visible: `watchMore`
-  marks `data-sk-edge` (`cut` or `seen`) from one IntersectionObserver, and a box an ancestor clips shows no words.
-  While the edge is cut (`data-sk-edge="cut"`) the words are absent, so a measurement of the strip reads the box's
-  bottom border (`border-bottom-width`, or `--sk-scroll-fade-height`), never the words' box.
-  The probe's `signOverlaps`, `signJumps` and `signWords` (0 each) check
-  content under the strip, a box whose height depends on it, and words outside the strip or outside what shows of the box.
-- **The game bar tells the page where it ends, and keeps one row** (since v0.65.0, `src/barFit.ts`): a game's
-  sheet under the bar takes `calc(var(--sk-visible-height, 100dvh) - var(--sk-bar-bottom, 0px))` as its most
-  height, never a number of its own. Where the bar's parts would stand on two rows, its buttons show their
-  icons alone (their words still read out) if that makes one row; a game sets nothing.
-- **A list keeps a least number of whole rows** (since v0.65.0, `src/leastRows.ts`): `<ScrollBox leastRows={2}>`,
-  or `useLeastRows(2)` from `@seasonal/kit/react` on the panel that holds the list. The kit writes the part's `min-height`: what stands around the box, the first
-  lines as they are (cards side by side are one line, a row of two text lines is as high as it is) and, where
-  more follow, the strip; the fit keeps it as the list's floor. A game writes no floor of its own for a list.
-  Since v0.66.2 the fit reads it anew at every scale it tries, a sticky row does not count, and at the floor a
-  screen still over its box gets the first line only.
-- **An area that ends with a scrolling list** (since v0.66.2, `css/scroll-box.css`): the area takes
-  `sk-list-area`, the list `sk-scroll-box sk-list-rest`. The area fits, the list takes what is left, one row at
-  the least, and scrolls with "More below". A game measures nothing for it.
-- **A table is never wider than its list box** (since v0.66.2): the fit takes a smaller scale where it is, and at
-  the floor the screen scrolls. A game gives a table's names their least width (K177) and lets the fit answer.
-- **As many items as fit whole, and the rest counted** (since v0.65.0, `src/wholeItems.ts`): for a box of
-  fixed height that must never cut an item, `ref={useWholeItems({ lines: 2 })}` from `@seasonal/kit/react`, the
-  items as its children and one child `<li data-sk-more-line="and {n} more" />`, rendered empty (or an `li` that
-  holds a button of the game's carrying the attribute, since v0.66.2). The limit is the
-  box's height, `lines` rows, or both; `fromEnd: true` keeps the last items (put the count line first);
-  `data-sk-own` keeps the viewer's item in sight. Where the game knows of more than it renders (a server that
-  names only some), the box carries `data-sk-more-rest="4"`: they count into `{n}`, and the line shows even
-  where every item fits (since v0.65.2). A game writes no counter of its own.
-- **A game's own drawing takes its box from the kit** (since v0.66.0, `src/drawingBox.ts`, K197): where a game
-  plans a stage, a ring of seats or a board from the room it has, `const { ref, box } = useDrawingBox({ least })`
-  from `@seasonal/kit/react`, `ref` on the element the drawing fills. `box` is its `width` and `height` inside the
-  border, the screen's scale `fit`, the `least` height at that scale and `inSight`, the height seen at once (the
-  docked screen's content box, else the window; since v0.66.1); it is null until measured and is new on each
-  change, rendered before the next paint. The game writes no size observer and reads no `--fit` for it.
-  - The element's size is contained (`data-sk-draw`, `css/fit.css`): **what is drawn in it gives it no size.** It
-    takes what its flex column leaves, or the place the game's own CSS gives it. Its width must come from around
-    it (a stretched column, not an `auto` grid column).
-  - `least` is the height at a scale of 1, a number or a function of the width; the kit scales it with `--fit`
-    and the fit counts it. A game whose height is for the current scale divides by `box.fit`. A least that reads
-    what the game shows is wrapped in `useCallback`. A least that follows the fit's answer is heard three times
-    at most in a row, as the fit's own echo.
-  - What reaches past the box shows; a game that wants it cut says `overflow: clip`. No scrollbar room is kept
-    for it: a game whose least follows the width reserves that where its scrollbar takes any.
-  - A part that takes its height from its content is no drawing box (a row of figures, a list).
-- **Does a part fit pinned?** (since v0.66.4, `src/pinFit.ts`, K200): `const { ref, pin } = usePinFit({ share })`
-  from `@seasonal/kit/react`, `ref` on the part (a plaque row, an own row). `pin` is null until measured, then
-  `{ pinned, height, room }`: `pinned` is true when the part's height is at most `share` (default 0.5) of the
-  docked screen's room in sight (`room`, as `inSight` above). It is new only when `pinned`, `height` or `room`
-  changes, rendered before the next paint, and the fit tells it after each of its own refits: no observer, loop or
-  long task in the game. A part with no height says nothing.
-- **Asking for a refit** (since v0.66.4): the fit refits by itself on a size change and on a change of the
-  document's style sheets (a `<style>` or `<link>` added, removed or rewritten, a `media`, `disabled` or `href`
-  change). A rule changed by a script in another way, or a class a game's code toggles, is not seen: the game
-  says `document.dispatchEvent(new Event('sk-refit'))` once, which costs
-  one refit and nothing in normal play.
-- **The fold stands below a part's whole foot** (since v0.66.4, `src/foldHeadings.ts`): the strip "More below" marks
-  where a docked screen's box ends. A panel that ends at the fold and draws its own foot (a border, a background,
-  a shadow) shows that foot whole: the kit takes up to three quarters of the page's and the panel's own top
-  padding to lift it (outermost first), and puts it back when the strip goes. A foot with more under it than the
-  paddings hold is left, not cut.
-- **The page around a docked screen is the kit's** (since v0.65.0, `css/dock.css`): a game marks the box that
-  holds its header and its docked screen `sk-docked-page` (its `#root`, or its shell) and writes no height of
-  its own: the box is the visible height, the header keeps its own, the docked screen takes the rest however
-  deep it lies, and the screen's content keeps its height while its area scrolls. The docked screen's least
-  height stays the kit's (no `min-height` on `.sk-docked`). A game's own rules win over these.
-- **The viewer's own row is pinned while out of sight** (since v0.65.0, `src/ownPin.ts`, BACKLOG 157): the row
-  takes `data-sk-own`, and the game renders a copy of it in the box, `data-sk-own-pin="top"` above the rows or
-  `"bottom"` below them, at any depth (a table's copy is a `tr`; since v0.66.2, and it stands below a pinned head) (a list that scrolls is the box itself: `<ScrollBox as="ol">`, since v0.65.2).
-  The kit holds the copy's `position`, `top`, `bottom`, `z-index`
-  and `background-color` (the page's, opaque, so no row reads through; the card's wash and a game's own
-  tint go on as a `background-image`). A `ScrollBox` does the rest; a game's own box takes `ref={useOwnPin()}`
-  and the class `sk-scroll-box`. The copy shows only while the row would not show whole, never both, and
-  whole rows count it as a pin. A game writes no rule of its own for it, with one exception: **a shadow of its own
-  on the viewer's row** (Bingo's accent bar, `inset 3px 0 0 var(--sk-color-accent)`). The kit's `box-shadow` on the
-  copy is `!important`, as it holds the copy's edge cover, so the game's `box-shadow` does not reach the copy. Its
-  place is the custom property `--sk-own-pin-shadow` (since v0.66.6, K202), a valid `box-shadow` list set on the row
-  itself next to its own `box-shadow`: `.rank-row.is-own { box-shadow: inset 3px 0 0 var(--sk-color-accent);
---sk-own-pin-shadow: inset 3px 0 0 var(--sk-color-accent); }`. The copy then shows the game's shadows in front of
-  the kit's cover. Not set, the copy has the cover alone.
-- **The fold keeps a heading with its row only where that leaves no wide blank band** (since v0.65.0, `src/foldHeadings.ts`): on the docked screen, where
-  the screen's foot would fall between a part's heading and the end of its first row (`li`, `tbody tr`,
-  `[role=row]`, `[data-sk-row]`, else the element after the heading), the "More below" strip reaches up to where
-  the part starts, and a scroll shows it, but only where the foot cuts the heading itself and the band that leaves
-  is no more than half the screen (the limit of the whole-rows cut, `bandFits`, v0.66.10, owner decision of
-  2026-12-22). A heading the foot shows whole stays where it stands and its first row may stand partly under the
-  strip: no blank band above "More below". A part whose bottom border or padding alone
-  the fold would cut is moved up out of it, by at most half of the top paddings around it (since v0.65.1).
-- **A frame in the open phone chat sheet** keeps one message line and a field, 4.25rem (since v0.65.1): the
-  kit cannot see into the website's chat. A part more than half the screen high is scrolled through. A game
-  marks nothing; a part is what a heading opens.
-- **A list box shows whole rows only** (v0.62.0, K173): a box whose content is a list, a table, a grid of cards
-  or groups of them takes `<ScrollBox wholeRows>`, or `useWholeRows(ref)` from `@seasonal/kit/react` beside
-  `useScrollHint` on a game's own scroll box. A page or a column that scrolls as a whole does not. Above the
-  strip only whole rows show where a screen is newly shown or laid out without a user scroll (a cut top row
-  moves to the nearest row start). A list moves only by the user (v0.66.8, K204): after a wheel, a drag, a touch,
-  a key or the scrollbar the kit writes no scroll position, cut or hidden row (the strip wheel and a swipe that starts on the strip are the user's own and move the box as the browser would), and a row may stand half under
-  "More below". A cut is a band under the last whole row that is smaller than the row it hides and no more than half the view, else the box is not cut and only its strip is under the rows (v0.66.9). Nothing stands blank (since v0.65.0): where the next row misses by no more than a cut would
-  free, the parts around give that much, the gaps first (the box's parent and the list, each at most halved),
-  then the paddings of the box's neighbours, then of the frames around it up to the first that scrolls; where they cannot, the box is that much lower than the layout made it
-  (`--sk-scroll-cut`, beside `--sk-scroll-fade-height`; a game never copies or overrides it), and what
-  follows moves up. **A row keeps its own height** (v0.66.11, owner decision of 2026-12-22): the kit never stretches
-  rows to fill the room under the last whole one (until v0.66.10 the shown rows took it, each the same share: Bingo's
-  "My matches" rows of 24 px stood 67 px high); spare room stays below the rows or goes to what follows. **Above a
-  pinned row the band is always cut** (v0.66.11): where an own row is pinned at the foot, a row left standing half
-  over the pin is cut through its text, so the band under the last whole row is cut within the half of the view, the
-  rule "smaller than the row it hides" being for a row that stands partly under the strip. Where the box ends its panel, so nothing would move, it keeps its height and the strip takes
-  the cut: "More below" stands at the panel's foot (since v0.66.2). A row is an `li`, a `tr`, a `[role=row]` or a
-  `[data-sk-row]`, and any other block without blocks inside (a title, a button): a game marks a card that is
-  none of the first three `data-sk-row`, and a group or divider row `data-sk-row="head"`, so it is never the
-  last thing shown. Headings and a table head's row count so by themselves; `position: sticky` heads and rows
-  are pins and are not rows. Where a heading would stand over a card too high to follow it, the box rests a step
-  further, on the card. Stop point: where not one whole row fits, nothing is cut. A box with sticky rows is
-  taken out of the browser's scroll anchoring (`overflow-anchor: none`), so a head that grows with the scroll
-  position (a pinned own row) cannot set it jumping; new rows above the reader's place move the list there (accepted
-  2026-12-13, K174; the owner decides what comes of it, BACKLOG 168).
-- **A scrollbar shows only when it is needed** (v0.53.0, K141): in `.sk-scroll-box`, the result's reveal
-  box (`.sk-result-reveal`) and its placings box (`.sk-result-places`; these two are CSS boxes of
-  `ResultFrame`, not ScrollBoxes) the scrollbar is thin and transparent until the pointer is over the
-  box, it has keyboard focus inside or it is being scrolled (`data-sk-scrolling`, set for 700 ms
-  after each scroll by the scroll listeners of `useScrollHint` and `useScrollTabStop`); on a touch
-  device nothing changes. It comes with `@seasonal/kit/scroll-box.css` and `frames.css`, no new
-  import. A game's own scrolling box that wants it gives the same two properties on its own
-  selector (`scrollbar-color` in both states) and takes `useScrollTabStop` for the mark.
-  "More below" stays the sign that a box goes on.
-- **An owner's floor of visible items is declared to the sweep** (`floors` on the screen: the
-  selector, the least number, the sizes and the decision's number; `first: true` where the
-  decision means the list's first items). A walk without it does not see a list that shrank. A part
-  that takes no pointer (`pointer-events: none`) counts as covering since v0.41.0.
-
-### A game with phases in real time (since v0.48.0)
-
-A game whose rounds run on clocks (a countdown, a round, a hold, a pause) must not wait for those
-clocks in every browser spec. Mini Games' serial browser jobs took 12.9 and 12.7 minutes, most of
-it waiting for phases to end. **Its specs run with shortened test settings, and one spec plays the
-real timings end to end.** That one spec stays (it is what proves the real values and their order
-work together); it runs in the nightly suite or a job of its own, never as a step every other
-spec waits behind.
-
-**What a phased game shortens** (each is a setting the server reads at start, never a header or
-query a player could send, and refused when the server runs in production):
-
-| Setting              | What a spec waits for without it                             |
-| -------------------- | ------------------------------------------------------------ |
-| countdown            | the seconds before a round starts (3, 2, 1, go)              |
-| round length         | the play phase, until the clock ends it by itself            |
-| hold                 | a result or a reveal kept on screen before the game moves on |
-| pause between rounds | the wait in the lobby or the break before the next round     |
-
-**Shorten the round length first** (since v0.49.1): it is the longest of the four and the one a
-spec cannot play through any faster, so it pays most; then the countdown, the hold and the
-pause. Mini Games' measurement is the why: nine Mind Games journeys took 11.9 minutes in real
-time; shortening the settings brought journeys 43 and 44 from 52 seconds and 2.2 minutes to 38
-seconds and 1.4 minutes. Where only the hold shrank, the gain was seconds, so a game that shortens
-the hold alone has changed little.
-
-A join window, a reconnect grace or any other timer that decides when a state changes is one more
-of them: shorten it the same way.
-
-**How to pick the lowest value that still tests the rule:**
-
-1. Name the rule each spec checks in that phase (the countdown shows numbers falling and then the
-   round starts; the round ends by itself; the result stays until the hold is over; the pause is
-   shown). The value must let the spec see exactly that.
-2. Measure what the spec does inside the phase (a click, a message to the server and back, one
-   animation) on the slowest runner, such as CI. The lowest value is that time with a margin of
-   three, and never less than what the rule needs to be seen: a countdown needs two ticks for
-   "falling", a hold needs to outlast one assertion.
-3. Keep the order and the ratios the rules use: a hold stays shorter than the round it sits in,
-   and a rule such as "a late join is allowed in the first third of the round" keeps its third.
-4. A spec that fails only because a phase ended early is a value too low: raise that one setting.
-   Retries and sleeps are not the fix (a flaky test is fixed at its cause, the first time).
-5. What is about the time itself (the last second, the edge of a window, a clock that is held)
-   is tested on the real value in the one real-time spec, or on a held clock without waiting
-   ("A held clock" above), not by lowering a setting until the edge is lost.
+Owner decision of 2026-12-09, for every game and the kit: **every repository keeps `docs/HOW-TO-CHECK.md`**: the
+exact, copyable command for every check and helper the repository uses, one per line, no chaining, each with
+when to use it, what it touches (database, port), its rough duration and where its output goes. It holds
+commands only. A game's sheet also has the played match's command, windows and roles and where the last run's
+pictures are. A session reads it before the first check of every task; what had to be searched, guessed or
+retried is written into it in the same commit. Every doc reference in `CLAUDE.md` points to a file that
+exists. The kit's own sheet is [HOW-TO-CHECK.md](HOW-TO-CHECK.md).
 
 ### Where a check may look and write (K125)
 
-| Rule                                                                                                                                                                                                     | Why                                                                                                                                                  | Enforced by |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| A change that matters only on a server (a database health check over TCP, say) is made with the game's way to the server and rehearsed there with a fresh install, not as a change of its own before it. | Where it matters is the only place it can be seen to work; a change made apart is checked by nothing and found wrong during the move to the server.  | review      |
-| Browser tests, sweeps and measurements never write the owner's development database: they use their own database or schema, created fresh and thrown away.                                               | The owner looks at the game in that database; test accounts and matches left there cannot be told from the owner's own, and some tables only append. | review      |
-| Browser journeys use fixed seeds and handle every outcome chance can give. A test that fails on a lucky outcome is a test defect, not a flaky run to repeat.                                             | A run repeated until it passes hides the defect and costs a run each time; the same seed shows the same screen to whoever reads the failure.         | review      |
-| A website-mode part is looked at in the local preview before a merge (OPERATIONS.md "The local website-mode preview"); the real shared call only on the website.                                         | The back link, the step badges, the header and the call's slot appear in website mode only, and the preview's call is a stand-in.                    | review      |
+1. A change that only matters on the server (a database health check over TCP, an ops script) is made with the
+   game's move to the server and rehearsed there on a fresh install, not alone.
+2. Tests, sweeps and measurements never write the owner's development database. They use their own database or
+   schema, created fresh and dropped at the end. A game names its own database names in one line.
+3. Browser journeys use fixed seeds and handle every outcome chance can give. A test that fails on a lucky
+   outcome is a defect of the test; it is fixed, not re-run.
+4. A part that exists only in website mode (back link, step badges, header, call slot) is looked at in the local
+   website preview before a merge (OPERATIONS.md "The local website-mode preview"). The real call is tested on
+   the website only.
+5. Nothing is written into another repository from a check; scratch clones go in a temp folder and are deleted
+   afterwards. Screenshots are never committed; each run deletes the last.
 
 ### A screen meant to fit (K127)
 
-Owner decisions of 2026-11-28, for every game (K127, K128).
+A screen meant to fit (a round, a result, a lobby with a few entries) shows everything in one view with no
+scrollbar in every desktop window from 1024x600 up, including 1280x630 and 1279x663 at 1.5. Panels show their
+content whole.
 
-| Rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Why                                                                                                                                                                                                            | Enforced by                                                                                |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| A screen meant to fit (a round, the screens between rounds, a result, a lobby with a few entries) shows no page scroll at any desktop size, and its panels show their content whole.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | A player who must scroll during a round misses what changes, and a cut panel hides a result.                                                                                                                   | the game's browser tests at 1024x600 and 1920x950; review                                  |
-| A list longer than the window scrolls inside its box, and the box keeps a floor of items in sight (the sweep's `floors`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | An unbounded list pushes the rest of the screen away; a box without a floor shrinks to nothing.                                                                                                                | the sweep's `floors`; review                                                               |
-| **A result shows at least its first 3 placings wholly, without scrolling** (K138, owner decision of 2026-12-03, every game): at every sweep size, with and without the docked chat, at 16 px and 32 px. The kit's frame holds a header and three rows for the placings and lets the reveal give up height first, down to its 4 rem; where even that does not fit, the rows are kept and the result scrolls at that size only. A game may ask for more in its own sweep floors, never fewer. The rows count as they really are, however many lines a row has (the frame measures them, `placingRows` names them), and the result as a whole scrolls only where head, the reveal's 4 rem and those three rows do not fit the screen (in the docked screen, the part above the chat): the sweep checks that by measuring, with no list of sizes (amended 2026-12-03).                                                                                                                                                                                                     | A result whose top places hide below a reveal or a chat strip shows a header and no winner (Mini Games, v0.49.2).                                                                                              | `floors` with `first: true` and `least: 3` on the placings' rows, at all sizes, both fonts |
-| Where layout alone cannot fit, use the kit's fit (`useFitScale`, `fit.css`, scale floor 0.6), never fixed sizes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Fixed sizes fit one window; the fit follows every window and keeps the readable floors.                                                                                                                        | review                                                                                     |
-| **No game-own rule for a particular window size or text size** (K155, owner decision of 2026-12-08). A game scales with the window and the root font through the kit's fit, tokens and frames; it writes no media query, container query, window measure, breakpoint or fixed px of its own for a width, height or text size. What holds are the kit's shared switch points, the same for every game — the phone layout under 56.25 rem wide or in portrait and its steps (40, 37.5, 25 and 22.5 rem), the low strip under 47.5 rem high and the phone's open chat at 40 rem high, "Signed in as" from 100 rem, the result's two columns from 56.25 rem: measured in root-font steps, so 900 px at a 16 px root font is 56.25 rem and a larger root font flips them at a larger window (K167; the marks on `<html>`, "The view's marks" below) — and the two choices the kit offers a game: `foldBelow` (K40) and `--sk-dock-low-height`, any value from 100 to 190 px (K142). A new shared switch point is an owner decision made in the kit, never a rule in a game. | Game-own size rules fit one window and were rebuilt again and again; one scaling rule fits every window.                                                                                                       | review; the sweep's `edges` (K129)                                                         |
-| The sweep looks at the edges, not at every real window: its five window sizes (K128) and one size just below each width or height where the layout switches — the kit's switch points, since a game adds none (K155) — the tighter side (`edges`, K129).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Between two edges a layout only stretches, and just above a switch it has the room it asks for: more sizes cost time and find the same (Mini Games, 9 switches: 17 extra sizes with two a switch, 9 with one). | `SWEEP_SIZES`; the game's `edges`; review                                                  |
-| A re-check after a fix runs only what the fix can change. Size or spacing: the probe and the floors at the sizes where the finding appeared, plus 1920x950, 1024x600, 320x568 and the 32 px font, without axe (`sizes`, `themes: ['light']`, `checks: ['probe', 'floors']`); where the fix can change a floor, the floor's own size is added, since a narrowed walk leaves a floor of other sizes out and only says so. A colour: contrast only (`checks: ['contrast']`, since v0.47.0). A match needed to reach screens is played once per re-check (`sharedSetup`, since v0.47.0). The full walk stays for the one sweep at the end.                                                                                                                                                                                                                                                                                                                                                                                                                                 | A full walk after every fix repeats what the fix cannot have changed.                                                                                                                                          | review                                                                                     |
+1. Use the kit's fit (`useFitScale`, `fit.css`). Its scale goes from 0.6 to 1.5; text never goes under 14 px;
+   touch targets stay 44 px (24 px in a dense list).
+2. At the 0.6 floor a screen that is still over is never cut. It scrolls as a whole with "More below", and every
+   box keeps its rounded bottom edge in sight at the end.
+3. A part that can be left out marks itself `data-sk-gives-way`; the kit drops it before it scales anything
+   under 1. A game never hides a part with a rule of its own.
+4. A list longer than the window scrolls in its own box and keeps at least its least rows whole (a result keeps
+   its first 3 placings whole). A row that is a block of lines marks the lines `data-sk-row`.
+5. A game writes no media query, container query, breakpoint, zoom or fixed px for a width, height or text
+   size, and no `overflow: hidden` to make a screen fit (K155). The kit's switch points are the only ones: see
+   "The view's marks on the page's root".
+6. Docked chat strip: 100 to 190 px, set per screen with `--sk-dock-strip-height`.
+7. Check it at the three windows at full size. A screen that reaches the floor is also compared with the last
+   release (scale per screen and window). A re-check after a fix runs only what the fix can change, at those
+   three windows.
 
 ### The fit grows (since v0.58.0, K158)
 
 Owner release of 2026-12-09, on the wishes of Bingo and Mini Games, for every game. `settle` (`useFitScale`,
 `watchFit`) finds the **largest scale at which the fixed parts fit**: below 1 as before (scale floor 0.6), and
-now above 1 too, up to **one ceiling for every game, 1.5** (`FIT_FLOORS.ceiling`, `--sk-fit-ceiling` in
+now above 1 too, up to **one ceiling for every game, 1.5** (`FLOORS.ceiling` in `src/fit.ts`, `--sk-fit-ceiling` in
 `fit.css`, equal in `tests/fit-floors.test.ts`). Why 1.5: a 1920x950 window is 1.32 times a 1280x720 one by
-height, so 1.5 leaves room for wider windows. `FIT_FLOORS` is exported from the package entry.
+height, so 1.5 leaves room for wider windows. Since v0.67.0 the floors are not exported and a fit takes no game.
 
 - **Growing is the default.** A screen that wants the old behaviour (1 at most) passes `grow: false` in the
-  fit options (`useFitScale(game, signature, self, { grow: false })`).
+  fit options (`useFitScale(signature, self, { grow: false })`).
 - **Text grows with the scale, each size capped at the next larger token:** small at body, body at lead, lead
   at title, title at the ceiling times itself (`--sk-fit-font-size-*`, `css/fit.css`). No game writes a text
   cap of its own (K14, K155): the kit's cap holds for all. Below 1 nothing changes.
@@ -875,21 +432,28 @@ A screen meant to fit shows everything in one view with no scrollbar, in every d
 
 **Fit states a game reads, by marks and not by scale numbers** (v0.64.1 and v0.64.2). The fitted root carries `data-sk-fit-scale` once its first fit has settled (set before the first paint, never removed; a look that finds the same scale writes nothing), `data-sk-fit="fit|scroll"` and, while the screen is fitted down to its floor, **`data-sk-fit-floor`** (since v0.64.2: set where the scale is the game's floor, taken off where it is not; a screen that never changes size has none). A game's list that gives way by whole rows at the floor keys on that attribute, never on a number such as `--fit: 0.6`, which the next floor would make wrong. An animation that must not play while the fit still restyles the screen takes the class **`sk-after-fit`** (it stays paused until `data-sk-fit-scale` is there).
 
-### The strip never changes a box's height (since v0.66.11, K207)
+### The strip is an overlay, and lists show what fits (since v0.67.0, K213)
 
-The strip is the scroll box's bottom border while it scrolls. A box with a limit on its height (a maximum, a fixed or
-flex height, a cut, a grid track) keeps its outer height whether the strip shows or not: it is `border-box`. A box
-whose height follows its content has no limit, so nothing in it can scroll for want of room: what lies past its edge is
-a row moved by a transform (Bingo's standings: a row that slides up is 1 to 18 px past the box for half a second), and
-the strip made the box 22 px higher each time it came and lower each time it went, the page jumping with it
-(1123 against 1101 px at 390 x 844). `src/scrollLimit.ts` `limited(box)` asks it before a box counts as scrolling: with
-its height and maximum released for a moment, and what its parent holds it by (a column flex's basis; a row flex's or
-a grid's alignment, never a column's, where it would narrow the box and rewrap its text: Bingo's standings panel is a
-column flex), a box as high as it stands is not limited, has no strip and no sign. The sign's words are out of flow, so the sign showing or hiding in a limited box changes nothing either
-(`showcase/stripHold.spec.ts`). Nothing moves after the user scrolls (K204) is untouched: the probe puts the position
-back.
+"More below" is drawn over the bottom edge of a scrolling box, on a fade of the page's ground, and takes no height
+(owner decision of 2026-12-22; up to v0.66.11 it was the box's bottom border, with a probe for a box as high as its
+content, a carry of the wheel and of a swipe over it, and a cut to whole rows). So the box's height never depends on
+its sign, a wheel or a swipe over the sign scrolls the box as anywhere, and the keyboard stops above it
+(`scroll-padding`). A box that is a list shows:
 
-A screen that is still over at its floor is never cut flat. The fit marks it `data-sk-fit="scroll"` and its box scrolls with the sign; where a scroller of the game's own lies between the parts and the box (`overflow: auto` on a grid: Mini Games' `.round-result`), it takes the overflow itself, so the kit gives every such scroller inside the box (more content than height) the strip and the sign while the screen is over (`src/fitInner.ts`). Scrolled to the end, every panel's bottom edge stands whole above the strip. What a game does: nothing; where the screen is over at the floor by a few dozen px (Seasonal Target's right column at 0.60), the column is the game's to shorten.
+- **its least rows always whole**: the least rows (`leastRows`, a result's first three placings) and, where more
+  follows, the sign's room under them (`data-sk-floor`, `src/leastRows.ts`);
+- **below them whatever fits**: a half row under "More below" is allowed, also when a screen is newly shown. No row is
+  moved, shrunk or cut to make the view end on a whole row;
+- **a heading is never cut**: where the foot of a docked screen's content would cut a heading, the part goes below
+  the fold and a narrow empty band (smaller than the part's first row, no more than half of the view) stays above
+  the sign (`src/foldHeadings.ts`). A heading the foot shows whole stays where it is.
+
+A screen that is still over at its floor is never cut flat. The fit marks it `data-sk-fit="scroll"` and its box scrolls
+with the sign; where a scroller of the game's own lies between the parts and the box (`overflow: auto` on a grid: Mini
+Games' `.round-result`), it takes the overflow itself, so the kit gives every such scroller inside the box (more
+content than height) the sign while the screen is over (`src/fitInner.ts`). What a game does: nothing; where the
+screen is over at the floor by a few dozen px (Seasonal Target's right column at 0.60), the column is the game's to
+shorten. Nothing moves after the user scrolls (K204): the probe puts the position back.
 
 ### A part that gives way first (since v0.66.11, K207)
 
@@ -908,10 +472,9 @@ Owner release of 2026-12-09, on the wishes of Bingo and Mini Games. The strip's 
 property, **`--sk-dock-strip-height`**, read at **every desktop window height** (it was 190 px fixed from 760 px
 high, and 100 to 190 px below): any value from 100 to 190 px, set on `:root` or on any parent of the docked
 screen, so a game sets it **per screen** (Bingo: the result page alone). Unset it is 190 px, and in a window
-under 760 px high 100 px, as before. `--sk-dock-low-height` (K142) keeps working, but only below 760 px and
-only where the new property is unset; it is **deprecated** and goes in a later major version. The call slot
-and the result's floor follow the real strip height, which `dockStripHeight(windowHeight, element)` and
-`useDockReserve(from)` answer in a script (`from`: the parent that holds the property, the page by default).
+under 760 px high 100 px, as before. The call slot
+and the result's floor follow the real strip height, which `dockStripHeight(windowHeight, element)` answers in a script
+(`element`: the parent that holds the property, the page by default).
 This is one of the two choices the kit offers a game (K155): no game-own number.
 
 #### Choosing the strip height before a plan (since v0.58.0, stated in v0.63.0)
@@ -965,13 +528,6 @@ Owner decision of 2026-12-07, built in v0.58.0, for every game that frames the w
   link's option (none: no `view` message, as outside a dock). The stand-in website's chat frame keeps every
   host message in `window.received`, so a test reads it there (`FRAME_MESSAGES.chat.view`).
 
-### The stand-in website sends a figure (since v0.58.0, K161)
-
-The stand-in website's authorize answer carries `X-Acting-User-Figure` for every member, as the website does
-(K153), so `identityFrom` gives `figure` in a game's tests. The admin and the organiser each have one fixed
-figure; members cycle through four fixed ones by id (same id, same figure). A test passes its own with
-`StandInMember.figure`; `STAND_IN_FIGURES` lists the fixed set.
-
 ### The view's marks on the page's root (since v0.58.0, K164; every switch point since v0.59.0, K167)
 
 The kit decides every shared switch point in one function (`src/viewMarks.ts`), from the window's size and the computed root font size, in root-font steps (rem): the px value at a 16 px root font divided by 16. It follows a browser's font setting and a root font set on the page (the sweep and sk-compare dispatch `sk-root-font` after setting it), on load, resize and `sk-root-font`, and marks `<html>` while any kit component that has a switch point is mounted (the dock, the game bar and header, the result, the call slot, the ball and the phase strip call `useViewMarks`; `useDockView` is the same for a game's own component). A mark with no value is on, absent is off:
@@ -986,54 +542,6 @@ The kit decides every shared switch point in one function (`src/viewMarks.ts`), 
 | `data-sk-low-sheet`                         | the phone's open chat shrinks: at most this height                           | 40 (640 px)        |
 
 The kit's CSS has no media query on a width, height or orientation: it switches on these marks, with `:where(html[…])` so a rule keeps the specificity the query gave it (tests/switch-marks.test.ts). A game's CSS may read them as a hook for a part's look, `html[data-sk-view="phone"] .x { … }`: no second switch point (K155), so a rule there changes a look, never a size by window. At a 32 px root font a 1280 × 720 window is 40 × 22.5 rem: a phone with the low strip and the low sheet. `foldBelow` and the call slot's and the strip's heights count px at a 16 px root font (`viewWidthPx`, `viewHeightPx`). The fit floor stays 0.6. (The figure's `<svg>` has its own `data-sk-view`, `full` or `bust`; the two are on different elements.)
-
-### The sweep in parts (since v0.54.0, K145)
-
-A game's full sweep can take about an hour on one runner (Cases: some 300 combinations of screen,
-size, font and theme). The owner's rule of 2026-11-23 keeps the full checks on GitHub, so the
-sweep can be walked in parts that run side by side:
-
-- `SK_SWEEP_SHARD=i/n` (or `shard: 'i/n'` in the sweep's options, which wins) makes one run walk only
-  its part: the screens are numbered from 0 in the order they are walked, **counted over every
-  `sweep` call of the process** (since v0.56.0, SC-N35), and screen k belongs to part `k mod n + 1`.
-  So a spec may call `sweep` once with all its screens, once per screen (state carried from one
-  screen to the next), or a mix: every screen, so every combination of it, is in exactly one part.
-  The calls must come in the same order in every part, as one test of one worker makes them (the
-  count starts at 0 in each process: a retry in a new worker would count again, so a sweep spec runs
-  without retries). A call whose screens all belong to other parts walks nothing and returns 0,
-  quietly. The screens of one `sharedSetup` stay in one part and its setup runs once there. Unset or
-  empty is the whole walk, as before, and such a call is not counted. A text that is not `i/n` (1 to
-  n, n up to 256) is refused, loudly. Never more parts than screens: a part with none passes. The
-  count the sweep returns is that of the part's own looks; a floor of a screen in another part is not
-  this part's to check.
-- The job shape is `docs/templates/sweep.yml`: a matrix of parts (three is the advice), each job its
-  own runner that starts the game's test stack and the dock's stand-in website (the game's
-  Playwright `webServer`) and walks its part with the blob reporter, and one `summary` job after
-  them that merges the blobs (`playwright merge-reports`) into one report and one list of every
-  finding, and is red where a part is red or did not run. Each part names its blob
-  `report-<job index>.zip` (`PLAYWRIGHT_BLOB_OUTPUT_NAME`, since v0.56.0): with the default name
-  every part's blob is `report.zip`, the summary's download keeps one of them, and the merge fails
-  (SC-N35, Cases run 47714136469). The kit runs the template on its own showcase
-  (`.github/workflows/sweep.yml`, `pnpm sweep`), and its summary also checks that the three parts
-  together walked every screen exactly once.
-- **Parts make the sweep faster, not cheaper.** Every part installs and starts the stack again, so
-  three parts of 20 minutes cost more GitHub minutes than one run of 60. Use them where the
-  waiting is the cost, and never more parts than the walk has screens.
-- Not built: several pages inside one part (a game's own `workers` and a second page would share
-  one stack and one database, which the sweep's setups do not expect); it waits for a game that
-  needs it.
-
-### Every task
-
-| Rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Enforced by                                                                                                               |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **A local audit before a task's first push, and after every red security job** (owner decision of 2026-12-01, K132, for every game and the website): the package manager's audit for high and critical advisories over all dependencies, development ones included (`pnpm audit --audit-level high`; `npm audit --audit-level=high` in an npm project), and what it reports is fixed in the same push. It is not a hook: the pre-commit hook stays fast and offline. gitleaks, the licence check and the image scan stay on GitHub. Why: on 2026-12-01 one small change in Mini Games needed three CI runs of 13 minutes each (46598586130, 46600858954, 46602890030), the first two red on advisories published that night (engine.io GHSA-v775-f652-7rv6, cross-spawn GHSA-ghv9-86vm-4v8m) that a local audit shows in about ten seconds; the kit and the website met advisories of that night the same day. | review                                                                                                                    |
-| **Backups on the owner's PC follow one standard** (owner decision of 2026-12-01, K133, every game and the website): one folder `SeasonalBackups\<product>`, the 30 newest kept, a log, one daily staggered Windows task, the kit's `ops/pull-backups.ps1`. [docs/OPERATIONS.md](OPERATIONS.md#backups-on-the-owners-pc-since-v0450-k133).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | review; `ops/test/pull-backups.Tests.ps1` (CI job `ops`) for the script                                                   |
-| **Read `docs/HOW-TO-CHECK.md` before the first check** (K156, owner decision of 2026-12-09, every game and the kit): the repository's sheet of exact check commands. What had to be searched, guessed or retried goes into it in the same commit; a sheet that does not answer is a defect of the sheet. [The check sheet](#the-check-sheet-k156).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | review                                                                                                                    |
-| CI cancels a run that a newer push to the same work branch has replaced (`concurrency` with `cancel-in-progress` except on `master`), as the kit, Bingo Royale, Mini Games and Seasonal Cases do.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `ci.yml`                                                                                                                  |
-| Never re-run a check on an unchanged tree.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | review                                                                                                                    |
-| **A game's full browser suite runs nightly** (`schedule`) and on `workflow_dispatch`, not on every pull request (K106). A pull request runs the unit tests, the static checks and the browser specs of what it changed. A red nightly run is fixed before the next merge. The kit's own browser specs keep running on every pull request (K113): they take about two minutes and a kit defect reaches every game.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | the game's workflows (`browsers.yml` in Mini Games and Cases); the kit's `ci.yml`; review                                 |
-| Long logs (an install, a delivery proof, CI job logs) go to a git-ignored folder (the kit's `logs/`, Bingo's `reports/logs/`) and only the failing part is read. Pictures of a change that can alter a screen are looked at at full size (K171); elsewhere, check with assertions. When it waits for CI, with one blocking command (`gh pr checks <n> --watch`, `gh run watch <id>`), not by polling. Read large files by searching first. A flaky test is fixed at its cause the first time it flakes.                                                                                                                                                                                                                                                                                                                                                                                                        | `.gitignore` (the folders); CLAUDE.md "Working cheaply"; review for the rest: reading and waiting habits cannot be tested |
 
 ## The repository and the kit
 
@@ -1079,57 +587,37 @@ sweep can be walked in parts that run side by side:
 | Dependencies are scanned and pinned exactly; actions are pinned to a full SHA, every job has a time limit and the least permissions; Renovate updates them in reviewed PRs, never automerged.                                                                                                                                                                                                                                           | CI `osv-scanner`, `analyze` (CodeQL); `sha_pinning_required` (K24); `tests/renovate.test.ts`, `tests/workflows.test.ts`                                               |
 | Before a minor or major release, a security pass with a fresh, independent reviewer.                                                                                                                                                                                                                                                                                                                                                    | [RELEASING.md](RELEASING.md) step 2; [security-pass.md](security-pass.md)                                                                                             |
 
-## Hygiene
+## Hygiene, tests and docs
 
-| Rule                                                                                                                                                                                                                                      | Enforced by                                                                          |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Every source file starts with a header: what it is, why it exists, where it came from (repository, path, commit). Important blocks get inline comments.                                                                                   | CLAUDE.md "Hygiene"; review                                                          |
-| A file has at most 300 lines (a test 400), a function at most 60, a complexity of at most 12. Split by responsibility.                                                                                                                    | ESLint `max-lines`, `max-lines-per-function`, `complexity` (CI `verify`, pre-commit) |
-| No dead code, no unused variables or exports, no `console.log` outside the CLI scripts.                                                                                                                                                   | ESLint `no-unused-vars` (TypeScript), strict `tsc`; review                           |
-| Search before writing a helper; name each reused one in the report.                                                                                                                                                                       | CLAUDE.md; the PR's report                                                           |
-| No duplicated parts: what the kit has, the game takes from the kit. A shared class, keyframe, data attribute or custom property is `sk-` / `data-sk-` / `--sk-` prefixed (a custom property since v0.14.0; `--fit` is the one exception). | `tests/prefix.test.ts` (K7, K31, K45); ADOPTION.md                                   |
-| Formatting is Prettier's.                                                                                                                                                                                                                 | pre-commit hook; CI `verify` (`format:check`)                                        |
-| The season colours are the website's, never edited by hand.                                                                                                                                                                               | CI `verify` (`scripts/season-check.mjs`, K3)                                         |
+| Rule                                                                                                                                                                                                                                                                                                                                   | Enforced by                                                                          |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Every source file starts with a header: what it is, why it exists, where it came from (repository, path, commit). Important blocks get inline comments.                                                                                                                                                                                | review                                                                               |
+| A file has at most 300 lines (a test 400), a function at most 60, a complexity of at most 12. Split by responsibility.                                                                                                                                                                                                                 | ESLint `max-lines`, `max-lines-per-function`, `complexity` (CI `verify`, pre-commit) |
+| No dead code, no unused variables or exports, no `console.log` outside the CLI scripts. Search before writing a helper; name each reused one in the report.                                                                                                                                                                            | ESLint, strict `tsc`, knip nightly; review                                           |
+| What the kit has, a game takes from the kit. A shared class, keyframe, data attribute or custom property is `sk-` / `data-sk-` / `--sk-` prefixed (`--fit` is the one exception).                                                                                                                                                      | `tests/prefix.test.ts` (K7, K31, K45); ADOPTION.md                                   |
+| Formatting is Prettier's. The season colours are the website's, never edited by hand.                                                                                                                                                                                                                                                  | pre-commit hook, CI `verify` (`format:check`, `scripts/season-check.mjs`, K3)        |
+| Every rule gets a test that fails without it. No test written only for the number. Coverage stays at 95 % or more of lines, branches and functions.                                                                                                                                                                                    | Vitest thresholds (CI `verify` fails below); review                                  |
+| What only a browser shows is tested in a browser, layout measured, not read from text. Axe with the WCAG 2.0–2.2 A and AA rules finds nothing serious, in light and dark, at desktop and phone sizes.                                                                                                                                  | the kit's `showcase/layout.spec.ts`; CI `showcase` (required, K19); each game's e2e  |
+| Text never goes below the floor (K14): `FLOORS` in `src/fit.ts` and `fit.css`, one set for every game, with the scale floor 0.6.                                                                                                                                                                                                       | `tests/fit-floors.test.ts`; the game's size tests                                    |
+| Test data and screenshots are cleaned up: each run starts empty and leaves nothing committed. Tests never wait on the clock: time is passed in. Database and seeds: "Where a check may look and write".                                                                                                                                | the showcase's global setup; `.gitignore` (K16); review                              |
+| `docs/DECISIONS.md`: dated facts, numbered, never reversed without a task that says so. `docs/BACKLOG.md`: part one open, part two done; a closed item moves to part two and names what closed it. `docs/OPEN.md`: the questions only the owner can answer. `CHANGELOG.md`: every change, and for a release its "Migration, per game". | review; [RELEASING.md](RELEASING.md)                                                 |
+| Docs, headers, CHANGELOG, BACKLOG and OPEN change in the same commit as the code. Links between the repository's own files stay valid.                                                                                                                                                                                                 | review; CI `docs` (lychee, offline)                                                  |
 
 ## How a Seasonal game looks
 
-The values are in [css/tokens.css](../css/tokens.css) and shown in the kit's showcase
+The values are in css/tokens.css and shown in the kit's showcase
 (`pnpm showcase:build`, `showcase/`); they are not copied here.
 
-| Rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Held by                                                                                                                                                                                                                                                                                                                            |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Every colour, font, size, space, radius and shadow comes from the kit's `--sk-` tokens, never a literal in a game's CSS; a game adds only its own arena tokens, in its own file (tokens.css header; [code-review-checklist.md](code-review-checklist.md) 3).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | In the kit: `tests/css-vars.test.ts` (the kit's CSS reads only tokens, `--sk-` or `--fit` properties), `tests/tokens.test.ts` (nothing game-specific in tokens.css), `tests/css-literals.test.ts` (no colour literal in the kit's own CSS but two documented). A literal in a game's own CSS: the kit has no check for it; review. |
-| The season colours are the website's, copied, never edited by hand; light and dark show them equal.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | CI `verify`: `scripts/season-check.mjs`, `tests/season-check.test.ts` (K3)                                                                                                                                                                                                                                                         |
-| Text and controls meet WCAG AA contrast (4.5:1) in light and dark: text and muted text on the page, surfaces and card, the text on each season colour, the pill, the focus ring.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `scripts/contrast.mjs`, `tests/contrast.test.ts`; axe in CI `showcase` in both themes                                                                                                                                                                                                                                              |
-| The font is Luxora Grotesk: `--sk-font-family` is `'Luxora Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif`, Bold for headings, Book for body. The files are in the kit's `fonts/` and a game loads them with `@seasonal/kit/fonts.css` ([README](../README.md)). The font belongs to the Seasonal Tokens project, which bought it; it is not covered by the kit's AGPL licence; the owner approved shipping it in the kit on 2026-11-20 (K8, [fonts/README.md](../fonts/README.md)), and the files are byte-identical to the copies in Mini Games, Bingo Royale and the website.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `tests/fonts.test.ts` (every `url()` resolves, no unused file, the family names agree, every file keeps its sha256)                                                                                                                                                                                                                |
-| Text sizes come from `--sk-font-size-small`, `-body`, `-lead` and `-title`; the sweep's probe reports a visible text in none of the four (`textSizes`, since v0.41.0); on a fitted screen text is set in the scaled forms `--sk-fit-font-size-small`, `-body`, `-lead` and `-title` (the token times `--fit`, floored; the title at the display floor; defined on the fitted root in `css/fit.css`, since v0.49.0, K136; a part shown both inside and outside a fitted root writes `var(--sk-fit-font-size-body, var(--sk-font-size-body))` (the same for the others), and a part only ever inside one keeps the plain `var(--sk-fit-font-size-body)`), never in an own `max(var(--sk-floor-text), calc(var(--fit, 1) * Npx))`, and the probe accepts them in every game, so no game lists its scaled sizes (and, since v0.58.0, K163, it measures in one unit under a page zoom on the root) (`intendedTextSizes` only for a size an owner decision names, such as Bingo's ball number, K18); a scaled size never goes below its floor: `FIT_FLOORS` and `css/fit.css`, one set for every game (K14), each in px at a 16 px root font and, the target floor apart, in proportion under a larger one (since v0.42.0), and a default `--sk-floor-text` of 14 px in tokens.css for a game that loads no fit.css (K41). | `tests/fit-floors.test.ts` (every game's floors equal, fit.css equals `FIT_FLOORS`), `tests/floor-default.test.ts`                                                                                                                                                                                                                 |
-| Every pointer target is 24 × 24 CSS px at least (K33, `MIN_POINTER_TARGET`, `--sk-min-target`); the touch floor is 44 px in every game at every root font (K14; 24 px in a dense list, K117), and a control takes it as its `min-height`, so it grows with its own text and never clips it; the kit's bar buttons and back link are 44 px (`--sk-hit-target`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `tests/focus-and-targets.test.ts`, `tests/fit-floors.test.ts`; axe `target-size` in CI `showcase`                                                                                                                                                                                                                                  |
-| The bar's icons are strokes on a 24 × 24 grid in `currentColor`, round caps and joins, stroke width 2 (`GameBar.tsx`, `BarIconName`; the same grid and stroke for a new icon, CHANGELOG [0.12.0]).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `src/react/barBack.test.tsx` pins the `prefs` icon's grid and strokes; no test pins every icon's stroke width, so review checks a new icon                                                                                                                                                                                         |
-| Light is the default, dark replaces the colours on `<html data-theme>`, and a stored choice wins over the system's setting; `browser/theme-init.js` sets it before the first paint.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `src/theme.test.ts`, `src/react/shell.test.tsx`; the showcase's screens and axe in both themes (CI `showcase`)                                                                                                                                                                                                                     |
-
-## Tests
-
-| Rule                                                                                                                                                                                                                                                                                      | Enforced by                                          |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Every rule gets a test that fails without it; it is run once without the change to see it fail. No test written only for the number.                                                                                                                                                      | CLAUDE.md "Hygiene"; review                          |
-| Coverage stays at 95 % or more of lines, branches and functions.                                                                                                                                                                                                                          | Vitest thresholds (CI `verify` fails below)          |
-| What only a browser shows is tested in a browser: e2e (Playwright) for screens, layout measured, not read from text.                                                                                                                                                                      | the kit's `showcase/layout.spec.ts`; each game's e2e |
-| Accessibility: axe with the WCAG 2.0–2.2 A and AA rules finds nothing serious, in light and dark, at desktop and phone sizes; pointer targets are 24 px or more (K33), phone touch targets 44 px; in a `.sk-dense-list` a link or a button may be 24 px with room around it (K112, K117). | CI `showcase` (required, K19); the game's e2e        |
-| Text never goes below the floor (K14): `FIT_FLOORS` and `fit.css`, one set for every game, with the scale floor 0.6.                                                                                                                                                                      | `tests/fit-floors.test.ts`; the game's size tests    |
-| Test data and screenshots are cleaned up: each run starts empty and leaves nothing committed.                                                                                                                                                                                             | the showcase's global setup; `.gitignore` (K16)      |
-| Tests write their own database, use fixed seeds, and leave server-only changes to the server's rehearsal: [Where a check may look and write](#where-a-check-may-look-and-write-k125) (K125).                                                                                              | review                                               |
-| Tests never wait on the clock: time is passed in.                                                                                                                                                                                                                                         | review (the kit's limiter and readers take `now`)    |
-
-## Docs
-
-| Rule                                                                                                             | Enforced by                  |
-| ---------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| `docs/DECISIONS.md`: the owner's decisions as dated facts, numbered, never reversed without a task that says so. | CLAUDE.md "Source of truth"  |
-| `docs/BACKLOG.md`: part one open, part two done; a closed item moves to part two and names what closed it.       | CLAUDE.md "Hygiene"          |
-| `docs/OPEN.md`: the questions only the owner can answer.                                                         | CLAUDE.md                    |
-| `CHANGELOG.md`: every change, and for a release its "Migration, per game".                                       | [RELEASING.md](RELEASING.md) |
-| Docs, headers, CHANGELOG, BACKLOG and OPEN change in the same commit as the code.                                | CLAUDE.md "Hygiene"; review  |
-| Links between the repository's own files stay valid.                                                             | CI `docs` (lychee, offline)  |
+| Rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Held by                                                                                                                                                                                                                                                                                                                            |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Every colour, font, size, space, radius and shadow comes from the kit's `--sk-` tokens, never a literal in a game's CSS; a game adds only its own arena tokens, in its own file (tokens.css header; [code-review-checklist.md](code-review-checklist.md) 3).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | In the kit: `tests/css-vars.test.ts` (the kit's CSS reads only tokens, `--sk-` or `--fit` properties), `tests/tokens.test.ts` (nothing game-specific in tokens.css), `tests/css-literals.test.ts` (no colour literal in the kit's own CSS but two documented). A literal in a game's own CSS: the kit has no check for it; review. |
+| The season colours are the website's, copied, never edited by hand; light and dark show them equal.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | CI `verify`: `scripts/season-check.mjs`, `tests/season-check.test.ts` (K3)                                                                                                                                                                                                                                                         |
+| Text and controls meet WCAG AA contrast (4.5:1) in light and dark: text and muted text on the page, surfaces and card, the text on each season colour, the pill, the focus ring.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `scripts/contrast.mjs`, `tests/contrast.test.ts`; axe in CI `showcase` in both themes                                                                                                                                                                                                                                              |
+| The font is Luxora Grotesk: `--sk-font-family` is `'Luxora Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif`, Bold for headings, Book for body. The files are in the kit's `fonts/` and a game loads them with `@seasonal/kit/fonts.css` ([README](../README.md)). The font belongs to the Seasonal Tokens project, which bought it; it is not covered by the kit's AGPL licence; the owner approved shipping it in the kit on 2026-11-20 (K8, [fonts/README.md](../fonts/README.md)), and the files are byte-identical to the copies in Mini Games, Bingo Royale and the website.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `tests/fonts.test.ts` (every `url()` resolves, no unused file, the family names agree, every file keeps its sha256)                                                                                                                                                                                                                |
+| Text sizes come from `--sk-font-size-small`, `-body`, `-lead` and `-title`; the sweep's probe reports a visible text in none of the four (`textSizes`, since v0.41.0); on a fitted screen text is set in the scaled forms `--sk-fit-font-size-small`, `-body`, `-lead` and `-title` (the token times `--fit`, floored; the title at the display floor; defined on the fitted root in `css/fit.css`, since v0.49.0, K136; a part shown both inside and outside a fitted root writes `var(--sk-fit-font-size-body, var(--sk-font-size-body))` (the same for the others), and a part only ever inside one keeps the plain `var(--sk-fit-font-size-body)`), never in an own `max(var(--sk-floor-text), calc(var(--fit, 1) * Npx))`, and the probe accepts them in every game, so no game lists its scaled sizes (and, since v0.58.0, K163, it measures in one unit under a page zoom on the root) (`intendedTextSizes` only for a size an owner decision names, such as Bingo's ball number, K18); a scaled size never goes below its floor: `FLOORS` and `css/fit.css`, one set for every game (K14), each in px at a 16 px root font and, the target floor apart, in proportion under a larger one (since v0.42.0), and a default `--sk-floor-text` of 14 px in tokens.css for a game that loads no fit.css (K41). | `tests/fit-floors.test.ts` (fit.css equals `FLOORS`), `tests/floor-default.test.ts`                                                                                                                                                                                                                                                |
+| Every pointer target is 24 × 24 CSS px at least (K33, `MIN_POINTER_TARGET`, `--sk-min-target`); the touch floor is 44 px in every game at every root font (K14; 24 px in a dense list, K117), and a control takes it as its `min-height`, so it grows with its own text and never clips it; the kit's bar buttons and back link are 44 px (`--sk-hit-target`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `tests/focus-and-targets.test.ts`, `tests/fit-floors.test.ts`; axe `target-size` in CI `showcase`                                                                                                                                                                                                                                  |
+| The bar's icons are strokes on a 24 × 24 grid in `currentColor`, round caps and joins, stroke width 2 (`GameBar.tsx`, `BarIconName`; the same grid and stroke for a new icon, CHANGELOG [0.12.0]).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `src/react/barBack.test.tsx` pins the `prefs` icon's grid and strokes; no test pins every icon's stroke width, so review checks a new icon                                                                                                                                                                                         |
+| Light is the default, dark replaces the colours on `<html data-theme>`, and a stored choice wins over the system's setting; `browser/theme-init.js` sets it before the first paint.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `src/theme.test.ts`, `src/react/shell.test.tsx`; the showcase's screens and axe in both themes (CI `showcase`)                                                                                                                                                                                                                     |
 
 ## The kit parts every game uses
 
@@ -1152,27 +640,25 @@ running Vite keeps serving the old pre-bundled kit.
   (`aria-controls`, K58).
 - **Dock and chat:** `DockedScreen`, `ChatDock`, `WebsiteChatFrame` (`dock.css`); `withoutChat`
   for a screen with no dock (it still follows the keyboard); `useDockSight` for a game's own
-  frame in the dock; `useOpenDockChat` to open the chat from the game; `useDockReserve` without a
-  chat; `onUnread` for the bar's count. On a phone the open sheet is never taller than the
+  frame in the dock; `onUnread` for the bar's count. On a phone the open sheet is never taller than the
   space visibly left above the bar (K50): the game's root is `var(--sk-visible-height, 100dvh)`
   high, and the head and the bar stay visible.
 - **The low strip** (K126): in a desktop window under 760 px high the strip is 100 px and the chat
   inside has 90 px. A game's own chat puts its messages beside its field there, so the field keeps
   its target size and two or three messages show whole at both fonts (`showcase/Fixtures.tsx`
   `OwnChat`, measured by `showcase/strip.spec.ts`). The website's chat frame lays itself out.
-  Since v0.54.0 (K142) a game may set its own height for it: `--sk-dock-low-height: 150px;` on
+  A game may set its own height for it: `--sk-dock-strip-height: 150px;` on
   `:root` (or any parent of the docked screen), in px, from 100 to 190; lower or higher is kept
-  inside, unset or not in px is 100, as before. The call slot is as high as the strip, and the
+  inside, unset or not in px is 100. (`--sk-dock-low-height` of v0.54.0 is gone since v0.67.0.) The call slot is as high as the strip, and the
   result's rows and the sweep use the strip's real height, so a taller strip only means the result
   scrolls sooner in a short window (K138 keeps the first three places whole). A script that needs
-  the number (a game without a chat, `useDockReserve`, the call slot's size) takes
-  `lowStripHeight()`, and passes it to `callSlot` as `stripHeight`; `useDockReserve` reads it itself.
+  the number (the call slot's size) takes `dockStripHeight(window.innerHeight, parent)` and passes it to
+  `callSlot` as `stripHeight`.
 - **Call slot:** `callSlot`, `CALL_SLOT` (`call.css`). With a call id the dock's slot frames the
   website's call view (`CallFrame`, `callEmbedUrl`; K44) and follows its size; with none it takes
   no room.
-- **Fit floors:** `useFitScale` and `fit.css` with the game's `data-sk-game`; `MIN_POINTER_TARGET`;
-  `afterFonts` fits again once web fonts have loaded, on `useFitScale` and, through its `fit`
-  prop, on `StartCard` (K48) and on a `fitted` `ResultFrame` (K55); a default text floor in `tokens.css` for a game with no `fit.css`
+- **Fit floors:** `useFitScale(signature, self, options)` and `fit.css` with the game's `data-sk-game`; a fit
+  takes no game and always fits again once web fonts have loaded (since v0.67.0); a default text floor in `tokens.css` for a game with no `fit.css`
   (K41).
 - **Result frame and start card:** `ResultFrame` (a page, or a `panel`) and `StartCard`
   (`frames.css`). With no `reveal` the frame has no reveal box and one column; an optional
@@ -1443,11 +929,11 @@ here:
 | Word                            | Meaning, and where it is defined                                                                                                                                                                                                     |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **ST**                          | Seasonal Tokens, the project the website is for (website README); the website's seed media call its logo and intro "ST" (`server/seeds/chat-media/README.md`). The kit's font belongs to it ([fonts/README.md](../fonts/README.md)). |
-| **The four seasons**            | Spring, Summer, Autumn and Winter: the four tokens, each with a colour the website owns (`--sk-color-spring` … `winter` in [tokens.css](../css/tokens.css), K3; the website's `docs/DESIGN.md`, "Token colours").                    |
+| **The four seasons**            | Spring, Summer, Autumn and Winter: the four tokens, each with a colour the website owns (`--sk-color-spring` … `winter` in tokens.css, K3; the website's `docs/DESIGN.md`, "Token colours").                                         |
 | **Season**                      | The token with the highest current reward, in lower case (`spring` … `winter`) (website `docs/GAME-INTEGRATION.md`, "Season feed").                                                                                                  |
 | **Season feed**                 | The website's public `GET /api/public/season`: `inSeason` and the `halvingDays`, read server to server through `seasonFeedReader` (website `docs/GAME-INTEGRATION.md` §6; K34).                                                      |
 | **Website mode and standalone** | Two kinds of install: website (embedded in the website, players sign in with their website account) and standalone (the game's own accounts) (Bingo's `docs/PRIVACY-DATA.md`).                                                       |
 | **Slug**                        | A game's short name in lower case, digits and single hyphens; it makes its path `/games/<slug>/` (website `docs/ADDING-A-GAME.md`).                                                                                                  |
 | **Open rounds**                 | The optional page a game serves at `/games/<slug>/api/public/open-rounds`, which the website reads to list rounds open for sign-up (website `docs/OPEN-ROUNDS.md`; the kit's `openRoundsPage`).                                      |
-| **The dock**                    | The chat under a game's screen: a strip on a desktop, a bar with a sheet on a phone (`DockedScreen`, [dock.css](../css/dock.css)).                                                                                                   |
-| **The call slot**               | The place in the dock reserved for the website's call view (K6, K44; [call.css](../css/call.css)).                                                                                                                                   |
+| **The dock**                    | The chat under a game's screen: a strip on a desktop, a bar with a sheet on a phone (`DockedScreen`, dock.css).                                                                                                                      |
+| **The call slot**               | The place in the dock reserved for the website's call view (K6, K44; call.css).                                                                                                                                                      |

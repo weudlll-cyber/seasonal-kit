@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { readTokens } from '../scripts/css-tokens.mjs';
-import { FIT_FLOORS } from '../src/fit.js';
+import { FLOORS } from '../src/fit.js';
 
 const tokens = readFileSync(new URL('../css/tokens.css', import.meta.url), 'utf8').replace(
   /\/\*[\s\S]*?\*\//g,
@@ -25,7 +25,7 @@ const tokens = readFileSync(new URL('../css/tokens.css', import.meta.url), 'utf8
 
 describe('the text floor default (K41)', () => {
   it('is the games’ text floor, in a rule of zero specificity', () => {
-    const floor = String(FIT_FLOORS.cases.text);
+    const floor = String(FLOORS.text);
     const value = String.raw`max\(${floor}px,\s*0\.875rem\)`;
     const rule = String.raw`:where\(:root\)\s*\{\s*--sk-floor-text:\s*${value};\s*\}`;
     expect(tokens).toMatch(new RegExp(rule));

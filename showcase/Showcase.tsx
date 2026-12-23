@@ -136,7 +136,6 @@ function Bar(): ReactElement {
 function Result(p: { readonly fitted: boolean }): ReactElement {
   return (
     <ResultFrame
-      game="mini-games"
       headline="Walter found it first — after 9 guesses"
       lines={<p>found it 0.4 s before Anna</p>}
       proof={
@@ -167,7 +166,6 @@ function ResultStates(): ReactElement {
     <>
       <div data-testid="result-no-reveal">
         <ResultFrame
-          game="bingo"
           panel={{ level: 3 }}
           headline="Final placement"
           lines={<p>You finished #2 of 8</p>}
@@ -184,7 +182,6 @@ function ResultStates(): ReactElement {
       </div>
       <div data-testid="result-with-middle">
         <ResultFrame
-          game="mini-games"
           panel={{ level: 3 }}
           headline="Walter found it first"
           reveal={<p className="showcase-reveal">The number was 42.</p>}
@@ -213,7 +210,6 @@ function Docked(p: { readonly result: boolean }): ReactElement {
             <Result fitted />
           ) : (
             <StartCard
-              game="mini-games"
               season="winter"
               title="Winter"
               badge={<span className="showcase-pill">Halving round</span>}

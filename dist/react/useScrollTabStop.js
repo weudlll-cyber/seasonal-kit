@@ -69,7 +69,7 @@ function ancestorsOf(box) {
     return out;
 }
 // The ancestors that scroll, so the caller can watch their size too.
-export function settleAncestors(box) {
+function settleAncestors(box) {
     const scrolling = [];
     for (const up of ancestorsOf(box)) {
         const needs = scrolls(up) && !hasFocusable(up);
@@ -86,7 +86,7 @@ export function settleAncestors(box) {
     }
     return scrolling;
 }
-export function releaseAncestors(box) {
+function releaseAncestors(box) {
     for (const up of ancestorsOf(box)) {
         if (!up.hasAttribute(MARK))
             continue;

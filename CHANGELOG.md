@@ -23,6 +23,11 @@ Owner decisions of 2026-12-23 (K219 to K222) and the leftovers of v0.67.0.
 - The heading fold also keeps a game's drawing whole (K219, `src/foldHeadings.ts`): a drawing (`data-sk-draw`) the
   sign would cover waits below the fold as a whole, and the page scrolls rather than cut a board.
 
+### Added
+
+- `templates/claude-settings.json`, the standard Claude Code settings file of every project (K224), and the
+  HANDBOOK section "Project settings" with the GitHub settings a new project needs (K225). Documents, no kit part.
+
 ### Removed
 
 - The modules `fitInner` (now in `fitScroll`), `scrollFloor` (in `scrollMore`), `react/ancestorStop` (in

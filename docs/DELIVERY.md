@@ -1139,3 +1139,5 @@ no pale band under the sign on gradient, transparent or dark grounds (K220).
 **Yours, not the kit's:** Cases' registration page scrolls 5 px at 1280 x 630 (K221, Cases fixes it).
 "More below" on Cases' result screens is correct (about 760 px lie below); the first part fills the box and the
 heading fold leaves a blank band over which the sign stands (K222 stays open, see OPEN).
+
+**Settings file (K224, K225):** `templates/claude-settings.json` is new, and the HANDBOOK has a section "Project settings" with the GitHub settings a new project needs. All five projects already match the template in substance (checked on 2026-12-23); the games adopt the file at their next settings change. No action tonight. Where a repository's GitHub settings differ from the list, the HANDBOOK names it.

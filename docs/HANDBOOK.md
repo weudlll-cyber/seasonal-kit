@@ -572,6 +572,35 @@ The kit's CSS has no media query on a width, height or orientation: it switches 
   kit"). Never a second copy of a kit part. Enforced: review. No test can tell what the kit
   "could hold"; the CHANGELOG's "Migration, per game" names the stand-ins a release replaces.
 
+## Project settings (K224, K225)
+
+**Claude Code.** Every project's `.claude/settings.json` follows [templates/claude-settings.json](../templates/claude-settings.json)
+(`<repo>` is the project's own repository name), plus only its truly own entries (for example `docker *` where a
+project needs its dev containers). The kit's guard `.claude/hooks/command-guard.mjs` comes with it: read-only
+commands may be chained, nothing that changes state, no worktrees.
+
+- A session never widens its own permissions. Auto mode refuses that, and that is intended. A settings change is
+  made once by the owner's approval: the owner switches the session to "Ask before edits", the session makes the
+  edit, the owner approves the prompt and switches back to "Auto".
+- Stay with the session in every project: stop only processes you started, use your own ports, never read `.env`,
+  nothing on the VPS. A new game copies the template on day one.
+
+**GitHub, for a new project, top to bottom** (state of the five repositories on 2026-12-23 in the last column; a
+session runs the `gh api` form, path first and never DELETE, only after the owner approves it):
+
+| Setting (click path in GitHub's web interface)                                                                                                 | `gh api repos/weudlll-cyber/<repo>…`                                                                                                                    | Differs on 2026-12-23                              |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Public (Settings, General, Danger zone), licence AGPL-3.0-or-later (a `LICENSE` file)                                                          | the owner's step (2026-11-26)                                                                                                                           | none                                               |
+| Merge commits allowed; delete head branches on (Settings, General, Pull Requests)                                                              | `-X PATCH -F allow_merge_commit=true -F delete_branch_on_merge=true`                                                                                    | the four games: delete head branches off           |
+| `master` protected (Settings, Branches, or Rules): the CI jobs and CodeQL required, up to date, no force-push, no deletion, linear history off | `/branches/master/protection -X PUT --input protection.json`                                                                                            | up to date: not Bingo, Mini Games, website         |
+| Tags `v*` cannot be deleted or updated (Settings, Rules, Rulesets, a tag ruleset)                                                              | `/rulesets -X POST --input tags.json`                                                                                                                   | no tag ruleset: Mini Games, Cases, website         |
+| Actions: default `GITHUB_TOKEN` permission read only (Settings, Actions, General); actions pinned by SHA (zizmor and actionlint check it)      | `/actions/permissions/workflow -X PUT -f default_workflow_permissions=read`, `/actions/permissions -X PUT -F enabled=true -F sha_pinning_required=true` | read only: all; SHA pinning enforced: the kit only |
+| Settings, Code security: dependency graph, Dependabot alerts, secret scanning and push protection on; CodeQL by the repo's own workflow        | `/vulnerability-alerts -X PUT`, `-X PATCH` with `security_and_analysis`                                                                                 | none (all five on)                                 |
+| Renovate: the GitHub app installed for the repository (owner step, github.com/apps/renovate), with the repo's `renovate.json`                  | the owner's step                                                                                                                                        | not read tonight                                   |
+| Local folder `C:\Users\weudl\<repo>`, own ports noted in [HOW-TO-CHECK.md](HOW-TO-CHECK.md), `.claude/settings.json` from the template         | not GitHub                                                                                                                                              | none                                               |
+
+The games also allow squash and rebase merges (the kit allows merge commits only). Nothing here is changed tonight.
+
 ## Security
 
 | Rule                                                                                                                                                                                                                                                                                                                                                                                                                                    | Enforced by                                                                                                                                                           |

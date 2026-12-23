@@ -13,7 +13,10 @@
  *                 around it) covers the rows under it, and the copy stands below it (`--sk-own-pin-top`,
  *                 v0.66.2). The answer is read without the copy's own height, so showing it moves nothing that
  *                 decides it. It looks again after a scroll, a resize and new rows; the returned function
- *                 stops it and takes its marks off.
+ *                 stops it and takes its marks off. Where the box does not scroll itself (a list that fits, on a phone)
+ *                 the row is read against the scrolling kit box around it, whose edge and "More below" sign the row
+ *                 must stand clear of, and the copy sticks in that box (since v0.67.2, K230: Bingo's phone standings
+ *                 had the viewer's second line under the sign).
  * Depends on:     nothing
  * Used by:        ./react/useOwnPin, ./react/ScrollBox, ./leastPin (`copiesOf`, `ownRowOf`, `SHOWN`)
  * Source:         Bingo apps/web/src/components/useOwnRowPinned.ts and Mini Games
@@ -65,6 +68,23 @@ function headOf(box: HTMLElement, pin: HTMLElement): { before: number; around: n
 const signOf = (box: HTMLElement): number =>
   Number.parseFloat(getComputedStyle(box).getPropertyValue('--sk-scroll-fade-height')) || 0;
 
+// The box the row is read against (v0.67.2, K230): the box itself where it scrolls. A list that fits (the phone's
+// standings, where the screen's own box scrolls instead) is no scroller: the copy sticks in the nearest kit box
+// around it that scrolls (../css/scroll-box.css lets it, `overflow-y: visible` on the list), and that box's edge and
+// sign are what the row must stand clear of. The page itself is not one (its scroll is the window's).
+function scrollerOf(box: HTMLElement): HTMLElement {
+  if (box.dataset['skScrolls'] !== 'false') return box;
+  const root = box.ownerDocument.documentElement;
+  for (
+    let el = box.parentElement?.closest<HTMLElement>('.sk-scroll-box');
+    el != null && el !== root;
+    el = el.parentElement?.closest<HTMLElement>('.sk-scroll-box')
+  ) {
+    if (el.dataset['skScrolls'] === 'true') return el;
+  }
+  return box;
+}
+
 // Whether the row shows whole without the copy; null where the box holds no row or no copy.
 function seenIn(box: HTMLElement, pin: HTMLElement | undefined): boolean | null {
   const own = ownRowOf(box);
@@ -74,15 +94,20 @@ function seenIn(box: HTMLElement, pin: HTMLElement | undefined): boolean | null 
   const head = headOf(box, pin);
   if (head.before > 0) pin.style.setProperty(OFFSET, `${String(head.before)}px`);
   else pin.style.removeProperty(OFFSET);
-  const inner = box.getBoundingClientRect().top + box.clientTop;
+  const scroller = scrollerOf(box);
+  const inner = scroller.getBoundingClientRect().top + scroller.clientTop;
   const row = own.getBoundingClientRect();
   // Where the row lies in the content without the copy.
-  const top = row.top - inner + box.scrollTop - above;
+  const top = row.top - inner + scroller.scrollTop - above;
   // How far it can have scrolled: the content without the copy.
-  const scrolled = Math.min(box.scrollTop, Math.max(0, box.scrollHeight - copy - box.clientHeight));
+  const scrolled = Math.min(
+    scroller.scrollTop,
+    Math.max(0, scroller.scrollHeight - copy - scroller.clientHeight),
+  );
   // While more lies below, the sign is drawn over the box's last rows (v0.67.0): a row there is under it, not in sight.
-  const sign = scrolled + box.clientHeight < box.scrollHeight - copy - SLACK ? signOf(box) : 0;
-  const view = box.clientHeight - sign;
+  const sign =
+    scrolled + scroller.clientHeight < scroller.scrollHeight - copy - SLACK ? signOf(scroller) : 0;
+  const view = scroller.clientHeight - sign;
   const y = top - scrolled;
   const covered = Math.max(head.before, head.around);
   return y >= covered - SLACK && y + row.height <= view + SLACK;
@@ -108,14 +133,26 @@ export function watchOwnPin(box: HTMLElement): () => void {
     if (frame === 0) frame = requestAnimationFrame(update);
   };
   update();
-  box.addEventListener('scroll', soon, { passive: true });
+  // A scroll does not bubble: the box's own, and the scroll of a box around it the copy may stick in
+  // (`scrollerOf`), are heard on the document, in the capture phase.
+  const onScroll = (event: Event): void => {
+    if (event.target instanceof Node && event.target.contains(box)) soon();
+  };
+  box.ownerDocument.addEventListener('scroll', onScroll, { capture: true, passive: true });
   const rows = new MutationObserver(soon);
   rows.observe(box, { childList: true, subtree: true, characterData: true });
   const size = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(soon);
   size?.observe(box);
+  for (
+    let el = box.parentElement?.closest('.sk-scroll-box');
+    el != null;
+    el = el.parentElement?.closest('.sk-scroll-box')
+  ) {
+    size?.observe(el);
+  }
   return () => {
     cancelAnimationFrame(frame);
-    box.removeEventListener('scroll', soon);
+    box.ownerDocument.removeEventListener('scroll', onScroll, { capture: true });
     rows.disconnect();
     size?.disconnect();
     box.removeAttribute(SEEN);

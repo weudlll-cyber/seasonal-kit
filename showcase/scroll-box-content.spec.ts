@@ -23,11 +23,13 @@ async function open(page: Page): Promise<void> {
 test('padding, a margin and an empty band below the last row are no "more" (K227); a cut row is', async ({
   page,
 }) => {
-  await open(page);
+  await page.setViewportSize({ width: 800, height: 600 });
+  await page.goto('/?theme=light&screen=scroll-box-padded');
+  await settled(page);
   // #padded scrolls (its content is 22 px over its height) and has only padding and an empty band below its rows.
   await expect(page.locator('#padded')).toHaveAttribute('data-sk-scrolls', 'true');
   await expect(page.locator('#padded')).toHaveAttribute('data-sk-more', 'false');
-  await expect(page.locator('#near')).toHaveAttribute('data-sk-more', 'true');
+  await expect(page.locator('#cut')).toHaveAttribute('data-sk-more', 'true');
 });
 
 test('the blur layer reaches past the strip and shows only the strip (K226)', async ({ page }) => {

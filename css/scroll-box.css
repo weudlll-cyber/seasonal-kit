@@ -180,6 +180,15 @@
     0 4px 0 0 var(--sk-color-background) !important;
 }
 
+/* A list that fits and holds a copy is no scroll container (v0.67.2, K230): the copy is `position: sticky`, which
+   sticks in the nearest scroll container, and a list that does not scroll (the phone's standings, where the screen's
+   box scrolls instead) is one only by its `overflow-y: auto`, so the copy stayed at the list's own end, under the
+   sign of the box around it. Nothing is cut in a box that does not scroll, so nothing changes in what shows; the
+   moment its content outgrows it, it scrolls again (`data-sk-scrolls`) and the game's rule stands. */
+.sk-scroll-box[data-sk-scrolls='false']:has([data-sk-own-pin]) {
+  overflow-y: visible !important;
+}
+
 /* The nearest scroll box says whether its copy shows, by marking the copy itself, so a box around it
    (the docked screen's) has no say, at any depth (v0.65.2, v0.66.2). */
 .sk-scroll-box [data-sk-own-pin]:not([data-sk-own-shown]) {

@@ -1114,5 +1114,10 @@ under the sign is out of sight; at its fit floor a screen fits again when its co
 giving way free room the fit hears of (`src/fitFollow.ts`, `atFloor`). Before, the border strip's second settle did
 this by accident.
 
+**Delivery proof of v0.67.0** (2026-12-23, branch head `55016f7`, before the merge, K171): a pnpm consumer (react
+19.3.1) and an npm consumer (react 19.3.1, the latest there is) installed `github:weudlll-cyber/seasonal-kit#55016f7`
+with install scripts off; both typechecked a file that calls `useFitScale('sig', true, { grow: true })` and renders
+`<ScrollBox>`. Both folders deleted afterwards.
+
 **Delivery proof of v0.66.11** (2026-12-22, merge commit `6260068`): a pnpm and an npm consumer installed
 `github:weudlll-cyber/seasonal-kit#v0.66.11` with install scripts off and typechecked.

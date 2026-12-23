@@ -134,7 +134,12 @@ describe('the "More below" words (K143, K170)', () => {
     expect(declarations).not.toMatch(/^\s*border[\w-]*:/m);
     // A colour of its own is the pale rectangle on a gradient or a dark panel.
     expect(declarations).not.toMatch(/^\s*background[\w-]*:/m);
-    expect(declarations).toContain('backdrop-filter: blur(');
+    // The blur is on the layer behind it (K226), not on the words' own strip.
+    expect(declarations).not.toContain('backdrop-filter');
+    const layer = sign.slice(
+      sign.indexOf("[data-sk-more='true']:not([data-sk-edge='cut'])::before {"),
+    );
+    expect(layer.slice(0, layer.indexOf('}'))).toContain('backdrop-filter: blur(');
   });
 
   it('has its words 4.5:1 or more on the page, the surface and the card in both themes', () => {

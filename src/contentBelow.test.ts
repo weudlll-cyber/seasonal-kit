@@ -70,6 +70,16 @@ describe('contentBelow', () => {
     ).toBe(false);
   });
 
+  it('counts rows that run out of a container ending above the edge (a flex child with min-height 0)', () => {
+    const root = box([['div', 0, 90]]);
+    const part = root.children[0] as HTMLElement;
+    Object.defineProperty(part, 'clientHeight', { value: 90 });
+    Object.defineProperty(part, 'scrollHeight', { value: 400 });
+    part.append(put(document.createElement('p'), 300, 330));
+    (part.lastChild as HTMLElement).textContent = 'a row far below';
+    expect(contentBelow(root)).toBe(true);
+  });
+
   it('ignores a zero-height element and one that is not drawn', () => {
     const root = box([['p', 76, 100, 'last']]);
     root.append(put(document.createElement('hr'), 110, 110));

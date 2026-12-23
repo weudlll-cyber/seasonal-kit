@@ -62,7 +62,9 @@ function below(parent, edge) {
             continue;
         const rect = el.getBoundingClientRect();
         const own = rect.width > 0 || rect.height > 0;
-        if (own && rect.bottom <= edge)
+        // An element that ends above the edge is skipped whole, unless what it holds runs out of it (a flex child
+        // with `min-height: 0` shorter than its rows).
+        if (own && rect.bottom <= edge && el.scrollHeight <= el.clientHeight + 1)
             continue;
         if (!own && getComputedStyle(el).display !== 'contents')
             continue;

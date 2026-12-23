@@ -21,7 +21,7 @@
  *                 ResultFrame's reveal), makes the box a `role="region"` with that
  *                 `aria-label` while it scrolls and neither otherwise. Since v0.52.1 a box that stops
  *                 scrolling (so stops being a Tab stop) leaves no scrolling ancestor with nothing
- *                 to focus: that ancestor becomes a Tab stop, unnamed (./ancestorStop; its name is the
+ *                 to focus: that ancestor becomes a Tab stop, unnamed (`settleAncestors` below; its name is the
  *                 game's). Since v0.53.0 the box is marked `data-sk-scrolling` for a moment after each
  *                 scroll (./scrollingMark), so the thin scrollbar of the result's boxes shows while they
  *                 move (K141).
@@ -29,20 +29,79 @@
  *                 as a hook; the style and the class are watched too.
  */
 import { useCallback, useEffect, useRef } from 'react';
-import { releaseAncestors, settleAncestors } from './ancestorStop.js';
 import { clearScrolling, markScrolling } from './scrollingMark.js';
+// What follows was ./ancestorStop until v0.67.1.
+// A box that stops scrolling stops being a Tab stop, and an ancestor that still scrolls may then hold nothing
+// focusable at all, which axe flags (`scrollable-region-focusable`; Seasonal Bingo Royale's spectator card column
+// at 1920x950, 32 px; PR #90, 2026-12-04, v0.52.1). `settleAncestors(box)` looks at every ancestor of the box up
+// to the page: one that scrolls with no focusable element in it is given `tabindex="0"` and the mark
+// `data-sk-ancestor-stop`; one the kit marked before that no longer needs it (it stopped scrolling, or something
+// focusable is in it again, the watched box among them) is released. The kit sets no name: the box is the game's,
+// and a name is the game's too (`aria-label` on it, and a role if it wants one; ADOPTION says so).
+// `releaseAncestors(box)` takes back every stop it set when the box goes.
+const MARK = 'data-sk-ancestor-stop';
+// What a keyboard can reach (a stop made in an ancestor counts: it is one).
+const FOCUSABLE = [
+    'a[href]',
+    'button:not([disabled])',
+    'input:not([disabled]):not([type="hidden"])',
+    'select:not([disabled])',
+    'textarea:not([disabled])',
+    'summary',
+    '[contenteditable="true"]',
+    '[tabindex]:not([tabindex="-1"])',
+].join(',');
+// A pixel of rounding is no scrolling; nor is content a box cuts or lets show. A box scrolls on either axis
+// (since v0.49.3): sideways only, a wide table in a narrow box, is a stop too.
+const scrolls = (el) => {
+    const style = getComputedStyle(el);
+    return ((el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(style.overflowY)) ||
+        (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(style.overflowX)));
+};
+const hasFocusable = (el) => [...el.querySelectorAll(FOCUSABLE)].some((inner) => inner.getClientRects().length > 0);
+function ancestorsOf(box) {
+    const out = [];
+    for (let up = box.parentElement; up !== null; up = up.parentElement) {
+        if (up === document.body || up === document.documentElement)
+            break;
+        out.push(up);
+    }
+    return out;
+}
+// The ancestors that scroll, so the caller can watch their size too.
+export function settleAncestors(box) {
+    const scrolling = [];
+    for (const up of ancestorsOf(box)) {
+        const needs = scrolls(up) && !hasFocusable(up);
+        if (scrolls(up))
+            scrolling.push(up);
+        if (needs && !up.hasAttribute('tabindex')) {
+            up.tabIndex = 0;
+            up.setAttribute(MARK, '');
+        }
+        else if (!needs && up.hasAttribute(MARK)) {
+            up.removeAttribute('tabindex');
+            up.removeAttribute(MARK);
+        }
+    }
+    return scrolling;
+}
+export function releaseAncestors(box) {
+    for (const up of ancestorsOf(box)) {
+        if (!up.hasAttribute(MARK))
+            continue;
+        up.removeAttribute('tabindex');
+        up.removeAttribute(MARK);
+    }
+}
 // Watches one box until the returned function is called.
 function watch(el, name) {
     if (typeof ResizeObserver === 'undefined')
         return undefined;
     let live = true;
     const update = () => {
-        // A pixel of rounding is no scrolling; nor is content a box cuts or lets show. A box scrolls
-        // on either axis (since v0.49.3): sideways only, a wide table in a narrow box, is a stop too.
-        const style = getComputedStyle(el);
-        const scrolls = (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(style.overflowY)) ||
-            (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(style.overflowX));
-        if (scrolls)
+        const scrolling = scrolls(el);
+        if (scrolling)
             el.tabIndex = 0;
         else
             el.removeAttribute('tabindex');
@@ -61,7 +120,7 @@ function watch(el, name) {
         const label = name();
         if (label === undefined)
             return;
-        if (scrolls) {
+        if (scrolling) {
             el.setAttribute('role', 'region');
             el.setAttribute('aria-label', label);
         }
@@ -73,7 +132,7 @@ function watch(el, name) {
     const sizes = new ResizeObserver(update);
     // The outer size: a scroll box's strip and the fold's cut change only the inside.
     sizes.observe(el, { box: 'border-box' });
-    // The scrolling ancestors are looked at too (since v0.52.1, ./ancestorStop).
+    // The scrolling ancestors are looked at too (since v0.52.1, `settleAncestors`).
     const watchedAncestors = new Set();
     const content = new MutationObserver(update);
     content.observe(el, {

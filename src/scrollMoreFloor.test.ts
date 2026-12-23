@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
 /**
- * @file   src/scrollFloor.test.ts
+ * @file   src/scrollMoreFloor.test.ts
  * @brief  Which scrolling box takes the kit's least height (BACKLOG 165).
  *
  * Responsibility: only a box with no least height of its own takes it, only where it still scrolls
  *                 with it, and `floorIsOff` says when the mark no longer fits.
- * Depends on:     vitest, ./scrollFloor
+ * Depends on:     vitest, ./scrollMore
  * Source:         new in the kit.
  */
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { floorIsOff, keepFloor } from './scrollFloor.js';
+import { floorIsOff, keepFloor } from './scrollMore.js';
 
 function box(minHeight = ''): HTMLElement {
   const made = document.createElement('div');

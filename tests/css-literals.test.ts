@@ -23,7 +23,8 @@ const LITERAL = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/;
 
 // A literal that stays, with its reason: file, then the declaration.
 const ALLOWED = new Map([
-  ['dock.css', ['box-shadow: 0 -8px 24px rgb(0 0 0 / 18%);', 'color: #0a1233;']],
+  ['dock.css', ['box-shadow: 0 -8px 24px rgb(0 0 0 / 18%);']],
+  ['dock-bar.css', ['color: #0a1233;']],
   // The glossy ball's shading is white light and black shade over the colour a game gives it
   // (v0.55.0, K146), no palette colour.
   [

@@ -13,7 +13,7 @@
  *                   hidden inside its own box is still found missing. It remembers every scroll
  *                   position it moved; `restoreScroll` puts them back, so the checks after it see
  *                   the page as it opened;
- *                 - `rowsFloor`, `partFacts` and `scrollRoom` measure the kit's result frame (a
+ *                 - `rowsFloor` and `partFacts` measure the kit's result frame (a
  *                   first part with `.sk-result-first`, not a panel): the first three real rows,
  *                   the part's head, padding and gaps, and the room its scroller gives it;
  *                 - `panelCut` (since v0.52.1, K138 covers panel results too) counts the first

@@ -7,6 +7,30 @@ applies it.
 
 ## [Unreleased]
 
+## [0.67.1] - 2026-12-23
+
+Owner decisions of 2026-12-23 (K219 to K222) and the leftovers of v0.67.0.
+
+### Changed
+
+- A list's least height counts the pinned own-row copy's room wherever the own row stands (`src/leastRows.ts`): it
+  was left out where the own row lay among the counted lines, so two tied players swapping places moved the least
+  height by the copy's height and the fit flipped (Mini Games' seasonal-target-result: 0.76 / 0.94 or 0.60 / 0.74
+  at 1280 x 630 and 1279 x 663 with the standings' tie order).
+- "More below" has no ground of its own (K220): a blurred band, so no pale rectangle shows over a gradient, a
+  transparent panel or a dark card. `--sk-scroll-ground` is gone (v0.67.0 added it): a game that set it deletes the
+  line. A dark card still sets its own `--sk-color-text-muted` for the words.
+- The heading fold also keeps a game's drawing whole (K219, `src/foldHeadings.ts`): a drawing (`data-sk-draw`) the
+  sign would cover waits below the fold as a whole, and the page scrolls rather than cut a board.
+
+### Removed
+
+- The modules `fitInner` (now in `fitScroll`), `scrollFloor` (in `scrollMore`), `react/ancestorStop` (in
+  `react/useScrollTabStop`) and `react/usePlacingsFloor` (in `react/useLeastRows`); the one helper `src/px.ts` takes
+  the six copies of `px`. `css/dock.css` and `css/frames.css` import `dock-bar.css`, `dock-sheet.css` and
+  `frames-base.css`: a game imports the same two files as before.
+- The stale "cut box" case of `ownPin.test.ts`; three stale header lines.
+
 ## [0.67.0] - 2026-12-23
 
 Simplification (owner decisions of 2026-12-22, K208 to K217; docs/DELIVERY.md "v0.67.0 for the games"). A breaking

@@ -6,7 +6,7 @@
  *                 a parent reads it too. A box with the class `sk-scroll-box` (./react ScrollBox, or a game's own element that
  *                 ./react useScrollHint marks) that scrolls (`data-sk-scrolls="true"`, ../src/scrollMore)
  *                 says so while more lies below (`data-sk-more="true"`, K135): the words are drawn over the
- *                 box's bottom edge by its own `::after`, on a fade of the page's ground, as high as the words
+ *                 box's bottom edge by its own `::after`, on a blurred band with no ground of its own (v0.67.1, K220), as high as the words
  *                 need (`--sk-scroll-fade-height`: the small text's size plus one `--sk-space-1`, 1.375rem,
  *                 22 px at a 16 px root, so it follows the root font). Since v0.67.0 the sign is an overlay and
  *                 no longer the box's bottom border (v0.60.4 to v0.66.11): it takes no height, so the box's height
@@ -54,7 +54,7 @@
 }
 
 /* The least a box that scrolls keeps: one row above its strip (since v0.63.0, BACKLOG 165), though a
-   flex layout writes `min-height: 0`. src/scrollFloor.ts marks only a box with no least height of
+   flex layout writes `min-height: 0`. src/scrollMore.ts (`keepFloor`) marks only a box with no least height of
    its own, so a game's own floor stands. The strip in it is the sign's room, so the first rows stand above it. */
 .sk-scroll-box[data-sk-floor='true'] {
   min-height: calc(var(--sk-floor-row, max(22px, 1.375rem)) + var(--sk-scroll-fade-height));
@@ -68,11 +68,9 @@
   overscroll-behavior: auto !important;
 }
 
-/* The sign, drawn over the box's bottom edge: out of flow, anchored to it, on a fade of the page's ground (the
-   words stand on the opaque part, so no row's text shows through them: the fade is as high as the room above the
-   words (4 px of the 22), so a half row under the sign is cut by a soft edge and never reads through the words).
-   The ground is the page's, `--sk-color-background`; a panel that sets its own ground and its own
-   `--sk-color-text-muted` (a dark card on a light page) sets `--sk-scroll-ground` to that ground too (v0.67.0). */
+/* The sign, drawn over the box's bottom edge: out of flow, anchored to it, with no ground of its own (since
+   v0.67.1, K220): a blurred band, so a game needs no single colour and no rectangle shows on a gradient, a
+   transparent panel or a dark card. A dark card sets its own `--sk-color-text-muted` for its words. */
 .sk-scroll-box[data-sk-more='true']:not([data-sk-edge='cut'])::after {
   content: '↓ More below' / '';
   position: fixed;
@@ -80,27 +78,38 @@
   position-visibility: anchors-visible;
   left: anchor(left);
   width: anchor-size(width);
-  bottom: anchor(bottom);
-  height: var(--sk-scroll-fade-height);
+  bottom: calc(anchor(bottom) - 12px);
+  height: calc(var(--sk-scroll-fade-height) + 12px);
   box-sizing: border-box;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
+  padding-top: calc((var(--sk-scroll-fade-height) - var(--sk-font-size-small)) / 2);
   pointer-events: none;
-  background: linear-gradient(transparent, var(--sk-scroll-ground, var(--sk-color-background)) 4px);
+  /* No ground of its own (K220): what lies under the words is blurred where they stand, so a row's text under
+     them is a soft smear and the words read, on a gradient, a photo or a dark panel as on the page, and no
+     rectangle shows. The element reaches 12 px under the box so that the blur, which is weak at an element's
+     own edge, is whole where the words stand; the mask shows only the band (4 px fade in, none below). */
+  backdrop-filter: blur(8px);
+  mask-image: linear-gradient(
+    transparent,
+    black 4px,
+    black var(--sk-scroll-fade-height),
+    transparent calc(var(--sk-scroll-fade-height) + 4px)
+  );
   color: var(--sk-color-text-muted);
   font-size: var(--sk-font-size-small);
   line-height: 1;
 }
 
 /* The page itself (a screen fitted on it, BACKLOG 150): its foot is the window's, so the words stand there,
-   on the page's ground, as its bottom border is far below. */
+   as its bottom border is far below. The same band, reaching 12 px past the window as the box's reaches
+   past the box. */
 :root.sk-scroll-box[data-sk-more='true']::after {
   content: '↓ More below' / '';
   position: fixed;
-  inset: auto 0 0;
+  inset: auto 0 -12px;
   width: auto;
-  background: var(--sk-color-background);
 }
 
 /* The viewer's own row, pinned (BACKLOG 157, ../src/ownPin): the game's copy of it stands at the box's edge

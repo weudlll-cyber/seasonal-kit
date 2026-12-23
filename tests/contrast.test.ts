@@ -128,13 +128,13 @@ describe('the "More below" words (K143, K170)', () => {
   const sign = readFileSync(new URL('../css/scroll-box.css', import.meta.url), 'utf8');
   const rule = sign.slice(sign.indexOf("[data-sk-more='true']:not([data-sk-edge='cut'])::after {"));
 
-  it('is an overlay on the page ground: it takes no border, and the words stand on the opaque part of the fade', () => {
+  it('is an overlay with no ground of its own (K220): no border, no colour, a blurred band', () => {
     expect(sign).not.toContain('border-bottom: var(--sk-scroll-fade-height)');
     const declarations = rule.slice(0, rule.indexOf('}')).replace(/\/\*[\s\S]*?\*\//g, '');
     expect(declarations).not.toMatch(/^\s*border[\w-]*:/m);
-    expect(declarations).toContain(
-      'background: linear-gradient(transparent, var(--sk-scroll-ground, var(--sk-color-background)) 4px);',
-    );
+    // A colour of its own is the pale rectangle on a gradient or a dark panel.
+    expect(declarations).not.toMatch(/^\s*background[\w-]*:/m);
+    expect(declarations).toContain('backdrop-filter: blur(');
   });
 
   it('has its words 4.5:1 or more on the page, the surface and the card in both themes', () => {

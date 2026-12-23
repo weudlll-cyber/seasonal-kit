@@ -22,7 +22,7 @@
  *                 is `after` where the placings then stand before the reveal (v0.64.5, K138). It also sets the part's least
  *                 height as `--sk-first-min` (K186), in the page too, which css/frames.css takes as
  *                 `min-height`: Firefox sizes `min-content` on the grid to the head alone. Reused: the ResizeObserver and MutationObserver pair and the
- *                 ref-callback form of ./useScrollTabStop and ./usePlacingsFloor.
+ *                 ref-callback form of ./useScrollTabStop and ./useLeastRows.
  * Source:         new in the kit; Seasonal Mini Games sweep run 47226553425 and Seasonal Cases
  *                 SC-N23 (2026-12-04).
  */

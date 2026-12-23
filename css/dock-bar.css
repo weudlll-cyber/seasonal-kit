@@ -1,0 +1,73 @@
+/**
+ * @file   css/dock-bar.css
+ * @brief  The chat bar of the dock: "Chat · <newest message>" and the unread count (split out of ./dock.css, v0.67.1).
+ *
+ * Responsibility: `.sk-chat-bar` and its parts are one row: the line's parts side by side (an author's first
+ *                 characters take the room they need and are never cut), the message giving way down to its dots,
+ *                 and the unread badge. Imported by ./dock.css, which a game imports; nothing imports this alone.
+ * Source:         seasonal-mini-games apps/web/src/match/chatDock.css at 866df03, moved out of ./dock.css.
+ */
+/* "Chat · <newest message>" and the unread count: one row; the message gives way. */
+.sk-chat-bar {
+  width: 100%;
+  min-height: var(--sk-hit-target);
+  display: flex;
+  align-items: center;
+  gap: var(--sk-space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sk-color-text);
+  font: inherit;
+  /* In rem, so it follows the player's font size (since v0.33.0). */
+  font-size: max(var(--sk-floor-text), 0.875rem);
+  text-align: start;
+  cursor: pointer;
+}
+
+/* The line's parts side by side; an author's first characters (src/react/ChatBarLine.tsx) take the
+   next line where this one has no room for them (the name rule, since v0.63.1, K177). */
+.sk-chat-bar-newest {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  /* Never squeezed to nothing: "Chat" and some of the message before the ellipsis (since v0.63.0,
+     BACKLOG 165). */
+  min-width: min(6em, 60%);
+  overflow: hidden;
+  white-space: pre;
+}
+
+.sk-chat-bar-mark,
+.sk-chat-bar-name,
+.sk-chat-bar-last {
+  color: var(--sk-color-text-muted);
+}
+
+/* Never cut: it breaks inside itself only where even a whole line cannot hold it. */
+.sk-chat-bar-name {
+  flex: none;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* What gives way, down to its dots. */
+.sk-chat-bar-last {
+  flex: 1 1 0;
+  min-width: 1em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sk-chat-bar-badge {
+  flex: none;
+  padding: 2px 9px;
+  border-radius: var(--sk-radius-pill);
+  /* The accent blue with Mini Games' dark text (8.4:1). */
+  background: var(--sk-color-accent);
+  color: #0a1233;
+  font-size: max(var(--sk-floor-text), 0.875rem);
+  font-weight: var(--sk-font-weight-strong);
+}

@@ -235,6 +235,21 @@ describe('watchLeastRows, asked by the fit (v0.66.2)', () => {
     document.body.removeEventListener(DRAW_EVENT, heard);
   });
 
+  it('tells the fit of a least height that shrank only while the screen stands at its floor (v0.67.0)', () => {
+    const { part } = panelOf([0, 34, 68]);
+    const heard = vi.fn();
+    document.body.addEventListener(DRAW_EVENT, heard);
+    part.setAttribute('data-sk-least', '900');
+    watchLeastRows(part, 1)();
+    expect(heard).not.toHaveBeenCalled();
+    document.body.setAttribute('data-sk-fit-floor', '');
+    part.setAttribute('data-sk-least', '900');
+    watchLeastRows(part, 1)();
+    expect(heard).toHaveBeenCalledTimes(1);
+    document.body.removeAttribute('data-sk-fit-floor');
+    document.body.removeEventListener(DRAW_EVENT, heard);
+  });
+
   it('gives way to the first line and back, and keeps what was given over a new measure', async () => {
     vi.stubGlobal('requestAnimationFrame', (run: () => void) => {
       run();

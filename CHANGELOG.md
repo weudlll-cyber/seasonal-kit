@@ -26,6 +26,18 @@ release for the games' code, with no new kit part: the kit ends smaller in code 
   (`FLOORS` in `src/fit.ts`, not exported from the package).
 - The deprecated `--sk-dock-low-height` is gone; `--sk-dock-strip-height` is the one token for the strip's height.
 
+- The sign's ground is `--sk-scroll-ground` (default the page's `--sk-color-background`): a panel that sets its own
+  ground and its own `--sk-color-text-muted` (a dark card on a light page) sets this too, or the words stand on a
+  pale band (found in Mini Games' dark panels). The fade is 4 px of the 22, so a row under the sign is cut softly.
+- The viewer's own row pinned at the foot stands above the sign, and a row under the sign counts as out of sight, so
+  the copy shows for it (`css/scroll-box.css`, `src/ownPin.ts`; found in Bingo's standings, where the copy covered the
+  sign). The copy's cover is 4 px under it, so no row shows between it and the sign.
+- A list's least height that shrank while its screen stands at its fit floor tells the fit (`src/leastRows.ts`): the
+  scale was found with the higher one, and with the strip's border gone nothing else made the fit look again (found
+  in Bingo's cut screen, 0.6 against 1.0).
+- The heading fold judges the fold at the sign's top and gives the box a border style; the probe reads the sign's
+  height from `--sk-scroll-fade-height`, not the border.
+
 ### Removed
 
 - The whole-rows cut: `<ScrollBox wholeRows>`, `useWholeRows`, `src/wholeRows*.ts`, `--sk-scroll-cut`. What the heading

@@ -89,6 +89,50 @@ test('the viewer’s pinned copy is left out, and so is a thing that holds other
   expect(names).toEqual(['none', 'sk-sign-enter']);
 });
 
+test('an item of text with inline things fades as one, text and all (v0.67.5, K243)', async ({
+  page,
+}) => {
+  await open(page);
+  test.skip(!(await drives(page)), 'no scroll-driven animations in this browser');
+  // Past the strip: a list item of text with a bold name and a button in it, and one that holds a block as well.
+  const box = page.locator('#long');
+  await box.evaluate((el) => {
+    el.insertAdjacentHTML(
+      'beforeend',
+      '<ul><li id="mixed">Bot Anna: <strong>(18, 11)</strong> way off <button>Go</button></li>' +
+        '<li id="wrapped"><p>a block</p><strong>and a name</strong></li></ul>',
+    );
+  });
+  // The scroll timeline is read on the next frame: wait until the item has gone.
+  await expect
+    .poll(() =>
+      box.evaluate((el) => getComputedStyle(el.querySelector('#mixed') as Element).opacity),
+    )
+    .toBe('0');
+  const seen = await box.evaluate((el) => {
+    const read = (selector: string): string[] => {
+      const style = getComputedStyle(el.querySelector(selector) as Element);
+      return [style.animationName, style.opacity];
+    };
+    return {
+      item: read('#mixed'),
+      bold: read('#mixed strong'),
+      button: read('#mixed button'),
+      wrapper: read('#wrapped'),
+      block: read('#wrapped p'),
+      name: read('#wrapped strong'),
+    };
+  });
+  // The item fades whole, so its own text goes with it; what is in it does not fade a second time.
+  expect(seen.item).toEqual(['sk-sign-enter', '0']);
+  expect(seen.bold[0]).toBe('none');
+  expect(seen.button[0]).toBe('none');
+  // An item that holds a block is no line: its blocks and its name fade each by themselves.
+  expect(seen.wrapper[0]).toBe('none');
+  expect(seen.block).toEqual(['sk-sign-enter', '0']);
+  expect(seen.name).toEqual(['sk-sign-enter', '0']);
+});
+
 test('a control that has faded is still reached by the keyboard and read out by a screen reader', async ({
   page,
 }) => {

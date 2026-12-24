@@ -20,7 +20,7 @@
  *                 keyboard brings into view stops above the sign (`scroll-padding`). Where a browser has no
  *                 anchor positioning the words are not drawn. A box that does not scroll
  *                 (`data-sk-scrolls="false"`) gives the wheel on to what holds it, whatever the game set
- *                 for `overscroll-behavior` (since v0.66.8). Since v0.67.4 (K239) what comes into the strip fades out by
+ *                 for `overscroll-behavior` (since v0.66.8). Since v0.67.4 (K239, v0.67.5 K243) what comes into the strip fades out by
  *                 a scroll-driven animation of its own opacity (`sk-sign-enter`, each small element of the box), so a
  *                 solid control or dark element leaves no smudge that the blur alone could not remove.
  * Source:        seasonal-bingo-royale apps/web/src/scrollHint.css at 829864a (the same sign, the
@@ -144,7 +144,8 @@
 /* What comes into the box's strip fades out, whatever it is (v0.67.4, K239). A blur spreads what it takes and loses
    none of it: a half-hidden dark button stayed a dark smudge beside the sign (Bingo's lobby on the phone), as any
    solid control or dark element would on any ground, and only the content itself can be made to go. So each small
-   thing in the box (a control, a picture, any element with no element inside it) fades in as it comes in at the
+   thing in the box (a control, a picture, any element with no element inside it, and one that holds only text and
+   inline things such as a bold name inside a list item, which fades as one so that none of its text stays) fades in as it comes in at the
    box's foot, by a scroll-driven animation of its own opacity: clear once it is in above the strip (and a margin of
    12 px), and what is a third in is hardly seen. It needs no colour, so it works on a flat, dark and gradient ground, and it
    leaves a bigger thing (a card, a row's wrapper) alone: only what it holds fades, so a tall item is never dimmed
@@ -174,8 +175,97 @@
       video,
       progress,
       meter,
-      :not(:has(*))
-    ):not(svg *, br, wbr, option, [data-sk-own-pin], [data-sk-own-pin] *) {
+      :not(
+        :has(
+          > :not(
+            a,
+            abbr,
+            b,
+            bdi,
+            bdo,
+            br,
+            button,
+            cite,
+            code,
+            data,
+            del,
+            dfn,
+            em,
+            i,
+            img,
+            input,
+            ins,
+            kbd,
+            label,
+            mark,
+            q,
+            s,
+            samp,
+            select,
+            small,
+            span,
+            strong,
+            sub,
+            sup,
+            svg,
+            textarea,
+            time,
+            u,
+            var,
+            wbr
+          )
+        )
+      )
+    ):not(
+      svg *,
+      br,
+      wbr,
+      option,
+      [data-sk-own-pin],
+      [data-sk-own-pin] *,
+      :not(.sk-scroll-box):not(
+          :has(
+            > :not(
+              a,
+              abbr,
+              b,
+              bdi,
+              bdo,
+              br,
+              button,
+              cite,
+              code,
+              data,
+              del,
+              dfn,
+              em,
+              i,
+              img,
+              input,
+              ins,
+              kbd,
+              label,
+              mark,
+              q,
+              s,
+              samp,
+              select,
+              small,
+              span,
+              strong,
+              sub,
+              sup,
+              svg,
+              textarea,
+              time,
+              u,
+              var,
+              wbr
+            )
+          )
+        )
+        > *
+    ) {
     animation: sk-sign-enter linear(0 0%, 0 25%, 0.5 55%, 1 80%, 1 100%) both;
     /* The box's own port, less the strip and a margin of 12 px above it: complete there. */
     animation-timeline: view(block 0px calc(var(--sk-scroll-fade-height) + 12px));

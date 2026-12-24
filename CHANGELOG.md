@@ -7,6 +7,14 @@ applies it.
 
 ## [Unreleased]
 
+## [0.67.5] - 2026-12-24
+
+Owner decisions of 2026-12-24 (K241 to K244). No new kit part (K210); games change nothing.
+
+### Fixed
+
+- The text of an item that mixes text and inline things fades out with the rest (K243): a list item with a bold name, a link or a button in it is one small thing, so its own text fades as it comes in at the box's foot, not only what is inside the inline things. Mini Games' seasonal-target-next-round at 1279 x 663 at 1.5 still showed half a line (the item's own text) over the sign after v0.67.4. What an item holds inline does not fade a second time; an item that holds a block is no line, its blocks fade each by themselves.
+
 ## [0.67.4] - 2026-12-24
 
 Owner decisions of 2026-12-23 (K238 to K240). No new kit part (K210); games change nothing.

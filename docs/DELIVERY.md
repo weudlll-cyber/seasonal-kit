@@ -1181,3 +1181,13 @@ A fix release with no new kit part (K210).
 **Visible:** a thing half under "More below" fades out instead of leaving a smudge: a control, a picture or any text with nothing inside it fades in as it comes in at the box's foot (a scroll-driven animation of its own opacity, K239), so a half-hidden dark button beside the sign (Bingo's lobby on the phone) is gone on flat, dark and gradient grounds; a bigger thing (a card, a row's wrapper) is left alone. A list's least height counts the viewer's own row once wherever it stands (K240): Mini Games' seasonal-target-next-round at 1279 x 663 at 1.5 gives the same fit scale (1.04) whichever of the tied players stands first, not 0.88 or 1.04 by luck (BACKLOG 179). Where a game's own test counts rows or text seen under the sign, a row in the strip is now faded (no opacity), so the count falls by the row the sign covers; the kit's own testing helpers do not wait for the fade as motion and leave out a contrast finding on text it has dimmed.
 
 **Checks that came with it:** `showcase/scroll-box-fade.spec.ts`, `src/leastPin.test.ts` (a tall own row at every place), the helpers' tests. The owner's answers of 2026-12-23: rule A's band is up to about 40 px (K233), and Stryker's survivors are closed file by file after the owner's test (K238).
+
+## v0.67.5 for the games (2026-12-24, K241 to K244)
+
+A fix release with no new kit part (K210).
+
+**What each game changes:** nothing.
+
+**Visible:** the own text of a list item that mixes text and inline things (a bold name, a link, a button) fades with the rest as it comes in at the box's foot (K243), so no half line is left over "More below" (Mini Games' seasonal-target-next-round at 1279 x 663 at 1.5). The item fades whole; what it holds inline does not fade a second time; an item that holds a block is no line, its blocks fade each by themselves. Where a game's own test counts text seen under the sign, an item in the strip is now faded.
+
+**Checks that came with it:** `showcase/scroll-box-fade.spec.ts` (mixed-content items). The owner's answers of 2026-12-24: the worktree branch stays (K242), the fade spec is in the nightly run (K244).

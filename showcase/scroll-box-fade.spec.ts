@@ -94,13 +94,15 @@ test('an item of text with inline things fades as one, text and all (v0.67.5, K2
 }) => {
   await open(page);
   test.skip(!(await drives(page)), 'no scroll-driven animations in this browser');
-  // Past the strip: a list item of text with a bold name and a button in it, and one that holds a block as well.
+  // Past the strip: a list item of text with a bold name in it, one that holds a block as well, and (the lobby's)
+  // one with a title and a button.
   const box = page.locator('#long');
   await box.evaluate((el) => {
     el.insertAdjacentHTML(
       'beforeend',
-      '<ul><li id="mixed">Bot Anna: <strong>(18, 11)</strong> way off <button>Go</button></li>' +
-        '<li id="wrapped"><p>a block</p><strong>and a name</strong></li></ul>',
+      '<ul><li id="mixed">Bot Anna: <strong>(18, 11)</strong> way off <em>so</em></li>' +
+        '<li id="wrapped"><p>a block</p><strong>and a name</strong></li>' +
+        '<li id="lobby"><span>A long title</span> <button>Open</button></li></ul>',
     );
   });
   // The scroll timeline is read on the next frame: wait until the item has gone.
@@ -117,7 +119,10 @@ test('an item of text with inline things fades as one, text and all (v0.67.5, K2
     return {
       item: read('#mixed'),
       bold: read('#mixed strong'),
-      button: read('#mixed button'),
+      inline: read('#mixed em'),
+      lobby: read('#lobby'),
+      title: read('#lobby span'),
+      button: read('#lobby button'),
       wrapper: read('#wrapped'),
       block: read('#wrapped p'),
       name: read('#wrapped strong'),
@@ -126,7 +131,11 @@ test('an item of text with inline things fades as one, text and all (v0.67.5, K2
   // The item fades whole, so its own text goes with it; what is in it does not fade a second time.
   expect(seen.item).toEqual(['sk-sign-enter', '0']);
   expect(seen.bold[0]).toBe('none');
-  expect(seen.button[0]).toBe('none');
+  expect(seen.inline[0]).toBe('none');
+  // An item with a control is not dimmed whole for it: the title and the button fade each by themselves.
+  expect(seen.lobby[0]).toBe('none');
+  expect(seen.title).toEqual(['sk-sign-enter', '0']);
+  expect(seen.button).toEqual(['sk-sign-enter', '0']);
   // An item that holds a block is no line: its blocks and its name fade each by themselves.
   expect(seen.wrapper[0]).toBe('none');
   expect(seen.block).toEqual(['sk-sign-enter', '0']);

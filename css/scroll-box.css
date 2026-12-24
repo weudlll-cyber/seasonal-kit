@@ -145,7 +145,9 @@
    none of it: a half-hidden dark button stayed a dark smudge beside the sign (Bingo's lobby on the phone), as any
    solid control or dark element would on any ground, and only the content itself can be made to go. So each small
    thing in the box (a control, a picture, any element with no element inside it, and one that holds only text and
-   inline things such as a bold name inside a list item, which fades as one so that none of its text stays) fades in as it comes in at the
+   text-like inline things such as a bold name inside a list item, which fades as one so that none of its text
+   stays; an item that holds a control or a picture is not one, those fade by themselves, so it is not dimmed
+   whole for the button at its foot) fades in as it comes in at the
    box's foot, by a scroll-driven animation of its own opacity: clear once it is in above the strip (and a margin of
    12 px), and what is a third in is hardly seen. It needs no colour, so it works on a flat, dark and gradient ground, and it
    leaves a bigger thing (a card, a row's wrapper) alone: only what it holds fades, so a tall item is never dimmed
@@ -184,7 +186,6 @@
             bdi,
             bdo,
             br,
-            button,
             cite,
             code,
             data,
@@ -192,23 +193,17 @@
             dfn,
             em,
             i,
-            img,
-            input,
             ins,
             kbd,
-            label,
             mark,
             q,
             s,
             samp,
-            select,
             small,
             span,
             strong,
             sub,
             sup,
-            svg,
-            textarea,
             time,
             u,
             var,
@@ -232,7 +227,6 @@
               bdi,
               bdo,
               br,
-              button,
               cite,
               code,
               data,
@@ -240,23 +234,17 @@
               dfn,
               em,
               i,
-              img,
-              input,
               ins,
               kbd,
-              label,
               mark,
               q,
               s,
               samp,
-              select,
               small,
               span,
               strong,
               sub,
               sup,
-              svg,
-              textarea,
               time,
               u,
               var,

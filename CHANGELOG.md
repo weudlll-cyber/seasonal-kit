@@ -13,7 +13,7 @@ Owner decisions of 2026-12-24 (K241 to K245). No new kit part (K210); games chan
 
 ### Fixed
 
-- The text of an item that mixes text and inline things fades out with the rest (K243): a list item with a bold name, a link or a button in it is one small thing, so its own text fades as it comes in at the box's foot, not only what is inside the inline things. Mini Games' seasonal-target-next-round at 1279 x 663 at 1.5 still showed half a line (the item's own text) over the sign after v0.67.4. What an item holds inline does not fade a second time; an item that holds a block is no line, its blocks fade each by themselves.
+- The text of an item that mixes text and inline things fades out with the rest (K243): a list item with a bold name, a link or an emphasis in it is one small thing, so its own text fades as it comes in at the box's foot, not only what is inside the inline things. Mini Games' seasonal-target-next-round at 1279 x 663 at 1.5 still showed half a line (the item's own text) over the sign after v0.67.4. What an item holds inline does not fade a second time; an item that holds a block, a button or a picture is no line, those fade each by themselves (a tall item with a button at its foot is not dimmed whole).
 - A row cut by the viewer's pinned copy at the foot fades out like one cut by the sign (K245): Bingo's between-rounds screen, watching, at 1279 x 663 at 1.5 showed row #6 half cut with a faint "pts" over the copy's top edge (still there on v0.67.4). `watchOwnPin` writes how much a shown copy at the foot covers (`--sk-own-pin-room`) and the fade's port ends above it.
 
 ## [0.67.4] - 2026-12-24

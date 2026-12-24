@@ -14,7 +14,6 @@
  * Used by:        ./fitSettle, ./fitMeasure, ./leastRows
  * Source:         new in the kit (owner decision of 2026-12-24, prototype).
  */
-export declare const LEAST_ASK = "sk-least";
 export declare const LEAST = "data-sk-least";
 export declare function markFloor(root: HTMLElement, atFloor: boolean): void;
 export declare function reading(root: HTMLElement, how: 'whole' | 'least' | null): void;

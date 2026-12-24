@@ -15,8 +15,6 @@
  * Source:         new in the kit (owner decision of 2026-12-24, prototype).
  */
 
-// What the fit sends a part with a least height before it reads it at a scale (./leastRows).
-export const LEAST_ASK = 'sk-least';
 export const LEAST = 'data-sk-least';
 
 const READING = 'data-sk-reading';

@@ -42,7 +42,7 @@ export function nextScale(current, used, room, floor) {
         return current;
     return Math.max(floor, rounded(Math.min(1, (current * room) / used)));
 }
-// The largest scale between `fit` (taken as fitting) and `over` (taken as not) at which the screen fits.
+// The largest scale between `fit` (taken as fitting) and `over` (taken as not) at which the screen fits, by halving.
 function largestFitting(probe, fit, over) {
     let [low, high] = [fit, over];
     for (let i = 0; i < HALVINGS && high - low > GRID * 1.5; i += 1) {
@@ -56,24 +56,48 @@ function largestFitting(probe, fit, over) {
     }
     return low;
 }
-// The scale of a fitting: up to the ceiling where the screen fits at 1, down to the floor where it does not.
-function search(probe, floor, ceiling) {
-    const first = probe(1);
-    if (fitsIn(first)) {
-        if (ceiling <= 1)
-            return 1;
-        return fitsIn(probe(ceiling)) ? ceiling : largestFitting(probe, 1, ceiling);
+// Where the content would use exactly its room: the line through the last two readings where there are two (the
+// parts take a fixed share and a share in proportion to the scale), else in proportion to the scale.
+function aim(last, before) {
+    if (before !== null && before.used !== last.used) {
+        return last.scale + ((last.limit - last.used) * (last.scale - before.scale)) / (last.used - before.used);
     }
-    if (floor >= 1)
-        return floor;
-    const guess = nextScale(1, first.used, first.room, floor);
-    // The guess is the answer where the parts shrink in proportion, so it bounds the search from both sides.
-    if (guess <= floor)
-        return floor;
-    return fitsIn(probe(guess))
-        ? largestFitting(probe, guess, 1)
-        : largestFitting(probe, floor, guess);
+    return last.used > 0 ? (last.scale * last.limit) / last.used : last.scale;
 }
+// How many readings the aim gets before the search halves what is left. Each reading is a layout of the whole screen.
+const AIMS = 6;
+const within = (value, low, high) => Math.min(Math.max(value, low), high);
+// Takes a reading in and says where to read next: the aim, kept inside what is still open between the two ends.
+function advance(known, point, fits, span) {
+    if (fits)
+        known.low = point.scale;
+    else
+        known.high = point.scale;
+    [known.before, known.last] = [known.last, point];
+    return within(rounded(aim(point, known.before)), known.low === null ? span[0] : known.low + GRID, known.high === null ? span[1] : known.high - GRID);
+}
+// The scale of a fitting: the largest at which the screen fits, up to the ceiling and down to the floor. It starts at
+// `start` (the last fitting's scale: a screen that has not changed is settled by two readings, that one and the next
+// step up) and aims at the scale that uses exactly the room, from the two readings it has, so a screen of 400 tiles
+// is not laid out ten times. The answer is the one halving would give: the largest scale on the grid that fits.
+function search(probe, floor, ceiling, start) {
+    const known = { low: null, high: null, last: null, before: null };
+    let scale = within(rounded(start), floor, ceiling);
+    for (let i = 0; i < AIMS; i += 1) {
+        const found = probe(scale);
+        const fits = fitsIn(found);
+        if (!fits && scale <= floor)
+            return floor;
+        if (fits && scale >= ceiling)
+            return ceiling;
+        scale = advance(known, { scale, used: found.used, limit: limitOf(found) }, fits, [floor, ceiling]);
+        if (known.low !== null && known.high !== null && known.high - known.low < GRID * 1.5)
+            return known.low;
+    }
+    return largestFitting(probe, known.low ?? floor, known.high ?? ceiling);
+}
+// The scale each root was fitted to last: where its next fitting starts.
+const settled = new WeakMap();
 // One fitting: the largest scale between the floor and the ceiling at which the content fits. A floor and a
 // ceiling of 1 mean a screen that never changes: nothing is measured for it.
 export function settle(root, box, floor, ceiling = 1) {
@@ -86,7 +110,8 @@ export function settle(root, box, floor, ceiling = 1) {
         reading(root, scale > 1 ? 'whole' : 'least');
         return measure(root, box);
     };
-    const scale = changes ? search(probe, floor, ceiling) : 1;
+    const scale = changes ? search(probe, floor, ceiling, settled.get(root) ?? 1) : 1;
+    settled.set(root, scale);
     setScale(root, box, scale);
     const atFloor = changes && scale <= floor;
     markFloor(root, atFloor);

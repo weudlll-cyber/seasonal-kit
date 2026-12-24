@@ -14,14 +14,14 @@
  *                 its own least height. The root's own padding and border after its last part count where the root
  *                 is not the box. A box with no height while content stands in it is `collapsed`: nothing fits in it.
  *                 The lists (`.sk-scroll-box`) are read as the fit asks (`reading`, ./fitScroll): with their least
- *                 rows, the least height a list asks in px is first renewed (`LEAST_ASK`, ./leastRows).
+ *                 rows, the least height a list asks in px is first renewed (`renewLeast`, ./leastRows).
  *                 Used by ./fitSettle `settle`. What the full measure of v0.67.6 did more (the margin under a part,
  *                 what a clipping box hides, content past a narrower root, a box as high as its content, a table cut
  *                 sideways) is removed: no screen of the three games' pictures needed it (K259).
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (the height, moved here from ./fit in
  *                 v0.58.0), reduced.
  */
-import { LEAST, LEAST_ASK } from './fitScroll.js';
+import { renewLeast } from './leastRows.js';
 // The pixel of rounding (K168): a box's size is a whole number of CSS px where its layout is a fraction (a browser
 // zoom, a display scale of 150 %). A height must stay this far under the box so nothing is a pixel over; a width may
 // stand this far past it, since no smaller scale moves a column that ends a fraction past an edge.
@@ -66,10 +66,18 @@ function override(el, decls) {
         }
     };
 }
-const UNSTRETCH = [['height', 'auto'], ['min-height', '0'], ['flex', 'none'], ['align-self', 'start']];
+const UNSTRETCH = [
+    ['height', 'auto'],
+    ['min-height', '0'],
+    ['flex', 'none'],
+    ['align-self', 'start'],
+];
 // A drawing box keeps its least height: its size is contained, so without it the reading would take it for nothing.
 const UNGROW = UNSTRETCH.filter(([name]) => name === 'flex' || name === 'align-self');
-const GROWTH = [['height', 'auto'], ['flex', 'none']];
+const GROWTH = [
+    ['height', 'auto'],
+    ['flex', 'none'],
+];
 // How far each part reaches down at the height its content needs, all read in one layout.
 export function naturalBottoms(items) {
     const restores = items.map(([part]) => override(part, part.hasAttribute('data-sk-draw') ? UNGROW : UNSTRETCH));
@@ -104,7 +112,7 @@ export function ungrow(parts, box) {
 function after(style, side) {
     if (style === null)
         return 0;
-    return (parseFloat(style[`padding${side}`]) || 0) + (parseFloat(style[`border${side}Width`]) || 0);
+    return ((parseFloat(style[`padding${side}`]) || 0) + (parseFloat(style[`border${side}Width`]) || 0));
 }
 // Where the parts reach: the bottom (a part flush with the box's edge at its natural height), the left and right.
 function reachOf(parts, edge, from) {
@@ -128,17 +136,21 @@ function reachOf(parts, edge, from) {
 export function measure(root, box) {
     const parts = partsOf(root);
     // A least height in px is read at the scale it is judged at, not at the last one.
-    for (const part of root.querySelectorAll(`[${LEAST}]`))
-        part.dispatchEvent(new Event(LEAST_ASK));
+    renewLeast(root);
     const restore = ungrow(parts, box);
     try {
         const b = box.getBoundingClientRect();
-        const [top, left] = [b.top + box.clientTop - box.scrollTop, b.left + box.clientLeft - box.scrollLeft];
+        const [top, left] = [
+            b.top + box.clientTop - box.scrollTop,
+            b.left + box.clientLeft - box.scrollLeft,
+        ];
         const style = getComputedStyle(box);
         const own = box === root ? null : getComputedStyle(root);
         const tail = (parseFloat(style.paddingBottom) || 0) + after(own, 'Bottom');
         const { high, near, far } = reachOf(parts, top + box.clientHeight - tail, { top, left });
-        const collapsed = box.clientHeight <= ROUNDING_PX && box.scrollHeight - box.clientHeight > ROUNDING_PX && box.getClientRects().length > 0;
+        const collapsed = box.clientHeight <= ROUNDING_PX &&
+            box.scrollHeight - box.clientHeight > ROUNDING_PX &&
+            box.getClientRects().length > 0;
         const tall = collapsed
             ? { used: Math.max(high - top + tail, box.scrollHeight), room: 0, collapsed: true }
             : { used: high - top + tail, room: box.clientHeight };

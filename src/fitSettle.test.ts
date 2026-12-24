@@ -15,11 +15,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { Fitting } from './fitMeasure.js';
 
-const model = { fixed: 0, parts: 0, whole: 0, least: 0, room: 100 };
+const model = { fixed: 0, parts: 0, whole: 0, least: 0, room: 100, reads: 0 };
 
 vi.mock('./fitMeasure.js', async (original) => ({
   ...(await original<typeof import('./fitMeasure.js')>()),
   measure: (root: HTMLElement): Fitting => {
+    model.reads += 1;
     const scale = Number(root.dataset['skFitScale']);
     const list = root.dataset['skReading'] === 'whole' ? model.whole : model.least;
     return { used: model.fixed + (model.parts + list) * scale, room: model.room };
@@ -120,6 +121,28 @@ describe('settle, at the floor', () => {
     expect(root.dataset['skFit']).toBe('fit');
     expect(box.classList.contains('sk-scroll-box')).toBe(false);
     expect(root.hasAttribute('data-sk-reading')).toBe(false);
+  });
+});
+
+describe('settle, how many readings', () => {
+  it('settles a screen that has not changed with two readings and one more at the end', () => {
+    const { root, box } = screen();
+    content(125);
+    const first = settle(root, box, 0.6, 1.5);
+    model.reads = 0;
+    expect(settle(root, box, 0.6, 1.5)).toBe(first);
+    // The last scale, the next step up, and the one reading of the end (the lists at the floor).
+    expect(model.reads).toBeLessThanOrEqual(4);
+  });
+
+  it('finds a screen whose parts follow the scale in a line in a few readings, from any start', () => {
+    const { root, box } = screen();
+    Object.assign(model, { fixed: 30, parts: 120, whole: 0, least: 0, room: 100 });
+    model.reads = 0;
+    const scale = settle(root, box, 0.2, 1);
+    expect(model.reads).toBeLessThanOrEqual(6);
+    expect(scale).toBeGreaterThan(0.55);
+    expect(scale).toBeLessThan(0.58);
   });
 });
 

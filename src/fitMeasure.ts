@@ -14,14 +14,14 @@
  *                 its own least height. The root's own padding and border after its last part count where the root
  *                 is not the box. A box with no height while content stands in it is `collapsed`: nothing fits in it.
  *                 The lists (`.sk-scroll-box`) are read as the fit asks (`reading`, ./fitScroll): with their least
- *                 rows, the least height a list asks in px is first renewed (`LEAST_ASK`, ./leastRows).
+ *                 rows, the least height a list asks in px is first renewed (`renewLeast`, ./leastRows).
  *                 Used by ./fitSettle `settle`. What the full measure of v0.67.6 did more (the margin under a part,
  *                 what a clipping box hides, content past a narrower root, a box as high as its content, a table cut
  *                 sideways) is removed: no screen of the three games' pictures needed it (K259).
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (the height, moved here from ./fit in
  *                 v0.58.0), reduced.
  */
-import { LEAST, LEAST_ASK } from './fitScroll.js';
+import { renewLeast } from './leastRows.js';
 
 // The pixel of rounding (K168): a box's size is a whole number of CSS px where its layout is a fraction (a browser
 // zoom, a display scale of 150 %). A height must stay this far under the box so nothing is a pixel over; a width may
@@ -160,7 +160,7 @@ function reachOf(parts: readonly HTMLElement[], edge: number, from: { top: numbe
 export function measure(root: HTMLElement, box: HTMLElement): Fitting {
   const parts = partsOf(root);
   // A least height in px is read at the scale it is judged at, not at the last one.
-  for (const part of root.querySelectorAll(`[${LEAST}]`)) part.dispatchEvent(new Event(LEAST_ASK));
+  renewLeast(root);
   const restore = ungrow(parts, box);
   try {
     const b = box.getBoundingClientRect();

@@ -12,8 +12,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { LEAST_ASK } from './fitScroll.js';
-import { watchLeastRows } from './leastRows.js';
+import { renewLeast, watchLeastRows } from './leastRows.js';
 import { DRAW_EVENT } from './refit.js';
 
 beforeEach(() => {
@@ -56,6 +55,27 @@ describe('watchLeastRows', () => {
     expect(part.style.minHeight).toBe('0px');
     expect(part.hasAttribute('data-sk-least')).toBe(false);
   });
+});
+
+describe('watchLeastRows, what it reads', () => {
+  it('reads the rows down to the first one past the lines wanted, not the whole list', () => {
+    const tops = Array.from({ length: 400 }, (_, i) => Math.floor(i / 20) * 34);
+    const { part, box } = panelOf(tops);
+    let read = 0;
+    box.querySelectorAll('li').forEach((row) => {
+      const rect = row.getBoundingClientRect.bind(row);
+      row.getBoundingClientRect = () => {
+        read += 1;
+        return rect();
+      };
+    });
+    const stop = watchLeastRows(part, 3);
+    // 44 around the box, three lines of 34 less the gap: 98 of rows.
+    expect(part.style.minHeight).toBe('142px');
+    // Three lines of 20 and the first row of the fourth: 61 reads a take, two takes at the start.
+    expect(read).toBeLessThanOrEqual(61 * 2);
+    stop();
+  });
 
   it('takes the rows there are where fewer follow', () => {
     const { part } = panelOf([0]);
@@ -77,7 +97,9 @@ describe('watchLeastRows', () => {
     expect(part.style.minHeight).toBe('142px');
     stop();
   });
+});
 
+describe('watchLeastRows, edge cases', () => {
   it('writes nothing without a row, and its box may be the part itself', () => {
     document.body.innerHTML = '<div class="sk-scroll-box"></div>';
     const box = document.querySelector<HTMLElement>('.sk-scroll-box') as HTMLElement;
@@ -146,10 +168,10 @@ describe('watchLeastRows and the fit', () => {
     const { part, box } = panelOf([0, 34, 68]);
     const stop = watchLeastRows(part, 1);
     (box.querySelector('li') as HTMLElement).style.position = 'sticky';
-    part.dispatchEvent(new Event(LEAST_ASK));
+    renewLeast(document.body);
     expect(part.style.minHeight).toBe('108px');
     stop();
-    part.dispatchEvent(new Event(LEAST_ASK));
+    renewLeast(document.body);
     expect(part.style.minHeight).toBe('0px');
   });
 

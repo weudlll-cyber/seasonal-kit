@@ -11,10 +11,12 @@
  * Depends on:     vitest, jsdom
  * Source:         new in the kit.
  */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { limitOf, measure, naturalBottoms, ungrow } from './fitMeasure.js';
-import { LEAST, LEAST_ASK } from './fitScroll.js';
+import { renewLeast } from './leastRows.js';
+
+vi.mock('./leastRows.js', () => ({ renewLeast: vi.fn() }));
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -103,12 +105,10 @@ describe('measure', () => {
     expect(part.style.height).toBe('10px');
   });
 
-  it('asks the parts with a least height to renew it before it reads', () => {
-    const { root, box } = screen(`<p id="a" ${LEAST}="1"></p>`);
-    let asked = 0;
-    document.getElementById('a')?.addEventListener(LEAST_ASK, () => (asked += 1));
+  it('has the lists renew their least heights before it reads', () => {
+    const { root, box } = screen('<p id="a"></p>');
     measure(root, box);
-    expect(asked).toBe(1);
+    expect(renewLeast).toHaveBeenCalledWith(root);
   });
 });
 

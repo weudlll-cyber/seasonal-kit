@@ -118,22 +118,6 @@
   max-height: none !important;
 }
 
-/* The grid a fitted root is a row of, in the phone view (since v0.60.3, K168; src/fitGrow.ts marks it):
-   a row of `minmax(0, max-content)` beside a floor that takes the page's height is 0 px high in a grid
-   of the page's height, and the root's content lies over the rows below it. The grid is as high as its
-   rows want instead, and the box that holds it scrolls. A least height, not `height: auto` (up to
-   v0.64.6): with `auto` WebKit gave a nested subgrid's item none of its content's height, and a game's
-   board was 147 px of 490. */
-[data-sk-fit-grow] {
-  min-height: max-content !important;
-}
-
-/* A root that scrolls at its floor in such a grid says its height itself (since v0.64.4): WebKit
-   gives a scrolling box in a nested subgrid row none, and a game's board was 0 px high there. */
-[data-sk-fit-grow] > [data-sk-fit='scroll'] {
-  height: max-content;
-}
-
 /* The box a game's own drawing fills (since v0.66.0, DECISIONS K197; src/drawingBox.ts): it takes what
    its column leaves and never less than the least height the game says, scaled with the screen. Its size
    is contained, so what is drawn in it adds nothing to the screen's height or width: the fit counts the

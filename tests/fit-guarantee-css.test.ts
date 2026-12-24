@@ -27,10 +27,6 @@ describe('the last resort', () => {
     expect(fit).toContain("[data-sk-fit='scroll'] { overflow-y: auto !important; }");
   });
 
-  it('gives a root that scrolls in a grown grid its own height, for WebKit’s subgrid rows', () => {
-    expect(fit).toContain("[data-sk-fit-grow] > [data-sk-fit='scroll'] { height: max-content; }");
-  });
-
   it('brings the "More below" sign and the thin scrollbar with it', () => {
     expect(fit).toContain("@import './scroll-box.css';");
     expect(css('scroll-box.css')).toContain("@import './scrollbars.css';");

@@ -22,7 +22,6 @@
  * Spec:           Mini Games DECISIONS O111; Bingo docs/concepts/fit-audit.md; kit DECISIONS K14
  */
 
-import { releaseGrid } from './fitGrow.js';
 import { retractFit } from './fitPage.js';
 import { clearFit } from './fitScroll.js';
 import { settle } from './fitSettle.js';
@@ -142,7 +141,6 @@ export function watchFit(root: HTMLElement, self = false, options: FitOptions = 
     stopView();
     hear();
     clearFit(root, box);
-    releaseGrid(root);
     retractFit(root);
   };
 }

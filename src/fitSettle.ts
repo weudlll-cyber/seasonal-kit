@@ -19,8 +19,6 @@
  */
 import { limitOf, measure, type Fitting } from './fitMeasure.js';
 import { announceFit, publishFit } from './fitPage.js';
-import { growGrid } from './fitGrow.js';
-import { forgetFollowed } from './fitParts.js';
 import { clearFit, markFit, markFloor, reading } from './fitScroll.js';
 
 // Scales are kept to a hundredth: a few pixels at most.
@@ -84,8 +82,6 @@ function search(probe: (scale: number) => Fitting, floor: number, ceiling: numbe
 export function settle(root: HTMLElement, box: HTMLElement, floor: number, ceiling = 1): number {
   // A new fitting starts clean: no mark of the last one, no scrollbar in the box's size.
   clearFit(root, box);
-  forgetFollowed(box);
-  growGrid(root, box);
   const changes = floor < 1 || ceiling > 1;
   const probe = (scale: number): Fitting => {
     setScale(root, box, scale);

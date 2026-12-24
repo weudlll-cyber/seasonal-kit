@@ -1,0 +1,151 @@
+// @vitest-environment jsdom
+/**
+ * @file   src/fitMeasure.test.ts
+ * @brief  What a fitted screen's parts take of its box: the reading of the height and the width (prototype "simple fit").
+ *
+ * Responsibility: `measure` reads how far the fixed parts reach and the box's room, on the tighter axis; names the
+ *                 parts (the marked ones, else the children but text for screen readers); reads a part flush with the
+ *                 box's edge at its natural height; turns a flex column's growth off for the reading and puts it
+ *                 back; counts the root's padding after its last part; says `collapsed` for a box with no height and
+ *                 content; asks a least height for its renewal. jsdom lays nothing out: the boxes' sizes are given.
+ * Depends on:     vitest, jsdom
+ * Source:         new in the kit.
+ */
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { limitOf, measure, naturalBottoms, ungrow } from './fitMeasure.js';
+import { LEAST, LEAST_ASK } from './fitScroll.js';
+
+afterEach(() => {
+  document.body.innerHTML = '';
+});
+
+type Rect = readonly [left: number, top: number, width: number, height: number];
+
+// Gives an element the size layout would: its rect, and the client and scroll sizes of a box.
+function lay(el: HTMLElement, [left, top, width, height]: Rect, scroll = height): void {
+  el.getBoundingClientRect = () => new DOMRect(left, top, width, height);
+  Object.defineProperty(el, 'clientWidth', { value: width, configurable: true });
+  Object.defineProperty(el, 'clientHeight', { value: height, configurable: true });
+  Object.defineProperty(el, 'scrollHeight', { value: scroll, configurable: true });
+  el.getClientRects = () => [new DOMRect(left, top, width, height)] as unknown as DOMRectList;
+}
+
+function screen(
+  html: string,
+  box: Rect = [0, 0, 400, 300],
+): { root: HTMLElement; box: HTMLElement } {
+  document.body.innerHTML = `<div id="box"><div id="root">${html}</div></div>`;
+  const outer = document.getElementById('box') as HTMLElement;
+  lay(outer, box);
+  const root = document.getElementById('root') as HTMLElement;
+  lay(root, box);
+  return { root, box: outer };
+}
+
+describe('limitOf', () => {
+  it('keeps a pixel of rounding under a height and lets a width stand past its room', () => {
+    expect(limitOf({ used: 0, room: 300 })).toBe(299);
+    expect(limitOf({ used: 0, room: 301, wide: true })).toBe(301);
+    expect(limitOf({ used: 0, room: 0 })).toBe(0);
+  });
+});
+
+describe('measure', () => {
+  it('reads how far the parts reach down, in the box content, and its room', () => {
+    const { root, box } = screen('<p id="a"></p><p id="b"></p>');
+    lay(document.getElementById('a') as HTMLElement, [0, 0, 100, 80]);
+    lay(document.getElementById('b') as HTMLElement, [0, 90, 100, 60]);
+    expect(measure(root, box)).toEqual({ used: 150, room: 300 });
+  });
+
+  it('takes the marked parts, else the children but the text for screen readers', () => {
+    const { root, box } = screen(
+      '<p id="a"></p><p id="reader" style="overflow: hidden"></p><div><p id="deep" data-sk-fit-fixed></p></div>',
+    );
+    lay(document.getElementById('a') as HTMLElement, [0, 0, 10, 200]);
+    lay(document.getElementById('deep') as HTMLElement, [0, 0, 10, 40]);
+    expect(measure(root, box).used).toBe(40);
+    document.getElementById('deep')?.removeAttribute('data-sk-fit-fixed');
+    const reader = document.getElementById('reader') as HTMLElement;
+    lay(reader, [0, 0, 1, 1]);
+    lay(document.querySelector('div > div') as HTMLElement, [0, 0, 10, 30]);
+    expect(measure(root, box).used).toBe(200);
+  });
+
+  it('is decided by the width where that is the tighter axis', () => {
+    const { root, box } = screen('<p id="a"></p>');
+    lay(document.getElementById('a') as HTMLElement, [0, 0, 520, 40]);
+    expect(measure(root, box)).toEqual({ used: 520, room: 401, wide: true });
+  });
+
+  it('counts the root’s padding after its last part where the root is not the box', () => {
+    const { root, box } = screen('<p id="a"></p>');
+    root.style.paddingBottom = '12px';
+    root.style.borderBottom = '3px solid';
+    lay(document.getElementById('a') as HTMLElement, [0, 0, 100, 100]);
+    expect(measure(root, box).used).toBe(115);
+  });
+
+  it('says a box with no height around content has collapsed, whatever its parts reach', () => {
+    const { root, box } = screen('<p id="a"></p>', [0, 0, 400, 0]);
+    lay(box, [0, 0, 400, 0], 90);
+    lay(document.getElementById('a') as HTMLElement, [0, 0, 100, 60]);
+    expect(measure(root, box)).toEqual({ used: 90, room: 0, collapsed: true });
+  });
+
+  it('reads a part that ends flush with the box at its natural height, its own style put back', () => {
+    const { root, box } = screen('<p id="a" style="height: 10px"></p>');
+    const part = document.getElementById('a') as HTMLElement;
+    part.getBoundingClientRect = () =>
+      part.style.height === 'auto' ? new DOMRect(0, 0, 100, 120) : new DOMRect(0, 0, 100, 300);
+    expect(measure(root, box).used).toBe(120);
+    expect(part.style.height).toBe('10px');
+  });
+
+  it('asks the parts with a least height to renew it before it reads', () => {
+    const { root, box } = screen(`<p id="a" ${LEAST}="1"></p>`);
+    let asked = 0;
+    document.getElementById('a')?.addEventListener(LEAST_ASK, () => (asked += 1));
+    measure(root, box);
+    expect(asked).toBe(1);
+  });
+});
+
+describe('ungrow and naturalBottoms', () => {
+  const column = (child: string): HTMLElement => {
+    document.body.innerHTML = `<div id="col" style="display: flex; flex-direction: column">${child}</div>`;
+    return document.getElementById('col') as HTMLElement;
+  };
+
+  it('turns the growth of a part of a flex column off and puts it back, and the scroll of its box', () => {
+    const col = column('<p id="a" style="flex-grow: 1"></p><p id="b"></p>');
+    const [a, b] = [document.getElementById('a'), document.getElementById('b')] as HTMLElement[];
+    col.scrollTop = 7;
+    const restore = ungrow([a as HTMLElement, b as HTMLElement], col);
+    expect((a as HTMLElement).style.flexGrow).toBe('0');
+    col.scrollTop = 0;
+    restore();
+    expect((a as HTMLElement).style.flexGrow).toBe('1');
+    expect(col.scrollTop).toBe(7);
+  });
+
+  it('leaves a part that is no flex column’s alone', () => {
+    document.body.innerHTML = '<div><p id="a" style="flex-grow: 1"></p></div>';
+    const a = document.getElementById('a') as HTMLElement;
+    ungrow([a], document.body)();
+    expect(a.style.flexGrow).toBe('1');
+  });
+
+  it('keeps a drawing box’s own least height while it reads the natural bottom', () => {
+    document.body.innerHTML = '<div data-sk-draw style="min-height: 40px"></div>';
+    const part = document.querySelector('[data-sk-draw]') as HTMLElement;
+    let during = '';
+    part.getBoundingClientRect = () => {
+      during = part.style.minHeight;
+      return new DOMRect(0, 0, 10, 40);
+    };
+    expect(naturalBottoms([[part, 5]])).toEqual([45]);
+    expect(during).toBe('40px');
+  });
+});

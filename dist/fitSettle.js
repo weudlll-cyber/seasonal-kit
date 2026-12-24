@@ -19,8 +19,6 @@
  */
 import { limitOf, measure } from './fitMeasure.js';
 import { announceFit, publishFit } from './fitPage.js';
-import { growGrid } from './fitGrow.js';
-import { forgetFollowed } from './fitParts.js';
 import { clearFit, markFit, markFloor, reading } from './fitScroll.js';
 // Scales are kept to a hundredth: a few pixels at most.
 const GRID = 0.01;
@@ -81,8 +79,6 @@ function search(probe, floor, ceiling) {
 export function settle(root, box, floor, ceiling = 1) {
     // A new fitting starts clean: no mark of the last one, no scrollbar in the box's size.
     clearFit(root, box);
-    forgetFollowed(box);
-    growGrid(root, box);
     const changes = floor < 1 || ceiling > 1;
     const probe = (scale) => {
         setScale(root, box, scale);

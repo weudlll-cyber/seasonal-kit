@@ -26,9 +26,7 @@ export const FIT_MODULES = [
   'dist/fitScroll.js',
   'dist/fitPage.js',
   'dist/viewMarks.js',
-  'dist/fitParts.js',
   'dist/fitMeasure.js',
-  'dist/fitGrow.js',
   'dist/fitSettle.js',
   'dist/fit.js',
 ];

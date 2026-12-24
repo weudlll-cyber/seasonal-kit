@@ -17,7 +17,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { watchDrawingBox, type DrawingBox } from './drawingBox.js';
 import { watchFit } from './fit.js';
-import { naturalBottoms, ungrow } from './fitParts.js';
+import { naturalBottoms, ungrow } from './fitMeasure.js';
 import { useDrawingBox } from './react/useDrawingBox.js';
 import { DRAW_EVENT, refitted } from './refit.js';
 

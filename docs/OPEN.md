@@ -33,9 +33,9 @@ the kit gets only fixes and simplification (K210).
 - 179\. Mini Games' Seasonal Target player result stands at the floor 0.6 at 1280 x 630 and 1279 x 663 at 1.5 on
   some runs (its right column is 42 px over the room; the standings' tie order flipped the scale between 0.76 and
   0.60: the kit's cause, the pinned copy's room left out where the own row stood among the counted lines, is fixed
-  in v0.67.1, `src/leastRows.ts`). The kit's part is finished (v0.66.11, BACKLOG 196: a game scroller takes the strip and sign at the floor;
+  in v0.67.1, `src/leastRows.ts`; the flip that stayed, 0.88 or 1.04 at 1279 x 663 with a tall own row among the counted lines or past them, is the row counted twice and once: fixed in v0.67.4, K240). The kit's part is finished (v0.66.11, BACKLOG 196: a game scroller takes the strip and sign at the floor;
   BACKLOG 176 is part of this entry): done when Mini Games has cut the column or decided otherwise, and the owner
   decides on the flush-bottom reading in `reachOf`.
-- 222\. Cases' result screens show "More below" over a band (K222, K233): measured in v0.67.3 at the three windows, 7, 40 (painted 15 to 38) and 0 px; the band is the heading the fold of 2026-12-22 moves whole below the sign (`src/foldHeadings.ts`), its height with the margins, not a cause of Cases': it stays, no kit change. Cases' registration page scrolling 5 px at 1280 x 630 (K221) is Cases' own.
+- 222\. Cases' result screens show "More below" over a band (K222, K233): measured in v0.67.3 at the three windows, 7, 40 (painted 15 to 38) and 0 px; the band is the heading the fold of 2026-12-22 moves whole below the sign (`src/foldHeadings.ts`), its height with the margins, not a cause of Cases': it stays, no kit change (the owner of 2026-12-23: rule A covers a band up to about 40 px). Cases' registration page scrolling 5 px at 1280 x 630 (K221) is Cases' own.
 - 191\. A column in the docked main follows the fit's scale but is not read by it (Mini Games' Mind Games host view):
   done when Mini Games puts the log column into the fitted root (owner answer of 2026-12-22; the kit's part is finished).

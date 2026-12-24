@@ -7,8 +7,15 @@ applies it.
 
 ## [Unreleased]
 
+## [0.67.4] - 2026-12-24
+
+Owner decisions of 2026-12-23 (K238 to K240). No new kit part (K210); games change nothing.
+
 ### Fixed
 
+- What comes into the "More below" strip fades out, whatever it is: each control, picture and element with nothing inside it fades in by a scroll-driven animation of its own opacity as it comes in at the box's foot (K239). A blur only spread a half-hidden dark button into a smudge. Bigger things, the pinned copy and the page itself are left alone; the blur of K235 stays under the words.
+- A list's least height counts the viewer's own row once, wherever it stands (K240): Mini Games' seasonal-target-next-round gave 0.88 or 1.04 at 1279 x 663 with the standings' tie order, and gives 1.04 (BACKLOG 179).
+- The testing helpers do not wait for a scroll-driven animation as motion (`motionEnded`, `sweepAxe`) and leave out a `color-contrast` finding on text the sign's fade has dimmed.
 - `mutation.yml` names the Vitest runner plugin (`--plugins`): under pnpm Stryker did not find it on the first run of v0.67.3. The first report (79.40 %) is in BACKLOG 142.
 - `src/contentBelow.test.ts` names every drawn tag and every border side Stryker showed untested.
 

@@ -108,14 +108,14 @@ test('the probe and the floors give the same counts with the sign and without it
 }) => {
   await open(page);
   // The sign lies over the box's last 22 px (an overlay since v0.67.0): the probe finds the same with the sign and
-  // without it. The rows whole in the box count one fewer with it, since v0.67.4 (K239): the fifth lies in the strip
-  // and is faded out, so the probe does not see it (an element with no opacity is not seen).
+  // without it, and so do the rows whole in the box: since v0.67.6 (K247) the fifth, in the strip, is faded by a
+  // pixel mask, which the probe does not count (v0.67.4 to v0.67.5 faded it by opacity, one row fewer).
   const withSign = { rows: await wholeCount(page, '#long .row'), probe: await probe(page) };
   await page.locator('#long').evaluate((box) => {
     box.setAttribute('data-sk-more', 'false');
   });
   const without = { rows: await wholeCount(page, '#long .row'), probe: await probe(page) };
-  expect([withSign.rows, without.rows]).toEqual([4, 5]);
+  expect([withSign.rows, without.rows]).toEqual([5, 5]);
   expect(withSign.probe).toEqual(without.probe);
 });
 

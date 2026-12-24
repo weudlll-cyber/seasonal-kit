@@ -7,6 +7,8 @@ applies it.
 
 ## [Unreleased]
 
+- Prototype rework (K256 to K258): a list counts toward the fit with its least rows only, and a screen grows above 1 only while every row of its lists shows; a page that scrolls shows every row of its lists; the own row keeps a game's highlight (zero-specificity default ground); the foot shadow is taller and darker (22 px, 55 % black).
+
 Prototype "simple fit" (branch `proto/simple-fit`, owner decisions K250 to K255, not released).
 
 ### Changed

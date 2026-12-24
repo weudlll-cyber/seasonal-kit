@@ -4,8 +4,8 @@
  * @brief  One fitting of a screen: the scale, the floor, and who scrolls when it does not fit (prototype "simple fit").
  *
  * Responsibility: `settle` finds the largest scale in [floor, ceiling] at which a modelled content fits, the same
- *                 answer however it is reached; reads the lists whole first and at their least rows only at the floor;
- *                 marks `fit` where the lists can scroll inside, `scroll` where even the least rows are over; leaves a
+ *                 answer however it is reached; counts the lists at their least rows up to 1 and whole above 1; marks
+ *                 `fit` where the lists can scroll inside, `scroll` where even the least rows are over; leaves a
  *                 screen with floor and ceiling 1 alone. `nextScale` is the proportional guess. The measurement is a
  *                 model (jsdom lays nothing out): used = fixed + parts * scale, a list as high as its rows or its least.
  * Depends on:     vitest, jsdom
@@ -21,7 +21,7 @@ vi.mock('./fitMeasure.js', async (original) => ({
   ...(await original<typeof import('./fitMeasure.js')>()),
   measure: (root: HTMLElement): Fitting => {
     const scale = Number(root.dataset['skFitScale']);
-    const list = root.dataset['skReading'] === 'least' ? model.least : model.whole;
+    const list = root.dataset['skReading'] === 'whole' ? model.whole : model.least;
     return { used: model.fixed + (model.parts + list) * scale, room: model.room };
   },
 }));
@@ -94,9 +94,27 @@ describe('settle', () => {
     expect(scale).toBeLessThan(0.4);
   });
 
-  it('takes the floor where nothing larger fits, and lets the lists scroll inside', () => {
+  it('counts only the least rows of the lists, the rest scrolls inside their boxes', () => {
     const { root, box } = screen();
     content(40, 400, 30);
+    expect(settle(root, box, 0.6, 1)).toBe(1);
+    expect(root.dataset['skFit']).toBe('fit');
+    expect(box.classList.contains('sk-scroll-box')).toBe(false);
+  });
+
+  it('grows only while every row of the lists is shown', () => {
+    const { root, box } = screen();
+    content(40, 400, 30);
+    expect(settle(root, box, 0.6, 1.5)).toBe(1);
+    content(40, 20, 30);
+    expect(settle(root, box, 0.6, 1.5)).toBeGreaterThan(1.5 - 0.01);
+  });
+});
+
+describe('settle, at the floor', () => {
+  it('takes the floor where nothing larger fits, and lets the lists scroll inside', () => {
+    const { root, box } = screen();
+    content(160, 400, 6);
     expect(settle(root, box, 0.6, 1)).toBe(0.6);
     expect(root.hasAttribute('data-sk-fit-floor')).toBe(true);
     expect(root.dataset['skFit']).toBe('fit');
@@ -111,6 +129,7 @@ describe('settle, who scrolls', () => {
     content(200, 400, 30);
     expect(settle(root, box, 0.6, 1)).toBe(0.6);
     expect(root.dataset['skFit']).toBe('scroll');
+    expect(root.hasAttribute('data-sk-reading')).toBe(false);
     expect(box.dataset['skFit']).toBe('scroll');
     expect(box.classList.contains('sk-scroll-box')).toBe(true);
     // A new fitting that fits takes every mark off again.

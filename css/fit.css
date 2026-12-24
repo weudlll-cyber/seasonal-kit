@@ -91,6 +91,15 @@
   overflow-y: auto !important;
 }
 
+/* A screen that scrolls as a whole shows every row of its lists: no list scrolls inside a page scroll. */
+[data-sk-fit='scroll'] .sk-scroll-box {
+  overflow: visible !important;
+  flex: none !important;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
+}
+
 /* How the fit reads a screen's lists (prototype "simple fit", src/fitScroll.ts `reading`): `whole`, every list as
    high as its rows, so the scale is the one at which the screen's content fits; `least`, every list as low as its
    least rows (its own or its part's `min-height`), so what is over then is what must scroll as a whole. Only while

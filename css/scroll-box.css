@@ -22,10 +22,10 @@
 
 :root {
   /* The foot shadow: how high it is, and the colour of the ground the cover repaints it with. */
-  --sk-list-shadow-height: 14px;
+  --sk-list-shadow-height: 22px;
   --sk-list-ground: var(--sk-color-background);
-  /* Dark in both themes: a shadow is no glow, whatever the text colour is. */
-  --sk-list-shadow-ink: rgb(18 22 28 / 32%);
+  /* Dark in both themes: a shadow is no glow, whatever the text colour is. Strong enough to be seen on a dark ground. */
+  --sk-list-shadow-ink: rgb(0 0 0 / 55%);
 }
 
 :where(.sk-scroll-box) {
@@ -42,7 +42,7 @@
 :where(.sk-scroll-box) {
   background-image:
     linear-gradient(var(--sk-list-ground), var(--sk-list-ground)),
-    radial-gradient(farthest-side at 50% 100%, var(--sk-list-shadow-ink), transparent);
+    linear-gradient(to top, var(--sk-list-shadow-ink), transparent);
   background-position: bottom, bottom;
   background-size:
     100% var(--sk-list-shadow-height),
@@ -57,15 +57,18 @@
   --sk-list-shadow-height: 0px;
 }
 
-/* The viewer's own row: held at the box's edge, whichever side it has been scrolled out of, with an opaque ground
-   (the page's, and over it the card's wash, which a game's own `background-image` replaces). A copy a game renders
-   for the old pin is not shown. */
+/* The viewer's own row: held at the box's edge, whichever side it has been scrolled out of. Its ground is opaque
+   (the page's, with the card's wash over it); a game's own highlight for the row wins over both, as these are
+   zero specificity, and must itself be opaque. A copy a game renders for the old pin is not shown. */
 .sk-scroll-box [data-sk-own]:not([data-sk-own-pin], [data-sk-own-pin] *) {
   position: sticky !important;
   top: 0;
   bottom: 0;
   z-index: 2;
-  background-color: var(--sk-color-background) !important;
+}
+
+:where(.sk-scroll-box [data-sk-own]) {
+  background-color: var(--sk-color-background);
   background-image: linear-gradient(var(--sk-color-card), var(--sk-color-card));
 }
 

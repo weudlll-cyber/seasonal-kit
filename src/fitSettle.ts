@@ -3,14 +3,15 @@
  * @brief  One fitting of a screen: the largest scale at which its content fits (prototype "simple fit").
  *
  * Responsibility: `settle(root, box, floor, ceiling)` sets `--fit` on the root and returns it. The screen is read
- *                 with every list as high as its rows (`reading` "whole", ../css/fit.css): the scale is the
- *                 largest on a grid of a hundredth, between the floor and the ceiling, at which that content fits
- *                 the box. One reading at 1 gives the first guess (the parts shrink or grow about in proportion to
- *                 the scale); the answer is then found by halving between a scale that fits and one that does not,
- *                 so it depends on the screen and the box only, never on the way it was reached. Where the content
- *                 is still over at the floor, the lists are read at their least rows (`reading` "least"): the screen
- *                 scrolls as a whole only if even that is over, else the lists scroll inside their boxes and the
- *                 screen stays still. Marks the root `data-sk-fit` and `data-sk-fit-floor`, sets
+ *                 with every list as low as its least rows (`reading` "least", ../css/fit.css) for a scale up to
+ *                 1, and with every list whole (`reading` "whole") above 1: a screen shrinks until the least rows
+ *                 fit (the rest of a list scrolls in its box) and grows only while everything is shown (the growth
+ *                 cap). The scale is the largest on a grid of a hundredth, between the floor and the ceiling, at
+ *                 which that content fits the box. One reading at 1 gives the first guess (the parts shrink or
+ *                 grow about in proportion to the scale); the answer is then found by halving between a scale that
+ *                 fits and one that does not, so it depends on the screen and the box only, never on the way it
+ *                 was reached. Where the content is still over at the floor, the screen scrolls as a whole
+ *                 (`data-sk-fit="scroll"`) and its lists show every row. Marks the root `data-sk-fit` and `data-sk-fit-floor`, sets
  *                 `data-sk-fit-scale` (before the first reading: the fitted text sizes follow it) and publishes
  *                 its scale for the bars beside it (./fitPage).
  * Used by:        ./fit `watchFit`
@@ -86,21 +87,19 @@ export function settle(root: HTMLElement, box: HTMLElement, floor: number, ceili
   forgetFollowed(box);
   growGrid(root, box);
   const changes = floor < 1 || ceiling > 1;
-  reading(root, 'whole');
   const probe = (scale: number): Fitting => {
     setScale(root, box, scale);
+    // Shrinking counts the least rows of the lists, growing needs all of their rows.
+    reading(root, scale > 1 ? 'whole' : 'least');
     return measure(root, box);
   };
   const scale = changes ? search(probe, floor, ceiling) : 1;
   setScale(root, box, scale);
   const atFloor = changes && scale <= floor;
   markFloor(root, atFloor);
-  // At the floor the lists give way to their least rows: the screen scrolls only if it is still over then.
-  let over = false;
-  if (atFloor && overflows(measure(root, box))) {
-    reading(root, 'least');
-    over = overflows(measure(root, box));
-  }
+  // At the floor with the least rows still over the box, the screen scrolls as a whole (lists show every row).
+  reading(root, 'least');
+  const over = atFloor && overflows(measure(root, box));
   reading(root, null);
   markFit(root, box, over);
   announceFit();

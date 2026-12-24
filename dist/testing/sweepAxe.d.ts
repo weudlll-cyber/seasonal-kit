@@ -50,7 +50,6 @@ export interface AxeFinderOptions {
     readonly exclude?: readonly string[];
 }
 export declare function underOpenSheet(selectors: readonly string[]): string[];
-export declare function dimmedBySign(selectors: readonly string[]): string[];
 export declare function axeFinder(builder: new (input: {
     page: Page;
 }) => AxeLike, options?: AxeFinderOptions): AxeFinder;

@@ -180,6 +180,9 @@ function fit(box) {
         return;
     const strip = Number.parseFloat(getComputedStyle(box).borderBottomWidth) || 0;
     set(box, box, 'border-bottom-width', `${String(strip + cut)}px`);
+    // The sign stands in that border, over nothing: only what of the strip is left over the content fades (K247).
+    const sign = px(getComputedStyle(box).getPropertyValue('--sk-scroll-fade-height'));
+    set(box, box, '--sk-fade-zone', `${String(Math.max(0, sign - strip - cut))}px`);
 }
 export function watchFold(box) {
     if (typeof ResizeObserver === 'undefined')

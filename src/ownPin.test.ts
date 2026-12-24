@@ -109,27 +109,6 @@ describe('watchOwnPin', () => {
   });
 });
 
-describe('watchOwnPin, a copy at the foot (v0.67.5, K245)', () => {
-  it('tells the box how much a shown copy at the foot covers, and nothing otherwise (v0.67.5, K245)', () => {
-    const { box, at } = boxOf('bottom');
-    const stop = watchOwnPin(box);
-    // The row is in sight: no copy, nothing covered.
-    at(0);
-    expect(box.style.getPropertyValue('--sk-own-pin-room')).toBe('');
-    // The row is out of sight: the copy shows, 20 px high.
-    at(100);
-    expect(box.style.getPropertyValue('--sk-own-pin-room')).toBe('20px');
-    // A copy at the top covers no row at the foot.
-    stop();
-    expect(box.style.getPropertyValue('--sk-own-pin-room')).toBe('');
-    const top = boxOf('top');
-    const stopTop = watchOwnPin(top.box);
-    top.at(85);
-    expect(top.box.style.getPropertyValue('--sk-own-pin-room')).toBe('');
-    stopTop();
-  });
-});
-
 describe('watchOwnPin without a ResizeObserver', () => {
   it('still answers, once for several changes in a frame', () => {
     vi.stubGlobal('ResizeObserver', undefined);

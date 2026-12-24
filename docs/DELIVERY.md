@@ -1195,3 +1195,19 @@ A wrapped item whose last line is across the port's edge fades out as one (K246)
 A row cut by the viewer's pinned copy at the foot is faded out like one cut by the sign (K245): Bingo's between-rounds screen, watching, at 1279 x 663 at 1.5 no longer shows a half row (#6) over the copy's top edge. `watchOwnPin` writes `--sk-own-pin-room` on the scrolling box while a copy at the foot shows; nothing is required of a game.
 
 **Checks that came with it:** `showcase/scroll-box-fade.spec.ts` (mixed-content items, the row cut by the copy), `src/ownPin.test.ts`. The owner's answers of 2026-12-24: the worktree branch stays (K242), the fade spec is in the nightly run (K244).
+
+## v0.67.6 for the games (2026-12-24, K247, K248, K249)
+
+A fix release with no new kit part (K210).
+
+**What each game changes:** nothing.
+
+**Visible:** the opacity fades of v0.67.4 and v0.67.5 are gone, replaced by a pixel mask on each direct child of a box that shows "More below" (K247): only the part of an item that lies under the sign fades, a row fades as one unit with all its cells, nothing above the sign fades or hides, no item vanishes whole and no blank band appears, and the viewer's pinned own row is never masked. A card, a plaque or a row that stands partly above the sign shows its top clear and fades only where the sign is. Where a browser has no scroll-driven animations or no `entry-crossing` range, nothing is masked and the blur stays. A game's own test that counted rows or text seen under the sign counts by pixels now: the row is there, its part in the strip is faded. `--sk-own-pin-room` is no longer written (a game that read it must not).
+
+A game that sets the fold's sign in a border (`foldHeadings`) gets `--sk-fade-zone` on its box from the fold (the part of the sign over the port; 0 where the sign lies wholly below, a hard cut as before the fade). A list under the mask keeps its markers (an outline in Chromium, `list-style-position: inside` in WebKit).
+
+The viewer's pinned copy works like the sign (K249): a row partly under it stays visible above it, only the part under the copy is hidden (the copy's ground is opaque), and no row is hidden whole because of it. No game changes anything; a game's own probe that flags text partly under its pinned copy as covered should count that part as under the copy, as it does under the sign.
+
+The probe's `clippedFits` accepts a part cut by its own ellipsis box (K248), so a name cut after its first 10 characters (K177) is no clipped fitted root.
+
+**Checks that came with it:** `showcase/scroll-box-fade.spec.ts` (pixel pictures: clear above the strip, gone at the foot, a tall item's top clear, the cells of a row alike, an outside marker drawn, the pinned copy and a cut-edge box unmasked), `src/testing/probeEllipsis.test.ts`. The owner's decision of 2026-12-24 (A to E, K247).

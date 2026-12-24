@@ -7,6 +7,20 @@ applies it.
 
 ## [Unreleased]
 
+## [0.67.6] - 2026-12-24
+
+Owner decision of 2026-12-24 (K247, K248, K249). No new kit part (K210); games change nothing.
+
+### Fixed
+
+- The fade at "More below" is reworked at its cause (K247): the opacity fades of v0.67.4 and v0.67.5 (K239, K243, K245, K246) are replaced by a pixel mask on each direct child of the box, so only the part of an item that lies under the sign fades, a row fades as one unit with all its cells, nothing above the sign fades or hides, and no item vanishes whole. Fixed with it: Cases' registration (a row of cards or card 1 gone, 100 to 120 px blank) and result (the third prize plaque gone, about 130 px blank), Bingo's standings on the phone (the own row's second line faded) and result (a band above the pinned own row, one row fewer), and Mini Games' ranking (the cells of a row faded alone). The viewer's pinned copy is not masked. Where a browser has no scroll-driven animations or no `entry-crossing` range nothing is masked and the blur layer stays.
+- `watchOwnPin` no longer writes `--sk-own-pin-room` (K245 is removed): the copy stands above the strip and needs no room for the fade.
+- The probe's `clippedFits` accepts a part cut by its own `text-overflow: ellipsis` box (K248): the Bingo sweep reported a name after its first 10 characters (K177) as a clipped fitted root.
+- The viewer's pinned copy works like the sign (K249): a row that lies partly under it stays visible above it, only the part under the copy is hidden, and the copy's ground is opaque so nothing shows through; no row is hidden whole because of the copy and no gap appears above it. Nothing in the code changes (the copy was restored to its form before K245); the rule is pinned by a browser test. Found by Bingo's sweep (the final standings at 1024 x 600: row 9 under the pinned own row), reproduced on Bingo's seeded result screen.
+- The fade no longer dims content with no sign near it where `foldHeadings` stands the sign in a tall border below the port (Cases' owner screens at 390): `--sk-fade-zone` (default the sign's height) is set by the fold to the part of the sign that lies over the port, 0 where it lies wholly below (a hard cut, as before the fade); the fold gives it back on `stop()`.
+- A list's own markers stay visible under the mask: Chromium by a transparent outline on the item (the marker is painted outside the box), WebKit by `list-style-position: inside` on the masked box's items (there any `mask-image` drops an outside marker; checked in Playwright's Windows WebKit build, not in Safari).
+- The sweep no longer leaves out `color-contrast` findings on text the fade dimmed (`dimmedBySign` removed): a mask is not in axe's contrast.
+
 ## [0.67.5] - 2026-12-24
 
 Owner decisions of 2026-12-24 (K241 to K245). No new kit part (K210); games change nothing.

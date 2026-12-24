@@ -16,9 +16,7 @@
  *                 stops it and takes its marks off. Where the box does not scroll itself (a list that fits, on a phone)
  *                 the row is read against the scrolling kit box around it, whose edge and "More below" sign the row
  *                 must stand clear of, and the copy sticks in that box (since v0.67.2, K230: Bingo's phone standings
- *                 had the viewer's second line under the sign). A copy at the foot also tells the box how much it
- *                 covers (`--sk-own-pin-room`, since v0.67.5, K245): the rows beside its top edge are cut by it, and the
- *                 box's fade for what comes in at its foot reaches that far (../css/scroll-box.css).
+ *                 had the viewer's second line under the sign).
  * Depends on:     nothing
  * Used by:        ./react/useOwnPin, ./react/ScrollBox, ./leastPin (`copiesOf`, `ownRowOf`, `SHOWN`)
  * Source:         Bingo apps/web/src/components/useOwnRowPinned.ts and Mini Games

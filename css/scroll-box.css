@@ -208,7 +208,9 @@
             u,
             var,
             wbr
-          )
+          ),
+          > a[class],
+          > [role='button']
         )
       )
     ):not(
@@ -218,7 +220,35 @@
       option,
       [data-sk-own-pin],
       [data-sk-own-pin] *,
-      :not(.sk-scroll-box):not(
+      :not(
+          .sk-scroll-box,
+          a,
+          abbr,
+          b,
+          bdi,
+          bdo,
+          cite,
+          code,
+          data,
+          del,
+          dfn,
+          em,
+          i,
+          ins,
+          kbd,
+          mark,
+          q,
+          s,
+          samp,
+          small,
+          span,
+          strong,
+          sub,
+          sup,
+          time,
+          u,
+          var
+        ):not(
           :has(
             > :not(
               a,
@@ -249,7 +279,9 @@
               u,
               var,
               wbr
-            )
+            ),
+            > a[class],
+            > [role='button']
           )
         )
         > *

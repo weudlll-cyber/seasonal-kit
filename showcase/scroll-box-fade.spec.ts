@@ -89,57 +89,95 @@ test('the viewer’s pinned copy is left out, and so is a thing that holds other
   expect(names).toEqual(['none', 'sk-sign-enter']);
 });
 
+// Adds items past the strip of #long, waits until the first has gone, and reads [animation name, opacity] of each
+// selector (the scroll timeline is read on the next frame).
+async function fadeOf(
+  page: Page,
+  html: string,
+  selectors: Record<string, string>,
+): Promise<Record<string, string[]>> {
+  const box = page.locator('#long');
+  await box.evaluate((el, markup) => {
+    el.insertAdjacentHTML('beforeend', markup);
+    // A style attribute in the markup would break the page's policy: the style is set through the script.
+    for (const wrap of el.querySelectorAll<HTMLElement>('[data-contents]'))
+      wrap.style.display = 'contents';
+  }, html);
+  const first = Object.values(selectors)[0] ?? '';
+  await expect
+    .poll(() =>
+      box.evaluate((el, q) => getComputedStyle(el.querySelector(q) as Element).opacity, first),
+    )
+    .toBe('0');
+  return box.evaluate((el, all) => {
+    const read = (q: string): string[] => {
+      const style = getComputedStyle(el.querySelector(q) as Element);
+      return [style.animationName, style.opacity];
+    };
+    return Object.fromEntries(Object.entries(all).map(([key, q]) => [key, read(q)]));
+  }, selectors);
+}
+
+const GONE = ['sk-sign-enter', '0'];
+
 test('an item of text with inline things fades as one, text and all (v0.67.5, K243)', async ({
   page,
 }) => {
   await open(page);
   test.skip(!(await drives(page)), 'no scroll-driven animations in this browser');
-  // Past the strip: a list item of text with a bold name in it, one that holds a block as well, and (the lobby's)
-  // one with a title and a button.
-  const box = page.locator('#long');
-  await box.evaluate((el) => {
-    el.insertAdjacentHTML(
-      'beforeend',
-      '<ul><li id="mixed">Bot Anna: <strong>(18, 11)</strong> way off <em>so</em></li>' +
-        '<li id="wrapped"><p>a block</p><strong>and a name</strong></li>' +
-        '<li id="lobby"><span>A long title</span> <button>Open</button></li></ul>',
-    );
-  });
-  // The scroll timeline is read on the next frame: wait until the item has gone.
-  await expect
-    .poll(() =>
-      box.evaluate((el) => getComputedStyle(el.querySelector('#mixed') as Element).opacity),
-    )
-    .toBe('0');
-  const seen = await box.evaluate((el) => {
-    const read = (selector: string): string[] => {
-      const style = getComputedStyle(el.querySelector(selector) as Element);
-      return [style.animationName, style.opacity];
-    };
-    return {
-      item: read('#mixed'),
-      bold: read('#mixed strong'),
-      inline: read('#mixed em'),
-      lobby: read('#lobby'),
-      title: read('#lobby span'),
-      button: read('#lobby button'),
-      wrapper: read('#wrapped'),
-      block: read('#wrapped p'),
-      name: read('#wrapped strong'),
-    };
-  });
+  const seen = await fadeOf(
+    page,
+    '<ul><li id="mixed">Bot Anna: <strong>(18, 11)</strong> way off <em>so</em></li>' +
+      '<li id="wrapped"><p>a block</p><strong>and a name</strong></li></ul>',
+    {
+      item: '#mixed',
+      bold: '#mixed strong',
+      inline: '#mixed em',
+      wrapper: '#wrapped',
+      block: '#wrapped p',
+      name: '#wrapped strong',
+    },
+  );
   // The item fades whole, so its own text goes with it; what is in it does not fade a second time.
-  expect(seen.item).toEqual(['sk-sign-enter', '0']);
-  expect(seen.bold[0]).toBe('none');
-  expect(seen.inline[0]).toBe('none');
-  // An item with a control is not dimmed whole for it: the title and the button fade each by themselves.
-  expect(seen.lobby[0]).toBe('none');
-  expect(seen.title).toEqual(['sk-sign-enter', '0']);
-  expect(seen.button).toEqual(['sk-sign-enter', '0']);
+  expect(seen['item']).toEqual(GONE);
+  expect(seen['bold']?.[0]).toBe('none');
+  expect(seen['inline']?.[0]).toBe('none');
   // An item that holds a block is no line: its blocks and its name fade each by themselves.
-  expect(seen.wrapper[0]).toBe('none');
-  expect(seen.block).toEqual(['sk-sign-enter', '0']);
-  expect(seen.name).toEqual(['sk-sign-enter', '0']);
+  expect(seen['wrapper']?.[0]).toBe('none');
+  expect(seen['block']).toEqual(GONE);
+  expect(seen['name']).toEqual(GONE);
+});
+
+test('an item with a control, a link made a button or a wrapper without a box fades by its parts (v0.67.5, K243)', async ({
+  page,
+}) => {
+  await open(page);
+  test.skip(!(await drives(page)), 'no scroll-driven animations in this browser');
+  const seen = await fadeOf(
+    page,
+    '<ul><li id="lobby"><span>A long title</span> <button>Open</button></li>' +
+      '<li id="link"><span>A long title</span> <a class="go" href="#">Open</a></li>' +
+      // A row of a picture, a name and a wrapper without a box of its own that holds the note (the standings').
+      '<li id="figures"><img alt="" width="8" height="8" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">' +
+      '<span>Name</span><span data-contents><span id="note">50 pts</span></span></li></ul>',
+    {
+      title: '#lobby span',
+      lobby: '#lobby',
+      button: '#lobby button',
+      link: '#link',
+      linkTitle: '#link span',
+      note: '#note',
+    },
+  );
+  // An item with a control is not dimmed whole for it: the title and the button fade each by themselves.
+  expect(seen['lobby']?.[0]).toBe('none');
+  expect(seen['title']).toEqual(GONE);
+  expect(seen['button']).toEqual(GONE);
+  // The same for a link made a button (the lobby's "Open" is one).
+  expect(seen['link']?.[0]).toBe('none');
+  expect(seen['linkTitle']).toEqual(GONE);
+  // A wrapper without a box of its own cannot fade what it holds: the note in it fades by itself.
+  expect(seen['note']).toEqual(GONE);
 });
 
 test('a row cut by the viewer’s pinned copy at the foot is faded out, not left half (v0.67.5, K245)', async ({

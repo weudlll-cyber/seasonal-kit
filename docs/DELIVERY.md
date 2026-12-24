@@ -1190,7 +1190,7 @@ A fix release with no new kit part (K210).
 
 **Visible:** the own text of a list item that mixes text and text-like inline things (a bold name, a link, an emphasis) fades with the rest as it comes in at the box's foot (K243), so no half line is left over "More below" (Mini Games' seasonal-target-next-round at 1279 x 663 at 1.5). The item fades whole; what it holds inline does not fade a second time (except inside an inline wrapper, which may have no box); an item that holds a block, a button, a link used as a button or a picture is no line, those fade each by themselves. Where a game's own test counts text seen under the sign, an item in the strip is now faded.
 
-Text in the strip is cut line by line at the port's edge by a mask, not faded by the share of its item that is in (K246): a wrapped item's last line is no longer left half over the sign; controls and pictures keep the fade by opacity.
+A wrapped item whose last line is across the port's edge fades out as one (K246): the fade runs over the element's last 18 px at most, so no half line of a wrapped item is left over the sign.
 
 A row cut by the viewer's pinned copy at the foot is faded out like one cut by the sign (K245): Bingo's between-rounds screen, watching, at 1279 x 663 at 1.5 no longer shows a half row (#6) over the copy's top edge. `watchOwnPin` writes `--sk-own-pin-room` on the scrolling box while a copy at the foot shows; nothing is required of a game.
 

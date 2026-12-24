@@ -133,6 +133,38 @@ test('an item of text with inline things fades as one, text and all (v0.67.5, K2
   expect(seen.name).toEqual(['sk-sign-enter', '0']);
 });
 
+test('a row cut by the viewer’s pinned copy at the foot is faded out, not left half (v0.67.5, K245)', async ({
+  page,
+}) => {
+  await open(page, 'own-pin');
+  test.skip(!(await drives(page)), 'no scroll-driven animations in this browser');
+  const box = page.locator('#ranks');
+  const copy = page.locator('#ranks > [data-sk-own-pin]');
+  await expect(copy).toBeVisible();
+  // The copy tells the box what it covers.
+  await expect(box).toHaveCSS('--sk-own-pin-room', /^\d+(\.\d+)?px$/);
+  // Each row against the copy's top edge: whole above it and clear, cut by it and gone.
+  const read = (): Promise<{ cut: number[]; clear: number[] }> =>
+    box.evaluate((el) => {
+      const edge = (el.querySelector('[data-sk-own-pin]') as Element).getBoundingClientRect().top;
+      const rows = [...el.querySelectorAll('li:not([data-sk-own-pin])')].map((row) => ({
+        rect: row.getBoundingClientRect(),
+        opacity: Number.parseFloat(getComputedStyle(row).opacity),
+      }));
+      return {
+        cut: rows.filter((r) => r.rect.top < edge && r.rect.bottom > edge).map((r) => r.opacity),
+        clear: rows
+          .filter((r) => r.rect.bottom <= edge - 12 && r.rect.top >= 0)
+          .map((r) => r.opacity),
+      };
+    });
+  await expect.poll(async () => Math.max(...(await read()).cut, 0)).toBeLessThan(0.15);
+  const seen = await read();
+  expect(seen.cut.length).toBeGreaterThan(0);
+  expect(seen.clear.length).toBeGreaterThan(0);
+  expect(seen.clear.every((opacity) => opacity === 1)).toBe(true);
+});
+
 test('a control that has faded is still reached by the keyboard and read out by a screen reader', async ({
   page,
 }) => {

@@ -1182,7 +1182,7 @@ A fix release with no new kit part (K210).
 
 **Checks that came with it:** `showcase/scroll-box-fade.spec.ts`, `src/leastPin.test.ts` (a tall own row at every place), the helpers' tests. The owner's answers of 2026-12-23: rule A's band is up to about 40 px (K233), and Stryker's survivors are closed file by file after the owner's test (K238).
 
-## v0.67.5 for the games (2026-12-24, K241 to K244)
+## v0.67.5 for the games (2026-12-24, K241 to K245)
 
 A fix release with no new kit part (K210).
 
@@ -1190,4 +1190,6 @@ A fix release with no new kit part (K210).
 
 **Visible:** the own text of a list item that mixes text and inline things (a bold name, a link, a button) fades with the rest as it comes in at the box's foot (K243), so no half line is left over "More below" (Mini Games' seasonal-target-next-round at 1279 x 663 at 1.5). The item fades whole; what it holds inline does not fade a second time; an item that holds a block is no line, its blocks fade each by themselves. Where a game's own test counts text seen under the sign, an item in the strip is now faded.
 
-**Checks that came with it:** `showcase/scroll-box-fade.spec.ts` (mixed-content items). The owner's answers of 2026-12-24: the worktree branch stays (K242), the fade spec is in the nightly run (K244).
+A row cut by the viewer's pinned copy at the foot is faded out like one cut by the sign (K245): Bingo's between-rounds screen, watching, at 1279 x 663 at 1.5 no longer shows a half row (#6) over the copy's top edge. `watchOwnPin` writes `--sk-own-pin-room` on the scrolling box while a copy at the foot shows; nothing is required of a game.
+
+**Checks that came with it:** `showcase/scroll-box-fade.spec.ts` (mixed-content items, the row cut by the copy), `src/ownPin.test.ts`. The owner's answers of 2026-12-24: the worktree branch stays (K242), the fade spec is in the nightly run (K244).

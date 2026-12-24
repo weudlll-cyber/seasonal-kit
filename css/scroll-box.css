@@ -20,7 +20,7 @@
  *                 keyboard brings into view stops above the sign (`scroll-padding`). Where a browser has no
  *                 anchor positioning the words are not drawn. A box that does not scroll
  *                 (`data-sk-scrolls="false"`) gives the wheel on to what holds it, whatever the game set
- *                 for `overscroll-behavior` (since v0.66.8). Since v0.67.4 (K239, v0.67.5 K243) what comes into the strip fades out by
+ *                 for `overscroll-behavior` (since v0.66.8). Since v0.67.4 (K239, v0.67.5 K243 and K245) what comes into the strip fades out by
  *                 a scroll-driven animation of its own opacity (`sk-sign-enter`, each small element of the box), so a
  *                 solid control or dark element leaves no smudge that the blur alone could not remove.
  * Source:        seasonal-bingo-royale apps/web/src/scrollHint.css at 829864a (the same sign, the
@@ -267,8 +267,12 @@
         > *
     ) {
     animation: sk-sign-enter linear(0 0%, 0 25%, 0.5 55%, 1 80%, 1 100%) both;
-    /* The box's own port, less the strip and a margin of 12 px above it: complete there. */
-    animation-timeline: view(block 0px calc(var(--sk-scroll-fade-height) + 12px));
+    /* The box's own port, less the strip and a margin of 12 px above it: complete there. A copy of the viewer's own
+       row shown at the foot covers the rows under it (`--sk-own-pin-room`, ../src/ownPin): the port ends above it, so a
+       row cut by the copy's top edge is faded out like one cut by the sign, not left as a half row (v0.67.5, K245). */
+    animation-timeline: view(
+      block 0px calc(var(--sk-scroll-fade-height) + 12px + var(--sk-own-pin-room, 0px))
+    );
     animation-range: entry 0% entry 100%;
   }
 }

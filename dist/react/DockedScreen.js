@@ -33,8 +33,6 @@ import { useEffect, useId, useLayoutEffect, useRef, } from 'react';
 import { ChatDock } from './ChatDock.js';
 import { useDockView } from './dockSight.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
-import { watchFold } from '../foldHeadings.js';
-import { watchMore } from '../scrollMore.js';
 const VISIBLE = '--sk-visible-height';
 // On a phone, the visible viewport's height on <html>: when the on-screen keyboard takes part
 // of it, the game's root shrinks with it.
@@ -156,22 +154,9 @@ export function DockedScreen(p) {
     const view = useDockView();
     useVisibleHeight(view === 'phone');
     const name = useId();
-    // The content's box: a Tab stop only while it scrolls (BACKLOG 34 gave it a stop for keyboard
-    // access), and marked for "More below" while more lies under its edge (since v0.64.0).
+    // The content's box: a Tab stop only while it scrolls (BACKLOG 34 gave it a stop for keyboard access).
     const main = useRef(null);
     useScrollTabStop(main);
-    // The fold never cuts a part's heading (since v0.65.0, ../foldHeadings).
-    useLayoutEffect(() => {
-        const box = main.current;
-        if (box === null)
-            return undefined;
-        const unsigned = watchMore(box, undefined, true);
-        const unfolded = watchFold(box);
-        return () => {
-            unsigned();
-            unfolded();
-        };
-    }, []);
     // Narrowed here: what is left is the dock's own props (and `withoutChat`, which it ignores).
     const screen = useRef(null);
     useDockNeed(screen, p.withoutChat !== true);

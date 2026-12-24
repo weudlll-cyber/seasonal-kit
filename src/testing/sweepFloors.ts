@@ -12,7 +12,7 @@
  *                 one look's findings; `uncheckedFloors` names the floors no look of the sweep
  *                 would ever check, which would pass for ever; `leftOut` says that a floor's sizes
  *                 are all missing from the looks, which a narrowed walk may do (since v0.43.0).
- * Depends on:     ./probe (`wholeCount`), ./screens (types); @playwright/test (types)
+ * Depends on:     ./screens (types); @playwright/test (types)
  * Source:         new in the kit (K116), from Mini Games' guess list of 26 rows, which a
  *                 large-text rule cut to 8 unseen by the sweep (its CI run 45913237237), and
  *                 Bingo Royale's 7 places in the docked result.
@@ -20,7 +20,6 @@
 import type { Page } from '@playwright/test';
 
 import { PLACING_ROWS } from '../placingRows.js';
-import { wholeCount } from './probe.js';
 import { restoreScroll, resultLines, scrollToRows } from './sweepResult.js';
 import type { Size } from './screens.js';
 
@@ -39,6 +38,25 @@ export interface VisibleFloor {
 interface At {
   readonly size: Size;
   readonly font: number;
+}
+
+// How many of the items lie wholly inside the window and inside every box that scrolls them (the
+// first `leading` run only, with `leading`). A plain measurement: no rule of the kit's own is in it.
+function wholeIn(args: { selector: string; leading: boolean }): number {
+  const fits = (el: Element): boolean => {
+    const r = el.getBoundingClientRect();
+    if (r.top < -0.5 || r.bottom > window.innerHeight + 0.5) return false;
+    for (let up = el.parentElement; up !== null; up = up.parentElement) {
+      if (!/auto|scroll|hidden|clip/.test(getComputedStyle(up).overflowY)) continue;
+      const box = up.getBoundingClientRect();
+      if (r.top < box.top - 0.5 || r.bottom > box.bottom + 0.5) return false;
+    }
+    return true;
+  };
+  const items = [...document.querySelectorAll(args.selector)];
+  if (!args.leading) return items.filter(fits).length;
+  const first = items.findIndex((el) => !fits(el));
+  return first < 0 ? items.length : first;
 }
 
 const sameSize = (one: Size, other: Size): boolean =>
@@ -63,7 +81,10 @@ export async function floorLines(
     if (floor.first === true) {
       await page.evaluate(scrollToRows, { selector: floor.selector, least: floor.least });
     }
-    const seen = await wholeCount(page, floor.selector, floor.first);
+    const seen = await page.evaluate(wholeIn, {
+      selector: floor.selector,
+      leading: floor.first === true,
+    });
     if (floor.first === true) await page.evaluate(restoreScroll);
     if (seen < floor.least) {
       const what = floor.first === true ? 'of the first ' : 'of at least ';

@@ -20,7 +20,7 @@
  *                 report that an animation started while the screen was judged.
  */
 import type { Page } from '@playwright/test';
-export declare const MOTION_QUIET_MS: number;
+export declare const MOTION_QUIET_MS = 450;
 export declare const stillMoving: (moving: string, limit?: number) => string;
 export interface IntendedMotion {
     readonly selector: string;

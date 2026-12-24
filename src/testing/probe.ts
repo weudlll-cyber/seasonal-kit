@@ -68,11 +68,9 @@ import { BASE, type Base, type Steps } from './probeBase.js';
 import { CLIPPED, type Clipped } from './probeClipped.js';
 import { COVER, type Cover } from './probeCover.js';
 import { FIXED, type Fixed } from './probeFixed.js';
-import { SIGN, type Sign } from './probeSign.js';
 import { RULES, type Meant, type Rules } from './probeRules.js';
 import { TARGETS, type Targets } from './probeTargets.js';
 import { TEXT, type Text } from './probeText.js';
-import { WHOLE, type Whole } from './probeWhole.js';
 import { motionEnded, stillMoving, type IntendedMotion } from './sweepMotion.js';
 
 export interface Probe {
@@ -85,9 +83,6 @@ export interface Probe {
   readonly fitScrolls: readonly string[];
   readonly fixedOverlaps: readonly string[];
   readonly collapsedFits: readonly string[];
-  readonly signOverlaps: readonly string[];
-  readonly signJumps: readonly string[];
-  readonly signWords: readonly string[];
   readonly coveredParts: readonly string[];
   readonly emptyPanels: readonly string[];
   readonly twinRows: readonly string[];
@@ -103,16 +98,14 @@ export type Found = Omit<Probe, 'moving'>;
 export type Checks = { readonly [Name in keyof Found]: () => Found[Name] | Steps<Found[Name]> };
 
 // The rules the measurement runs, by name.
-type InPage = Rules & Targets & Text & Fixed & Sign & Clipped & Cover & Whole;
+type InPage = Rules & Targets & Text & Fixed & Clipped & Cover;
 const IN_PAGE: InPage = {
   ...RULES,
   ...TARGETS,
   ...TEXT,
   ...FIXED,
-  ...SIGN,
   ...CLIPPED,
   ...COVER,
-  ...WHOLE,
 };
 
 // An overlap a game's owner decided on, with the decision's number.
@@ -171,9 +164,6 @@ export function checksOf(targetPx: number, b: Base, r: InPage, declared: Declare
     fitScrolls: () => r.fitScrolls(b),
     fixedOverlaps: () => r.fixedOverlaps(b),
     collapsedFits: () => r.collapsedParts(b),
-    signOverlaps: () => r.signOverlaps(b),
-    signJumps: () => r.signJumps(b),
-    signWords: () => r.signWords(b),
     coveredParts: () => r.coveredParts(b, r, declared.overlaps ?? []),
     emptyPanels: () => r.emptyPanels(b),
     twinRows: () => r.twinRows(b),
@@ -249,8 +239,4 @@ export async function probe(
     inPage(`runProbe(${String(targetPx)}, base, rules, ${all})`),
   );
   return { ...seen, moving: typeof moving === 'string' ? [stillMoving(moving, WAIT_MS)] : [] };
-}
-
-export async function wholeCount(page: Page, selector: string, leading = false): Promise<number> {
-  return page.evaluate(inPage(`wholeItems(base, ${JSON.stringify(selector)}, ${String(leading)})`));
 }

@@ -1,9 +1,22 @@
-export declare function markFloor(root: HTMLElement, atFloor: boolean): void;
+/**
+ * @file   src/fitScroll.ts
+ * @brief  What a fitted screen says about itself after its fit: `data-sk-fit="fit"` or, as the last
+ *         resort, `data-sk-fit="scroll"`, and how a list is read while it is fitted (prototype "simple fit").
+ *
+ * Responsibility: `markFit(root, box, scrolls)` marks the fitted root `fit` where its content fits the box,
+ *                 `scroll` where even the scale floor leaves it over: then the box scrolls as a whole
+ *                 (../css/fit.css, `overflow-y: auto`) and carries the same mark and the class `sk-scroll-box`.
+ *                 `clearFit(root, box)` takes every mark off (a new fitting starts clean). `markFloor` sets
+ *                 `data-sk-fit-floor` while the scale stands at its floor. `reading(root, how)` puts the lists of
+ *                 the screen in the state a measure needs: `whole` (every list as high as its rows, so what is
+ *                 judged is the screen's content) or `least` (every list as low as its least rows, so what is
+ *                 left over is what must scroll); `null` takes it off again (../css/fit.css).
+ * Used by:        ./fitSettle, ./fitMeasure, ./leastRows
+ * Source:         new in the kit (owner decision of 2026-12-24, prototype).
+ */
 export declare const LEAST_ASK = "sk-least";
 export declare const LEAST = "data-sk-least";
-export declare const LEAST_FIRST = "data-sk-least-first";
-export declare const GIVEN = "data-sk-least-given";
-export declare function stepLeast(root: HTMLElement, given: boolean): void;
+export declare function markFloor(root: HTMLElement, atFloor: boolean): void;
+export declare function reading(root: HTMLElement, how: 'whole' | 'least' | null): void;
 export declare function clearFit(root: HTMLElement, box: HTMLElement): void;
-export declare function markInner(box: HTMLElement): () => void;
 export declare function markFit(root: HTMLElement, box: HTMLElement, scrolls: boolean): void;

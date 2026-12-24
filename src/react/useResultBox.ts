@@ -29,7 +29,6 @@
 import { useCallback, type RefCallback } from 'react';
 
 import { px } from '../px.js';
-import { stripShown, stripWhenScrolling } from '../scrollMore.js';
 import { floorsHeight, revealWhole } from './resultFloors.js';
 
 const PROPERTY = '--sk-result-box';
@@ -83,8 +82,7 @@ function roomIn(box: HTMLElement, part: HTMLElement): number | null {
     box.clientTop +
     box.scrollTop;
   const tail = px(getComputedStyle(box).paddingBottom) + under(box, part);
-  const strip = followed(box, part) ? stripWhenScrolling(box) : 0;
-  const room = Math.floor(box.clientHeight + stripShown(box) - strip - start - tail);
+  const room = Math.floor(box.clientHeight - start - tail);
   return room > 0 ? room : null;
 }
 

@@ -66,11 +66,9 @@ import { type Base, type Steps } from './probeBase.js';
 import { type Clipped } from './probeClipped.js';
 import { type Cover } from './probeCover.js';
 import { type Fixed } from './probeFixed.js';
-import { type Sign } from './probeSign.js';
 import { type Meant, type Rules } from './probeRules.js';
 import { type Targets } from './probeTargets.js';
 import { type Text } from './probeText.js';
-import { type Whole } from './probeWhole.js';
 import { type IntendedMotion } from './sweepMotion.js';
 export interface Probe {
     readonly hScroll: boolean;
@@ -82,9 +80,6 @@ export interface Probe {
     readonly fitScrolls: readonly string[];
     readonly fixedOverlaps: readonly string[];
     readonly collapsedFits: readonly string[];
-    readonly signOverlaps: readonly string[];
-    readonly signJumps: readonly string[];
-    readonly signWords: readonly string[];
     readonly coveredParts: readonly string[];
     readonly emptyPanels: readonly string[];
     readonly twinRows: readonly string[];
@@ -95,7 +90,7 @@ export type Found = Omit<Probe, 'moving'>;
 export type Checks = {
     readonly [Name in keyof Found]: () => Found[Name] | Steps<Found[Name]>;
 };
-type InPage = Rules & Targets & Text & Fixed & Sign & Clipped & Cover & Whole;
+type InPage = Rules & Targets & Text & Fixed & Clipped & Cover;
 export interface IntendedOverlap extends Meant {
     readonly decision: string;
 }
@@ -117,5 +112,4 @@ export declare function runProbe(targetPx: number, b?: Base, r?: InPage, declare
 export declare function inPage(call: string): string;
 export declare function declaredText(meant: readonly IntendedOverlap[], declared: ProbeDeclarations): string;
 export declare function probe(page: Page, targetPx?: number, meant?: readonly IntendedOverlap[], declared?: ProbeDeclarations): Promise<Probe>;
-export declare function wholeCount(page: Page, selector: string, leading?: boolean): Promise<number>;
 export {};

@@ -30,9 +30,6 @@ const CLEAN = {
   clippedFits: [],
   fitScrolls: [],
   fixedOverlaps: [],
-  signOverlaps: [],
-  signJumps: [],
-  signWords: [],
   coveredParts: [],
   emptyPanels: [],
   twinRows: [],
@@ -51,9 +48,11 @@ function walker(rows: (width: number) => number = () => 7) {
       return Promise.resolve();
     },
     evaluate: (code: unknown) => {
+      if (typeof code === 'function' && code.name === 'wholeIn')
+        return Promise.resolve(rows(width));
       // A page function (the root font, the motion's look) finds nothing here.
       if (typeof code !== 'string') return Promise.resolve(null);
-      return Promise.resolve(code.includes('return wholeItems(') ? rows(width) : CLEAN);
+      return Promise.resolve(CLEAN);
     },
     getByTestId: () => ({ first: () => ({ isVisible: () => Promise.resolve(false) }) }),
   };
@@ -147,12 +146,14 @@ describe('a floor of visible items', () => {
     const w = walker();
     const page = {
       ...w.page,
-      evaluate: (code: unknown) =>
+      evaluate: (code: unknown, arg?: { leading?: boolean }) =>
         Promise.resolve(
-          typeof code !== 'string'
-            ? null
-            : code.includes('return wholeItems(base, ".guess", true)')
+          typeof code === 'function' && code.name === 'wholeIn'
+            ? arg?.leading === true
               ? 3
+              : 7
+            : typeof code !== 'string'
+              ? null
               : CLEAN,
         ),
     } as unknown as Page;

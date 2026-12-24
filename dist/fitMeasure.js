@@ -53,11 +53,7 @@
  *                 from ./fit in v0.58.0); the width is new (Bingo wish 2, 2026-12-09).
  */
 import { heightFollowsContent, hidden, HIDDEN_OVER_PX, marginBelow, naturalBottom, naturalBottoms, paintClipped, ungrow, visuallyHidden, } from './fitParts.js';
-import { GAVE_WAY } from './fitGiveWay.js';
 import { LEAST, LEAST_ASK } from './fitScroll.js';
-import { clippedBy } from './fitClip.js';
-import { stripShown } from './scrollMore.js';
-import { liftAround } from './foldRoom.js';
 // The pixel of rounding (K168): a box's size is a whole number of CSS px where its layout is a
 // fraction (a browser zoom, a display scale of 150 %), and so is the content's. `limitOf` says which
 // way it goes on each axis: a height must stay this far under the box, so nothing is a pixel over; a
@@ -100,18 +96,13 @@ const isFlush = (part, r, edge) => part instanceof HTMLElement && r.bottom > edg
 // Where the parts reach. Down, a part's bottom and what a clipping box in it has hidden; the flush
 // ones at their natural height, all read in one layout after the others (v0.64.1: each was a layout
 // of its own, between reads of the others).
-function reachOf(parts, edge, y, box) {
+function reachOf(parts, edge, y) {
     const flush = [];
     // The air under each part that has a box (one with none, as in a test's DOM, takes none).
     const air = new Map();
     for (const part of parts) {
         const r = part.getBoundingClientRect();
         y.low = Math.min(y.low, r.top);
-        // A box that scrolls or clips between the part and the fit's box is the part's room, where it is lower
-        // (v0.66.7, ./fitClip): what stands below it is used, as if it stood that far below the fit's box.
-        const past = clippedBy(part, r.bottom, box);
-        if (past > 0)
-            y.high = Math.max(y.high, edge + past);
         air.set(part, r.width > 0 || r.height > 0 ? marginBelow(part) : 0);
         if (isFlush(part, r, edge))
             flush.push([part, r.top]);
@@ -129,10 +120,8 @@ function reachOf(parts, edge, y, box) {
 // The screen's fixed parts: the marked ones, else every child that is not for screen readers only
 // (a label beside the parts takes no room).
 function partsOf(root) {
-    const marked = root.querySelectorAll('[data-sk-fit-fixed]:not([' + GAVE_WAY + '])');
-    return marked.length > 0
-        ? [...marked]
-        : [...root.children].filter((c) => !visuallyHidden(c) && !c.hasAttribute(GAVE_WAY));
+    const marked = root.querySelectorAll('[data-sk-fit-fixed]');
+    return marked.length > 0 ? [...marked] : [...root.children].filter((c) => !visuallyHidden(c));
 }
 // How much the box, the root and its parts hold past their own sizes, in px: what grows when a
 // content grows in a box that keeps its size. A root or part that scrolls by design holds what it
@@ -196,8 +185,6 @@ function cutSideways(root, found) {
 // room: on the tighter axis.
 export function measure(root, box) {
     const parts = partsOf(root);
-    // What the fold set around the box is read lifted (./foldRoom).
-    const recut = liftAround(root, box);
     // A least height in px is read at the scale it is judged at, not at the last one (v0.66.2).
     for (const part of root.querySelectorAll(`[${LEAST}]`))
         part.dispatchEvent(new Event(LEAST_ASK));
@@ -207,7 +194,6 @@ export function measure(root, box) {
     }
     finally {
         restore();
-        recut();
     }
 }
 // The height reading, or no limit where the box is as high as its content. That is asked only where the
@@ -228,11 +214,10 @@ function reading(root, box, parts) {
     const own = box === root ? null : getComputedStyle(root);
     const tail = (parseFloat(style.paddingBottom) || 0) + after(own, 'Bottom');
     const edge = top + box.clientHeight - tail;
-    reachOf(parts, edge, y, box);
+    reachOf(parts, edge, y);
     // A root whose layout squeezes its parts under a height it is given (a grid of `auto` beside `1fr`)
     // shows them over one another and counts them as fitting: at its natural height they stack (v0.60.3).
-    // A scrolling box's "More below" strip is room too: it goes once the content fits (./scrollMore).
-    let room = box.clientHeight + stripShown(box);
+    let room = box.clientHeight;
     if (box !== root) {
         const r = root.getBoundingClientRect();
         const natural = naturalBottom(root, r.top);

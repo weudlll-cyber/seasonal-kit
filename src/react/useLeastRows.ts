@@ -15,8 +15,8 @@
  *                 without script. It measures again when the box or any of its children changes size (a row wraps,
  *                 the root font changes, a row comes), when the content changes and when web fonts have loaded. The
  *                 measure sets the property only when the value differs, so setting it (which resizes the box)
- *                 cannot loop. A new value has the box’s marks and cut look again (../refit, since v0.64.4).
- * Depends on:     react, ../leastRows, ../placingRows, ../refit
+ *                 cannot loop.
+ * Depends on:     react, ../leastRows, ../placingRows
  * Used by:        ./ScrollBox, ./ResultFrame, a game's own list panel
  * Source:         new in the kit.
  */
@@ -24,7 +24,6 @@ import { useCallback, type RefCallback } from 'react';
 
 import { watchLeastRows } from '../leastRows.js';
 import { PLACING_ROWS } from '../placingRows.js';
-import { refitted } from '../refit.js';
 
 export function useLeastRows<E extends HTMLElement = HTMLElement>(
   rows: number | undefined,
@@ -37,8 +36,6 @@ export function useLeastRows<E extends HTMLElement = HTMLElement>(
     [rows],
   );
 }
-
-const KEEP = '--sk-scroll-keep';
 
 // Where the third shown row ends, from the box's top edge in the content's own coordinates.
 function floorOf(box: HTMLElement, selector: string): number | null {
@@ -60,17 +57,6 @@ function watch(box: HTMLElement, selector: string): (() => void) | undefined {
   const measure = (): void => {
     const floor = floorOf(box, selector);
     const next = floor === null ? '' : `${String(floor)}px`;
-    // The same rows are what the box keeps in sight: its "More below" strip shows only where the
-    // box has room for it above them (../scrollMore, since v0.64.0).
-    if (next === '') box.style.removeProperty(KEEP);
-    else if (box.style.getPropertyValue(KEEP) !== next) {
-      box.style.setProperty(KEEP, next);
-      // The strip and the cut may have been decided without it (since v0.64.4): both look again,
-      // a frame later, since this may run inside a size observer’s delivery.
-      requestAnimationFrame(() => {
-        refitted(box, box);
-      });
-    }
     if (first.style.getPropertyValue('--sk-places-min') === next) return;
     if (next === '') first.style.removeProperty('--sk-places-min');
     else first.style.setProperty('--sk-places-min', next);
@@ -96,7 +82,6 @@ function watch(box: HTMLElement, selector: string): (() => void) | undefined {
     sizes.disconnect();
     content.disconnect();
     first.style.removeProperty('--sk-places-min');
-    box.style.removeProperty(KEEP);
   };
 }
 

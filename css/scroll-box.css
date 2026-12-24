@@ -1,317 +1,69 @@
 /**
  * @file   css/scroll-box.css
- * @brief  "More below": the one sign of the kit that a scrolling box's content continues.
+ * @brief  A list that scrolls inside its own box: a soft shadow at the foot while more lies below, and the viewer's
+ *         own row held at the edge (prototype "simple fit", owner decision of 2026-12-24).
  *
- * Responsibility: since v0.60.6 `:root` defines `--sk-scroll-fade-height` (it was set on the box itself), so
- *                 a parent reads it too. A box with the class `sk-scroll-box` (./react ScrollBox, or a game's own element that
- *                 ./react useScrollHint marks) that scrolls (`data-sk-scrolls="true"`, ../src/scrollMore)
- *                 says so while more lies below (`data-sk-more="true"`, K135): the words are drawn over the
- *                 box's bottom edge by its own `::after`, on a blurred band with no ground of its own (v0.67.1, K220), as high as the words
- *                 need (`--sk-scroll-fade-height`: the small text's size plus one `--sk-space-1`, 1.375rem,
- *                 22 px at a 16 px root, so it follows the root font). Since v0.67.0 the sign is an overlay and
- *                 no longer the box's bottom border (v0.60.4 to v0.66.11): it takes no height, so the box's height
- *                 does not change when it comes or goes, and a wheel or a swipe over it scrolls the box as it does
- *                 anywhere. The sign is out of flow (`position: fixed`, placed by anchor positioning on the box
- *                 itself), so it takes no cell, does not scroll or clip with the content, and is drawn only
- *                 while the box's bottom edge shows (`data-sk-edge`, ../src/scrollMore: a container that
- *                 clips the box hides it with it). The words are the muted text colour, 4.5:1 or more on the
- *                 page, surface and card in both themes (tests/contrast.test.ts); clicks go through, and a
- *                 screen reader gets an empty alternative (the box says it, ./react ScrollBox). A row the
- *                 keyboard brings into view stops above the sign (`scroll-padding`). Where a browser has no
- *                 anchor positioning the words are not drawn. A box that does not scroll
- *                 (`data-sk-scrolls="false"`) gives the wheel on to what holds it, whatever the game set
- *                 for `overscroll-behavior` (since v0.66.8). Since v0.67.6 (K247; it replaces the opacity fades of v0.67.4 and v0.67.5, K239 to K246) what
- *                 lies under the strip fades out by a pixel mask on each direct child of the box, driven by that child's own
- *                 view timeline: only the part under the sign fades, a row as one unit, and nothing above the sign.
- * Source:        seasonal-bingo-royale apps/web/src/scrollHint.css at 829864a (the same sign, the
- *                 class and the attribute carrying the kit's prefix, and not limited to the
- *                 docked screen).
- * Spec:           Seasonal Bingo Royale docs/concepts/fit-audit.md §8
+ * Responsibility: a box with the class `sk-scroll-box` (./react ScrollBox, or a game's own element) scrolls
+ *                 vertically inside the slot the fit gives it (`overflow-y: auto`, `min-height: 0`). The thin scrollbar
+ *                 that shows only when needed is ./scrollbars.css. While content lies below the box's bottom edge a
+ *                 soft shadow shows there; it goes at the end of the content. Pure CSS, the technique of the local
+ *                 background: the shadow is drawn at the box's foot (`background-attachment: scroll`) and a cover of
+ *                 the page's ground (`local`, so it moves with the content) lies over it once the content's end has
+ *                 come up; where nothing scrolls the content is its own end and the cover lies over the shadow from
+ *                 the start. There is no text and no strip: nothing is drawn over the rows.
+ *                 The viewer's own row (`data-sk-own`) is `position: sticky` at both edges of the box on an opaque
+ *                 ground: rows scroll under it, it never leaves the box. A game's copy of the row
+ *                 (`data-sk-own-pin`) is not shown. A half row at the box's edge is normal.
+ * Source:        seasonal-bingo-royale apps/web/src/scrollHint.css at 829864a (the class), reduced.
  */
 
 /* The thin scrollbar that shows only when needed (since v0.53.0, K141). */
 @import './scrollbars.css';
 
-/* A length, so the watcher reads the strip's height in px (src/scrollMore.ts). */
-@property --sk-scroll-fade-height {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 0px;
-}
-
-/* The strip's height, defined once on the root (since v0.60.6, K170) so a game reads it anywhere, a parent
-   included, and never copies the formula: the words' line (the small text) and one `--sk-space-1`
-   around it, 22 px at a 16 px root. The scroll box inherits it; a game may set another on a container. */
 :root {
-  --sk-scroll-fade-height: calc(var(--sk-font-size-small) + var(--sk-space-1));
-  /* How far the sign's blur layer reaches beyond the strip (v0.67.2, below); the kit's own, no game sets it. */
-  --sk-sign-reach: 24px;
-  /* ... and below it (v0.67.3, K234): little, so the layer takes in as little of what lies under the box as it can. */
-  --sk-sign-below: 8px;
+  /* The foot shadow: how high it is, and the colour of the ground the cover repaints it with. */
+  --sk-list-shadow-height: 14px;
+  --sk-list-ground: var(--sk-color-background);
 }
 
 :where(.sk-scroll-box) {
-  /* The fold's border (src/foldHeadings.ts) counts in the box's own height. */
   box-sizing: border-box;
-  /* No border, but one with a style, so the fold can give it a width (a border with no style has none). */
-  border-bottom: 0 solid transparent;
-  /* What the keyboard scrolls to stops above the sign. */
-  scroll-padding-bottom: var(--sk-scroll-fade-height);
-  /* How much of the content's foot lies under the sign, which the fade below takes out (v0.67.6): the whole strip, less
-     what the fold's border (src/foldHeadings.ts) holds below the content, where the sign stands over nothing.
-     The fold sets it on the box; a nested box has its own. */
-  --sk-fade-zone: var(--sk-scroll-fade-height);
-}
-
-/* The least a box that scrolls keeps: one row above its strip (since v0.63.0, BACKLOG 165), though a
-   flex layout writes `min-height: 0`. src/scrollMore.ts (`keepFloor`) marks only a box with no least height of
-   its own, so a game's own floor stands. The strip in it is the sign's room, so the first rows stand above it. */
-.sk-scroll-box[data-sk-floor='true'] {
-  min-height: calc(var(--sk-floor-row, max(22px, 1.375rem)) + var(--sk-scroll-fade-height));
-}
-
-/* A box that does not scroll gives the wheel on (since v0.66.8): a game's `overscroll-behavior: contain` on a list that
-   fits (Bingo's standings on the phone, where the page scrolls instead) took the wheel and passed it to nobody, so
-   the page stopped under the pointer. Nothing is contained where nothing scrolls; the game's own value stands
-   again as soon as the box scrolls. */
-.sk-scroll-box[data-sk-scrolls='false'] {
-  overscroll-behavior: auto !important;
-}
-
-/* The sign, drawn over the box's bottom edge: out of flow, anchored to it, with no ground of its own (since
-   v0.67.1, K220): a blurred band, so a game needs no single colour and no rectangle shows on a gradient, a
-   transparent panel or a dark card. The words take the box's own text colour, a little softer, so a dark card needs no colour of its own. */
-.sk-scroll-box[data-sk-more='true']:not([data-sk-edge='cut'])::after {
-  content: '↓ More below' / '';
-  position: fixed;
-  position-anchor: auto;
-  position-visibility: anchors-visible;
-  left: anchor(left);
-  width: anchor-size(width);
-  bottom: anchor(bottom);
-  height: var(--sk-scroll-fade-height);
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-  /* Above every row that has no z-index of its own (the layer below and the words both, in this order): a row that
-     is positioned or has an opacity or a transform stands later in the tree and painted over both, so its text
-     stood sharp beside the words (Mini Games' result tables, v0.67.2, K226). The pinned copy (z-index 2) stays above. */
-  z-index: 1;
-  /* No ground of its own (K220), and nothing of its own under the words: the blur that hides a row's text there
-     is `::before`'s (below, v0.67.2, K226). The element is the strip itself, as high as the words and no higher,
-     so the probe and the floors read the geometry they always did. */
-  color: color-mix(in srgb, currentColor 85%, transparent);
-  font-size: var(--sk-font-size-small);
-  line-height: 1;
-}
-
-/* The page itself (a screen fitted on it, BACKLOG 150): its foot is the window's, so the words stand there,
-   as its bottom border is far below. The same band. */
-:root.sk-scroll-box[data-sk-more='true']::after {
-  content: '↓ More below' / '';
-  position: fixed;
-  inset: auto 0 0;
-  width: auto;
-}
-
-/* What hides the text under the words where the fade below is not in force (the page itself, a browser without
-   scroll-driven animations; since v0.67.6, K247, a box that the fade masks has none: the part under the sign is
-   gone by itself, and a blur over what is left of a dark control only made a smudge of it) (v0.67.2, K226). A backdrop blur is cut off at its own element's edge, where it
-   blurs little: on the 22 px strip alone the next row's text stayed legible (Bingo's lobby, the phone's list). So the
-   blur lives on `::before`, a layer that reaches 24 px above the strip and 8 px below the box's edge (v0.67.3, K234:
-   what lies under the box is taken in as little as can be, a lighter band over a dark room came from it), where the
-   blur has real pixels to take, and a mask shows the strip and fades in over the 12 px before it (v0.67.3, K235): a
-   half row under the strip is wiped, not left as a ghost; the sign's own
-   `::after` keeps its size and place. The blur is 12 px: a stronger one only smears the text into a grey the ground has not, and where the mask
-   is part clear the smear is the more visible (measured at display scale 1.5). The layer has no colour of its own, so
-   it works on flat, dark and gradient grounds. No ground and no setting of a game's. */
-.sk-scroll-box[data-sk-more='true']:not([data-sk-edge='cut'])::before {
-  content: '';
-  position: fixed;
-  position-anchor: auto;
-  position-visibility: anchors-visible;
-  left: anchor(left);
-  width: anchor-size(width);
-  bottom: calc(anchor(bottom) - var(--sk-sign-below));
-  height: calc(var(--sk-scroll-fade-height) + var(--sk-sign-reach) + var(--sk-sign-below));
-  pointer-events: none;
-  z-index: 1;
-  backdrop-filter: blur(12px);
-  mask-image: linear-gradient(
-    transparent calc(var(--sk-sign-reach) - 10px),
-    black calc(var(--sk-sign-reach) + 2px),
-    black calc(100% - var(--sk-sign-below)),
-    transparent calc(100% - var(--sk-sign-below))
-  );
-}
-
-/* What lies under the sign fades out, and only that (v0.67.6, K247; before it, v0.67.4 to v0.67.5, each small element
-   faded by its opacity, K239, K243, K245, K246). A blur only spreads what it takes, so a dark button half under the
-   words stayed a dark smudge, and only the content itself can be made to go. Each thing the box holds, one level
-   down (a row, a card, a section: an element of the box's own, not what lies inside it), is masked by a gradient that
-   is clear down to the strip's top and runs out to nothing at the box's foot: the part of it that is under the sign
-   fades, pixel by pixel, whatever it is and however tall; the part above is never touched, no thing goes out whole
-   while a part of it stands above the sign, and the cells of one row, which lie at the same height, fade the same.
-   The mask is where the thing is, so it is one gradient for all: its place is an animated length, `--sk-fd`, how far
-   the thing's top is above the box's foot (a scroll-driven animation of the thing itself: its own view timeline, from
-   its top reaching the foot to its foot reaching it and a margin more, the strip's largest size). The viewer's pinned copy
-   is left out, so is the page itself (its fixed bars would count as coming in) and a box whose sign is cut off.
-   Three layers: the gradient, as wide as the thing and 200 px more each side, and clear strips above and below it, so
-   what a thing paints outside its box (a shadow, an outside list marker, an outline) is not cut off by the mask;
-   no-clip does the rest. Chromium leaves an outside marker out of a mask unless something else of the element reaches
-   as far, so a list item takes a transparent outline that does (the outline of a focused item stays the game's).
-   The gradient is clear at the strip's top and gone 30 % into the strip, so what is left under the words is no
-   smudge and no text collides with them. Not where the browser has no scroll-driven animations or no named range for
-   the crossing of an edge, nor for the page itself: the blur layer above stays there. No `var()` in the
-   keyframes or in the range: Firefox does not honour either. The property starts far out, so that a browser which
-   ran none of it shows the thing whole. */
-@property --sk-fd {
-  syntax: '<length-percentage>';
-  inherits: false;
-  initial-value: 99999px;
-}
-
-@keyframes sk-sign-enter {
-  from {
-    --sk-fd: calc(0% + 0px);
-  }
-  to {
-    --sk-fd: calc(100% + 6rem);
-  }
-}
-
-@supports (animation-timeline: view()) and (animation-range: entry-crossing 0% entry-crossing 100%) {
-  .sk-scroll-box:not(:root)[data-sk-more='true']:not([data-sk-edge='cut'])
-    > :not([data-sk-own-pin]) {
-    animation: sk-sign-enter linear both;
-    /* The box's own port to its very foot: the strip is in the gradient's stops, and the box's scroll-padding for the
-       keyboard (the strip) is not the timeline's inset. */
-    animation-timeline: view(block 0px 0px);
-    animation-range: entry-crossing 0% entry-crossing calc(100% + 6rem);
-    mask-image:
-      linear-gradient(
-        #000 calc(var(--sk-fd) - var(--sk-fade-zone)),
-        transparent calc(var(--sk-fd) - var(--sk-fade-zone) * 0.7)
-      ),
-      linear-gradient(#000, #000), linear-gradient(#000, #000);
-    mask-size:
-      calc(100% + 400px) 100%,
-      calc(100% + 400px) 200px,
-      calc(100% + 400px) 200px;
-    mask-position:
-      -200px 0,
-      -200px -200px,
-      left -200px bottom -200px;
-    mask-repeat: no-repeat;
-    mask-clip: no-clip;
-  }
-
-  .sk-scroll-box:not(:root)[data-sk-more='true']:not([data-sk-edge='cut'])
-    > li:not([data-sk-own-pin], :focus-visible) {
-    outline: 1px solid transparent;
-    outline-offset: 100px;
-  }
-
-  /* WebKit draws no outside list marker on an element that has a mask, whatever else reaches as far (measured in
-     Playwright's WebKit 2413: padding, outline, shadow, `mask-clip: no-clip` and an image marker did not help; an inside marker is drawn).
-     A list item of the box takes it inside there, which keeps its bullet or number; a list with none is unchanged.
-     `-webkit-text-zoom` is a property of WebKit only. */
-  @supports (-webkit-text-zoom: normal) {
-    .sk-scroll-box:not(:root)[data-sk-more='true']:not([data-sk-edge='cut'])
-      > li:not([data-sk-own-pin]) {
-      list-style-position: inside;
-    }
-  }
-
-  /* No blur layer over a box the fade masks: what lies under the words is already gone. */
-  .sk-scroll-box:not(:root)[data-sk-more='true']:not([data-sk-edge='cut'])::before {
-    content: none;
-  }
-}
-
-/* The page's own foot is the window's: nothing lies below it, so the layer reaches upward only. */
-:root.sk-scroll-box[data-sk-more='true']::before {
-  content: '';
-  position: fixed;
-  inset: auto 0 0;
-  width: auto;
-  height: calc(var(--sk-scroll-fade-height) + var(--sk-sign-reach));
-  mask-image: linear-gradient(
-    transparent calc(var(--sk-sign-reach) - 10px),
-    black calc(var(--sk-sign-reach) + 2px)
-  );
-}
-
-/* The viewer's own row, pinned (BACKLOG 157, ../src/ownPin): the game's copy of it stands at the box's edge
-   only while the row itself is out of sight, never both. */
-/* Rows lie under the copy, so it is opaque: the page's ground, held against the game's rule, and on it the
-   card's wash (the card colour is see-through), which a game's own `background-image` replaces. */
-:where([data-sk-own-pin]) {
-  background-image: linear-gradient(var(--sk-color-card), var(--sk-color-card));
-}
-
-/* Its place is held against a game's rule for its rows (`position: relative` on every row would leave the
-   copy in the list), above rows the game lifts to 1 (v0.65.2). It is held a pixel beyond the scroll box's edge
-   and its ground reaches one more (`-1px` and the shadow; a copy under a pinned head has its offset instead,
-   and no shadow): at a display scale that is not a whole number the copy is painted by its own rounding and
-   the box's clip by another, so a copy held exactly at the edge could end a screen pixel or two short of it
-   and a pixel of the row under it showed there (Bingo's standings at 1279x663 and 1.5, v0.66.3). The box's
-   clip cuts what lies beyond its edge, so it shows nothing, hides no row, and the ground's own colour is
-   all it is (v0.66.5; v0.66.3's covers pointed at the rows, the wrong side, and changed nothing).
-   The copy's shadow list is the game's own, `--sk-own-pin-shadow` (a valid box-shadow list, set on the row
-   itself: Bingo's accent bar `inset 3px 0 0 …`), then the kit's edge cover. The kit's `!important` is
-   what holds the cover against a game's `box-shadow`, which would take it away; the token is how the
-   game keeps its own look (v0.66.6, BACKLOG 178). */
-[data-sk-own-pin] {
-  position: sticky !important;
-  top: var(--sk-own-pin-top, -1px) !important;
-  z-index: 2 !important;
-  background-color: var(--sk-color-background) !important;
-  box-shadow:
-    var(--sk-own-pin-shadow, 0 0 0 0 transparent),
-    0 min(0px, calc(-1px + var(--sk-own-pin-top, 0px))) 0 0 var(--sk-color-background) !important;
-}
-
-[data-sk-own-pin='bottom'] {
-  top: auto !important;
-  /* Above the sign, which is drawn over the box's bottom edge (v0.67.0): the copy stands where the rows end. */
-  bottom: calc(var(--sk-scroll-fade-height, 0px) - 1px) !important;
-  box-shadow:
-    var(--sk-own-pin-shadow, 0 0 0 0 transparent),
-    0 4px 0 0 var(--sk-color-background) !important;
-}
-
-/* A list that fits and holds a copy is no scroll container (v0.67.2, K230): the copy is `position: sticky`, which
-   sticks in the nearest scroll container, and a list that does not scroll (the phone's standings, where the screen's
-   box scrolls instead) is one only by its `overflow-y: auto`, so the copy stayed at the list's own end, under the
-   sign of the box around it. Nothing is cut in a box that does not scroll, so nothing changes in what shows; the
-   moment its content outgrows it, it scrolls again (`data-sk-scrolls`) and the game's rule stands. */
-.sk-scroll-box[data-sk-scrolls='false']:has([data-sk-own-pin]) {
-  overflow-y: visible !important;
-}
-
-/* The nearest scroll box says whether its copy shows, by marking the copy itself, so a box around it
-   (the docked screen's) has no say, at any depth (v0.65.2, v0.66.2). */
-.sk-scroll-box [data-sk-own-pin]:not([data-sk-own-shown]) {
-  display: none;
-}
-
-/* An area that ends with a scrolling list (v0.66.2): the area is as high as what stands in it, and its
-   list takes what is left of it and scrolls. The list's size is contained, so its rows add nothing to the
-   area's height: a fitted screen counts its least height alone, which the game asks for in whole rows
-   (`leastRows`), and never shrinks for the rows below. No game measures anything for it. */
-.sk-list-area {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
+  overflow-y: auto;
   min-height: 0;
 }
 
-.sk-list-area > .sk-list-rest {
-  flex: 1 1 0;
-  min-height: var(--sk-floor-row, 22px);
-  overflow-y: auto;
-  contain: size;
+/* The foot shadow. Three layers, topmost first: the cover (local: it scrolls with the content and lies at its end,
+   so it hides the shadow only when the end is in sight), then the shadow itself (scroll: fixed to the box's foot).
+   The cover is as high as the shadow and as the page's ground; a box on a ground of another colour sets
+   `--sk-list-ground` to it. */
+:where(.sk-scroll-box) {
+  background-image:
+    linear-gradient(var(--sk-list-ground), var(--sk-list-ground)),
+    radial-gradient(
+      farthest-side at 50% 100%,
+      color-mix(in srgb, var(--sk-color-text) 32%, transparent),
+      transparent
+    );
+  background-position: bottom, bottom;
+  background-size:
+    100% var(--sk-list-shadow-height),
+    100% var(--sk-list-shadow-height);
+  background-repeat: no-repeat;
+  background-attachment: local, scroll;
+}
+
+/* The viewer's own row: held at the box's edge, whichever side it has been scrolled out of, with an opaque ground
+   (the page's, and over it the card's wash, which a game's own `background-image` replaces). A copy a game renders
+   for the old pin is not shown. */
+.sk-scroll-box [data-sk-own]:not([data-sk-own-pin], [data-sk-own-pin] *) {
+  position: sticky !important;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  background-color: var(--sk-color-background) !important;
+  background-image: linear-gradient(var(--sk-color-card), var(--sk-color-card));
+}
+
+.sk-scroll-box [data-sk-own-pin] {
+  display: none !important;
 }

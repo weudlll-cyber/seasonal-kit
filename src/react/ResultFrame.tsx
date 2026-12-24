@@ -45,7 +45,6 @@
  */
 import { useCallback, type ReactElement, type ReactNode } from 'react';
 
-import { watchMore } from '../scrollMore.js';
 import { useViewMarks } from './dockSight.js';
 import { useFitScale } from './useFitScale.js';
 import { useLongWords } from './useLongWords.js';
@@ -105,13 +104,7 @@ function RevealBox(p: {
   const both = useCallback(
     (box: HTMLDivElement | null) => {
       if (box === null) return undefined;
-      const stops = stop(box);
-      // Deep: the game's one child keeps the box's height while what is in it grows.
-      const unsigned = watchMore(box, undefined, true);
-      return () => {
-        stops?.();
-        unsigned();
-      };
+      return stop(box);
     },
     [stop],
   );
@@ -137,11 +130,9 @@ function PlacingsBox(p: {
       if (box === null) return undefined;
       const stops = stop(box);
       const floors = floor(box);
-      const unsigned = watchMore(box, undefined, true);
       return () => {
         stops?.();
         floors?.();
-        unsigned();
       };
     },
     [stop, floor],

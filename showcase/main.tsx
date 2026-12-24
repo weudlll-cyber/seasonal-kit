@@ -8,7 +8,7 @@
  *                 card with `?screen=result`, or one of ./Fixtures' whole screens
  *                 (`places`, `full-header`, `strip`), ./LargeText's (`bar`, `card`, `round`, `panel`),
  *                 ./SharedScreen (`shared`, `standalone=1`), ./ScrollScreen (`scroll-box`),
- *                 ./WholeRowsScreen (`whole-rows`, K173) or ./FigureScreen (`figures`, the player
+ *                 ./FigureScreen (`figures`, the player
  *                 figure, K153) or ./DrawScreen (`draw`, K197).
  * Source:         new in the kit.
  */
@@ -44,13 +44,8 @@ import { ScrollScreen } from './ScrollScreen.js';
 import { SharedScreen } from './SharedScreen.js';
 import { Showcase } from './Showcase.js';
 import { ContentBoxScreen } from './ContentBoxScreen.js';
-import { LeastLineScreen } from './LeastLineScreen.js';
-import { ListRestScreen } from './ListRestScreen.js';
-import { OwnPinFitsScreen } from './OwnPinFitsScreen.js';
 import { PaddedScreen } from './PaddedScreen.js';
-import { OwnPinScreen } from './OwnPinScreen.js';
 import { PageFit } from './PageFit.js';
-import { WholeRowsScreen } from './WholeRowsScreen.js';
 
 const params = new URLSearchParams(window.location.search);
 const theme = params.get('theme');
@@ -60,14 +55,9 @@ if (theme === 'light' || theme === 'dark') storeTheme(theme);
 // The screens that take nothing from the address.
 const BARE_SCREENS: Readonly<Record<string, () => ReactElement>> = {
   'scroll-box': ScrollScreen,
-  'whole-rows': WholeRowsScreen,
   plain: PlainScreen,
   names: NamesScreen,
-  'least-line': LeastLineScreen,
-  'list-rest': ListRestScreen,
   'content-box': ContentBoxScreen,
-  'own-pin': OwnPinScreen,
-  'own-pin-fits': OwnPinFitsScreen,
   'scroll-box-padded': PaddedScreen,
   'page-fit': PageFit,
   draw: DrawScreen,

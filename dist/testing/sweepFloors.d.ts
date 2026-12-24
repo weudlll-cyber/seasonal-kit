@@ -12,7 +12,7 @@
  *                 one look's findings; `uncheckedFloors` names the floors no look of the sweep
  *                 would ever check, which would pass for ever; `leftOut` says that a floor's sizes
  *                 are all missing from the looks, which a narrowed walk may do (since v0.43.0).
- * Depends on:     ./probe (`wholeCount`), ./screens (types); @playwright/test (types)
+ * Depends on:     ./screens (types); @playwright/test (types)
  * Source:         new in the kit (K116), from Mini Games' guess list of 26 rows, which a
  *                 large-text rule cut to 8 unseen by the sweep (its CI run 45913237237), and
  *                 Bingo Royale's 7 places in the docked result.

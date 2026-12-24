@@ -28,7 +28,6 @@
  */
 import { useCallback } from 'react';
 import { px } from '../px.js';
-import { stripShown, stripWhenScrolling } from '../scrollMore.js';
 import { floorsHeight, revealWhole } from './resultFloors.js';
 const PROPERTY = '--sk-result-box';
 // The part's least height (K186, ./resultFloors): css/frames.css takes it as `min-height`.
@@ -81,8 +80,7 @@ function roomIn(box, part) {
         box.clientTop +
         box.scrollTop;
     const tail = px(getComputedStyle(box).paddingBottom) + under(box, part);
-    const strip = followed(box, part) ? stripWhenScrolling(box) : 0;
-    const room = Math.floor(box.clientHeight + stripShown(box) - strip - start - tail);
+    const room = Math.floor(box.clientHeight - start - tail);
     return room > 0 ? room : null;
 }
 // The room of a part in the page, where no box holds it: the window below where the part starts

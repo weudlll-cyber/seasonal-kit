@@ -15,7 +15,7 @@
  * Source:         Seasonal Cases packages/ui/src/pending/useLeastRows.ts and Mini Games
  *                 packages/ui/src/useRowsFloor.ts (2026-12-17), reduced.
  */
-import { LEAST } from './fitScroll.js';
+import { LEAST, READING } from './fitScroll.js';
 import { afterFit, DRAW_EVENT } from './refit.js';
 const ROWS = '[data-sk-row], li, tbody tr, [role="row"]';
 // Whether a row counts: no head row, no row inside a row, no sticky one. The cheap tests first: the style is read
@@ -64,23 +64,25 @@ export function renewLeast(root) {
     for (const [i, [, steps]] of mine.entries())
         steps.apply(read[i] ?? null);
 }
-export function watchLeastRows(part, rows) {
-    if (typeof ResizeObserver === 'undefined')
-        return () => undefined;
+// The steps of a part: it leaves the box where it found it, and the fit's reading of the lists as it was: the part
+// around the box is taken as it stands with the box filling what it leaves (a list read at no height would count the
+// part's stretch as its own chrome).
+function stepsOf(part, rows, boxOf) {
     const before = part.style.minHeight;
-    let frame = 0;
-    const boxOf = () => part.matches('.sk-scroll-box')
-        ? part
-        : (part.querySelector('.sk-scroll-box') ?? part);
-    // A measure leaves the box where it found it.
     let at = 0;
-    const steps = {
+    let reading = null;
+    return {
         reset: () => {
             at = boxOf().scrollTop;
+            const held = part.closest(`[${READING}]`);
+            reading = held === null ? null : [held, held.getAttribute(READING) ?? ''];
+            held?.removeAttribute(READING);
             part.style.minHeight = before;
         },
         read: () => leastOf(part, boxOf(), rows),
         apply: (least) => {
+            if (reading !== null)
+                reading[0].setAttribute(READING, reading[1]);
             if (least === null)
                 return false;
             const grew = least > Number.parseFloat(part.getAttribute(LEAST) ?? '0') + 1;
@@ -92,6 +94,16 @@ export function watchLeastRows(part, rows) {
             return grew;
         },
     };
+}
+export function watchLeastRows(part, rows) {
+    if (typeof ResizeObserver === 'undefined')
+        return () => undefined;
+    const before = part.style.minHeight;
+    let frame = 0;
+    const boxOf = () => part.matches('.sk-scroll-box')
+        ? part
+        : (part.querySelector('.sk-scroll-box') ?? part);
+    const steps = stepsOf(part, rows, boxOf);
     const take = () => {
         steps.reset();
         return steps.apply(steps.read());

@@ -15,7 +15,7 @@
  * Source:         new in the kit (owner decision of 2026-12-24, prototype).
  */
 export const LEAST = 'data-sk-least';
-const READING = 'data-sk-reading';
+export const READING = 'data-sk-reading';
 // What a fitted box holds on to: what to put back when it stops scrolling.
 const held = new WeakMap();
 // The root's mark while the screen is fitted down to its floor.

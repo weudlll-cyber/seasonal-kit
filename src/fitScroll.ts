@@ -17,7 +17,7 @@
 
 export const LEAST = 'data-sk-least';
 
-const READING = 'data-sk-reading';
+export const READING = 'data-sk-reading';
 
 // What a fitted box holds on to: what to put back when it stops scrolling.
 const held = new WeakMap<HTMLElement, () => void>();

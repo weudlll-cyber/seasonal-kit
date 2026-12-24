@@ -8,7 +8,7 @@ applies it.
 ## [Unreleased]
 
 - Prototype rework (K256 to K258): a list counts toward the fit with its least rows only, and a screen grows above 1 only while every row of its lists shows; a page that scrolls shows every row of its lists; the own row keeps a game's highlight (zero-specificity default ground); the foot shadow is taller and darker (22 px, 55 % black).
-- Prototype (K259): `src/fitParts.ts` and `src/fitGrow.ts` are deleted and `src/fitMeasure.ts` reduced to 170 lines; its unit tests are new.
+- Prototype (K259): `src/fitParts.ts` is deleted and `src/fitMeasure.ts` reduced to 170 lines; its unit tests are new.
 - Prototype (K260): the fit's search starts at the last scale and aims by the last two readings; `src/leastRows.ts` reads the first lines only, renews all lists of a screen in one pass (`renewLeast`, replaces the `sk-least` event) and observes the box, not each row.
 
 Prototype "simple fit" (branch `proto/simple-fit`, owner decisions K250 to K255, not released).

@@ -19,6 +19,7 @@
  */
 import { limitOf, measure } from './fitMeasure.js';
 import { announceFit, publishFit } from './fitPage.js';
+import { growGrid } from './fitGrow.js';
 import { clearFit, markFit, markFloor, reading } from './fitScroll.js';
 // Scales are kept to a hundredth: a few pixels at most.
 const GRID = 0.01;
@@ -60,7 +61,8 @@ function largestFitting(probe, fit, over) {
 // parts take a fixed share and a share in proportion to the scale), else in proportion to the scale.
 function aim(last, before) {
     if (before !== null && before.used !== last.used) {
-        return last.scale + ((last.limit - last.used) * (last.scale - before.scale)) / (last.used - before.used);
+        return (last.scale +
+            ((last.limit - last.used) * (last.scale - before.scale)) / (last.used - before.used));
     }
     return last.used > 0 ? (last.scale * last.limit) / last.used : last.scale;
 }
@@ -90,7 +92,10 @@ function search(probe, floor, ceiling, start) {
             return floor;
         if (fits && scale >= ceiling)
             return ceiling;
-        scale = advance(known, { scale, used: found.used, limit: limitOf(found) }, fits, [floor, ceiling]);
+        scale = advance(known, { scale, used: found.used, limit: limitOf(found) }, fits, [
+            floor,
+            ceiling,
+        ]);
         if (known.low !== null && known.high !== null && known.high - known.low < GRID * 1.5)
             return known.low;
     }
@@ -103,6 +108,7 @@ const settled = new WeakMap();
 export function settle(root, box, floor, ceiling = 1) {
     // A new fitting starts clean: no mark of the last one, no scrollbar in the box's size.
     clearFit(root, box);
+    growGrid(root, box);
     const changes = floor < 1 || ceiling > 1;
     const probe = (scale) => {
         setScale(root, box, scale);

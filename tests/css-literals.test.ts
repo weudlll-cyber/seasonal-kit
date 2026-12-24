@@ -25,8 +25,6 @@ const LITERAL = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/;
 const ALLOWED = new Map([
   ['dock.css', ['box-shadow: 0 -8px 24px rgb(0 0 0 / 18%);']],
   ['dock-bar.css', ['color: #0a1233;']],
-  // The list's foot shadow is dark in both themes: it is a shadow, not a palette colour.
-  ['scroll-box.css', ['--sk-list-shadow-ink: rgb(0 0 0 / 55%);']],
   // The glossy ball's shading is white light and black shade over the colour a game gives it
   // (v0.55.0, K146), no palette colour.
   [

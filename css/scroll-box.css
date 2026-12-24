@@ -24,14 +24,18 @@
   /* The foot shadow: how high it is, and the colour of the ground the cover repaints it with. */
   --sk-list-shadow-height: 22px;
   --sk-list-ground: var(--sk-color-background);
-  /* Dark in both themes: a shadow is no glow, whatever the text colour is. Strong enough to be seen on a dark ground. */
-  --sk-list-shadow-ink: rgb(0 0 0 / 55%);
 }
 
 :where(.sk-scroll-box) {
   box-sizing: border-box;
   overflow-y: auto;
   min-height: 0;
+  /* The shadow's ink is the contrast of the ground the list stands on (`--sk-list-ground`, set by the game where the
+     page's is not it): black on a light ground, white on a dark one, half strong, so it is seen on either. Worked out
+     per box, so a list on its own ground gets its own. */
+  --sk-list-shadow-ink: oklch(
+    from var(--sk-list-ground) clamp(0, calc((0.6 - l) * 100), 1) 0 0 / 55%
+  );
 }
 
 /* The foot shadow. Three layers, topmost first: the cover (local: it scrolls with the content and lies at its end,
@@ -70,8 +74,26 @@
 :where(.sk-scroll-box [data-sk-own]) {
   background-color: var(--sk-color-background);
   background-image: linear-gradient(var(--sk-color-card), var(--sk-color-card));
+  /* The row lies over the rows that scroll under it: a shadow above it says they go on (the foot shadow is under it). */
+  box-shadow: 0 -8px 12px -6px var(--sk-list-shadow-ink);
 }
 
 .sk-scroll-box [data-sk-own-pin] {
   display: none !important;
+}
+
+/* An area that ends with a scrolling list (since v0.66.2): the area is as high as what stands in it, and its list
+   takes what is left of it and scrolls inside its box, at least a row high (the fit counts the list's least rows, a
+   game asks for them in whole rows with `leastRows`). Nothing else in the area scrolls. */
+.sk-list-area {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.sk-list-area > .sk-list-rest {
+  flex: 1 1 0;
+  min-height: var(--sk-floor-row, 22px);
+  overflow-y: auto;
 }

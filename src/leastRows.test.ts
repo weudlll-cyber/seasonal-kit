@@ -100,6 +100,26 @@ describe('watchLeastRows, what it reads', () => {
 });
 
 describe('watchLeastRows, edge cases', () => {
+  it("reads the part as it stands outside the fit's reading of the lists, and puts that back", () => {
+    const { part, box } = panelOf([0, 34]);
+    const stop = watchLeastRows(part, 1);
+    document.body.setAttribute('data-sk-reading', 'least');
+    const seen: Array<string | null> = [];
+    box.querySelectorAll('li').forEach((row) => {
+      const rect = row.getBoundingClientRect.bind(row);
+      row.getBoundingClientRect = () => {
+        seen.push(document.body.getAttribute('data-sk-reading'));
+        return rect();
+      };
+    });
+    renewLeast(document.body);
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen.every((one) => one === null)).toBe(true);
+    expect(document.body.getAttribute('data-sk-reading')).toBe('least');
+    document.body.removeAttribute('data-sk-reading');
+    stop();
+  });
+
   it('writes nothing without a row, and its box may be the part itself', () => {
     document.body.innerHTML = '<div class="sk-scroll-box"></div>';
     const box = document.querySelector<HTMLElement>('.sk-scroll-box') as HTMLElement;

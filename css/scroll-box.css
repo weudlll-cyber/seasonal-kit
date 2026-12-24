@@ -21,8 +21,9 @@
  *                 anchor positioning the words are not drawn. A box that does not scroll
  *                 (`data-sk-scrolls="false"`) gives the wheel on to what holds it, whatever the game set
  *                 for `overscroll-behavior` (since v0.66.8). Since v0.67.4 (K239, v0.67.5 K243 and K245) what comes into the strip fades out by
- *                 a scroll-driven animation of its own opacity (`sk-sign-enter`, each small element of the box), so a
- *                 solid control or dark element leaves no smudge that the blur alone could not remove.
+ *                 a scroll-driven animation: a control or a picture by its opacity (`sk-sign-enter`), text by a mask
+ *                 that cuts it line by line at the port's edge (`sk-sign-cut`, K246), so a solid control or dark
+ *                 element leaves no smudge that the blur alone could not remove, and no half line stands in the strip.
  * Source:        seasonal-bingo-royale apps/web/src/scrollHint.css at 829864a (the same sign, the
  *                 class and the attribute carrying the kit's prefix, and not limited to the
  *                 docked screen).
@@ -48,6 +49,8 @@
   --sk-sign-reach: 24px;
   /* ... and below it (v0.67.3, K234): little, so the layer takes in as little of what lies under the box as it can. */
   --sk-sign-below: 8px;
+  /* The fade of a line that comes into the strip (v0.67.5, K246): the height of the mask's edge, a line's own. */
+  --sk-sign-ramp: 20px;
 }
 
 :where(.sk-scroll-box) {
@@ -141,24 +144,43 @@
   );
 }
 
-/* What comes into the box's strip fades out, whatever it is (v0.67.4, K239). A blur spreads what it takes and loses
-   none of it: a half-hidden dark button stayed a dark smudge beside the sign (Bingo's lobby on the phone), as any
-   solid control or dark element would on any ground, and only the content itself can be made to go. So each small
-   thing in the box (a control, a picture, any element with no element inside it, and one that holds only text and
-   text-like inline things such as a bold name inside a list item, which fades as one so that none of its text
-   stays; an item that holds a control or a picture is not one, those fade by themselves, so it is not dimmed
-   whole for the button at its foot) fades in as it comes in at the
-   box's foot, by a scroll-driven animation of its own opacity: clear once it is in above the strip (and a margin of
-   12 px), and what is a third in is hardly seen. It needs no colour, so it works on a flat, dark and gradient ground, and it
-   leaves a bigger thing (a card, a row's wrapper) alone: only what it holds fades, so a tall item is never dimmed
-   for a few px of it in the strip. The animation's end is the element's own opacity (no `to` keyframe), so a rule of a
-   game's for it stands once the element is in. Not the viewer's pinned copy, not what a picture holds inside (the
-   picture fades whole), not the page itself (its fixed bars would count as coming in), and not where the browser has
-   no scroll-driven animations: the blur stays there. The blur layer above is the same as before, for what is
-   under the words themselves. */
+/* What comes into the box's strip fades out, whatever it is (v0.67.4, K239; text by lines since v0.67.5, K246). A blur
+   spreads what it takes and loses none of it: a half-hidden dark button stayed a dark smudge beside the sign (Bingo's
+   lobby on the phone), as any solid control or dark element would on any ground, and only the content itself can be
+   made to go. Two kinds of thing, each in the way that suits it, both by a scroll-driven animation, so the rule needs no
+   script and no colour and works on a flat, dark and gradient ground:
+   - A control or a picture (a button, a link, an input, an image, an svg) fades whole by its opacity, clear once it is
+     in above the strip (and a margin of 12 px): it is one thing, never cut by a line.
+   - Text (an element with no element inside it, or one that holds only text and text-like inline things such as a bold
+     name in a list item, so that none of its text stays) fades by a mask, line by line: a line is clear above the strip,
+     gone below it, and one line that straddles its edge fades out in the 20 px under it. An opacity cannot do this for a
+     tall item: its fade follows the share of the item that is in, so the last line of a wrapped item stayed half in
+     the strip, a half line (Mini Games' seasonal-target-next-round at 1279 x 663 at 1.5). An item that holds a control
+     or a picture is not text: its text and those fade each by themselves, so it is not dimmed whole for its button.
+   A bigger thing (a card, a row's wrapper) is left alone: only what it holds fades. Not the viewer's pinned copy, not what
+   a picture holds inside (the picture fades whole), not the page itself (its fixed bars would count as coming in), and
+   not where the browser has no scroll-driven animations: the blur stays there. The blur layer above is the same as
+   before, for what is under the words themselves. */
 @keyframes sk-sign-enter {
   from {
     opacity: 0;
+  }
+}
+
+/* Where the mask's clear part ends in the element, from above its top (nothing shows) to its foot (all shows). */
+@property --sk-sign-cut {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: 100%;
+}
+
+@keyframes sk-sign-cut {
+  from {
+    --sk-sign-cut: calc(0px - var(--sk-sign-ramp));
+  }
+
+  to {
+    --sk-sign-cut: 100%;
   }
 }
 
@@ -176,79 +198,12 @@
       canvas,
       video,
       progress,
-      meter,
-      :not(
-        :has(
-          > :not(
-            a,
-            abbr,
-            b,
-            bdi,
-            bdo,
-            br,
-            cite,
-            code,
-            data,
-            del,
-            dfn,
-            em,
-            i,
-            ins,
-            kbd,
-            mark,
-            q,
-            s,
-            samp,
-            small,
-            span,
-            strong,
-            sub,
-            sup,
-            time,
-            u,
-            var,
-            wbr
-          ),
-          > a[class],
-          > [role='button']
-        )
-      )
+      meter
     ):not(
       svg *,
-      br,
-      wbr,
-      option,
       [data-sk-own-pin],
       [data-sk-own-pin] *,
-      :not(
-          .sk-scroll-box,
-          a,
-          abbr,
-          b,
-          bdi,
-          bdo,
-          cite,
-          code,
-          data,
-          del,
-          dfn,
-          em,
-          i,
-          ins,
-          kbd,
-          mark,
-          q,
-          s,
-          samp,
-          small,
-          span,
-          strong,
-          sub,
-          sup,
-          time,
-          u,
-          var
-        ):not(
+      :not(.sk-scroll-box):not(
           :has(
             > :not(
               a,
@@ -284,7 +239,7 @@
             > [role='button']
           )
         )
-        > *
+        > a
     ) {
     animation: sk-sign-enter linear(0 0%, 0 25%, 0.5 55%, 1 80%, 1 100%) both;
     /* The box's own port, less the strip and a margin of 12 px above it: complete there. A copy of the viewer's own
@@ -294,6 +249,87 @@
       block 0px calc(var(--sk-scroll-fade-height) + 12px + var(--sk-own-pin-room, 0px))
     );
     animation-range: entry 0% entry 100%;
+  }
+
+  /* Text: the mask's edge is where the port ends (the strip and the margin above it, and the copy's room), and the
+     fade is the 20 px under that edge. The port is made that much longer, the animation runs from the element's top at
+     the end of the fade to its foot at the edge, so the cut moves with the scroll, a pixel for a pixel. Overlapping
+     things (an item and what it holds) are cut at the same place, so nothing is cut twice. No clip and a mask that
+     repeats sideways only: a list's bullet outside the element's box is not cut away, and neither is a descender. */
+  .sk-scroll-box:not(:root)[data-sk-more='true']:not([data-sk-edge='cut'])
+    :not(
+      button,
+      [role='button'],
+      a[href],
+      input,
+      select,
+      textarea,
+      img,
+      svg,
+      canvas,
+      video,
+      progress,
+      meter,
+      svg *,
+      br,
+      wbr,
+      option,
+      [data-sk-own-pin],
+      [data-sk-own-pin] *
+    ):not(
+      :has(
+        > :not(
+          a,
+          abbr,
+          b,
+          bdi,
+          bdo,
+          br,
+          cite,
+          code,
+          data,
+          del,
+          dfn,
+          em,
+          i,
+          ins,
+          kbd,
+          mark,
+          q,
+          s,
+          samp,
+          small,
+          span,
+          strong,
+          sub,
+          sup,
+          time,
+          u,
+          var,
+          wbr
+        ),
+        > a[class],
+        > [role='button']
+      )
+    ) {
+    animation: sk-sign-cut linear both;
+    animation-timeline: view(
+      block 0px
+        max(
+          0px,
+          calc(
+            var(--sk-scroll-fade-height) + 12px - var(--sk-sign-ramp) + var(--sk-own-pin-room, 0px)
+          )
+        )
+    );
+    animation-range: entry 0% entry calc(100% + var(--sk-sign-ramp));
+    mask-image: linear-gradient(
+      to bottom,
+      #000 var(--sk-sign-cut),
+      transparent calc(var(--sk-sign-cut) + var(--sk-sign-ramp))
+    );
+    mask-repeat: repeat-x;
+    mask-clip: no-clip;
   }
 }
 

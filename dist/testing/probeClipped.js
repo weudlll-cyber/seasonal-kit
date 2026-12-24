@@ -10,6 +10,21 @@ function clipsInside(el, root) {
     }
     return false;
 }
+// True when the element or a box between it and the root (not the root) cuts its text on purpose by
+// `text-overflow: ellipsis`, as a name does after its first characters (K177): what passes that box's
+// edge is no part the root cuts, since the ellipsis box cuts it and says so.
+function ellipsed(el, root) {
+    for (let a = el; a !== null && a !== root; a = a.parentElement) {
+        const style = getComputedStyle(a);
+        if (style.textOverflow === 'ellipsis' && /hidden|clip/.test(style.overflowX))
+            return true;
+    }
+    return false;
+}
+// True when something cuts the element by design: a box that scrolls it, or an ellipsis.
+function heldBack(el, root) {
+    return clipsInside(el, root) || ellipsed(el, root);
+}
 // How far the font of a first line stands above its line box: half of what the text's box is
 // taller than the line height. None where the line height is `normal`.
 function ascentRise(el, first) {
@@ -47,7 +62,7 @@ function* outsideOf(b, root) {
             rest.some((r) => past(r)) ||
             (first !== undefined && past(first, rise));
         // Whether it is seen is asked last: most parts lie inside, and `shown` walks up the tree.
-        if (over && b.shown(el) && !clipsInside(el, root))
+        if (over && b.shown(el) && !heldBack(el, root))
             return b.nameOf(el);
     }
     return null;
@@ -78,6 +93,8 @@ function fitScrolls(b) {
 // The in-page parts this file puts into the probe, by name (./probe injects them with the others).
 export const CLIPPED = {
     clipsInside,
+    ellipsed,
+    heldBack,
     ascentRise,
     unseenSvg,
     outsideOf,

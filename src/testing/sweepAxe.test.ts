@@ -16,9 +16,9 @@
  * Source:         the first test moved from ./sweep.test.ts (v0.43.0).
  */
 import type { Page } from '@playwright/test';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
-import { axeFinder, dimmedBySign, underOpenSheet } from './sweepAxe.js';
+import { axeFinder, underOpenSheet } from './sweepAxe.js';
 
 // A builder that answers with these violations and keeps what it was told.
 function builderOf(violations: { id: string; nodes: { target: unknown[] }[] }[]) {
@@ -213,35 +213,5 @@ describe('an animation a scroll drives is no motion of the screen (v0.67.4)', ()
     } finally {
       Reflect.deleteProperty(document, 'getAnimations');
     }
-  });
-});
-
-describe("a contrast finding on text the sign's fade has dimmed (v0.67.4)", () => {
-  // jsdom has no animations: the page says what it computes for each element.
-  function computes(styles: Record<string, { animationName: string; opacity: string }>): void {
-    vi.spyOn(window, 'getComputedStyle').mockImplementation(
-      (el) => (styles[el.id] ?? { animationName: 'none', opacity: '1' }) as CSSStyleDeclaration,
-    );
-  }
-  afterEach(() => vi.restoreAllMocks());
-
-  it('is left out, as only half of a row the strip covers is read, and axe runs once', async () => {
-    document.body.innerHTML =
-      '<p id="dim">under the words</p><p id="whole">in</p><p id="other">x</p>';
-    computes({
-      dim: { animationName: 'sk-sign-enter', opacity: '0.3' },
-      whole: { animationName: 'sk-sign-enter', opacity: '1' },
-      other: { animationName: 'pulse', opacity: '0.3' },
-    });
-    const found = ['#dim', '#whole', '#other'].map((target) => ({ target: [target] }));
-    const run = runs([[{ id: 'color-contrast', nodes: found }], []], () => undefined);
-    // Only the one in the fade goes: whole in, its contrast is real; another animation is none of the kit's.
-    expect(await axeFinder(run.Builder)(here)).toEqual(['color-contrast: #whole, #other']);
-    expect(run.runs()).toBe(1);
-  });
-
-  it('finds no element that is not there', () => {
-    document.body.innerHTML = '';
-    expect(dimmedBySign(['#gone'])).toEqual([]);
   });
 });

@@ -65,6 +65,21 @@ describe('watchFold', () => {
     expect(box.style.borderBottomWidth).toBe('20px');
   });
 
+  it('leaves of the sign’s strip to fade only what is over content, not the border it stands in (K247)', () => {
+    const zone = (sign: string): string => {
+      const box = boxOf(180, 230);
+      box.style.setProperty('--sk-scroll-fade-height', sign);
+      const stop = watchFold(box);
+      const seen = box.style.getPropertyValue('--sk-fade-zone');
+      stop();
+      expect(box.style.getPropertyValue('--sk-fade-zone')).toBe('');
+      return seen;
+    };
+    // The border is 40 px after the fold: a strip of 22 px stands in it, over nothing; one of 70 px is 30 px over content.
+    expect(zone('22px')).toBe('0px');
+    expect(zone('70px')).toBe('30px');
+  });
+
   it('moves the part below the fold where the foot cuts its heading itself', () => {
     // Part at 150, first row 150 to 230: the heading is cut by the foot at 200 (it ends at 210).
     const box = boxOf(150, 230);

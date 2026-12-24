@@ -222,6 +222,16 @@ the next **on the old kit too**: run the old kit twice before calling a differen
 `node_modules/.pnpm` first). Mini Games' and Cases' test ports and database need edits in a scratch clone while the
 owner's own tests run (`e2e/testStack.ts`, `e2e/*.ts`). Verified 2026-12-15.
 
+**The final check of a change to a screen at the owner's three windows (v0.67.6)**: each game's own picture runner
+in a fresh scratch clone installed with `--ignore-scripts` (Bingo `review-pictures --kit <unpacked package dir>`,
+Cases `review:pictures --scratch --kit <tgz>`, Mini Games' and the website's the same way), once on the last kit
+before the change and once on the build, at ports of your own: Cases' default 3801 is the owner's own server
+(`--port 5601`), and Mini Games' review tool rewrites `pnpm-lock.yaml` (`git checkout --` it before another ref).
+A first Cases run can time out at 60 s on the server's start: run it again. Run two chains at most at once. Then
+compare the two folders with the kit's `compareImages` and look at every differing picture whose difference is
+not run-to-run data (clock, codes, order). A mask or a fade is judged on a pixel picture (the showcase spec
+decodes a screenshot in a page of its own) and by eye at full size, not on a computed style alone.
+
 **What one style write restyles** (a property on `<html>` against a narrower one): the same trace's
 `UpdateLayoutTree` element count between `console.timeStamp` marks, on a page whose elements use `var()`:
 without it Chrome restyles next to nothing and the write looks free. Verified 2026-12-14.

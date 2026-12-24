@@ -20,9 +20,9 @@
  *                 keyboard brings into view stops above the sign (`scroll-padding`). Where a browser has no
  *                 anchor positioning the words are not drawn. A box that does not scroll
  *                 (`data-sk-scrolls="false"`) gives the wheel on to what holds it, whatever the game set
- *                 for `overscroll-behavior` (since v0.66.8). Since v0.67.4 (K239, v0.67.5 K243 and K245) what comes into the strip fades out by
- *                 a scroll-driven animation of its own opacity (`sk-sign-enter`, each small element of the box), so a
- *                 solid control or dark element leaves no smudge that the blur alone could not remove.
+ *                 for `overscroll-behavior` (since v0.66.8). Since v0.67.6 (K247; it replaces the opacity fades of v0.67.4 and v0.67.5, K239 to K246) what
+ *                 lies under the strip fades out by a pixel mask on each direct child of the box, driven by that child's own
+ *                 view timeline: only the part under the sign fades, a row as one unit, and nothing above the sign.
  * Source:        seasonal-bingo-royale apps/web/src/scrollHint.css at 829864a (the same sign, the
  *                 class and the attribute carrying the kit's prefix, and not limited to the
  *                 docked screen).
@@ -57,6 +57,10 @@
   border-bottom: 0 solid transparent;
   /* What the keyboard scrolls to stops above the sign. */
   scroll-padding-bottom: var(--sk-scroll-fade-height);
+  /* How much of the content's foot lies under the sign, which the fade below takes out (v0.67.6): the whole strip, less
+     what the fold's border (src/foldHeadings.ts) holds below the content, where the sign stands over nothing.
+     The fold sets it on the box; a nested box has its own. */
+  --sk-fade-zone: var(--sk-scroll-fade-height);
 }
 
 /* The least a box that scrolls keeps: one row above its strip (since v0.63.0, BACKLOG 165), though a
@@ -112,7 +116,9 @@
   width: auto;
 }
 
-/* What hides the text under the words (v0.67.2, K226). A backdrop blur is cut off at its own element's edge, where it
+/* What hides the text under the words where the fade below is not in force (the page itself, a browser without
+   scroll-driven animations; since v0.67.6, K247, a box that the fade masks has none: the part under the sign is
+   gone by itself, and a blur over what is left of a dark control only made a smudge of it) (v0.67.2, K226). A backdrop blur is cut off at its own element's edge, where it
    blurs little: on the 22 px strip alone the next row's text stayed legible (Bingo's lobby, the phone's list). So the
    blur lives on `::before`, a layer that reaches 24 px above the strip and 8 px below the box's edge (v0.67.3, K234:
    what lies under the box is taken in as little as can be, a lighter band over a dark room came from it), where the
@@ -141,164 +147,87 @@
   );
 }
 
-/* What comes into the box's strip fades out, whatever it is (v0.67.4, K239). A blur spreads what it takes and loses
-   none of it: a half-hidden dark button stayed a dark smudge beside the sign (Bingo's lobby on the phone), as any
-   solid control or dark element would on any ground, and only the content itself can be made to go. So each small
-   thing in the box (a control, a picture, any element with no element inside it, and one that holds only text and
-   text-like inline things such as a bold name inside a list item, which fades as one so that none of its text
-   stays; an item that holds a control or a picture is not one, those fade by themselves, so it is not dimmed
-   whole for the button at its foot) fades in as it comes in at the
-   box's foot, by a scroll-driven animation of its own opacity: clear once it is in above the strip (and a margin of
-   12 px), and what is a third in is hardly seen (the fade runs over its last 18 px at most, so a wrapped item is
-   not left half in the strip, K246). It needs no colour, so it works on a flat, dark and gradient ground, and it
-   leaves a bigger thing (a card, a row's wrapper) alone: only what it holds fades, so a tall item is never dimmed
-   for a few px of it in the strip. The animation's end is the element's own opacity (no `to` keyframe), so a rule of a
-   game's for it stands once the element is in. Not the viewer's pinned copy, not what a picture holds inside (the
-   picture fades whole), not the page itself (its fixed bars would count as coming in), and not where the browser has
-   no scroll-driven animations: the blur stays there. The blur layer above is the same as before, for what is
-   under the words themselves. */
+/* What lies under the sign fades out, and only that (v0.67.6, K247; before it, v0.67.4 to v0.67.5, each small element
+   faded by its opacity, K239, K243, K245, K246). A blur only spreads what it takes, so a dark button half under the
+   words stayed a dark smudge, and only the content itself can be made to go. Each thing the box holds, one level
+   down (a row, a card, a section: an element of the box's own, not what lies inside it), is masked by a gradient that
+   is clear down to the strip's top and runs out to nothing at the box's foot: the part of it that is under the sign
+   fades, pixel by pixel, whatever it is and however tall; the part above is never touched, no thing goes out whole
+   while a part of it stands above the sign, and the cells of one row, which lie at the same height, fade the same.
+   The mask is where the thing is, so it is one gradient for all: its place is an animated length, `--sk-fd`, how far
+   the thing's top is above the box's foot (a scroll-driven animation of the thing itself: its own view timeline, from
+   its top reaching the foot to its foot reaching it and a margin more, the strip's largest size). The viewer's pinned copy
+   is left out, so is the page itself (its fixed bars would count as coming in) and a box whose sign is cut off.
+   Three layers: the gradient, as wide as the thing and 200 px more each side, and clear strips above and below it, so
+   what a thing paints outside its box (a shadow, an outside list marker, an outline) is not cut off by the mask;
+   no-clip does the rest. Chromium leaves an outside marker out of a mask unless something else of the element reaches
+   as far, so a list item takes a transparent outline that does (the outline of a focused item stays the game's).
+   The gradient is clear at the strip's top and gone 30 % into the strip, so what is left under the words is no
+   smudge and no text collides with them. Not where the browser has no scroll-driven animations or no named range for
+   the crossing of an edge, nor for the page itself: the blur layer above stays there. No `var()` in the
+   keyframes or in the range: Firefox does not honour either. The property starts far out, so that a browser which
+   ran none of it shows the thing whole. */
+@property --sk-fd {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: 99999px;
+}
+
 @keyframes sk-sign-enter {
   from {
-    opacity: 0;
+    --sk-fd: calc(0% + 0px);
+  }
+  to {
+    --sk-fd: calc(100% + 6rem);
   }
 }
 
-@supports (animation-timeline: view()) {
+@supports (animation-timeline: view()) and (animation-range: entry-crossing 0% entry-crossing 100%) {
   .sk-scroll-box:not(:root)[data-sk-more='true']:not([data-sk-edge='cut'])
-    :where(
-      button,
-      [role='button'],
-      a[href],
-      input,
-      select,
-      textarea,
-      img,
-      svg,
-      canvas,
-      video,
-      progress,
-      meter,
-      :not(
-        :has(
-          > :not(
-            a,
-            abbr,
-            b,
-            bdi,
-            bdo,
-            br,
-            cite,
-            code,
-            data,
-            del,
-            dfn,
-            em,
-            i,
-            ins,
-            kbd,
-            mark,
-            q,
-            s,
-            samp,
-            small,
-            span,
-            strong,
-            sub,
-            sup,
-            time,
-            u,
-            var,
-            wbr
-          ),
-          > a[class],
-          > [role='button']
-        )
-      )
-    ):not(
-      svg *,
-      br,
-      wbr,
-      option,
-      [data-sk-own-pin],
-      [data-sk-own-pin] *,
-      :not(
-          .sk-scroll-box,
-          a,
-          abbr,
-          b,
-          bdi,
-          bdo,
-          cite,
-          code,
-          data,
-          del,
-          dfn,
-          em,
-          i,
-          ins,
-          kbd,
-          mark,
-          q,
-          s,
-          samp,
-          small,
-          span,
-          strong,
-          sub,
-          sup,
-          time,
-          u,
-          var
-        ):not(
-          :has(
-            > :not(
-              a,
-              abbr,
-              b,
-              bdi,
-              bdo,
-              br,
-              cite,
-              code,
-              data,
-              del,
-              dfn,
-              em,
-              i,
-              ins,
-              kbd,
-              mark,
-              q,
-              s,
-              samp,
-              small,
-              span,
-              strong,
-              sub,
-              sup,
-              time,
-              u,
-              var,
-              wbr
-            ),
-            > a[class],
-            > [role='button']
-          )
-        )
-        > *
-    ) {
-    animation: sk-sign-enter linear(0 0%, 0 25%, 0.5 55%, 1 80%, 1 100%) both;
-    /* The box's own port, less the strip and a margin of 12 px above it: complete there. A copy of the viewer's own
-       row shown at the foot covers the rows under it (`--sk-own-pin-room`, ../src/ownPin): the port ends above it, so a
-       row cut by the copy's top edge is faded out like one cut by the sign, not left as a half row (v0.67.5, K245). */
-    animation-timeline: view(
-      block 0px calc(var(--sk-scroll-fade-height) + 12px + var(--sk-own-pin-room, 0px))
-    );
-    /* The fade runs over the element's last 18 px, so a wrapped item whose last line is across the port's edge
-       fades out as one, not by its share that is in (its last line stayed half in the strip, v0.67.5, K246). A
-       paragraph taller than the port is faded by its last 18 px too; its first lines stay clear. (Firefox did not
-       honour a `clamp()` in the range, so the plain `calc()` form is used.) */
-    animation-range: entry calc(100% - 18px) entry 100%;
+    > :not([data-sk-own-pin]) {
+    animation: sk-sign-enter linear both;
+    /* The box's own port to its very foot: the strip is in the gradient's stops, and the box's scroll-padding for the
+       keyboard (the strip) is not the timeline's inset. */
+    animation-timeline: view(block 0px 0px);
+    animation-range: entry-crossing 0% entry-crossing calc(100% + 6rem);
+    mask-image:
+      linear-gradient(
+        #000 calc(var(--sk-fd) - var(--sk-fade-zone)),
+        transparent calc(var(--sk-fd) - var(--sk-fade-zone) * 0.7)
+      ),
+      linear-gradient(#000, #000), linear-gradient(#000, #000);
+    mask-size:
+      calc(100% + 400px) 100%,
+      calc(100% + 400px) 200px,
+      calc(100% + 400px) 200px;
+    mask-position:
+      -200px 0,
+      -200px -200px,
+      left -200px bottom -200px;
+    mask-repeat: no-repeat;
+    mask-clip: no-clip;
+  }
+
+  .sk-scroll-box:not(:root)[data-sk-more='true']:not([data-sk-edge='cut'])
+    > li:not([data-sk-own-pin], :focus-visible) {
+    outline: 1px solid transparent;
+    outline-offset: 100px;
+  }
+
+  /* WebKit draws no outside list marker on an element that has a mask, whatever else reaches as far (measured in
+     Playwright's WebKit 2413: padding, outline, shadow, `mask-clip: no-clip` and an image marker did not help; an inside marker is drawn).
+     A list item of the box takes it inside there, which keeps its bullet or number; a list with none is unchanged.
+     `-webkit-text-zoom` is a property of WebKit only. */
+  @supports (-webkit-text-zoom: normal) {
+    .sk-scroll-box:not(:root)[data-sk-more='true']:not([data-sk-edge='cut'])
+      > li:not([data-sk-own-pin]) {
+      list-style-position: inside;
+    }
+  }
+
+  /* No blur layer over a box the fade masks: what lies under the words is already gone. */
+  .sk-scroll-box:not(:root)[data-sk-more='true']:not([data-sk-edge='cut'])::before {
+    content: none;
   }
 }
 

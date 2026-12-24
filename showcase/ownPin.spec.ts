@@ -53,6 +53,43 @@ test('the copy stands only while the viewer’s row is out of sight', async ({ p
   }
 });
 
+test('a row partly under the copy stays visible above it, and the copy’s ground is opaque (v0.67.6, K249)', async ({
+  page,
+}) => {
+  await page.goto('/?theme=light&screen=own-pin');
+  await settled(page);
+  const list = page.locator('#list');
+  let partly = 0;
+  for (const row of [0, 3, 7, 12, 20]) {
+    await list.evaluate((box, i) => {
+      const rows = box.querySelectorAll('li');
+      box.scrollTop = (rows[i] as HTMLElement).offsetTop - (rows[0] as HTMLElement).offsetTop;
+    }, row);
+    await page.waitForTimeout(300);
+    const read = await list.evaluate((box) => {
+      const pin = box.querySelector('[data-sk-own-pin][data-sk-own-shown]');
+      if (pin === null) return null;
+      const copy = pin.getBoundingClientRect();
+      const rows = [...box.querySelectorAll('li:not([data-sk-own-pin])')];
+      const cut = rows.filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top < copy.top - 1 && r.bottom > copy.top + 1;
+      });
+      return {
+        cut: cut.length,
+        // The part above the copy is not hidden by the kit.
+        hidden: cut.filter((el) => getComputedStyle(el).visibility === 'hidden').length,
+        opaque: getComputedStyle(pin).backgroundColor.startsWith('rgb('),
+      };
+    });
+    if (read === null) continue;
+    partly += read.cut;
+    expect([read.hidden, read.opaque]).toEqual([0, true]);
+  }
+  // The copy cut a row at some scroll, so the check was made against one.
+  expect(partly).toBeGreaterThan(0);
+});
+
 test('a game’s rule for its rows does not move the copy out of its place', async ({ page }) => {
   await page.goto('/?theme=light&screen=own-pin');
   await page.addStyleTag({

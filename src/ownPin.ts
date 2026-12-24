@@ -16,7 +16,9 @@
  *                 stops it and takes its marks off. Where the box does not scroll itself (a list that fits, on a phone)
  *                 the row is read against the scrolling kit box around it, whose edge and "More below" sign the row
  *                 must stand clear of, and the copy sticks in that box (since v0.67.2, K230: Bingo's phone standings
- *                 had the viewer's second line under the sign).
+ *                 had the viewer's second line under the sign). A copy at the foot also tells the box how much it
+ *                 covers (`--sk-own-pin-room`, since v0.67.5, K245): the rows beside its top edge are cut by it, and the
+ *                 box's fade for what comes in at its foot reaches that far (../css/scroll-box.css).
  * Depends on:     nothing
  * Used by:        ./react/useOwnPin, ./react/ScrollBox, ./leastPin (`copiesOf`, `ownRowOf`, `SHOWN`)
  * Source:         Bingo apps/web/src/components/useOwnRowPinned.ts and Mini Games
@@ -26,6 +28,7 @@
 const SEEN = 'data-sk-own-seen';
 export const SHOWN = 'data-sk-own-shown';
 const OFFSET = '--sk-own-pin-top';
+const ROOM = '--sk-own-pin-room';
 // The rounding of a layout.
 const SLACK = 1;
 
@@ -113,6 +116,15 @@ function seenIn(box: HTMLElement, pin: HTMLElement | undefined): boolean | null 
   return y >= covered - SLACK && y + row.height <= view + SLACK;
 }
 
+// How much of the scrolling box's foot a shown copy there covers (v0.67.5, K245): a row cut by the copy's top edge
+// is a half row like one cut by the sign, so the fade of what comes in at the foot reaches over the copy as well.
+function coverOf(scroller: HTMLElement, pin: HTMLElement | undefined, shown: boolean): void {
+  const room =
+    shown && pin?.dataset['skOwnPin'] === 'bottom' ? pin.getBoundingClientRect().height : 0;
+  if (room > 0) scroller.style.setProperty(ROOM, `${String(room)}px`);
+  else scroller.style.removeProperty(ROOM);
+}
+
 // Writes the answer on the box and on the copy.
 function mark(box: HTMLElement): void {
   const [pin] = find(box, '[data-sk-own-pin]');
@@ -120,6 +132,7 @@ function mark(box: HTMLElement): void {
   if (seen === null) box.removeAttribute(SEEN);
   else if (box.getAttribute(SEEN) !== String(seen)) box.setAttribute(SEEN, String(seen));
   pin?.toggleAttribute(SHOWN, seen === false);
+  coverOf(scrollerOf(box), pin, seen === false);
 }
 
 export function watchOwnPin(box: HTMLElement): () => void {
@@ -156,6 +169,7 @@ export function watchOwnPin(box: HTMLElement): () => void {
     rows.disconnect();
     size?.disconnect();
     box.removeAttribute(SEEN);
+    scrollerOf(box).style.removeProperty(ROOM);
     for (const pin of find(box, '[data-sk-own-pin]')) {
       pin.removeAttribute(SHOWN);
       pin.style.removeProperty(OFFSET);

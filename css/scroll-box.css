@@ -20,7 +20,7 @@
  *                 keyboard brings into view stops above the sign (`scroll-padding`). Where a browser has no
  *                 anchor positioning the words are not drawn. A box that does not scroll
  *                 (`data-sk-scrolls="false"`) gives the wheel on to what holds it, whatever the game set
- *                 for `overscroll-behavior` (since v0.66.8). Since v0.67.4 (K239) what comes into the strip fades out by
+ *                 for `overscroll-behavior` (since v0.66.8). Since v0.67.4 (K239, v0.67.5 K243 and K245) what comes into the strip fades out by
  *                 a scroll-driven animation of its own opacity (`sk-sign-enter`, each small element of the box), so a
  *                 solid control or dark element leaves no smudge that the blur alone could not remove.
  * Source:        seasonal-bingo-royale apps/web/src/scrollHint.css at 829864a (the same sign, the
@@ -144,9 +144,13 @@
 /* What comes into the box's strip fades out, whatever it is (v0.67.4, K239). A blur spreads what it takes and loses
    none of it: a half-hidden dark button stayed a dark smudge beside the sign (Bingo's lobby on the phone), as any
    solid control or dark element would on any ground, and only the content itself can be made to go. So each small
-   thing in the box (a control, a picture, any element with no element inside it) fades in as it comes in at the
+   thing in the box (a control, a picture, any element with no element inside it, and one that holds only text and
+   text-like inline things such as a bold name inside a list item, which fades as one so that none of its text
+   stays; an item that holds a control or a picture is not one, those fade by themselves, so it is not dimmed
+   whole for the button at its foot) fades in as it comes in at the
    box's foot, by a scroll-driven animation of its own opacity: clear once it is in above the strip (and a margin of
-   12 px), and what is a third in is hardly seen. It needs no colour, so it works on a flat, dark and gradient ground, and it
+   12 px), and what is a third in is hardly seen (the fade runs over its last 18 px at most, so a wrapped item is
+   not left half in the strip, K246). It needs no colour, so it works on a flat, dark and gradient ground, and it
    leaves a bigger thing (a card, a row's wrapper) alone: only what it holds fades, so a tall item is never dimmed
    for a few px of it in the strip. The animation's end is the element's own opacity (no `to` keyframe), so a rule of a
    game's for it stands once the element is in. Not the viewer's pinned copy, not what a picture holds inside (the
@@ -174,12 +178,127 @@
       video,
       progress,
       meter,
-      :not(:has(*))
-    ):not(svg *, br, wbr, option, [data-sk-own-pin], [data-sk-own-pin] *) {
+      :not(
+        :has(
+          > :not(
+            a,
+            abbr,
+            b,
+            bdi,
+            bdo,
+            br,
+            cite,
+            code,
+            data,
+            del,
+            dfn,
+            em,
+            i,
+            ins,
+            kbd,
+            mark,
+            q,
+            s,
+            samp,
+            small,
+            span,
+            strong,
+            sub,
+            sup,
+            time,
+            u,
+            var,
+            wbr
+          ),
+          > a[class],
+          > [role='button']
+        )
+      )
+    ):not(
+      svg *,
+      br,
+      wbr,
+      option,
+      [data-sk-own-pin],
+      [data-sk-own-pin] *,
+      :not(
+          .sk-scroll-box,
+          a,
+          abbr,
+          b,
+          bdi,
+          bdo,
+          cite,
+          code,
+          data,
+          del,
+          dfn,
+          em,
+          i,
+          ins,
+          kbd,
+          mark,
+          q,
+          s,
+          samp,
+          small,
+          span,
+          strong,
+          sub,
+          sup,
+          time,
+          u,
+          var
+        ):not(
+          :has(
+            > :not(
+              a,
+              abbr,
+              b,
+              bdi,
+              bdo,
+              br,
+              cite,
+              code,
+              data,
+              del,
+              dfn,
+              em,
+              i,
+              ins,
+              kbd,
+              mark,
+              q,
+              s,
+              samp,
+              small,
+              span,
+              strong,
+              sub,
+              sup,
+              time,
+              u,
+              var,
+              wbr
+            ),
+            > a[class],
+            > [role='button']
+          )
+        )
+        > *
+    ) {
     animation: sk-sign-enter linear(0 0%, 0 25%, 0.5 55%, 1 80%, 1 100%) both;
-    /* The box's own port, less the strip and a margin of 12 px above it: complete there. */
-    animation-timeline: view(block 0px calc(var(--sk-scroll-fade-height) + 12px));
-    animation-range: entry 0% entry 100%;
+    /* The box's own port, less the strip and a margin of 12 px above it: complete there. A copy of the viewer's own
+       row shown at the foot covers the rows under it (`--sk-own-pin-room`, ../src/ownPin): the port ends above it, so a
+       row cut by the copy's top edge is faded out like one cut by the sign, not left as a half row (v0.67.5, K245). */
+    animation-timeline: view(
+      block 0px calc(var(--sk-scroll-fade-height) + 12px + var(--sk-own-pin-room, 0px))
+    );
+    /* The fade runs over the element's last 18 px, so a wrapped item whose last line is across the port's edge
+       fades out as one, not by its share that is in (its last line stayed half in the strip, v0.67.5, K246). A
+       paragraph taller than the port is faded by its last 18 px too; its first lines stay clear. (Firefox did not
+       honour a `clamp()` in the range, so the plain `calc()` form is used.) */
+    animation-range: entry calc(100% - 18px) entry 100%;
   }
 }
 

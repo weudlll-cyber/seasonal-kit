@@ -89,6 +89,161 @@ test('the viewer’s pinned copy is left out, and so is a thing that holds other
   expect(names).toEqual(['none', 'sk-sign-enter']);
 });
 
+// Adds items past the strip of #long, waits until the first has gone, and reads [animation name, opacity] of each
+// selector (the scroll timeline is read on the next frame).
+async function fadeOf(
+  page: Page,
+  html: string,
+  selectors: Record<string, string>,
+): Promise<Record<string, string[]>> {
+  const box = page.locator('#long');
+  await box.evaluate((el, markup) => {
+    el.insertAdjacentHTML('beforeend', markup);
+    // A style attribute in the markup would break the page's policy: the style is set through the script.
+    for (const wrap of el.querySelectorAll<HTMLElement>('[data-contents]'))
+      wrap.style.display = 'contents';
+  }, html);
+  const first = Object.values(selectors)[0] ?? '';
+  await expect
+    .poll(() =>
+      box.evaluate((el, q) => getComputedStyle(el.querySelector(q) as Element).opacity, first),
+    )
+    .toBe('0');
+  return box.evaluate((el, all) => {
+    const read = (q: string): string[] => {
+      const style = getComputedStyle(el.querySelector(q) as Element);
+      return [style.animationName, style.opacity];
+    };
+    return Object.fromEntries(Object.entries(all).map(([key, q]) => [key, read(q)]));
+  }, selectors);
+}
+
+const GONE = ['sk-sign-enter', '0'];
+
+test('an item of text with inline things fades as one, text and all (v0.67.5, K243)', async ({
+  page,
+}) => {
+  await open(page);
+  test.skip(!(await drives(page)), 'no scroll-driven animations in this browser');
+  const seen = await fadeOf(
+    page,
+    '<ul><li id="mixed">Bot Anna: <strong>(18, 11)</strong> way off <em>so</em></li>' +
+      '<li id="wrapped"><p>a block</p><strong>and a name</strong></li></ul>',
+    {
+      item: '#mixed',
+      bold: '#mixed strong',
+      inline: '#mixed em',
+      wrapper: '#wrapped',
+      block: '#wrapped p',
+      name: '#wrapped strong',
+    },
+  );
+  // The item fades whole, so its own text goes with it; what is in it does not fade a second time.
+  expect(seen['item']).toEqual(GONE);
+  expect(seen['bold']?.[0]).toBe('none');
+  expect(seen['inline']?.[0]).toBe('none');
+  // An item that holds a block is no line: its blocks and its name fade each by themselves.
+  expect(seen['wrapper']?.[0]).toBe('none');
+  expect(seen['block']).toEqual(GONE);
+  expect(seen['name']).toEqual(GONE);
+});
+
+test('an item with a control, a link made a button or a wrapper without a box fades by its parts (v0.67.5, K243)', async ({
+  page,
+}) => {
+  await open(page);
+  test.skip(!(await drives(page)), 'no scroll-driven animations in this browser');
+  const seen = await fadeOf(
+    page,
+    '<ul><li id="lobby"><span>A long title</span> <button>Open</button></li>' +
+      '<li id="link"><span>A long title</span> <a class="go" href="#">Open</a></li>' +
+      // A row of a picture, a name and a wrapper without a box of its own that holds the note (the standings').
+      '<li id="figures"><img alt="" width="8" height="8" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">' +
+      '<span>Name</span><span data-contents><span id="note">50 pts</span></span></li></ul>',
+    {
+      title: '#lobby span',
+      lobby: '#lobby',
+      button: '#lobby button',
+      link: '#link',
+      linkTitle: '#link span',
+      note: '#note',
+    },
+  );
+  // An item with a control is not dimmed whole for it: the title and the button fade each by themselves.
+  expect(seen['lobby']?.[0]).toBe('none');
+  expect(seen['title']).toEqual(GONE);
+  expect(seen['button']).toEqual(GONE);
+  // The same for a link made a button (the lobby's "Open" is one).
+  expect(seen['link']?.[0]).toBe('none');
+  expect(seen['linkTitle']).toEqual(GONE);
+  // A wrapper without a box of its own cannot fade what it holds: the note in it fades by itself.
+  expect(seen['note']).toEqual(GONE);
+});
+
+test('a wrapped item whose last line is across the port’s edge fades as one, not by its share that is in (v0.67.5, K246)', async ({
+  page,
+}) => {
+  await open(page);
+  test.skip(!(await drives(page)), 'no scroll-driven animations in this browser');
+  const box = page.locator('#long');
+  // A narrow item of several lines (Mini Games' list of guesses), then rows, scrolled so that the item's foot stands
+  // a little under the edge where the port ends (34 px above the box's foot): its last line is across the edge.
+  await box.evaluate((el) => {
+    el.insertAdjacentHTML(
+      'beforeend',
+      '<ul data-narrow><li id="tall"><strong>bot-Maximiliane</strong>: (18, 11) way off the mark</li></ul>' +
+        '<p>after</p>'.repeat(8),
+    );
+    for (const list of el.querySelectorAll<HTMLElement>('[data-narrow]'))
+      list.style.width = '110px';
+  });
+  const height = await box.evaluate((el) => {
+    const item = el.querySelector('#tall') as HTMLElement;
+    el.scrollTop +=
+      item.getBoundingClientRect().bottom - (el.getBoundingClientRect().top + 120 - 34) - 9;
+    return item.getBoundingClientRect().height;
+  });
+  expect(height).toBeGreaterThan(48);
+  // By its share that is in it would be 90 % in, whole; by its last 18 px it is under half.
+  await expect
+    .poll(() =>
+      box.evaluate((el) => getComputedStyle(el.querySelector('#tall') as Element).opacity),
+    )
+    .toMatch(/^0\.[0-4]/);
+});
+
+test('a row cut by the viewer’s pinned copy at the foot is faded out, not left half (v0.67.5, K245)', async ({
+  page,
+}) => {
+  await open(page, 'own-pin');
+  test.skip(!(await drives(page)), 'no scroll-driven animations in this browser');
+  const box = page.locator('#ranks');
+  const copy = page.locator('#ranks > [data-sk-own-pin]');
+  await expect(copy).toBeVisible();
+  // The copy tells the box what it covers.
+  await expect(box).toHaveCSS('--sk-own-pin-room', /^\d+(\.\d+)?px$/);
+  // Each row against the copy's top edge: whole above it and clear, cut by it and gone.
+  const read = (): Promise<{ cut: number[]; clear: number[] }> =>
+    box.evaluate((el) => {
+      const edge = (el.querySelector('[data-sk-own-pin]') as Element).getBoundingClientRect().top;
+      const rows = [...el.querySelectorAll('li:not([data-sk-own-pin])')].map((row) => ({
+        rect: row.getBoundingClientRect(),
+        opacity: Number.parseFloat(getComputedStyle(row).opacity),
+      }));
+      return {
+        cut: rows.filter((r) => r.rect.top < edge && r.rect.bottom > edge).map((r) => r.opacity),
+        clear: rows
+          .filter((r) => r.rect.bottom <= edge - 12 && r.rect.top >= 0)
+          .map((r) => r.opacity),
+      };
+    });
+  await expect.poll(async () => Math.max(...(await read()).cut, 0)).toBeLessThan(0.15);
+  const seen = await read();
+  expect(seen.cut.length).toBeGreaterThan(0);
+  expect(seen.clear.length).toBeGreaterThan(0);
+  expect(seen.clear.every((opacity) => opacity === 1)).toBe(true);
+});
+
 test('a control that has faded is still reached by the keyboard and read out by a screen reader', async ({
   page,
 }) => {

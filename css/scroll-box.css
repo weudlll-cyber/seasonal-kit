@@ -294,11 +294,11 @@
     animation-timeline: view(
       block 0px calc(var(--sk-scroll-fade-height) + 12px + var(--sk-own-pin-room, 0px))
     );
-    /* The fade runs over the element's last 18 px at most, so a wrapped item whose last line is across the port's edge
-       fades out as one, not by its share that is in (its last line stayed half in the strip, v0.67.5, K246). A tall
-       thing (more than 138 px) is kept proportional: its window grows by what it is taller than that, so a long
-       paragraph is not gone while its first lines are clear. A row of one line (24 px) is nearly as before. */
-    animation-range: entry clamp(0px, calc(100% - 18px), 120px) entry 100%;
+    /* The fade runs over the element's last 18 px, so a wrapped item whose last line is across the port's edge
+       fades out as one, not by its share that is in (its last line stayed half in the strip, v0.67.5, K246). A
+       paragraph taller than the port is faded by its last 18 px too; its first lines stay clear. (Firefox did not
+       honour a `clamp()` in the range, so the plain `calc()` form is used.) */
+    animation-range: entry calc(100% - 18px) entry 100%;
   }
 }
 

@@ -120,7 +120,7 @@ function seen(screen) {
 }
 // The floor a squeezed scrolling box takes (../css/scroll-box.css). The content has it only once it
 // scrolls, which the sheet's own room brings about, so the reckoning asks for it beforehand.
-const FLOOR = 'calc(var(--sk-floor-row, max(22px, 1.375rem)) + var(--sk-scroll-fade-height))';
+const FLOOR = 'var(--sk-floor-row, max(22px, 1.375rem))';
 // The height the content above the dock never gives up: its least height or, squeezed, the scroll
 // floor as far as it has content, and its padding.
 function keptAbove(screen) {

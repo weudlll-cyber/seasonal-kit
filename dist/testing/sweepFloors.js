@@ -36,7 +36,10 @@ export async function floorLines(page, floors, at) {
         if (floor.first === true) {
             await page.evaluate(scrollToRows, { selector: floor.selector, least: floor.least });
         }
-        const seen = await page.evaluate(wholeIn, { selector: floor.selector, leading: floor.first === true });
+        const seen = await page.evaluate(wholeIn, {
+            selector: floor.selector,
+            leading: floor.first === true,
+        });
         if (floor.first === true)
             await page.evaluate(restoreScroll);
         if (seen < floor.least) {

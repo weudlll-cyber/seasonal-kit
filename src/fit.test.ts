@@ -1,0 +1,149 @@
+// @vitest-environment jsdom
+/**
+ * @file   src/fit.test.ts
+ * @brief  Watching a fitted screen: when it is fitted again, and that stopping leaves nothing behind (prototype "simple fit").
+ *
+ * Responsibility: `watchFit` fits once at once, and again in the next frame (once for many reasons) after the box's
+ *                 new size, the page's content, the style sheets, an `sk-refit` or `sk-draw` event and the fonts; not after a
+ *                 size it gave the box itself; stops cleanly. `boxOf` finds the nearest box that clips or scrolls. `FLOORS`
+ *                 are the kit's one set. `settle` is stubbed: ./fitSettle.test.ts has its answers.
+ * Depends on:     vitest, jsdom
+ * Source:         new in the kit.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const settled = vi.fn((): number => 1);
+vi.mock('./fitSettle.js', () => ({ settle: settled, nextScale: () => 1 }));
+
+const { boxOf, FLOORS, watchFit } = await import('./fit.js');
+const { DRAW_EVENT, REFIT_EVENT } = await import('./refit.js');
+
+let sized: Array<() => void> = [];
+let frames: Array<() => void> = [];
+
+beforeEach(() => {
+  settled.mockClear();
+  sized = [];
+  frames = [];
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(run: () => void) {
+        sized.push(run);
+      }
+      observe(): void {}
+      disconnect(): void {}
+    },
+  );
+  vi.stubGlobal('requestAnimationFrame', (run: () => void) => frames.push(run));
+  vi.stubGlobal('cancelAnimationFrame', () => undefined);
+  document.body.innerHTML = '<div id="box" style="overflow-y: auto"><div id="root"></div></div>';
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+const flush = (): void => {
+  const due = frames;
+  frames = [];
+  for (const run of due) run();
+};
+
+describe('FLOORS and boxOf', () => {
+  it('holds the one set', () => {
+    expect(FLOORS).toEqual({
+      scale: 0.6,
+      ceiling: 1.5,
+      text: 14,
+      display: 24,
+      row: 22,
+      target: 44,
+      badge: 14,
+    });
+  });
+
+  it('is the nearest box that clips or scrolls, else the page', () => {
+    const root = document.getElementById('root') as HTMLElement;
+    expect(boxOf(root).id).toBe('box');
+    document.getElementById('box')?.setAttribute('style', '');
+    expect(boxOf(root)).toBe(document.documentElement);
+  });
+});
+
+describe('watchFit', () => {
+  it('fits at once, with the ceiling the options allow', () => {
+    const root = document.getElementById('root') as HTMLElement;
+    watchFit(root)();
+    expect(settled).toHaveBeenLastCalledWith(root, document.getElementById('box'), 0.6, 1.5);
+    watchFit(root, true, { grow: false })();
+    expect(settled).toHaveBeenLastCalledWith(root, root, 0.6, 1);
+  });
+
+  it('fits again once in the next frame, whatever the reasons were', () => {
+    const root = document.getElementById('root') as HTMLElement;
+    const stop = watchFit(root);
+    settled.mockClear();
+    document.dispatchEvent(new Event(REFIT_EVENT));
+    root.append('x');
+    document.head.append(document.createElement('style'));
+    root.dispatchEvent(new Event(DRAW_EVENT, { bubbles: true }));
+    return Promise.resolve().then(() => {
+      expect(frames).toHaveLength(1);
+      flush();
+      expect(settled).toHaveBeenCalledTimes(1);
+      stop();
+    });
+  });
+
+  it('fits again after a new size of the box, not after the size it was left at', () => {
+    const root = document.getElementById('root') as HTMLElement;
+    const box = document.getElementById('box') as HTMLElement;
+    const stop = watchFit(root);
+    settled.mockClear();
+    for (const heard of sized) heard();
+    expect(frames).toHaveLength(0);
+    Object.defineProperty(box, 'clientHeight', { configurable: true, get: () => 300 });
+    for (const heard of sized) heard();
+    flush();
+    expect(settled).toHaveBeenCalledTimes(1);
+    stop();
+  });
+});
+
+describe('watchFit, the fonts and the stop', () => {
+  it('fits again when the fonts load, and not after it was stopped', async () => {
+    const root = document.getElementById('root') as HTMLElement;
+    const loaded: Array<() => void> = [];
+    Object.defineProperty(document, 'fonts', {
+      configurable: true,
+      value: {
+        ready: Promise.resolve(),
+        addEventListener: (_: string, run: () => void) => loaded.push(run),
+        removeEventListener: () => undefined,
+      },
+    });
+    const stop = watchFit(root);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(frames).toHaveLength(1);
+    flush();
+    for (const run of loaded) run();
+    expect(frames).toHaveLength(1);
+    stop();
+    flush();
+    settled.mockClear();
+    for (const run of loaded) run();
+    expect(frames).toHaveLength(0);
+    Reflect.deleteProperty(document, 'fonts');
+  });
+
+  it('leaves no mark on the root when stopped, and works without a ResizeObserver', () => {
+    vi.stubGlobal('ResizeObserver', undefined);
+    const root = document.getElementById('root') as HTMLElement;
+    root.dataset['skFit'] = 'scroll';
+    const stop = watchFit(root);
+    stop();
+    expect(root.dataset['skFit']).toBeUndefined();
+  });
+});

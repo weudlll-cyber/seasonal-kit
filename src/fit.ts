@@ -58,8 +58,40 @@ export interface FitOptions {
   readonly grow?: boolean;
 }
 
+// Fits in a row that a drawing's new least height may ask for.
+const MOST_DRAWN = 3;
+
 const sizeOf = (box: HTMLElement): string =>
   `${String(box.clientWidth)}x${String(box.clientHeight)}`;
+
+// What a fitted screen listens to, each with the call it makes; returns the stop.
+function listen(
+  box: HTMLElement,
+  call: { redo: () => void; drawing: () => void; resized: () => void },
+): () => void {
+  const { redo, drawing, resized } = call;
+  const live = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(resized);
+  live?.observe(box);
+  // The page's content and its style sheets.
+  const changes = new MutationObserver(redo);
+  for (const part of [document.body, document.head]) {
+    changes.observe(part, { childList: true, subtree: true, characterData: true });
+  }
+  window.visualViewport?.addEventListener('resize', resized);
+  document.addEventListener(REFIT_EVENT, redo);
+  box.addEventListener(DRAW_EVENT, drawing);
+  const fonts = document.fonts as FontFaceSet | undefined;
+  fonts?.addEventListener('loadingdone', redo);
+  void fonts?.ready.then(redo);
+  return () => {
+    live?.disconnect();
+    changes.disconnect();
+    window.visualViewport?.removeEventListener('resize', resized);
+    document.removeEventListener(REFIT_EVENT, redo);
+    box.removeEventListener(DRAW_EVENT, drawing);
+    fonts?.removeEventListener('loadingdone', redo);
+  };
+}
 
 // Fits the screen now and again on each new size of its box, a change of the page's content, the visual viewport,
 // the style sheets, the root font and the fonts. Returns the stop. `self`: the root fills a height of its own, so its
@@ -83,9 +115,19 @@ export function watchFit(root: HTMLElement, self = false, options: FitOptions = 
   const later = (): void => {
     if (alive && frame === 0) frame = requestAnimationFrame(run);
   };
+  // A drawing's new least height may answer every fit with another: only a few fits in a row come of it.
+  let drawn = 0;
+  const redo = (): void => {
+    drawn = 0;
+    later();
+  };
+  const drawing = (): void => {
+    if (drawn < MOST_DRAWN) later();
+    drawn += 1;
+  };
   // The box's own new size: not an echo of the last fitting's.
   const resized = (): void => {
-    if (sizeOf(box) !== last) later();
+    if (sizeOf(box) !== last) redo();
   };
   let started = false;
   const stopView = watchView(() => {
@@ -93,29 +135,12 @@ export function watchFit(root: HTMLElement, self = false, options: FitOptions = 
   });
   run();
   started = true;
-  const live = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(resized);
-  live?.observe(box);
-  // The page's content and its style sheets.
-  const changes = new MutationObserver(later);
-  for (const part of [document.body, document.head]) {
-    changes.observe(part, { childList: true, subtree: true, characterData: true });
-  }
-  window.visualViewport?.addEventListener('resize', resized);
-  document.addEventListener(REFIT_EVENT, later);
-  box.addEventListener(DRAW_EVENT, later);
-  const fonts = document.fonts as FontFaceSet | undefined;
-  fonts?.addEventListener('loadingdone', later);
-  void fonts?.ready.then(later);
+  const hear = listen(box, { redo, drawing, resized });
   return () => {
     alive = false;
     cancelAnimationFrame(frame);
     stopView();
-    live?.disconnect();
-    changes.disconnect();
-    window.visualViewport?.removeEventListener('resize', resized);
-    document.removeEventListener(REFIT_EVENT, later);
-    box.removeEventListener(DRAW_EVENT, later);
-    fonts?.removeEventListener('loadingdone', later);
+    hear();
     clearFit(root, box);
     releaseGrid(root);
     retractFit(root);

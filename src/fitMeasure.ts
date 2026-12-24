@@ -230,7 +230,7 @@ export function measure(root: HTMLElement, box: HTMLElement): Fitting {
   for (const part of root.querySelectorAll(`[${LEAST}]`)) part.dispatchEvent(new Event(LEAST_ASK));
   const restore = ungrow(parts, box);
   try {
-    return reading(root, box, parts);
+    return readParts(root, box, parts);
   } finally {
     restore();
   }
@@ -245,7 +245,7 @@ function heightOf(box: HTMLElement, found: Fitting): Fitting {
 }
 
 // The reading itself, of parts no layout growth stands in.
-function reading(root: HTMLElement, box: HTMLElement, parts: readonly Element[]): Fitting {
+function readParts(root: HTMLElement, box: HTMLElement, parts: readonly Element[]): Fitting {
   const b = box.getBoundingClientRect();
   const top = b.top + box.clientTop - box.scrollTop;
   const left = b.left + box.clientLeft - box.scrollLeft;

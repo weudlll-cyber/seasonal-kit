@@ -7,6 +7,18 @@ applies it.
 
 ## [Unreleased]
 
+Prototype "simple fit" (branch `proto/simple-fit`, owner decisions K250 to K255, not released).
+
+### Changed
+
+- The fit is simple: it reads the content once per scale and takes the largest scale between the floor and the ceiling (`settle`); where the content is over at the floor the lists are read at their least rows, and only if it is still over does the whole box scroll. Otherwise the lists scroll inside their boxes and the screen stays still.
+- A list that goes on shows a soft shadow at its foot (`css/scroll-box.css`, a local-background shadow), and the viewer's own row (`data-sk-own`) is `position: sticky` at its edge.
+- `leastRows` writes the part's `min-height` and nothing else.
+
+### Removed
+
+- The "More below" sign, strip, blur and pixel masks, the heading fold, the whole-rows and band rules, the pinned copy and its room, the fit's memory, follow, give-way and clip: `useScrollHint`, `useOwnPin`, `useWholeItems`, `watchMore`, `stripShown`, `stripWhenScrolling`, `watchFold`, the probe's sign and whole-rows checks (`signOverlaps`, `signJumps`, `signWords`, `wholeCount`), and the marks and variables that served them.
+
 ## [0.67.6] - 2026-12-24
 
 Owner decision of 2026-12-24 (K247, K248, K249). No new kit part (K210); games change nothing.

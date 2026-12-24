@@ -71,7 +71,9 @@ function search(probe, floor, ceiling) {
     // The guess is the answer where the parts shrink in proportion, so it bounds the search from both sides.
     if (guess <= floor)
         return floor;
-    return fitsIn(probe(guess)) ? largestFitting(probe, guess, 1) : largestFitting(probe, floor, guess);
+    return fitsIn(probe(guess))
+        ? largestFitting(probe, guess, 1)
+        : largestFitting(probe, floor, guess);
 }
 // One fitting: the largest scale between the floor and the ceiling at which the content fits. A floor and a
 // ceiling of 1 mean a screen that never changes: nothing is measured for it.

@@ -1,0 +1,148 @@
+// @vitest-environment jsdom
+/**
+ * @file   src/fitSettle.test.ts
+ * @brief  One fitting of a screen: the scale, the floor, and who scrolls when it does not fit (prototype "simple fit").
+ *
+ * Responsibility: `settle` finds the largest scale in [floor, ceiling] at which a modelled content fits, the same
+ *                 answer however it is reached; reads the lists whole first and at their least rows only at the floor;
+ *                 marks `fit` where the lists can scroll inside, `scroll` where even the least rows are over; leaves a
+ *                 screen with floor and ceiling 1 alone. `nextScale` is the proportional guess. The measurement is a
+ *                 model (jsdom lays nothing out): used = fixed + parts * scale, a list as high as its rows or its least.
+ * Depends on:     vitest, jsdom
+ * Source:         new in the kit.
+ */
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import type { Fitting } from './fitMeasure.js';
+
+const model = { fixed: 0, parts: 0, whole: 0, least: 0, room: 100 };
+
+vi.mock('./fitMeasure.js', async (original) => ({
+  ...(await original<typeof import('./fitMeasure.js')>()),
+  measure: (root: HTMLElement): Fitting => {
+    const scale = Number(root.dataset['skFitScale']);
+    const list = root.dataset['skReading'] === 'least' ? model.least : model.whole;
+    return { used: model.fixed + (model.parts + list) * scale, room: model.room };
+  },
+}));
+
+const { nextScale, settle } = await import('./fitSettle.js');
+
+afterEach(() => {
+  document.body.innerHTML = '';
+});
+
+function screen(): { root: HTMLElement; box: HTMLElement } {
+  document.body.innerHTML = '<div id="box"><div id="root"></div></div>';
+  return {
+    root: document.getElementById('root') as HTMLElement,
+    box: document.getElementById('box') as HTMLElement,
+  };
+}
+
+const content = (parts: number, whole = 0, least = 0, room = 100): void =>
+  void Object.assign(model, { fixed: 0, parts, whole, least, room });
+
+describe('nextScale', () => {
+  it('keeps the scale where the content fits or nothing was read', () => {
+    expect(nextScale(1, 80, 100, 0.6)).toBe(1);
+    expect(nextScale(1, 0, 100, 0.6)).toBe(1);
+    expect(nextScale(1, 120, 0, 0.6)).toBe(1);
+  });
+
+  it('takes the share of the room the content used, never under the floor', () => {
+    expect(nextScale(1, 125, 100, 0.6)).toBe(0.8);
+    expect(nextScale(1, 400, 100, 0.6)).toBe(0.6);
+  });
+});
+
+describe('settle', () => {
+  it('stays at 1 where the content fits and the ceiling is 1', () => {
+    const { root, box } = screen();
+    content(80);
+    expect(settle(root, box, 0.6, 1)).toBe(1);
+    expect(root.style.getPropertyValue('--fit')).toBe('1');
+    expect(root.dataset['skFit']).toBe('fit');
+  });
+
+  it('grows up to the ceiling where there is room, and no further', () => {
+    const { root, box } = screen();
+    content(50);
+    expect(settle(root, box, 0.6, 1.5)).toBe(1.5);
+    content(80);
+    const grown = settle(root, box, 0.6, 1.5);
+    expect(grown).toBeGreaterThan(1.2);
+    expect(grown).toBeLessThan(1.3);
+  });
+
+  it('shrinks to the largest scale that fits, between the floor and 1', () => {
+    const { root, box } = screen();
+    content(125);
+    const shrunk = settle(root, box, 0.6, 1);
+    // 125 * 0.8 = 100 does not leave the rounding px: the next step down.
+    expect(shrunk).toBeGreaterThan(0.77);
+    expect(shrunk).toBeLessThanOrEqual(0.8);
+    expect(root.hasAttribute('data-sk-fit-floor')).toBe(false);
+  });
+
+  it('refines the guess where the parts do not shrink in proportion', () => {
+    const { root, box } = screen();
+    // The model shrinks with scale, but a fixed part makes the guess (of 1) too low.
+    Object.assign(model, { fixed: 60, parts: 100, whole: 0, least: 0, room: 100 });
+    const scale = settle(root, box, 0.2, 1);
+    expect(scale).toBeGreaterThan(0.25);
+    expect(scale).toBeLessThan(0.4);
+  });
+
+  it('takes the floor where nothing larger fits, and lets the lists scroll inside', () => {
+    const { root, box } = screen();
+    content(40, 400, 30);
+    expect(settle(root, box, 0.6, 1)).toBe(0.6);
+    expect(root.hasAttribute('data-sk-fit-floor')).toBe(true);
+    expect(root.dataset['skFit']).toBe('fit');
+    expect(box.classList.contains('sk-scroll-box')).toBe(false);
+    expect(root.hasAttribute('data-sk-reading')).toBe(false);
+  });
+});
+
+describe('settle, who scrolls', () => {
+  it('scrolls the screen as a whole only where even the least rows are over', () => {
+    const { root, box } = screen();
+    content(200, 400, 30);
+    expect(settle(root, box, 0.6, 1)).toBe(0.6);
+    expect(root.dataset['skFit']).toBe('scroll');
+    expect(box.dataset['skFit']).toBe('scroll');
+    expect(box.classList.contains('sk-scroll-box')).toBe(true);
+    // A new fitting that fits takes every mark off again.
+    content(40);
+    settle(root, box, 0.6, 1);
+    expect(box.classList.contains('sk-scroll-box')).toBe(false);
+    expect(box.dataset['skFit']).toBeUndefined();
+  });
+});
+
+describe('settle, what stays the same', () => {
+  it('is the same answer however the content got here', () => {
+    const { root, box } = screen();
+    content(300, 0, 0);
+    const first = settle(root, box, 0.6, 1.5);
+    content(10);
+    settle(root, box, 0.6, 1.5);
+    content(300, 0, 0);
+    expect(settle(root, box, 0.6, 1.5)).toBe(first);
+  });
+
+  it('measures nothing for a screen that never changes', () => {
+    const { root, box } = screen();
+    content(500);
+    expect(settle(root, box, 1, 1)).toBe(1);
+    expect(root.dataset['skFit']).toBe('fit');
+  });
+
+  it('takes the floor at once where the floor is 1 or the first guess is under it', () => {
+    const { root, box } = screen();
+    content(500);
+    expect(settle(root, box, 1, 1.5)).toBe(1);
+    expect(settle(root, box, 0.9, 1)).toBe(0.9);
+  });
+});

@@ -24,6 +24,8 @@
   /* The foot shadow: how high it is, and the colour of the ground the cover repaints it with. */
   --sk-list-shadow-height: 14px;
   --sk-list-ground: var(--sk-color-background);
+  /* Dark in both themes: a shadow is no glow, whatever the text colour is. */
+  --sk-list-shadow-ink: rgb(18 22 28 / 32%);
 }
 
 :where(.sk-scroll-box) {
@@ -35,21 +37,24 @@
 /* The foot shadow. Three layers, topmost first: the cover (local: it scrolls with the content and lies at its end,
    so it hides the shadow only when the end is in sight), then the shadow itself (scroll: fixed to the box's foot).
    The cover is as high as the shadow and as the page's ground; a box on a ground of another colour sets
-   `--sk-list-ground` to it. */
+   `--sk-list-ground` to it, and a box on no flat ground (a picture, a translucent veil) has no cover that
+   fits: it sets `--sk-list-shadow-height: 0px`, which draws neither layer. */
 :where(.sk-scroll-box) {
   background-image:
     linear-gradient(var(--sk-list-ground), var(--sk-list-ground)),
-    radial-gradient(
-      farthest-side at 50% 100%,
-      color-mix(in srgb, var(--sk-color-text) 32%, transparent),
-      transparent
-    );
+    radial-gradient(farthest-side at 50% 100%, var(--sk-list-shadow-ink), transparent);
   background-position: bottom, bottom;
   background-size:
     100% var(--sk-list-shadow-height),
     100% var(--sk-list-shadow-height);
   background-repeat: no-repeat;
   background-attachment: local, scroll;
+}
+
+/* A box the fit turns into the screen's own scroller (the whole screen over at its floor, or the docked main column)
+   is no list: no shadow at its foot. */
+:where(.sk-docked-main, [data-sk-fit='scroll']) {
+  --sk-list-shadow-height: 0px;
 }
 
 /* The viewer's own row: held at the box's edge, whichever side it has been scrolled out of, with an opaque ground

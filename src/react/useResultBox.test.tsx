@@ -242,23 +242,6 @@ describe('useResultBox, what else is in the box (v0.64.0)', () => {
     expect(value()).toBe('451px');
   });
 
-  it('leaves room for "More below" where something follows the part, shown or not', () => {
-    render(
-      <div className="sk-scroll-box" data-scrolls="" data-height="500" data-top="0">
-        <Part />
-        <p data-top="600" data-tall="30">
-          more
-        </p>
-      </div>,
-    );
-    expect(value()).toBe('438px');
-    // The sign comes (an overlay, no border): the box keeps its inside, the answer is the same.
-    const box = document.querySelector<HTMLElement>('.sk-scroll-box');
-    if (box !== null) box.dataset['skScrolls'] = 'true';
-    sizes.fire();
-    expect(value()).toBe('438px');
-  });
-
   it.each([
     ['lies over the box', { 'data-position': 'absolute', 'data-top': '600', 'data-tall': '30' }],
     ['stands beside the part', { 'data-top': '40', 'data-tall': '30' }],

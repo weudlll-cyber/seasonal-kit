@@ -190,7 +190,7 @@ export function measure(root, box) {
         part.dispatchEvent(new Event(LEAST_ASK));
     const restore = ungrow(parts, box);
     try {
-        return reading(root, box, parts);
+        return readParts(root, box, parts);
     }
     finally {
         restore();
@@ -204,7 +204,7 @@ function heightOf(box, found) {
     return edge && heightFollowsContent(box) ? { used, room: 0, free: true } : found;
 }
 // The reading itself, of parts no layout growth stands in.
-function reading(root, box, parts) {
+function readParts(root, box, parts) {
     const b = box.getBoundingClientRect();
     const top = b.top + box.clientTop - box.scrollTop;
     const left = b.left + box.clientLeft - box.scrollLeft;

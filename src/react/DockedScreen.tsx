@@ -24,6 +24,8 @@
  *                 from a hidden element (since v0.39.0): axe `region` counts an `aria-label` as
  *                 content of the box itself, outside every landmark, but looks inside a box named
  *                 this way and finds the game's own `main`.
+ *                 The content's box and an overlay layer (`sk-docked-layer`, ./dockedLayer) stand in one positioned
+ *                 wrapper (`sk-docked-content`), the layer over the box and nothing measured (K262).
  * Source:         seasonal-mini-games apps/web/src/match/DockedMatch.tsx and docked.css at 866df03
  *                 (`useVisibleHeight` set the app's #root height; here a custom property the
  *                 game's root reads).
@@ -39,12 +41,15 @@ import {
 } from 'react';
 
 import { ChatDock, type ChatDockProps } from './ChatDock.js';
+import { DOCKED_LAYER } from './dockedLayer.js';
 import { useDockView } from './dockSight.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
 import { watchFold } from '../foldHeadings.js';
 import { watchMore } from '../scrollMore.js';
 
 const VISIBLE = '--sk-visible-height';
+// The content's box, inside the one wrapper it shares with the overlay layer.
+const CONTENT_BOX = ':scope > .sk-docked-content > .sk-docked-main';
 
 // On a phone, the visible viewport's height on <html>: when the on-screen keyboard takes part
 // of it, the game's root shrinks with it.
@@ -110,7 +115,7 @@ function needOf(box: Element, dock: Element): number {
   const mine = getComputedStyle(box);
   const outer = mine.boxSizing === 'border-box' ? edges(mine) : 0;
   const high = Math.max(dock.getBoundingClientRect().height, dock.scrollHeight);
-  const kept = keptOf(box.querySelector(':scope > .sk-docked-main'));
+  const kept = keptOf(box.querySelector(CONTENT_BOX));
   const least = high - slackOf(dock);
   return Math.ceil(least + Math.max(0, Math.min(margins + kept + outer, seenHeight() - least)));
 }
@@ -147,7 +152,7 @@ function useDockNeed(screen: RefObject<HTMLDivElement | null>, withChat: boolean
     // dock's row; a part that comes later is taken up when it comes.
     const watchParts = (): void => {
       const parts = dock.querySelectorAll(':scope > *, :scope > .sk-chat-dock-row > *');
-      for (const part of [dock, box.querySelector(':scope > .sk-docked-main'), ...parts]) {
+      for (const part of [dock, box.querySelector(CONTENT_BOX), ...parts]) {
         if (part !== null) watch.observe(part);
       }
     };
@@ -204,8 +209,18 @@ export function DockedScreen(p: DockedScreenProps): ReactElement {
       {/* When it scrolls the keyboard must reach it (axe scrollable-region-focusable): the
             hook gives it the stop then; a name needs a role, and a group is no landmark around
             the game's own `main` (axe landmark-main-is-top-level, since v0.36.0). */}
-      <div ref={main} className="sk-docked-main sk-scroll-box" role="group" aria-labelledby={name}>
-        {p.children}
+      <div className="sk-docked-content">
+        <div
+          ref={main}
+          className="sk-docked-main sk-scroll-box"
+          role="group"
+          aria-labelledby={name}
+        >
+          {p.children}
+        </div>
+        {/* The layer over the content, in the same place by CSS alone (K262): a part that lies
+            over the play area (the help) is portalled into it; the dock stays outside. Empty, it is nothing. */}
+        <div className={DOCKED_LAYER} />
       </div>
       {/* Hidden: a name's source may be, and nothing of it is read or drawn on its own. */}
       <span id={name} hidden>

@@ -5,22 +5,24 @@
  * Responsibility: `HelpPanel` draws the project's `HelpContent` (./helpContent) in one look: the title, a
  *                 Close button, and the sections in the kit's order with the kit's headings, each short
  *                 paragraphs and/or one list as plain text. It is a layer over the docked screen's play
- *                 area (./usePlayAreaBox): the game keeps running underneath and the chat strip, the call
- *                 and the bar stay in sight and usable beside it; on a phone it is the whole area above
- *                 the chat bar. It is not modal (`aria-modal` is false). The focus moves to Close when it
+ *                 area, portalled into the docked screen's overlay layer (./dockedLayer), which has the
+ *                 content's place by CSS alone, nothing measured: the game keeps running underneath and
+ *                 the chat strip, the call and the bar stay in sight and usable beside it; on a phone it is
+ *                 the whole area above the chat bar. With no docked screen it is `position: fixed` over the
+ *                 window, in the page's body. It is not modal (`aria-modal` is false). The focus moves to Close when it
  *                 opens; its body scrolls inside it (./ScrollBox, a Tab stop while it scrolls, with the
  *                 kit's "More below"). Closing is the caller's (`onClose`): ./HelpButton, which also gives
  *                 Escape and the focus back to the button. Minimum space: the whole play area.
- * Depends on:     react, react-dom, ./ScrollBox, ./helpContent, ./useScrollTabStop, ./usePlayAreaBox
+ * Depends on:     react, react-dom, ./ScrollBox, ./helpContent, ./useScrollTabStop, ./dockedLayer
  * Source:         new in the kit (K262); the content of seasonal-mini-games apps/web/src/lobby/Lobby.tsx
  *                 ("how to play") at origin/master is what it replaces.
  */
-import { useEffect, useId, useRef, type ReactElement } from 'react';
+import { useEffect, useId, useRef, useState, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 
+import { dockedLayer } from './dockedLayer.js';
 import { HELP_SECTIONS, type HelpContent, type HelpSection } from './helpContent.js';
 import { ScrollBox } from './ScrollBox.js';
-import { usePlayAreaBox } from './usePlayAreaBox.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
 
 export interface HelpPanelProps {
@@ -53,16 +55,15 @@ function Section(p: { readonly heading: string; readonly section: HelpSection })
 
 export function HelpPanel(p: HelpPanelProps): ReactElement {
   const titleId = useId();
-  const layer = useRef<HTMLDivElement>(null);
+  // Where it opens: the docked screen's layer, else the body. The screen is mounted before a button opens it.
+  const [host] = useState(() => dockedLayer() ?? document.body);
   const close = useRef<HTMLButtonElement>(null);
   const stop = useScrollTabStop(undefined, 'Help text');
-  usePlayAreaBox(layer);
   useEffect(() => {
     close.current?.focus();
   }, []);
   return createPortal(
     <div
-      ref={layer}
       id={p.id}
       className="sk-help-panel"
       role="dialog"
@@ -87,6 +88,6 @@ export function HelpPanel(p: HelpPanelProps): ReactElement {
         })}
       </ScrollBox>
     </div>,
-    document.body,
+    host,
   );
 }

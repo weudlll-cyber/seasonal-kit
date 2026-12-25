@@ -5,7 +5,9 @@
  * Responsibility: every selector starts at an `sk-` class (no bare element is styled), no colour is
  *                 written out (light and dark come from the tokens), every custom property read is the
  *                 kit's, no `!important` (HANDBOOK "Building blocks" step 2), no text size under the
- *                 floor of 14 px, and components.css takes the file in.
+ *                 floor of 14 px, and components.css takes the file in. The help panel's place is CSS only: it
+ *                 fills the docked screen's overlay layer (css/dock.css) or, with none, the window; no
+ *                 custom property carries a measured size.
  * Depends on:     vitest, node:fs
  * Source:         new in the kit (K262).
  */
@@ -44,6 +46,15 @@ describe('css/blocks.css', () => {
     for (const size of css.matchAll(/font-size:\s*([^;]+);/g)) {
       expect(size[1], 'a text size').toMatch(/var\(--sk-(floor-text|font-size-[a-z]+)\)/);
     }
+  });
+
+  it('places the help panel by CSS alone: it fills its layer, or the window with none', () => {
+    const body = (selector: string): string =>
+      rules.find((r) => r.selectors.includes(selector))?.body ?? '';
+    expect(body('.sk-help-panel')).toMatch(/position:\s*fixed;[\s\S]*inset:\s*0;/);
+    expect(body('.sk-docked-layer > .sk-help-panel')).toMatch(/position:\s*absolute;/);
+    expect(css).not.toMatch(/--sk-help-(top|left|width|height)/);
+    expect(css).not.toContain('data-sk-over');
   });
 
   it('is taken in by components.css', () => {

@@ -79,7 +79,7 @@ stop point is a defect of the rule. A game states it for each of its own parts; 
 | Banner (`Banner`, K262)                                          | with its place              | the full width of its place and 44 px high; the sentence wraps before the buttons                                      |
 | Load state (`LoadState`, K262)                                   | wraps                       | one line; 44 px high with its retry button                                                                             |
 | Help button (`HelpButton`, K262)                                 | fixed                       | 44 x 44 px, in one place: the header's controls before the theme toggle, the game bar's last button                    |
-| Help panel (`HelpPanel`, K262)                                   | follows the play area       | at least the docked screen's play area (the whole screen above the strip on a phone); its body scrolls inside          |
+| Help panel (`HelpPanel`, K262)                                   | fills the overlay layer     | at least the docked screen's play area (the whole screen above the strip on a phone); its body scrolls inside          |
 
 The figure's size is the game's own number, so the game states its stop.
 
@@ -907,13 +907,20 @@ Owner decision of 2026-12-25. Every game explains itself in one place, in one lo
 - **For:** the "?" button (44 px, accessible name "Help") that `AppHeader` and `GameBar` take through
   one `help` prop and show in one fixed place: the header's controls just before the theme toggle (outside
   the folded menu), the game bar's last button. Pressed, it opens `HelpPanel`: a layer over the docked
-  screen's play area (`.sk-docked-main`), with the title, a Close button and the sections. The game keeps
+  screen's play area, with the title, a Close button and the sections. The game keeps
   running underneath, the docked chat strip and the call stay in sight and usable, and the panel's body
   scrolls inside it (with the kit's "More below"). It is not modal. The focus moves to Close when it opens;
   Close, the "?" button and Escape from inside it close it and give the focus back to the button. There is
   no route change, no new page and no data lost: nothing under it is unmounted. On a phone (the kit's phone
   view) the play area is the whole screen above the chat bar, and the panel fills it. A page with no docked
-  screen gets the panel over the whole window.
+  screen gets the panel over the whole window (`position: fixed`).
+- **The overlay layer (a general slot):** `DockedScreen` renders the content's box and one empty layer
+  (`.sk-docked-layer`) in one positioned wrapper (`.sk-docked-content`); the layer has the box's place by
+  CSS alone (`inset: 0`), takes no click itself (`pointer-events: none`; what it holds takes its own) and lies
+  over the content under the chat sheet. `HelpPanel` is portalled into it (`dockedLayer()`, `src/react/dockedLayer.ts`)
+  and fills it; nothing is measured and no script writes a size. The chat strip, the call slot and the bar are
+  the dock's, outside the wrapper, so no overlay in the layer covers them. The layer is the slot for any
+  later part that lies over the play area: portal it there and fill it, never measure the content's box.
 - **The project gives:** one `HelpContent`, in English: `about` ("What it is about"), `round` ("How a
   round goes"), `points` ("Points and winning"), `controls` ("Controls") (all four required), `seasons`
   ("Seasons") and `questions` ("Questions") (optional), and an optional `title` (default "Help"). A section

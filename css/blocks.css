@@ -163,27 +163,24 @@
   display: contents;
 }
 
-/* The panel is a layer over the docked screen's play area: its place is the area's, written by
-   ../src/react/usePlayAreaBox as the four properties (document coordinates, so it stays with the page). Under
-   the chat sheet (40) and over the game and the header's menu (the sheet and the strip lie outside it). With
-   no docked screen it fills the window. Opaque, so the game under it is neither read nor pressed by mistake. */
+/* The panel has the place of the docked screen's play area because it lies in that screen's overlay layer
+   (./dock.css `.sk-docked-layer`, portalled by ../src/react/HelpPanel), which has the content's box: it fills the
+   layer, nothing measured. With no docked screen it is in the body and fills the window. Opaque, so the game under
+   it is neither read nor pressed by mistake; the chat sheet (40) is over it, the strip and the call lie outside. */
 .sk-help-panel {
-  position: absolute;
+  position: fixed;
+  inset: 0;
   z-index: 20;
-  top: var(--sk-help-top, 0);
-  left: var(--sk-help-left, 0);
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  width: var(--sk-help-width, 100%);
-  height: var(--sk-help-height, 100%);
   border: 1px solid var(--sk-color-border);
   background: var(--sk-color-surface);
   color: var(--sk-color-text);
 }
 
-.sk-help-panel:not([data-sk-over]) {
-  position: fixed;
+.sk-docked-layer > .sk-help-panel {
+  position: absolute;
 }
 
 .sk-help-head {

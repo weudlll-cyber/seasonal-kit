@@ -22,6 +22,8 @@
  *                 Since v0.64.0 the content's box is the one scrolling box above the chat in both
  *                 layouts: content taller than it scrolls there, never past it or behind the dock,
  *                 and it says so with the kit's "More below" (./scroll-box.css).
+ *                 The content's box shares one positioned wrapper (`.sk-docked-content`) with the overlay layer
+ *                 (`.sk-docked-layer`, K262), the layer in the box's place by CSS alone, for what lies over it.
  * Source:         seasonal-mini-games apps/web/src/match/chatDock.css and docked.css at 866df03
  *                 (the 190 px strip, 150 px then in a low window, the bar, the sheet; the 760 px
  *                 query without its 900 px width, which `data-sk-view` carries here)
@@ -63,6 +65,29 @@
   flex-direction: column;
   position: relative;
   overflow-y: auto;
+}
+
+/* The content's box and the overlay layer over it in one positioned wrapper (K262): the wrapper takes the box's
+   place in the screen, the box fills it, and the layer has the same place by `inset: 0`, so a part that lies over
+   the play area (the help) is exactly as large as it and never measures it. The dock lies outside both. The
+   layer takes no click of its own, only what it holds does; it is nothing while empty. */
+.sk-docked-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.sk-docked-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.sk-docked-layer > * {
+  pointer-events: auto;
 }
 
 /* The content is a Tab stop (it may scroll); its ring is inside, where nothing clips it. */

@@ -36,7 +36,7 @@ function blockLeast(name: string): { height: number; width: number; fills: strin
 }
 
 // What of the place a block stands in it must fill, in px: the parent's content width for a row, the
-// whole padding box of its positioning parent for a layer over the play area.
+// whole play area for a layer over it (the docked screen's content box, else the window).
 function fillShort(el: Element, fills: string, box: DOMRect): string {
   if (fills === 'width') {
     const parent = el.parentElement;
@@ -49,7 +49,7 @@ function fillShort(el: Element, fills: string, box: DOMRect): string {
     return box.width < room - 1 ? ` (the row is ${String(Math.round(room))} wide)` : '';
   }
   if (fills === 'both') {
-    // A layer over the docked screen's play area (../react/usePlayAreaBox), else over the window.
+    // A layer over the docked screen's play area (`.sk-docked-layer`, ../react/dockedLayer), else over the window.
     const area = document.querySelector('.sk-docked-main')?.getBoundingClientRect();
     const place = {
       width: area?.width ?? document.documentElement.clientWidth,

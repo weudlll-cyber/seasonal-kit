@@ -8,15 +8,17 @@
  *                 "Help", opens the panel with the title and the sections in the kit's order and headings
  *                 (plain text only), moves the focus into it, closes with Close, the button and Escape and
  *                 gives the focus back; the game under it stays mounted with what was typed; the panel
- *                 takes the play area's place; the header and the bar show the button in their fixed
+ *                 opens in the docked screen's overlay layer (the content's place by CSS, nothing measured), the strip and the call outside it, and in the body with no docked screen; the header and the bar show the button in their fixed
  *                 place from the one `help` prop and not without it.
  * Depends on:     vitest, jsdom, @testing-library/react
  * Source:         new in the kit (K262).
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AppHeader } from './AppHeader.js';
+import { DockedScreen } from './DockedScreen.js';
 import { GameBar } from './GameBar.js';
 import { HelpButton } from './HelpButton.js';
 import { checkHelp, HELP_SECTIONS, type HelpContent } from './helpContent.js';
@@ -167,43 +169,83 @@ describe('the help panel’s focus and place', () => {
   });
 });
 
-describe('the help panel’s place', () => {
-  it('takes the place of the docked screen’s play area and gives it up on close', () => {
-    document.body.insertAdjacentHTML('beforeend', '<div class="sk-docked-main"></div>');
-    const area = document.querySelector('.sk-docked-main') as HTMLElement;
-    area.getBoundingClientRect = () => ({ top: 60, left: 8, width: 700, height: 400 }) as DOMRect;
+// A game's page: the bar's button in the header, the docked screen with its strip and a call below.
+function Docked(): ReactElement {
+  return (
+    <div>
+      <HelpButton content={HELP} />
+      <DockedScreen chat={<p>Room</p>} bar="line" callId={7}>
+        <input aria-label="Guess" />
+      </DockedScreen>
+    </div>
+  );
+}
+
+describe('the help panel’s place in a docked screen', () => {
+  it('opens in the docked screen’s overlay layer, in the content box’s wrapper, and sets no size', () => {
+    render(<Docked />);
+    fireEvent.click(helpButton());
+    const panel = screen.getByRole('dialog');
+    const layer = panel.parentElement as HTMLElement;
+    expect(layer.className).toBe('sk-docked-layer');
+    const wrapper = layer.parentElement as HTMLElement;
+    expect(wrapper.className).toBe('sk-docked-content');
+    // The wrapper holds the content's box and the layer, the box first.
+    expect([...wrapper.children].map((c) => c.className)).toEqual([
+      'sk-docked-main sk-scroll-box',
+      'sk-docked-layer',
+    ]);
+    // Nothing is measured: no style of the panel's own, no mark.
+    expect(panel.hasAttribute('style')).toBe(false);
+    expect(panel.parentElement).not.toBe(document.body);
+  });
+
+  it('leaves the chat strip and the call slot outside the panel and its wrapper', () => {
+    render(<Docked />);
+    fireEvent.click(helpButton());
+    const panel = screen.getByRole('dialog');
+    const wrapper = document.querySelector('.sk-docked-content') as HTMLElement;
+    const dock = document.querySelector('.sk-chat-dock') as HTMLElement;
+    const call = screen.getByTestId('call-slot');
+    for (const part of [dock, call]) {
+      expect(panel.contains(part)).toBe(false);
+      expect(wrapper.contains(part)).toBe(false);
+      expect(dock.contains(part) || part === dock).toBe(true);
+    }
+    expect(screen.getByText('Room')).toBeTruthy();
+  });
+
+  it('keeps the game under the panel mounted, and takes the panel out of the layer on close', () => {
+    render(<Docked />);
+    const field = screen.getByLabelText<HTMLInputElement>('Guess');
+    fireEvent.change(field, { target: { value: '7' } });
+    fireEvent.click(helpButton());
+    expect(screen.getByLabelText<HTMLInputElement>('Guess')).toBe(field);
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(document.querySelector('.sk-docked-layer')?.childElementCount).toBe(0);
+    expect(field.value).toBe('7');
+  });
+});
+
+describe('the help panel’s place elsewhere', () => {
+  it('opens in the body where no docked screen is on the page, again with no size of its own', () => {
     render(<Page />);
     fireEvent.click(helpButton());
     const panel = screen.getByRole('dialog');
-    expect(panel.hasAttribute('data-sk-over')).toBe(true);
-    expect(panel.style.getPropertyValue('--sk-help-top')).toBe('60px');
-    expect(panel.style.getPropertyValue('--sk-help-width')).toBe('700px');
-    expect(panel.style.getPropertyValue('--sk-help-height')).toBe('400px');
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-    area.remove();
+    expect(document.querySelector('.sk-docked-layer')).toBeNull();
+    expect(panel.parentElement).toBe(document.body);
+    expect(panel.hasAttribute('style')).toBe(false);
   });
 
-  it('measures from the body’s own corner where the body is positioned', () => {
-    document.body.style.position = 'relative';
-    document.body.insertAdjacentHTML('beforeend', '<div class="sk-docked-main"></div>');
-    const area = document.querySelector('.sk-docked-main') as HTMLElement;
-    area.getBoundingClientRect = () => ({ top: 100, left: 30, width: 500, height: 300 }) as DOMRect;
-    document.body.getBoundingClientRect = () => ({ top: 40, left: 10 }) as DOMRect;
-    render(<Page />);
+  it('opens in the layer of a docked screen without a chat as well', () => {
+    render(
+      <div>
+        <HelpButton content={HELP} />
+        <DockedScreen withoutChat>result</DockedScreen>
+      </div>,
+    );
     fireEvent.click(helpButton());
-    const panel = screen.getByRole('dialog');
-    expect(panel.style.getPropertyValue('--sk-help-top')).toBe('60px');
-    expect(panel.style.getPropertyValue('--sk-help-left')).toBe('20px');
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-    area.remove();
-    document.body.style.position = '';
-    Reflect.deleteProperty(document.body, 'getBoundingClientRect');
-  });
-
-  it('has no place of its own where no docked screen is on the page', () => {
-    render(<Page />);
-    fireEvent.click(helpButton());
-    expect(screen.getByRole('dialog').hasAttribute('data-sk-over')).toBe(false);
+    expect(screen.getByRole('dialog').parentElement?.className).toBe('sk-docked-layer');
   });
 });
 

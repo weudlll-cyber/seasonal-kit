@@ -57,6 +57,15 @@ describe('css/blocks.css', () => {
     expect(css).not.toContain('data-sk-over');
   });
 
+  it('stretches no confirmation button: one width for the plain and the typed form, on every size', () => {
+    const grown = rules
+      .filter((r) => r.selectors.some((s) => /sk-confirm/.test(s) && /\.sk-btn|button/.test(s)))
+      .filter((r) =>
+        /flex(-grow)?:\s*[1-9]|width:\s*100%|justify-content:\s*(stretch|space-)/.test(r.body),
+      );
+    expect(grown.map((r) => r.selectors)).toEqual([]);
+  });
+
   it('is taken in by components.css', () => {
     expect(read('../css/components.css')).toContain("@import './blocks.css';");
   });

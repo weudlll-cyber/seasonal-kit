@@ -862,7 +862,8 @@ sentences are the project's.
   `useConfirm` asks one question at a time; a second `ask` replaces the first. Put `element` right
   beside the control: it is not a layer.
 - **Minimum space:** the question line and two 44 px buttons; on a phone the buttons stand under the
-  question, one half each.
+  question at their own width (two 44 px buttons wrap under it where the row is too narrow), the same with or
+  without the typed field.
 
 ### Messages: `FieldMessage`, `ActionMessage`, `Banner` (K262)
 

@@ -44,7 +44,9 @@
 
 /* The confirmation in the page (./Confirm): the question and its two buttons in the place of the button
    that was pressed, side by side where there is room and wrapping under the question where there is not.
-   On a phone (the kit's phone view, ../src/viewMarks.ts) they always stand under it, one per half. */
+   On a phone (the kit's phone view, ../src/viewMarks.ts) they always stand under it. The buttons keep their own
+   width everywhere, typed field or none: no rule stretches them to the form's width, which would differ with
+   what else the form holds (a field takes the whole row, a plain question only its own text). */
 .sk-confirm {
   display: flex;
   flex-wrap: wrap;
@@ -78,10 +80,6 @@
 
 :where(html[data-sk-view='phone']) .sk-confirm {
   display: grid;
-}
-
-:where(html[data-sk-view='phone']) .sk-confirm-buttons > .sk-btn {
-  flex: 1 1 0;
 }
 
 /* The page-wide banner (./Banner): as wide as its place, one wrapping row of the sentence, its button and

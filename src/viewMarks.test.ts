@@ -179,25 +179,25 @@ describe('what the listeners hear', () => {
     document.documentElement.removeAttribute('style');
   });
 
-  it('is a change of the view or of a mark, not every resize; a late listener hears at once', () => {
+  it('is every resize, told whether the view or a mark changed by it; a late listener hears at once', () => {
     vi.stubGlobal('innerWidth', 1280);
     vi.stubGlobal('innerHeight', 720);
     const first = vi.fn();
     const stop = watchView(first);
-    expect(first).toHaveBeenCalledTimes(1);
-    // A resize that changes neither the view nor a mark (a scroll bar came): nobody hears of it.
+    expect(first).toHaveBeenLastCalledWith('desktop', true);
+    // A resize that changes neither the view nor a mark (a scroll bar came): heard, as no change.
     vi.stubGlobal('innerWidth', 1270);
     window.dispatchEvent(new Event('resize'));
-    expect(first).toHaveBeenCalledTimes(1);
+    expect(first).toHaveBeenCalledTimes(2);
+    expect(first).toHaveBeenLastCalledWith('desktop', false);
     // A mark flips: the height falls under the low strip's step.
     vi.stubGlobal('innerHeight', 500);
     window.dispatchEvent(new Event('resize'));
-    expect(first).toHaveBeenCalledTimes(2);
-    // A listener that comes later hears the view once, and the first is not told again.
+    expect(first).toHaveBeenLastCalledWith('desktop', true);
+    // A listener that comes later hears the view at once.
     const late = vi.fn();
     const stopLate = watchView(late);
-    expect(late).toHaveBeenCalledWith('desktop');
-    expect(first).toHaveBeenCalledTimes(2);
+    expect(late).toHaveBeenCalledWith('desktop', false);
     stopLate();
     stop();
   });

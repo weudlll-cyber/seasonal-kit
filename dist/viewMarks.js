@@ -55,8 +55,7 @@ function unmark() {
         root.removeAttribute(name);
 }
 const listeners = new Set();
-// The reading the listeners last heard, as one string: a resize that changes neither the view nor a mark (a scroll bar
-// that came or went) is no news, and a fitted screen is not fitted again for it.
+// The reading the listeners last heard, as one string.
 let heard = '';
 const keyOf = (reading) => reading.view +
     Object.values(reading.marks)
@@ -66,11 +65,10 @@ function update() {
     const reading = readNow();
     mark(reading);
     const key = keyOf(reading);
-    if (key === heard)
-        return;
+    const changed = key !== heard;
     heard = key;
     for (const listener of listeners)
-        listener(reading.view);
+        listener(reading.view, changed);
 }
 // A box 1 rem wide that takes no room and shows nothing: a ResizeObserver on it hears the root
 // font size change by a browser's font setting, which fires neither a resize nor `sk-root-font`
@@ -110,11 +108,7 @@ export function watchView(listener = () => undefined) {
         stopRootFont = watchRootFont();
     }
     listeners.add(listener);
-    const before = heard;
     update();
-    // A listener that comes late hears the view at once, even where nothing changed.
-    if (heard === before)
-        listener(readNow().view);
     return () => {
         listeners.delete(listener);
         if (listeners.size > 0)

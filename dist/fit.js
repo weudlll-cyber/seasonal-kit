@@ -119,8 +119,9 @@ export function watchFit(root, self = false, options = {}) {
     // Where the box is scrolled is noted from the first fitting on (./fitScroll).
     const untrack = trackScroll(box);
     let started = false;
-    const stopView = watchView(() => {
-        if (started)
+    // Only a change of the view or of a mark fits again: a resize that brings a scroll bar is no news (./viewMarks).
+    const stopView = watchView((_view, changed) => {
+        if (started && changed)
             later();
     });
     run();

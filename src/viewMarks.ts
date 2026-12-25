@@ -98,11 +98,13 @@ function unmark(): void {
   for (const name of Object.keys(readNow().marks)) root.removeAttribute(name);
 }
 
-type Listener = (view: DockView) => void;
+// A listener hears every resize with the view and whether the view or a mark changed by it. A resize that changes
+// neither (a scroll bar that came or went) is no news to a fitted screen, which is not fitted again for it; the header
+// and the chat sheet decide again at every new width (./react/useHeaderFold, ./sheetLeast).
+type Listener = (view: DockView, changed: boolean) => void;
 const listeners = new Set<Listener>();
 
-// The reading the listeners last heard, as one string: a resize that changes neither the view nor a mark (a scroll bar
-// that came or went) is no news, and a fitted screen is not fitted again for it.
+// The reading the listeners last heard, as one string.
 let heard = '';
 const keyOf = (reading: ViewReading): string =>
   reading.view +
@@ -114,9 +116,9 @@ function update(): void {
   const reading = readNow();
   mark(reading);
   const key = keyOf(reading);
-  if (key === heard) return;
+  const changed = key !== heard;
   heard = key;
-  for (const listener of listeners) listener(reading.view);
+  for (const listener of listeners) listener(reading.view, changed);
 }
 
 // A box 1 rem wide that takes no room and shows nothing: a ResizeObserver on it hears the root
@@ -157,10 +159,7 @@ export function watchView(listener: Listener = () => undefined): () => void {
     stopRootFont = watchRootFont();
   }
   listeners.add(listener);
-  const before = heard;
   update();
-  // A listener that comes late hears the view at once, even where nothing changed.
-  if (heard === before) listener(readNow().view);
   return () => {
     listeners.delete(listener);
     if (listeners.size > 0) return;

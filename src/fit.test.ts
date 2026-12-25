@@ -4,7 +4,8 @@
  * @brief  Watching a fitted screen: when it is fitted again, and that stopping leaves nothing behind (prototype "simple fit").
  *
  * Responsibility: `watchFit` fits once at once, and again in the next frame (once for many reasons) after the box's
- *                 new size, the page's content, the style sheets, an `sk-refit` or `sk-draw` event and the fonts; not after a
+ *                 new size, the page's content, the style sheets, an `sk-refit` or `sk-draw` event, a change of the view or
+ *                 of a mark (not a resize that changes neither) and the fonts; not after a
  *                 size it gave the box itself; stops cleanly. `boxOf` finds the nearest box that clips or scrolls. `FLOORS`
  *                 are the kit's one set. `settle` is stubbed: ./fitSettle.test.ts has its answers.
  * Depends on:     vitest, jsdom
@@ -105,6 +106,29 @@ describe('watchFit', () => {
     expect(frames).toHaveLength(0);
     Object.defineProperty(box, 'clientHeight', { configurable: true, get: () => 300 });
     for (const heard of sized) heard();
+    flush();
+    expect(settled).toHaveBeenCalledTimes(1);
+    stop();
+  });
+});
+
+describe('watchFit, the window', () => {
+  it('fits again for a change of the view or of a mark, not for a resize that changes neither', () => {
+    const root = document.getElementById('root') as HTMLElement;
+    vi.stubGlobal('innerWidth', 1280);
+    vi.stubGlobal('innerHeight', 720);
+    const stop = watchFit(root);
+    flush();
+    settled.mockClear();
+    // A scroll bar came: the width moved, the view and the marks did not.
+    vi.stubGlobal('innerWidth', 1270);
+    window.dispatchEvent(new Event('resize'));
+    expect(frames).toHaveLength(0);
+    // The window turned into a phone: the view changed.
+    vi.stubGlobal('innerWidth', 390);
+    vi.stubGlobal('innerHeight', 844);
+    window.dispatchEvent(new Event('resize'));
+    expect(frames).toHaveLength(1);
     flush();
     expect(settled).toHaveBeenCalledTimes(1);
     stop();

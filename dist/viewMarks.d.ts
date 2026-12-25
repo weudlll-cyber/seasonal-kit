@@ -50,7 +50,7 @@ export declare function rootFontPx(): number;
 export declare function readView(width: number, height: number, rootPx: number): ViewReading;
 export declare const viewWidthPx: () => number;
 export declare const viewHeightPx: () => number;
-type Listener = (view: DockView) => void;
+type Listener = (view: DockView, changed: boolean) => void;
 export declare function watchView(listener?: Listener): () => void;
 export declare const viewNow: () => DockView;
 export {};

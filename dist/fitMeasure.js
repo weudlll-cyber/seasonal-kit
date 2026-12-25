@@ -140,6 +140,9 @@ function heightRoom(box) {
     for (let up = box.parentElement; up !== null; up = up.parentElement) {
         if (getComputedStyle(up).overflowY === 'visible')
             continue;
+        // A box that has no box of its own (`display: contents`) clips nothing, and its height of 0 is no room.
+        if (up.getClientRects().length === 0)
+            continue;
         if (up.clientHeight + ROUNDING_PX >= box.clientHeight)
             return box.clientHeight;
         // The box's top in the clipping box's content, wherever that is scrolled to.

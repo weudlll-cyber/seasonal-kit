@@ -124,6 +124,19 @@ describe('measure, the room of a box', () => {
     expect(measure(root, box).room).toBe(400);
   });
 
+  it('skips an ancestor that has no box of its own (display: contents): its height of 0 is no room', () => {
+    const { root, box } = screen('<p id="a"></p>', [0, 0, 400, 300]);
+    lay(document.getElementById('a') as HTMLElement, [0, 0, 100, 500]);
+    const wrap = document.createElement('div');
+    wrap.style.overflowY = 'auto';
+    document.body.append(wrap);
+    wrap.append(box);
+    // Laid out nowhere: no client rects, no height.
+    wrap.getClientRects = () => [] as unknown as DOMRectList;
+    Object.defineProperty(wrap, 'clientHeight', { value: 0, configurable: true });
+    expect(measure(root, box).room).toBe(300);
+  });
+
   it('has the lists renew their least heights before it reads', () => {
     const { root, box } = screen('<p id="a"></p>');
     measure(root, box);

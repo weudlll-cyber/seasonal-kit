@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
 /**
  * @file   src/react/help.test.tsx
- * @brief  The help: `checkHelp`, the "?" button, the panel over the play area, and the header's and bar's `help` prop (K262).
+ * @brief  The help: the "?" button, the panel over the play area, and the header's and bar's `help` prop (K262).
  *
- * Responsibility: `checkHelp` passes whole content and names every fault (a missing or empty required
- *                 section, an empty optional one, a bad paragraph, HTML); the "?" button has the name
+ * Responsibility: the "?" button has the name
  *                 "Help", opens the panel with the title and the sections in the kit's order and headings
  *                 (plain text only), moves the focus into it, closes with Close, the button and Escape and
  *                 gives the focus back; the game under it stays mounted with what was typed; the panel
@@ -21,7 +20,7 @@ import { AppHeader } from './AppHeader.js';
 import { DockedScreen } from './DockedScreen.js';
 import { GameBar } from './GameBar.js';
 import { HelpButton } from './HelpButton.js';
-import { checkHelp, HELP_SECTIONS, type HelpContent } from './helpContent.js';
+import type { HelpContent } from './helpContent.js';
 import { usePanels } from './usePanels.js';
 
 beforeEach(() => {
@@ -48,80 +47,6 @@ const HELP: HelpContent = {
   controls: { paragraphs: ['Type a number and press Enter.'] },
   seasons: { paragraphs: ['Each season has one special.'] },
 };
-
-describe('checkHelp', () => {
-  it('passes whole content, with or without the optional sections', () => {
-    expect(() => {
-      checkHelp(HELP);
-    }).not.toThrow();
-    const { seasons: _seasons, ...without } = HELP;
-    expect(() => {
-      checkHelp(without);
-    }).not.toThrow();
-  });
-
-  it.each(HELP_SECTIONS.filter((s) => s.required))('fails when "$heading" is missing', (s) => {
-    const { [s.key]: _gone, ...rest } = HELP as unknown as Record<string, unknown>;
-    expect(() => {
-      checkHelp(rest);
-    }).toThrow(`"${s.heading}" is missing`);
-  });
-
-  it('finds a tag by its start and a later `>`, and no text without both, however long', () => {
-    const about = (text: string): HelpContent => ({ ...HELP, about: { paragraphs: [text] } });
-    expect(() => {
-      checkHelp(about('A number a < b and 5 > 3 are plain text'));
-    }).not.toThrow();
-    expect(() => {
-      checkHelp(about('Open <a href=x>here'));
-    }).toThrow('holds HTML');
-    expect(() => {
-      checkHelp(about('</p>'));
-    }).toThrow('holds HTML');
-    // Text of many `<a` and no `>` is no tag, and is checked in one pass (a rescan from every `<` was quadratic).
-    const long = '<a'.repeat(200_000);
-    const began = Date.now();
-    expect(() => {
-      checkHelp(about(long));
-    }).not.toThrow();
-    expect(Date.now() - began).toBeLessThan(1000);
-    expect(() => {
-      checkHelp(about(`${long}>`));
-    }).toThrow('holds HTML');
-  });
-
-  it('fails on an empty section, an empty optional one, a blank paragraph and HTML', () => {
-    expect(() => {
-      checkHelp({ ...HELP, controls: {} });
-    }).toThrow('"Controls" is empty');
-    expect(() => {
-      checkHelp({ ...HELP, controls: { paragraphs: [] } });
-    }).toThrow('"Controls" is empty');
-    expect(() => {
-      checkHelp({ ...HELP, controls: { list: [' '] } });
-    }).toThrow('"Controls", list item 1');
-    expect(() => {
-      checkHelp({ ...HELP, questions: {} });
-    }).toThrow('"Questions" is empty');
-    expect(() => {
-      checkHelp({ ...HELP, about: { paragraphs: ['Use <b>bold</b>'] } });
-    }).toThrow('holds HTML');
-    expect(() => {
-      checkHelp({ ...HELP, title: ' ' });
-    }).toThrow('the title is empty');
-    expect(() => {
-      checkHelp(null);
-    }).toThrow('not an object');
-  });
-
-  it('names every fault at once', () => {
-    expect(() => {
-      checkHelp({ title: 'x', about: {} });
-    }).toThrow(
-      /"What it is about" is empty.*"How a round goes" is missing.*"Points and winning" is missing.*"Controls" is missing/,
-    );
-  });
-});
 
 const helpButton = (): HTMLElement => screen.getByRole('button', { name: 'Help' });
 

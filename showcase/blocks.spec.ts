@@ -4,11 +4,11 @@
  *
  * Responsibility: on `?screen=blocks` at 1280x630 and 390x844, light and dark: the probe finds no block under
  *                 its minimum space (`shortBlocks`), nothing scrolls sideways or lies outside the window and no
- *                 control is under 44 px; axe finds nothing serious or critical; the page's picture goes to
- *                 showcase/screens/ (git-ignored) with the smallest box of each block as JSON beside it. On
+ *                 control is under 44 px; axe finds nothing serious or critical; the smallest box of each
+ *                 block goes to showcase/screens/ (git-ignored) as JSON (the pictures are ./blocksPictures.spec.ts). On
  *                 `?screen=blocks&only=help` the open help panel is exactly the play area's box, the chat
  *                 strip stays outside it and a press on its Close button and then on Escape close it and
- *                 give the focus back; its picture is taken in both sizes. A probe that is fed a block under
+ *                 give the focus back. A probe that is fed a block under
  *                 its minimum proves the check is not blind.
  * Depends on:     @playwright/test, @axe-core/playwright, ../src/testing, ./screens
  * Source:         new in the kit (K262).
@@ -69,7 +69,6 @@ for (const size of SIZES) {
       ).toEqual([]);
       const least = await smallest(page);
       writeFileSync(`${SCREENS}blocks-${size.name}-${theme}.json`, JSON.stringify(least, null, 2));
-      await page.screenshot({ path: `${SCREENS}blocks-${size.name}-${theme}.png`, fullPage: true });
     });
   }
 
@@ -92,7 +91,6 @@ for (const size of SIZES) {
     // The chat strip (or bar) lies below the panel, outside it.
     expect(boxes.dock?.top ?? 0).toBeGreaterThanOrEqual((boxes.panel?.bottom ?? 0) - 1);
     expect((await probe(page)).shortBlocks).toEqual([]);
-    await page.screenshot({ path: `${SCREENS}blocks-help-${size.name}-light.png` });
     // The panel's body scrolls inside it where the text is longer than the area.
     const body = page.locator('.sk-help-body');
     expect(await body.evaluate((el) => el.scrollHeight >= el.clientHeight)).toBe(true);

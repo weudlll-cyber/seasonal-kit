@@ -12,6 +12,7 @@
 import type { ReactElement } from 'react';
 
 import { ThemeToggle } from '../src/react/index.js';
+import { applyTheme, resolveTheme } from '../src/theme.js';
 import { BlocksActions } from './BlocksActions.js';
 import { BlocksConfirm } from './BlocksConfirm.js';
 import { BlocksHelp } from './BlocksHelp.js';
@@ -20,8 +21,17 @@ import { BlocksMessages } from './BlocksMessages.js';
 
 export function BlocksScreen(): ReactElement {
   // `?only=help`: the help alone, as high as the window (the pictures of the open panel).
-  if (new URLSearchParams(window.location.search).get('only') === 'help')
-    return <BlocksHelp whole />;
+  const only = new URLSearchParams(window.location.search).get('only');
+  // No header applies the theme on these views, so the page's own is applied here (`?theme=`, else the stored one).
+  if (only !== null) applyTheme(resolveTheme());
+  if (only === 'help') return <BlocksHelp whole />;
+  // `?only=confirm`: the confirmations alone, each one already asking (the pictures of the question and its buttons).
+  if (only === 'confirm')
+    return (
+      <main data-sk-game="mini-games">
+        <BlocksConfirm />
+      </main>
+    );
   return (
     <div data-sk-game="mini-games">
       <header className="showcase-head">

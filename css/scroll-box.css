@@ -99,13 +99,18 @@ html[data-sk-view='phone']
 }
 
 /* A box the fit turns into the screen's own scroller (the whole screen over at its floor, or the docked main column)
-   is no list: no shadow at its foot. */
+   is no list: no shadow at its foot. The same goes for the own row's band in a list that is part of the phone's page:
+   it does not clip, so the band would lie over what stands above the list (its caption). */
 .sk-docked-main::after,
 [data-sk-fit='scroll'] .sk-scroll-box::after,
 [data-sk-fit='scroll'].sk-scroll-box::after,
 html[data-sk-view='phone']
   .sk-docked-main
-  .sk-scroll-box:not([data-sk-fit-scale], [data-sk-fit-scale] *)::after {
+  .sk-scroll-box:not([data-sk-fit-scale], [data-sk-fit-scale] *)::after,
+html[data-sk-view='phone']
+  .sk-docked-main
+  .sk-scroll-box:not([data-sk-fit-scale], [data-sk-fit-scale] *)
+  [data-sk-own]::before {
   display: none;
 }
 
@@ -150,17 +155,11 @@ html[data-sk-view='phone']
 /* The row lies over the rows that scroll under it: the foot shadow's gradient over their lower edge (the foot shadow
    itself is under the row), so the rows that go on above the row show it. It fades out by the same scroll position as
    the foot shadow: at the end of the list the row lies at its place and covers nothing. A table row has none (the
-   pseudo-element would be a cell of it, or lie over the table head). A row that is its parent's first child has no
-   row before it to show the gradient on (the gradient would lie over the caption or the head above the list); nor
-   is one that follows only a game's hidden copy of itself (`data-sk-own-pin`, Mini Games' ranking), the copy being no row. */
-.sk-scroll-box
-  [data-sk-own]:not(
-    tr,
-    :first-child,
-    [data-sk-own-pin]:first-child + *,
-    [data-sk-own-pin],
-    [data-sk-own-pin] *
-  )::before {
+   pseudo-element would be a cell of it, or lie over the table head). One rule for where the band is seen: only where
+   the held row covers list content above it inside the same scroll box. The band is cut at the box's edge (the box
+   clips), so a row held at the top edge shows none over what stands above the box; and a list that is part of the
+   phone's page is no scroll box (it does not clip), so it has none (the group below). */
+.sk-scroll-box [data-sk-own]:not(tr, [data-sk-own-pin], [data-sk-own-pin] *)::before {
   content: '';
   position: absolute;
   inset: auto 0 100%;
@@ -171,15 +170,6 @@ html[data-sk-view='phone']
   animation: sk-foot-shadow linear both;
   animation-timeline: scroll(nearest block);
   animation-range: calc(100% - var(--sk-list-shadow-height)) 100%;
-}
-
-/* A list that is part of the phone's page has no box edge to lay the gradient over: the row is held at the page's edge
-   where the rows that scroll under it stand beside the list's caption, and the band would lie over that caption. */
-html[data-sk-view='phone']
-  .sk-docked-main
-  .sk-scroll-box:not([data-sk-fit-scale], [data-sk-fit-scale] *)
-  [data-sk-own]::before {
-  display: none;
 }
 
 .sk-scroll-box [data-sk-own-pin] {

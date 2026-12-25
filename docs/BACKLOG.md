@@ -71,6 +71,8 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   - Done in v0.67.3: axe over the showcase at the three windows in both themes (K236), two faults fixed; Stryker as a manual workflow (K237).
   - Not run to the end: the licence check (the kit has no runtime dependency). Trivy and Semgrep are not run on the PC (they were killed for memory); the nightly runs Trivy. Proposal: leave as it is.
 - **261. apiClient: `createApiClient` sends `fetch` with no timeout or `AbortSignal`** (`src/apiClient.ts`, `requestOf` and `answerTo`). A request that never answers leaves the caller's promise pending forever (e.g. Mind Games' pre-pick note would stay on "Saving..."). Latent, never observed; found 2026-12-25 while reviewing Mini Games. Games build no workaround. Take it with the next kit work on `apiClient`.
+- **262. Result room, Mini Games: the own row in "Match standings" scrolls away at the end of the panel** because the team result follows the table in the same scrolling body (sticky is bound to the table). To be solved by the coming kit block "Ranking with own row" (block list, step 3), not in the game.
+- **263. Cases phone start card: at its ceiling the page scrolls past "All shows".** To be solved with the screen templates (block list), not in the game.
 
 ### Repair audit 2026-12-13: rework at the cause
 

@@ -70,7 +70,7 @@ describe('the list’s foot and the viewer’s own row (K261)', () => {
       "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale], [data-sk-fit-scale] *) { overflow: visible;",
     );
     expect(box).toContain(
-      "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale], [data-sk-fit-scale] *)::after { display: none; }",
+      "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale], [data-sk-fit-scale] *)::after,",
     );
   });
 
@@ -86,17 +86,26 @@ describe('the list’s foot and the viewer’s own row (K261)', () => {
       "::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 1rem var(--sk-list-ground); clip-path: inset(calc(-1 * var(--sk-own-gap, 3px) - 1px) 0);",
     );
   });
+});
 
-  it('lays the foot shadow’s gradient over the rows above the own row, and not where the row is its parent’s first (after a hidden copy of itself too)', () => {
-    expect(css('scroll-box.css')).toContain(
-      "[data-sk-own]:not( tr, :first-child, [data-sk-own-pin]:first-child + *, [data-sk-own-pin], [data-sk-own-pin] * )::before { content: ''; position: absolute; inset: auto 0 100%;",
+describe('the own row’s shadow band (K261)', () => {
+  // One rule for the own row's band: it is seen only where the held row covers list content above it inside the same
+  // scroll box. The box clips it (a row first in its list, or after a game's hidden copy, shows none over the caption
+  // above the box), and a list that is part of the phone's page does not clip, so it has none. No exception per row
+  // position: a selector that names `:first-child` or a pin sibling would be a patch for one list.
+  it('lays the foot shadow’s gradient over the rows above the own row, with one exclusion (table rows and pin copies)', () => {
+    const sheet = css('scroll-box.css');
+    expect(sheet).toContain(
+      ".sk-scroll-box [data-sk-own]:not(tr, [data-sk-own-pin], [data-sk-own-pin] *)::before { content: ''; position: absolute; inset: auto 0 100%;",
     );
-    expect(css('scroll-box.css')).toContain(
+    expect(sheet).toContain(
       'opacity: 0; pointer-events: none; animation: sk-foot-shadow linear both;',
     );
+    expect(sheet).not.toContain(':first-child, [data-sk-own-pin]');
+    expect(sheet).not.toContain('[data-sk-own-pin]:first-child');
   });
 
-  it('draws no band in a list that is part of the phone’s page: it has no box edge, and the band lay over the caption', () => {
+  it('draws no band in a list that is part of the phone’s page, which does not clip', () => {
     expect(css('scroll-box.css')).toContain(
       "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale], [data-sk-fit-scale] *) [data-sk-own]::before { display: none; }",
     );

@@ -95,6 +95,12 @@ describe('the list’s foot and the viewer’s own row (K261)', () => {
       'opacity: 0; pointer-events: none; animation: sk-foot-shadow linear both;',
     );
   });
+
+  it('draws no band in a list that is part of the phone’s page: it has no box edge, and the band lay over the caption', () => {
+    expect(css('scroll-box.css')).toContain(
+      "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale], [data-sk-fit-scale] *) [data-sk-own]::before { display: none; }",
+    );
+  });
 });
 
 describe('the open chat sheet on a phone without room (v0.64.4)', () => {

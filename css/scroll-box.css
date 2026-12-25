@@ -173,6 +173,15 @@ html[data-sk-view='phone']
   animation-range: calc(100% - var(--sk-list-shadow-height)) 100%;
 }
 
+/* A list that is part of the phone's page has no box edge to lay the gradient over: the row is held at the page's edge
+   where the rows that scroll under it stand beside the list's caption, and the band would lie over that caption. */
+html[data-sk-view='phone']
+  .sk-docked-main
+  .sk-scroll-box:not([data-sk-fit-scale], [data-sk-fit-scale] *)
+  [data-sk-own]::before {
+  display: none;
+}
+
 .sk-scroll-box [data-sk-own-pin] {
   display: none !important;
 }

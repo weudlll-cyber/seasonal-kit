@@ -7,6 +7,13 @@ applies it.
 
 ## [Unreleased]
 
+Owner decision of 2026-12-25 (K262): the kit becomes a building-block system. Branch `feat/base-blocks`, not released.
+
+### Added
+
+- The base blocks (HANDBOOK "Building blocks"), exported from `@seasonal/kit/react`, styled in `css/blocks.css` (taken in by `components.css`), shown on the showcase's `?screen=blocks`: `useAction` and `ActionButton` (busy, a second click does nothing, the refusal as one sentence), `ConfirmButton` and `useConfirm` (the confirmation in the page), `FieldMessage`, `ActionMessage` and `Banner`, `LoadState` and `useLoad`, `HelpButton`, `HelpPanel`, `checkHelp` and the `help` prop of `AppHeader` and `GameBar`.
+- The probe's `shortBlocks` (`src/testing/probeBlocks.ts`): a block (`data-sk-block`) with less space than its minimum in the HANDBOOK table is a finding of the sweep.
+
 ## [0.67.6] - 2026-12-24
 
 Owner decision of 2026-12-24 (K247, K248, K249). No new kit part (K210); games change nothing.

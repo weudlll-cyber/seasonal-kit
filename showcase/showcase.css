@@ -183,3 +183,11 @@ main {
   display: block;
   padding: 0.5rem;
 }
+
+/* The base blocks' screen (./BlocksScreen): the states of one block side by side, wrapping. */
+.showcase-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--sk-space-2);
+}

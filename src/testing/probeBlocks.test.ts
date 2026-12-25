@@ -1,0 +1,122 @@
+// @vitest-environment jsdom
+/**
+ * @file   src/testing/probeBlocks.test.ts
+ * @brief  The probe's `shortBlocks`: a base block under its minimum space is a finding (K262).
+ *
+ * Responsibility: a block as high and wide as its minimum passes; one under it is named with the box it
+ *                 got and the least; a hidden block is not judged; a name with no minimum is a finding;
+ *                 a banner narrower than its row and a layer smaller than its place are named, one that
+ *                 fills them is not; the table holds every block the kit draws.
+ * Depends on:     vitest, jsdom
+ * Source:         new in the kit (K262).
+ */
+import { readdirSync, readFileSync } from 'node:fs';
+import { resolve, sep } from 'node:path';
+
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+
+import { BLOCKS } from './probeBlocks.js';
+import { runProbe } from './probe.js';
+
+// `data-box="left top width height"` is an element's layout.
+const boxOf = (el: Element): DOMRect => {
+  const [x = 0, y = 0, w = 0, h = 0] = (el.getAttribute('data-box') ?? '')
+    .split(' ')
+    .filter(Boolean)
+    .map(Number);
+  return { left: x, top: y, right: x + w, bottom: y + h, width: w, height: h } as DOMRect;
+};
+
+beforeAll(() => {
+  Element.prototype.getBoundingClientRect = function box(this: Element) {
+    return boxOf(this);
+  };
+  Element.prototype.checkVisibility = function visible(this: Element) {
+    return this.getAttribute('data-hidden') === null;
+  };
+  for (const [name, value] of [
+    ['clientWidth', 1000],
+    ['clientHeight', 800],
+  ] as const) {
+    Object.defineProperty(document.documentElement, name, { configurable: true, value });
+  }
+});
+
+afterEach(() => {
+  document.body.innerHTML = '';
+});
+
+const found = (html: string): readonly string[] => {
+  document.body.innerHTML = html;
+  return runProbe(44).shortBlocks;
+};
+
+describe('shortBlocks', () => {
+  it('passes a block that has its minimum space', () => {
+    expect(found('<div data-sk-block="action-button" data-box="0 0 90 44"></div>')).toEqual([]);
+    expect(found('<p data-sk-block="action-message" data-box="0 0 200 19"></p>')).toEqual([]);
+  });
+
+  it('names a block under its least height or width, with the box it got', () => {
+    const [one] = found('<div data-sk-block="action-button" data-box="0 0 90 30"></div>');
+    expect(one).toContain('action-button 90x30, least 44x44');
+    expect(found('<div data-sk-block="help-button" data-box="0 0 30 44"></div>')).toHaveLength(1);
+  });
+
+  it('does not judge a hidden block, and names a block with no minimum', () => {
+    expect(found('<div data-sk-block="banner" data-hidden data-box="0 0 5 5"></div>')).toEqual([]);
+    expect(found('<div data-sk-block="mystery" data-box="0 0 90 44"></div>')[0]).toContain(
+      'mystery: a block with no minimum space in the kit',
+    );
+  });
+
+  it('names a banner narrower than its row and one that fills it passes', () => {
+    const row = (width: number): string =>
+      `<section data-box="0 0 600 100"><div data-sk-block="banner" data-box="0 0 ${String(width)} 44"></div></section>`;
+    document.body.innerHTML = row(300);
+    const section = document.querySelector('section') as HTMLElement;
+    Object.defineProperty(section, 'clientWidth', { configurable: true, value: 600 });
+    expect(runProbe(44).shortBlocks[0]).toContain(
+      'banner 300x44, least 0x44 (the row is 600 wide)',
+    );
+    document.body.innerHTML = row(600);
+    Object.defineProperty(document.querySelector('section'), 'clientWidth', {
+      configurable: true,
+      value: 600,
+    });
+    expect(runProbe(44).shortBlocks).toEqual([]);
+  });
+
+  it('names a layer smaller than the place it covers', () => {
+    const layer = (width: number): string =>
+      `<div data-sk-block="help-panel" data-box="0 0 ${String(width)} 400"></div>`;
+    const place = (html: string): readonly string[] => {
+      document.body.innerHTML = html;
+      const panel = document.querySelector('[data-sk-block]') as HTMLElement;
+      Object.defineProperty(panel, 'offsetParent', {
+        configurable: true,
+        value: { clientWidth: 600, clientHeight: 400 },
+      });
+      return runProbe(44).shortBlocks;
+    };
+    expect(place(layer(500))[0]).toContain('(the place is 600x400)');
+    expect(place(layer(600))).toEqual([]);
+  });
+});
+
+describe('blockLeast', () => {
+  it('holds the minimum of every block the kit draws, and only blocks it draws', () => {
+    const dir = resolve('src/react') + sep;
+    const drawn = new Set<string>();
+    for (const file of readdirSync(dir).filter(
+      (f) => f.endsWith('.tsx') && !f.includes('.test.'),
+    )) {
+      for (const hit of readFileSync(dir + file, 'utf8').matchAll(/data-sk-block="([a-z-]+)"/g)) {
+        drawn.add(hit[1] ?? '');
+      }
+    }
+    expect(drawn.size).toBeGreaterThan(0);
+    for (const name of drawn) expect(BLOCKS.blockLeast(name), name).not.toBeNull();
+    expect(BLOCKS.blockLeast('nothing')).toBeNull();
+  });
+});

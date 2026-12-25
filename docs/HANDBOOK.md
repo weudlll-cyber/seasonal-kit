@@ -73,6 +73,7 @@ stop point is a defect of the rule. A game states it for each of its own parts; 
 | Glossy ball (`css/ball.css`)                                     | with the fit                | 1.5rem (24 px), the phone's small ball                                                                                 |
 | Phone's open chat on a tall window (`css/dock.css`)              | shrinks above a keyboard    | its head, a gap and one line of a message                                                                              |
 | Closed chat bar's newest line (`css/dock.css`)                   | ellipsis                    | 6em, or 60 % of the bar where that is less                                                                             |
+| Action button (`ActionButton`, K262)                             | with its label              | 44 px high, as wide as its label; its message under it wraps, never under 14 px                                        |
 
 The figure's size is the game's own number, so the game states its stop.
 
@@ -791,6 +792,48 @@ running Vite keeps serving the old pre-bundled kit.
   (K64); the game limits the routes per address and owns the probe.
 - **Guarded fetch:** `guardedFetch` and `isPublicAddress` for every call a server makes to an address
   it was handed (K62).
+
+## Building blocks (K262)
+
+Owner decision of 2026-12-25. The kit is a building-block system: a game, the website, a bot's admin
+pages and the race choose kit blocks and draw only their own game on a play area. A need that a project
+has and no block covers becomes a new kit block, never the project's own build. Every block has a usage
+note below and a minimum space in the table "Where a part stops shrinking or growing"; the sweep checks
+that no block gets less than its minimum (`shortBlocks`, `src/testing/probeBlocks.ts`). A block carries
+`data-sk-block="<name>"` on its root, which is how the sweep finds it. Every block goes through four steps:
+
+1. **A removal list before building.** Per project, file by file: which own build the block replaces and
+   what the project still supplies (content only, no layout).
+2. **Built clean.** One cause per rule; no special case for one game; no game name in code; no forced
+   override (`!important`) unless the kit states why; no value that is right at one window size only. The
+   git history of the spot is checked first, and where a spot was patched before, it is rebuilt at its cause.
+3. **Proven.** A usage note and a minimum space here, the kit's unit tests, a showcase screen
+   (`?screen=blocks`, light and dark), and the sweep checks the minimum space.
+4. **Adoption.** Each project switches and deletes its own build in the same change; nothing old stays
+   beside it.
+
+Every block is `sk-` classed (`css/blocks.css`, taken in by `components.css`), uses the kit's tokens and
+buttons (`sk-btn`, 44 px, `--sk-hit-target`), and keeps its text at or over the floor of 14 px. A block
+holds no words of its own beyond the ones named below ("Keep", "Try again", "Help", "Loading…"); the
+sentences are the project's.
+
+### Action: `useAction`, `ActionButton` (K262)
+
+- **For:** any button that calls the server. `useAction()` gives `{ busy, error, run(action) }`; `run`
+  never throws, so `void run(...)` is a click handler, and a second `run` while one is running does
+  nothing. A refused ack (`{ ok: false, error }`) and an `ApiError` become one plain sentence: the
+  server's own, else its reason, else "the server answered 500"; status 0 is "the server did not
+  answer"; any other failure is "something went wrong" (a library's message is never shown).
+  `sentenceOf(error)` is the same sentence for a project's own code. `ActionButton` runs an action
+  through it: disabled and `aria-busy` while it runs, its label unchanged unless the caller gives a
+  `busyLabel`, the failure as an `ActionMessage` under it, tied to the button by `aria-describedby`.
+- **The project gives:** the action (a function that returns a promise), the label, the tone
+  (`plain`, `primary`, `danger`), and `onDone` where something follows a success. For a form's submit,
+  call `useAction().run` in `onSubmit` and put the same `ActionMessage` where the form wants it.
+- **Watch for:** the action must reject, or return a refused ack, when it fails; one that swallows its
+  own error shows nothing. The button keeps its label while busy: a swapped word makes the button jump.
+- **Minimum space:** 44 px high, as wide as its label; the message under it wraps and is never under
+  14 px.
 
 ## The frameless look (since v0.55.0, K146 to K149)
 

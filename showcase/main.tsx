@@ -9,7 +9,7 @@
  *                 (`places`, `full-header`, `strip`), ./LargeText's (`bar`, `card`, `round`, `panel`),
  *                 ./SharedScreen (`shared`, `standalone=1`), ./ScrollScreen (`scroll-box`),
  *                 ./WholeRowsScreen (`whole-rows`, K173) or ./FigureScreen (`figures`, the player
- *                 figure, K153) or ./DrawScreen (`draw`, K197).
+ *                 figure, K153) or ./DrawScreen (`draw`, K197) or ./BlocksScreen (`blocks`, the base blocks, K262).
  * Source:         new in the kit.
  */
 import '../css/tokens.css';
@@ -34,6 +34,7 @@ import type { ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { applyTheme, resolveTheme, storeTheme } from '../src/theme.js';
+import { BlocksScreen } from './BlocksScreen.js';
 import { FigureScreen } from './FigureScreen.js';
 import { CasesRoleHeader, FullHeader, LowStrip, Places } from './Fixtures.js';
 import { DrawScreen } from './DrawScreen.js';
@@ -71,6 +72,7 @@ const BARE_SCREENS: Readonly<Record<string, () => ReactElement>> = {
   'scroll-box-padded': PaddedScreen,
   'page-fit': PageFit,
   draw: DrawScreen,
+  blocks: BlocksScreen,
 };
 
 // A whole screen of its own (./Fixtures.tsx), or the showcase page.

@@ -26,7 +26,11 @@
  *                 (apps/web/src/shell/shell.css, 073f9ad) agree on the pill and the 44 px. Taken
  *                 as proposed after the owner's look review (K78, K95).
  * Spec:           Seasonal Entertainment docs/DESIGN.md
+ *
+ * The building blocks' looks (since the K262 branch) are ./blocks.css, taken in here.
  */
+
+@import './blocks.css';
 
 .sk-btn {
   /* A block, its text centred in the height by `align-content`: a block's least width is its longest

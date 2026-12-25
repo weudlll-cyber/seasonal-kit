@@ -36,6 +36,7 @@ const CLEAN = {
   coveredParts: [],
   emptyPanels: [],
   twinRows: [],
+  shortBlocks: [],
   collapsedFits: [],
   moving: [],
   textSizes: [],

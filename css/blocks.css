@@ -1,0 +1,43 @@
+/**
+ * @file   css/blocks.css
+ * @brief  The building blocks' shared looks: an action's button and message, the in-page
+ *         confirmation, the field message, the banner and the load state (K262).
+ *
+ * Responsibility: classes for ../src/react's ActionButton, ConfirmButton, the messages and
+ *                 LoadState, in the kit's tokens only (light and dark follow the theme). Every
+ *                 control is `sk-btn` (./components.css, 44 px). Text is never under the floor
+ *                 (`--sk-floor-text`, 14 px). Loaded through ./components.css, so a game that takes
+ *                 the components has the blocks. Pieces 2 to 4 add their rules here.
+ * Source:         new in the kit; the look of the website's `form-message` and `site-banner`
+ *                 (seasonal-entertainment, client/src/components/FormField.jsx and
+ *                 client/src/app/SiteBanner.css at origin/master) in the kit's tokens.
+ */
+
+/* A button and the line under it that tells why it failed: as wide as the button, the line wraps. */
+.sk-action {
+  display: inline-grid;
+  gap: 0.35rem;
+  justify-items: start;
+  max-width: 100%;
+}
+
+/* One look for every message: a line of small text that wraps, the tone in the colour (the words
+   say what happened; the role tells a screen reader which kind it is). */
+.sk-message {
+  margin: 0;
+  font-size: max(var(--sk-floor-text), var(--sk-font-size-small));
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.sk-message--error {
+  color: var(--sk-color-danger);
+}
+
+.sk-message--done {
+  color: var(--sk-color-success);
+}
+
+.sk-message--info {
+  color: var(--sk-color-text-muted);
+}

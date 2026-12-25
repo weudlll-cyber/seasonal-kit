@@ -65,11 +65,12 @@ describe('the list’s foot and the viewer’s own row (K261)', () => {
 
   it('shows every row of the lists of the phone page, and leaves the lists of a fitted screen scrolling', () => {
     const box = css('scroll-box.css');
+    // Nor is the fitted screen's own scroller a list: it keeps the height its game gives it (`:not(root, inside root)`).
     expect(box).toContain(
-      "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale] *) { overflow: visible;",
+      "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale], [data-sk-fit-scale] *) { overflow: visible;",
     );
     expect(box).toContain(
-      "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale] *)::after { display: none; }",
+      "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale], [data-sk-fit-scale] *)::after { display: none; }",
     );
   });
 

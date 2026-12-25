@@ -85,8 +85,12 @@
 /* In the phone view the docked main column is the page's scroller. A list in it that no fitted screen holds
    (`data-sk-fit-scale`: a screen of the fit keeps its lists scrolling in their boxes, in a card of its own height) is
    part of the page: it shows every row and scrolls with the page, so the viewer's own row is held at the page's edge,
-   above the dock, and no list is a scroller that is cut off from it (K261). */
-html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale] *) {
+   above the dock, and no list is a scroller that is cut off from it (K261). A fitted screen is no list: the box the
+   fit turned into the screen's own scroller (`data-sk-fit="scroll"` makes a fitted root a `sk-scroll-box`) keeps the
+   height its game gives it (Mind Games' table, 899 x 700: it was as high as its content and lay over the lines below). */
+html[data-sk-view='phone']
+  .sk-docked-main
+  .sk-scroll-box:not([data-sk-fit-scale], [data-sk-fit-scale] *) {
   overflow: visible;
   flex: none;
   height: auto;
@@ -99,7 +103,9 @@ html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale
 .sk-docked-main::after,
 [data-sk-fit='scroll'] .sk-scroll-box::after,
 [data-sk-fit='scroll'].sk-scroll-box::after,
-html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale] *)::after {
+html[data-sk-view='phone']
+  .sk-docked-main
+  .sk-scroll-box:not([data-sk-fit-scale], [data-sk-fit-scale] *)::after {
   display: none;
 }
 

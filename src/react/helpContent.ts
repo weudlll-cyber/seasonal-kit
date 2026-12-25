@@ -50,7 +50,14 @@ export const HELP_SECTIONS: readonly {
   { key: 'questions', heading: 'Questions', required: false },
 ];
 
-const HTML = /<\/?[a-z][^>]*>/i;
+// A tag: `<` and a letter (or `</` and a letter), and a `>` somewhere after it. Found in one pass each, never by a
+// pattern that rescans the text from every `<` (that was quadratic on `<a<a<a…`, found by CodeQL).
+const TAG_START = /<\/?[a-z]/i;
+
+function holdsHtml(text: string): boolean {
+  const at = text.search(TAG_START);
+  return at >= 0 && text.indexOf('>', at) >= 0;
+}
 
 // The faults of one list of strings.
 function faultsOf(heading: string, what: string, items: unknown): string[] {
@@ -59,7 +66,7 @@ function faultsOf(heading: string, what: string, items: unknown): string[] {
   return texts.flatMap((text, i) => {
     const at = `"${heading}", ${what} ${String(i + 1)}`;
     if (typeof text !== 'string' || text.trim() === '') return [`${at} is empty or not text`];
-    return HTML.test(text) ? [`${at} holds HTML: the help is plain text`] : [];
+    return holdsHtml(text) ? [`${at} holds HTML: the help is plain text`] : [];
   });
 }
 

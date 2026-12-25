@@ -30,6 +30,10 @@ describe('css/dock.css, the overlay layer', () => {
     expect(body('.sk-docked-content')).toMatch(/position:\s*relative;/);
   });
 
+  it('draws no layer while it holds nothing, so no sweep finds a part over the rows', () => {
+    expect(body('.sk-docked-layer:empty')).toMatch(/display:\s*none;/);
+  });
+
   it('puts the layer over the content with inset 0, and lets a click through where it holds nothing', () => {
     expect(body('.sk-docked-layer')).toMatch(/position:\s*absolute;/);
     expect(body('.sk-docked-layer')).toMatch(/inset:\s*0;/);

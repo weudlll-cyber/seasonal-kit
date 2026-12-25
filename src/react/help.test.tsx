@@ -67,6 +67,29 @@ describe('checkHelp', () => {
     }).toThrow(`"${s.heading}" is missing`);
   });
 
+  it('finds a tag by its start and a later `>`, and no text without both, however long', () => {
+    const about = (text: string): HelpContent => ({ ...HELP, about: { paragraphs: [text] } });
+    expect(() => {
+      checkHelp(about('A number a < b and 5 > 3 are plain text'));
+    }).not.toThrow();
+    expect(() => {
+      checkHelp(about('Open <a href=x>here'));
+    }).toThrow('holds HTML');
+    expect(() => {
+      checkHelp(about('</p>'));
+    }).toThrow('holds HTML');
+    // Text of many `<a` and no `>` is no tag, and is checked in one pass (a rescan from every `<` was quadratic).
+    const long = '<a'.repeat(200_000);
+    const began = Date.now();
+    expect(() => {
+      checkHelp(about(long));
+    }).not.toThrow();
+    expect(Date.now() - began).toBeLessThan(1000);
+    expect(() => {
+      checkHelp(about(`${long}>`));
+    }).toThrow('holds HTML');
+  });
+
   it('fails on an empty section, an empty optional one, a blank paragraph and HTML', () => {
     expect(() => {
       checkHelp({ ...HELP, controls: {} });

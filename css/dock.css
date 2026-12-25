@@ -70,7 +70,8 @@
 /* The content's box and the overlay layer over it in one positioned wrapper (K262): the wrapper takes the box's
    place in the screen, the box fills it, and the layer has the same place by `inset: 0`, so a part that lies over
    the play area (the help) is exactly as large as it and never measures it. The dock lies outside both. The
-   layer takes no click of its own, only what it holds does; it is nothing while empty. */
+   layer takes no click of its own, only what it holds does, and while it holds nothing it is not drawn at all
+   (`:empty`), so a sweep that gives every part a pointer finds no part over the game's rows. */
 .sk-docked-content {
   flex: 1;
   min-height: 0;
@@ -84,6 +85,10 @@
   inset: 0;
   z-index: 20;
   pointer-events: none;
+}
+
+.sk-docked-layer:empty {
+  display: none;
 }
 
 .sk-docked-layer > * {

@@ -17,12 +17,9 @@
  *                 encrypts TOTP secrets, so losing that one leaves the codes the way back in;
  *                 losing the recovery key voids the codes stored with it. A leaked database
  *                 alone gives nothing to brute-force for the keyed codes (about 40 bits each).
- *                 Codes stored before as plain SHA-256 still verify (D4): `recoveryLookups`
- *                 gives both hashes for the game's single lookup, and `recoveryMatches` checks a
- *                 stored hash in constant time against both, with no end date (DECISIONS K27).
- *                 Until every legacy code is used, those rows can be brute-forced from a leak,
- *                 and whoever can write the table can plant one (v0.9.0 pass, review 1,
- *                 finding 2). The game
+ *                 Codes stored as plain SHA-256 no longer verify (owner decision of 2026-12-25,
+ *                 which ends K27): `recoveryLookups` gives the keyed hash alone and
+ *                 `recoveryMatches` compares only against it, in constant time. The game
  *                 marks a code used in the same statement that finds it, and never stores or
  *                 logs a code itself. `looksLikeRecoveryCode` tells a recovery code from a
  *                 6-digit TOTP code.
@@ -32,7 +29,7 @@
  *                 2026-11-21. Their database parts stay in the games.
  * Spec:           Seasonal Entertainment docs/AUTH.md "Two-factor authentication"; DECISIONS K20
  */
-import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { types } from 'node:util';
 
 export type RecoveryStyle = 'grouped' | 'hex';
@@ -80,21 +77,17 @@ export function recoveryHash(code: string, style: RecoveryStyle, key: Uint8Array
   return createHmac('sha256', checkedKey(key)).update(formOf(code, style)).digest();
 }
 
-// The plain SHA-256 that codes were stored as before (v0.8.0 and the games today).
-const legacyHash = (code: string, style: RecoveryStyle): Buffer =>
-  createHash('sha256').update(formOf(code, style)).digest();
-
-// Both hashes a typed code may be stored under, the keyed one first: the game looks for either
-// in one statement (`code_hash = ANY($2)`), so legacy codes keep working until used.
+// The one hash a typed code may be stored under, in a one-element list so the game's single
+// lookup stays `code_hash = ANY($2)`.
 export function recoveryLookups(
   code: string,
   style: RecoveryStyle,
   key: Uint8Array,
-): readonly [Buffer, Buffer] {
-  return [recoveryHash(code, style, key), legacyHash(code, style)];
+): readonly [Buffer] {
+  return [recoveryHash(code, style, key)];
 }
 
-// Whether `stored` is this code's keyed or legacy hash; both compared, in constant time.
+// Whether `stored` is this code's keyed hash, compared in constant time.
 export function recoveryMatches(
   code: string,
   style: RecoveryStyle,
@@ -102,12 +95,10 @@ export function recoveryMatches(
   key: Uint8Array,
 ): boolean {
   // The key is checked first, so a bad key fails loudly whatever is stored.
-  const [keyed, legacy] = recoveryLookups(code, style, key);
+  const [keyed] = recoveryLookups(code, style, key);
   // Bytes, not elements: a 32-element Uint16Array is 64 bytes and matches nothing.
   if (stored.byteLength !== 32) return false;
-  const keyedOk = timingSafeEqual(keyed, stored);
-  const legacyOk = timingSafeEqual(legacy, stored);
-  return keyedOk || legacyOk;
+  return timingSafeEqual(keyed, stored);
 }
 
 // A TOTP code is exactly six digits; anything else typed is taken as a recovery code.

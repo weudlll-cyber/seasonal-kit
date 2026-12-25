@@ -7,6 +7,16 @@ applies it.
 
 ## [Unreleased]
 
+Small security version from the audits of 2026-12-25 (owner decisions of 2026-12-25). Version number left for the merge.
+
+### Changed (breaking)
+
+- **`recoveryLookups` and `recoveryMatches` know only the keyed hash** (`@seasonal/kit/server`): the plain SHA-256 legacy hash is gone (K27 ends). `recoveryLookups(code, style, key)` returns `readonly [Buffer]` (the keyed hash alone, was a pair) and `recoveryMatches` compares only against it. A game that adopts looks up one hash instead of two (`code_hash = ANY($2)` still works with the one-element list, or `= $1` with `recoveryHash`), and recovery codes stored under the legacy hash stop working, as decided: those members sign in with their TOTP code or a new set of recovery codes.
+
+### Added
+
+- **`storedAddress` and `rateLimitKey`** (`@seasonal/kit/server`): what a game may store of a visitor's address (IPv4 as its /24, IPv6 as its /48) and what a rate limit counts by (IPv4 as itself, IPv6 by its /64); an IPv4-mapped IPv6 address is the IPv4 address, a zone id is ignored, text that is no address gives `null` and the caller stores nothing. Replaces the games' own copies (HANDBOOK "Addresses a game stores or counts"). `isPublicAddress` reads the mapped form through the same code.
+
 ## [0.67.6] - 2026-12-24
 
 Owner decision of 2026-12-24 (K247, K248, K249). No new kit part (K210); games change nothing.

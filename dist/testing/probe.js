@@ -1,6 +1,7 @@
 import { needsNumber } from './decision.js';
 import { BASE } from './probeBase.js';
 import { CLIPPED } from './probeClipped.js';
+import { BLOCKS } from './probeBlocks.js';
 import { COVER } from './probeCover.js';
 import { FIXED } from './probeFixed.js';
 import { SIGN } from './probeSign.js';
@@ -18,6 +19,7 @@ const IN_PAGE = {
     ...CLIPPED,
     ...COVER,
     ...WHOLE,
+    ...BLOCKS,
 };
 // A check's finding, its steps run through without a break.
 export function finished(value) {
@@ -54,6 +56,7 @@ export function checksOf(targetPx, b, r, declared) {
         coveredParts: () => r.coveredParts(b, r, declared.overlaps ?? []),
         emptyPanels: () => r.emptyPanels(b),
         twinRows: () => r.twinRows(b),
+        shortBlocks: () => r.shortBlocks(b),
         textSizes: () => r.offScaleText(b, selectors(declared.intendedTextSizes)),
     };
 }

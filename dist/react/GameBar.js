@@ -21,7 +21,8 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  *                 are (chat, players, host, prefs since v0.12.0) is the game's: a game without a chat passes no chat
  *                 button; the chat button's unread count comes from the dock's `onUnread`
  *                 (./ChatDock, since v0.11.0). `buttonClassName`
- *                 lets a game keep its own button look (Mini Games: `smg-btn`).
+ *                 lets a game keep its own button look (Mini Games: `smg-btn`). `help` (K262, ./HelpButton)
+ *                 adds the "?" button as the bar's last, which opens the help over the play area.
  * Source:         seasonal-mini-games apps/web/src/round/FocusBar.tsx and FocusIcons.tsx at
  *                 866df03 (its season pill, mode, `barTime` and panel ids stay in the game);
  *                 Bingo has no game bar (a43209a). Built on ./usePanels, ./useFullscreen.
@@ -32,6 +33,7 @@ import { watchBar } from '../barFit.js';
 import { BackLink } from './BackLink.js';
 import { barButtonClass } from './barButtonClass.js';
 import { useViewMarks } from './dockSight.js';
+import { HelpButton } from './HelpButton.js';
 // Each icon's strokes on a 24 × 24 grid: the panel icons a game names for its buttons ...
 const PANEL_PATHS = {
     chat: 'M4 5h16v10H9l-4 4v-4H4z',
@@ -88,5 +90,5 @@ export function GameBar(p) {
     // Its foot for a game's sheets, and one row where the words are too many (since v0.65.0, ../barFit).
     const bar = useRef(null);
     useLayoutEffect(() => (bar.current === null ? undefined : watchBar(bar.current)), []);
-    return (_jsxs("header", { ref: bar, className: "sk-game-bar", "data-testid": "game-bar", children: [p.back === undefined ? null : _jsx(BackLink, { ...p.back }), p.lead, (p.facts ?? []).map((fact, i) => (_jsx("span", { className: fact.desktopOnly === true ? 'sk-bar-fact sk-bar-desktop' : 'sk-bar-fact', children: fact.text }, String(i)))), p.time === null ? null : (_jsxs("span", { className: "sk-bar-fact sk-bar-time", "data-testid": "bar-time", children: [p.time.text, p.time.left ? _jsx("span", { className: "sk-bar-desktop", children: " left" }) : null] })), _jsxs("span", { className: "sk-bar-actions", children: [(p.toggles ?? []).map((toggle) => (_jsx(ToggleButton, { toggle: toggle, className: className }, toggle.id))), (p.presses ?? []).map((press) => (_jsx(PressButton, { press: press, className: className }, press.id))), p.actions.map((action) => (_jsx(BarButton, { action: action, panels: p.panels, className: className }, action.id))), p.fullscreen?.supported === true ? (_jsx(FullscreenButton, { fullscreen: p.fullscreen, className: className })) : null] })] }));
+    return (_jsxs("header", { ref: bar, className: "sk-game-bar", "data-testid": "game-bar", children: [p.back === undefined ? null : _jsx(BackLink, { ...p.back }), p.lead, (p.facts ?? []).map((fact, i) => (_jsx("span", { className: fact.desktopOnly === true ? 'sk-bar-fact sk-bar-desktop' : 'sk-bar-fact', children: fact.text }, String(i)))), p.time === null ? null : (_jsxs("span", { className: "sk-bar-fact sk-bar-time", "data-testid": "bar-time", children: [p.time.text, p.time.left ? _jsx("span", { className: "sk-bar-desktop", children: " left" }) : null] })), _jsxs("span", { className: "sk-bar-actions", children: [(p.toggles ?? []).map((toggle) => (_jsx(ToggleButton, { toggle: toggle, className: className }, toggle.id))), (p.presses ?? []).map((press) => (_jsx(PressButton, { press: press, className: className }, press.id))), p.actions.map((action) => (_jsx(BarButton, { action: action, panels: p.panels, className: className }, action.id))), p.fullscreen?.supported === true ? (_jsx(FullscreenButton, { fullscreen: p.fullscreen, className: className })) : null, p.help === undefined ? null : (_jsx(HelpButton, { content: p.help, ...(p.buttonClassName === undefined ? {} : { buttonClassName: p.buttonClassName }) }))] })] }));
 }

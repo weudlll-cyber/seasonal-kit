@@ -124,7 +124,7 @@ const FLOOR = 'calc(var(--sk-floor-row, max(22px, 1.375rem)) + var(--sk-scroll-f
 // The height the content above the dock never gives up: its least height or, squeezed, the scroll
 // floor as far as it has content, and its padding.
 function keptAbove(screen) {
-    const content = screen?.querySelector(':scope > .sk-docked-main') ?? null;
+    const content = screen?.querySelector(':scope > .sk-docked-content > .sk-docked-main') ?? null;
     if (content === null)
         return 0;
     const style = getComputedStyle(content);

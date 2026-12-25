@@ -1,0 +1,70 @@
+/**
+ * @file   src/react/LoadState.tsx
+ * @brief  What a list or a page shows while it has nothing to show: loading, empty, unavailable, failed (K262).
+ *
+ * Responsibility: one line (or one skeleton row) in the place of the content, one look for all
+ *                 (../../css/blocks.css, `sk-load-state`):
+ *                 - `loading`: `aria-busy`, a status, the short word "Loading…" or, with `skeleton`, one
+ *                   skeleton row that a screen reader still reads as "Loading…";
+ *                 - `empty`: the caller's sentence for a list with nothing in it yet;
+ *                 - `unavailable`: the caller's sentence for something that is not offered (switched off,
+ *                   not for this account);
+ *                 - `failed`: the error sentence (an alert) and "Try again", which calls the caller's
+ *                   `onRetry`.
+ *                 The sentences are the project's; the block adds only "Loading…" and "Try again".
+ *                 Pairs with ./useLoad, whose `kind` and `error` and `retry` fit it, and which a project
+ *                 may leave for its own data hook. At least one line high, 44 px with its retry button.
+ * Depends on:     react
+ * Source:         seasonal-entertainment client/src/pages/InfoPage.jsx and InfoIndexPage.jsx ("No pages
+ *                 yet.", the error line, the missing page) and seasonal-cases apps/web (its boards'
+ *                 loading and retry) at origin/master: the same four states written by hand in each.
+ */
+import type { ReactElement, ReactNode } from 'react';
+
+export type LoadStateProps =
+  | { readonly status: 'loading'; readonly skeleton?: boolean }
+  | { readonly status: 'empty' | 'unavailable'; readonly children: ReactNode }
+  | { readonly status: 'failed'; readonly children: ReactNode; readonly onRetry: () => void };
+
+export function LoadState(p: LoadStateProps): ReactElement {
+  if (p.status === 'loading') {
+    return (
+      <div
+        className="sk-load-state"
+        role="status"
+        aria-busy="true"
+        data-sk-block="load-state"
+        data-sk-state="loading"
+      >
+        {p.skeleton === true ? (
+          <>
+            <span className="sk-load-skeleton" aria-hidden="true" />
+            <span className="sk-visually-hidden">Loading…</span>
+          </>
+        ) : (
+          'Loading…'
+        )}
+      </div>
+    );
+  }
+  if (p.status === 'failed') {
+    return (
+      <div
+        className="sk-load-state sk-load-state--failed"
+        role="alert"
+        data-sk-block="load-state"
+        data-sk-state="failed"
+      >
+        <span className="sk-load-text">{p.children}</span>
+        <button type="button" className="sk-btn" onClick={p.onRetry}>
+          Try again
+        </button>
+      </div>
+    );
+  }
+  return (
+    <p className="sk-load-state" data-sk-block="load-state" data-sk-state={p.status}>
+      {p.children}
+    </p>
+  );
+}

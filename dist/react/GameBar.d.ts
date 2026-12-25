@@ -20,7 +20,8 @@
  *                 are (chat, players, host, prefs since v0.12.0) is the game's: a game without a chat passes no chat
  *                 button; the chat button's unread count comes from the dock's `onUnread`
  *                 (./ChatDock, since v0.11.0). `buttonClassName`
- *                 lets a game keep its own button look (Mini Games: `smg-btn`).
+ *                 lets a game keep its own button look (Mini Games: `smg-btn`). `help` (K262, ./HelpButton)
+ *                 adds the "?" button as the bar's last, which opens the help over the play area.
  * Source:         seasonal-mini-games apps/web/src/round/FocusBar.tsx and FocusIcons.tsx at
  *                 866df03 (its season pill, mode, `barTime` and panel ids stay in the game);
  *                 Bingo has no game bar (a43209a). Built on ./usePanels, ./useFullscreen.
@@ -30,6 +31,7 @@ import { type ReactElement, type ReactNode } from 'react';
 import type { Fullscreen } from './useFullscreen.js';
 import type { Panels } from './usePanels.js';
 import { type BackLinkProps } from './BackLink.js';
+import type { HelpContent } from './helpContent.js';
 declare const PANEL_PATHS: {
     readonly chat: "M4 5h16v10H9l-4 4v-4H4z";
     readonly players: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M16 5.5a3 3 0 0 1 0 5.5M18 14c2 .6 3 2.4 3 5";
@@ -83,6 +85,7 @@ export interface GameBarProps<Id extends string> {
     readonly panels: Panels<Id>;
     readonly fullscreen?: Fullscreen;
     readonly buttonClassName?: string;
+    readonly help?: HelpContent;
 }
 export declare function GameBar<Id extends string>(p: GameBarProps<Id>): ReactElement;
 export {};

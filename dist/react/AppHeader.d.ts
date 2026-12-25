@@ -17,7 +17,8 @@
  *                    icon addresses (../stepShape), in the folded menu too;
  *                 5. the development tools, rendered only when the game passes them (its lazily
  *                    loaded ./dev DevSignIn, behind its dev flag);
- *                 6. the theme toggle (./theme).
+ *                 6. the theme toggle (./theme); `help` (K262, ./HelpButton) adds the "?" button just
+ *                    before it, outside the folded menu.
  *                 The chip is filled and signed out "Sign in" is the one primary button; on a
  *                 phone the back link's row is lower (../../css/header.css, header-account.css, K96).
  *                 When they would not fit on one row, the navigation and the account fold
@@ -33,6 +34,7 @@
  */
 import type { ReactElement, ReactNode } from 'react';
 import type { Step } from '../stepShape.js';
+import type { HelpContent } from './helpContent.js';
 export interface HeaderLink {
     readonly href: string;
     readonly label: string;
@@ -63,5 +65,6 @@ export interface AppHeaderProps {
     readonly closeKey: string;
     readonly buttonClassName?: string;
     readonly foldBelow?: number;
+    readonly help?: HelpContent;
 }
 export declare function AppHeader(p: AppHeaderProps): ReactElement;

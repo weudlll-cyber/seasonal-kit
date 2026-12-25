@@ -30,6 +30,7 @@ export function linesOf(seen: Probe): string[] {
     ...named('a part over text or a control', seen.coveredParts),
     ...named('a panel with nothing in it', seen.emptyPanels),
     ...named('the same row twice', seen.twinRows),
+    ...named('a block under its minimum space', seen.shortBlocks),
     ...named('text size outside the tokens', seen.textSizes),
     ...seen.moving,
   ];

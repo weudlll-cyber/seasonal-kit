@@ -17,7 +17,8 @@
  *                    icon addresses (../stepShape), in the folded menu too;
  *                 5. the development tools, rendered only when the game passes them (its lazily
  *                    loaded ./dev DevSignIn, behind its dev flag);
- *                 6. the theme toggle (./theme).
+ *                 6. the theme toggle (./theme); `help` (K262, ./HelpButton) adds the "?" button just
+ *                    before it, outside the folded menu.
  *                 The chip is filled and signed out "Sign in" is the one primary button; on a
  *                 phone the back link's row is lower (../../css/header.css, header-account.css, K96).
  *                 When they would not fit on one row, the navigation and the account fold
@@ -36,6 +37,8 @@ import type { ReactElement, ReactNode } from 'react';
 import type { Step } from '../stepShape.js';
 import { BackLink } from './BackLink.js';
 import { useViewMarks } from './dockSight.js';
+import { HelpButton } from './HelpButton.js';
+import type { HelpContent } from './helpContent.js';
 import { MenuFold } from './MenuFold.js';
 import { StepBadges } from './StepBadges.js';
 import { ThemeToggle } from './theme.js';
@@ -82,6 +85,8 @@ export interface AppHeaderProps {
   // Always fold under this window width in px, on top of the measured fold (since v0.13.0;
   // Bingo folds below 960 px). Left out: the measure alone decides, as before.
   readonly foldBelow?: number;
+  // The project's help (K262): a "?" button just before the theme toggle, outside the folded menu.
+  readonly help?: HelpContent;
 }
 
 function Nav(p: Pick<AppHeaderProps, 'links' | 'navExtra'>): ReactElement {
@@ -169,6 +174,12 @@ export function AppHeader(p: AppHeaderProps): ReactElement {
           <Nav links={p.links} navExtra={p.navExtra} />
           <Account {...p} />
         </MenuFold>
+        {p.help === undefined ? null : (
+          <HelpButton
+            content={p.help}
+            {...(p.buttonClassName === undefined ? {} : { buttonClassName: p.buttonClassName })}
+          />
+        )}
         {/* Last in the DOM as on screen, so Tab meets it where the eye does (WCAG 2.4.3). */}
         <ThemeToggle />
       </div>

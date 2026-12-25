@@ -27,8 +27,19 @@ is the kit's own. Everything in this repository is English.
 
 ## What goes into the kit
 
-- Only what a game uses: no exported item that no game uses, no file copied "for later". No new kit
-  parts after v0.66.11, only fixes and simplification (K210).
+- Only what a game uses: no exported item that no game uses, no file copied "for later". The one
+  exception is a block on the block list (K262): it is allowed before a game uses it, and proven on the
+  kit's own showcase screen. Other new kit parts: none after v0.66.11, only fixes and simplification (K210).
+- Every block goes through four steps (K262, docs/HANDBOOK.md "Building blocks"):
+  1. A removal list before building: per project, file by file, which own build the block replaces and
+     what the project still supplies (content only, no layout).
+  2. Built clean: one cause per rule, no special case for one game, no game name in code, no forced
+     override (`!important`) unless the kit states why, no value that is right at one window size only;
+     the git history is checked first, and where a spot was patched before it is rebuilt at its cause.
+  3. Proven: usage note and minimum space in the HANDBOOK, kit unit tests, a showcase screen, and the
+     sweep checks the minimum space.
+  4. Adoption: each project switches and deletes its own build in the same change; nothing old stays
+     beside it.
 - Shared CSS classes and keyframes are `sk-` prefixed, and so is every data attribute the kit sets or
   reads, as `data-sk-…` (tests/prefix.test.ts; only `data-testid` and `data-theme` stay as they are,
   K31). Game-specific parts (arena tokens, a game's own animations) stay in the game.

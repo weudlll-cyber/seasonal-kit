@@ -73,6 +73,13 @@ stop point is a defect of the rule. A game states it for each of its own parts; 
 | Glossy ball (`css/ball.css`)                                     | with the fit                | 1.5rem (24 px), the phone's small ball                                                                                 |
 | Phone's open chat on a tall window (`css/dock.css`)              | shrinks above a keyboard    | its head, a gap and one line of a message                                                                              |
 | Closed chat bar's newest line (`css/dock.css`)                   | ellipsis                    | 6em, or 60 % of the bar where that is less                                                                             |
+| Action button (`ActionButton`, K262)                             | with its label              | 44 px high, as wide as its label; its message under it wraps, never under 14 px                                        |
+| Confirmation (`ConfirmButton`, `useConfirm`, K262)               | the question wraps          | the question line and two 44 px buttons; on a phone the buttons under the question                                     |
+| Messages (`FieldMessage`, `ActionMessage`, K262)                 | wrap                        | one line of the small text (never under 14 px); a longer sentence takes more lines                                     |
+| Banner (`Banner`, K262)                                          | with its place              | the full width of its place and 44 px high; the sentence wraps before the buttons                                      |
+| Load state (`LoadState`, K262)                                   | wraps                       | one line; 44 px high with its retry button                                                                             |
+| Help button (`HelpButton`, K262)                                 | fixed                       | 44 x 44 px, in one place: the header's controls before the theme toggle, the game bar's last button                    |
+| Help panel (`HelpPanel`, K262)                                   | fills the overlay layer     | at least the docked screen's play area (the whole screen above the strip on a phone); its body scrolls inside          |
 
 The figure's size is the game's own number, so the game states its stop.
 
@@ -791,6 +798,145 @@ running Vite keeps serving the old pre-bundled kit.
   (K64); the game limits the routes per address and owns the probe.
 - **Guarded fetch:** `guardedFetch` and `isPublicAddress` for every call a server makes to an address
   it was handed (K62).
+
+## Building blocks (K262)
+
+Owner decision of 2026-12-25. The kit is a building-block system: a game, the website, a bot's admin
+pages and the race choose kit blocks and draw only their own game on a play area. A need that a project
+has and no block covers becomes a new kit block, never the project's own build. Every block has a usage
+note below and a minimum space in the table "Where a part stops shrinking or growing"; the sweep checks
+that no block gets less than its minimum (`shortBlocks`, `src/testing/probeBlocks.ts`). A block carries
+`data-sk-block="<name>"` on its root, which is how the sweep finds it. Every block goes through four steps:
+
+1. **A removal list before building.** Per project, file by file: which own build the block replaces and
+   what the project still supplies (content only, no layout).
+2. **Built clean.** One cause per rule; no special case for one game; no game name in code; no forced
+   override (`!important`) unless the kit states why; no value that is right at one window size only. The
+   git history of the spot is checked first, and where a spot was patched before, it is rebuilt at its cause.
+3. **Proven.** A usage note and a minimum space here, the kit's unit tests, a showcase screen
+   (`?screen=blocks`, light and dark), and the sweep checks the minimum space.
+4. **Adoption.** Each project switches and deletes its own build in the same change; nothing old stays
+   beside it.
+
+Every block is `sk-` classed (`css/blocks.css`, taken in by `components.css`), uses the kit's tokens and
+buttons (`sk-btn`, 44 px, `--sk-hit-target`), and keeps its text at or over the floor of 14 px. A block
+holds no words of its own beyond the ones named below ("Keep", "Try again", "Help", "Loading…"); the
+sentences are the project's.
+
+### Action: `useAction`, `ActionButton` (K262)
+
+- **For:** any button that calls the server. `useAction()` gives `{ busy, error, run(action) }`; `run`
+  never throws, so `void run(...)` is a click handler, and a second `run` while one is running does
+  nothing. A refused ack (`{ ok: false, error }`) and an `ApiError` become one plain sentence: the
+  server's own, else its reason, else "the server answered 500"; status 0 is "the server did not
+  answer"; any other failure is "something went wrong" (a library's message is never shown).
+  `sentenceOf(error)` is the same sentence for a project's own code. `ActionButton` runs an action
+  through it: disabled and `aria-busy` while it runs, its label unchanged unless the caller gives a
+  `busyLabel`, the failure as an `ActionMessage` under it, tied to the button by `aria-describedby`.
+- **The project gives:** the action (a function that returns a promise), the label, the tone
+  (`plain`, `primary`, `danger`), and `onDone` where something follows a success. For a form's submit,
+  call `useAction().run` in `onSubmit` and put the same `ActionMessage` where the form wants it.
+- **Watch for:** the action must reject, or return a refused ack, when it fails; one that swallows its
+  own error shows nothing. The button keeps its label while busy: a swapped word makes the button jump.
+- **Minimum space:** 44 px high, as wide as its label; the message under it wraps and is never under
+  14 px.
+
+### Confirmation: `ConfirmButton`, `useConfirm` (K262)
+
+- **For:** a change that must be asked once more (a delete, a role change, an account removal) in the
+  page, never `window.confirm` and never a window over the page. `ConfirmButton` shows its label; pressed,
+  the same place shows the question, the confirm button and "Keep". Confirm runs the action through
+  `useAction` (busy, the refusal as one sentence under the question, which then stays open); "Keep" and
+  Escape go back and send nothing. Focus moves to the confirm button and returns to the button on
+  close. `typed="Anna"` adds a field and keeps confirm locked until exactly that text is typed (an account
+  deleted by its own name); the focus then goes to the field. `useConfirm()` is the same question for a
+  change that is not a button: it returns `{ element, ask }`; call `ask(request)` (`question`, `confirmLabel`,
+  `danger?`, `typed?`, `action`) from the control's `onChange`, put `element` beside the control, and apply
+  the new value only inside `action`. The control, controlled by the project, keeps its old value until
+  then; on close the focus returns to what held it.
+- **The project gives:** the label (`ConfirmButton`), the question as one sentence that says what happens,
+  the confirm label (a verb: "Delete", "Change role"), `danger` for what cannot be undone, the action
+  (a promise that rejects or returns a refused ack on failure) and `onDone`.
+- **Watch for:** the question is the project's sentence, not "Are you sure?". `danger` goes on the
+  confirm button; the first button turns danger as well, so the red is seen before and after. One
+  `useConfirm` asks one question at a time; a second `ask` replaces the first. Put `element` right
+  beside the control: it is not a layer.
+- **Minimum space:** the question line and two 44 px buttons; on a phone the buttons stand under the
+  question at their own width (two 44 px buttons wrap under it where the row is too narrow), the same with or
+  without the typed field.
+
+### Messages: `FieldMessage`, `ActionMessage`, `Banner` (K262)
+
+- **For:** every sentence the page tells after something happened. One look for all (`sk-message`,
+  `sk-banner`), from the kit's tokens in light and dark, text never under 14 px. `FieldMessage` is the
+  error under one input: give it an `id` and write that `id` in the input's `aria-describedby`; it is
+  announced when it appears. `ActionMessage` follows an action: `tone="error"` is announced at once
+  (`role="alert"`), `done` and `info` when the reader is free (`role="status"`); `ActionButton` and
+  `ConfirmButton` already show their refusal in it. `Banner` is page-wide, tone `info`, `warning` or
+  `error`, with at most one action button (`action={{ label, run }}`, run through `ActionButton`, so it is
+  busy and shows its refusal) and a close button where `onClose` is given. A warning and an error also
+  read out "Warning: " and "Error: " first, so the colour is never the only sign.
+- **The project gives:** the sentence, the tone, the `id` for a field, the banner's action and what
+  closes it. The banner holds no timer and asks no server: the project decides when it shows (a version
+  check, a session that ended) and drops it on `onClose`.
+- **Watch for:** one banner per page where it stands full width at the top of the main column (not inside
+  a narrow card: it fills its place); a sentence says what happened and what to do, not "Error". Do
+  not draw a message with a colour of the project's own.
+- **Minimum space:** `FieldMessage` and `ActionMessage` one line of the small text, wrapping;
+  `Banner` the full width of its place and 44 px high.
+
+### Load state: `LoadState`, `useLoad` (K262)
+
+- **For:** the places where a list or a page has nothing to show yet. `LoadState` has four states:
+  `loading` (busy; "Loading…", or with `skeleton` one skeleton row that is read out as "Loading…"),
+  `empty` and `unavailable` (the caller's sentence; empty is "nothing here yet", unavailable is "not offered
+  here"), and `failed` (the error sentence and "Try again", which calls `onRetry`). `useLoad(fetcher, key?)`
+  loads on mount, when `key` changes and on `retry()`, and gives `{ kind: 'loading' | 'ready' | 'failed' }`
+  with `value` or the failure `error` as one plain sentence. It never swallows a failure (a rejection, a
+  throw, a rejection that is no error), drops a late answer of an earlier key and shows loading again, not
+  the old value, while a retry runs.
+- **The project gives:** the fetcher and the sentences for empty, unavailable and failed. A project that
+  asks by path and needs the whole `ApiError` keeps `useApiGet`.
+- **Watch for:** `empty` is the project's test of its own value (`value.length === 0`); the block does not
+  guess. Put the state where the content stands, not in a card of its own.
+- **Minimum space:** one line, 44 px high with its retry button.
+
+### Help: `HelpButton`, `HelpPanel`, `HelpContent`, `checkHelp` (K262)
+
+Owner decision of 2026-12-25. Every game explains itself in one place, in one look.
+
+- **For:** the "?" button (44 px, accessible name "Help") that `AppHeader` and `GameBar` take through
+  one `help` prop and show in one fixed place: the header's controls just before the theme toggle (outside
+  the folded menu), the game bar's last button. Pressed, it opens `HelpPanel`: a layer over the docked
+  screen's play area, with the title, a Close button and the sections. The game keeps
+  running underneath, the docked chat strip and the call stay in sight and usable, and the panel's body
+  scrolls inside it (with the kit's "More below"). It is not modal. The focus moves to Close when it opens;
+  Close, the "?" button and Escape from inside it close it and give the focus back to the button. There is
+  no route change, no new page and no data lost: nothing under it is unmounted. On a phone (the kit's phone
+  view) the play area is the whole screen above the chat bar, and the panel fills it. A page with no docked
+  screen gets the panel over the whole window (`position: fixed`).
+- **The overlay layer (a general slot):** `DockedScreen` renders the content's box and one empty layer
+  (`.sk-docked-layer`) in one positioned wrapper (`.sk-docked-content`); the layer has the box's place by
+  CSS alone (`inset: 0`), takes no click itself (`pointer-events: none`; what it holds takes its own) and lies
+  over the content under the chat sheet. `HelpPanel` is portalled into it (`dockedLayer()`, `src/react/dockedLayer.ts`)
+  and fills it; nothing is measured and no script writes a size. The chat strip, the call slot and the bar are
+  the dock's, outside the wrapper, so no overlay in the layer covers them. The layer is the slot for any
+  later part that lies over the play area: portal it there and fill it, never measure the content's box.
+- **The project gives:** one `HelpContent`, in English: `about` ("What it is about"), `round` ("How a
+  round goes"), `points` ("Points and winning"), `controls` ("Controls") (all four required), `seasons`
+  ("Seasons") and `questions` ("Questions") (optional), and an optional `title` (default "Help"). A section
+  is `paragraphs` (short, in order) and/or one `list`, as plain text: no HTML and no Markdown (a `<` is
+  shown as it is; the kit has no runtime dependency to render either). The headings and their order are the
+  kit's. Pass it as `help={HELP}`, and nothing else; each game writes its own text when it adopts.
+- **Test it:** the project's unit test calls `checkHelp(HELP)`. It throws, naming every fault, when a
+  required section is missing or empty, an optional one is present and empty, a paragraph or list item is
+  blank or not text, or a text holds HTML.
+- **Watch for:** the help is for a person who has never played: what it is about, how a round goes, how
+  points and winning work and what the controls do, in that order, short. Do not repeat the game's rules
+  per season there; that is `seasons`. A game that draws its own "how to play" next to the lobby deletes it
+  when it adopts (step 4).
+- **Minimum space:** the button 44 px; the panel at least the play area (the sweep finds a panel smaller
+  than the area it stands over), on a phone the whole area above the strip.
 
 ## The frameless look (since v0.55.0, K146 to K149)
 

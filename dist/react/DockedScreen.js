@@ -25,17 +25,22 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  *                 from a hidden element (since v0.39.0): axe `region` counts an `aria-label` as
  *                 content of the box itself, outside every landmark, but looks inside a box named
  *                 this way and finds the game's own `main`.
+ *                 The content's box and an overlay layer (`sk-docked-layer`, ./dockedLayer) stand in one positioned
+ *                 wrapper (`sk-docked-content`), the layer over the box and nothing measured (K262).
  * Source:         seasonal-mini-games apps/web/src/match/DockedMatch.tsx and docked.css at 866df03
  *                 (`useVisibleHeight` set the app's #root height; here a custom property the
  *                 game's root reads).
  */
 import { useEffect, useId, useLayoutEffect, useRef, } from 'react';
 import { ChatDock } from './ChatDock.js';
+import { DOCKED_LAYER } from './dockedLayer.js';
 import { useDockView } from './dockSight.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
 import { watchFold } from '../foldHeadings.js';
 import { watchMore } from '../scrollMore.js';
 const VISIBLE = '--sk-visible-height';
+// The content's box, inside the one wrapper it shares with the overlay layer.
+const CONTENT_BOX = ':scope > .sk-docked-content > .sk-docked-main';
 // On a phone, the visible viewport's height on <html>: when the on-screen keyboard takes part
 // of it, the game's root shrinks with it.
 function useVisibleHeight(phone) {
@@ -92,7 +97,7 @@ function needOf(box, dock) {
     const mine = getComputedStyle(box);
     const outer = mine.boxSizing === 'border-box' ? edges(mine) : 0;
     const high = Math.max(dock.getBoundingClientRect().height, dock.scrollHeight);
-    const kept = keptOf(box.querySelector(':scope > .sk-docked-main'));
+    const kept = keptOf(box.querySelector(CONTENT_BOX));
     const least = high - slackOf(dock);
     return Math.ceil(least + Math.max(0, Math.min(margins + kept + outer, seenHeight() - least)));
 }
@@ -130,7 +135,7 @@ function useDockNeed(screen, withChat) {
         // dock's row; a part that comes later is taken up when it comes.
         const watchParts = () => {
             const parts = dock.querySelectorAll(':scope > *, :scope > .sk-chat-dock-row > *');
-            for (const part of [dock, box.querySelector(':scope > .sk-docked-main'), ...parts]) {
+            for (const part of [dock, box.querySelector(CONTENT_BOX), ...parts]) {
                 if (part !== null)
                     watch.observe(part);
             }
@@ -176,5 +181,5 @@ export function DockedScreen(p) {
     const screen = useRef(null);
     useDockNeed(screen, p.withoutChat !== true);
     const dock = p.withoutChat === true ? null : _jsx(ChatDock, { ...p, phone: view === 'phone' });
-    return (_jsxs("div", { ref: screen, className: "sk-docked", "data-sk-view": view, "data-testid": "docked-screen", children: [_jsx("div", { ref: main, className: "sk-docked-main sk-scroll-box", role: "group", "aria-labelledby": name, children: p.children }), _jsx("span", { id: name, hidden: true, children: "Game screen" }), dock] }));
+    return (_jsxs("div", { ref: screen, className: "sk-docked", "data-sk-view": view, "data-testid": "docked-screen", children: [_jsxs("div", { className: "sk-docked-content", children: [_jsx("div", { ref: main, className: "sk-docked-main sk-scroll-box", role: "group", "aria-labelledby": name, children: p.children }), _jsx("div", { className: DOCKED_LAYER })] }), _jsx("span", { id: name, hidden: true, children: "Game screen" }), dock] }));
 }

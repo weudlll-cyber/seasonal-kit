@@ -1,0 +1,96 @@
+// @vitest-environment jsdom
+/**
+ * @file   src/react/messages.test.tsx
+ * @brief  `FieldMessage`, `ActionMessage` and `Banner`: one look, the right role, the words the caller gives (K262).
+ *
+ * Responsibility: a field message is announced and is what its input names in `aria-describedby`; an action
+ *                 message is an alert for an error and a status for done and info; a banner is an alert for
+ *                 an error and a status for the others, carries its tone class, reads out "Warning: " and
+ *                 "Error: " first, runs its one action (busy, its refusal under it) and its close button
+ *                 only where the caller gives them.
+ * Depends on:     vitest, jsdom, @testing-library/react
+ * Source:         new in the kit (K262).
+ */
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { ApiError } from '../apiClient.js';
+import { Banner } from './Banner.js';
+import { ActionMessage, FieldMessage } from './Messages.js';
+
+afterEach(cleanup);
+
+describe('FieldMessage', () => {
+  it('is announced and is what the input is described by', () => {
+    render(
+      <>
+        <input aria-label="Name" aria-describedby="name-problem" />
+        <FieldMessage id="name-problem">Use at least 3 letters.</FieldMessage>
+      </>,
+    );
+    const message = screen.getByRole('alert');
+    expect(message.id).toBe('name-problem');
+    expect(message.textContent).toBe('Use at least 3 letters.');
+    expect(screen.getByLabelText('Name').getAttribute('aria-describedby')).toBe(message.id);
+    expect(message.className).toContain('sk-message--error');
+  });
+});
+
+describe('ActionMessage', () => {
+  it('is an alert for an error and a status for done and info', () => {
+    render(
+      <>
+        <ActionMessage tone="error">Not saved</ActionMessage>
+        <ActionMessage tone="done">Saved</ActionMessage>
+        <ActionMessage tone="info">Saving takes a moment</ActionMessage>
+      </>,
+    );
+    expect(screen.getByRole('alert').textContent).toBe('Not saved');
+    expect(screen.getAllByRole('status').map((m) => m.textContent)).toEqual([
+      'Saved',
+      'Saving takes a moment',
+    ]);
+  });
+});
+
+describe('Banner', () => {
+  it('has the role and the lead word of its tone', () => {
+    const { rerender } = render(<Banner tone="info">A new version is ready.</Banner>);
+    expect(screen.getByRole('status').textContent).toBe('A new version is ready.');
+    rerender(<Banner tone="warning">Two-factor sign-in is off.</Banner>);
+    expect(screen.getByRole('status').textContent).toBe('Warning: Two-factor sign-in is off.');
+    rerender(<Banner tone="error">This part could not be loaded.</Banner>);
+    expect(screen.getByRole('alert').textContent).toBe('Error: This part could not be loaded.');
+    expect(screen.getByRole('alert').className).toContain('sk-banner--error');
+  });
+
+  it('shows a button and a close button only where the caller gives them', () => {
+    const { rerender } = render(<Banner tone="info">Hello.</Banner>);
+    expect(screen.queryByRole('button')).toBeNull();
+    const run = vi.fn();
+    const onClose = vi.fn();
+    rerender(
+      <Banner tone="info" action={{ label: 'Reload', run }} onClose={onClose}>
+        Hello.
+      </Banner>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
+    expect(run).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the refusal of its action under the button', async () => {
+    const run = (): Promise<never> => Promise.reject(new ApiError(0, 'NO_ANSWER'));
+    render(
+      <Banner tone="error" action={{ label: 'Try again', run }}>
+        Nothing came.
+      </Banner>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.getByText('the server did not answer')).toBeTruthy();
+  });
+});

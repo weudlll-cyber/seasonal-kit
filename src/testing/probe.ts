@@ -39,6 +39,8 @@
  *                 - `coveredParts`, `emptyPanels`, `twinRows` (since v0.64.0): an opaque part lying over
  *                   text or a control, a panel with a heading and controls but nothing in it, a list row
  *                   shown twice (./probeCover);
+ *                 - `shortBlocks` (K262): a base block (`data-sk-block`) with less space than its minimum in
+ *                   the HANDBOOK table, or one that does not fill what it must (./probeBlocks);
  *                 - `moving` (since v0.60.3): set by `probe` itself, which waits up to 2 s for every
  *                   animation and transition that ends before it measures (a list gliding to new places
  *                   is not overlapping), and says so here where something still ran;
@@ -53,7 +55,7 @@
  *                 only the first ones, up to the first that is not.
  *                 The in-page functions (./probeBase, ./probeRules, ./probeTargets, ./probeText
  *                 and those below) are put into the page as source text and call each other by name.
- * Depends on:     ./decision, ./probeBase, ./probeClipped, ./probeCover, ./probeFixed, ./probeRules, ./probeSign, ./probeWhole,
+ * Depends on:     ./decision, ./probeBase, ./probeBlocks, ./probeClipped, ./probeCover, ./probeFixed, ./probeRules, ./probeSign, ./probeWhole,
  *                 ./probeTargets, ./probeText, ./sweepMotion;
  *                 @playwright/test (types)
  * Source:         seasonal-bingo-royale e2e/acceptance/fitProbe.ts at 8d20904 (`clipsOf`,
@@ -66,6 +68,7 @@ import type { Page } from '@playwright/test';
 import { needsNumber } from './decision.js';
 import { BASE, type Base, type Steps } from './probeBase.js';
 import { CLIPPED, type Clipped } from './probeClipped.js';
+import { BLOCKS, type Blocks } from './probeBlocks.js';
 import { COVER, type Cover } from './probeCover.js';
 import { FIXED, type Fixed } from './probeFixed.js';
 import { SIGN, type Sign } from './probeSign.js';
@@ -91,6 +94,7 @@ export interface Probe {
   readonly coveredParts: readonly string[];
   readonly emptyPanels: readonly string[];
   readonly twinRows: readonly string[];
+  readonly shortBlocks: readonly string[];
   // Set by `probe` only: animations or transitions still running when it gave up waiting for them.
   readonly moving: readonly string[];
   readonly textSizes: readonly string[];
@@ -103,7 +107,7 @@ export type Found = Omit<Probe, 'moving'>;
 export type Checks = { readonly [Name in keyof Found]: () => Found[Name] | Steps<Found[Name]> };
 
 // The rules the measurement runs, by name.
-type InPage = Rules & Targets & Text & Fixed & Sign & Clipped & Cover & Whole;
+type InPage = Rules & Targets & Text & Fixed & Sign & Clipped & Cover & Whole & Blocks;
 const IN_PAGE: InPage = {
   ...RULES,
   ...TARGETS,
@@ -113,6 +117,7 @@ const IN_PAGE: InPage = {
   ...CLIPPED,
   ...COVER,
   ...WHOLE,
+  ...BLOCKS,
 };
 
 // An overlap a game's owner decided on, with the decision's number.
@@ -177,6 +182,7 @@ export function checksOf(targetPx: number, b: Base, r: InPage, declared: Declare
     coveredParts: () => r.coveredParts(b, r, declared.overlaps ?? []),
     emptyPanels: () => r.emptyPanels(b),
     twinRows: () => r.twinRows(b),
+    shortBlocks: () => r.shortBlocks(b),
     textSizes: () => r.offScaleText(b, selectors(declared.intendedTextSizes)),
   };
 }

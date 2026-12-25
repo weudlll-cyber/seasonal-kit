@@ -129,8 +129,9 @@
 /* The grid a fitted root is a row of, in the phone view (since v0.60.3, K168; src/fitGrow.ts marks it):
    a row of `minmax(0, max-content)` beside a floor that takes the page's height is 0 px high in a grid
    of the page's height, and the root's content lies over the rows below it. The grid is as high as its
-   rows want instead, and the box that holds it scrolls. Kept in the prototype for Mini Games' phone
-   result (K259): without it the screen counted 0 px, fitted at the ceiling and its text doubled. */
+   rows want instead, and the box that holds it scrolls. Needed by the showcase's `fitted-grid` screen
+   (showcase/fitGuaranteeGrid.spec.ts): without it its stage is cut by 503 px at 1280x720 and 307 px at 390x844.
+   Mini Games' phone screens no longer need it (their 62 phone pictures show the same text sizes without it, K261). */
 [data-sk-fit-grow] {
   min-height: max-content !important;
 }

@@ -7,7 +7,7 @@
  *                 vertically inside the slot the fit gives it (`overflow-y: auto`, `min-height: 0`). The thin scrollbar
  *                 that shows only when needed is ./scrollbars.css. While content lies below the box's bottom edge a
  *                 soft shadow shows over the rows at the foot; it goes over the last part of the way to the end, and is
- *                 not there where nothing scrolls. Pure CSS: a sticky last child that a scroll-driven animation fades.
+ *                 not there where nothing scrolls. Pure CSS: a sticky last child that a scroll-driven animation fades, by the box's last row, not the box's padding.
  *                 There is no text and no strip.
  *                 The viewer's own row (`data-sk-own`) is `position: sticky` at both edges of the box on an opaque
  *                 ground, `--sk-own-gap` (3 px) inside the box's edges, its corners and that gap painted on the
@@ -68,8 +68,20 @@
   opacity: 0;
   pointer-events: none;
   animation: sk-foot-shadow linear both;
-  animation-timeline: scroll(nearest block);
-  animation-range: calc(100% - var(--sk-list-shadow-height)) 100%;
+  animation-timeline: --sk-foot;
+  animation-range: entry calc(100% - var(--sk-list-shadow-height)) entry 100%;
+}
+
+/* What the shadow is faded by: the box's last child coming into view from below (a view timeline named `--sk-foot`,
+   which the box scopes for its own pseudo-element). It is fully in view where the content ends, so the box's own padding
+   after its last child, and any scroll that padding alone makes, take nothing from the fade: a box whose content fits
+   shows no shadow (a scroll timeline counted the padding in, K261, Cases' sign-in card). */
+:where(.sk-scroll-box) {
+  timeline-scope: --sk-foot;
+}
+
+:where(.sk-scroll-box) > :last-child {
+  view-timeline: --sk-foot block;
 }
 
 @keyframes sk-foot-shadow {
@@ -124,8 +136,11 @@ html[data-sk-view='phone']
 /* The row's corners and its gap to the box's edge are on the list's ground too: a rounded row has transparent corners,
    and the rows that scroll under it would show through them and through the gap. A pseudo-element of the row's own
    shape (`border-radius: inherit`) casts a shadow in the ground colour that is cut to the row's box and its gap
-   (`clip-path`, one px more than the gap: at a fractional scale the box's last device pixel row is part gap, and a
-   row's hairline showed there), so only the four corners and the gap are painted, never the row. It is shown while the row is held
+   (`clip-path`, one px more than the gap: the box clips at a whole device pixel and the plate's edge is anti-aliased, so
+   at a fractional scale the box's last device pixel row is part gap and a row's colour showed there; a plate that ends
+   exactly at the gap left up to 75 % of a row's colour in a device row at 1.25 to 2.5 times scale, one px more up to 25 %.
+   The px lies past the box's edge, which clips it: it paints nothing on the rows, and no form of the plate with no allowance
+   was found, since only the side to the box's edge may reach past, and CSS cannot know which side the row is held at), so only the four corners and the gap are painted, never the row. It is shown while the row is held
    (the same scroll fade as the foot shadow), so at its own place it covers none of the rows beside it. A table row has
    none (the pseudo-element would be a cell of it). */
 .sk-scroll-box [data-sk-own]:not(tr)::after {

@@ -56,8 +56,15 @@ describe('the list’s foot and the viewer’s own row (K261)', () => {
     );
     expect(box).toContain(':where(.sk-scroll-box)::after {');
     expect(box).toContain('position: sticky; bottom: 0;');
-    expect(box).toContain('animation-timeline: scroll(nearest block);');
-    expect(box).toContain('animation-range: calc(100% - var(--sk-list-shadow-height)) 100%;');
+    // The fade follows the last child's view, so a box's bottom padding takes nothing from it.
+    expect(box).toContain('animation-timeline: --sk-foot;');
+    expect(box).toContain(
+      'animation-range: entry calc(100% - var(--sk-list-shadow-height)) entry 100%;',
+    );
+    expect(box).toContain(
+      ':where(.sk-scroll-box) > :last-child { view-timeline: --sk-foot block; }',
+    );
+    expect(box).toContain(':where(.sk-scroll-box) { timeline-scope: --sk-foot; }');
     // Not drawn where the page scrolls as a whole: no list scrolls there.
     expect(box).toContain("[data-sk-fit='scroll'] .sk-scroll-box::after,");
     expect(box).toContain('.sk-docked-main::after,');

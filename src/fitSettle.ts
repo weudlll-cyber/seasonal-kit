@@ -136,7 +136,8 @@ function search(
     if (known.low !== null && known.high !== null && known.high - known.low < GRID * 1.5)
       return known.low;
   }
-  return largestFitting(probe, known.low ?? floor, known.high ?? ceiling);
+  // A scale that never failed has the ceiling itself still open: one step above it stands for "not fitting".
+  return largestFitting(probe, known.low ?? floor, known.high ?? ceiling + GRID);
 }
 
 // The scale each root was fitted to last: where its next fitting starts.

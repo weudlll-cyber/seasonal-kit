@@ -15,7 +15,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { Fitting } from './fitMeasure.js';
 
-const model = { fixed: 0, parts: 0, whole: 0, least: 0, room: 100, reads: 0 };
+// `cliff`: above this scale a part wraps and the content jumps by 1000 (a line of text breaking).
+const model = { fixed: 0, parts: 0, whole: 0, least: 0, room: 100, reads: 0, cliff: Infinity };
 
 vi.mock('./fitMeasure.js', async (original) => ({
   ...(await original<typeof import('./fitMeasure.js')>()),
@@ -23,7 +24,8 @@ vi.mock('./fitMeasure.js', async (original) => ({
     model.reads += 1;
     const scale = Number(root.dataset['skFitScale']);
     const list = root.dataset['skReading'] === 'whole' ? model.whole : model.least;
-    return { used: model.fixed + (model.parts + list) * scale, room: model.room };
+    const wrapped = scale > model.cliff ? 1000 : 0;
+    return { used: model.fixed + (model.parts + list) * scale + wrapped, room: model.room };
   },
 }));
 
@@ -143,6 +145,18 @@ describe('settle, how many readings', () => {
     expect(model.reads).toBeLessThanOrEqual(6);
     expect(scale).toBeGreaterThan(0.55);
     expect(scale).toBeLessThan(0.58);
+  });
+});
+
+describe('settle, a content that jumps', () => {
+  it('halves what is left to the last scale before the jump, where the aim cannot find it', () => {
+    const { root, box } = screen();
+    content(50);
+    model.cliff = 0.73;
+    const scale = settle(root, box, 0.2, 1);
+    model.cliff = Infinity;
+    expect(scale).toBeLessThanOrEqual(0.73);
+    expect(scale).toBeGreaterThan(0.7);
   });
 });
 

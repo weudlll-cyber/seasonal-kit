@@ -37,6 +37,17 @@ describe('the last resort', () => {
     );
   });
 
+  it('gives a root that scrolls in a grown grid its own height, for WebKit’s subgrid rows', () => {
+    expect(fit).toContain("[data-sk-fit-grow] > [data-sk-fit='scroll'] { height: max-content; }");
+  });
+
+  it('brings the "More below" sign and the thin scrollbar with it', () => {
+    expect(fit).toContain("@import './scroll-box.css';");
+    expect(css('scroll-box.css')).toContain("@import './scrollbars.css';");
+  });
+});
+
+describe('the list’s foot and the viewer’s own row (K261)', () => {
   it('draws the foot shadow over the rows as a sticky last child that the scroll position fades', () => {
     const box = css('scroll-box.css');
     // Its height is a registered property that does not inherit: a wrapper's 0 stays off the lists inside it.
@@ -52,13 +63,27 @@ describe('the last resort', () => {
     expect(box).toContain('.sk-docked-main::after,');
   });
 
-  it('gives a root that scrolls in a grown grid its own height, for WebKit’s subgrid rows', () => {
-    expect(fit).toContain("[data-sk-fit-grow] > [data-sk-fit='scroll'] { height: max-content; }");
+  it('shows every row of the lists of the phone page, and leaves the lists of a fitted screen scrolling', () => {
+    const box = css('scroll-box.css');
+    expect(box).toContain(
+      "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale] *) { overflow: visible;",
+    );
+    expect(box).toContain(
+      "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale] *)::after { display: none; }",
+    );
   });
 
-  it('brings the "More below" sign and the thin scrollbar with it', () => {
-    expect(fit).toContain("@import './scroll-box.css';");
-    expect(css('scroll-box.css')).toContain("@import './scrollbars.css';");
+  it('gives the own row an opaque ground that a translucent colour of a game cannot thin', () => {
+    expect(css('scroll-box.css')).toContain('background-color: var(--sk-list-ground) !important;');
+  });
+
+  it('lays the foot shadow’s gradient over the rows above the own row', () => {
+    expect(css('scroll-box.css')).toContain(
+      "[data-sk-own]:not(tr, [data-sk-own-pin], [data-sk-own-pin] *)::before { content: ''; position: absolute; inset: auto 0 100%;",
+    );
+    expect(css('scroll-box.css')).toContain(
+      'opacity: 0; pointer-events: none; animation: sk-foot-shadow linear both;',
+    );
   });
 });
 

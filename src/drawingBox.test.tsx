@@ -20,6 +20,7 @@ import { watchFit } from './fit.js';
 import { naturalBottoms, ungrow } from './fitMeasure.js';
 import { useDrawingBox } from './react/useDrawingBox.js';
 import { DRAW_EVENT, refitted } from './refit.js';
+import { sightOf, watchSight } from './sightWatch.js';
 
 let resize: () => void = () => undefined;
 let frames: Array<() => void> = [];
@@ -216,6 +217,40 @@ describe('the fit’s measure of a drawing box', () => {
     expect(part.style.flexGrow).toBe('0');
     restore();
     expect(part.style.flexGrow).toBe('1');
+  });
+});
+
+describe('the height in sight, on a browser with a visual viewport', () => {
+  const view = (height: number, scale: number): string[] => {
+    const added: string[] = [];
+    vi.stubGlobal('visualViewport', {
+      height,
+      scale,
+      addEventListener: (type: string) => added.push(type),
+      removeEventListener: () => undefined,
+    });
+    return added;
+  };
+
+  it('takes a pinch zoom’s factor back, and listens to the viewport’s resize', () => {
+    const added = view(400, 1.5);
+    expect(sightOf(null)).toBe(600);
+    document.body.innerHTML = '<div></div>';
+    const stop = watchSight(document.body.firstElementChild as HTMLElement, () => undefined);
+    expect(added).toEqual(['resize']);
+    stop();
+  });
+
+  it('works where the DOM has no ResizeObserver', () => {
+    vi.stubGlobal('ResizeObserver', undefined);
+    document.body.innerHTML = '<div class="sk-docked-main"><div></div></div>';
+    const looks: Array<Element | null> = [];
+    const stop = watchSight(document.querySelector('.sk-docked-main > div') as HTMLElement, (m) =>
+      looks.push(m),
+    );
+    expect(looks).toHaveLength(1);
+    expect(looks[0]?.className).toBe('sk-docked-main');
+    stop();
   });
 });
 

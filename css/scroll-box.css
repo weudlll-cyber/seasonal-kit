@@ -79,29 +79,59 @@
   }
 }
 
+/* In the phone view the docked main column is the page's scroller. A list in it that no fitted screen holds
+   (`data-sk-fit-scale`: a screen of the fit keeps its lists scrolling in their boxes, in a card of its own height) is
+   part of the page: it shows every row and scrolls with the page, so the viewer's own row is held at the page's edge,
+   above the dock, and no list is a scroller that is cut off from it (K261). */
+html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale] *) {
+  overflow: visible;
+  flex: none;
+  height: auto;
+  max-height: none;
+  min-height: 0;
+}
+
 /* A box the fit turns into the screen's own scroller (the whole screen over at its floor, or the docked main column)
    is no list: no shadow at its foot. */
 .sk-docked-main::after,
 [data-sk-fit='scroll'] .sk-scroll-box::after,
-[data-sk-fit='scroll'].sk-scroll-box::after {
+[data-sk-fit='scroll'].sk-scroll-box::after,
+html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale] *)::after {
   display: none;
 }
 
 /* The viewer's own row: held at the box's edge, whichever side it has been scrolled out of. Its ground is opaque
-   (the page's, with the card's wash over it); a game's own highlight for the row wins over both, as these are
-   zero specificity, and must itself be opaque. A copy a game renders for the old pin is not shown. */
+   (`--sk-list-ground`, !important), so no row shows through it whatever a game gives it: a translucent colour (Bingo's
+   tint) would let the rows lie under it. A game's highlight is an image (`background-image`, as Mini Games' gold is),
+   which wins over the card's wash (zero specificity) and lies over the ground. A copy a game renders for the old pin is
+   not shown. */
 .sk-scroll-box [data-sk-own]:not([data-sk-own-pin], [data-sk-own-pin] *) {
   position: sticky !important;
   top: 0;
   bottom: 0;
   z-index: 2;
+  background-color: var(--sk-list-ground) !important;
 }
 
 :where(.sk-scroll-box [data-sk-own]) {
-  background-color: var(--sk-color-background);
   background-image: linear-gradient(var(--sk-color-card), var(--sk-color-card));
-  /* The row lies over the rows that scroll under it: a shadow above it says they go on (the foot shadow is under it). */
-  box-shadow: 0 -10px 10px -4px var(--sk-list-shadow-ink);
+}
+
+/* The row lies over the rows that scroll under it: the foot shadow's gradient over their lower edge (the foot shadow
+   itself is under the row), so the rows that go on above the row show it. It fades out by the same scroll position as
+   the foot shadow: at the end of the list the row lies at its place and covers nothing. A table row has none (the
+   pseudo-element would be a cell of it, or lie over the table head). */
+.sk-scroll-box [data-sk-own]:not(tr, [data-sk-own-pin], [data-sk-own-pin] *)::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 100%;
+  height: var(--sk-list-shadow-height);
+  background: linear-gradient(to top, var(--sk-list-shadow-ink), transparent);
+  opacity: 0;
+  pointer-events: none;
+  animation: sk-foot-shadow linear both;
+  animation-timeline: scroll(nearest block);
+  animation-range: calc(100% - var(--sk-list-shadow-height)) 100%;
 }
 
 .sk-scroll-box [data-sk-own-pin] {

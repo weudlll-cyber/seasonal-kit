@@ -129,3 +129,46 @@ describe('the root font and the window', () => {
     expect(html.hasAttribute('data-sk-view')).toBe(false);
   });
 });
+
+describe('the root font gauge', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.documentElement.removeAttribute('style');
+  });
+
+  it('hears a root font set by the browser through a 1 rem gauge, and removes the gauge', () => {
+    const html = document.documentElement;
+    vi.stubGlobal('innerWidth', 1280);
+    vi.stubGlobal('innerHeight', 720);
+    let deliver: () => void = () => undefined;
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(run: () => void) {
+          deliver = run;
+        }
+        observe(): void {}
+        disconnect = disconnect;
+      },
+    );
+    let rem = 16;
+    const width = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(() => ({ width: rem }) as DOMRect);
+    const stop = watchView();
+    expect(html.getAttribute('data-sk-view')).toBe('desktop');
+    // The first delivery only reports the start: the width is the same.
+    deliver();
+    expect(html.getAttribute('data-sk-view')).toBe('desktop');
+    // A new browser font setting: the gauge is wider and the root font follows.
+    html.style.fontSize = '32px';
+    rem = 32;
+    deliver();
+    expect(html.getAttribute('data-sk-view')).toBe('phone');
+    stop();
+    expect(disconnect).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('span[aria-hidden]')).toBeNull();
+    width.mockRestore();
+  });
+});

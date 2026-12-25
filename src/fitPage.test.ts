@@ -64,6 +64,33 @@ describe('the page’s fit for the bars', () => {
   });
 });
 
+describe('the page’s fit, two screens one after the other', () => {
+  it('is written once for two screens that publish the same value', async () => {
+    vi.stubGlobal('CSSStyleSheet', undefined);
+    const [one, two] = [document.createElement('div'), document.createElement('div')];
+    publishFit(one, root, 1.5);
+    root.style.setProperty('--sk-fit-page', 'kept');
+    // The second screen takes over with the same value: nothing is written again.
+    publishFit(two, root, 1.5);
+    expect(root.style.getPropertyValue('--sk-fit-page')).toBe('kept');
+    retractFit(two);
+    await Promise.resolve();
+    expect(root.dataset['skFitPage']).toBeUndefined();
+  });
+
+  it('is not taken off where another screen publishes before the retraction ends', async () => {
+    vi.stubGlobal('CSSStyleSheet', undefined);
+    const [one, two] = [document.createElement('div'), document.createElement('div')];
+    publishFit(one, root, 1.5);
+    retractFit(one);
+    publishFit(two, root, 1.25);
+    await Promise.resolve();
+    expect(root.dataset['skFitPage']).toBe('1.25');
+    retractFit(two);
+    await Promise.resolve();
+  });
+});
+
 describe('the page’s fit in the kit’s own rule (v0.66.5)', () => {
   it('is written into the loaded rule through the CSS object model, not into a constructed sheet', async () => {
     const written: string[] = [];

@@ -151,8 +151,16 @@ html[data-sk-view='phone']
    itself is under the row), so the rows that go on above the row show it. It fades out by the same scroll position as
    the foot shadow: at the end of the list the row lies at its place and covers nothing. A table row has none (the
    pseudo-element would be a cell of it, or lie over the table head). A row that is its parent's first child has no
-   row before it to show the gradient on (the gradient would lie over the caption or the head above the list). */
-.sk-scroll-box [data-sk-own]:not(tr, :first-child, [data-sk-own-pin], [data-sk-own-pin] *)::before {
+   row before it to show the gradient on (the gradient would lie over the caption or the head above the list); nor
+   is one that follows only a game's hidden copy of itself (`data-sk-own-pin`, Mini Games' ranking), the copy being no row. */
+.sk-scroll-box
+  [data-sk-own]:not(
+    tr,
+    :first-child,
+    [data-sk-own-pin]:first-child + *,
+    [data-sk-own-pin],
+    [data-sk-own-pin] *
+  )::before {
   content: '';
   position: absolute;
   inset: auto 0 100%;

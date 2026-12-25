@@ -87,9 +87,9 @@ describe('the list’s foot and the viewer’s own row (K261)', () => {
     );
   });
 
-  it('lays the foot shadow’s gradient over the rows above the own row, and not where the row is its parent’s first', () => {
+  it('lays the foot shadow’s gradient over the rows above the own row, and not where the row is its parent’s first (after a hidden copy of itself too)', () => {
     expect(css('scroll-box.css')).toContain(
-      "[data-sk-own]:not(tr, :first-child, [data-sk-own-pin], [data-sk-own-pin] *)::before { content: ''; position: absolute; inset: auto 0 100%;",
+      "[data-sk-own]:not( tr, :first-child, [data-sk-own-pin]:first-child + *, [data-sk-own-pin], [data-sk-own-pin] * )::before { content: ''; position: absolute; inset: auto 0 100%;",
     );
     expect(css('scroll-box.css')).toContain(
       'opacity: 0; pointer-events: none; animation: sk-foot-shadow linear both;',

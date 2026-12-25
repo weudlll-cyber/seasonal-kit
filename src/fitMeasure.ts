@@ -25,7 +25,7 @@ import { scrollOf } from './fitScroll.js';
 import { renewLeast } from './leastRows.js';
 
 // The one tolerance (K168, K261): layout is in fractions of a px (a browser zoom, a display scale of 150 %), and the
-// sizes below are read as those fractions (`sizeOf`), not as the whole numbers `clientHeight` and `clientWidth` round
+// sizes below are read as those fractions (`layoutSize`), not as the whole numbers `clientHeight` and `clientWidth` round
 // to. What is left is float noise of a sum of such fractions: that far past its room a measurement still fits, and
 // that far from the content's bottom edge a part is taken as flush with it. No other allowance is made anywhere.
 const TOLERANCE_PX = 0.05;
@@ -156,7 +156,7 @@ function reachOf(parts: readonly HTMLElement[], edge: number, from: { top: numbe
 
 // The size of a box's content area on one axis, as the fraction layout gives it: its rect less its borders and the
 // scrollbar the other axis takes (whole px, so the sum is rounded back to them).
-function sizeOf(el: HTMLElement, axis: 'height' | 'width'): number {
+function layoutSize(el: HTMLElement, axis: 'height' | 'width'): number {
   const style = getComputedStyle(el);
   const high = axis === 'height';
   const edges =
@@ -177,13 +177,13 @@ function heightRoom(box: HTMLElement): number {
     if (getComputedStyle(up).overflowY === 'visible') continue;
     // A box that has no box of its own (`display: contents`) clips nothing, and its height of 0 is no room.
     if (up.getClientRects().length === 0) continue;
-    const own = sizeOf(box, 'height');
-    if (sizeOf(up, 'height') + TOLERANCE_PX >= own) return own;
+    const own = layoutSize(box, 'height');
+    if (layoutSize(up, 'height') + TOLERANCE_PX >= own) return own;
     // The box's top in the clipping box's content, wherever that is scrolled to.
     const at = box.getBoundingClientRect().top - up.getBoundingClientRect().top - up.clientTop;
-    return Math.max(sizeOf(up, 'height') - (at + up.scrollTop), 0);
+    return Math.max(layoutSize(up, 'height') - (at + up.scrollTop), 0);
   }
-  return sizeOf(box, 'height');
+  return layoutSize(box, 'height');
 }
 
 // How far the fixed parts reach in the box's content, from its top and left edge, and the box's room: on the tighter
@@ -202,11 +202,14 @@ export function measure(root: HTMLElement, box: HTMLElement): Fitting {
     const style = getComputedStyle(box);
     const own = box === root ? null : getComputedStyle(root);
     const tail = (parseFloat(style.paddingBottom) || 0) + after(own, 'Bottom');
-    const { high, near, far } = reachOf(parts, top + sizeOf(box, 'height') - tail, { top, left });
+    const { high, near, far } = reachOf(parts, top + layoutSize(box, 'height') - tail, {
+      top,
+      left,
+    });
     const space = heightRoom(box);
     const used = high - top + tail;
     const collapsed =
-      sizeOf(box, 'height') <= TOLERANCE_PX &&
+      layoutSize(box, 'height') <= TOLERANCE_PX &&
       box.scrollHeight > TOLERANCE_PX &&
       box.getClientRects().length > 0;
     const tall: Fitting = collapsed
@@ -215,7 +218,7 @@ export function measure(root: HTMLElement, box: HTMLElement): Fitting {
     const wide: Fitting = {
       wide: true,
       used: far - near + (parseFloat(style.paddingRight) || 0) + after(own, 'Right'),
-      room: box.clientWidth > 0 ? sizeOf(box, 'width') : 0,
+      room: box.clientWidth > 0 ? layoutSize(box, 'width') : 0,
     };
     return share(wide) > share(tall) ? wide : tall;
   } finally {

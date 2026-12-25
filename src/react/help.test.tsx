@@ -165,7 +165,9 @@ describe('the help panel’s focus and place', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(field.value).toBe('42');
   });
+});
 
+describe('the help panel’s place', () => {
   it('takes the place of the docked screen’s play area and gives it up on close', () => {
     document.body.insertAdjacentHTML('beforeend', '<div class="sk-docked-main"></div>');
     const area = document.querySelector('.sk-docked-main') as HTMLElement;
@@ -179,6 +181,23 @@ describe('the help panel’s focus and place', () => {
     expect(panel.style.getPropertyValue('--sk-help-height')).toBe('400px');
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     area.remove();
+  });
+
+  it('measures from the body’s own corner where the body is positioned', () => {
+    document.body.style.position = 'relative';
+    document.body.insertAdjacentHTML('beforeend', '<div class="sk-docked-main"></div>');
+    const area = document.querySelector('.sk-docked-main') as HTMLElement;
+    area.getBoundingClientRect = () => ({ top: 100, left: 30, width: 500, height: 300 }) as DOMRect;
+    document.body.getBoundingClientRect = () => ({ top: 40, left: 10 }) as DOMRect;
+    render(<Page />);
+    fireEvent.click(helpButton());
+    const panel = screen.getByRole('dialog');
+    expect(panel.style.getPropertyValue('--sk-help-top')).toBe('60px');
+    expect(panel.style.getPropertyValue('--sk-help-left')).toBe('20px');
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    area.remove();
+    document.body.style.position = '';
+    Reflect.deleteProperty(document.body, 'getBoundingClientRect');
   });
 
   it('has no place of its own where no docked screen is on the page', () => {

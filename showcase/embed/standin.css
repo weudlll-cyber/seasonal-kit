@@ -1,0 +1,16 @@
+/**
+ * @file   showcase/embed/standin.css
+ * @brief  The look of the website's chat and call stand-ins: the kit's tokens only (never shipped).
+ *
+ * Responsibility: the page's ground is the dock's own card, its text and font the kit's, so the stand-in is
+ *                 one with the dock in light and dark.
+ * Source:         new in the kit.
+ */
+body {
+  margin: 0;
+  padding: var(--sk-space-1) var(--sk-space-2);
+  background: var(--sk-color-card);
+  color: var(--sk-color-text);
+  font-family: var(--sk-font-family);
+  font-size: var(--sk-font-size-body);
+}

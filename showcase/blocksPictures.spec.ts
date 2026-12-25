@@ -27,6 +27,15 @@ async function open(page: Page, size: typeof WIDE | typeof PHONE, query: string)
   await page.setViewportSize({ width: size.width, height: size.height });
   await page.goto(`/?screen=blocks&${query}`);
   await settled(page);
+  // The dock's frames (the website's chat and call, stood in for) have loaded and taken the theme: a picture of a
+  // frame that is still loading would show it empty.
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('iframe')].every(
+      (frame) =>
+        frame.contentDocument?.readyState === 'complete' &&
+        frame.contentDocument.documentElement.hasAttribute('data-theme'),
+    ),
+  );
   // The picture is in the theme it is named for (a view with no header once showed light for dark).
   const theme = /theme=(\w+)/.exec(query)?.[1] ?? 'light';
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
@@ -85,6 +94,16 @@ test('picture: the open confirmation at 390x844 has its buttons under the questi
   });
   expect(places.tops.length).toBeGreaterThanOrEqual(2);
   for (const top of places.tops) expect(top).toBeGreaterThanOrEqual(places.questionBottom - 1);
+  // The typed form's buttons are as wide as the plain ones': every "Keep" is the same width, typed or not.
+  const keeps = await page
+    .locator('.sk-confirm-buttons')
+    .getByRole('button', { name: 'Keep' })
+    .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().width)));
+  expect(keeps.length).toBeGreaterThanOrEqual(4);
+  expect(new Set(keeps).size, `Keep widths ${keeps.join(', ')}`).toBe(1);
+  // The page fills the window: its ground reaches the window's foot.
+  const foot = await page.evaluate(() => document.documentElement.getBoundingClientRect().bottom);
+  expect(foot).toBeGreaterThanOrEqual(844);
   await page.screenshot({ path: `${SCREENS}03-confirm-390x844-light.png`, fullPage: true });
 });
 

@@ -8,6 +8,12 @@
  *                 from ../css/tokens.css.
  * Source:         new in the kit.
  */
+/* The page is at least the window high, so its background fills the window: a short page (a view with one
+   section) would otherwise end its gradient at its content and repeat it below. */
+html {
+  min-height: 100dvh;
+}
+
 body {
   margin: 0;
   background: var(--sk-page-background);

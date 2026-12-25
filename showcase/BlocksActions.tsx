@@ -5,22 +5,14 @@
  * Responsibility: an idle button, a busy one (its action never settles), one that failed with the
  *                 server's sentence and one that could not reach the server, each of the three kinds
  *                 of tone. The busy and failed states are reached by pressing the real button once
- *                 on mount (`Pressed`), so the picture shows what a person would see. Never shipped.
+ *                 on mount (./BlocksPressed), so the picture shows what a person would see. Never shipped.
  * Source:         new in the kit.
  */
-import { useEffect, useRef, type ReactElement, type ReactNode } from 'react';
+import type { ReactElement } from 'react';
 
 import { ActionButton } from '../src/react/index.js';
 import { ApiError } from '../src/apiClient.js';
-
-// Presses the first button inside once, as a person would, so the state after the press is shown.
-export function Pressed(p: { readonly children: ReactNode }): ReactElement {
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    box.current?.querySelector('button')?.click();
-  }, []);
-  return <div ref={box}>{p.children}</div>;
-}
+import { Pressed } from './BlocksPressed.js';
 
 const never = (): Promise<unknown> => new Promise(() => undefined);
 

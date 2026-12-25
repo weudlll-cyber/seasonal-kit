@@ -13,8 +13,15 @@ import type { ReactElement } from 'react';
 
 import { ThemeToggle } from '../src/react/index.js';
 import { BlocksActions } from './BlocksActions.js';
+import { BlocksConfirm } from './BlocksConfirm.js';
+import { BlocksHelp } from './BlocksHelp.js';
+import { BlocksLoad } from './BlocksLoad.js';
+import { BlocksMessages } from './BlocksMessages.js';
 
 export function BlocksScreen(): ReactElement {
+  // `?only=help`: the help alone, as high as the window (the pictures of the open panel).
+  if (new URLSearchParams(window.location.search).get('only') === 'help')
+    return <BlocksHelp whole />;
   return (
     <div data-sk-game="mini-games">
       <header className="showcase-head">
@@ -23,6 +30,10 @@ export function BlocksScreen(): ReactElement {
       </header>
       <main>
         <BlocksActions />
+        <BlocksConfirm />
+        <BlocksMessages />
+        <BlocksLoad />
+        <BlocksHelp />
       </main>
     </div>
   );

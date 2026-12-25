@@ -41,3 +41,188 @@
 .sk-message--info {
   color: var(--sk-color-text-muted);
 }
+
+/* The confirmation in the page (./Confirm): the question and its two buttons in the place of the button
+   that was pressed, side by side where there is room and wrapping under the question where there is not.
+   On a phone (the kit's phone view, ../src/viewMarks.ts) they always stand under it, one per half. */
+.sk-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  max-width: 100%;
+}
+
+.sk-confirm-question {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The typed text and a refusal take a row of their own; the field is no wider than what is typed in it. */
+.sk-confirm > .sk-field,
+.sk-confirm > .sk-message {
+  flex: 1 1 100%;
+}
+
+.sk-confirm > .sk-field .sk-input {
+  max-width: 24rem;
+}
+
+.sk-confirm-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+:where(html[data-sk-view='phone']) .sk-confirm {
+  display: grid;
+}
+
+:where(html[data-sk-view='phone']) .sk-confirm-buttons > .sk-btn {
+  flex: 1 1 0;
+}
+
+/* The page-wide banner (./Banner): as wide as its place, one wrapping row of the sentence, its button and
+   the close button, 44 px high at the least. The tone is the ground and a thick edge at the start (kit
+   tokens only, so light and dark follow the theme); the words say the rest. One class per tone, nothing
+   above them, so no tone has to win a fight with another rule. */
+.sk-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--sk-hit-target);
+  padding: 0.25rem var(--sk-space-2);
+  border-inline-start: 6px solid var(--sk-color-border-strong);
+  background: var(--sk-color-surface-2);
+  color: var(--sk-color-text);
+}
+
+.sk-banner--info {
+  border-inline-start-color: var(--sk-color-accent);
+}
+
+.sk-banner--warning {
+  border-inline-start-color: var(--sk-color-text-muted);
+  background: var(--sk-color-warning-surface);
+}
+
+.sk-banner--error {
+  border-inline-start-color: var(--sk-color-danger);
+}
+
+.sk-banner-text {
+  flex: 1 1 14rem;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.sk-banner-close {
+  margin-inline-start: auto;
+  min-width: var(--sk-hit-target);
+}
+
+/* What a list or a page shows with nothing to show (./LoadState): one line in the place of the content, its
+   retry button beside it where there is room and under it where there is not (44 px at the least then). */
+.sk-load-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  color: var(--sk-color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.sk-load-state--failed {
+  color: var(--sk-color-danger);
+}
+
+.sk-load-text {
+  min-width: 0;
+}
+
+/* One row where the list's rows will stand: a bar in the card's ground, still (nothing moves, so there is
+   no motion to switch off). */
+.sk-load-skeleton {
+  display: block;
+  flex: 0 1 24rem;
+  height: 1.25rem;
+  border: 1px solid var(--sk-color-border);
+  border-radius: var(--sk-radius);
+  background: var(--sk-color-surface-2);
+}
+
+/* The help (./HelpButton, ./HelpPanel). The button is a child of the bar's row and has no box of its own. */
+.sk-help {
+  display: contents;
+}
+
+/* The panel is a layer over the docked screen's play area: its place is the area's, written by
+   ../src/react/usePlayAreaBox as the four properties (document coordinates, so it stays with the page). Under
+   the chat sheet (40) and over the game and the header's menu (the sheet and the strip lie outside it). With
+   no docked screen it fills the window. Opaque, so the game under it is neither read nor pressed by mistake. */
+.sk-help-panel {
+  position: absolute;
+  z-index: 20;
+  top: var(--sk-help-top, 0);
+  left: var(--sk-help-left, 0);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: var(--sk-help-width, 100%);
+  height: var(--sk-help-height, 100%);
+  border: 1px solid var(--sk-color-border);
+  background: var(--sk-color-surface);
+  color: var(--sk-color-text);
+}
+
+.sk-help-panel:not([data-sk-over]) {
+  position: fixed;
+}
+
+.sk-help-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sk-space-2);
+  padding: var(--sk-space-1) var(--sk-space-2);
+  border-bottom: 1px solid var(--sk-color-border);
+}
+
+.sk-help-title {
+  margin: 0;
+  font-size: var(--sk-font-size-lead);
+}
+
+/* What scrolls: the sections, inside the panel, never the panel's head. */
+.sk-help-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sk-space-1) var(--sk-space-2) var(--sk-space-2);
+}
+
+.sk-help-section + .sk-help-section {
+  margin-top: var(--sk-space-2);
+}
+
+.sk-help-heading {
+  margin: 0 0 var(--sk-space-1);
+  font-size: var(--sk-font-size-body);
+}
+
+.sk-help-section p,
+.sk-help-section ul {
+  margin: 0 0 var(--sk-space-1);
+}
+
+.sk-help-section ul {
+  padding-inline-start: 1.25rem;
+}

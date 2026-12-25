@@ -20,7 +20,8 @@
  *                 are (chat, players, host, prefs since v0.12.0) is the game's: a game without a chat passes no chat
  *                 button; the chat button's unread count comes from the dock's `onUnread`
  *                 (./ChatDock, since v0.11.0). `buttonClassName`
- *                 lets a game keep its own button look (Mini Games: `smg-btn`).
+ *                 lets a game keep its own button look (Mini Games: `smg-btn`). `help` (K262, ./HelpButton)
+ *                 adds the "?" button as the bar's last, which opens the help over the play area.
  * Source:         seasonal-mini-games apps/web/src/round/FocusBar.tsx and FocusIcons.tsx at
  *                 866df03 (its season pill, mode, `barTime` and panel ids stay in the game);
  *                 Bingo has no game bar (a43209a). Built on ./usePanels, ./useFullscreen.
@@ -34,6 +35,8 @@ import type { Panels } from './usePanels.js';
 import { BackLink, type BackLinkProps } from './BackLink.js';
 import { barButtonClass } from './barButtonClass.js';
 import { useViewMarks } from './dockSight.js';
+import { HelpButton } from './HelpButton.js';
+import type { HelpContent } from './helpContent.js';
 
 // Each icon's strokes on a 24 × 24 grid: the panel icons a game names for its buttons ...
 const PANEL_PATHS = {
@@ -157,6 +160,8 @@ export interface GameBarProps<Id extends string> {
   readonly panels: Panels<Id>;
   readonly fullscreen?: Fullscreen;
   readonly buttonClassName?: string;
+  // The project's help (K262): a "?" button, the bar's last.
+  readonly help?: HelpContent;
 }
 
 function BarButton<Id extends string>(p: {
@@ -276,6 +281,12 @@ export function GameBar<Id extends string>(p: GameBarProps<Id>): ReactElement {
         {p.fullscreen?.supported === true ? (
           <FullscreenButton fullscreen={p.fullscreen} className={className} />
         ) : null}
+        {p.help === undefined ? null : (
+          <HelpButton
+            content={p.help}
+            {...(p.buttonClassName === undefined ? {} : { buttonClassName: p.buttonClassName })}
+          />
+        )}
       </span>
     </header>
   );

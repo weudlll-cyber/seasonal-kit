@@ -49,11 +49,15 @@ function fillShort(el: Element, fills: string, box: DOMRect): string {
     return box.width < room - 1 ? ` (the row is ${String(Math.round(room))} wide)` : '';
   }
   if (fills === 'both') {
-    const place = (el as HTMLElement).offsetParent;
-    if (place === null) return '';
-    const short = box.width < place.clientWidth - 1 || box.height < place.clientHeight - 1;
+    // A layer over the docked screen's play area (../react/usePlayAreaBox), else over the window.
+    const area = document.querySelector('.sk-docked-main')?.getBoundingClientRect();
+    const place = {
+      width: area?.width ?? document.documentElement.clientWidth,
+      height: area?.height ?? document.documentElement.clientHeight,
+    };
+    const short = box.width < place.width - 1 || box.height < place.height - 1;
     return short
-      ? ` (the place is ${String(place.clientWidth)}x${String(place.clientHeight)})`
+      ? ` (the place is ${String(Math.round(place.width))}x${String(Math.round(place.height))})`
       : '';
   }
   return '';

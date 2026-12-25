@@ -87,20 +87,18 @@ describe('shortBlocks', () => {
     expect(runProbe(44).shortBlocks).toEqual([]);
   });
 
-  it('names a layer smaller than the place it covers', () => {
+  it('names a layer smaller than the play area it covers', () => {
     const layer = (width: number): string =>
+      `<div class="sk-docked-main" data-box="0 0 600 400"></div>` +
       `<div data-sk-block="help-panel" data-box="0 0 ${String(width)} 400"></div>`;
-    const place = (html: string): readonly string[] => {
-      document.body.innerHTML = html;
-      const panel = document.querySelector('[data-sk-block]') as HTMLElement;
-      Object.defineProperty(panel, 'offsetParent', {
-        configurable: true,
-        value: { clientWidth: 600, clientHeight: 400 },
-      });
-      return runProbe(44).shortBlocks;
-    };
-    expect(place(layer(500))[0]).toContain('(the place is 600x400)');
-    expect(place(layer(600))).toEqual([]);
+    expect(found(layer(500))[0]).toContain('(the place is 600x400)');
+    expect(found(layer(600))).toEqual([]);
+  });
+
+  it('judges a layer with no docked screen against the window', () => {
+    expect(found('<div data-sk-block="help-panel" data-box="0 0 500 800"></div>')[0]).toContain(
+      '(the place is 1000x800)',
+    );
   });
 });
 

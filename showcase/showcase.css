@@ -191,3 +191,41 @@ main {
   align-items: start;
   gap: var(--sk-space-2);
 }
+
+/* One block state under the other (./BlocksScreen). */
+.showcase-stack {
+  display: grid;
+  gap: var(--sk-space-2);
+  justify-items: start;
+}
+
+/* A stack that takes the whole width, for the blocks that fill their row (./BlocksMessages). */
+.showcase-wide {
+  justify-items: stretch;
+}
+
+/* The help's sample (./BlocksHelp): a game bar and a docked screen in a box of a game's height, and the same as
+   high as the window on a screen of its own. */
+.showcase-help {
+  display: flex;
+  flex-direction: column;
+  height: 640px;
+}
+
+.showcase-fill-box {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.showcase-round-text {
+  display: grid;
+  gap: var(--sk-space-1);
+  padding: var(--sk-space-2);
+}
+
+.showcase-round-text h3 {
+  margin: 0;
+  font-size: var(--sk-font-size-lead);
+}

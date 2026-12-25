@@ -23,8 +23,10 @@ const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
 
 describe('css/blocks.css', () => {
   it('styles only kit classes', () => {
+    // A rule for the phone's view may stand behind the root's mark (../src/viewMarks.ts).
     const bare = rules
       .flatMap((r) => r.selectors)
+      .map((s) => s.replace(/^:where\(html\[data-sk-[\w-]+(='\w+')?\]\)\s+/, ''))
       .filter((s) => !s.startsWith('.sk-') && !s.startsWith('@'));
     expect(bare).toEqual([]);
   });

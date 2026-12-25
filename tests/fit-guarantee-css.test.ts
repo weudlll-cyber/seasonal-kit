@@ -82,7 +82,7 @@ describe('the list’s foot and the viewer’s own row (K261)', () => {
     expect(sheet).toContain('top: var(--sk-own-gap, 3px); bottom: var(--sk-own-gap, 3px);');
     // Only the corners and the gap: a shadow of the row's own shape, cut to its box and the gap.
     expect(sheet).toContain(
-      "::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 1rem var(--sk-list-ground); clip-path: inset(calc(-1 * var(--sk-own-gap, 3px)) 0);",
+      "::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 1rem var(--sk-list-ground); clip-path: inset(calc(-1 * var(--sk-own-gap, 3px) - 1px) 0);",
     );
   });
 

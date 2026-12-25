@@ -119,7 +119,8 @@ html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale
 /* The row's corners and its gap to the box's edge are on the list's ground too: a rounded row has transparent corners,
    and the rows that scroll under it would show through them and through the gap. A pseudo-element of the row's own
    shape (`border-radius: inherit`) casts a shadow in the ground colour that is cut to the row's box and its gap
-   (`clip-path`), so only the four corners and the gap are painted, never the row. It is shown while the row is held
+   (`clip-path`, one px more than the gap: at a fractional scale the box's last device pixel row is part gap, and a
+   row's hairline showed there), so only the four corners and the gap are painted, never the row. It is shown while the row is held
    (the same scroll fade as the foot shadow), so at its own place it covers none of the rows beside it. A table row has
    none (the pseudo-element would be a cell of it). */
 .sk-scroll-box [data-sk-own]:not(tr, [data-sk-own-pin], [data-sk-own-pin] *)::after {
@@ -128,7 +129,7 @@ html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale
   inset: 0;
   border-radius: inherit;
   box-shadow: 0 0 0 1rem var(--sk-list-ground);
-  clip-path: inset(calc(-1 * var(--sk-own-gap, 3px)) 0);
+  clip-path: inset(calc(-1 * var(--sk-own-gap, 3px) - 1px) 0);
   opacity: 0;
   pointer-events: none;
   animation: sk-foot-shadow linear both;

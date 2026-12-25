@@ -70,6 +70,7 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   - zizmor (offline, v1.33.1): 8 low findings `self-repository` (`./.github/...` could be `$/...`) in `ci.yml:57,75,142,156,221`, `release-image-dry-test.yml:32`, `release-image-test.yml:30`, `scan-test.yml:25`; 27 are suppressed by the repository's own ignores. Left in v0.67.3 with its reason: the pinned form (`owner/repo/.github/...@<sha>`) would make a pull request run the last released copy of a reusable workflow, not its own changed one, and the kit tests exactly those changes; no high or medium.
   - Done in v0.67.3: axe over the showcase at the three windows in both themes (K236), two faults fixed; Stryker as a manual workflow (K237).
   - Not run to the end: the licence check (the kit has no runtime dependency). Trivy and Semgrep are not run on the PC (they were killed for memory); the nightly runs Trivy. Proposal: leave as it is.
+- **261. apiClient: `createApiClient` sends `fetch` with no timeout or `AbortSignal`** (`src/apiClient.ts`, `requestOf` and `answerTo`). A request that never answers leaves the caller's promise pending forever (e.g. Mind Games' pre-pick note would stay on "Saving..."). Latent, never observed; found 2026-12-25 while reviewing Mini Games. Games build no workaround. Take it with the next kit work on `apiClient`.
 
 ### Repair audit 2026-12-13: rework at the cause
 

@@ -82,7 +82,7 @@ describe('settle', () => {
     const { root, box } = screen();
     content(125);
     const shrunk = settle(root, box, 0.6, 1);
-    // 125 * 0.8 = 100 does not leave the rounding px: the next step down.
+    // 125 * 0.8 = 100 fills the room exactly: that scale fits.
     expect(shrunk).toBeGreaterThan(0.77);
     expect(shrunk).toBeLessThanOrEqual(0.8);
     expect(root.hasAttribute('data-sk-fit-floor')).toBe(false);
@@ -94,7 +94,7 @@ describe('settle', () => {
     Object.assign(model, { fixed: 60, parts: 100, whole: 0, least: 0, room: 100 });
     const scale = settle(root, box, 0.2, 1);
     expect(scale).toBeGreaterThan(0.25);
-    expect(scale).toBeLessThan(0.4);
+    expect(scale).toBeLessThanOrEqual(0.4);
   });
 
   it('counts only the least rows of the lists, the rest scrolls inside their boxes', () => {
@@ -154,7 +154,7 @@ describe('settle, how many readings', () => {
     const scale = settle(root, box, 0.2, 1);
     expect(model.reads).toBeLessThanOrEqual(6);
     expect(scale).toBeGreaterThan(0.55);
-    expect(scale).toBeLessThan(0.58);
+    expect(scale).toBeLessThanOrEqual(0.58);
   });
 });
 

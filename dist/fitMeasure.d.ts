@@ -4,7 +4,7 @@ export interface Fitting {
     readonly wide?: true;
     readonly collapsed?: true;
 }
-export declare const limitOf: ({ room, wide }: Fitting) => number;
+export declare const limitOf: ({ room }: Fitting) => number;
 export declare function naturalBottoms(items: ReadonlyArray<readonly [HTMLElement, number]>): number[];
 export declare function ungrow(parts: readonly HTMLElement[], box: HTMLElement): () => void;
 export declare function measure(root: HTMLElement, box: HTMLElement): Fitting;

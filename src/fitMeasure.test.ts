@@ -46,10 +46,10 @@ function screen(
 }
 
 describe('limitOf', () => {
-  it('keeps a pixel of rounding under a height and lets a width stand past its room', () => {
-    expect(limitOf({ used: 0, room: 300 })).toBe(299);
-    expect(limitOf({ used: 0, room: 301, wide: true })).toBe(301);
-    expect(limitOf({ used: 0, room: 0 })).toBe(0);
+  it('is the room and one tolerance of float noise, the same on both axes', () => {
+    expect(limitOf({ used: 0, room: 300 })).toBeCloseTo(300.05, 6);
+    expect(limitOf({ used: 0, room: 300, wide: true })).toBe(limitOf({ used: 0, room: 300 }));
+    expect(limitOf({ used: 0, room: 0 })).toBeCloseTo(0.05, 6);
   });
 });
 
@@ -78,7 +78,7 @@ describe('measure', () => {
   it('is decided by the width where that is the tighter axis', () => {
     const { root, box } = screen('<p id="a"></p>');
     lay(document.getElementById('a') as HTMLElement, [0, 0, 520, 40]);
-    expect(measure(root, box)).toEqual({ used: 520, room: 401, wide: true });
+    expect(measure(root, box)).toEqual({ used: 520, room: 400, wide: true });
   });
 
   it('counts the root’s padding after its last part where the root is not the box', () => {
@@ -136,22 +136,37 @@ describe('measure, the room of a box', () => {
     Object.defineProperty(wrap, 'clientHeight', { value: 0, configurable: true });
     expect(measure(root, box).room).toBe(300);
   });
+});
 
-  it('gives a box as high as its content the margin back where the content is a fraction over its rounded height', () => {
-    const { root, box } = screen('<p id="a"></p>', [0, 0, 400, 242]);
+describe('measure, the room as layout fractions', () => {
+  it('reads the room as the fraction layout gives it, not the whole number the client size rounds to', () => {
+    const { root, box } = screen('<p id="a"></p>', [0, 0, 400.4, 242.23]);
     lay(document.getElementById('a') as HTMLElement, [0, 0, 100, 242.23]);
-    // Within a pixel of the box's height and nothing scrolling in it: noise, the limit is the box's height plus one.
+    Object.defineProperty(box, 'clientHeight', { value: 242, configurable: true });
+    Object.defineProperty(box, 'clientWidth', { value: 400, configurable: true });
+    // A box as high as its content (the Cases start card on a phone) is not over by the rounding of its client height.
     const fitting = measure(root, box);
-    expect(fitting.room).toBe(244);
+    expect(fitting.room).toBeCloseTo(242.23, 6);
     expect(fitting.used).toBeLessThanOrEqual(limitOf(fitting));
-    // A real overflow, or a box that scrolls, keeps its own height as the room.
-    lay(document.getElementById('a') as HTMLElement, [0, 0, 100, 250]);
-    expect(measure(root, box).room).toBe(242);
-    lay(document.getElementById('a') as HTMLElement, [0, 0, 100, 242.23]);
-    lay(box, [0, 0, 400, 242], 260);
-    expect(measure(root, box).room).toBe(242);
+    // A real overflow is over.
+    lay(document.getElementById('a') as HTMLElement, [0, 0, 100, 242.4]);
+    const over = measure(root, box);
+    expect(over.used).toBeGreaterThan(limitOf(over));
   });
 
+  it('takes the borders and the scrollbar of the other axis off the room', () => {
+    const { root, box } = screen('<p id="a"></p>', [0, 0, 400, 300]);
+    box.style.borderTop = '2px solid';
+    box.style.borderBottom = '2px solid';
+    // 304 px of rect, 4 of borders, a 15 px bar: offset 304, client 285.
+    box.getBoundingClientRect = () => new DOMRect(0, 0, 400, 304);
+    Object.defineProperty(box, 'offsetHeight', { value: 304, configurable: true });
+    Object.defineProperty(box, 'clientHeight', { value: 285, configurable: true });
+    expect(measure(root, box).room).toBe(285);
+  });
+});
+
+describe('measure, the lists', () => {
   it('has the lists renew their least heights before it reads', () => {
     const { root, box } = screen('<p id="a"></p>');
     measure(root, box);

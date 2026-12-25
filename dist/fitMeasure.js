@@ -23,14 +23,13 @@
  */
 import { scrollOf } from './fitScroll.js';
 import { renewLeast } from './leastRows.js';
-// The pixel of rounding (K168): a box's size is a whole number of CSS px where its layout is a fraction (a browser
-// zoom, a display scale of 150 %). A height must stay this far under the box so nothing is a pixel over; a width may
-// stand this far past it, since no smaller scale moves a column that ends a fraction past an edge.
-const ROUNDING_PX = 1;
-// How far past the content's bottom edge a part may end and still be taken as flush with it.
-const FLUSH_PX = 0.5;
+// The one tolerance (K168, K261): layout is in fractions of a px (a browser zoom, a display scale of 150 %), and the
+// sizes below are read as those fractions (`sizeOf`), not as the whole numbers `clientHeight` and `clientWidth` round
+// to. What is left is float noise of a sum of such fractions: that far past its room a measurement still fits, and
+// that far from the content's bottom edge a part is taken as flush with it. No other allowance is made anywhere.
+const TOLERANCE_PX = 0.05;
 // The most a measurement may use and still fit.
-export const limitOf = ({ room, wide }) => Math.max(wide === true ? room : room - ROUNDING_PX, 0);
+export const limitOf = ({ room }) => Math.max(room + TOLERANCE_PX, 0);
 // The share of that a measurement uses (over 1 does not fit); an axis with no room never decides, but a box that has
 // collapsed around content does: nothing fits in it.
 const share = (f) => {
@@ -122,7 +121,7 @@ function reachOf(parts, edge, from) {
     const flush = [];
     for (const part of parts) {
         const r = part.getBoundingClientRect();
-        if (r.bottom > edge - ROUNDING_PX && r.bottom <= edge + FLUSH_PX)
+        if (Math.abs(r.bottom - edge) <= TOLERANCE_PX)
             flush.push([part, r.top]);
         else
             high = Math.max(high, r.bottom);
@@ -133,16 +132,16 @@ function reachOf(parts, edge, from) {
         high = Math.max(high, bottom);
     return { high, near, far };
 }
-// A box as high as its content (a card on a phone, in a page that scrolls) has a client height rounded to a whole
-// pixel while the content reads a fraction more or less: the margin of `limitOf` would call it over at every scale,
-// down to the floor, with room left on the page. Where the room is the box's own height, nothing scrolls inside the
-// box and the content is within a pixel of it, that fraction is noise: the room gets the margin back (Cases start
-// card, 390 px wide).
-function steadied(room, used, box) {
-    const noise = room === box.clientHeight &&
-        box.scrollHeight <= box.clientHeight &&
-        Math.abs(used - room) < ROUNDING_PX;
-    return noise ? room + 2 * ROUNDING_PX : room;
+// The size of a box's content area on one axis, as the fraction layout gives it: its rect less its borders and the
+// scrollbar the other axis takes (whole px, so the sum is rounded back to them).
+function sizeOf(el, axis) {
+    const style = getComputedStyle(el);
+    const high = axis === 'height';
+    const edges = (parseFloat(high ? style.borderTopWidth : style.borderLeftWidth) || 0) +
+        (parseFloat(high ? style.borderBottomWidth : style.borderRightWidth) || 0);
+    const [outer, inner] = high ? [el.offsetHeight, el.clientHeight] : [el.offsetWidth, el.clientWidth];
+    const bar = Math.max(Math.round(outer - inner - edges), 0);
+    return el.getBoundingClientRect()[axis] - edges - bar;
 }
 // The height the box may take: its own, or, where it is taller than a box that clips or scrolls around it (a box as high
 // as its content on a phone, in a page that scrolls), what that box shows of it below the box's top. Without this a
@@ -154,13 +153,14 @@ function heightRoom(box) {
         // A box that has no box of its own (`display: contents`) clips nothing, and its height of 0 is no room.
         if (up.getClientRects().length === 0)
             continue;
-        if (up.clientHeight + ROUNDING_PX >= box.clientHeight)
-            return box.clientHeight;
+        const own = sizeOf(box, 'height');
+        if (sizeOf(up, 'height') + TOLERANCE_PX >= own)
+            return own;
         // The box's top in the clipping box's content, wherever that is scrolled to.
         const at = box.getBoundingClientRect().top - up.getBoundingClientRect().top - up.clientTop;
-        return Math.max(up.clientHeight - (at + up.scrollTop), 0);
+        return Math.max(sizeOf(up, 'height') - (at + up.scrollTop), 0);
     }
-    return box.clientHeight;
+    return sizeOf(box, 'height');
 }
 // How far the fixed parts reach in the box's content, from its top and left edge, and the box's room: on the tighter
 // axis.
@@ -178,19 +178,19 @@ export function measure(root, box) {
         const style = getComputedStyle(box);
         const own = box === root ? null : getComputedStyle(root);
         const tail = (parseFloat(style.paddingBottom) || 0) + after(own, 'Bottom');
-        const { high, near, far } = reachOf(parts, top + box.clientHeight - tail, { top, left });
+        const { high, near, far } = reachOf(parts, top + sizeOf(box, 'height') - tail, { top, left });
         const space = heightRoom(box);
         const used = high - top + tail;
-        const collapsed = box.clientHeight <= ROUNDING_PX &&
-            box.scrollHeight - box.clientHeight > ROUNDING_PX &&
+        const collapsed = sizeOf(box, 'height') <= TOLERANCE_PX &&
+            box.scrollHeight > TOLERANCE_PX &&
             box.getClientRects().length > 0;
         const tall = collapsed
             ? { used: Math.max(used, box.scrollHeight), room: 0, collapsed: true }
-            : { used, room: steadied(space, used, box) };
+            : { used, room: space };
         const wide = {
             wide: true,
             used: far - near + (parseFloat(style.paddingRight) || 0) + after(own, 'Right'),
-            room: box.clientWidth > 0 ? box.clientWidth + ROUNDING_PX : 0,
+            room: box.clientWidth > 0 ? sizeOf(box, 'width') : 0,
         };
         return share(wide) > share(tall) ? wide : tall;
     }

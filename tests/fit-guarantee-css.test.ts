@@ -123,6 +123,12 @@ describe('the own row’s shadow band (K261)', () => {
     expect(sheet).not.toContain('data-sk-own-pin');
   });
 
+  it('holds a table row flush with the box’s edge: it has no plate to paint a gap, so a gap would show cut rows', () => {
+    expect(css('scroll-box.css')).toContain(
+      '.sk-scroll-box tr[data-sk-own] { --sk-own-gap: 0px; }',
+    );
+  });
+
   it('draws no band in a list that is part of the phone’s page, which does not clip', () => {
     expect(css('scroll-box.css')).toContain(
       "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale] *) [data-sk-own]::before { display: none; }",

@@ -162,6 +162,12 @@ html[data-sk-view='phone']
   animation-range: calc(100% - var(--sk-list-shadow-height)) 100%;
 }
 
+/* A table row has no plate (the pseudo-element would be a cell of it), so nothing paints its gap to the box's edge and the
+   rows that scroll under it showed through there as a sliver of cut text. It is held flush with the edge: no gap. */
+.sk-scroll-box tr[data-sk-own] {
+  --sk-own-gap: 0px;
+}
+
 :where(.sk-scroll-box [data-sk-own]) {
   background-image: linear-gradient(var(--sk-color-card), var(--sk-color-card));
 }

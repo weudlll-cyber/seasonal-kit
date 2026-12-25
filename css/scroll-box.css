@@ -75,13 +75,18 @@
 /* What the shadow is faded by: the box's last child coming into view from below (a view timeline named `--sk-foot`,
    which the box scopes for its own pseudo-element). It is fully in view where the content ends, so the box's own padding
    after its last child, and any scroll that padding alone makes, take nothing from the fade: a box whose content fits
-   shows no shadow (a scroll timeline counted the padding in, K261, Cases' sign-in card). */
+   shows no shadow (a scroll timeline counted the padding in, K261, Cases' sign-in card). The timeline's port reaches
+   far above the box (`view-timeline-inset`): a last child taller than the box (a box whose one child is the whole
+   content, Bingo's final placement) is then still "entering" at the top, as a small one is, and the shadow shows
+   there (measured in Chromium: without the inset the shadow was off at the top for such a box and for a single child
+   that overflows by less than the box's height). */
 :where(.sk-scroll-box) {
   timeline-scope: --sk-foot;
 }
 
 :where(.sk-scroll-box) > :last-child {
   view-timeline: --sk-foot block;
+  view-timeline-inset: -100000px 0;
 }
 
 @keyframes sk-foot-shadow {

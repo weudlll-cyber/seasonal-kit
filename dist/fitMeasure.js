@@ -180,7 +180,10 @@ export function measure(root, box) {
         const style = getComputedStyle(box);
         const own = box === root ? null : getComputedStyle(root);
         const tail = (parseFloat(style.paddingBottom) || 0) + after(own, 'Bottom');
-        const { high, near, far } = reachOf(parts, top + layoutSize(box, 'height') - tail, { top, left });
+        const { high, near, far } = reachOf(parts, top + layoutSize(box, 'height') - tail, {
+            top,
+            left,
+        });
         const space = heightRoom(box);
         const used = high - top + tail;
         const collapsed = layoutSize(box, 'height') <= TOLERANCE_PX &&

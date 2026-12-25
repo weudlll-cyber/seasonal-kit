@@ -61,8 +61,9 @@ describe('the list’s foot and the viewer’s own row (K261)', () => {
     expect(box).toContain(
       'animation-range: entry calc(100% - var(--sk-list-shadow-height)) entry 100%;',
     );
+    // The port reaches far above the box: a last child taller than the box still fades at the end, not from the top.
     expect(box).toContain(
-      ':where(.sk-scroll-box) > :last-child { view-timeline: --sk-foot block; }',
+      ':where(.sk-scroll-box) > :last-child { view-timeline: --sk-foot block; view-timeline-inset: -100000px 0; }',
     );
     expect(box).toContain(':where(.sk-scroll-box) { timeline-scope: --sk-foot; }');
     // Not drawn where the page scrolls as a whole: no list scrolls there.

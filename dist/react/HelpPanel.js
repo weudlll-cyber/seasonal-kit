@@ -1,0 +1,46 @@
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+/**
+ * @file   src/react/HelpPanel.tsx
+ * @brief  The help as a layer over the screen's play area (K262).
+ *
+ * Responsibility: `HelpPanel` draws the project's `HelpContent` (./helpContent) in one look: the title, a
+ *                 Close button, and the sections in the kit's order with the kit's headings, each short
+ *                 paragraphs and/or one list as plain text. It is a layer over the docked screen's play
+ *                 area, portalled into the docked screen's overlay layer (./dockedLayer), which has the
+ *                 content's place by CSS alone, nothing measured: the game keeps running underneath and
+ *                 the chat strip, the call and the bar stay in sight and usable beside it; on a phone it is
+ *                 the whole area above the chat bar. With no docked screen it is `position: fixed` over the
+ *                 window, in the page's body. It is not modal (`aria-modal` is false). The focus moves to Close when it
+ *                 opens; its body scrolls inside it (./ScrollBox, a Tab stop while it scrolls, with the
+ *                 kit's "More below"). Closing is the caller's (`onClose`): ./HelpButton, which also gives
+ *                 Escape and the focus back to the button. Minimum space: the whole play area.
+ * Depends on:     react, react-dom, ./ScrollBox, ./helpContent, ./useScrollTabStop, ./dockedLayer
+ * Source:         new in the kit (K262); the content of seasonal-mini-games apps/web/src/lobby/Lobby.tsx
+ *                 ("how to play") at origin/master is what it replaces.
+ */
+import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { dockedLayer } from './dockedLayer.js';
+import { HELP_SECTIONS } from './helpContent.js';
+import { ScrollBox } from './ScrollBox.js';
+import { useScrollTabStop } from './useScrollTabStop.js';
+function Section(p) {
+    const id = useId();
+    return (_jsxs("section", { className: "sk-help-section", "aria-labelledby": id, children: [_jsx("h3", { id: id, className: "sk-help-heading", children: p.heading }), (p.section.paragraphs ?? []).map((text, i) => (_jsx("p", { children: text }, String(i)))), p.section.list === undefined ? null : (_jsx("ul", { children: p.section.list.map((text, i) => (_jsx("li", { children: text }, String(i)))) }))] }));
+}
+export function HelpPanel(p) {
+    const titleId = useId();
+    // Where it opens: the docked screen's layer, else the body. The screen is mounted before a button opens it.
+    const [host] = useState(() => dockedLayer() ?? document.body);
+    const close = useRef(null);
+    const stop = useScrollTabStop(undefined, 'Help text');
+    useEffect(() => {
+        close.current?.focus();
+    }, []);
+    return createPortal(_jsxs("div", { id: p.id, className: "sk-help-panel", role: "dialog", "aria-modal": "false", "aria-labelledby": titleId, "data-sk-block": "help-panel", children: [_jsxs("div", { className: "sk-help-head", children: [_jsx("h2", { id: titleId, className: "sk-help-title", children: p.content.title ?? 'Help' }), _jsx("button", { ref: close, type: "button", className: "sk-btn", onClick: p.onClose, children: "Close" })] }), _jsx(ScrollBox, { className: "sk-help-body", boxRef: stop, children: HELP_SECTIONS.flatMap(({ key, heading }) => {
+                    const section = p.content[key];
+                    return section === undefined
+                        ? []
+                        : [_jsx(Section, { heading: heading, section: section }, key)];
+                }) })] }), host);
+}

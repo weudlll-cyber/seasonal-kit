@@ -24,6 +24,8 @@
  *                 from a hidden element (since v0.39.0): axe `region` counts an `aria-label` as
  *                 content of the box itself, outside every landmark, but looks inside a box named
  *                 this way and finds the game's own `main`.
+ *                 The content's box and an overlay layer (`sk-docked-layer`, ./dockedLayer) stand in one positioned
+ *                 wrapper (`sk-docked-content`), the layer over the box and nothing measured (K262).
  * Source:         seasonal-mini-games apps/web/src/match/DockedMatch.tsx and docked.css at 866df03
  *                 (`useVisibleHeight` set the app's #root height; here a custom property the
  *                 game's root reads).

@@ -104,6 +104,25 @@ describe('measure', () => {
     expect(measure(root, box).used).toBe(120);
     expect(part.style.height).toBe('10px');
   });
+});
+
+describe('measure, the room of a box', () => {
+  it('gives a box taller than the box that scrolls around it only what that box shows below its top', () => {
+    const { root, box } = screen('<p id="a"></p>', [0, 0, 400, 900]);
+    lay(document.getElementById('a') as HTMLElement, [0, 0, 100, 880]);
+    const clip = document.createElement('div');
+    clip.style.overflowY = 'auto';
+    document.body.append(clip);
+    clip.append(box);
+    lay(clip, [0, 0, 400, 500]);
+    // The box stands 50 px down in the content, which is scrolled by 100: it shows 50 px above the clipping box's top.
+    clip.scrollTop = 100;
+    box.getBoundingClientRect = () => new DOMRect(0, -50, 400, 900);
+    expect(measure(root, box).room).toBe(450);
+    // A box that is not taller than the one around it has its own height.
+    lay(box, [0, 0, 400, 400]);
+    expect(measure(root, box).room).toBe(400);
+  });
 
   it('has the lists renew their least heights before it reads', () => {
     const { root, box } = screen('<p id="a"></p>');

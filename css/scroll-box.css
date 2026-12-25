@@ -6,11 +6,9 @@
  * Responsibility: a box with the class `sk-scroll-box` (./react ScrollBox, or a game's own element) scrolls
  *                 vertically inside the slot the fit gives it (`overflow-y: auto`, `min-height: 0`). The thin scrollbar
  *                 that shows only when needed is ./scrollbars.css. While content lies below the box's bottom edge a
- *                 soft shadow shows there; it goes at the end of the content. Pure CSS, the technique of the local
- *                 background: the shadow is drawn at the box's foot (`background-attachment: scroll`) and a cover of
- *                 the page's ground (`local`, so it moves with the content) lies over it once the content's end has
- *                 come up; where nothing scrolls the content is its own end and the cover lies over the shadow from
- *                 the start. There is no text and no strip: nothing is drawn over the rows.
+ *                 soft shadow shows over the rows at the foot; it goes over the last part of the way to the end, and is
+ *                 not there where nothing scrolls. Pure CSS: a sticky last child that a scroll-driven animation fades.
+ *                 There is no text and no strip.
  *                 The viewer's own row (`data-sk-own`) is `position: sticky` at both edges of the box on an opaque
  *                 ground: rows scroll under it, it never leaves the box. A game's copy of the row
  *                 (`data-sk-own-pin`) is not shown. A half row at the box's edge is normal.
@@ -20,9 +18,16 @@
 /* The thin scrollbar that shows only when needed (since v0.53.0, K141). */
 @import './scrollbars.css';
 
+/* The foot shadow's height: set on a box, it is that box's alone (no inheritance: a wrapper that is no list and sets
+   0 must not take the shadow off the lists in it). */
+@property --sk-list-shadow-height {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 22px;
+}
+
 :root {
-  /* The foot shadow: how high it is, and the colour of the ground the cover repaints it with. */
-  --sk-list-shadow-height: 22px;
+  /* The colour of the ground the lists stand on: the shadow's ink is the contrast of it. */
   --sk-list-ground: var(--sk-color-background);
 }
 
@@ -34,31 +39,52 @@
      page's is not it): black on a light ground, white on a dark one, half strong, so it is seen on either. Worked out
      per box, so a list on its own ground gets its own. */
   --sk-list-shadow-ink: oklch(
-    from var(--sk-list-ground) clamp(0, calc((0.6 - l) * 100), 1) 0 0 / 55%
+    from var(--sk-list-ground) clamp(0, calc((0.6 - l) * 100), 1) 0 0 / 45%
   );
 }
 
-/* The foot shadow. Three layers, topmost first: the cover (local: it scrolls with the content and lies at its end,
-   so it hides the shadow only when the end is in sight), then the shadow itself (scroll: fixed to the box's foot).
-   The cover is as high as the shadow and as the page's ground; a box on a ground of another colour sets
-   `--sk-list-ground` to it, and a box on no flat ground (a picture, a translucent veil) has no cover that
-   fits: it sets `--sk-list-shadow-height: 0px`, which draws neither layer. */
-:where(.sk-scroll-box) {
-  background-image:
-    linear-gradient(var(--sk-list-ground), var(--sk-list-ground)),
-    linear-gradient(to top, var(--sk-list-shadow-ink), transparent);
-  background-position: bottom, bottom;
-  background-size:
-    100% var(--sk-list-shadow-height),
-    100% var(--sk-list-shadow-height);
-  background-repeat: no-repeat;
-  background-attachment: local, scroll;
+/* The foot shadow, drawn over the rows (a box's background lies under them, and a card has its own). A last child of the
+   box that is held at its foot (`position: sticky`) and fades with the scroll position: shown while the box is
+   scrolled, gone over the last `--sk-list-shadow-height` of the way to the end, and never shown where nothing
+   scrolls (the timeline is then inactive and the base `opacity: 0` stands). It takes the full width, so a grid or a
+   wrapping row takes it as a line of its own, and a negative margin puts it over the last rows, not under them.
+   A box on no flat ground sets `--sk-list-ground` to a flat colour near it (the ink is the contrast of that), and a
+   box that is no list `--sk-list-shadow-height: 0px`. */
+:where(.sk-scroll-box)::after {
+  content: '';
+  display: block;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  grid-column: 1 / -1;
+  flex: none;
+  width: 100%;
+  height: var(--sk-list-shadow-height);
+  margin-top: calc(-1 * var(--sk-list-shadow-height));
+  background: linear-gradient(to top, var(--sk-list-shadow-ink), transparent);
+  opacity: 0;
+  pointer-events: none;
+  animation: sk-foot-shadow linear both;
+  animation-timeline: scroll(nearest block);
+  animation-range: calc(100% - var(--sk-list-shadow-height)) 100%;
+}
+
+@keyframes sk-foot-shadow {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
 }
 
 /* A box the fit turns into the screen's own scroller (the whole screen over at its floor, or the docked main column)
    is no list: no shadow at its foot. */
-:where(.sk-docked-main, [data-sk-fit='scroll']) {
-  --sk-list-shadow-height: 0px;
+.sk-docked-main::after,
+[data-sk-fit='scroll'] .sk-scroll-box::after,
+[data-sk-fit='scroll'].sk-scroll-box::after {
+  display: none;
 }
 
 /* The viewer's own row: held at the box's edge, whichever side it has been scrolled out of. Its ground is opaque
@@ -75,7 +101,7 @@
   background-color: var(--sk-color-background);
   background-image: linear-gradient(var(--sk-color-card), var(--sk-color-card));
   /* The row lies over the rows that scroll under it: a shadow above it says they go on (the foot shadow is under it). */
-  box-shadow: 0 -8px 12px -6px var(--sk-list-shadow-ink);
+  box-shadow: 0 -10px 10px -4px var(--sk-list-shadow-ink);
 }
 
 .sk-scroll-box [data-sk-own-pin] {

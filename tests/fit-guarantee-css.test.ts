@@ -37,6 +37,21 @@ describe('the last resort', () => {
     );
   });
 
+  it('draws the foot shadow over the rows as a sticky last child that the scroll position fades', () => {
+    const box = css('scroll-box.css');
+    // Its height is a registered property that does not inherit: a wrapper's 0 stays off the lists inside it.
+    expect(box).toContain(
+      "@property --sk-list-shadow-height { syntax: '<length>'; inherits: false; initial-value: 22px; }",
+    );
+    expect(box).toContain(':where(.sk-scroll-box)::after {');
+    expect(box).toContain('position: sticky; bottom: 0;');
+    expect(box).toContain('animation-timeline: scroll(nearest block);');
+    expect(box).toContain('animation-range: calc(100% - var(--sk-list-shadow-height)) 100%;');
+    // Not drawn where the page scrolls as a whole: no list scrolls there.
+    expect(box).toContain("[data-sk-fit='scroll'] .sk-scroll-box::after,");
+    expect(box).toContain('.sk-docked-main::after,');
+  });
+
   it('gives a root that scrolls in a grown grid its own height, for WebKit’s subgrid rows', () => {
     expect(fit).toContain("[data-sk-fit-grow] > [data-sk-fit='scroll'] { height: max-content; }");
   });

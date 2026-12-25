@@ -155,6 +155,20 @@ function reachOf(parts: readonly HTMLElement[], edge: number, from: { top: numbe
   return { high, near, far };
 }
 
+// The height the box may take: its own, or, where it is taller than a box that clips or scrolls around it (a box as high
+// as its content on a phone, in a page that scrolls), what that box shows of it below the box's top. Without this a
+// box that grows with its content is never over, and the screen would grow to the ceiling (K261).
+function heightRoom(box: HTMLElement): number {
+  for (let up = box.parentElement; up !== null; up = up.parentElement) {
+    if (getComputedStyle(up).overflowY === 'visible') continue;
+    if (up.clientHeight + ROUNDING_PX >= box.clientHeight) return box.clientHeight;
+    // The box's top in the clipping box's content, wherever that is scrolled to.
+    const at = box.getBoundingClientRect().top - up.getBoundingClientRect().top - up.clientTop;
+    return Math.max(up.clientHeight - (at + up.scrollTop), 0);
+  }
+  return box.clientHeight;
+}
+
 // How far the fixed parts reach in the box's content, from its top and left edge, and the box's room: on the tighter
 // axis.
 export function measure(root: HTMLElement, box: HTMLElement): Fitting {
@@ -172,13 +186,14 @@ export function measure(root: HTMLElement, box: HTMLElement): Fitting {
     const own = box === root ? null : getComputedStyle(root);
     const tail = (parseFloat(style.paddingBottom) || 0) + after(own, 'Bottom');
     const { high, near, far } = reachOf(parts, top + box.clientHeight - tail, { top, left });
+    const space = heightRoom(box);
     const collapsed =
       box.clientHeight <= ROUNDING_PX &&
       box.scrollHeight - box.clientHeight > ROUNDING_PX &&
       box.getClientRects().length > 0;
     const tall: Fitting = collapsed
       ? { used: Math.max(high - top + tail, box.scrollHeight), room: 0, collapsed: true }
-      : { used: high - top + tail, room: box.clientHeight };
+      : { used: high - top + tail, room: space };
     const wide: Fitting = {
       wide: true,
       used: far - near + (parseFloat(style.paddingRight) || 0) + after(own, 'Right'),

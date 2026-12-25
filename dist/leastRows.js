@@ -8,14 +8,15 @@
  *                 heading rows count with what they head, not as lines; a sticky row, the viewer's own, is no row to
  *                 count). Fewer rows give the height of those there are. It measures again after a resize, new
  *                 content, a font and at every scale the fit reads (`renewLeast`, ./fitMeasure: every part of a screen
- *                 in three steps, all set back, all read, all set, so the screen is laid out twice however many lists
- *                 it has), and puts the part's own `min-height` back when stopped. Nothing else: no strip, no pinned copy, no give-way step.
+ *                 in steps that only read or only write, each over all parts (where the boxes are scrolled, all set
+ *                 back, all read, all set, the scroll put back), so the screen is laid out three times however many
+ *                 lists it has), and puts the part's own `min-height` back when stopped. Nothing else: no strip, no pinned copy, no give-way step.
  * Depends on:     ./fitScroll, ./refit
  * Used by:        ./react/useLeastRows, ./react/ScrollBox
  * Source:         Seasonal Cases packages/ui/src/pending/useLeastRows.ts and Mini Games
  *                 packages/ui/src/useRowsFloor.ts (2026-12-17), reduced.
  */
-import { LEAST, READING } from './fitScroll.js';
+import { LEAST, READING, scrollOf, trackScroll } from './fitScroll.js';
 import { afterFit, DRAW_EVENT } from './refit.js';
 const ROWS = '[data-sk-row], li, tbody tr, [role="row"]';
 // Whether a row counts: no head row, no row inside a row, no sticky one. The cheap tests first: the style is read
@@ -53,16 +54,24 @@ function leastOf(part, box, rows) {
     const shown = end - box.getBoundingClientRect().top + box.scrollTop;
     return Math.ceil(part.offsetHeight - box.offsetHeight + shown);
 }
-// The parts being watched: the fit renews them all at once, so many lists cost two layouts, not two each.
+// The parts being watched: the fit renews them all at once, so many lists cost three layouts, not three each.
 const watched = new Map();
+// One measure of every step by itself over all parts: reads together, writes together, so a layout is forced once per
+// step and not once per part (a read after a write lays the screen out again: 400 tiles, ten milliseconds each).
+function renew(steps) {
+    for (const step of steps)
+        step.save();
+    for (const step of steps)
+        step.reset();
+    const read = steps.map((step) => step.read());
+    const grew = steps.map((step, i) => step.apply(read[i] ?? null));
+    for (const step of steps)
+        step.restore();
+    return grew;
+}
 // Renews the least height of every watched part in the root, at the scale the fit is reading.
 export function renewLeast(root) {
-    const mine = [...watched].filter(([part]) => root.contains(part));
-    for (const [, steps] of mine)
-        steps.reset();
-    const read = mine.map(([, steps]) => steps.read());
-    for (const [i, [, steps]] of mine.entries())
-        steps.apply(read[i] ?? null);
+    renew([...watched].filter(([part]) => root.contains(part)).map(([, steps]) => steps));
 }
 // The steps of a part: it leaves the box where it found it, and the fit's reading of the lists as it was: the part
 // around the box is taken as it stands with the box filling what it leaves (a list read at no height would count the
@@ -72,11 +81,13 @@ function stepsOf(part, rows, boxOf) {
     let at = 0;
     let reading = null;
     return {
-        reset: () => {
-            at = boxOf().scrollTop;
+        save: () => {
+            at = scrollOf(boxOf());
             const held = part.closest(`[${READING}]`);
             reading = held === null ? null : [held, held.getAttribute(READING) ?? ''];
-            held?.removeAttribute(READING);
+        },
+        reset: () => {
+            reading?.[0].removeAttribute(READING);
             part.style.minHeight = before;
         },
         read: () => leastOf(part, boxOf(), rows),
@@ -88,10 +99,13 @@ function stepsOf(part, rows, boxOf) {
             const grew = least > Number.parseFloat(part.getAttribute(LEAST) ?? '0') + 1;
             part.setAttribute(LEAST, String(least));
             part.style.minHeight = `${String(least)}px`;
-            const box = boxOf();
-            if (box.scrollTop !== at)
-                box.scrollTop = at;
             return grew;
+        },
+        // A box at its start stays there whatever its height: only a scrolled one is looked at (a read after the writes).
+        restore: () => {
+            const box = boxOf();
+            if (at > 0 && box.scrollTop !== at)
+                box.scrollTop = at;
         },
     };
 }
@@ -104,10 +118,7 @@ export function watchLeastRows(part, rows) {
         ? part
         : (part.querySelector('.sk-scroll-box') ?? part);
     const steps = stepsOf(part, rows, boxOf);
-    const take = () => {
-        steps.reset();
-        return steps.apply(steps.read());
-    };
+    const take = () => renew([steps])[0] === true;
     const measure = () => {
         frame = 0;
         // What the fit listens for (./fit): a least height is no size or content it would hear of.
@@ -119,6 +130,7 @@ export function watchLeastRows(part, rows) {
             frame = requestAnimationFrame(measure);
     };
     watched.set(part, steps);
+    const untrack = trackScroll(boxOf());
     measure();
     const size = new ResizeObserver(later);
     size.observe(part);
@@ -129,6 +141,7 @@ export function watchLeastRows(part, rows) {
     const unfit = afterFit(part, later);
     return () => {
         cancelAnimationFrame(frame);
+        untrack();
         watched.delete(part);
         size.disconnect();
         content.disconnect();

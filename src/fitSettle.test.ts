@@ -137,6 +137,16 @@ describe('settle, how many readings', () => {
     expect(model.reads).toBeLessThanOrEqual(4);
   });
 
+  it('takes two readings for a screen that was settled and has not changed: its scale and the step above', () => {
+    const { root, box } = screen();
+    content(80);
+    const first = settle(root, box, 0.6, 1.5);
+    expect(first).toBeGreaterThan(1.2);
+    model.reads = 0;
+    expect(settle(root, box, 0.6, 1.5)).toBe(first);
+    expect(model.reads).toBe(2);
+  });
+
   it('finds a screen whose parts follow the scale in a line in a few readings, from any start', () => {
     const { root, box } = screen();
     Object.assign(model, { fixed: 30, parts: 120, whole: 0, least: 0, room: 100 });

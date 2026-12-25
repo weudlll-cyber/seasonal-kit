@@ -23,7 +23,7 @@
  */
 import { releaseGrid } from './fitGrow.js';
 import { retractFit } from './fitPage.js';
-import { clearFit } from './fitScroll.js';
+import { clearFit, trackScroll } from './fitScroll.js';
 import { settle } from './fitSettle.js';
 import { DRAW_EVENT, REFIT_EVENT, refitted } from './refit.js';
 import { watchView } from './viewMarks.js';
@@ -116,6 +116,8 @@ export function watchFit(root, self = false, options = {}) {
         if (sizeOf(box) !== last)
             redo();
     };
+    // Where the box is scrolled is noted from the first fitting on (./fitScroll).
+    const untrack = trackScroll(box);
     let started = false;
     const stopView = watchView(() => {
         if (started)
@@ -126,6 +128,7 @@ export function watchFit(root, self = false, options = {}) {
     const hear = listen(box, { redo, drawing, resized });
     return () => {
         alive = false;
+        untrack();
         cancelAnimationFrame(frame);
         stopView();
         hear();

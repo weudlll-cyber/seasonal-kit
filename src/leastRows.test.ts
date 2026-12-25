@@ -183,6 +183,53 @@ describe('watchLeastRows after a change', () => {
   });
 });
 
+describe('renewLeast, many lists', () => {
+  it('puts every part back before it reads any box, so the screen is laid out once for the reads', () => {
+    const { part, box } = panelOf([0, 34, 68]);
+    const other = part.cloneNode(true) as HTMLElement;
+    document.body.append(other);
+    const otherBox = other.querySelector<HTMLElement>('.sk-scroll-box') as HTMLElement;
+    // The clone has no places of its own yet (panelOf set them on the first).
+    Object.defineProperty(other, 'offsetHeight', { get: () => 244 });
+    Object.defineProperty(otherBox, 'offsetHeight', { get: () => 200 });
+    otherBox.getBoundingClientRect = () => new DOMRect(0, 40, 100, 200);
+    otherBox.querySelectorAll('li').forEach((row, i) => {
+      row.getBoundingClientRect = () => new DOMRect(0, 40 + i * 34, 100, 30);
+    });
+    const stopOne = watchLeastRows(part, 1);
+    const stopTwo = watchLeastRows(other, 1);
+    const seen: string[] = [];
+    for (const [name, one] of [
+      ['a', box],
+      ['b', otherBox],
+    ] as const) {
+      Object.defineProperty(one, 'scrollTop', {
+        configurable: true,
+        get: () => {
+          seen.push(`read ${name}`);
+          return 0;
+        },
+        set: () => undefined,
+      });
+    }
+    for (const [name, around] of [
+      ['a', part],
+      ['b', other],
+    ] as const) {
+      Object.defineProperty(around.style, 'minHeight', {
+        configurable: true,
+        get: () => '',
+        set: () => void seen.push(`write ${name}`),
+      });
+    }
+    renewLeast(document.body);
+    // Where the boxes are scrolled is noted (no read), and both parts are written before the first box is read.
+    expect(seen.slice(0, 3)).toEqual(['write a', 'write b', 'read a']);
+    stopOne();
+    stopTwo();
+  });
+});
+
 describe('watchLeastRows and the fit', () => {
   it('measures again when the fit asks, and not after it was stopped', () => {
     const { part, box } = panelOf([0, 34, 68]);

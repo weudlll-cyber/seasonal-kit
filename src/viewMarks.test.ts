@@ -172,3 +172,33 @@ describe('the root font gauge', () => {
     width.mockRestore();
   });
 });
+
+describe('what the listeners hear', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.documentElement.removeAttribute('style');
+  });
+
+  it('is a change of the view or of a mark, not every resize; a late listener hears at once', () => {
+    vi.stubGlobal('innerWidth', 1280);
+    vi.stubGlobal('innerHeight', 720);
+    const first = vi.fn();
+    const stop = watchView(first);
+    expect(first).toHaveBeenCalledTimes(1);
+    // A resize that changes neither the view nor a mark (a scroll bar came): nobody hears of it.
+    vi.stubGlobal('innerWidth', 1270);
+    window.dispatchEvent(new Event('resize'));
+    expect(first).toHaveBeenCalledTimes(1);
+    // A mark flips: the height falls under the low strip's step.
+    vi.stubGlobal('innerHeight', 500);
+    window.dispatchEvent(new Event('resize'));
+    expect(first).toHaveBeenCalledTimes(2);
+    // A listener that comes later hears the view once, and the first is not told again.
+    const late = vi.fn();
+    const stopLate = watchView(late);
+    expect(late).toHaveBeenCalledWith('desktop');
+    expect(first).toHaveBeenCalledTimes(2);
+    stopLate();
+    stop();
+  });
+});

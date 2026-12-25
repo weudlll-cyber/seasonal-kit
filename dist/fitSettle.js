@@ -71,11 +71,16 @@ const AIMS = 6;
 const within = (value, low, high) => Math.min(Math.max(value, low), high);
 // Takes a reading in and says where to read next: the aim, kept inside what is still open between the two ends.
 function advance(known, point, fits, span) {
+    const first = known.last === null;
     if (fits)
         known.low = point.scale;
     else
         known.high = point.scale;
     [known.before, known.last] = [known.last, point];
+    // A screen that fits at its first reading (the scale it was settled at, or 1) is most likely settled there: the step
+    // above is read next, and where that is over the answer is known after two readings, not three or four.
+    if (first && fits)
+        return rounded(point.scale + GRID);
     return within(rounded(aim(point, known.before)), known.low === null ? span[0] : known.low + GRID, known.high === null ? span[1] : known.high - GRID);
 }
 // The scale of a fitting: the largest at which the screen fits, up to the ceiling and down to the floor. It starts at

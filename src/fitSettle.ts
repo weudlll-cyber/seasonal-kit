@@ -102,9 +102,13 @@ function advance(
   fits: boolean,
   span: readonly [number, number],
 ): number {
+  const first = known.last === null;
   if (fits) known.low = point.scale;
   else known.high = point.scale;
   [known.before, known.last] = [known.last, point];
+  // A screen that fits at its first reading (the scale it was settled at, or 1) is most likely settled there: the step
+  // above is read next, and where that is over the answer is known after two readings, not three or four.
+  if (first && fits) return rounded(point.scale + GRID);
   return within(
     rounded(aim(point, known.before)),
     known.low === null ? span[0] : known.low + GRID,

@@ -10,12 +10,35 @@
  *                 `data-sk-fit-floor` while the scale stands at its floor. `reading(root, how)` puts the lists of
  *                 the screen in the state a measure needs: `whole` (every list as high as its rows, so what is
  *                 judged is the screen's content) or `least` (every list as low as its least rows, so what is
- *                 left over is what must scroll); `null` takes it off again (../css/fit.css).
- * Used by:        ./fitSettle, ./fitMeasure, ./leastRows
+ *                 left over is what must scroll); `null` takes it off again (../css/fit.css). `trackScroll(box)`
+ *                 notes where a watched box is scrolled (`scrollOf`), so a fitting does not lay the screen out again
+ *                 just to read it.
+ * Used by:        ./fit, ./fitSettle, ./fitMeasure, ./leastRows
  * Source:         new in the kit (owner decision of 2026-12-24, prototype).
  */
 export const LEAST = 'data-sk-least';
 export const READING = 'data-sk-reading';
+// Where the boxes under watch are scrolled, kept by their scroll events: a read of `scrollTop` after a style change
+// lays the screen out again (400 tiles: ten milliseconds), a noted value costs nothing. `uses` counts the watchers of a box.
+const scrolled = new Map();
+// Notes where `box` is scrolled until the returned stop; any number of watchers may share a box.
+export function trackScroll(box) {
+    const entry = scrolled.get(box) ?? { uses: 0, at: box.scrollTop };
+    entry.uses += 1;
+    scrolled.set(box, entry);
+    const note = () => {
+        entry.at = box.scrollTop;
+    };
+    box.addEventListener('scroll', note, { passive: true });
+    return () => {
+        box.removeEventListener('scroll', note);
+        entry.uses -= 1;
+        if (entry.uses === 0)
+            scrolled.delete(box);
+    };
+}
+// Where a box is scrolled: the noted place of a box under watch, else read.
+export const scrollOf = (box) => scrolled.get(box)?.at ?? box.scrollTop;
 // What a fitted box holds on to: what to put back when it stops scrolling.
 const held = new WeakMap();
 // The root's mark while the screen is fitted down to its floor.

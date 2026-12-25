@@ -101,9 +101,21 @@ function unmark(): void {
 type Listener = (view: DockView) => void;
 const listeners = new Set<Listener>();
 
+// The reading the listeners last heard, as one string: a resize that changes neither the view nor a mark (a scroll bar
+// that came or went) is no news, and a fitted screen is not fitted again for it.
+let heard = '';
+const keyOf = (reading: ViewReading): string =>
+  reading.view +
+  Object.values(reading.marks)
+    .map((on) => (on ? '1' : '0'))
+    .join('');
+
 function update(): void {
   const reading = readNow();
   mark(reading);
+  const key = keyOf(reading);
+  if (key === heard) return;
+  heard = key;
   for (const listener of listeners) listener(reading.view);
 }
 
@@ -145,13 +157,17 @@ export function watchView(listener: Listener = () => undefined): () => void {
     stopRootFont = watchRootFont();
   }
   listeners.add(listener);
+  const before = heard;
   update();
+  // A listener that comes late hears the view at once, even where nothing changed.
+  if (heard === before) listener(readNow().view);
   return () => {
     listeners.delete(listener);
     if (listeners.size > 0) return;
     window.removeEventListener('resize', update);
     document.removeEventListener('sk-root-font', update);
     stopRootFont();
+    heard = '';
     unmark();
   };
 }

@@ -10,12 +10,16 @@
  *                 `data-sk-fit-floor` while the scale stands at its floor. `reading(root, how)` puts the lists of
  *                 the screen in the state a measure needs: `whole` (every list as high as its rows, so what is
  *                 judged is the screen's content) or `least` (every list as low as its least rows, so what is
- *                 left over is what must scroll); `null` takes it off again (../css/fit.css).
- * Used by:        ./fitSettle, ./fitMeasure, ./leastRows
+ *                 left over is what must scroll); `null` takes it off again (../css/fit.css). `trackScroll(box)`
+ *                 notes where a watched box is scrolled (`scrollOf`), so a fitting does not lay the screen out again
+ *                 just to read it.
+ * Used by:        ./fit, ./fitSettle, ./fitMeasure, ./leastRows
  * Source:         new in the kit (owner decision of 2026-12-24, prototype).
  */
 export declare const LEAST = "data-sk-least";
 export declare const READING = "data-sk-reading";
+export declare function trackScroll(box: HTMLElement): () => void;
+export declare const scrollOf: (box: HTMLElement) => number;
 export declare function markFloor(root: HTMLElement, atFloor: boolean): void;
 export declare function reading(root: HTMLElement, how: 'whole' | 'least' | null): void;
 export declare function clearFit(root: HTMLElement, box: HTMLElement): void;

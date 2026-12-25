@@ -21,6 +21,7 @@
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (the height, moved here from ./fit in
  *                 v0.58.0), reduced.
  */
+import { scrollOf } from './fitScroll.js';
 import { renewLeast } from './leastRows.js';
 
 // The pixel of rounding (K168): a box's size is a whole number of CSS px where its layout is a fraction (a browser
@@ -124,11 +125,12 @@ function grows(part: HTMLElement): boolean {
 
 // Turns that growth off for a reading, and returns what puts it back (a scrolled box keeps its place).
 export function ungrow(parts: readonly HTMLElement[], box: HTMLElement): () => void {
-  const { scrollTop } = box;
+  const scrollTop = scrollOf(box);
   const restores = parts.filter(grows).map((part) => override(part, GROWTH));
   return () => {
     for (const restore of restores) restore();
-    if (box.scrollTop !== scrollTop) box.scrollTop = scrollTop;
+    // A box at its start stays there; only a scrolled one is looked at, after the writes.
+    if (scrollTop > 0 && box.scrollTop !== scrollTop) box.scrollTop = scrollTop;
   };
 }
 

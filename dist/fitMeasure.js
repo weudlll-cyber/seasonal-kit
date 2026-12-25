@@ -133,6 +133,17 @@ function reachOf(parts, edge, from) {
         high = Math.max(high, bottom);
     return { high, near, far };
 }
+// A box as high as its content (a card on a phone, in a page that scrolls) has a client height rounded to a whole
+// pixel while the content reads a fraction more or less: the margin of `limitOf` would call it over at every scale,
+// down to the floor, with room left on the page. Where the room is the box's own height, nothing scrolls inside the
+// box and the content is within a pixel of it, that fraction is noise: the room gets the margin back (Cases start
+// card, 390 px wide).
+function steadied(room, used, box) {
+    const noise = room === box.clientHeight &&
+        box.scrollHeight <= box.clientHeight &&
+        Math.abs(used - room) < ROUNDING_PX;
+    return noise ? room + 2 * ROUNDING_PX : room;
+}
 // The height the box may take: its own, or, where it is taller than a box that clips or scrolls around it (a box as high
 // as its content on a phone, in a page that scrolls), what that box shows of it below the box's top. Without this a
 // box that grows with its content is never over, and the screen would grow to the ceiling (K261).
@@ -169,12 +180,13 @@ export function measure(root, box) {
         const tail = (parseFloat(style.paddingBottom) || 0) + after(own, 'Bottom');
         const { high, near, far } = reachOf(parts, top + box.clientHeight - tail, { top, left });
         const space = heightRoom(box);
+        const used = high - top + tail;
         const collapsed = box.clientHeight <= ROUNDING_PX &&
             box.scrollHeight - box.clientHeight > ROUNDING_PX &&
             box.getClientRects().length > 0;
         const tall = collapsed
-            ? { used: Math.max(high - top + tail, box.scrollHeight), room: 0, collapsed: true }
-            : { used: high - top + tail, room: space };
+            ? { used: Math.max(used, box.scrollHeight), room: 0, collapsed: true }
+            : { used, room: steadied(space, used, box) };
         const wide = {
             wide: true,
             used: far - near + (parseFloat(style.paddingRight) || 0) + after(own, 'Right'),

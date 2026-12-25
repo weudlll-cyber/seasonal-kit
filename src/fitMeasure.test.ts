@@ -137,6 +137,21 @@ describe('measure, the room of a box', () => {
     expect(measure(root, box).room).toBe(300);
   });
 
+  it('gives a box as high as its content the margin back where the content is a fraction over its rounded height', () => {
+    const { root, box } = screen('<p id="a"></p>', [0, 0, 400, 242]);
+    lay(document.getElementById('a') as HTMLElement, [0, 0, 100, 242.23]);
+    // Within a pixel of the box's height and nothing scrolling in it: noise, the limit is the box's height plus one.
+    const fitting = measure(root, box);
+    expect(fitting.room).toBe(244);
+    expect(fitting.used).toBeLessThanOrEqual(limitOf(fitting));
+    // A real overflow, or a box that scrolls, keeps its own height as the room.
+    lay(document.getElementById('a') as HTMLElement, [0, 0, 100, 250]);
+    expect(measure(root, box).room).toBe(242);
+    lay(document.getElementById('a') as HTMLElement, [0, 0, 100, 242.23]);
+    lay(box, [0, 0, 400, 242], 260);
+    expect(measure(root, box).room).toBe(242);
+  });
+
   it('has the lists renew their least heights before it reads', () => {
     const { root, box } = screen('<p id="a"></p>');
     measure(root, box);

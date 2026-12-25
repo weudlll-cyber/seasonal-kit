@@ -37,7 +37,7 @@
  *                 (`--sk-fit-page`, src/fitPage.ts), since a bar is usually beside the fitted root,
  *                 not in it. A fitted root marked `data-sk-fit="scroll"` (src/fitScroll.ts, the
  *                 last resort at the floor) scrolls as a whole whatever `overflow` a game gave it,
- *                 with the kit's thin scrollbar and "More below" (./scroll-box.css).
+ *                 with the kit's thin scrollbar (./scrollbars.css); the mark is its own, the box is no list.
  * Source:         seasonal-mini-games apps/web/src/round/roundIntro.css, closest.css,
  *                 resultClosest.css at 866df03 (O111's floors); seasonal-bingo-royale
  *                 apps/web/src/minTextSize.test.ts at a43209a (14 px)
@@ -89,6 +89,14 @@
    box scrolls as a whole and nothing is cut, whatever `overflow` the game gave it. */
 [data-sk-fit='scroll'] {
   overflow-y: auto !important;
+}
+
+/* The box that scrolls so is a scroller of its own mark, not a list (it has no `sk-scroll-box` class: that class means a list
+   whose rows and own row the kit looks after). It keeps what the class gave a box: its padding in its size, and no least
+   height of its own (no specificity, so a game's own wins). */
+:where([data-sk-fit='scroll']) {
+  box-sizing: border-box;
+  min-height: 0;
 }
 
 /* A screen that scrolls as a whole shows every row of its lists: no list scrolls inside a page scroll. */

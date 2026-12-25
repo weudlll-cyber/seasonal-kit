@@ -5,7 +5,8 @@
  *
  * Responsibility: `markFit(root, box, scrolls)` marks the fitted root `fit` where its content fits the box,
  *                 `scroll` where even the scale floor leaves it over: then the box scrolls as a whole
- *                 (../css/fit.css, `overflow-y: auto`) and carries the same mark and the class `sk-scroll-box`.
+ *                 (../css/fit.css, `overflow-y: auto`) and carries the same mark. The class `sk-scroll-box` is not
+ *                 put on it: that class means a list, and the scroller of a whole screen is no list.
  *                 `clearFit(root, box)` takes every mark off (a new fitting starts clean). `markFloor` sets
  *                 `data-sk-fit-floor` while the scale stands at its floor. `reading(root, how)` puts the lists of
  *                 the screen in the state a measure needs: `whole` (every list as high as its rows, so what is
@@ -44,9 +45,6 @@ export function trackScroll(box: HTMLElement): () => void {
 // Where a box is scrolled: the noted place of a box under watch, else read.
 export const scrollOf = (box: HTMLElement): number => scrolled.get(box)?.at ?? box.scrollTop;
 
-// What a fitted box holds on to: what to put back when it stops scrolling.
-const held = new WeakMap<HTMLElement, () => void>();
-
 // The root's mark while the screen is fitted down to its floor.
 const AT_FLOOR = 'data-sk-fit-floor';
 
@@ -61,8 +59,6 @@ export function reading(root: HTMLElement, how: 'whole' | 'least' | null): void 
 
 // What `markFit` set, off.
 function unmarkScroll(root: HTMLElement, box: HTMLElement): void {
-  held.get(box)?.();
-  held.delete(box);
   delete root.dataset['skFit'];
   delete box.dataset['skFit'];
 }
@@ -79,9 +75,4 @@ export function markFit(root: HTMLElement, box: HTMLElement, scrolls: boolean): 
   root.dataset['skFit'] = scrolls ? 'scroll' : 'fit';
   if (!scrolls) return;
   box.dataset['skFit'] = 'scroll';
-  const own = box.classList.contains('sk-scroll-box');
-  box.classList.add('sk-scroll-box');
-  held.set(box, () => {
-    if (!own) box.classList.remove('sk-scroll-box');
-  });
 }

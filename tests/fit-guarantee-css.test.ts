@@ -65,13 +65,22 @@ describe('the list’s foot and the viewer’s own row (K261)', () => {
 
   it('shows every row of the lists of the phone page, and leaves the lists of a fitted screen scrolling', () => {
     const box = css('scroll-box.css');
-    // Nor is the fitted screen's own scroller a list: it keeps the height its game gives it (`:not(root, inside root)`).
+    // The rule selects lists only: a fitted screen's own scroller has its own mark, not this class, so no exception names it.
     expect(box).toContain(
-      "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale], [data-sk-fit-scale] *) { overflow: visible;",
+      "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale] *) { overflow: visible;",
     );
     expect(box).toContain(
-      "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale], [data-sk-fit-scale] *)::after,",
+      "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale] *)::after,",
     );
+    expect(box).not.toContain('[data-sk-fit-scale], [data-sk-fit-scale] *');
+  });
+
+  it('gives the box a fit turns into the screen’s scroller its own mark, with what the list class gave it', () => {
+    const fit = css('fit.css');
+    expect(fit).toContain(
+      ":where([data-sk-fit='scroll']) { box-sizing: border-box; min-height: 0; }",
+    );
+    expect(css('scrollbars.css')).toContain("[data-sk-fit='scroll'],");
   });
 
   it('gives the own row an opaque ground that a translucent colour of a game cannot thin', () => {
@@ -96,18 +105,19 @@ describe('the own row’s shadow band (K261)', () => {
   it('lays the foot shadow’s gradient over the rows above the own row, with one exclusion (table rows and pin copies)', () => {
     const sheet = css('scroll-box.css');
     expect(sheet).toContain(
-      ".sk-scroll-box [data-sk-own]:not(tr, [data-sk-own-pin], [data-sk-own-pin] *)::before { content: ''; position: absolute; inset: auto 0 100%;",
+      ".sk-scroll-box [data-sk-own]:not(tr)::before { content: ''; position: absolute; inset: auto 0 100%;",
     );
     expect(sheet).toContain(
       'opacity: 0; pointer-events: none; animation: sk-foot-shadow linear both;',
     );
-    expect(sheet).not.toContain(':first-child, [data-sk-own-pin]');
-    expect(sheet).not.toContain('[data-sk-own-pin]:first-child');
+    expect(sheet).not.toContain(':first-child');
+    // A game builds no copy of the row, so the kit has no rule or exception for one.
+    expect(sheet).not.toContain('data-sk-own-pin');
   });
 
   it('draws no band in a list that is part of the phone’s page, which does not clip', () => {
     expect(css('scroll-box.css')).toContain(
-      "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale], [data-sk-fit-scale] *) [data-sk-own]::before { display: none; }",
+      "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale] *) [data-sk-own]::before { display: none; }",
     );
   });
 });

@@ -5,7 +5,8 @@
  *
  * Responsibility: `markFit(root, box, scrolls)` marks the fitted root `fit` where its content fits the box,
  *                 `scroll` where even the scale floor leaves it over: then the box scrolls as a whole
- *                 (../css/fit.css, `overflow-y: auto`) and carries the same mark and the class `sk-scroll-box`.
+ *                 (../css/fit.css, `overflow-y: auto`) and carries the same mark. The class `sk-scroll-box` is not
+ *                 put on it: that class means a list, and the scroller of a whole screen is no list.
  *                 `clearFit(root, box)` takes every mark off (a new fitting starts clean). `markFloor` sets
  *                 `data-sk-fit-floor` while the scale stands at its floor. `reading(root, how)` puts the lists of
  *                 the screen in the state a measure needs: `whole` (every list as high as its rows, so what is

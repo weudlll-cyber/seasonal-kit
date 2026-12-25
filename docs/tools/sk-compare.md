@@ -168,20 +168,11 @@ It runs on the game's stand-in and its test database like its other browser test
   its own: the box is the visible height, the header keeps its own, the docked screen takes the rest however
   deep it lies, and the screen's content keeps its height while its area scrolls. The docked screen's least
   height stays the kit's (no `min-height` on `.sk-docked`). A game's own rules win over these.
-- **The viewer's own row is pinned while out of sight** (since v0.65.0, `src/ownPin.ts`, BACKLOG 157): the row
-  takes `data-sk-own`, and the game renders a copy of it in the box, `data-sk-own-pin="top"` above the rows or
-  `"bottom"` below them, at any depth (a table's copy is a `tr`; since v0.66.2, and it stands below a pinned head) (a list that scrolls is the box itself: `<ScrollBox as="ol">`, since v0.65.2).
-  The kit holds the copy's `position`, `top`, `bottom`, `z-index`
-  and `background-color` (the page's, opaque, so no row reads through; the card's wash and a game's own
-  tint go on as a `background-image`). A `ScrollBox` does the rest; a game's own box takes `ref={useOwnPin()}`
-  and the class `sk-scroll-box`. The copy shows only while the row would not show whole, never both, and
-  the least rows count it as a pin. A game writes no rule of its own for it, with one exception: **a shadow of its own
-  on the viewer's row** (Bingo's accent bar, `inset 3px 0 0 var(--sk-color-accent)`). The kit's `box-shadow` on the
-  copy is `!important`, as it holds the copy's edge cover, so the game's `box-shadow` does not reach the copy. Its
-  place is the custom property `--sk-own-pin-shadow` (since v0.66.6, K202), a valid `box-shadow` list set on the row
-  itself next to its own `box-shadow`: `.rank-row.is-own { box-shadow: inset 3px 0 0 var(--sk-color-accent);
---sk-own-pin-shadow: inset 3px 0 0 var(--sk-color-accent); }`. The copy then shows the game's shadows in front of
-  the kit's cover. Not set, the copy has the cover alone.
+- **The viewer's own row is held at the box's edge** (prototype "simple fit"; replaces the pinned copy of v0.65.0 to
+  v0.67.6): the row takes `data-sk-own` and is the one row; the kit holds it `position: sticky` at both edges of its scroll box
+  (`css/scroll-box.css`) on an opaque ground (`--sk-list-ground`, set by a game whose list stands on no flat colour), its
+  corners and its gap to the edge painted on that ground, a soft band over the rows above it. A game builds no copy of the
+  row and writes no rule for it; its highlight is a `background-image` (it lies over the ground). A table row is held too.
 - **The fold never cuts a heading** (since v0.65.0, `src/foldHeadings.ts`; the rule of v0.67.0, owner decision of
   2026-12-22): on the docked screen, where the screen's foot would cut a part's heading, the part goes below the
   fold with its first row (`li`, `tbody tr`, `[role=row]`, `[data-sk-row]`, else the element after the heading) and

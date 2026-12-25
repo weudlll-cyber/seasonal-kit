@@ -178,11 +178,11 @@ describe('settle, who scrolls', () => {
     expect(root.dataset['skFit']).toBe('scroll');
     expect(root.hasAttribute('data-sk-reading')).toBe(false);
     expect(box.dataset['skFit']).toBe('scroll');
-    expect(box.classList.contains('sk-scroll-box')).toBe(true);
+    // The scroller of a whole screen is no list: its own mark, not the list's class.
+    expect(box.classList.contains('sk-scroll-box')).toBe(false);
     // A new fitting that fits takes every mark off again.
     content(40);
     settle(root, box, 0.6, 1);
-    expect(box.classList.contains('sk-scroll-box')).toBe(false);
     expect(box.dataset['skFit']).toBeUndefined();
   });
 });

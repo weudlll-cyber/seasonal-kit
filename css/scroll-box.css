@@ -11,8 +11,8 @@
  *                 There is no text and no strip.
  *                 The viewer's own row (`data-sk-own`) is `position: sticky` at both edges of the box on an opaque
  *                 ground, `--sk-own-gap` (3 px) inside the box's edges, its corners and that gap painted on the
- *                 ground too: rows scroll under it and never show through. A game's copy of the row
- *                 (`data-sk-own-pin`) is not shown. A half row at the box's edge is normal.
+ *                 ground too: rows scroll under it and never show through. A game builds no copy of
+ *                 it; the row in the list is the one row. A half row at the box's edge is normal.
  * Source:        seasonal-bingo-royale apps/web/src/scrollHint.css at 829864a (the class), reduced.
  */
 
@@ -85,12 +85,9 @@
 /* In the phone view the docked main column is the page's scroller. A list in it that no fitted screen holds
    (`data-sk-fit-scale`: a screen of the fit keeps its lists scrolling in their boxes, in a card of its own height) is
    part of the page: it shows every row and scrolls with the page, so the viewer's own row is held at the page's edge,
-   above the dock, and no list is a scroller that is cut off from it (K261). A fitted screen is no list: the box the
-   fit turned into the screen's own scroller (`data-sk-fit="scroll"` makes a fitted root a `sk-scroll-box`) keeps the
-   height its game gives it (Mind Games' table, 899 x 700: it was as high as its content and lay over the lines below). */
-html[data-sk-view='phone']
-  .sk-docked-main
-  .sk-scroll-box:not([data-sk-fit-scale], [data-sk-fit-scale] *) {
+   above the dock, and no list is a scroller that is cut off from it (K261). The class means a list only: the box the fit
+   turns into the screen's own scroller has its own mark (`data-sk-fit="scroll"`, ./fit.css), not this class. */
+html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale] *) {
   overflow: visible;
   flex: none;
   height: auto;
@@ -98,18 +95,16 @@ html[data-sk-view='phone']
   min-height: 0;
 }
 
-/* A box the fit turns into the screen's own scroller (the whole screen over at its floor, or the docked main column)
-   is no list: no shadow at its foot. The same goes for the own row's band in a list that is part of the phone's page:
-   it does not clip, so the band would lie over what stands above the list (its caption). */
+/* The docked main column and the lists of a screen that scrolls as a whole have no shadow at their foot: no list scrolls
+   inside a page scroll. The same goes for the own row's band in a list that is part of the phone's page: it does not
+   clip, so the band would lie over what stands above the list (its caption). */
 .sk-docked-main::after,
 [data-sk-fit='scroll'] .sk-scroll-box::after,
 [data-sk-fit='scroll'].sk-scroll-box::after,
+html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale] *)::after,
 html[data-sk-view='phone']
   .sk-docked-main
-  .sk-scroll-box:not([data-sk-fit-scale], [data-sk-fit-scale] *)::after,
-html[data-sk-view='phone']
-  .sk-docked-main
-  .sk-scroll-box:not([data-sk-fit-scale], [data-sk-fit-scale] *)
+  .sk-scroll-box:not([data-sk-fit-scale] *)
   [data-sk-own]::before {
   display: none;
 }
@@ -117,9 +112,8 @@ html[data-sk-view='phone']
 /* The viewer's own row: held at the box's edge, whichever side it has been scrolled out of. Its ground is opaque
    (`--sk-list-ground`, !important), so no row shows through it whatever a game gives it: a translucent colour (Bingo's
    tint) would let the rows lie under it. A game's highlight is an image (`background-image`, as Mini Games' gold is),
-   which wins over the card's wash (zero specificity) and lies over the ground. A copy a game renders for the old pin is
-   not shown. */
-.sk-scroll-box [data-sk-own]:not([data-sk-own-pin], [data-sk-own-pin] *) {
+   which wins over the card's wash (zero specificity) and lies over the ground. */
+.sk-scroll-box [data-sk-own] {
   position: sticky !important;
   top: var(--sk-own-gap, 3px);
   bottom: var(--sk-own-gap, 3px);
@@ -134,7 +128,7 @@ html[data-sk-view='phone']
    row's hairline showed there), so only the four corners and the gap are painted, never the row. It is shown while the row is held
    (the same scroll fade as the foot shadow), so at its own place it covers none of the rows beside it. A table row has
    none (the pseudo-element would be a cell of it). */
-.sk-scroll-box [data-sk-own]:not(tr, [data-sk-own-pin], [data-sk-own-pin] *)::after {
+.sk-scroll-box [data-sk-own]:not(tr)::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -159,7 +153,7 @@ html[data-sk-view='phone']
    the held row covers list content above it inside the same scroll box. The band is cut at the box's edge (the box
    clips), so a row held at the top edge shows none over what stands above the box; and a list that is part of the
    phone's page is no scroll box (it does not clip), so it has none (the group below). */
-.sk-scroll-box [data-sk-own]:not(tr, [data-sk-own-pin], [data-sk-own-pin] *)::before {
+.sk-scroll-box [data-sk-own]:not(tr)::before {
   content: '';
   position: absolute;
   inset: auto 0 100%;
@@ -170,10 +164,6 @@ html[data-sk-view='phone']
   animation: sk-foot-shadow linear both;
   animation-timeline: scroll(nearest block);
   animation-range: calc(100% - var(--sk-list-shadow-height)) 100%;
-}
-
-.sk-scroll-box [data-sk-own-pin] {
-  display: none !important;
 }
 
 /* An area that ends with a scrolling list (since v0.66.2): the area is as high as what stands in it, and its list

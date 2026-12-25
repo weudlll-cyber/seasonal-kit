@@ -10,7 +10,8 @@
  *                 not there where nothing scrolls. Pure CSS: a sticky last child that a scroll-driven animation fades.
  *                 There is no text and no strip.
  *                 The viewer's own row (`data-sk-own`) is `position: sticky` at both edges of the box on an opaque
- *                 ground: rows scroll under it, it never leaves the box. A game's copy of the row
+ *                 ground, `--sk-own-gap` (3 px) inside the box's edges, its corners and that gap painted on the
+ *                 ground too: rows scroll under it and never show through. A game's copy of the row
  *                 (`data-sk-own-pin`) is not shown. A half row at the box's edge is normal.
  * Source:        seasonal-bingo-royale apps/web/src/scrollHint.css at 829864a (the class), reduced.
  */
@@ -29,6 +30,8 @@
 :root {
   /* The colour of the ground the lists stand on: the shadow's ink is the contrast of it. */
   --sk-list-ground: var(--sk-color-background);
+  /* The gap between the viewer's own row, held at an edge of its box, and that edge. */
+  --sk-own-gap: 3px;
 }
 
 :where(.sk-scroll-box) {
@@ -107,10 +110,30 @@ html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale
    not shown. */
 .sk-scroll-box [data-sk-own]:not([data-sk-own-pin], [data-sk-own-pin] *) {
   position: sticky !important;
-  top: 0;
-  bottom: 0;
+  top: var(--sk-own-gap, 3px);
+  bottom: var(--sk-own-gap, 3px);
   z-index: 2;
   background-color: var(--sk-list-ground) !important;
+}
+
+/* The row's corners and its gap to the box's edge are on the list's ground too: a rounded row has transparent corners,
+   and the rows that scroll under it would show through them and through the gap. A pseudo-element of the row's own
+   shape (`border-radius: inherit`) casts a shadow in the ground colour that is cut to the row's box and its gap
+   (`clip-path`), so only the four corners and the gap are painted, never the row. It is shown while the row is held
+   (the same scroll fade as the foot shadow), so at its own place it covers none of the rows beside it. A table row has
+   none (the pseudo-element would be a cell of it). */
+.sk-scroll-box [data-sk-own]:not(tr, [data-sk-own-pin], [data-sk-own-pin] *)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 1rem var(--sk-list-ground);
+  clip-path: inset(calc(-1 * var(--sk-own-gap, 3px)) 0);
+  opacity: 0;
+  pointer-events: none;
+  animation: sk-foot-shadow linear both;
+  animation-timeline: scroll(nearest block);
+  animation-range: calc(100% - var(--sk-list-shadow-height)) 100%;
 }
 
 :where(.sk-scroll-box [data-sk-own]) {

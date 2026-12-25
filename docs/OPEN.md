@@ -11,7 +11,7 @@ the kit gets only fixes and simplification (K210).
 - 9\. React wrappers: `ChatDock` and the call slot are in the kit since v0.4.0, open until a game
   uses them (the chat frame's link, the dock's arrivals and `DockedScreen` are closed).
 - 14\. Framing a host chat from another https origin (T412): deferred, decided 2026-11-23.
-- 260\. Prototype "simple fit" (branch proto/simple-fit, K250 to K261, not released): the owner judges it by pictures; open until the owner decides to release it or drop it. Games adopt it by setting `--sk-list-ground`, keeping headings outside their lists and marking only real lists `sk-scroll-box`.
+- 260\. Prototype "simple fit" (branch proto/simple-fit, K250 to K261, not released): the owner judges it by pictures; open until the owner decides to release it or drop it. Games adopt it by setting `--sk-list-ground`, keeping headings outside their lists and marking only real lists `sk-scroll-box`. The sticky own row keeps `--sk-own-gap` (3 px) to the box edge.
 - 142\. Mutation testing: a manual GitHub workflow since v0.67.3 (K237), not a check; its first report is in BACKLOG 142.
 - 143\. Player figure (K153): released in v0.57.0; open until the website hands the code to the games
   (`X-Acting-User-Figure`, the website's own task).

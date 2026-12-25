@@ -150,8 +150,9 @@ html[data-sk-view='phone']
 /* The row lies over the rows that scroll under it: the foot shadow's gradient over their lower edge (the foot shadow
    itself is under the row), so the rows that go on above the row show it. It fades out by the same scroll position as
    the foot shadow: at the end of the list the row lies at its place and covers nothing. A table row has none (the
-   pseudo-element would be a cell of it, or lie over the table head). */
-.sk-scroll-box [data-sk-own]:not(tr, [data-sk-own-pin], [data-sk-own-pin] *)::before {
+   pseudo-element would be a cell of it, or lie over the table head). A row that is its parent's first child has no
+   row before it to show the gradient on (the gradient would lie over the caption or the head above the list). */
+.sk-scroll-box [data-sk-own]:not(tr, :first-child, [data-sk-own-pin], [data-sk-own-pin] *)::before {
   content: '';
   position: absolute;
   inset: auto 0 100%;

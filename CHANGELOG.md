@@ -9,6 +9,7 @@ applies it.
 
 ### Changed
 
+- More game names out of the kit (audit of 2026-12-26, theme special, chain 3; no behaviour): the showcase's and the ops tests' fixtures use `demo` and `X-Demo-Proxy-Secret` (`showcase/standin.spec.ts` uses `X-Test-Secret`), the sweep's header screens are `Demo` and `DemoLong` (`PARTED_SCREENS` and the workflow's list together), the comments of `css/call.css`, `css/frames-base.css` and the probe say the rule and not the game, and `src/react/casesRequests.test.tsx` is gone: its tests are in `dockRequests.test.tsx` and `barControls.test.tsx`.
 - Game names out of kit code (audit of 2026-12-26, theme special; comments only, no behaviour): `useScrollTabStop`, `steps` and `play` describe the rule and not the game that first met it; `showcase/cases.spec.ts` no longer carries a copy of Cases' own CSS rule and the test that showed it redundant (the kit's own brand rule is proved by the fold and Menu tests beside it).
 
 ## [0.67.6] - 2026-12-24

@@ -161,8 +161,8 @@ describe('the kit’s own ellipsis, and an ellipsis on purpose', () => {
 });
 
 describe('boxes inside the kit’s own ellipsis', () => {
-  // Mini Games' running round on a phone: the newest message ends in the chat bar's ellipsis,
-  // and the box around its words reaches far past the window (their CI at kit v0.38.0).
+  // A running round on a phone: the newest message ends in the chat bar's ellipsis,
+  // and the box around its words reaches far past the window (a game's CI at kit v0.38.0).
   const bar = (name: string): string =>
     '<button class="sk-chat-bar" data-box="0 0 390 44">' +
     `<span class="${name}" style="overflow: hidden" data-box="40 10 300 20">` +

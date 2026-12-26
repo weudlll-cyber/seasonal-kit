@@ -36,7 +36,7 @@ export function NamesScreen(): ReactElement {
     ? 'The secret number was found first, after twelve close guesses and one very long wait, by'
     : 'Found first after five guesses by';
   return (
-    <div data-sk-game="mini-games">
+    <div data-sk-game="demo">
       <AppHeader
         websiteMode={false}
         brand={{ href: '#/', emblem: null, name: 'Seasonal Bingo Royale' }}

@@ -104,8 +104,8 @@ interface Target {
 }
 
 // How many targets are hit-tested in one step: one, so a step is as long as one target's five
-// `elementFromPoint` calls and the pass pauses between any two (BACKLOG 171: a step of 40 took 1178 ms on
-// Cases). A function, as every part of the probe is: the page gets them by name.
+// `elementFromPoint` calls and the pass pauses between any two (BACKLOG 171: a step of 40 took 1178 ms
+// on a game's screen). A function, as every part of the probe is: the page gets them by name.
 function batch(): number {
   return 1;
 }

@@ -16,7 +16,7 @@ import { ResultFrame, TestBadge, TestersOnlyNotice, TestRoundSwitch } from '../s
 function TestRound(): ReactElement {
   const [on, setOn] = useState(false);
   return (
-    <main className="showcase-panel" data-sk-game="cases">
+    <main className="showcase-panel" data-sk-game="demo">
       <TestRoundSwitch checked={on} onChange={setOn} />
       <ResultFrame
         headline="Maximilian found the main prize first"
@@ -36,7 +36,7 @@ function TestRound(): ReactElement {
 
 function TestersOnly(): ReactElement {
   return (
-    <main className="showcase-panel" data-sk-game="cases">
+    <main className="showcase-panel" data-sk-game="demo">
       <TestersOnlyNotice />
     </main>
   );

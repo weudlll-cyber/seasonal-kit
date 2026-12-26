@@ -147,7 +147,7 @@ jobs:
       # The kit's proof: every screen of showcase/sweep-parts.spec.ts in exactly one part.
       - name: Every screen walked exactly once
         env:
-          EXPECTED: 'bar header header&name=Bingo header&name=Cases list'
+          EXPECTED: 'bar header header&name=Demo header&name=DemoLong list'
         run: |
           ls walked
           walked=$(cat walked/part-*.txt | sort | tr '\n' ' ' | sed 's/ $//')

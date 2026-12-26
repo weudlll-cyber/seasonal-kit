@@ -72,8 +72,8 @@ fill() {
   printf '%s\n' "${text//@ECHO@/$3}" >"$1"
 }
 
-export SK_ROUTE_GAME=mini-games SK_ROUTE_BASE=/games/mini-games
-export SK_ROUTE_SECRET_HEADER=X-Smg-Proxy-Secret SK_ROUTE_SECRET=test-only-proxy-secret
+export SK_ROUTE_GAME=demo SK_ROUTE_BASE=/games/demo
+export SK_ROUTE_SECRET_HEADER=X-Demo-Proxy-Secret SK_ROUTE_SECRET=test-only-proxy-secret
 export SK_ROUTE_APP=127.0.0.1:8082 SK_ROUTE_WEBSITE=127.0.0.1:8081
 
 # The requests, raw, so no client adds or hides a header; run inside the proxy's container.
@@ -92,10 +92,10 @@ req() {
     nc 127.0.0.1 8080 | tr -d '\r'
   printf '\n'
 }
-b=/games/mini-games
-req guest $b/auth/website "X-Acting-User-Id: 999" "X-Smg-Proxy-Secret: forged" "Cookie: se.sid=none; own=keep"
+b=/games/demo
+req guest $b/auth/website "X-Acting-User-Id: 999" "X-Demo-Proxy-Secret: forged" "Cookie: se.sid=none; own=keep"
 req member $b/auth/website "Cookie: __Host-se.sid=member; own=1"
-req other $b/api "X-Acting-User-Id: 999" "X-Acting-Guest: true" "X-Smg-Proxy-Secret: forged" "Cookie: se.sid=member; own=2"
+req other $b/api "X-Acting-User-Id: 999" "X-Acting-Guest: true" "X-Demo-Proxy-Secret: forged" "Cookie: se.sid=member; own=2"
 req onlysession $b/api "Cookie: se.sid=member"
 req refused "$b/auth/website?next=%2Fx" "Cookie: se.sid=banned"
 req metrics $b/metrics
@@ -112,7 +112,7 @@ run_checks() {
   check "a member's identity comes from the website" member 'id=42 guest= secret=test-only-proxy-secret cookie=own=1'
   check 'every other path clears forged identity and secret' other 'id= guest= secret= cookie=own=2'
   check 'a cookie of the website alone is not sent' onlysession 'id= guest= secret= cookie=$'
-  check 'a refusal goes to the login route with the query' refused '^(Location|location): .*/games/mini-games/auth/website/login\?next=%2Fx$'
+  check 'a refusal goes to the login route with the query' refused '^(Location|location): .*/games/demo/auth/website/login\?next=%2Fx$'
   check 'metrics are 404' metrics '^HTTP/1\.[01] 404'
   check 'the bare base redirects' bare '^HTTP/1\.[01] 308'
   check "the website's own pages are untouched" site '^site$'
@@ -144,7 +144,7 @@ in_proxy() {
 
 echo nginx
 mkdir -p "$work/seasonal/routes"
-sk_route_nginx >"$work/seasonal/routes/mini-games.conf"
+sk_route_nginx >"$work/seasonal/routes/demo.conf"
 # The stand-in website answers every other identity header for a member (@SITE@) and the app
 # echoes them all (@ECHO@); both are filled in after the quoted text.
 cat >"$work/nginx.conf" <<'EOF'
@@ -154,7 +154,7 @@ http {
   access_log off;
   server {
     listen 127.0.0.1:8081;
-    location = /api/games/mini-games/authorize {
+    location = /api/games/demo/authorize {
       if ($http_x_original_method = "") { return 403; }
       if ($http_x_smg_proxy_secret != "") { return 500; }
       if ($http_cookie ~ "se\.sid=banned") { return 403; }
@@ -195,7 +195,7 @@ run_checks
 
 echo caddy
 mkdir -p "$work/caddy/routes"
-sk_route_caddy >"$work/caddy/routes/mini-games.caddy"
+sk_route_caddy >"$work/caddy/routes/demo.caddy"
 cat >"$work/caddy/Caddyfile" <<'EOF'
 {
 	admin off
@@ -205,7 +205,7 @@ cat >"$work/caddy/Caddyfile" <<'EOF'
 	route {
 		@nomethod not header X-Original-Method *
 		respond @nomethod 403
-		@secret header X-Smg-Proxy-Secret *
+		@secret header X-Demo-Proxy-Secret *
 		respond @secret 500
 		@banned header_regexp Cookie se\.sid=banned
 		respond @banned 403
@@ -218,7 +218,7 @@ cat >"$work/caddy/Caddyfile" <<'EOF'
 	}
 }
 :8082 {
-	respond "id={header.X-Acting-User-Id} guest={header.X-Acting-Guest} secret={header.X-Smg-Proxy-Secret} cookie={header.Cookie}
+	respond "id={header.X-Acting-User-Id} guest={header.X-Acting-Guest} secret={header.X-Demo-Proxy-Secret} cookie={header.Cookie}
 @ECHO@" 200
 }
 :8080 {
@@ -276,12 +276,12 @@ for proxy in nginx caddy; do
 done
 
 echo install
-route="$work/routes/mini-games.conf"
+route="$work/routes/demo.conf"
 mkdir -p "$work/routes"
 export SK_ROUTE_MODE=nginx SK_ROUTE_FILE=$route SK_ROUTE_CHECK_CMD=true
 export SK_ROUTE_RELOAD_CMD="touch '$work/reloaded'"
 said=$(sk_route_install)
-if grep -q 'location = /games/mini-games/auth/website' "$route" && [[ -e $work/reloaded ]]; then ok 'written and reloaded'; else bad 'install'; fi
+if grep -q 'location = /games/demo/auth/website' "$route" && [[ -e $work/reloaded ]]; then ok 'written and reloaded'; else bad 'install'; fi
 if [[ $said != *"$SK_ROUTE_SECRET"* ]]; then ok 'the install never prints the secret'; else bad 'secret printed'; fi
 if [[ $(uname) != Linux || $(stat -c %a "$route") == 600 ]]; then ok 'the file is 0600'; else bad "mode $(stat -c %a "$route")"; fi
 echo 'the earlier file' >"$route"

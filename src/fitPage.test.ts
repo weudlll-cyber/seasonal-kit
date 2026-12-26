@@ -88,6 +88,43 @@ describe('the page’s fit for the bars', () => {
   });
 });
 
+describe('the page’s fit follows the box', () => {
+  // A box of a size of its own, the window being jsdom's 1024 x 768.
+  const boxOf = (width: number, height: number): HTMLElement => {
+    const box = document.createElement('div');
+    Object.defineProperty(box, 'clientWidth', { value: width });
+    Object.defineProperty(box, 'clientHeight', { value: height });
+    return box;
+  };
+
+  it('is taken off when the screen’s box no longer fills the page, and given back when it does again', async () => {
+    const { rule } = kitSheet();
+    const screen = document.createElement('div');
+    publishFit(screen, boxOf(1024, 768), 1.5);
+    expect(rule().style.getPropertyValue('--sk-fit-page')).toBe('1.5');
+    // The window grew round the same box (a capture of the whole page does), the scale did not change.
+    publishFit(screen, boxOf(1024, 200), 1.5);
+    await Promise.resolve();
+    expect(root.dataset['skFitPage']).toBeUndefined();
+    expect(rule().style.getPropertyValue('--sk-fit-page')).toBe('1');
+    publishFit(screen, boxOf(1024, 768), 1.5);
+    expect(rule().style.getPropertyValue('--sk-fit-page')).toBe('1.5');
+    retractFit(screen);
+    await Promise.resolve();
+  });
+
+  it('is not taken off by a screen that never published', async () => {
+    kitSheet();
+    const [one, two] = [document.createElement('div'), document.createElement('div')];
+    publishFit(one, boxOf(1024, 768), 1.25);
+    publishFit(two, boxOf(100, 100), 1.5);
+    await Promise.resolve();
+    expect(root.dataset['skFitPage']).toBe('1.25');
+    retractFit(one);
+    await Promise.resolve();
+  });
+});
+
 describe('the page’s fit, two screens one after the other', () => {
   it('is written once for two screens that publish the same value', async () => {
     const { rule } = kitSheet();

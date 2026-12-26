@@ -11,7 +11,8 @@
  *                 for a result with a reveal is unchanged. The result is a size container and, last
  *                 in the file, a container query in rem (with a px minimum, so it never applies at
  *                 100 %) gives its first part `height: auto`; the browser measures it at 200 %
- *                 (showcase/large.spec.ts).
+ *                 (showcase/large.spec.ts). In the phone view the docked screen's result frame has
+ *                 `auto` rows from the top, after the rule that gave its first row the room.
  * Depends on:     vitest, node:fs
  * Source:         docs/concepts/result-frame.md (points 1 and 2).
  */
@@ -45,6 +46,28 @@ describe('the result without a reveal', () => {
     expect(css).toMatch(
       /:where\(html\[data-sk-two-columns\]\) \.sk-result-first\s*\{\s*grid-template-columns:\s*minmax\(0,\s*1fr\) minmax\(20rem,\s*28rem\);/,
     );
+  });
+});
+
+describe('the docked result frame in the phone view', () => {
+  // The first part is as high as its content there; the frame's room goes after its last part, never between.
+  const rule =
+    /html\[data-sk-view='phone'\] \.sk-docked-main > \.sk-result\s*\{([^}]*)\}/.exec(css)?.[1] ??
+    '';
+
+  it('has auto rows that start at the top, so no row holds the room between two parts', () => {
+    expect(rule).toMatch(/grid-template-rows:\s*auto;/);
+    expect(rule).toMatch(/align-content:\s*start;/);
+  });
+
+  it('comes after the rule that gave the first row the room', () => {
+    const room = css.indexOf(
+      '.sk-docked-main > .sk-result {\n  grid-template-rows: minmax(0, 1fr);',
+    );
+    expect(room).toBeGreaterThan(-1);
+    expect(
+      css.indexOf("html[data-sk-view='phone'] .sk-docked-main > .sk-result {"),
+    ).toBeGreaterThan(room);
   });
 });
 

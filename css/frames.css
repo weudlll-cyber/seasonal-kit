@@ -114,6 +114,15 @@
   height: auto;
 }
 
+/* In the phone view the first part is as high as its content (the container rule below), so the
+   frame's parts stand together and the room the frame fills goes after the last of them, never
+   between them: the first row is no longer the `1fr` one that held the room between the part and
+   what follows it. */
+html[data-sk-view='phone'] .sk-docked-main > .sk-result {
+  grid-template-rows: auto;
+  align-content: start;
+}
+
 /* Large text in a narrow place (since v0.47.0, BACKLOG 73; a game's own rule of 2026-11-26, now
    the frame's): the first part is not held to one screen's height, it grows with its content,
    as a list game's does, so nothing in it is cut at 200 %. The widths are in rem, so they follow

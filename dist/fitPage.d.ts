@@ -17,7 +17,9 @@
  *                 in where the page's sheet cannot be read (a sheet of another origin), so there the bars do
  *                 not grow (K261). A small fitted part does not publish. The last screen to publish owns
  *                 the value; `retractFit(root)` takes it off when that screen's fit stops and no other
- *                 starts. `announceFit()` tells `document` (`sk-fit-page`) that the page's fit is settled,
+ *                 starts; a screen whose box stops filling the page takes it off at its next fit, so the value
+ *                 does not depend on the window it once had (a capture of the whole page was one: the bars kept
+ *                 the scale of the tall window afterwards). `announceFit()` tells `document` (`sk-fit-page`) that the page's fit is settled,
  *                 once per fitting, so what depends on the size of the bars, the app header's fold
  *                 (./react/useHeaderFold), measures again (since v0.60.1).
  * Source:         new in the kit (owner decision of 2026-12-09, K168).

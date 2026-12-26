@@ -38,6 +38,7 @@ import {
   withRoot,
   type Places,
 } from './compareFolder.js';
+import { gameConfigFor } from '../../tests/compareKit.js';
 
 // A deletion that fails for `stuck` (it throws) and for `ghost` (it says nothing and does nothing).
 vi.mock('node:fs', async (original) => {
@@ -81,7 +82,7 @@ describe('the places', () => {
     expect(defaultPlaces().cloneRoot.endsWith('SeasonalCompareClone')).toBe(true);
     const repo = join(base, 'game');
     mkdirSync(repo, { recursive: true });
-    const own = { game: 'cases', port: 5480, folder: join(base, 'cases') };
+    const own = gameConfigFor(base);
     writeFileSync(join(repo, 'package.json'), JSON.stringify({ seasonalKit: own }));
     expect(placesFor(defaultPlaces(), undefined, repo).root).toBe(join(base, 'cases') + '-compare');
     expect(placesFor(places, undefined, repo)).toBe(places);

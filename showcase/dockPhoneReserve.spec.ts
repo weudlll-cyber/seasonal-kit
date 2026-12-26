@@ -11,8 +11,37 @@
  * Source:         new in the kit (Seasonal Bingo Royale's measure on v0.64.0).
  */
 
+import type { Page } from '@playwright/test';
+
 import { expect, test } from './csp.js';
 import { settled } from './screens.js';
+
+// The boxes of some selectors, by the name given to each (a selector that is not drawn reads the body).
+interface Rect {
+  top: number;
+  bottom: number;
+  height: number;
+}
+const rectsOf = <Name extends string>(
+  page: Page,
+  selectors: Record<Name, string>,
+): Promise<Record<Name, Rect>> =>
+  page.evaluate(
+    (named) =>
+      Object.fromEntries(
+        Object.entries(named as Record<string, string>).map(([name, selector]) => [
+          name,
+          (document.querySelector(selector) ?? document.body)
+            .getBoundingClientRect()
+            .toJSON() as Rect,
+        ]),
+      ) as Record<Name, Rect>,
+    selectors,
+  );
+
+// A screen given less than its dock needs: 37 px high, at the font asked for.
+const squeezed = (font: number): string =>
+  `html { font-size: ${String(font)}px } .sk-docked { flex: none !important; height: 37px !important }`;
 
 test('a phone reserves nothing for the strip: the room under the content is the dock', async ({
   page,
@@ -21,24 +50,20 @@ test('a phone reserves nothing for the strip: the room under the content is the 
   await page.goto('/sweep/?screen=dock');
   await page.addStyleTag({ content: ':root { --sk-dock-strip-height: 150px }' });
   await settled(page);
-  const at = await page.evaluate(() => {
-    const box = (selector: string): DOMRect =>
-      (document.querySelector(selector) ?? document.body).getBoundingClientRect();
-    const dock = box('.sk-chat-dock');
-    return {
-      mainBottom: box('.sk-docked-main').bottom,
-      dockTop: dock.top,
-      dockBottom: dock.bottom,
-      dockHeight: dock.height,
-      taken: box('.sk-chat-dock-row').height + box('.sk-call-slot').height,
-      margin: parseFloat(
-        getComputedStyle(document.querySelector('.sk-chat-dock') ?? document.body).marginBottom,
-      ),
-    };
+  const at = await rectsOf(page, {
+    main: '.sk-docked-main',
+    dock: '.sk-chat-dock',
+    row: '.sk-chat-dock-row',
+    slot: '.sk-call-slot',
   });
-  expect(at.mainBottom).toBeCloseTo(at.dockTop, 0);
-  expect(at.dockBottom + at.margin).toBeCloseTo(844, 0);
-  expect(at.dockHeight).toBeLessThanOrEqual(at.taken + 12);
+  const margin = await page.evaluate(() =>
+    parseFloat(
+      getComputedStyle(document.querySelector('.sk-chat-dock') ?? document.body).marginBottom,
+    ),
+  );
+  expect(at.main.bottom).toBeCloseTo(at.dock.top, 0);
+  expect(at.dock.bottom + margin).toBeCloseTo(844, 0);
+  expect(at.dock.height).toBeLessThanOrEqual(at.row.height + at.slot.height + 12);
 });
 
 // A page that gives the docked screen less than its dock needs (Mini Games: 37 px against the 108 px of a
@@ -50,14 +75,12 @@ for (const font of [16, 32]) {
   }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await page.goto('/sweep/?screen=dock');
-    await page.addStyleTag({
-      content: `html { font-size: ${String(font)}px } .sk-docked { flex: none !important; height: 37px !important }`,
-    });
+    await page.addStyleTag({ content: squeezed(font) });
     await settled(page);
-    const at = await page.evaluate(() => {
-      const box = (selector: string): DOMRect =>
-        (document.querySelector(selector) ?? document.body).getBoundingClientRect();
-      return { screen: box('.sk-docked'), dock: box('.sk-chat-dock'), bar: box('.sk-chat-bar') };
+    const at = await rectsOf(page, {
+      screen: '.sk-docked',
+      dock: '.sk-chat-dock',
+      bar: '.sk-chat-bar',
     });
     expect(at.screen.height).toBeGreaterThanOrEqual(at.dock.height - 0.5);
     expect(at.dock.bottom).toBeLessThanOrEqual(at.screen.bottom + 0.5);
@@ -73,22 +96,15 @@ for (const font of [16, 32]) {
   }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await page.goto('/sweep/?screen=dock');
-    await page.addStyleTag({
-      content: `html { font-size: ${String(font)}px } .sk-docked { flex: none !important; height: 37px !important }`,
-    });
+    await page.addStyleTag({ content: squeezed(font) });
     await page.getByTestId('chat-bar').click();
     await settled(page);
-    const at = await page.evaluate(() => {
-      const box = (selector: string): DOMRect =>
-        (document.querySelector(selector) ?? document.body).getBoundingClientRect();
-      return {
-        screen: box('.sk-docked'),
-        dock: box('.sk-chat-dock'),
-        sheet: box('.sk-chat-dock-body'),
-        head: box('.sk-chat-dock-head'),
-        bar: box('.sk-chat-bar'),
-        page: document.documentElement.scrollHeight,
-      };
+    const at = await rectsOf(page, {
+      screen: '.sk-docked',
+      dock: '.sk-chat-dock',
+      sheet: '.sk-chat-dock-body',
+      head: '.sk-chat-dock-head',
+      bar: '.sk-chat-bar',
     });
     expect(at.sheet.height).toBeGreaterThanOrEqual(at.head.height + font * 1.5);
     expect(at.bar.top).toBeGreaterThanOrEqual(at.sheet.bottom - 0.5);

@@ -125,13 +125,14 @@ describe('the shown theme', () => {
     let changes = 0;
     const stop = onShownThemeChange(() => (changes += 1));
     applyTheme('dark');
-    // MutationObserver reports after the current task.
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await vi.waitFor(() => {
+      expect(changes).toBe(1);
+    });
     expect(shownTheme()).toBe('dark');
-    expect(changes).toBe(1);
     stop();
     applyTheme('light');
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    // A MutationObserver reports in a microtask: one tick is enough to see that it no longer does.
+    await Promise.resolve();
     expect(changes).toBe(1);
   });
 });

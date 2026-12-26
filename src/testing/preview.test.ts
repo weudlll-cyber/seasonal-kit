@@ -70,6 +70,11 @@ describe('previewSettings', () => {
       port: 4410,
       members: DEFAULT_MEMBERS,
     });
+    expect(DEFAULT_MEMBERS.map((m) => m.name)).toEqual([
+      'Preview Host',
+      'Preview Player',
+      'Preview Tester',
+    ]);
     expect(DEFAULT_MEMBERS.map((m) => m.canHost)).toEqual([true, false, false]);
     expect(DEFAULT_MEMBERS.map((m) => m.canTest === true)).toEqual([false, false, true]);
   });
@@ -206,14 +211,6 @@ describe('what startPreview says (v0.49.1)', () => {
     expect(written).toHaveLength(2);
     expect(written[1]).toMatch(/^ {2}Preview Member \(admin\): /);
     await preview.stop();
-  });
-
-  it('exports the default members', () => {
-    expect(DEFAULT_MEMBERS.map((m) => m.name)).toEqual([
-      'Preview Host',
-      'Preview Player',
-      'Preview Tester',
-    ]);
   });
 });
 

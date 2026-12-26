@@ -21,15 +21,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { KIT_DEV_MARKERS } from '../devtools/bundle.js';
 import { DEV_SIGN_IN_MARKER } from '../devtools/signIn.js';
+import { stubMatchMedia } from '../../tests/dom.js';
 import { AppHeader, type AppHeaderProps } from './AppHeader.js';
 import { DevSignIn } from './dev/DevSignIn.js';
 
 beforeEach(() => {
-  vi.stubGlobal('matchMedia', () => ({
-    matches: false,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
+  stubMatchMedia();
 });
 
 afterEach(() => {

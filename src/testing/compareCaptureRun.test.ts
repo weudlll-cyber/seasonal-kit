@@ -25,7 +25,10 @@ vi.mock('./compareIdle.js', () => ({
   watchNetwork: () => ({ quiet: () => Promise.resolve(), stop: () => undefined }),
 }));
 vi.mock('./sweepMotion.js', () => ({ motionEnded: () => Promise.resolve() }));
-vi.mock('./screens.js', () => ({ applyTheme: () => Promise.resolve() }));
+vi.mock('./screens.js', async (original) => ({
+  ...(await original<typeof import('./screens.js')>()),
+  applyTheme: () => Promise.resolve(),
+}));
 
 const { captureScreens } = await import('./compareCapture.js');
 

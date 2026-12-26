@@ -30,9 +30,8 @@ import { jsx as _jsx } from "react/jsx-runtime";
 import { useEffect, useRef } from 'react';
 import { chatEmbedUrl, connectChat } from '../chatEmbed.js';
 import { useDockSight } from './dockSight.js';
+import { CHAT_SANDBOX } from './frameSandbox.js';
 import { useViewTheme } from './useViewTheme.js';
-// Mini Games' sandbox: scripts, the site's own cookie, forms and the login popup.
-const SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-popups';
 // The frame both kinds share: the embed page of `room` (on `origin`, this page's when left out), the
 // checked link. The theme is named in the address once; a later change goes to the chat as a message
 // (./useViewTheme), so the frame is not loaded anew and keeps what it holds.
@@ -68,7 +67,7 @@ function ChatFrame(p) {
             link.current = null;
         };
     }, [src, origin, visible, view, arrivals]);
-    return (_jsx("iframe", { ref: frame, className: p.className ?? 'sk-chat-frame', title: "Chat", src: src, sandbox: SANDBOX, referrerPolicy: "strict-origin", "data-testid": "chat-frame" }));
+    return (_jsx("iframe", { ref: frame, className: p.className ?? 'sk-chat-frame', title: "Chat", src: src, sandbox: CHAT_SANDBOX, referrerPolicy: "strict-origin", "data-testid": "chat-frame" }));
 }
 export function WebsiteChatFrame(p) {
     return (_jsx(ChatFrame, { room: p.room, ...(p.path === undefined ? {} : { path: p.path }), className: p.className }));

@@ -23,6 +23,7 @@ import {
   accountFeed,
   authorize,
   seasonFeed,
+  sessionCookieHeader,
   sessionMemberId,
   type StandInMember,
 } from './standInContract.js';
@@ -104,7 +105,7 @@ function login(state: StandInState, url: URL, response: ServerResponse): void {
   // `as=<id>` names the member for this browser alone; without it the test's choice is signed in.
   const named = state.options.members?.find((m) => String(m.id) === url.searchParams.get('as'));
   const id = named?.id ?? state.chosen;
-  const cookie = id === null ? [] : [`se.sid=${String(id)}; Path=/; SameSite=Lax`];
+  const cookie = id === null ? [] : [sessionCookieHeader(id)];
   response.writeHead(302, {
     location: `${GAMES}${next.slice(GAMES.length)}`,
     'set-cookie': cookie,

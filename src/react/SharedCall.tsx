@@ -20,8 +20,8 @@
  *                 message (./useViewTheme, since v0.47.0) and the address stays, so a listener
  *                 keeps the sound. ./ChatDock keeps the slot at one place in its tree, so a change
  *                 between the desktop and the phone layout does not remount it either.
- * Depends on:     react, ../callSlot, ../callView, ./CallViewFrame (the frame), ./CallSlotBox
- *                 (`useSlotForm`, the form's state both slots have), ./useViewTheme
+ * Depends on:     react, ../callView, ./CallViewFrame (the frame), ./CallBox (the slot's box and its form,
+ *                 which both slots have), ./useViewTheme
  * Source:         new in the kit (K77), built on ./CallSlotBox and ./CallFrame.
  * Spec:           Seasonal Entertainment docs/GAME-INTEGRATION.md §9 "The shared call" and
  *                 client/src/embed/EmbedSharedCallPage.jsx at f8f2cdf (merged 2026-11-27);
@@ -29,10 +29,9 @@
  */
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 
-import { callSlot } from '../callSlot.js';
 import { connectSharedCall, sharedCallEmbedUrl, type ToCall } from '../callView.js';
 import type { FrameLink } from '../frameMessages.js';
-import { useSlotForm } from './CallSlotBox.js';
+import { CallBox, useSlotForm } from './CallBox.js';
 import { CallViewFrame } from './CallViewFrame.js';
 import { useViewTheme } from './useViewTheme.js';
 
@@ -88,16 +87,16 @@ export function SharedCallSlot(p: SharedCallSlotProps): ReactElement {
   useEffect(() => {
     onCall(live);
   }, [live, onCall]);
-  const slot = callSlot({ callId: live, phone, collapsed, windowHeight });
   return (
-    <div
-      className={slot?.className ?? 'sk-call-slot'}
-      hidden={slot === null}
-      data-sk-form={slot?.form}
-      data-testid="shared-call-slot"
+    <CallBox
+      callId={live}
+      phone={phone}
+      collapsed={collapsed}
+      windowHeight={windowHeight}
+      testId="shared-call-slot"
     >
       <CallViewFrame frame={frame} src={src} testId="shared-call-frame" />
-    </div>
+    </CallBox>
   );
 }
 

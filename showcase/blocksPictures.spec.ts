@@ -1,6 +1,6 @@
 /**
  * @file   showcase/blocksPictures.spec.ts
- * @brief  The base blocks' review pictures (K262): ten pictures at the showcase's scale, each with its proof.
+ * @brief  The base blocks' review pictures (K263): ten pictures at the showcase's scale, each with its proof.
  *
  * Responsibility: takes ten pictures into showcase/screens/ (git-ignored; the folder is emptied before every
  *                 run, so earlier runs never pile up) at a device scale of 1.5: the blocks page in light and dark
@@ -11,7 +11,7 @@
  *                 name is typed), so a picture that looks right is also measured. The author opens every one at
  *                 full size; the ten are published on a pictures branch (docs/HOW-TO-CHECK.md), never committed here.
  * Depends on:     @playwright/test, ./screens
- * Source:         new in the kit (K262).
+ * Source:         new in the kit (K263).
  */
 import type { Page } from '@playwright/test';
 

@@ -1,6 +1,6 @@
 /**
  * @file   showcase/BlocksScreen.tsx
- * @brief  Every base block in every state, on one screen (`?screen=blocks`, K262).
+ * @brief  Every base block in every state, on one screen (`?screen=blocks`, K263).
  *
  * Responsibility: the kit's own proof of the blocks that no project uses yet (HANDBOOK "Building
  *                 blocks"): each block in each state it can be in, in the theme the page was opened

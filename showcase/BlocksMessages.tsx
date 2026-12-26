@@ -1,11 +1,11 @@
 /**
  * @file   showcase/BlocksMessages.tsx
- * @brief  The messages and the banner in every tone, for the blocks screen (`?screen=blocks`, K262).
+ * @brief  The messages and the banner in every tone, for the blocks screen (`?screen=blocks`, K263).
  *
  * Responsibility: a field with its message, the action message's three tones, and the banner in each tone,
  *                 alone, with its button, with its close button, with both, and with a long sentence that
  *                 wraps. Never shipped.
- * Source:         new in the kit (K262).
+ * Source:         new in the kit (K263).
  */
 import type { ReactElement } from 'react';
 

@@ -73,13 +73,13 @@ stop point is a defect of the rule. A game states it for each of its own parts; 
 | Glossy ball (`css/ball.css`)                                     | with the fit                | 1.5rem (24 px), the phone's small ball                                                                                 |
 | Phone's open chat on a tall window (`css/dock.css`)              | shrinks above a keyboard    | its head, a gap and one line of a message                                                                              |
 | Closed chat bar's newest line (`css/dock.css`)                   | ellipsis                    | 6em, or 60 % of the bar where that is less                                                                             |
-| Action button (`ActionButton`, K262)                             | with its label              | 44 px high, as wide as its label; its message under it wraps, never under 14 px                                        |
-| Confirmation (`ConfirmButton`, `useConfirm`, K262)               | the question wraps          | the question line and two 44 px buttons; on a phone the buttons under the question                                     |
-| Messages (`FieldMessage`, `ActionMessage`, K262)                 | wrap                        | one line of the small text (never under 14 px); a longer sentence takes more lines                                     |
-| Banner (`Banner`, K262)                                          | with its place              | the full width of its place and 44 px high; the sentence wraps before the buttons                                      |
-| Load state (`LoadState`, K262)                                   | wraps                       | one line; 44 px high with its retry button                                                                             |
-| Help button (`HelpButton`, K262)                                 | fixed                       | 44 x 44 px, in one place: the header's controls before the theme toggle, the game bar's last button                    |
-| Help panel (`HelpPanel`, K262)                                   | fills the overlay layer     | at least the docked screen's play area (the whole screen above the strip on a phone); its body scrolls inside          |
+| Action button (`ActionButton`, K263)                             | with its label              | 44 px high, as wide as its label; its message under it wraps, never under 14 px                                        |
+| Confirmation (`ConfirmButton`, `useConfirm`, K263)               | the question wraps          | the question line and two 44 px buttons; on a phone the buttons under the question                                     |
+| Messages (`FieldMessage`, `ActionMessage`, K263)                 | wrap                        | one line of the small text (never under 14 px); a longer sentence takes more lines                                     |
+| Banner (`Banner`, K263)                                          | with its place              | the full width of its place and 44 px high; the sentence wraps before the buttons                                      |
+| Load state (`LoadState`, K263)                                   | wraps                       | one line; 44 px high with its retry button                                                                             |
+| Help button (`HelpButton`, K263)                                 | fixed                       | 44 x 44 px, in one place: the header's controls before the theme toggle, the game bar's last button                    |
+| Help panel (`HelpPanel`, K263)                                   | fills the overlay layer     | at least the docked screen's play area (the whole screen above the strip on a phone); its body scrolls inside          |
 
 The figure's size is the game's own number, so the game states its stop.
 
@@ -799,7 +799,7 @@ running Vite keeps serving the old pre-bundled kit.
 - **Guarded fetch:** `guardedFetch` and `isPublicAddress` for every call a server makes to an address
   it was handed (K62).
 
-## Building blocks (K262)
+## Building blocks (K263)
 
 Owner decision of 2026-12-25. The kit is a building-block system: a game, the website, a bot's admin
 pages and the race choose kit blocks and draw only their own game on a play area. A need that a project
@@ -823,7 +823,7 @@ buttons (`sk-btn`, 44 px, `--sk-hit-target`), and keeps its text at or over the 
 holds no words of its own beyond the ones named below ("Keep", "Try again", "Help", "Loading…"); the
 sentences are the project's.
 
-### Action: `useAction`, `ActionButton` (K262)
+### Action: `useAction`, `ActionButton` (K263)
 
 - **For:** any button that calls the server. `useAction()` gives `{ busy, error, run(action) }`; `run`
   never throws, so `void run(...)` is a click handler, and a second `run` while one is running does
@@ -841,7 +841,7 @@ sentences are the project's.
 - **Minimum space:** 44 px high, as wide as its label; the message under it wraps and is never under
   14 px.
 
-### Confirmation: `ConfirmButton`, `useConfirm` (K262)
+### Confirmation: `ConfirmButton`, `useConfirm` (K263)
 
 - **For:** a change that must be asked once more (a delete, a role change, an account removal) in the
   page, never `window.confirm` and never a window over the page. `ConfirmButton` shows its label; pressed,
@@ -865,7 +865,7 @@ sentences are the project's.
   question at their own width (two 44 px buttons wrap under it where the row is too narrow), the same with or
   without the typed field.
 
-### Messages: `FieldMessage`, `ActionMessage`, `Banner` (K262)
+### Messages: `FieldMessage`, `ActionMessage`, `Banner` (K263)
 
 - **For:** every sentence the page tells after something happened. One look for all (`sk-message`,
   `sk-banner`), from the kit's tokens in light and dark, text never under 14 px. `FieldMessage` is the
@@ -885,7 +885,7 @@ sentences are the project's.
 - **Minimum space:** `FieldMessage` and `ActionMessage` one line of the small text, wrapping;
   `Banner` the full width of its place and 44 px high.
 
-### Load state: `LoadState`, `useLoad` (K262)
+### Load state: `LoadState`, `useLoad` (K263)
 
 - **For:** the places where a list or a page has nothing to show yet. `LoadState` has four states:
   `loading` (busy; "Loading…", or with `skeleton` one skeleton row that is read out as "Loading…"),
@@ -901,7 +901,7 @@ sentences are the project's.
   guess. Put the state where the content stands, not in a card of its own.
 - **Minimum space:** one line, 44 px high with its retry button.
 
-### Help: `HelpButton`, `HelpPanel`, `HelpContent`, `checkHelp` (K262)
+### Help: `HelpButton`, `HelpPanel`, `HelpContent`, `checkHelp` (K263)
 
 Owner decision of 2026-12-25. Every game explains itself in one place, in one look.
 

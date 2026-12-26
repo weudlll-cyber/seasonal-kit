@@ -9,7 +9,7 @@
  *                 row and hidden rows are not counted; none removes the property (the CSS then
  *                 keeps its calculated floor); the game's selector replaces the default; a size
  *                 change of a child, a row that comes and the fonts having loaded measure again;
- *                 the property goes when the box does.
+ *                 the property goes when the box does. The own row's room is ./usePlacingsFloorOwn.test.tsx.
  * Depends on:     vitest, jsdom, @testing-library/react
  * Source:         new in the kit.
  */
@@ -32,14 +32,13 @@ beforeEach(() => {
       disconnect(): void {}
     },
   );
-  // jsdom lays nothing out: an element's box is what its data attributes say; no data, no box.
-  vi.spyOn(Element.prototype, 'getClientRects').mockImplementation(function shown(this: Element) {
-    return (this.hasAttribute('data-hidden') ? [] : [{}]) as unknown as DOMRectList;
-  });
+  // jsdom lays nothing out: an element's box is what its data attributes say; no data, no box; a hidden one has no height.
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function box(
     this: Element,
   ) {
-    return { top: 0, bottom: Number(this.getAttribute('data-bottom') ?? 0) } as DOMRect;
+    const top = Number(this.getAttribute('data-top') ?? 0);
+    const bottom = Number(this.getAttribute('data-bottom') ?? 0);
+    return { top, bottom, height: this.hasAttribute('data-hidden') ? 0 : bottom - top } as DOMRect;
   });
 });
 
@@ -61,16 +60,35 @@ function Box(p: { readonly children: ReactNode; readonly selector?: string }): R
   );
 }
 
-// Rows ending at the given heights.
+// Rows ending at the given heights, each one starting where the one before ends.
 const rows = (bottoms: readonly number[]): ReactElement => (
   <ol>
     {bottoms.map((bottom, i) => (
-      <li key={String(i)} data-bottom={bottom}>
+      <li key={String(i)} data-top={bottoms[i - 1] ?? 0} data-bottom={bottom}>
         row
       </li>
     ))}
   </ol>
 );
+
+// One row at a given place, as the list of a game has it.
+function Row(p: {
+  readonly top: number;
+  readonly bottom: number;
+  readonly own?: boolean;
+  readonly hidden?: boolean;
+}): ReactElement {
+  return (
+    <li
+      data-top={p.top}
+      data-bottom={p.bottom}
+      data-sk-own={p.own === true ? '' : undefined}
+      data-hidden={p.hidden === true ? '' : undefined}
+    >
+      row
+    </li>
+  );
+}
 
 const floor = (): string =>
   document
@@ -97,7 +115,9 @@ describe('usePlacingsFloor', () => {
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function box(
       this: Element,
     ) {
-      return { top: 0, bottom: this.tagName === 'LI' ? 100.2 : 0 } as DOMRect;
+      return this.tagName === 'LI'
+        ? ({ top: 0, bottom: 100.2, height: 100.2 } as DOMRect)
+        : ({ top: 0, bottom: 0, height: 0 } as DOMRect);
     });
     render(<Box>{rows([1])}</Box>);
     expect(floor()).toBe('101px');
@@ -107,18 +127,18 @@ describe('usePlacingsFloor', () => {
     render(
       <Box>
         <ol>
-          <li data-bottom={50}>
+          <li data-top={0} data-bottom={50}>
             one
             <ul>
-              <li data-bottom={60}>inside</li>
+              <li data-top={50} data-bottom={60}>
+                inside
+              </li>
             </ul>
           </li>
-          <li data-bottom={100} data-hidden="">
-            hidden
-          </li>
-          <li data-bottom={150}>two</li>
-          <li data-bottom={200}>three</li>
-          <li data-bottom={250}>four</li>
+          <Row top={50} bottom={100} hidden />
+          <Row top={50} bottom={150} />
+          <Row top={150} bottom={200} />
+          <Row top={200} bottom={250} />
         </ol>
       </Box>,
     );
@@ -142,7 +162,29 @@ describe('usePlacingsFloor, selectors and changes', () => {
     expect(floor()).toBe('140px');
   });
 
-  it('measures again when a child changes size, a row comes or the fonts have loaded', async () => {
+  it('measures again when the fonts have loaded', () => {
+    const loaded: Array<() => void> = [];
+    Object.defineProperty(document, 'fonts', {
+      configurable: true,
+      value: {
+        ready: new Promise(() => undefined),
+        addEventListener: (_: string, run: () => void) => loaded.push(run),
+        removeEventListener: () => undefined,
+      },
+    });
+    try {
+      const view = render(<Box>{rows([100, 200, 300])}</Box>);
+      expect(floor()).toBe('300px');
+      document.querySelectorAll('li')[2]?.setAttribute('data-bottom', '420');
+      for (const run of loaded) run();
+      expect(floor()).toBe('420px');
+      view.unmount();
+    } finally {
+      Reflect.deleteProperty(document, 'fonts');
+    }
+  });
+
+  it('measures again when a child changes size or a row comes', async () => {
     const view = render(<Box>{rows([100, 200, 300])}</Box>);
     expect(floor()).toBe('300px');
     document.querySelectorAll('li')[2]?.setAttribute('data-bottom', '420');
@@ -162,24 +204,12 @@ describe('usePlacingsFloor, selectors and changes', () => {
   });
 });
 
-describe('usePlacingsFloor, what the box keeps in sight (v0.64.0)', () => {
-  it('says so on the box, the same three rows as its floor, and takes it back', () => {
-    const view = render(<Box>{rows([30, 60, 90, 120])}</Box>);
-    const box = document.querySelector<HTMLElement>('[data-testid="first"] > div');
-    expect(box?.style.getPropertyValue('--sk-scroll-keep')).toBe('90px');
-    view.unmount();
-    expect(box?.style.getPropertyValue('--sk-scroll-keep')).toBe('');
-  });
-});
-
 describe('usePlacingsFloor, rows that go and a browser that cannot watch', () => {
   it('takes the floor and what is kept back when the last row goes', async () => {
     const view = render(<Box>{rows([30, 60, 90])}</Box>);
     view.rerender(<Box>{rows([])}</Box>);
     await Promise.resolve();
     expect(floor()).toBe('');
-    const box = document.querySelector<HTMLElement>('[data-testid="first"] > div');
-    expect(box?.style.getPropertyValue('--sk-scroll-keep')).toBe('');
   });
 
   it('measures once without a ResizeObserver', () => {

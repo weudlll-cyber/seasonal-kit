@@ -1,6 +1,6 @@
 /**
  * @file   tests/blocks-css.test.ts
- * @brief  The base blocks' stylesheet, css/blocks.css (K262): built clean.
+ * @brief  The base blocks' stylesheet, css/blocks.css (K263): built clean.
  *
  * Responsibility: every selector starts at an `sk-` class (no bare element is styled), no colour is
  *                 written out (light and dark come from the tokens), every custom property read is the
@@ -9,7 +9,7 @@
  *                 fills the docked screen's overlay layer (css/dock.css) or, with none, the window; no
  *                 custom property carries a measured size.
  * Depends on:     vitest, node:fs
- * Source:         new in the kit (K262).
+ * Source:         new in the kit (K263).
  */
 import { readFileSync } from 'node:fs';
 

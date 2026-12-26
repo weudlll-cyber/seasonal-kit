@@ -1,6 +1,6 @@
 /**
  * @file   src/react/LoadState.tsx
- * @brief  What a list or a page shows while it has nothing to show: loading, empty, unavailable, failed (K262).
+ * @brief  What a list or a page shows while it has nothing to show: loading, empty, unavailable, failed (K263).
  *
  * Responsibility: one line (or one skeleton row) in the place of the content, one look for all
  *                 (../../css/blocks.css, `sk-load-state`):

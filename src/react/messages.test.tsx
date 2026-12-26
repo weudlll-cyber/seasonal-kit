@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * @file   src/react/messages.test.tsx
- * @brief  `FieldMessage`, `ActionMessage` and `Banner`: one look, the right role, the words the caller gives (K262).
+ * @brief  `FieldMessage`, `ActionMessage` and `Banner`: one look, the right role, the words the caller gives (K263).
  *
  * Responsibility: a field message is announced and is what its input names in `aria-describedby`; an action
  *                 message is an alert for an error and a status for done and info; a banner is an alert for
@@ -9,7 +9,7 @@
  *                 "Error: " first, runs its one action (busy, its refusal under it) and its close button
  *                 only where the caller gives them.
  * Depends on:     vitest, jsdom, @testing-library/react
- * Source:         new in the kit (K262).
+ * Source:         new in the kit (K263).
  */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';

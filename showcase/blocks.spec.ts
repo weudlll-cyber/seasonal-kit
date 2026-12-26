@@ -1,6 +1,6 @@
 /**
  * @file   showcase/blocks.spec.ts
- * @brief  The base blocks (K262) on their screen: every block in every state, at the two window sizes, in both themes.
+ * @brief  The base blocks (K263) on their screen: every block in every state, at the two window sizes, in both themes.
  *
  * Responsibility: on `?screen=blocks` at 1280x630 and 390x844, light and dark: the probe finds no block under
  *                 its minimum space (`shortBlocks`), nothing scrolls sideways or lies outside the window and no
@@ -11,7 +11,7 @@
  *                 give the focus back. A probe that is fed a block under
  *                 its minimum proves the check is not blind.
  * Depends on:     @playwright/test, @axe-core/playwright, ../src/testing, ./screens
- * Source:         new in the kit (K262).
+ * Source:         new in the kit (K263).
  */
 import { AxeBuilder } from '@axe-core/playwright';
 import { writeFileSync } from 'node:fs';

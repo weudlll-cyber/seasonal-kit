@@ -1,6 +1,6 @@
 /**
  * @file   showcase/BlocksActions.tsx
- * @brief  The action button in every state, for the blocks screen (`?screen=blocks`, K262).
+ * @brief  The action button in every state, for the blocks screen (`?screen=blocks`, K263).
  *
  * Responsibility: an idle button, a busy one (its action never settles), one that failed with the
  *                 server's sentence and one that could not reach the server, each of the three kinds

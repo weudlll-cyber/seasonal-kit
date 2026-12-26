@@ -1,6 +1,6 @@
 /**
  * @file   src/react/ActionButton.tsx
- * @brief  A button that runs an async action: busy while it runs, its refusal under it (K262).
+ * @brief  A button that runs an async action: busy while it runs, its refusal under it (K263).
  *
  * Responsibility: runs `action` through ./useAction. While it runs the button is disabled and
  *                 `aria-busy`, so a second click does nothing; its label stays (a `busyLabel` is the

@@ -1,6 +1,6 @@
 /**
  * @file   src/react/HelpButton.tsx
- * @brief  The "?" button that opens the help, and the one place for it in the header and the game bar (K262).
+ * @brief  The "?" button that opens the help, and the one place for it in the header and the game bar (K263).
  *
  * Responsibility: `HelpButton` is a 44 px bar button showing "?" with the accessible name "Help"
  *                 (`aria-expanded`, `aria-controls` while open). Pressed, it opens ./HelpPanel with the
@@ -11,7 +11,7 @@
  *                 one fixed place (the header's controls just before the theme toggle, the bar's last
  *                 button); a project passes its content and nothing else. Minimum space: 44 px.
  * Depends on:     react, ./HelpPanel, ./barButtonClass, ./helpContent, ./useDisclosure
- * Source:         new in the kit (K262).
+ * Source:         new in the kit (K263).
  */
 import type { ReactElement } from 'react';
 import type { HelpContent } from './helpContent.js';

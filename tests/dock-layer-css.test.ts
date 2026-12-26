@@ -1,12 +1,12 @@
 /**
  * @file   tests/dock-layer-css.test.ts
- * @brief  The docked screen's overlay layer, css/dock.css (K262): the same place as the content, by CSS alone.
+ * @brief  The docked screen's overlay layer, css/dock.css (K263): the same place as the content, by CSS alone.
  *
  * Responsibility: the wrapper is positioned and takes the content box's place in the screen; the layer lies in
  *                 it at `inset: 0` over the box, takes no click of its own (what it holds does) and sets no
  *                 size from a script (no custom property of a measured size).
  * Depends on:     vitest, node:fs
- * Source:         new in the kit (K262).
+ * Source:         new in the kit (K263).
  */
 import { readFileSync } from 'node:fs';
 

@@ -1,7 +1,7 @@
 /**
  * @file   css/blocks.css
  * @brief  The building blocks' shared looks: an action's button and message, the in-page
- *         confirmation, the field message, the banner and the load state (K262).
+ *         confirmation, the field message, the banner and the load state (K263).
  *
  * Responsibility: classes for ../src/react's ActionButton, ConfirmButton, the messages and
  *                 LoadState, in the kit's tokens only (light and dark follow the theme). Every

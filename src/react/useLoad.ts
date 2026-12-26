@@ -1,6 +1,6 @@
 /**
  * @file   src/react/useLoad.ts
- * @brief  React hook: loads one thing and keeps a failure as a sentence to show and a way to try again (K262).
+ * @brief  React hook: loads one thing and keeps a failure as a sentence to show and a way to try again (K263).
  *
  * Responsibility: `useLoad(fetcher, key?)` calls `fetcher` once on mount, again whenever `key` changes and
  *                 again on `retry()`. It gives `{ kind: 'loading' }` until the answer, then
@@ -13,7 +13,7 @@
  *                 fine. `retry` keeps its identity. What each kind looks like is ./LoadState's.
  *                 For a request by path with the whole `ApiError` (and no retry) see ./useApiGet.
  * Depends on:     react, ./useAction
- * Source:         new in the kit (K262); the shape of ./useApiGet (the answer tied to its call) and the
+ * Source:         new in the kit (K263); the shape of ./useApiGet (the answer tied to its call) and the
  *                 "Try again" of seasonal-cases apps/web (its boards) at origin/master.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';

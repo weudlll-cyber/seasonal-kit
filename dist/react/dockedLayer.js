@@ -1,6 +1,6 @@
 /**
  * @file   src/react/dockedLayer.ts
- * @brief  The docked screen's overlay layer: where a part lies over the play area (K262).
+ * @brief  The docked screen's overlay layer: where a part lies over the play area (K263).
  *
  * Responsibility: names the one layer `DockedScreen` renders over its content box
  *                 (../../css/dock.css `.sk-docked-layer`, the same place as the content, by CSS alone) and
@@ -9,7 +9,7 @@
  *                 chat strip and the call slot lie outside it. `null` where no docked screen is on the
  *                 page: the part then covers the window itself (`position: fixed`).
  * Depends on:     the DOM
- * Source:         new in the kit (K262); replaces `usePlayAreaBox`, which measured the content's box.
+ * Source:         new in the kit (K263); replaces `usePlayAreaBox`, which measured the content's box.
  */
 export const DOCKED_LAYER = 'sk-docked-layer';
 // The layer of the docked screen on the page (a page has one), or null.

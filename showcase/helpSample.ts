@@ -1,11 +1,11 @@
 /**
  * @file   showcase/helpSample.ts
- * @brief  Sample help content for the blocks screen: every section, short paragraphs and lists (K262).
+ * @brief  Sample help content for the blocks screen: every section, short paragraphs and lists (K263).
  *
  * Responsibility: one `HelpContent` of a made-up number game, long enough that the panel's body scrolls at
  *                 the phone's size, whole by the kit's own `checkHelp` (showcase/blocks.spec.ts runs it).
  *                 Never shipped.
- * Source:         new in the kit (K262).
+ * Source:         new in the kit (K263).
  */
 import type { HelpContent } from '../src/react/index.js';
 

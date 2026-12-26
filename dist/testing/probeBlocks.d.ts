@@ -1,6 +1,6 @@
 /**
  * @file   src/testing/probeBlocks.ts
- * @brief  The probe's rule for the kit's base blocks: no block gets less space than its minimum (K262).
+ * @brief  The probe's rule for the kit's base blocks: no block gets less space than its minimum (K263).
  *
  * Responsibility: `shortBlocks` finds each shown element that carries `data-sk-block="<name>"` (the
  *                 root of a base block, set by the kit's own component) and judges its box against
@@ -14,7 +14,7 @@
  *                 Like ./probeBase they are put into the page as source text, so `blockLeast` keeps its
  *                 table inside its own body.
  * Depends on:     ./probeBase (types)
- * Source:         new in the kit (K262).
+ * Source:         new in the kit (K263).
  */
 import type { Base, Steps } from './probeBase.js';
 declare function blockLeast(name: string): {

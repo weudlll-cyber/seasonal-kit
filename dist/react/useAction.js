@@ -1,6 +1,6 @@
 /**
  * @file   src/react/useAction.ts
- * @brief  React hook: runs one async action and keeps its refusal as one plain sentence (K262).
+ * @brief  React hook: runs one async action and keeps its refusal as one plain sentence (K263).
  *
  * Responsibility: `useAction()` gives `{ busy, error, run }`. `run(action)` ignores a second call
  *                 while one is running (a double click does nothing), clears the last error, runs the

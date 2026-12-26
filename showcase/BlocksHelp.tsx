@@ -1,13 +1,13 @@
 /**
  * @file   showcase/BlocksHelp.tsx
- * @brief  The help: the "?" button in the game bar and the open panel over a docked screen's play area (K262).
+ * @brief  The help: the "?" button in the game bar and the open panel over a docked screen's play area (K263).
  *
  * Responsibility: a game bar with the one `help` prop and a docked screen (the chat strip and a call) whose
  *                 round keeps running beside the panel, as a game would draw them; the real "?" button is
  *                 pressed once on mount (./BlocksPressed), so the panel is open with the sample content
  *                 (./helpSample). `whole` is the same on a screen of its own, as high as the window
  *                 (`?screen=blocks&only=help`), for the pictures at the two window sizes. Never shipped.
- * Source:         new in the kit (K262).
+ * Source:         new in the kit (K263).
  */
 import type { ReactElement } from 'react';
 

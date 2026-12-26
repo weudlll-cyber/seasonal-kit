@@ -17,7 +17,7 @@
  *                    icon addresses (../stepShape), in the folded menu too;
  *                 5. the development tools, rendered only when the game passes them (its lazily
  *                    loaded ./dev DevSignIn, behind its dev flag);
- *                 6. the theme toggle (./theme); `help` (K262, ./HelpButton) adds the "?" button just
+ *                 6. the theme toggle (./theme); `help` (K263, ./HelpButton) adds the "?" button just
  *                    before it, outside the folded menu.
  *                 The chip is filled and signed out "Sign in" is the one primary button; on a
  *                 phone the back link's row is lower (../../css/header.css, header-account.css, K96).
@@ -85,7 +85,7 @@ export interface AppHeaderProps {
   // Always fold under this window width in px, on top of the measured fold (since v0.13.0;
   // Bingo folds below 960 px). Left out: the measure alone decides, as before.
   readonly foldBelow?: number;
-  // The project's help (K262): a "?" button just before the theme toggle, outside the folded menu.
+  // The project's help (K263): a "?" button just before the theme toggle, outside the folded menu.
   readonly help?: HelpContent;
 }
 

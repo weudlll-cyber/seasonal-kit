@@ -1,7 +1,7 @@
 import { jsxs as _jsxs, jsx as _jsx, Fragment as _Fragment } from "react/jsx-runtime";
 /**
  * @file   src/react/Confirm.tsx
- * @brief  The confirmation in the page, not in a browser dialog: `ConfirmButton` and `useConfirm` (K262).
+ * @brief  The confirmation in the page, not in a browser dialog: `ConfirmButton` and `useConfirm` (K263).
  *
  * Responsibility: `ConfirmButton` is a button with its label; pressed, the same place shows the question,
  *                 a confirm button (the danger look where the caller says so) and "Keep". Confirm runs the

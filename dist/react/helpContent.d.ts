@@ -1,6 +1,6 @@
 /**
  * @file   src/react/helpContent.ts
- * @brief  The help a project writes for its game: one typed object, and the check that it is whole (K262).
+ * @brief  The help a project writes for its game: one typed object, and the check that it is whole (K263).
  *
  * Responsibility: `HelpContent` is the project's help text in English: a title (default "Help") and the
  *                 sections "What it is about", "How a round goes", "Points and winning" and "Controls"
@@ -11,7 +11,7 @@
  *                 project's own unit test: it throws, naming every fault, when a required section is
  *                 missing or empty, an optional one is present and empty, a paragraph or list item is not
  *                 a plain non-empty string, or a text holds HTML.
- * Source:         new in the kit (K262); the content of seasonal-mini-games apps/web/src/lobby/Lobby.tsx
+ * Source:         new in the kit (K263); the content of seasonal-mini-games apps/web/src/lobby/Lobby.tsx
  *                 ("how to play") and seasonal-bingo-royale apps/web/src/game/SeasonsOverview.tsx at
  *                 origin/master is what this is the one place for.
  */

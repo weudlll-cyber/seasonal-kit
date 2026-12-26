@@ -1,6 +1,6 @@
 /**
  * @file   src/react/Banner.tsx
- * @brief  The page-wide banner: "a new version is available", "your sign-in has ended" (K262).
+ * @brief  The page-wide banner: "a new version is available", "your sign-in has ended" (K263).
  *
  * Responsibility: one full-width row of the page, tone `info`, `warning` or `error`, with the project's
  *                 sentence, at most one action button (run through ./ActionButton: busy, its refusal

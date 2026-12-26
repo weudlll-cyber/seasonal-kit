@@ -1,11 +1,11 @@
 /**
  * @file   showcase/BlocksPressed.tsx
- * @brief  Presses the real buttons of a block once on mount, so the screen shows the state after them (K262).
+ * @brief  Presses the real buttons of a block once on mount, so the screen shows the state after them (K263).
  *
  * Responsibility: `Pressed` clicks the buttons named in `steps` (by their words or their `aria-label`), one after the other (the first one
  *                 by default: the block's own button), as a person would; the busy, failed and asking
  *                 states of a block are reached this way and never faked in markup. Never shipped.
- * Source:         new in the kit (K262).
+ * Source:         new in the kit (K263).
  */
 import { useEffect, useRef, type ReactElement, type ReactNode } from 'react';
 

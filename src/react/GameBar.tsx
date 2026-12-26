@@ -20,7 +20,7 @@
  *                 are (chat, players, host, prefs since v0.12.0) is the game's: a game without a chat passes no chat
  *                 button; the chat button's unread count comes from the dock's `onUnread`
  *                 (./ChatDock, since v0.11.0). `buttonClassName`
- *                 lets a game keep its own button look (Mini Games: `smg-btn`). `help` (K262, ./HelpButton)
+ *                 lets a game keep its own button look (Mini Games: `smg-btn`). `help` (K263, ./HelpButton)
  *                 adds the "?" button as the bar's last, which opens the help over the play area.
  * Source:         seasonal-mini-games apps/web/src/round/FocusBar.tsx and FocusIcons.tsx at
  *                 866df03 (its season pill, mode, `barTime` and panel ids stay in the game);
@@ -160,7 +160,7 @@ export interface GameBarProps<Id extends string> {
   readonly panels: Panels<Id>;
   readonly fullscreen?: Fullscreen;
   readonly buttonClassName?: string;
-  // The project's help (K262): a "?" button, the bar's last.
+  // The project's help (K263): a "?" button, the bar's last.
   readonly help?: HelpContent;
 }
 

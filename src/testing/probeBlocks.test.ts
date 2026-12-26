@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 /**
  * @file   src/testing/probeBlocks.test.ts
- * @brief  The probe's `shortBlocks`: a base block under its minimum space is a finding (K262).
+ * @brief  The probe's `shortBlocks`: a base block under its minimum space is a finding (K263).
  *
  * Responsibility: a block as high and wide as its minimum passes; one under it is named with the box it
  *                 got and the least; a hidden block is not judged; a name with no minimum is a finding;
  *                 a banner narrower than its row and a layer smaller than its place are named, one that
  *                 fills them is not; the table holds every block the kit draws.
  * Depends on:     vitest, jsdom
- * Source:         new in the kit (K262).
+ * Source:         new in the kit (K263).
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve, sep } from 'node:path';

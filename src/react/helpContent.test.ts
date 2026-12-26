@@ -1,13 +1,13 @@
 /**
  * @file   src/react/helpContent.test.ts
- * @brief  `checkHelp`: whole content passes, every fault is named (K262).
+ * @brief  `checkHelp`: whole content passes, every fault is named (K263).
  *
  * Responsibility: whole content passes with or without the optional sections; a missing or empty required
  *                 section, an empty optional one, a blank paragraph or item, a title that is blank and
  *                 content that is no object are each named; a tag is found by its start and a later `>`,
  *                 text with no such pair is plain, however long (CodeQL: the check is linear).
  * Depends on:     vitest
- * Source:         new in the kit (K262).
+ * Source:         new in the kit (K263).
  */
 import { describe, expect, it } from 'vitest';
 

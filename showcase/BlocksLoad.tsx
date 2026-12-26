@@ -1,10 +1,10 @@
 /**
  * @file   showcase/BlocksLoad.tsx
- * @brief  The load state in every state, for the blocks screen (`?screen=blocks`, K262).
+ * @brief  The load state in every state, for the blocks screen (`?screen=blocks`, K263).
  *
  * Responsibility: loading (the word and the skeleton row), empty, unavailable and failed with its retry,
  *                 each in the place where a list would stand. Never shipped.
- * Source:         new in the kit (K262).
+ * Source:         new in the kit (K263).
  */
 import type { ReactElement } from 'react';
 

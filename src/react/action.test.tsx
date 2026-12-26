@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * @file   src/react/action.test.tsx
- * @brief  `useAction` and `ActionButton`: busy blocks a second run, a failure shows one sentence (K262).
+ * @brief  `useAction` and `ActionButton`: busy blocks a second run, a failure shows one sentence (K263).
  *
  * Responsibility: a second click while the action runs does nothing; the button is disabled and
  *                 `aria-busy` while it runs and keeps its label; an `ApiError`, a refused ack and any

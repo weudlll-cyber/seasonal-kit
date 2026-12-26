@@ -1,12 +1,12 @@
 /**
  * @file   showcase/BlocksConfirm.tsx
- * @brief  The confirmation in every state, for the blocks screen (`?screen=blocks`, K262).
+ * @brief  The confirmation in every state, for the blocks screen (`?screen=blocks`, K263).
  *
  * Responsibility: the button before the question, the question open (plain and danger), a typed one
  *                 locked, one that is busy, one a refusal left open, and `useConfirm` under a role
  *                 select. Every open state is reached by pressing the real buttons (./BlocksPressed).
  *                 Never shipped.
- * Source:         new in the kit (K262).
+ * Source:         new in the kit (K263).
  */
 import { useState, type ReactElement } from 'react';
 

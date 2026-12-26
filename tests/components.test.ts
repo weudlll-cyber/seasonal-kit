@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const read = (path: string): string => readFileSync(new URL(path, import.meta.url), 'utf8');
-// The imports (the blocks' own file, ./blocks.css, K262) are no rule: ./blocks-css.test.ts reads that one.
+// The imports (the blocks' own file, ./blocks.css, K263) are no rule: ./blocks-css.test.ts reads that one.
 const css = read('../css/components.css')
   .replace(/\/\*[\s\S]*?\*\//g, '')
   .replace(/@import[^;]*;/g, '');

@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 /**
  * @file   src/react/load.test.tsx
- * @brief  `useLoad` and `LoadState`: a failure is shown, never swallowed, and "Try again" asks again (K262).
+ * @brief  `useLoad` and `LoadState`: a failure is shown, never swallowed, and "Try again" asks again (K263).
  *
  * Responsibility: loading is busy and says so; ready gives the value; a rejection, a throw and a non-error
  *                 rejection each end as the failed sentence with a retry button, and that button calls
  *                 the fetcher again and shows loading again, not the old value; a late answer of an
  *                 earlier key is dropped; empty and unavailable show the caller's sentence.
  * Depends on:     vitest, jsdom, @testing-library/react
- * Source:         new in the kit (K262).
+ * Source:         new in the kit (K263).
  */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';

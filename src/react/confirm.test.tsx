@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * @file   src/react/confirm.test.tsx
- * @brief  `ConfirmButton` and `useConfirm`: the question in the page, nothing sent unless confirmed (K262).
+ * @brief  `ConfirmButton` and `useConfirm`: the question in the page, nothing sent unless confirmed (K263).
  *
  * Responsibility: pressing shows the question in the button's place with focus on the confirm button;
  *                 "Keep" and Escape go back, send nothing and return the focus; confirm runs the action
@@ -10,7 +10,7 @@
  *                 exactly the text is typed; `useConfirm` leaves a select at its old value until the
  *                 change is confirmed and puts the focus back.
  * Depends on:     vitest, jsdom, @testing-library/react
- * Source:         new in the kit (K262).
+ * Source:         new in the kit (K263).
  */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState, type ReactElement } from 'react';

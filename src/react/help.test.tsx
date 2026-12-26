@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * @file   src/react/help.test.tsx
- * @brief  The help: the "?" button, the panel over the play area, and the header's and bar's `help` prop (K262).
+ * @brief  The help: the "?" button, the panel over the play area, and the header's and bar's `help` prop (K263).
  *
  * Responsibility: the "?" button has the name
  *                 "Help", opens the panel with the title and the sections in the kit's order and headings
@@ -10,7 +10,7 @@
  *                 opens in the docked screen's overlay layer (the content's place by CSS, nothing measured), the strip and the call outside it, and in the body with no docked screen; the header and the bar show the button in their fixed
  *                 place from the one `help` prop and not without it.
  * Depends on:     vitest, jsdom, @testing-library/react
- * Source:         new in the kit (K262).
+ * Source:         new in the kit (K263).
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';

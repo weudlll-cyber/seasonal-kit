@@ -1,6 +1,6 @@
 /**
  * @file   src/react/Messages.tsx
- * @brief  The kit's small messages: the line after an action and the line under one field (K262; the
+ * @brief  The kit's small messages: the line after an action and the line under one field (K263; the
  *         page-wide banner is ./Banner).
  *
  * Responsibility: `ActionMessage` is one line (wrapping) after an action: an error is announced at

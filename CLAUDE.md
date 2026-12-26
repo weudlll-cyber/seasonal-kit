@@ -28,9 +28,9 @@ is the kit's own. Everything in this repository is English.
 ## What goes into the kit
 
 - Only what a game uses: no exported item that no game uses, no file copied "for later". The one
-  exception is a block on the block list (K262): it is allowed before a game uses it, and proven on the
+  exception is a block on the block list (K263): it is allowed before a game uses it, and proven on the
   kit's own showcase screen. Other new kit parts: none after v0.66.11, only fixes and simplification (K210).
-- Every block goes through four steps (K262, docs/HANDBOOK.md "Building blocks"):
+- Every block goes through four steps (K263, docs/HANDBOOK.md "Building blocks"):
   1. A removal list before building: per project, file by file, which own build the block replaces and
      what the project still supplies (content only, no layout).
   2. Built clean: one cause per rule, no special case for one game, no game name in code, no forced

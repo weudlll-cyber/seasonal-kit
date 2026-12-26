@@ -27,7 +27,7 @@
  *                 as proposed after the owner's look review (K78, K95).
  * Spec:           Seasonal Entertainment docs/DESIGN.md
  *
- * The building blocks' looks (since the K262 branch) are ./blocks.css, taken in here.
+ * The building blocks' looks (since the K263 branch) are ./blocks.css, taken in here.
  */
 
 @import './blocks.css';

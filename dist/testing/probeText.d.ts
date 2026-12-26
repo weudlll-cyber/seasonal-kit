@@ -28,6 +28,7 @@
 import type { Base, Steps } from './probeBase.js';
 declare function kitSizes(): string;
 declare function resolved(asks: readonly (readonly [Element, string])[]): number[];
+declare function tokenNames(): string[];
 declare function hasTokens(parent: Element): boolean;
 declare function sizeKey(b: Base, el: Element, names: readonly string[]): string;
 declare function resolvedAlike(b: Base, els: readonly Element[], names: readonly string[], sizes: readonly string[]): Steps<Map<Element, number[]>>;
@@ -40,6 +41,7 @@ declare function seenTexts(b: Base, own: string): Steps<Element[]>;
 declare function offScaleText(b: Base, meant?: readonly string[]): Steps<string[]>;
 export declare const TEXT: {
     kitSizes: typeof kitSizes;
+    tokenNames: typeof tokenNames;
     resolved: typeof resolved;
     hasTokens: typeof hasTokens;
     sizeKey: typeof sizeKey;

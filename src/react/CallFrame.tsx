@@ -23,7 +23,7 @@ import { useEffect, useRef, type ReactElement } from 'react';
 
 import { callEmbedUrl, connectCall, type ToCall } from '../callView.js';
 import type { FrameLink } from '../frameMessages.js';
-import { CALL_SANDBOX } from './frameSandbox.js';
+import { CallIframe } from './CallBox.js';
 import { useViewTheme } from './useViewTheme.js';
 
 export interface CallFrameProps {
@@ -59,17 +59,5 @@ export function CallFrame(p: CallFrameProps): ReactElement {
       link.current = null;
     };
   }, [callId, onCollapsed, onEnded]);
-  return (
-    <iframe
-      ref={frame}
-      className="sk-call-frame"
-      title="Call"
-      src={callEmbedUrl(callId, theme, p.path)}
-      sandbox={CALL_SANDBOX}
-      allow="autoplay; fullscreen"
-      // As the chat frame: the site learns the origin, not the path of the game's page (v0.20.0).
-      referrerPolicy="strict-origin"
-      data-testid="call-frame"
-    />
-  );
+  return <CallIframe frame={frame} src={callEmbedUrl(callId, theme, p.path)} testId="call-frame" />;
 }

@@ -13,25 +13,12 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 
+import { installBoxes } from '../../tests/jsdomBoxes.js';
+
 import { runProbe } from './probe.js';
 
-const rect = (stated: string): DOMRect => {
-  const [x = 0, y = 0, w = 0, h = 0] = stated.trim().split(' ').map(Number);
-  return { left: x, top: y, right: x + w, bottom: y + h, width: w, height: h } as DOMRect;
-};
-
 beforeAll(() => {
-  Element.prototype.getBoundingClientRect = function box(this: Element) {
-    return rect(this.getAttribute('data-box') ?? '0 0 100 100');
-  };
-  Element.prototype.checkVisibility = () => true;
-  Range.prototype.getClientRects = function rects(this: Range) {
-    const node = this.startContainer;
-    const el = node.nodeType === Node.TEXT_NODE ? node.parentElement : (node as Element);
-    return (el?.getAttribute('data-text') ?? '0 0 50 20')
-      .split(',')
-      .map(rect) as unknown as DOMRectList;
-  };
+  installBoxes({ box: '0 0 100 100', text: '0 0 50 20' });
 });
 
 // A name whose text runs 40 px past the root's right edge, in a box with the given style.

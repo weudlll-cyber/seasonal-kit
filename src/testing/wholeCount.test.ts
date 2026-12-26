@@ -12,8 +12,9 @@
  * Depends on:     vitest, jsdom
  * Source:         ./sweepFloors.test.ts, moved here (v0.40.0).
  */
-import type { Page } from '@playwright/test';
 import { beforeAll, describe, expect, it } from 'vitest';
+
+import { evalPage, installBoxes } from '../../tests/jsdomBoxes.js';
 
 import { wholeCount } from './probe.js';
 import { BASE } from './probeBase.js';
@@ -22,16 +23,9 @@ import { WHOLE } from './probeWhole.js';
 // The page as jsdom can state it: boxes by attribute, painted in document order, and a scrolling
 // box's sticky sign (`data-sign="<height> <bottom|top>"`) as its pseudo-element's style.
 beforeAll(() => {
-  Element.prototype.getBoundingClientRect = function box(this: Element) {
-    const [x = 0, y = 0, w = 0, h = 0] = (this.getAttribute('data-box') ?? '')
-      .split(' ')
-      .filter(Boolean)
-      .map(Number);
-    return { left: x, top: y, right: x + w, bottom: y + h, width: w, height: h } as DOMRect;
-  };
-  Element.prototype.checkVisibility = function visible(this: Element) {
-    return !this.hasAttribute('hidden') && (this as HTMLElement).style.opacity !== '0';
-  };
+  installBoxes({
+    visible: (el) => !el.hasAttribute('hidden') && (el as HTMLElement).style.opacity !== '0',
+  });
   // As a browser's, the hit test passes through a part that takes no pointer.
   document.elementFromPoint = (x, y) =>
     [...document.querySelectorAll<HTMLElement>('[data-box]:not([hidden])')]
@@ -70,9 +64,7 @@ beforeAll(() => {
   }
 });
 
-const page = {
-  evaluate: (code: string) => Promise.resolve((0, eval)(code) as unknown),
-} as unknown as Page;
+const page = evalPage();
 const row = (y: number, extra = '') => `<li ${extra} data-box="0 ${String(y)} 100 20"></li>`;
 // A scrolling box 60 px high with three whole rows; `sign` is its sticky sign.
 const list = (sign = ''): string =>

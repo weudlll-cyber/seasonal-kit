@@ -17,17 +17,12 @@
 import type { Page } from '@playwright/test';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
+import { evalPage, installBoxes } from '../../tests/jsdomBoxes.js';
+
 import { probe, runProbe, type Probe } from './probe.js';
 
-// `data-box="left top width height"` is an element's layout; without it, off to the side.
-const boxOf = (el: Element): DOMRect => {
-  const [x = 0, y = 0, w = 0, h = 0] = (el.getAttribute('data-box') ?? '')
-    .split(' ')
-    .filter(Boolean)
-    .map(Number);
-  return { left: x, top: y, right: x + w, bottom: y + h, width: w, height: h } as DOMRect;
-};
-// The page is 400 x 100; `data-page-height` says how much it scrolls.
+// `data-box="left top width height"` is an element's layout; without it, a box with no size; the
+// text's box is `data-text` of the element that holds it, none, no box. The page is 400 x 100; `data-page-height` says how much it scrolls.
 const sizes: Record<string, (el: Element) => number> = {
   clientWidth: (el) => (el === document.documentElement ? 400 : 100),
   clientHeight: () => 100,
@@ -36,20 +31,7 @@ const sizes: Record<string, (el: Element) => number> = {
 };
 
 beforeAll(() => {
-  Element.prototype.getBoundingClientRect = function box(this: Element) {
-    return boxOf(this);
-  };
-  Element.prototype.checkVisibility = () => true;
-  // The text's box is `data-text="left top width height"` of the element that holds it; none, no box.
-  Range.prototype.getClientRects = function rects(this: Range) {
-    const holder = this.startContainer as Element;
-    const el = holder.nodeType === Node.TEXT_NODE ? holder.parentElement : holder;
-    const at = el?.getAttribute('data-text');
-    if (at === null || at === undefined) return [] as unknown as DOMRectList;
-    const holderBox = document.createElement('i');
-    holderBox.setAttribute('data-box', at);
-    return [boxOf(holderBox)] as unknown as DOMRectList;
-  };
+  installBoxes();
   for (const [name, get] of Object.entries(sizes)) {
     Object.defineProperty(Element.prototype, name, {
       configurable: true,
@@ -276,10 +258,7 @@ describe('a control at a scroll edge', () => {
 });
 
 describe('declared smaller targets', () => {
-  const page = {
-    evaluate: (code: string | (() => unknown)) =>
-      Promise.resolve(typeof code === 'function' ? null : ((0, eval)(code) as unknown)),
-  } as unknown as Page;
+  const page = evalPage();
   const cell = (size: number, extra = 'class="cell"'): string =>
     `<button ${extra} data-box="0 0 ${String(size)} ${String(size)}">c</button>`;
   const small = async (html: string, selector: string, decision = 'K18') => {

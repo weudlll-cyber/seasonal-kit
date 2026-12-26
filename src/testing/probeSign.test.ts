@@ -15,27 +15,20 @@
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { installBoxes } from '../../tests/jsdomBoxes.js';
+
 import { runProbe } from './probe.js';
 
-// A box's rectangle from its `data-box="left top width height"`.
-function fromAttribute(this: Element): DOMRect {
-  const [x = 0, y = 0, w = 0, h = 0] = (this.getAttribute('data-box') ?? '')
-    .split(' ')
-    .filter(Boolean)
-    .map(Number);
-  return { left: x, top: y, right: x + w, bottom: y + h, width: w, height: h } as DOMRect;
-}
-
+// A box's rectangle is its `data-box="left top width height"`. The stand-in is put back after each
+// test, as some of them replace it.
 beforeAll(() => {
-  Element.prototype.checkVisibility = () => true;
-  Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+  installBoxes();
 });
 
 const real = window.getComputedStyle.bind(window);
-Element.prototype.getBoundingClientRect = fromAttribute;
 
 afterEach(() => {
-  Element.prototype.getBoundingClientRect = fromAttribute;
+  installBoxes();
   document.body.innerHTML = '';
   vi.restoreAllMocks();
 });

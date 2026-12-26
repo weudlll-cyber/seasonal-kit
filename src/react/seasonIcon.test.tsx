@@ -5,14 +5,11 @@
  *
  * Responsibility: each of the four is an image named for its season, at the size asked, carrying
  *                 the season for the stylesheet; any CSS length is its size; `mono` marks the
- *                 one-colour form css/seasons.css draws; `decorative` hides it; anything else
+ *                 one-colour form (css/seasons.css, pinned in tests/frame-css.test.ts); `decorative` hides it; anything else
  *                 throws.
  * Depends on:     vitest, jsdom, @testing-library/react
  * Source:         new in the kit.
  */
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -60,13 +57,6 @@ describe('SeasonIcon', () => {
     expect(icon().hasAttribute('data-sk-mono')).toBe(true);
     rerender(<SeasonIcon season="autumn" size={16} />);
     expect(icon().hasAttribute('data-sk-mono')).toBe(false);
-    const css = readFileSync(path.resolve('css', 'seasons.css'), 'utf8');
-    expect(css).toMatch(/\[data-sk-mono\] \{[^}]*background-color: currentColor/);
-    for (const season of ['spring', 'summer', 'autumn', 'winter']) {
-      expect(css).toContain(
-        `[data-sk-mono][data-sk-season='${season}'] {\n  background-image: none;`,
-      );
-    }
   });
 
   it.each(['monsoon', 'SPRING', '', 'toString'])('refuses the season %j', (season) => {

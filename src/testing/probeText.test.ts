@@ -324,7 +324,7 @@ describe('text that goes in a pause', () => {
   });
 });
 
-// Bingo's app header takes another scale when its items change, between two pauses of the check.
+// An app header takes another scale when its items change, between two pauses of the check.
 describe('a header that takes another scale in a pause', () => {
   afterEach(() => {
     tokens = TOKENS;

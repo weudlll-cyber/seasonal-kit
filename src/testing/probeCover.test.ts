@@ -194,7 +194,7 @@ describe('twinRows', () => {
   });
 
   it('is empty where the list’s copy lies under the list’s "More below" strip', () => {
-    // Mini Games' match standings and Bingo's standings: the box is 100 px, its strip the last 22.
+    // A game's standings list: the box is 100 px, its strip the last 22.
     const found = look(
       `<section data-box="0 0 300 300"><ol style="overflow: auto; border-bottom: 22px solid" ` +
         `data-box="0 0 200 100">${row(0, 'Anna')}${row(80, 'Ben')}</ol>` +

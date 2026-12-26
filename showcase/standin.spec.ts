@@ -23,7 +23,7 @@ const PAGE = `<!doctype html><meta charset="utf-8"><title>game</title>
 <script>window.heard = []; addEventListener('message', function (e) {
   if (e.origin === location.origin) window.heard.push(e.data);
 });</script>
-<iframe id="chat" src="/embed/chat?room=mini-games"></iframe>
+<iframe id="chat" src="/embed/chat?room=demo"></iframe>
 <iframe id="call" src="/embed/call/7"></iframe>`;
 
 let app: http.Server;
@@ -32,15 +32,15 @@ let signIns: IncomingHttpHeaders[] = [];
 
 test.beforeAll(async () => {
   app = http.createServer((request, response) => {
-    if (request.url?.startsWith('/games/mini-games/auth/website')) signIns.push(request.headers);
+    if (request.url?.startsWith('/games/demo/auth/website')) signIns.push(request.headers);
     response.writeHead(200, { 'content-type': 'text/html' }).end(PAGE);
   });
   await new Promise<void>((done) => app.listen(0, '127.0.0.1', done));
   site = await startWebsiteStandIn({
     games: {
-      'mini-games': {
+      demo: {
         app: `http://127.0.0.1:${String((app.address() as AddressInfo).port)}`,
-        secretHeader: 'X-Smg-Proxy-Secret',
+        secretHeader: 'X-Test-Secret',
         secret: 'browser-test-secret',
       },
     },
@@ -59,19 +59,19 @@ test('a browser signs in through the stand-in and its frames talk to the game', 
 }) => {
   signIns = [];
   site.signInAs(7);
-  const back = encodeURIComponent('/games/mini-games/auth/website');
+  const back = encodeURIComponent('/games/demo/auth/website');
   await page.goto(`${site.origin}/login?next=${back}`);
   expect(signIns.at(-1)?.['x-acting-user']).toBe('Ana');
-  expect(signIns.at(-1)?.['x-smg-proxy-secret']).toBe('browser-test-secret');
+  expect(signIns.at(-1)?.['x-test-secret']).toBe('browser-test-secret');
 
-  await page.goto(`${site.origin}/games/mini-games/`);
+  await page.goto(`${site.origin}/games/demo/`);
   const heard = () => page.evaluate(() => (window as unknown as { heard: unknown[] }).heard);
   await expect
     .poll(async () => (await heard()).length, { message: 'both frames say ready' })
     .toBeGreaterThanOrEqual(2);
   expect(await heard()).toEqual(
     expect.arrayContaining([
-      { source: 'seasonal-chat', type: 'ready', room: 'mini-games', signedIn: true },
+      { source: 'seasonal-chat', type: 'ready', room: 'demo', signedIn: true },
       { source: 'seasonal-call', type: 'ready', call: 7, status: 'live', signedIn: true },
     ]),
   );
@@ -79,13 +79,13 @@ test('a browser signs in through the stand-in and its frames talk to the game', 
   const chat = page.frames().find((f) => f.url().includes('/embed/chat'));
   await chat?.evaluate(() => {
     (window as unknown as { say: (t: string, f: object) => void }).say('unread', {
-      room: 'mini-games',
+      room: 'demo',
       count: 2,
     });
   });
   await expect
     .poll(async () => await heard())
-    .toContainEqual({ source: 'seasonal-chat', type: 'unread', room: 'mini-games', count: 2 });
+    .toContainEqual({ source: 'seasonal-chat', type: 'unread', room: 'demo', count: 2 });
 
   await page.evaluate(() => {
     document

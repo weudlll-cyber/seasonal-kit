@@ -65,7 +65,7 @@ function Box(p: { readonly children: ReactNode }): ReactElement {
 function boxed(layout: 'list' | 'board'): () => ReactElement {
   return function Boxed(): ReactElement {
     return (
-      <div className="showcase-boxed" data-sk-game="cases">
+      <div className="showcase-boxed" data-sk-game="demo">
         <header className="showcase-boxed-bar">The game's bar</header>
         <Box>
           <main>
@@ -83,11 +83,11 @@ function boxed(layout: 'list' | 'board'): () => ReactElement {
 function wrapped(layout: 'list' | 'board'): () => ReactElement {
   return function Wrapped(): ReactElement {
     return (
-      <div className="showcase-screen" data-sk-game="cases">
+      <div className="showcase-screen" data-sk-game="demo">
         <header className="showcase-boxed-bar">The game's bar</header>
         <div className="showcase-fill">
           <DockedScreen
-            chat={<WebsiteChatFrame room="cases" path="/embed/chat/" />}
+            chat={<WebsiteChatFrame room="demo" path="/embed/chat/" />}
             bar="line"
             callId={null}
           >
@@ -107,7 +107,7 @@ function wrapped(layout: 'list' | 'board'): () => ReactElement {
 function panel(bounded: boolean): () => ReactElement {
   return function PanelResult(): ReactElement {
     return (
-      <main className="showcase-panel" data-sk-game="cases" data-sk-tall={bounded ? '' : undefined}>
+      <main className="showcase-panel" data-sk-game="demo" data-sk-tall={bounded ? '' : undefined}>
         <h1 className="sk-visually-hidden">The replay</h1>
         <ResultFrame
           panel={{ level: 2 }}

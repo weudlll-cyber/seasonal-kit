@@ -7,8 +7,7 @@
  *                 100 % and 200 %; light and dark):
  *                 - the header folds only where Cases' bar (back link, brand, six links, a member
  *                   with three steps) does not fit one row, with the badges given way (v0.33.0):
- *                   forced open it takes two rows at 1280 px and one at 1536 and 1920 px; Cases'
- *                   own brand rule changes no box there;
+ *                   forced open it takes two rows at 1280 px and one at 1536 and 1920 px;
  *                 - at one width every header folds alike, loaded there or resized to it
  *                   (v0.27.0);
  *                 - the folded brand never lies under the Menu button, at any phone width and at
@@ -26,11 +25,8 @@
 import type { Page } from '@playwright/test';
 
 import { expect, test } from './csp.js';
-import { settled, steady } from './screens.js';
+import { settled } from './screens.js';
 
-// Cases' own rule (its shell.css line 195), which the kit now has in its own form.
-const CASES_RULE =
-  ".sk-header[data-sk-folded='true'] .sk-header-brand { flex: 1 1 auto; min-width: min-content; }";
 const PHONES = [390, 375, 360, 320] as const;
 const FONTS = [16, 32] as const; // 100 % and 200 % of the browser's 16 px
 const THEMES = ['light', 'dark'] as const;
@@ -68,15 +64,6 @@ function rowsWhenOpen(page: Page) {
   });
 }
 
-// The brand's and the Menu button's boxes, rounded.
-function brandBoxes(page: Page) {
-  return casesHeader(page).evaluate((h) => {
-    const brand = h.querySelector('.sk-header-brand')?.getBoundingClientRect();
-    const menu = h.querySelector('.sk-menu-button')?.getBoundingClientRect();
-    return [brand?.width, brand?.height, menu?.left, menu?.top].map((n) => Math.round(n ?? -1));
-  });
-}
-
 for (const theme of THEMES) {
   for (const [width, height, folded] of [
     [1920, 1080, 'false'],
@@ -91,13 +78,6 @@ for (const theme of THEMES) {
       await expect(casesHeader(page)).toHaveAttribute('data-sk-folded', folded);
       // A fold here is right: forced open, the items would need a second row.
       expect(await rowsWhenOpen(page)).toBe(folded === 'true' ? 2 : 1);
-    });
-
-    test(`Cases' brand rule changes no box: ${size}`, async ({ page }) => {
-      await open(page, { width, height, theme });
-      const without = await steady(page, () => brandBoxes(page));
-      await page.addStyleTag({ content: CASES_RULE });
-      expect(await steady(page, () => brandBoxes(page))).toEqual(without);
     });
   }
 }

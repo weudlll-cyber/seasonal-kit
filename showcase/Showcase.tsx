@@ -202,7 +202,7 @@ function Docked(p: { readonly result: boolean }): ReactElement {
       <div className="showcase-box">
         <DockedScreen
           // The stub's folder with its slash, so Vite's preview serves its index.html.
-          chat={<WebsiteChatFrame room="mini-games" path="/embed/chat/" />}
+          chat={<WebsiteChatFrame room="demo" path="/embed/chat/" />}
           bar="line"
           callId={7}
         >
@@ -232,7 +232,7 @@ function Docked(p: { readonly result: boolean }): ReactElement {
 
 export function Showcase(p: { readonly result: boolean }): ReactElement {
   return (
-    <div data-sk-game="mini-games">
+    <div data-sk-game="demo">
       <header className="showcase-head">
         <BackLink websiteMode />
         <h1>Seasonal Kit showcase</h1>

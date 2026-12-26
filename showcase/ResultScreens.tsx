@@ -15,7 +15,7 @@ import { ResultFrame } from '../src/react/index.js';
 // (v0.48.1, SC-N17).
 function ShortResult(): ReactElement {
   return (
-    <main className="showcase-panel" data-sk-game="cases">
+    <main className="showcase-panel" data-sk-game="demo">
       <ResultFrame
         headline="Maximilian found the main prize"
         reveal={<p>The number was 42.</p>}
@@ -33,7 +33,7 @@ function ShortResult(): ReactElement {
 // A result whose reveal is long: its box scrolls where the screen is low (v0.48.1, SC-N17).
 function TallReveal(): ReactElement {
   return (
-    <main className="showcase-panel" data-sk-game="cases" data-sk-tall="">
+    <main className="showcase-panel" data-sk-game="demo" data-sk-tall="">
       <ResultFrame
         layout="board"
         headline="Maximilian found the main prize first"
@@ -59,7 +59,7 @@ function TallReveal(): ReactElement {
 // it where the result is wide and under it where it is not (v0.49.1, SC-N18).
 function Winners(): ReactElement {
   return (
-    <main className="showcase-panel" data-sk-game="cases">
+    <main className="showcase-panel" data-sk-game="demo">
       <ResultFrame
         headline="The winners"
         proof={<p data-testid="proof">Seed 7f3a9c, hash 5e1d, checked by every player.</p>}

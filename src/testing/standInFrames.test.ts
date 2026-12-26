@@ -7,12 +7,16 @@
  *                 and theme in its label from the address and again after a `theme` message, and
  *                 its colour rules are the same for both frames. (The look itself is measured in a
  *                 browser: showcase/dock-call.spec.ts.)
- * Depends on:     vitest, ./standInFrames
+ * Depends on:     vitest, ./standInFrames, ../../tests/framePage (the page runs in jsdom)
  * Source:         new in the kit.
  */
 import { describe, expect, it } from 'vitest';
 
+import { openFramePage, tellFrame } from '../../tests/framePage.js';
 import { framePage } from './standInFrames.js';
+
+const ground = (sheet: string, selector: string): string | undefined =>
+  new RegExp(`${selector} \\{[^}]*?background: (#[0-9a-f]+)`).exec(sheet)?.[1];
 
 describe('the stand-in frames’ pages', () => {
   const chat = framePage('chat', null);
@@ -24,29 +28,46 @@ describe('the stand-in frames’ pages', () => {
 
   it('are light by default and dark for a dark theme, auto following the browser', () => {
     for (const page of [chat, call].map(rules)) {
-      expect(page).toContain('html { color-scheme: light; background: #ffffff;');
-      expect(page).toContain(
-        "html[data-sk-theme='dark'] { color-scheme: dark; background: #101a42;",
-      );
-      expect(page).toMatch(
-        /@media \(prefers-color-scheme: dark\) \{\s*html\[data-sk-theme='auto'\] \{ color-scheme: dark;/,
-      );
+      const light = ground(page, 'html');
+      const dark = ground(page, "html\\[data-sk-theme='dark'\\]");
+      expect(light).toBeDefined();
+      expect(dark).toBeDefined();
+      expect(dark).not.toBe(light);
+      expect(page).toContain('html { color-scheme: light;');
+      expect(page).toContain("html[data-sk-theme='dark'] { color-scheme: dark;");
+      expect(ground(page, "html\\[data-sk-theme='auto'\\]")).toBe(dark);
+      expect(page).toMatch(/@media \(prefers-color-scheme: dark\)/);
     }
   });
 
-  it('write the label again when a theme message arrives, not only from the address', () => {
-    for (const page of [chat, call]) {
-      expect(page).toContain('function describe()');
-      // Once for the address, once after the page's `theme` message.
-      expect(page.match(/describe\(\);/g)).toHaveLength(2);
-      expect(page).toContain("setAttribute('data-sk-theme', event.data.theme);\n      describe();");
+  it('say their room and theme from the address, and again when a theme message arrives', () => {
+    for (const [frame, host] of [
+      ['chat', 'seasonal-chat-host'],
+      ['call', 'seasonal-call-host'],
+    ] as const) {
+      const dom = openFramePage(
+        framePage(frame, null),
+        `https://stand-in.example/embed/${frame}?room=bingo&theme=light`,
+      );
+      const { document } = dom.window;
+      expect(document.querySelector('p')?.textContent).toBe(
+        `${frame} (stand-in), room bingo, theme light`,
+      );
+      expect(document.documentElement.getAttribute('data-sk-room')).toBe('bingo');
+      tellFrame(dom, { source: host, type: 'theme', theme: 'dark' });
+      expect(document.documentElement.getAttribute('data-sk-theme')).toBe('dark');
+      expect(document.querySelector('p')?.textContent).toBe(
+        `${frame} (stand-in), room bingo, theme dark`,
+      );
+      tellFrame(dom, { source: host, type: 'theme', theme: 'neon' });
+      expect(document.documentElement.getAttribute('data-sk-theme')).toBe('dark');
     }
   });
 
-  it('keep their label, room and theme in the one place they are read from', () => {
-    expect(chat).toContain('<p>chat (stand-in)</p>');
-    expect(call).toContain('<p>call (stand-in)</p>');
-    expect(chat).not.toContain("textContent += ', '");
+  it('say only their name when the address asks for nothing', () => {
+    const dom = openFramePage(framePage('chat', null), 'https://stand-in.example/embed/chat');
+    expect(dom.window.document.querySelector('p')?.textContent).toBe('chat (stand-in)');
+    expect(dom.window.document.title).toBe('chat (stand-in)');
   });
 
   it('keep every message of the host, a view included, before they look at its type (v0.58.0)', () => {

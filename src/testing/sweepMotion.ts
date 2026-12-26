@@ -55,8 +55,10 @@ function stillRunning(excused: readonly string[]): string[] | null {
   };
   // One that a scroll drives (the sign's fade of what comes into the strip, v0.67.4) moves with the scroll, never by
   // itself: it is no motion to wait for. Its timeline (a `ScrollTimeline` or a `ViewTimeline`, which the types here do not
-  // have) has a `source`; the document's has none.
-  const byScroll = (a: Animation): boolean => Reflect.has(a.timeline ?? {}, 'source');
+  // have) has a `source`; the document's has none. One with no timeline at all (the foot shadow of a box with no
+  // child to time it by, or whose last child is not shown: the name finds nothing) stays pending and never moves.
+  const byScroll = (a: Animation): boolean =>
+    a.timeline === null || Reflect.has(a.timeline, 'source');
   return document
     .getAnimations()
     .filter(

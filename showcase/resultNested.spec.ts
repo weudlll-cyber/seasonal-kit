@@ -14,7 +14,7 @@
 import type { Page } from '@playwright/test';
 
 import { expect, test } from './csp.js';
-import { settled } from './screens.js';
+import { scrollerOf, settled } from './screens.js';
 
 async function open(page: Page, screen: string, size: readonly [number, number], font: number) {
   await page.setViewportSize({ width: size[0], height: size[1] });
@@ -24,26 +24,24 @@ async function open(page: Page, screen: string, size: readonly [number, number],
 }
 
 // Whether the box the result stands in scrolls, and whether the reveal scrolls inside itself.
-const nesting = (page: Page) =>
-  page.evaluate(() => {
-    const part = document.querySelector<HTMLElement>('.sk-result-first');
-    const reveal = document.querySelector<HTMLElement>('.sk-result-reveal');
-    if (part === null || reveal === null) throw new Error('the screen has no result');
-    let box = part.parentElement;
-    while (box !== null && box !== document.body) {
-      if (/auto|scroll/.test(getComputedStyle(box).overflowY)) break;
-      box = box.parentElement;
-    }
-    const scroller = box === null || box === document.body ? document.documentElement : box;
-    return {
-      scrolls: scroller.scrollHeight > scroller.clientHeight + 1,
-      marked: part.hasAttribute('data-sk-reveal-whole'),
-      revealScrolls: reveal.scrollHeight > reveal.clientHeight + 1,
-      after: part.getAttribute('data-sk-reveal-whole') === 'after',
-      placesTop: part.querySelector('.sk-result-places')?.getBoundingClientRect().top ?? 0,
-      revealTop: reveal.getBoundingClientRect().top,
-    };
-  });
+const nesting = async (page: Page) =>
+  page.evaluate(
+    (box) => {
+      const part = document.querySelector<HTMLElement>('.sk-result-first');
+      const reveal = document.querySelector<HTMLElement>('.sk-result-reveal');
+      if (part === null || reveal === null) throw new Error('the screen has no result');
+      const scroller = box ?? document.documentElement;
+      return {
+        scrolls: scroller.scrollHeight > scroller.clientHeight + 1,
+        marked: part.hasAttribute('data-sk-reveal-whole'),
+        revealScrolls: reveal.scrollHeight > reveal.clientHeight + 1,
+        after: part.getAttribute('data-sk-reveal-whole') === 'after',
+        placesTop: part.querySelector('.sk-result-places')?.getBoundingClientRect().top ?? 0,
+        revealTop: reveal.getBoundingClientRect().top,
+      };
+    },
+    await scrollerOf(page, '.sk-result-first'),
+  );
 
 for (const screen of ['long-board', 'long-list', 'long-board-docked', 'long-list-docked']) {
   for (const size of [

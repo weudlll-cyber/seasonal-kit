@@ -14,8 +14,9 @@
 #                 (docs/HANDBOOK.md "Check tiers"): the job `changes` (./changes.yml) sees what the
 #                 change touches; a docs-only change runs only `docs` (links and the changed files'
 #                 format) and `gitleaks`, the others report as skipped; `image` builds and scans the
-#                 kit's test image (./scan.yml, report-only) only when a Dockerfile, a compose file
-#                 or the lockfile changed, and on the daily schedule. Unclear means every job.
+#                 kit's test image (./scan.yml, report-only) only when a Dockerfile, a compose file,
+#                 the lockfile, ./scan.yml or `.github/test-image/` changed, and on the daily
+#                 schedule. Unclear means every job.
 # Depends on:     .github/actions/setup, ./changes.yml, ./scan.yml, osv-scanner.toml,
 #                 scripts/season-check.mjs, playwright.config.ts, showcase/
 name: CI
@@ -56,6 +57,10 @@ jobs:
   changes:
     uses: ./.github/workflows/changes.yml
     with:
+      # The default (a Dockerfile, a compose file, a lockfile) and what the kit's own test image is
+      # made of: the scan workflow and `.github/test-image/`, so a change to either runs `image`
+      # (it was the job of the separate scan-test.yml until the audit of 2026-12-26, 01-16).
+      image: '(^|/)(Dockerfile[^/]*|[^/]*\.dockerfile|(docker-)?compose[^/]*\.ya?ml|pnpm-lock\.yaml|package-lock\.json)$|^\.github/(workflows/scan\.yml|test-image/)'
       not-docs: '^(docs/templates/.*|docs/ADOPTION\.md|docs/OPERATIONS\.md|docs/HANDBOOK\.md|docs/DELIVERY\.md)$'
 
   # Every job has a time limit (night audit 2026-11-25): a hung step would otherwise hold a runner

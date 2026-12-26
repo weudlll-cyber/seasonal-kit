@@ -141,17 +141,6 @@
   padding-block-start: var(--sk-bar-gutter, var(--sk-gutter));
 }
 
-:where(html[data-sk-view='phone']) .sk-bar-desktop,
-:where(html[data-sk-view='phone']) .sk-bar-label,
-.sk-game-bar[data-sk-compact] .sk-bar-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 :where(html[data-sk-view='phone']) .sk-bar-actions {
   gap: 0.25rem;
 }

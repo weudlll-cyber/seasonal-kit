@@ -10,20 +10,25 @@
  * Source:         new in the kit.
  */
 import { parseArgs } from 'node:util';
-import { runCompare } from './compareCommand.js';
+import { OPTIONS, runCompare } from './compareCommand.js';
 import { realDeps, stopStarted } from './compareReal.js';
-import { cleanMade, defaultPlaces, placesFor } from './compareFolder.js';
+import { checkedGame, cleanMade, defaultPlaces, placesFor } from './compareFolder.js';
 const say = (line) => {
     process.stdout.write(`${line}\n`);
 };
-const game = /--(?:game|clean)[ =]([a-z0-9-]+)/.exec(process.argv.slice(2).join(' '))?.[1];
-// The same places the run itself uses (`--root`, else SK_COMPARE_ROOT, else the game's folder).
-const { root, repo } = parseArgs({
-    args: process.argv.slice(2),
-    options: { root: { type: 'string' }, repo: { type: 'string' } },
-    strict: false,
-}).values;
+// The same reading of the command line as the run's (./compareCommand OPTIONS), but not strict: a
+// bad line still stops what the run started. Only a name `checkedGame` accepts is cleaned up.
+const { values } = parseArgs({ args: process.argv.slice(2), options: OPTIONS, strict: false });
 const text = (value, or) => (typeof value === 'string' ? value : or);
+const game = (() => {
+    try {
+        return checkedGame(text(values.game ?? values.clean, ''));
+    }
+    catch {
+        return undefined;
+    }
+})();
+const { root, repo } = values;
 for (const signal of ['SIGINT', 'SIGTERM']) {
     process.once(signal, () => {
         stopStarted();

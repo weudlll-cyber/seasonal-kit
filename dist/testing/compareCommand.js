@@ -59,7 +59,8 @@ export const compareUsage = `usage: sk-compare --game <game> --run "<capture com
            it deleted and ends non-zero naming what is left. A new run deletes only what the tool
            made: version folders with a .sk-compare marker
 The images exist until the adoption is merged; run --clean after the merge.`;
-const OPTIONS = {
+// Also read by ./compareCli's signal handler, so the command line has one list of options.
+export const OPTIONS = {
     game: { type: 'string' },
     run: { type: 'string' },
     build: { type: 'string' },

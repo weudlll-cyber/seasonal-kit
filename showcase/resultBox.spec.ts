@@ -21,7 +21,7 @@ import type { Page } from '@playwright/test';
 
 import { SWEEP_SIZES } from '../src/testing/screens.js';
 import { expect, test } from './csp.js';
-import { settled } from './screens.js';
+import { scrollerOf, settled } from './screens.js';
 
 async function open(
   page: Page,
@@ -37,49 +37,49 @@ async function open(
 
 // How far the first part ends below what its box has for it (negative: above it), and how tall it
 // is with nothing but its own floors holding it up. The box is the nearest ancestor that scrolls.
-const measure = (page: Page) =>
-  page.evaluate(() => {
-    const first = document.querySelector<HTMLElement>('.sk-result-first');
-    if (first === null) throw new Error('the screen has no result');
-    let box: HTMLElement | null = first.parentElement;
-    while (box !== null && !/auto|scroll/.test(getComputedStyle(box).overflowY)) {
-      box = box.parentElement;
-    }
-    const rect = first.getBoundingClientRect();
-    const edge =
-      box === null
-        ? window.innerHeight
-        : box.getBoundingClientRect().top +
-          box.clientTop +
-          box.clientHeight -
-          Number.parseFloat(getComputedStyle(box).paddingBottom);
-    // A list game's part is as tall as its content, bounded only where the result is narrower than
-    // 42 rem (css/frames.css); a board game's always is.
-    const result = first.closest<HTMLElement>('.sk-result');
-    const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
-    const bounded =
-      result?.getAttribute('data-sk-layout') === 'board' || (result?.clientWidth ?? 0) <= 42 * rem;
-    // The large-text rule of css/frames.css lets the first part grow with its content (an accepted
-    // scroll): under 16 rem, under 21 rem over 340 px, or under 50 rem over 801 px. Since the phone
-    // layout follows the root font (K167) a 32 px root font in a 1280 px window is a phone with it.
-    const grows = (wide: number): boolean =>
-      wide <= 16 * rem || (wide <= 21 * rem && wide > 340) || (wide <= 50 * rem && wide > 801);
-    const was = first.style.height;
-    first.style.setProperty('height', '0', 'important');
-    const floors = first.getBoundingClientRect().height;
-    first.style.height = was;
-    return {
-      bounded,
-      grows: grows(result?.clientWidth ?? 0),
-      hasBox: box !== null,
-      over: rect.bottom - edge,
-      room: edge - rect.top,
-      height: rect.height,
-      floors,
-      cut: first.scrollHeight > first.clientHeight + 1,
-      view: document.querySelector('[data-testid="docked-screen"]')?.getAttribute('data-sk-view'),
-    };
-  });
+const measure = async (page: Page) =>
+  page.evaluate(
+    (box) => {
+      const first = document.querySelector<HTMLElement>('.sk-result-first');
+      if (first === null) throw new Error('the screen has no result');
+      const rect = first.getBoundingClientRect();
+      const edge =
+        box === null
+          ? window.innerHeight
+          : box.getBoundingClientRect().top +
+            box.clientTop +
+            box.clientHeight -
+            Number.parseFloat(getComputedStyle(box).paddingBottom);
+      // A list game's part is as tall as its content, bounded only where the result is narrower than
+      // 42 rem (css/frames.css); a board game's always is.
+      const result = first.closest<HTMLElement>('.sk-result');
+      const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const bounded =
+        result?.getAttribute('data-sk-layout') === 'board' ||
+        (result?.clientWidth ?? 0) <= 42 * rem;
+      // The large-text rule of css/frames.css lets the first part grow with its content (an accepted
+      // scroll): under 16 rem, under 21 rem over 340 px, or under 50 rem over 801 px. Since the phone
+      // layout follows the root font (K167) a 32 px root font in a 1280 px window is a phone with it.
+      const grows = (wide: number): boolean =>
+        wide <= 16 * rem || (wide <= 21 * rem && wide > 340) || (wide <= 50 * rem && wide > 801);
+      const was = first.style.height;
+      first.style.setProperty('height', '0', 'important');
+      const floors = first.getBoundingClientRect().height;
+      first.style.height = was;
+      return {
+        bounded,
+        grows: grows(result?.clientWidth ?? 0),
+        hasBox: box !== null,
+        over: rect.bottom - edge,
+        room: edge - rect.top,
+        height: rect.height,
+        floors,
+        cut: first.scrollHeight > first.clientHeight + 1,
+        view: document.querySelector('[data-testid="docked-screen"]')?.getAttribute('data-sk-view'),
+      };
+    },
+    await scrollerOf(page, '.sk-result-first'),
+  );
 
 for (const screen of ['boxed-board', 'boxed-list', 'wrapped-board', 'wrapped-list']) {
   for (const size of SWEEP_SIZES) {

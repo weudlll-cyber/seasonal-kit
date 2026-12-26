@@ -85,7 +85,8 @@ export interface Deps {
   readonly say: (line: string) => void;
 }
 
-const OPTIONS = {
+// Also read by ./compareCli's signal handler, so the command line has one list of options.
+export const OPTIONS = {
   game: { type: 'string' },
   run: { type: 'string' },
   build: { type: 'string' },

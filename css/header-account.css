@@ -79,12 +79,5 @@
 }
 
 /* "Signed in as" is shown from 1600 px up (owner decision of 2026-11-26, K111); below it is read
-   out, not shown, and the name stays (a host's bar stays one row at 1536 px). */
-:where(html:not([data-sk-signed-in-as])) .sk-header-chip-prefix {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
+   out, not shown (./shell.css, the rule of `.sk-visually-hidden`), and the name stays (a host's bar
+   stays one row at 1536 px). */

@@ -127,7 +127,13 @@ describe('the mutation workflow', () => {
     const core = /@stryker-mutator\/core@(\d+\.\d+\.\d+)/.exec(text)?.[1];
     expect(core).toBeDefined();
     expect(text).toContain(`@stryker-mutator/vitest-runner@${core ?? ''}`);
-    expect(text.match(/run: pnpm (?:install|add) .*--ignore-scripts/g)?.length).toBe(2);
+    // The frozen install is the shared setup action's (no cache here: `cache: 'false'`), and it
+    // refuses install scripts; the Stryker packages added after it do too.
+    expect(text).toMatch(/uses: \.\/\.github\/actions\/setup\n\s+with:\n\s+cache: 'false'\n/);
+    expect(read('.github/actions/setup/action.yml')).toMatch(
+      /run: pnpm install --frozen-lockfile --ignore-scripts/,
+    );
+    expect(text.match(/run: pnpm (?:install|add) .*--ignore-scripts/g)?.length).toBe(1);
     expect(text).not.toMatch(/--thresholds|"break"/);
   });
 });

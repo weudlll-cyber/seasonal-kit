@@ -6,5 +6,39 @@ export interface Deps {
     readonly git: (args: readonly string[], cwd: string) => string;
     readonly say: (line: string) => void;
 }
+export declare const OPTIONS: {
+    readonly game: {
+        readonly type: "string";
+    };
+    readonly run: {
+        readonly type: "string";
+    };
+    readonly build: {
+        readonly type: "string";
+    };
+    readonly base: {
+        readonly type: "string";
+        readonly default: "origin/master";
+    };
+    readonly repo: {
+        readonly type: "string";
+        readonly default: ".";
+    };
+    readonly capture: {
+        readonly type: "string";
+    };
+    readonly install: {
+        readonly type: "string";
+    };
+    readonly clean: {
+        readonly type: "string";
+    };
+    readonly root: {
+        readonly type: "string";
+    };
+    readonly help: {
+        readonly type: "boolean";
+    };
+};
 export declare function kitVersionOf(repo: string): string;
 export declare function runCompare(argv: readonly string[], deps: Deps): Promise<number>;

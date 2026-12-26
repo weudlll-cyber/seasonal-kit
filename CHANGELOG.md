@@ -9,6 +9,7 @@ applies it.
 
 ### Changed
 
+- Mechanisms of the audit of 2026-12-26 (no visible change): the CI workflow `scan-test.yml` is gone, its trigger is the `image` pattern of `ci.yml`'s `changes` call (01-16); the setup action takes an input `cache`, and the scheduled and manual workflows use it instead of three copied steps (01-19); one visually-hidden rule in `css/shell.css` for the five that were spread over four files (01-25); `sk_admin_remove_game` prunes the images through `sk_admin_prune` (03-3); `contrast.mjs` takes the backgrounds of the text tokens from `backgroundsOf` (04-9); the showcase specs share `report`, `measuring`, `settled` and `scrollerOf` (05-8, 05-9, 06-15); the chat link's reader is a table by message type, as the call link's (06-27); `sk-compare`'s signal handler reads the options of `compareCommand` (09-4).
 - `admin restore` asks once, in the admin's one wording (`sk_admin_confirm`, "Type yes to go on:"), and passes `--yes` on to the backup script, which no longer asks a second time in its own words (`[y/N]`); the drill asks nothing (planner's decision on audit 03-5; ops tests added). The question now comes before the backup's own checks.
 - One cut of a string to UTF-16 units (`src/server/cutUnits.ts`, not exported from the entry): `./identity` (a name of 24 and of 128 units) and `./openRounds` (a title and a kind) each had a copy of the rule (audit 08-10). No change of what comes out.
 

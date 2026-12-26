@@ -13,7 +13,7 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from './csp.js';
 import { LONG_PLAYER, WIDE_PLAYER } from './NamesScreen.js';
-import { settled } from './screens.js';
+import { report, settled } from './screens.js';
 
 const LOOKS = [
   { width: 1280, height: 630, font: 16 },
@@ -116,7 +116,7 @@ for (const look of LOOKS.flatMap((l) => [
     }
     // Counted last: a folded header's chip is read with the menu open.
     const parts = await partsOf(page, player, phone);
-    console.log(name, JSON.stringify(parts));
+    report(name, parts);
     for (const [part, count] of Object.entries(parts)) {
       expect.soft(count, part).toBeGreaterThanOrEqual(10);
     }

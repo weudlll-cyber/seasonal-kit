@@ -24,7 +24,7 @@ import type { Page } from '@playwright/test';
 
 import { SWEEP_SIZES } from '../src/testing/screens.js';
 import { expect, test } from './csp.js';
-import { settled } from './screens.js';
+import { report, settled } from './screens.js';
 
 const SIZES = SWEEP_SIZES.map(({ width, height }) => [width, height] as const);
 const FONTS = [16, 32] as const;
@@ -36,12 +36,6 @@ async function open(page: Page, screen: string, [width, height]: Size, font: num
   await page.addStyleTag({ content: `html { font-size: ${String(font)}px; }` });
   await settled(page);
 }
-
-const report = (what: string, seen: unknown): void => {
-  if (process.env['SK_MEASURE'] === '1') {
-    process.stdout.write(`MEASURE ${what} ${JSON.stringify(seen)}\n`);
-  }
-};
 
 // The game bar: parts outside the bar or the window, facts cut short, the bar's height.
 const bar = (page: Page) =>
@@ -117,18 +111,9 @@ for (const [width, height] of SIZES) {
     test(`the start card hides nothing: ${at}`, async ({ page }) => {
       await open(page, 'card', [width, height], font);
       // The box makes itself a Tab stop in a ResizeObserver callback (`useScrollTabStop`), which
-      // comes with a frame after the layout: two frames, then measure (it failed once in CI when
-      // the measure came first).
-      await page.evaluate(
-        () =>
-          new Promise<void>((done) => {
-            requestAnimationFrame(() => {
-              requestAnimationFrame(() => {
-                done();
-              });
-            });
-          }),
-      );
+      // comes with a frame after the layout: `settled` (two frames), then measure (it failed once
+      // in CI when the measure came first).
+      await settled(page);
       const seen = await card(page);
       report(`card ${at}`, seen);
       expect([seen.above, seen.unreachable]).toEqual([0, 0]);

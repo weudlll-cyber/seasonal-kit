@@ -1,4 +1,5 @@
 # shellcheck shell=bash
+# shellcheck disable=SC2154  # `work` and `LOG` belong to the test that sources this file
 # @file   ops/test/check.lib.sh
 # @brief  The check helpers every ops test shares (one copy, audit 2026-12-26, 04-2).
 #

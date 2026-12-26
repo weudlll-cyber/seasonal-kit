@@ -849,16 +849,27 @@ Answered from the kit's code (the kit planner can confirm):
 For the owner or the kit planner:
 
 1. **C1, data:** do recovery codes stored as plain SHA-256 still exist in production for Bingo (`sbr admin reset-2fa` is the way out), Mini Games or Cases? They stop working with the new kit. The website keeps its own scheme with a per-row `scheme` column and "no end date" (decided 2026-11-22): should it migrate or retire the legacy rows before it can use the kit's keyed-only `recoveryMatches` (its audit 24-2 is parked)?
+   - **Answer (kit planner):** the owner decided on 2026-12-25 that the old plain-hash recovery codes go before launch, for all games. No game has real users with them: Cases and Mini Games are not live, and Bingo's live server has no real players (`sbr admin reset-2fa` is the way out there). The website keeps its own scheme for now; retiring its legacy rows is part of its own adoption task, not of the kit.
 2. **C4:** which calls may take over 10 s and need `timeoutMs`? Found: `/me/export` in Bingo, Mini Games and Cases ("Download my data"), Bingo's test-match setup and `/dev/demo-match`, Cases' Quick Test.
+   - **Answer (kit planner):** each game passes `timeoutMs: 60000` for `/me/export` and for the test-match or demo setups named here; every other call takes the 10 s default. A call that times out in the demo match gets its own value in the adoption task, with the reason in a comment.
 3. **A1/A2 replacements:** what replaces `useWholeItems` for the website's Up next, Community and low chat strip (CSS clip only, a website rule, the kit's "and N more" line which is not built, decided 2026-12-22)? What fills Mini Games' "+N more" buttons (an owner decision)? What replaces the half-row and whole-row rules in Bingo's `arena-look.md` (owner rules 2026-12-06, -10, -16) and Cases' D141, D188, D189 ("two whole rows and the sign")?
+   - **Answer (kit planner):** the half-row and whole-row rules (Bingo's arena-look, Cases' D141/D188/D189, the website's `useWholeItems` places) are replaced by the owner's list rules of 2026-12-24 and K262: the list scrolls in its box, a half row at the edge is normal, three rows plus the own row are kept. Each consumer removes its own rule and updates its docs in its adoption task. Mini Games' "+N more" at the table stays: it is a game scene that counts its own seats, not a kit list.
 4. **A2:** what replaces `data-sk-gives-way` in Mini Games (`WinnersPanel.tsx:67`)?
+   - **Answer (kit planner):** it goes; the winners list scrolls in its kit scroll box.
 5. **A4:** is `--sk-color-active-bg` opaque? If not, `--sk-list-ground` overpaints it (Mini Games). Does `smg-scene-object` (both a fit root and a scroll box) change under the new `data-sk-fit="scroll"` mark? Does Mini Games' `own-standing` line, which journey 43 checks, stay?
+   - **Answer (kit planner):** `--sk-color-active-bg` is translucent (`tokens.css:57, 132, 153`). A game's own-row highlight is drawn over the kit's opaque list ground (layered), never instead of it; the demo-match pictures prove it, and if the kit's rule prevents layering, that is a kit fix reported to the kit, not a game workaround. `smg-scene-object` and the `own-standing` line are checked in the same pictures.
 6. **B2:** should the new `.sk-input` / `.sk-field` rules of `blocks.css` apply to the games' existing form fields or only to the new blocks? Asked by Cases and Mini Games; Bingo uses them in about 30 places.
+   - **Answer (kit planner):** the `.sk-input` and `.sk-field` rules apply wherever the classes are used, games included (one look everywhere); the demo-match pictures show it.
 7. **C2:** can `isLocalPath` run inside the website's service worker (`sw.js` is concatenated, not bundled)?
+   - **Answer (kit planner):** the website's service worker keeps its own path check (`sw.js` is concatenated, it cannot import the kit); everything else that has its own copy uses the kit's `isLocalPath`.
 8. **C3:** does the website's pinned `express-rate-limit` already mask IPv6? `chat/hub.js:71` would be the place for `rateLimitKey`.
+   - **Answer (kit planner):** the website adopts `rateLimitKey` only if its pinned `express-rate-limit` does not already mask IPv6; it checks that in its adoption task and says which.
 9. **B1/C3 optional adoptions:** does the owner want them in this adoption at all? K210 forbids new kit parts; using what exists is not a new part.
+   - **Answer (kit planner):** invisible own copies (`isLocalPath`, `storedAddress`, `rateLimitKey`) are replaced in the adoption, per the owner's rule of 2026-12-23 (no own solution where the kit has a part); the visible new blocks (B1) are taken with the next block round, not in this adoption.
 10. **D4, Bingo:** `ops/kit/` is a committed copy of the kit's ops folder and `apps/server/src/kitOpsCopy.test.ts:36` fails unless it is refreshed: the 12 files change with the new `admin restore` wording.
+    - **Answer (kit planner):** Bingo refreshes its committed `ops/kit` copy in its adoption task so `kitOpsCopy.test` passes.
 11. **Merge order of the kit:** the cosign checksums of #221 must win over #228's older ones (`ops/lib/image.sh:35,36`).
+    - **Answer (kit planner):** handled in the merge task (#221's checksums kept after #228).
 
 ## 4. Added after the independent check
 

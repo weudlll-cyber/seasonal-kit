@@ -196,7 +196,10 @@ html[data-sk-view='phone']
 
 /* An area that ends with a scrolling list (since v0.66.2): the area is as high as what stands in it, and its list
    takes what is left of it and scrolls inside its box, at least a row high (the fit counts the list's least rows, a
-   game asks for them in whole rows with `leastRows`). Nothing else in the area scrolls. */
+   game asks for them in whole rows with `leastRows`). Nothing else in the area scrolls. The list's size is contained, so its
+   rows add nothing to the area's height: the area asks for its head and the least rows alone, and in a grid or a column
+   that has less height than all the rows, what else stands there (a phone's stage above the list) is not squeezed to
+   make room for rows that scroll anyway (Mind Games' round on a phone with a long log, found by its e2e in CI). */
 .sk-list-area {
   display: flex;
   flex: 1 1 auto;
@@ -208,4 +211,5 @@ html[data-sk-view='phone']
   flex: 1 1 0;
   min-height: var(--sk-floor-row, 22px);
   overflow-y: auto;
+  contain: size;
 }

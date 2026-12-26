@@ -33,7 +33,7 @@ describe('the last resort', () => {
       '.sk-list-area { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }',
     );
     expect(box).toContain(
-      '.sk-list-area > .sk-list-rest { flex: 1 1 0; min-height: var(--sk-floor-row, 22px); overflow-y: auto; }',
+      '.sk-list-area > .sk-list-rest { flex: 1 1 0; min-height: var(--sk-floor-row, 22px); overflow-y: auto; contain: size; }',
     );
   });
 

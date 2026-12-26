@@ -7,6 +7,11 @@ applies it.
 
 ## [Unreleased]
 
+### Changed
+
+- More numbers named once (audit of 2026-12-26, theme magic, chain 3; nothing a game sees): the wait loops of `ops/lib/admin.sh` and `backup-restore.sh` name their step and limit, the figure's drawing names the bottoms, beards, glasses, headwear and head it treats on its own by their catalogue keys (`idOf`, found by a test), one pixel of rounding is `runsOver` in `src/px.ts` for the scroll tab stop, the long words and `contentBelow`, `SLICE_BUDGET_MS` is one in `playLoop.ts`, the probe's clip slack is `slack()`, the default sweep's dark windows are `OWNER_WINDOW` and `PHONE`, and the sweep's result check reads the reveal's floor from `--sk-reveal-floor`; in the showcase `floorPx` and the played match's `TIMES`.
+- Numbers named once (audit of 2026-12-26, theme magic; nothing a game sees): the code's six digits and the 30 s step of `totp.ts` are two constants, and the link to the authenticator app is written from them; the event `sk-fit-page` is `FIT_PAGE_EVENT` in `src/fitPage.ts`; the compare capture's 1100 ms wait is `SETTLE_MS`; the showcase's port 4317 is `SHOWCASE_PORT` in `showcase/policy.ts` (preview, base URL, wait URL and the specs' origin); the sweep grid's 14.25rem is `--sweep-list-floor`; the install's `install.conf` is `sk_admin_install_conf` in `ops/lib/admin.sh`.
+
 ## [0.67.6] - 2026-12-24
 
 Owner decision of 2026-12-24 (K247, K248, K249). No new kit part (K210); games change nothing.

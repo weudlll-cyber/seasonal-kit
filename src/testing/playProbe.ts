@@ -49,8 +49,8 @@ export function* scrollbars(b: Base): Steps<string[]> {
   return found;
 }
 
-// How long the checks may run on before the page gets its turn: little beside the 50 ms a slice may
-// not pass, long enough that a small screen is measured in one go.
+// How long the checks may run on before the page gets its turn: little beside `SLICE_BUDGET_MS`
+// (./playLoop), which a slice may not pass, long enough that a small screen is measured in one go.
 const SLICE_MS = 10;
 
 // The expression the page runs: the probe's checks (./probe `checksOf`) and the scrollbars, one

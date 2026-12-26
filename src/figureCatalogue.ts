@@ -40,6 +40,15 @@ const parts = (rows: readonly Row[]): readonly FigurePart[] =>
 const colours = (rows: readonly (readonly [number, string, string, string])[]) =>
   rows.map(([id, key, name, hex]): FigureColour => ({ id, key, name, hex }));
 
+// The id of the part with this key, for the drawing code that treats one part on its own (a skirt's hem,
+// a goatee): the code names the part, the catalogue keeps its number. A key that is not in the list throws,
+// when the module loads, so a renamed part cannot leave the drawing without one.
+export function idOf(list: readonly FigurePart[], key: string): number {
+  const found = list.find((part) => part.key === key);
+  if (found === undefined) throw new RangeError(`No figure part "${key}"`);
+  return found.id;
+}
+
 export const FIGURE_BODIES = parts([
   [0, 'slim', 'Slim'],
   [1, 'broad', 'Broad'],

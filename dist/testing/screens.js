@@ -25,13 +25,15 @@ import path from 'node:path';
 import { motionEnded, stillMoving } from './sweepMotion.js';
 export const DESKTOP = { width: 1280, height: 800 };
 export const PHONE = { width: 390, height: 844 };
+// The window size owner decisions name (K128): the default sweep's desktop, beside the phone.
+export const OWNER_WINDOW = { width: 1280, height: 720 };
 // Window sizes, not screen sizes (K128): the largest window, the size owner decisions name, the
 // tightest desktop corner, a common phone and the smallest phone.
 export const SWEEP_SIZES = [
     { width: 1920, height: 950 },
-    { width: 1280, height: 720 },
+    OWNER_WINDOW,
     { width: 1024, height: 600 },
-    { width: 390, height: 844 },
+    PHONE,
     { width: 320, height: 568 },
 ];
 const themeNow = (page) => page.evaluate(() => document.documentElement.getAttribute('data-theme'));

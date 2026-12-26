@@ -29,6 +29,7 @@
  *                 as a hook; the style and the class are watched too.
  */
 import { useCallback, useEffect, useRef } from 'react';
+import { runsOver } from '../px.js';
 import { clearScrolling, markScrolling } from './scrollingMark.js';
 // What follows was ./ancestorStop until v0.67.1.
 // A box that stops scrolling stops being a Tab stop, and an ancestor that still scrolls may then hold nothing
@@ -55,8 +56,8 @@ const FOCUSABLE = [
 // (since v0.49.3): sideways only, a wide table in a narrow box, is a stop too.
 const scrolls = (el) => {
     const style = getComputedStyle(el);
-    return ((el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(style.overflowY)) ||
-        (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(style.overflowX)));
+    return ((runsOver(el.scrollHeight, el.clientHeight) && /auto|scroll/.test(style.overflowY)) ||
+        (runsOver(el.scrollWidth, el.clientWidth) && /auto|scroll/.test(style.overflowX)));
 };
 const hasFocusable = (el) => [...el.querySelectorAll(FOCUSABLE)].some((inner) => inner.getClientRects().length > 0);
 function ancestorsOf(box) {

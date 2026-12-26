@@ -40,13 +40,16 @@ export interface Size {
 export const DESKTOP: Size = { width: 1280, height: 800 };
 export const PHONE: Size = { width: 390, height: 844 };
 
+// The window size owner decisions name (K128): the default sweep's desktop, beside the phone.
+export const OWNER_WINDOW: Size = { width: 1280, height: 720 };
+
 // Window sizes, not screen sizes (K128): the largest window, the size owner decisions name, the
 // tightest desktop corner, a common phone and the smallest phone.
 export const SWEEP_SIZES: readonly Size[] = [
   { width: 1920, height: 950 },
-  { width: 1280, height: 720 },
+  OWNER_WINDOW,
   { width: 1024, height: 600 },
-  { width: 390, height: 844 },
+  PHONE,
   { width: 320, height: 568 },
 ];
 

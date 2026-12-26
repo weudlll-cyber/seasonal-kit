@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 import { buildStamp } from '../src/vite.js';
-import { CSP } from './policy.js';
+import { CSP, SHOWCASE_PORT } from './policy.js';
 
 const here = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
 
@@ -46,5 +46,5 @@ export default defineConfig({
   },
   // The website's policy for styles (./csp.ts): the built showcase runs under it, `pnpm showcase`
   // does not, as Vite's dev server adds style elements of its own.
-  preview: { port: 4317, strictPort: true, headers: { 'content-security-policy': CSP } },
+  preview: { port: SHOWCASE_PORT, strictPort: true, headers: { 'content-security-policy': CSP } },
 });

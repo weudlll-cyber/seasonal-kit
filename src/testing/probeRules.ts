@@ -47,7 +47,13 @@ function endsInEllipsis(el: Element): boolean {
   return false;
 }
 
-// True when a hard clip takes more than a pixel and a half off a text box that a scroll shows.
+// How much of a text's box a clip may take before it counts as cut, in px: subpixel layout takes some.
+// A function, as every part of the probe is: the page gets the rules by name, and may not import.
+function slack(): number {
+  return 1.5;
+}
+
+// True when a hard clip takes more than `slack()` off a text box that a scroll shows.
 function isCut(b: Base, el: Element, boxes: Rect[]): boolean {
   if (el.closest(kitEllipses()) !== null || endsInEllipsis(el)) return false;
   const { scroll, hard } = b.clipsOf(el);
@@ -57,7 +63,7 @@ function isCut(b: Base, el: Element, boxes: Rect[]): boolean {
     const left = b.meet(seen, hard);
     const lostX = seen.right - seen.left - Math.max(0, left.right - left.left);
     const lostY = seen.bottom - seen.top - Math.max(0, left.bottom - left.top);
-    return lostX > 1.5 || lostY > 1.5;
+    return lostX > slack() || lostY > slack();
   });
 }
 
@@ -75,8 +81,8 @@ function cutBy(b: Base, el: Element, boxes: Rect[]): string {
     const text = boxes.find((box) => {
       const left = b.meet(box, inside);
       return (
-        box.right - box.left - Math.max(0, left.right - left.left) > 1.5 ||
-        box.bottom - box.top - Math.max(0, left.bottom - left.top) > 1.5
+        box.right - box.left - Math.max(0, left.right - left.left) > slack() ||
+        box.bottom - box.top - Math.max(0, left.bottom - left.top) > slack()
       );
     });
     if (text === undefined) continue;
@@ -194,6 +200,7 @@ function* overlaps(b: Base, meant: readonly Meant[]): Steps<string[]> {
 // The rules as one object, in the order the page defines them.
 export const RULES = {
   kitEllipses,
+  slack,
   endsInEllipsis,
   isCut,
   cutBy,

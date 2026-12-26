@@ -17,14 +17,15 @@
  */
 import { useCallback, type RefCallback } from 'react';
 
+import { runsOver } from '../px.js';
 import { afterFit } from '../refit.js';
 
 const PARTS = '.sk-result-first, .sk-result-reveal, .sk-result-places, .sk-result-middle';
 
 // Whether the result, or a part of it, holds something wider than itself.
 const runsWide = (result: HTMLElement): boolean =>
-  [result, ...result.querySelectorAll<HTMLElement>(`${PARTS}, .sk-result-more`)].some(
-    (part) => part.scrollWidth > part.clientWidth + 1,
+  [result, ...result.querySelectorAll<HTMLElement>(`${PARTS}, .sk-result-more`)].some((part) =>
+    runsOver(part.scrollWidth, part.clientWidth),
   );
 
 function watch(result: HTMLElement): (() => void) | undefined {

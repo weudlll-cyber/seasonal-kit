@@ -22,8 +22,12 @@
  * Spec:           Seasonal Entertainment docs/AUTH.md "Two-factor authentication"
  */
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-const STEP_MS = 30_000;
-const DIGITS = 1_000_000;
+// The code's length and a step's length: the link to the authenticator app says the same two.
+const DIGIT_COUNT = 6;
+const PERIOD_S = 30;
+const STEP_MS = PERIOD_S * 1000;
+const DIGITS = 10 ** DIGIT_COUNT;
+const CODE = new RegExp(`^\\d{${String(DIGIT_COUNT)}}$`);
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 // RFC 4226 §4 R6: at least 128 bits. A shorter key (an empty or damaged stored secret) gives
 // codes anyone can compute, so it is refused everywhere (v0.8.0 pass, review 1, finding 3).
@@ -43,13 +47,13 @@ export function hotp(secret, counter) {
     // SHA-1 always gives 20 bytes: the last one picks the offset.
     const offset = mac.readUInt8(19) & 0xf;
     const value = (mac.readUInt32BE(offset) & 0x7fffffff) % DIGITS;
-    return String(value).padStart(6, '0');
+    return String(value).padStart(DIGIT_COUNT, '0');
 }
 // The step `code` belongs to (now, one before or one after), later than `lastStep` (null:
 // never used); null for none.
 export function matchingStep(secret, code, now, lastStep) {
     // A too-short secret matches nothing (hotp would throw): sign-in fails closed.
-    if (!/^\d{6}$/.test(code) || secret.length < MIN_SECRET_BYTES)
+    if (!CODE.test(code) || secret.length < MIN_SECRET_BYTES)
         return null;
     const current = stepAt(now);
     // A time that is not finite, or before the first step, matches nothing instead of throwing
@@ -112,8 +116,8 @@ export function otpauthUri(secret, account, issuer) {
         ['secret', base32Encode(secret)],
         ['issuer', issuer],
         ['algorithm', 'SHA1'],
-        ['digits', '6'],
-        ['period', '30'],
+        ['digits', String(DIGIT_COUNT)],
+        ['period', String(PERIOD_S)],
     ];
     const query = pairs.map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
     return `otpauth://totp/${label}?${query}`;

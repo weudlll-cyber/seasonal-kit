@@ -23,5 +23,6 @@
  * Source:         new in the kit (owner decision of 2026-12-09, K168).
  */
 export declare function publishFit(root: HTMLElement, box: HTMLElement, scale: number): void;
+export declare const FIT_PAGE_EVENT = "sk-fit-page";
 export declare function announceFit(): void;
 export declare function retractFit(root: HTMLElement): void;

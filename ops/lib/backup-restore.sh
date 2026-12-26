@@ -189,10 +189,10 @@ dump_counts() {
 # wait_for_drill <container>: until its PostgreSQL answers over TCP, 60 s at most. While a new
 # database is being set up, a first server answers on the socket only and then shuts down.
 wait_for_drill() {
-  local i
-  for i in $(seq 1 60); do
+  local i limit=60
+  for i in $(seq 1 "$limit"); do
     docker exec "$1" pg_isready -h 127.0.0.1 -U drill -d drill >/dev/null 2>&1 && return 0
-    ((i < 60)) || die "the throw-away database did not start within 60 s"
+    ((i < limit)) || die "the throw-away database did not start within $limit s"
     sleep 1
   done
 }

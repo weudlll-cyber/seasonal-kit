@@ -39,7 +39,7 @@ import type { Page } from '@playwright/test';
 
 import { probe, type IntendedOverlap, type ProbeDeclarations } from './probe.js';
 import { notVisible } from './probeBase.js';
-import { applyTheme, SWEEP_SIZES, type Size, type Theme } from './screens.js';
+import { applyTheme, OWNER_WINDOW, PHONE, SWEEP_SIZES, type Size, type Theme } from './screens.js';
 import type { AxeFinder } from './sweepAxe.js';
 import { checksOf, type Check, type Checks } from './sweepChecks.js';
 import { floorLines, leftOut, uncheckedFloors, type VisibleFloor } from './sweepFloors.js';
@@ -196,10 +196,11 @@ async function findingsOf(
 }
 
 // The default walk's looks in dark, for contrast: layout is the same in both themes (K128).
-const DARK_LOOKS: readonly Look[] = [
-  { width: 1280, height: 720 },
-  { width: 390, height: 844 },
-].map((size) => ({ size, font: 16, theme: 'dark' }));
+const DARK_LOOKS: readonly Look[] = [OWNER_WINDOW, PHONE].map((size) => ({
+  size,
+  font: 16,
+  theme: 'dark',
+}));
 
 function looksOf(options: SweepOptions): Look[] {
   // A game that names its sizes or themes gets every combination, as before K128.

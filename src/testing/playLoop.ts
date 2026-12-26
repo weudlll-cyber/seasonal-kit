@@ -63,6 +63,10 @@ export interface Timing {
   readonly maxMs: number;
 }
 
+// What a slice of the probe may hold the page for, in ms: the page is answered at least this often, and a
+// check that holds it longer is listed as slow (./playPage).
+export const SLICE_BUDGET_MS = 50;
+
 export const TIMING: Timing = {
   probeMs: 5000,
   tickMs: 500,

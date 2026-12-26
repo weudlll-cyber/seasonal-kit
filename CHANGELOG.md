@@ -7,6 +7,10 @@ applies it.
 
 ## [Unreleased]
 
+### Added
+
+- The security pass for v0.66.7 to v0.67.6 in `docs/security-pass.md` (gitleaks and osv-scanner clean; one finding, the cosign checksums, fixed on `night/kit-security`) replaces the note that no entry existed (audit 03-9).
+
 ### Fixed
 
 - Comments, headers and docs made true (audit of 2026-12-26, theme docs; no code changes): 31 stale or wrong statements, among them wrong paths (`docs/templates/sweep.yml`, the real pin spec files), a missing section pointer (`sk-compare.md` "A held clock", HANDBOOK "Ports and folders of a game"), two pnpm versions named for one pin, an `OPERATIONS.md` table row with four cells, `Used by` and `Depends on` lists that missed their modules, a doc comment above the wrong member in `websiteStandIn.ts`, a stack of two comments on `DevStubOptions`, the three defaults of the preview, and the "two years ahead" of a stand-in contract that is 100 days.

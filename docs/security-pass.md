@@ -63,8 +63,40 @@ fails if it breaks:
 
 ## Passes
 
-No pass entry exists for v0.66.8 to v0.66.11: the passes below stop at v0.66.7. Their changes are in the
-CHANGELOG; the entries are written when a pass is run for them (the v0.67.0 pass is due before its release).
+The pass below covers every change from `v0.66.7` to `v0.67.6` (75 commits, the tags v0.66.8 to v0.66.11 and
+v0.67.0 to v0.67.6); no earlier entry exists for them. A pass for a later tag starts at `v0.67.6`.
+
+### 2026-12-26 — v0.66.7 to v0.67.6 (branch `night/kit-docs`)
+
+| Scan                         | Tool and command                                                                                         | Result                                                                                           |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Secrets in the whole history | gitleaks 8.30.1 (the CI image), `gitleaks git /repo --log-opts="--all" --redact`                         | 721 commits scanned, no leaks.                                                                   |
+| Dependencies                 | osv-scanner 2.7.0 (the CI image), `scan source --config=osv-scanner.toml --lockfile=pnpm-lock.yaml`      | 371 packages, no issues. One dev dependency added (`dependency-cruiser` 18.9.1); no runtime one. |
+| Code                         | CodeQL (javascript-typescript)                                                                           | Read on the pull requests before each merge.                                                     |
+| The changes                  | review of the diff `v0.66.7..v0.67.6` by the author: `src` (107 files), `.github`, `ops`, `package.json` | One finding (F1, below), fixed; no other.                                                        |
+
+**Read:**
+
+- **Runtime source.** No new sink: the added lines hold no `innerHTML`, `insertAdjacent*`, `eval`, `new Function`,
+  `postMessage`, `fetch`, cookie, storage, `location`, `window.open` or dynamic `import`. What the new code writes to the
+  page is the kit's own: `data-sk-gave-way`, the `sk-scroll-box` class, a `--fit` read, style properties of a measured
+  box set and put back (`foldRoom`), a `min-height` in pixels (`leastRows`), `--sk-places-min`, and the tab-stop mark of
+  `useScrollTabStop`. Each value is a number the kit measured; nothing from a member or a game reaches markup or rule text.
+  The `theme` rewrite (one state per page, `useSyncExternalStore`) takes no new input. `localPath.ts` changed a comment
+  only; `serverBuild.ts` exports a type.
+- **Dependencies.** `package.json` has devDependency bumps and `dependency-cruiser`; the pnpm override for `minimatch`
+  moved to 11.0.19. No runtime dependency, no install script. `packageManager` is pnpm 12.30.1.
+- **Workflows.** `mutation.yml` is new: `workflow_dispatch` only, `contents: read`, actions pinned by SHA,
+  `--ignore-scripts`, Stryker added for the run only, `persist-credentials: false`. `static.yml` gained the Trivy
+  step; `codeql-action` is v4.39.7; the test image runs `apk upgrade`; `release-image.yml` changed a comment.
+- **Delivery.** `ops/lib/image.sh` moved cosign to 3.1.7.
+
+| #   | Finding                                                                                                                                                                                                                                                                                               | Verdict                                                                                                                                                                                                                   |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F1  | The cosign bump (`d0316fb`) changed `SK_COSIGN_VERSION` to 3.1.7 but not the two SHA-256 values, which were those of 3.1.6. The installer checks the download against them, so it refused the 3.1.7 binary (failed closed; no unverified binary ran). Renovate's PR text says to change them by hand. | Fixed on `night/kit-security` (`d120f8e`): the values now are the lines for `cosign-linux-amd64` and `cosign-linux-arm64` in the release's `cosign_checksums.txt`, read from GitHub. Invisible; no file of a live branch. |
+
+Left for the owner, not a finding of this range: `release-image.yml` builds with `mirror.gcr.io/tonistiigi/binfmt:latest`
+and `buildkit:buildx-stable-1`, both moving tags (audit 01-14, BACKLOG 271).
 
 ### 2026-12-19 — before v0.66.7 (branch `fix/v0.66.7`)
 

@@ -40,7 +40,7 @@
 /* The thin scrollbar of the reveal and placings boxes, shown only when needed (since v0.53.0, K141). */
 @import './scrollbars.css';
 
-/* "More below" for the reveal and the placings boxes (since v0.64.0). */
+/* The list foot's shadow and the own row's hold for the reveal and the placings boxes (./scroll-box.css). */
 @import './scroll-box.css';
 
 @import './frames-base.css';
@@ -68,7 +68,7 @@
 }
 
 /* A board game's first part keeps its height, so placings higher than it scroll in their box,
-   with "More below", and no row is cut at its edge (since v0.64.0). */
+   and no row is cut at its edge (since v0.64.0). */
 :where(html[data-sk-two-columns]) .sk-result[data-sk-layout='board'] .sk-result-places {
   min-height: 0;
   overflow-y: auto;
@@ -105,8 +105,7 @@
 }
 
 /* The first part takes the height; what follows runs on below it, and the content's box scrolls
-   it, with the kit's "More below" (./dock.css; the frame itself scrolled up to v0.63.x, with no
-   sign that the page goes on). */
+   it (the frame itself scrolled up to v0.63.x). */
 .sk-docked-main > .sk-result {
   grid-template-rows: minmax(0, 1fr);
 }
@@ -115,7 +114,7 @@
   height: auto;
 }
 
-/* Large text in a narrow place (since v0.47.0, BACKLOG 73; Mini Games' own rule of 2026-11-26, now
+/* Large text in a narrow place (since v0.47.0, BACKLOG 73; a game's own rule of 2026-11-26, now
    the frame's): the first part is not held to one screen's height, it grows with its content,
    as a list game's does, so nothing in it is cut at 200 %. The widths are in rem, so they follow
    the root font, and the px minimums keep them from ever applying at 100 %: under 16 rem wide (a
@@ -129,7 +128,7 @@
   }
 }
 
-/* The headline is never cut (since v0.49.1, Seasonal Cases SC-N18). Beside the proof the headline's
+/* The headline is never cut (since v0.49.1, SC-N18). Beside the proof the headline's
    column is what the head has left of the proof's up to 24 rem: at 200 % text on a desktop window that
    was 77 px, and the two-line clamp cut "The winners" to "The w...". Where the result is narrower
    than 42 rem (a 24 rem proof and 18 rem for the headline, in the text's own rem, so the root font
@@ -215,8 +214,7 @@
 
   /* Where the result scrolls as a page anyway and the reveal would not fit its share
      (src/react/resultFloors.ts, since v0.64.2; a page that goes on under the part since v0.64.4) the
-     reveal shows whole, not in a scroll box of its own inside a page that scrolls, with a second
-     "More below". The part is as tall as its rows (the intrinsic keywords do not size this grid
+     reveal shows whole, not in a scroll box of its own inside a page that scrolls. The part is as tall as its rows (the intrinsic keywords do not size this grid
      alike in every browser: Firefox took the head alone, K186), and not stretched to the row of the
      docked screen it may be an item of. After the rules that set the height, with the same
      specificity. */

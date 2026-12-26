@@ -15,7 +15,7 @@
  *                 for like any other: CSS animations and transitions run on the browser's own
  *                 timeline, which a held clock does not stop, while motion a script drives stands
  *                 still and counts as still.
- * Depends on:     ../fitFollow, ./decision; @playwright/test (types)
+ * Depends on:     ./decision; @playwright/test (types)
  * Source:         ./sweep (`motionEnded`, v0.36.0), rewritten (v0.39.0) after Bingo Royale's
  *                 report that an animation started while the screen was judged.
  */

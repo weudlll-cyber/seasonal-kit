@@ -17,7 +17,7 @@
 import type { Page } from '@playwright/test';
 
 import { expect, test } from './csp.js';
-import { settled } from './screens.js';
+import { settled, THEMES } from './screens.js';
 
 const SIZE = { desktop: { width: 1280, height: 720 }, phone: { width: 390, height: 844 } };
 
@@ -27,7 +27,7 @@ async function open(page: Page, size: keyof typeof SIZE, theme: string): Promise
   await settled(page);
 }
 
-for (const theme of ['light', 'dark']) {
+for (const theme of THEMES) {
   test(`balls: 100, 52 and 36 px, still, in the dark ink, ${theme}`, async ({ page }) => {
     await open(page, 'desktop', theme);
     const sizes = await page.evaluate(() =>

@@ -69,6 +69,8 @@ beforeAll(() => {
 afterEach(() => {
   document.body.innerHTML = '';
   document.documentElement.removeAttribute('data-scrollwidth');
+  // A test's own fake of the page's animations must not outlive it, whether or not it got to its last line.
+  Reflect.deleteProperty(document, 'getAnimations');
 });
 
 // The measurement on the jsdom page, called as the module's own function.
@@ -339,7 +341,6 @@ describe('sweep on a screen that does not open, or still moves', () => {
       fonts: [16],
       themes: ['light'],
     });
-    Reflect.deleteProperty(document, 'getAnimations');
   });
 
   it('refuses to see nothing', async () => {
@@ -378,6 +379,5 @@ describe('sweep with declared motion', () => {
       fonts: [16],
       themes: ['light'],
     });
-    Reflect.deleteProperty(document, 'getAnimations');
   });
 });

@@ -9,8 +9,8 @@
  *                 hides it again when it rests (a wheel or a touch pad that scrolls without the
  *                 pointer over the box). `clearScrolling(box)` takes the mark and its timer off at
  *                 once (the box or the hook goes). The scroll observers that already exist call it
- *                 from their own scroll listener: ./useScrollHint (a `ScrollBox`) and
- *                 ./useScrollTabStop (the result's reveal and placings boxes and a game's own).
+ *                 from their own scroll listener: ./useScrollTabStop (a
+ *                 `ScrollBox`, the result's reveal and placings boxes and a game's own).
  * Used with:      the browser's timers
  * Source:         new in the kit (K141).
  */

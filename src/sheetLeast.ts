@@ -28,9 +28,8 @@ const NEED = '--sk-sheet-need';
 const OVER = 'data-sk-sheet-over';
 // One line of a message.
 const LINE = '1.5rem';
-// What a frame keeps: one line of a message and the field under it, which the kit cannot see into
-// (since v0.65.1, the website's chat: one line left its frame 63 px high).
-// The line (1.5rem) and a field (2.75rem, 44 px at a 16 px root).
+// What a frame keeps: one line of a message (1.5rem) and the field under it (2.75rem, 44 px at a 16 px root), which the
+// kit cannot see into (since v0.65.1: with one line the embedded chat's frame was 63 px high).
 const LINE_AND_FIELD = '4.25rem';
 // What a box that gives way is while it is measured: its least, and nothing stretches it.
 const least = (height: string): Record<string, string> => ({
@@ -62,7 +61,7 @@ function turned(el: HTMLElement, styles: Readonly<Record<string, string>>): () =
   };
 }
 
-// A box that scrolls by itself, or a frame (the website's chat): it can give way to one line.
+// A box that scrolls by itself, or a frame (an embedded chat): it can give way to one line.
 function givesWay(el: HTMLElement): boolean {
   return el.tagName === 'IFRAME' || /auto|scroll/.test(getComputedStyle(el).overflowY);
 }

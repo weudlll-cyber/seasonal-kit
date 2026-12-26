@@ -7,8 +7,7 @@
  *                 depth, with any landmark between (a game's own `<main>`), and sets
  *                 `--sk-result-box` on the first part: that box's client height less where the
  *                 first part starts in it (a bar above it, padding), the box's bottom padding and,
- *                 since v0.64.0, what the part's wrappers add under it and the "More below" strip
- *                 where something follows the part.
+ *                 since v0.64.0, what the part's wrappers add under it.
  *                 css/frames.css uses it as the first part's height. Before the measure, without
  *                 script, in the page, or where no height can be taken, the property is absent and
  *                 the CSS keeps `100dvh - var(--sk-result-top)` as before. It measures again when
@@ -83,9 +82,7 @@ function followed(box, part) {
     }
     return false;
 }
-// What the box has for the part, from the part's top down to the box's padding edge, or null. The
-// "More below" strip counts only where something follows the part: not whether it shows now, so
-// the answer cannot switch back and forth with it (since v0.64.0).
+// What the box has for the part, from the part's top down to the box's padding edge, or null.
 function roomIn(box, part) {
     const start = part.getBoundingClientRect().top -
         box.getBoundingClientRect().top -

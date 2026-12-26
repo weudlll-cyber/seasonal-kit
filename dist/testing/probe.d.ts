@@ -31,11 +31,8 @@
  *                   a phone, a smaller window and a larger font may scroll;
  *                 - `fixedOverlaps` (since v0.60.3, K168): two fixed parts of a fitted root whose boxes
  *                   overlap by more than 1 px (./probeFixed);
- *                 - `signOverlaps`, `signJumps`, `signWords` (since v0.60.4, K170): a box's own content
- *                   that lies under its "More below" sign's strip (an overlay from outside is not, since
- *                   v0.63.0), a box whose outer height changes when the sign's marks flip, and words that
- *                   lie outside the box's bottom strip or outside what of the box shows (./probeSign);
- *                   the probe scrolls nothing (since v0.63.0);
+ *                 - the probe scrolls nothing (since v0.63.0); the checks of the "More below" sign (`signOverlaps`,
+ *                   `signJumps`, `signWords`) went with the sign (K261);
  *                 - `coveredParts`, `emptyPanels`, `twinRows` (since v0.64.0): an opaque part lying over
  *                   text or a control, a panel with a heading and controls but nothing in it, a list row
  *                   shown twice (./probeCover);
@@ -48,12 +45,9 @@
  *                 Hidden elements and text only for screen readers (a 1 px box) are left out. A
  *                 finding about an element of which nothing is in the window and unclipped ends
  *                 with " (not visible)" (since v0.39.0).
- *                 `wholeCount(page, selector)` (since v0.38.0) counts the elements wholly in
- *                 sight, for the sweep's floors (./sweepFloors); with `leading` (since v0.41.0)
- *                 only the first ones, up to the first that is not.
  *                 The in-page functions (./probeBase, ./probeRules, ./probeTargets, ./probeText
  *                 and those below) are put into the page as source text and call each other by name.
- * Depends on:     ./decision, ./probeBase, ./probeClipped, ./probeCover, ./probeFixed, ./probeRules, ./probeSign, ./probeWhole,
+ * Depends on:     ./decision, ./probeBase, ./probeClipped, ./probeCover, ./probeFixed, ./probeRules,
  *                 ./probeTargets, ./probeText, ./sweepMotion;
  *                 @playwright/test (types)
  * Source:         seasonal-bingo-royale e2e/acceptance/fitProbe.ts at 8d20904 (`clipsOf`,

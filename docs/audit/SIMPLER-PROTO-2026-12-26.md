@@ -193,3 +193,37 @@ No code-level special case for a game exists in these files; every selector uses
 | H23  | `fit-guarantee-css.test.ts:111-125`                                                                                                                                                                                                                | Comments retell the history of removed exceptions.                                                                           |
 
 (IDs group related lines; the per-group counts in the table at the top count each numbered row.)
+
+## Final status of every finding
+
+Every one of the 111 IDs is in exactly one list below: 31 fixed, 1 withdrawn, 9 need the kit planner's word, 21 kept,
+49 not reached (31 + 1 + 9 + 21 + 49 = 111).
+
+**Fixed** (commits "audit fixes, themes 2 to 4" and "audit fixes, comments, headers and tests"): M1, M2, M7, C1, C9,
+C10, C26, D1, D3, D4, D8, D9, D12, S1, S2, S3, S4, S5, S7, N5, T2, T9, T13, H1 (all the places the audit named in
+code and css), H2 (`scrollbars.css`, `scrollingMark.ts`; `sk-compare.md` stays), H5, H11, H12 (`px.ts`,
+`sweepMotion.ts`, `probeBase.ts`; `probeCover.ts` stays), H17 (the stale numbers and statements; the structure of
+the Unreleased list stays), H3 (the misplaced comment; the header's missing rules stay), H9.
+
+**Withdrawn** (a reader's finding that was wrong when tried): D10. The `<i class="it">` in `wholeCount.test.ts` is
+needed by three of its four tests; taking it out made them fail, so it was put back.
+
+**Needs the kit planner's word:**
+M4 (merging the placings' floor with `leastOf` changes which rows count: the held own row), M5 (folding the result
+part's height rules could change docked, wrapped and long pictures), M10 (one call frame component touches the
+iframe's `sandbox` and `allow`), C8 (dropping the `FLOOR` fallback in `sheetLeast` changes a game that does not load
+`fit.css`), D6 (`data-sk-least-rows` is a DOM attribute of the exported `ScrollBox`), S6 (a `cases-header` screen in
+the kit's showcase is a game-named fixture), N4 (the 0.5 px allowance in `sheetLeast` could use `TOLERANCE_PX` only
+after a test run that may change a picture), N7 (reading `--sk-reveal-floor` in the sweep would follow a game's
+override), P3 (`useResultBox` is at 58 of 60 lines; no verified simpler form).
+
+**Kept** (looked at, left, with the reason): M9 (three ref mergers: a helper would be new code for three call
+sites), C4 (plain CSS has no custom selector, a test pins the literal), C5 (`--sk-fit-ceiling` is guarded by
+`tests/fit-floors.test.ts`), C7 (`markFit` starts clean as an invariant of a function a test calls directly),
+C13, C14, C15 (in-page code cannot import), C18, C19, C24, C25 (no shared place for test fakes, and not in the
+build or coverage), C27 (the spec's model of the CSS), D2, D5, D7 (a unit test uses the export), N1, N2, N10,
+T15, S9, P1 (reordering nine commits' own-row rules would be a rewrite of a block the pictures were checked on).
+
+**Not reached** (listed by theme): theme 2: M3, M6, M8; theme 3: C2, C3, C6, C11, C12, C16, C17, C20, C21, C22,
+C23; theme 4: D11; theme 6: S8; theme 7: N3, N6, N8, N9; theme 8: T1, T3, T4, T5, T6, T7, T8, T10, T11, T12, T14,
+T16, T17; theme 9: H4, H6, H7, H8, H10, H13, H14, H15, H16, H18, H19, H20, H21, H22, H23; theme 5: P2 (is M5).

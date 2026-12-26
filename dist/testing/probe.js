@@ -93,7 +93,7 @@ export function declaredText(meant, declared) {
 export async function probe(page, targetPx = 44, meant = [], declared = {}) {
     const all = declaredText(meant, declared);
     const { intendedMotion = [] } = declared;
-    // What glides or fades is measured where it stops, not on its way (Bingo: rows of a ranked list gliding
+    // What glides or fades is measured where it stops, not on its way (rows of a ranked list gliding
     // to new places read as overlapping controls). No quiet moment is waited for: at once where nothing moves.
     const moving = await motionEnded(page, intendedMotion, WAIT_MS, 0);
     const seen = await page.evaluate(inPage(`runProbe(${String(targetPx)}, base, rules, ${all})`));

@@ -114,7 +114,7 @@ export interface BackToCallProps {
   readonly callId: number | null;
   readonly className?: string;
   // The link's words; "Back to the call" by default. A game that sends a member who is not yet in the
-  // call (Bingo: "Join the call", owner choice 2026-12-08) names its own.
+  // call ("Join the call", owner choice 2026-12-08) names its own.
   readonly callLabel?: string;
 }
 

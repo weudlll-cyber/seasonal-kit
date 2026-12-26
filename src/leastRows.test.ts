@@ -142,8 +142,11 @@ describe('watchLeastRows, edge cases', () => {
   it('does nothing without a ResizeObserver', () => {
     vi.stubGlobal('ResizeObserver', undefined);
     const { part } = panelOf([0, 34]);
-    watchLeastRows(part, 2)();
+    const stop = watchLeastRows(part, 2);
+    // Nothing was written, so there is nothing for `stop` to put back.
     expect(part.style.minHeight).toBe('0px');
+    expect(part.hasAttribute('data-sk-least')).toBe(false);
+    stop();
   });
 });
 

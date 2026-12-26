@@ -75,9 +75,9 @@
 /* What the shadow is faded by: the box's last child coming into view from below (a view timeline named `--sk-foot`,
    which the box scopes for its own pseudo-element). It is fully in view where the content ends, so the box's own padding
    after its last child, and any scroll that padding alone makes, take nothing from the fade: a box whose content fits
-   shows no shadow (a scroll timeline counted the padding in, K261, Cases' sign-in card). The timeline's port reaches
+   shows no shadow (a scroll timeline counted the padding in, K261, a sign-in card). The timeline's port reaches
    far above the box (`view-timeline-inset`): a last child taller than the box (a box whose one child is the whole
-   content, Bingo's final placement) is then still "entering" at the top, as a small one is, and the shadow shows
+   content, a final placement) is then still "entering" at the top, as a small one is, and the shadow shows
    there (measured in Chromium: without the inset the shadow was off at the top for such a box and for a single child
    that overflows by less than the box's height). */
 :where(.sk-scroll-box) {
@@ -127,8 +127,7 @@ html[data-sk-view='phone']
 }
 
 /* The viewer's own row: held at the box's edge, whichever side it has been scrolled out of. Its ground is opaque
-   (`--sk-list-ground`, !important), so no row shows through it whatever a game gives it: a translucent colour (Bingo's
-   tint) would let the rows lie under it. A game's highlight is an image (`background-image`, as Mini Games' gold is),
+   (`--sk-list-ground`, !important), so no row shows through it whatever a game gives it: a translucent colour (a tint) would let the rows lie under it. A game's highlight is an image (`background-image`, as a gold highlight is),
    which wins over the card's wash (zero specificity) and lies over the ground. */
 .sk-scroll-box [data-sk-own] {
   position: sticky !important;
@@ -199,7 +198,7 @@ html[data-sk-view='phone']
    game asks for them in whole rows with `leastRows`). Nothing else in the area scrolls. The list's size is contained, so its
    rows add nothing to the area's height: the area asks for its head and the least rows alone, and in a grid or a column
    that has less height than all the rows, what else stands there (a phone's stage above the list) is not squeezed to
-   make room for rows that scroll anyway (Mind Games' round on a phone with a long log, found by its e2e in CI). */
+   make room for rows that scroll anyway (a round on a phone with a long log, found by a game's e2e in CI). */
 .sk-list-area {
   display: flex;
   flex: 1 1 auto;

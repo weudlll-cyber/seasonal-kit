@@ -1,7 +1,7 @@
 import { needsNumber } from './decision.js';
 const MOTION_LIMIT_MS = 5000;
 // So long must nothing move before the screen counts as still: past the fit's second look after a
-// resize (../fitFollow), which may lay a game's parts out anew (since v0.64.4).
+// resize (./fit looks again a frame after a change), which may lay a game's parts out anew (since v0.64.4).
 export const MOTION_QUIET_MS = 450;
 // The words for a screen that did not come to rest, in the sweep's finding and settle's error.
 export const stillMoving = (moving, limit = MOTION_LIMIT_MS) => `still moving after ${String(limit / 1000)} s: ${moving}`;
@@ -19,7 +19,7 @@ function stillRunning(excused) {
             return 'an animation';
         return [part.tagName.toLowerCase(), ...[...part.classList].slice(0, 1)].join('.');
     };
-    // One that a scroll drives (the sign's fade of what comes into the strip, v0.67.4) moves with the scroll, never by
+    // One that a scroll drives (the foot shadow of a list, v0.67.4) moves with the scroll, never by
     // itself: it is no motion to wait for. Its timeline (a `ScrollTimeline` or a `ViewTimeline`, which the types here do not
     // have) has a `source`; the document's has none. One with no timeline at all (the foot shadow of a box with no
     // child to time it by, or whose last child is not shown: the name finds nothing) stays pending and never moves.

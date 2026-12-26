@@ -9,8 +9,8 @@
  *                 so React keeps it mounted from the round to the result and back: its room and
  *                 what was typed survive. The layout, desktop or phone, is ./dockSight
  *                 `useDockView`. Content taller than its box scrolls there, above the dock, with
- *                 the kit's "More below" (../../css/scroll-box.css, since v0.64.0; up to v0.63.x a
- *                 phone's box scrolled unmarked and a desktop's let it run behind the strip). On a
+ *                 the kit's foot shadow (../../css/scroll-box.css; up to v0.63.x a phone's box scrolled
+ *                 unmarked and a desktop's let it run behind the strip). On a
  *                 phone the visible viewport's height is published as `--sk-visible-height` on <html>: the
  *                 game's root (the element a screen high) takes it, so the bar stays directly
  *                 above the on-screen keyboard. With `withoutChat` (since v0.12.0) there is no
@@ -102,7 +102,7 @@ function needOf(box: Element, dock: Element): number {
 }
 
 // The room the dock needs, published on the screen as `--sk-dock-need` (since v0.64.2): the screen
-// may be given less than that by a page whose other parts take the rest (Mini Games' 37 px against the
+// may be given less than that by a page whose other parts take the rest (37 px against the
 // 108 px of a call strip and a chat bar at 320 x 568 and a 32 px font), and the dock would then stand
 // out of its box over what is below. With the need as the screen's least height the page scrolls instead.
 // The dock may be squeezed below what it holds, so its parts are watched too (since v0.65.1).

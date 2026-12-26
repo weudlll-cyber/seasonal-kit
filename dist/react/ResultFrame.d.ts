@@ -6,15 +6,13 @@
  * Responsibility: the first part holds the headline (whole, however long), the game's lines
  *                 under it (the margin, the closest miss), its proof's disclosure beside them on
  *                 a desktop, the game's reveal taking the free height, and the game's placings
- *                 (Mini Games' table, Bingo's podium) beside the reveal on a desktop and under
+ *                 (a table, a podium) beside the reveal on a desktop and under
  *                 it on a phone. Without a reveal (null or left out, since v0.15.0) no reveal box
  *                 is rendered and the first part is one column. `middle` (since v0.15.0) is a card
  *                 of its own between the first part and `more`, fixed in the fitting like the
- *                 first part (Mini Games' "Closest to winning"). `more` follows at its own
- *                 height (standings, team result). Web fonts that load late fit it
- *                 again where the frame is `fitted` (always since v0.67.0; `game` and `fit` props are gone).
- *                 Both boxes say "More below" while more lies under their edge and show whole
- *                 list rows (since v0.64.0; ../scrollMore).
+ *                 first part (a "Closest to winning" card). `more` follows at its own
+ *                 height (standings, team result). The frame is always fitted (since v0.67.0; the `game`
+ *                 and `fit` props are gone), so web fonts that load late fit it again.
  *                 The reveal box scrolls where the screen is low; since v0.48.1 it is then a Tab
  *                 stop and a `role="region"` named by `revealLabel` (./useScrollTabStop). Where
  *                 the result is narrower than 42 rem on a desktop window (large text), head,

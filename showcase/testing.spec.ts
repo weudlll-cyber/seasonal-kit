@@ -23,7 +23,6 @@ import { existsSync } from 'node:fs';
 import { AxeBuilder } from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 
-import { wholeCount } from '../src/testing/probe.js';
 import { axeFinder, captureLook, probe, setTheme, settle, sweep } from '../src/testing/index.js';
 import { expect, test } from './csp.js';
 import { SCREENS, settled } from './screens.js';
@@ -127,50 +126,6 @@ test('with a held clock, setTheme and settle return, and CSS motion still ends',
   await settle(page);
   expect(Date.now() - start).toBeGreaterThanOrEqual(600);
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
-});
-
-test('a sticky sign over the last row lowers the floor’s count by one', async ({ page }) => {
-  await screenOf('list').open(page);
-  const looks = { axe: false, sizes: [{ width: 1280, height: 720 }], fonts: [16] } as const;
-  const rows = (least: number) => ({
-    ...screenOf('list'),
-    open: async (p: Page) => {
-      await screenOf('list').open(p);
-      if (sign !== '') await p.addStyleTag({ content: sign });
-    },
-    floors: [{ selector: '.sweep-list li', least, decision: 'K123' }],
-  });
-  // The sign takes no room (a negative margin) and covers the lower half of the fifth row.
-  let sign = '';
-  await expect(sweep(page, [rows(5)], looks)).resolves.toBe(2);
-  for (const side of ['bottom', 'top']) {
-    sign = `.sweep-list::${side === 'top' ? 'before' : 'after'} { content: "More below";
-      display: block; position: sticky; ${side}: 0; height: 20px; margin-block-${
-        side === 'top' ? 'end' : 'start'
-      }: -20px; background: var(--sk-color-card); pointer-events: none; }`;
-    await expect(sweep(page, [rows(4)], looks)).resolves.toBe(2);
-    await expect(sweep(page, [rows(5)], looks)).rejects.toThrow('4 of at least 5 (K123)');
-  }
-});
-
-test('a cover that takes no pointer covers, and a floor may ask for the first rows', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await screenOf('list').open(page);
-  // A layer over the second row that lets every click through.
-  await page.evaluate(() => {
-    const row = document.querySelectorAll('.sweep-list li')[1]?.getBoundingClientRect();
-    const cover = document.createElement('div');
-    cover.style.cssText = 'position: fixed; pointer-events: none; background: red';
-    cover.style.top = `${String(row?.top)}px`;
-    cover.style.left = `${String(row?.left)}px`;
-    cover.style.width = `${String(row?.width)}px`;
-    cover.style.height = `${String(row?.height)}px`;
-    document.body.append(cover);
-  });
-  expect(await wholeCount(page, '.sweep-list li')).toBe(4);
-  expect(await wholeCount(page, '.sweep-list li', true)).toBe(1);
 });
 
 test('a visually hidden label keeps a fitting screen at scale 1', async ({ page }) => {

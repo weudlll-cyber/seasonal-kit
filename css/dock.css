@@ -21,7 +21,7 @@
  *                 out by ./shell.css `sk-visually-hidden`, which a game imports with this file.
  *                 Since v0.64.0 the content's box is the one scrolling box above the chat in both
  *                 layouts: content taller than it scrolls there, never past it or behind the dock,
- *                 and it says so with the kit's "More below" (./scroll-box.css).
+ *                 and a list that goes on shows a soft shadow at its foot (./scroll-box.css).
  * Source:         seasonal-mini-games apps/web/src/match/chatDock.css and docked.css at 866df03
  *                 (the 190 px strip, 150 px then in a low window, the bar, the sheet; the 760 px
  *                 query without its 900 px width, which `data-sk-view` carries here)
@@ -31,7 +31,7 @@
  * sets from the window and the root font size in rem, in place of a media query on a width or height.
  */
 
-/* "More below" for the content's box (./scroll-box.css, since v0.64.0). */
+/* The list foot's shadow and the own row's hold for the content's box (./scroll-box.css). */
 @import './scroll-box.css';
 
 @import './dock-bar.css';

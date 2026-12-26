@@ -7,7 +7,7 @@
  * Responsibility: every `#hex`, `rgb()`, `rgba()` and `hsl()` in css/*.css other than tokens.css
  *                 is a finding, unless its line is in ALLOWED with its reason: the glossy ball's white and black shading, the phone dock's
  *                 drop shadow (a black shadow, no palette colour) and the unread badge's dark
- *                 text on the accent (Mini Games' own, 8.4:1, ./contrast.test.ts). The season's
+ *                 text on the accent (8.4:1, as css/dock-bar.css says; no test measures that ratio). The season's
  *                 colours in motion.css come from `--sk-color-autumn`. A game's own CSS is the
  *                 game's to check; this test is the kit's own.
  * Depends on:     vitest, node:fs
@@ -25,14 +25,6 @@ const LITERAL = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/;
 const ALLOWED = new Map([
   ['dock.css', ['box-shadow: 0 -8px 24px rgb(0 0 0 / 18%);']],
   ['dock-bar.css', ['color: #0a1233;']],
-  // The sign's mask (K247) is alpha only: its black is never drawn, it says how much of the item stays.
-  [
-    'scroll-box.css',
-    [
-      '#000 calc(var(--sk-fd) - var(--sk-fade-zone)),',
-      'linear-gradient(#000, #000), linear-gradient(#000, #000);',
-    ],
-  ],
   // The glossy ball's shading is white light and black shade over the colour a game gives it
   // (v0.55.0, K146), no palette colour.
   [

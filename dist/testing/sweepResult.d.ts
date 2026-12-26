@@ -24,8 +24,10 @@
  *                   and the three real rows fit the screen (or the docked part above the chat)
  *                   the first part must end inside it; where they do not, the result scrolls and
  *                   that is accepted, there and nowhere else. It is the same everywhere, from
- *                   what the page measures: no size list, no game's exception. With `measure` it
- *                   says only "fits" or "scrolls", for a report.
+ *                   what the page measures: no size list, no game's exception. In the phone's page
+ *                   (the docked main that scrolls, every row shown, K261) the part is as high as
+ *                   its content and there is nothing to find. With `measure` it says only "fits"
+ *                   or "scrolls", for a report.
  * Depends on:     @playwright/test (types)
  * Source:         new in the kit (owner decision 2026-12-03, amending K138).
  */
@@ -47,6 +49,7 @@ export interface PartFacts {
     readonly height: number;
     readonly room: number;
     readonly top: number;
+    readonly page: boolean;
 }
 export declare function partFacts(): PartFacts | null;
 export declare function resultLines(page: Page, rows: string, measure?: boolean): Promise<string[]>;

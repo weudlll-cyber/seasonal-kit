@@ -151,7 +151,13 @@
   min-width: 0;
   display: grid;
   align-content: start;
-  gap: var(--sk-space-1);
+}
+
+/* The space between the header and the rows is a margin, not a `gap`: the foot shadow (./scroll-box.css, the box's
+   `::after`) is the last item of this grid, and a gap put 8 px between the last row and a shadow that takes no room, so
+   the box stood 8 px higher than its rows (found in the picture pairs of 2026-12-26, master against prototype). */
+.sk-result-places > * + * {
+  margin-top: var(--sk-space-1);
 }
 
 .sk-result-middle,

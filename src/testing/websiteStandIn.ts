@@ -64,10 +64,10 @@ export interface WebsiteStandIn {
   readonly origin: string;
   // Who `/login` signs in next: a member's id, or null for nobody.
   readonly signInAs: (memberId: number | null) => void;
-  // The website's session cookie for a member, for a browser context that is signed in already.
   // Switches a game's "Coming soon" on or off, at the sign-ins and in the season feed that follow
   // (since v0.50.0).
   readonly setTestersOnly: (slug: string, on: boolean) => void;
+  // The website's session cookie for a member, for a browser context that is signed in already.
   readonly sessionCookie: (memberId: number) => { name: string; value: string; url: string };
   // `publicOrigin`: the website's https origin the game builds its join links on; default the
   // stand-in's own with https.

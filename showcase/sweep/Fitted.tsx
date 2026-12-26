@@ -5,7 +5,7 @@
  *
  * Responsibility: `?screen=fitted` is the app header and a game bar over a docked screen (the chat strip under it),
  *                 and in the docked screen a box that clips (`overflow: hidden`, as a game's box
- *                 does) holding one fitted root: a title, a lead and six cards, each a heading, two
+ *                 does) holding one fitted root: a title, a lead and three cards, each a heading, two
  *                 sentences and a 44 px button. Every size is a fit token (`--sk-fit-font-size-*`,
  *                 the fit's scale times the kit's spacing), so the screen shrinks, grows and, as the
  *                 last resort, scrolls as a game's does. `&fill` makes the root fill its box (a grid whose

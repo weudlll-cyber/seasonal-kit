@@ -11,7 +11,7 @@
  *                 step without an icon. The check is ../stepShape's `isStepIcon`, the server's.
  *                 Where the header folds and how it measures is showcase/steps.spec.ts's.
  * Depends on:     vitest, jsdom, @testing-library/react
- * Source:         new in the kit (split from ./header.test.tsx, whose limit is 300 lines).
+ * Source:         new in the kit (split from ./header.test.tsx, to keep it short).
  */
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

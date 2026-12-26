@@ -5,7 +5,7 @@
  *
  * Responsibility: `captureScreens(page, screens, { out })` takes the screens the game's sweep
  *                 already declares (`SweepScreen`: its `open`, `setup`, `setupPerSize` and shared
- *                 setups, with the stand-in's states they build) at 1920x950 and 390x844, at a 16 px
+ *                 setups, with the stand-in's states they build) at the sizes of `COMPARE_SIZES`, at a 16 px
  *                 root font, in light, and writes `<out>/<screen>__<size>.png` and
  *                 `<out>/captures.json`. It walks them as the sweep does (`unitsOf`, `setupGroups`),
  *                 sets the window, opens the screen, sets the root font and says so to the page

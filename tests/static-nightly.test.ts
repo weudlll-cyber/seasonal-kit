@@ -8,8 +8,9 @@
  *                 (Trivy fs by digest too, v0.67.2, K229),
  *                 and run in bash with pipefail (a tool that cannot run is not hidden by `tee`);
  *                 the kit's .dependency-cruiser.cjs and the games' template name their rules, all
- *                 `warn`, and the kit's patterns forbid exactly the imports they name. Stryker is
- *                 not here: it was not run under 30 minutes (BACKLOG 142).
+ *                 `warn`, and the kit's patterns forbid exactly the imports they name. The manual
+ *                 mutation workflow (v0.67.3, K237) is held here too: by hand only, both Stryker
+ *                 packages pinned.
  * Source:         new in the kit.
  */
 import { readFileSync } from 'node:fs';

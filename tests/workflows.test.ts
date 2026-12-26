@@ -16,6 +16,8 @@
  *                   did not run, never on ZAP's warnings (K113): its judging steps are run on a
  *                   fixture for each case;
  *                 - every `uses:` is a local action or `owner/name@<40 hex>`;
+ *                 - no image comes from Docker Hub (K191): the Dockerfile, the database tests
+ *                   and the workflows name `mirror.gcr.io` or `ghcr.io` only;
  *                 - no `${{ … }}` expression of the event, a branch name, or a title inside a
  *                   `run:` block (an injection route); `concurrency` may use them.
  *                 The job and check names are not touched here (branch protection, K13).

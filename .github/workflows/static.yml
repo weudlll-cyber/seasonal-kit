@@ -10,7 +10,7 @@
 #                 only where its tool cannot run. No push and no pull request trigger, no required
 #                 check (docs/HANDBOOK.md "Check tiers", tier 3).
 # Depends on:     .dependency-cruiser.cjs, .nvmrc, pnpm-lock.yaml (for the install only)
-# Source:         seasonal-kit docs/templates/static.yml (v0.58.0)
+# Source:         seasonal-kit docs/templates/static.yml (v0.67.2)
 name: static analysis
 
 on:

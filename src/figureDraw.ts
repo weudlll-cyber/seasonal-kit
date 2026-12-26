@@ -5,7 +5,7 @@
  *
  * Responsibility: `el` writes one SVG element from a tag and attributes whose values are numbers
  *                 (rounded to two decimals) or strings from the kit's own tables; nothing a user
- *                 typed ever reaches it. `ink` is the dark outline every shape carries. `part`
+ *                 typed ever reaches it. `INK` is the dark outline every shape carries (`inked` draws with it). `part`
  *                 writes a movable group: class `sk-fig-<name>`, `data-sk-part`, its pivot (the
  *                 joint) in `data-sk-pivot`, and `transform="translate(pivot) rotate(turn)"`, so
  *                 the group's own drawing has the joint at 0 0 and a later animation only changes

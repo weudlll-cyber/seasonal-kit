@@ -12,7 +12,7 @@
  *                 docked screen that scrolls (the phone view, below 700 px) the part ends within
  *                 it. With the old rule put back (`height: calc(100dvh - var(--sk-result-top))`,
  *                 what css/frames.css had before v0.52.1) the 16 px cases fail: the part ends
- *                 below its box (the last two tests).
+ *                 below its box (the last three tests).
  * Depends on:     @playwright/test, @axe-core/playwright, ./BoxedResults.tsx
  * Source:         new in the kit.
  */

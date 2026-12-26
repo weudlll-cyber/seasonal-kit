@@ -13,7 +13,7 @@
  *                 fitting, never inside an observer's delivery. A
  *                 web font that swaps in changes row heights the same way, so each redo also runs
  *                 when the document's fonts have loaded (`loadingdone`).
- * Used by:        ./fit, ./scrollMore, ./foldHeadings, ./sightWatch
+ * Used by:        ./fit, ./scrollMore, ./foldHeadings, ./sightWatch, ./leastRows, ./react/useLongWords
  * Source:         new in the kit.
  */
 export declare const DRAW_EVENT = "sk-draw";

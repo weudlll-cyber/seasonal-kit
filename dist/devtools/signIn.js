@@ -22,7 +22,7 @@
  */
 // The longest `as` a dev button sends; anything longer names no account.
 const MAX_AS = 64;
-// This message is also the server bundle's dev marker (KIT_DEV_MARKERS): keep the two equal.
+// This message is also the server bundle's dev marker: KIT_DEV_MARKERS (./bundle) includes this constant.
 export const DEV_SIGN_IN_MARKER = 'devSignInAccount: the load pattern has the g or y flag';
 // The body's own `as` (never one inherited from a prototype), when the body is an object with
 // a string `as` of at most MAX_AS characters.

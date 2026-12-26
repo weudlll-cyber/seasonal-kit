@@ -163,7 +163,7 @@ export function seasonFeed(
       token: 'AUTUMN',
       since: new Date(now - 90 * DAY_MS).toISOString(),
     },
-    // From 30 days ago to the two years ahead, oldest first.
+    // 30 days ago and 100 days ahead, oldest first.
     halvingDays: [
       { day: day(now - 30 * DAY_MS), token: 'SUMMER' },
       { day: day(now + 100 * DAY_MS), token: 'AUTUMN' },

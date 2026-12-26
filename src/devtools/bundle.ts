@@ -59,9 +59,6 @@ export interface DevStubPlugin {
   readonly setup: (build: PluginBuild) => void;
 }
 
-// `devModule` tests the import's path as written, joined to the importing folder; `stub` is
-// the stub file's absolute path.
-// What the game's build passes, by name like `devSignInAccount`'s rules (since v0.10.0).
 export interface DevStubOptions {
   // Tests the import's path as written, joined to the importing folder.
   readonly devModule: RegExp;

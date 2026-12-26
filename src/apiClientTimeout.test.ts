@@ -55,7 +55,6 @@ describe('the time a call may take', () => {
     const patient = createApiClient({ basePath: '/x/', fetch: silent, timeoutMs: 60_000 });
     expect((await noAnswer(patient('/slow', { timeoutMs: 20 }))).code).toBe('NO_ANSWER');
   });
-
 });
 
 describe('the time a call may take: the body, and a second sending', () => {

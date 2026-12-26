@@ -17,7 +17,7 @@
  *                 packages/ui/src/useRowsFloor.ts (2026-12-17), reduced.
  */
 import { READING, scrollOf, trackScroll } from './fitScroll.js';
-import { PLACING_ROWS as ROWS } from './placingRows.js';
+import { PLACING_ROWS } from './placingRows.js';
 import { px } from './px.js';
 import { afterFit, DRAW_EVENT } from './refit.js';
 // The least height in px a part was last given, as a mark: the fit reads it to see whether a list's least grew.
@@ -26,7 +26,7 @@ const LEAST = 'data-sk-least';
 const NOISE_PX = 1;
 // Whether a row counts: no head row, no row inside a row, no sticky one. The cheap tests first: the style is read
 // only of a row that is laid out.
-const counts = (row) => row.parentElement?.closest(ROWS) == null &&
+const counts = (row) => row.parentElement?.closest(PLACING_ROWS) == null &&
     row.closest('thead') === null &&
     row.dataset['skRow'] !== 'head' &&
     getComputedStyle(row).position !== 'sticky';
@@ -36,7 +36,7 @@ const counts = (row) => row.parentElement?.closest(ROWS) == null &&
 function firstLines(box, rows) {
     const found = [];
     const tops = new Set();
-    for (const row of box.querySelectorAll(ROWS)) {
+    for (const row of box.querySelectorAll(PLACING_ROWS)) {
         const rect = row.getBoundingClientRect();
         if (rect.height <= 0 || !counts(row))
             continue;

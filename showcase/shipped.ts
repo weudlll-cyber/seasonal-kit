@@ -26,6 +26,7 @@ export const FIT_MODULES = [
   'dist/fitScroll.js',
   'dist/fitPage.js',
   'dist/viewMarks.js',
+  'dist/placingRows.js',
   'dist/leastRows.js',
   'dist/fitMeasure.js',
   'dist/fitGrow.js',

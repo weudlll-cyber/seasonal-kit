@@ -56,6 +56,10 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   TypeScript `>=4.8.4 <6.1.0` and stops the lint at once ("does not support TS 7.0"); dependency-cruiser (K165)
   reads 5, 6 and 7.1 or later, not 7.0. Done when: a released `typescript-eslint` supports 7, and the PR is
   rebased and green (the kit's `pnpm verify`).
+  Tried again on 2026-12-26 on a branch of its own (not pushed): `typescript-eslint` 8.77.0 still takes
+  `>=4.8.4 <6.1.0` and the lint still stops; `tsc` 7.1.2 also fails on two things of the kit's own: the showcase's CSS
+  side-effect imports need declarations (TS2882) and `tests/shipped-script.test.ts` uses the compiler's JavaScript API
+  (`ts.createSourceFile`), which TypeScript 7 does not offer. Both are to be fixed with the update, after the lint runs.
 - **166. The sweep does not reach played states** (K171). The sweep opens each screen at the start of a state; faults that appear later in a match are not seen by it. Done when: the owner decides to build it.
 
 - **168. Rows arriving above the reader move a list with a sticky row** (v0.62.0, K174). Such a box is taken out of the browser's scroll anchoring (`overflow-anchor: none`, `src/wholeRows.ts`), because anchoring and the helper moved Mini Games' standings without end. So a row that arrives above the reader's place shifts what they read. Done when: the owner decides.
@@ -70,6 +74,7 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   - zizmor (offline, v1.33.1): 8 low findings `self-repository` (`./.github/...` could be `$/...`) in `ci.yml:57,75,142,156,221`, `release-image-dry-test.yml:32`, `release-image-test.yml:30`, `scan-test.yml:25`; 27 are suppressed by the repository's own ignores. Left in v0.67.3 with its reason: the pinned form (`owner/repo/.github/...@<sha>`) would make a pull request run the last released copy of a reusable workflow, not its own changed one, and the kit tests exactly those changes; no high or medium.
   - Done in v0.67.3: axe over the showcase at the three windows in both themes (K236), two faults fixed; Stryker as a manual workflow (K237).
   - Not run to the end: the licence check (the kit has no runtime dependency). Trivy and Semgrep are not run on the PC (they were killed for memory); the nightly runs Trivy. Proposal: leave as it is.
+- **264. The kit list of 2026-12-25** ([KIT-LIST-2026-12-25.md](KIT-LIST-2026-12-25.md)): everything the four audits of 2026-12-25 gave the kit, in one list by kit area, and the removal lists for the panel, the ranking and the podium (step 1 of K262). Done when: each row is closed, rejected by the owner or moved to its own item, and the three removal lists are checked by the owner before a block is built. The number 264 is kept (kit review, 2026-12-26), as is the scope of the three blocks in the file.
 
 ### Repair audit 2026-12-13: rework at the cause
 

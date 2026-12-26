@@ -7,6 +7,8 @@ applies it.
 
 ## [Unreleased]
 
+- Docs only: `docs/KIT-LIST-2026-12-25.md`, one list of what the audits of 2026-12-25 gave the kit and the removal lists for the panel, ranking and podium blocks (BACKLOG 264).
+
 ## [0.67.6] - 2026-12-24
 
 Owner decision of 2026-12-24 (K247, K248, K249). No new kit part (K210); games change nothing.

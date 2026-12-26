@@ -108,6 +108,7 @@ describe('probe', () => {
       coveredParts: [],
       emptyPanels: [],
       twinRows: [],
+      shortBlocks: [],
       textSizes: [],
     });
   });
@@ -184,6 +185,7 @@ function walker(seen: Partial<Probe> = {}) {
     coveredParts: [],
     emptyPanels: [],
     twinRows: [],
+    shortBlocks: [],
     moving: [],
     textSizes: [],
   };

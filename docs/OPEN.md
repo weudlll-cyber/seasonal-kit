@@ -17,6 +17,7 @@ the kit gets only fixes and simplification (K210).
 - 263\. Cases' phone start card: at its ceiling the page scrolls past "All shows": to be solved with the screen templates, not in the game.
 - 264\. Seasonal Target, 20x20 board: the main thread is busy 1.2 to 1.9 s after a round ends; the cause is in the game's result drawing (BACKLOG 264), to be looked at in the game.
 - 265\. The website uses no kit list part, so `--sk-list-ground` is not added there: to be revisited when the website gets its first list.
+- 266\. The base blocks (K263, K264): merged from `feat/base-blocks`, not released; done when every project has adopted them and deleted its own build (BACKLOG 266).
 - 142\. Mutation testing: a manual GitHub workflow since v0.67.3 (K237), not a check; its first report is in BACKLOG 142.
 - 143\. Player figure (K153): released in v0.57.0; open until the website hands the code to the games
   (`X-Acting-User-Figure`, the website's own task).

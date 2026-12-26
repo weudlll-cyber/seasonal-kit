@@ -7,7 +7,14 @@ applies it.
 
 ## [Unreleased]
 
-Prototype "simple fit" (branch `proto/simple-fit`, owner decisions K250 to K262, not released).
+Owner decision of 2026-12-25 (K263): the kit becomes a building-block system. Branch `feat/base-blocks`, not released.
+Prototype "simple fit" (merged from `proto/simple-fit`, owner decisions K250 to K262, not released).
+
+### Added
+
+- The base blocks (HANDBOOK "Building blocks"), exported from `@seasonal/kit/react`, styled in `css/blocks.css` (taken in by `components.css`), shown on the showcase's `?screen=blocks`: `useAction` and `ActionButton` (busy, a second click does nothing, the refusal as one sentence), `ConfirmButton` and `useConfirm` (the confirmation in the page), `FieldMessage`, `ActionMessage` and `Banner`, `LoadState` and `useLoad`, `HelpButton`, `HelpPanel`, `checkHelp` and the `help` prop of `AppHeader` and `GameBar`.
+- The docked screen's overlay layer (K264): `DockedScreen` renders its content box and an empty `sk-docked-layer` in one positioned wrapper (`sk-docked-content`), the layer in the box's place by CSS alone; the help panel is portalled into it and fills it, and is `position: fixed` over the window with no docked screen. Nothing is measured. The layer is a general slot for later overlays (HANDBOOK "Help").
+- The probe's `shortBlocks` (`src/testing/probeBlocks.ts`): a block (`data-sk-block`) with less space than its minimum in the HANDBOOK table is a finding of the sweep.
 
 ### Changed
 

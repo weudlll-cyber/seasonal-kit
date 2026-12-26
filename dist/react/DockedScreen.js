@@ -25,6 +25,8 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  *                 from a hidden element (since v0.39.0): axe `region` counts an `aria-label` as
  *                 content of the box itself, outside every landmark, but looks inside a box named
  *                 this way and finds the game's own `main`.
+ *                 The content's box and an overlay layer (`sk-docked-layer`, ./dockedLayer) stand in one positioned
+ *                 wrapper (`sk-docked-content`), the layer over the box and nothing measured (K263).
  *                 The room it reckons (edges, box model, height seen) is ../dockRoom's, as the
  *                 sheet's least height (../sheetLeast) has it.
  * Source:         seasonal-mini-games apps/web/src/match/DockedMatch.tsx and docked.css at 866df03
@@ -35,6 +37,7 @@ import { useEffect, useId, useLayoutEffect, useRef, } from 'react';
 import { ChatDock } from './ChatDock.js';
 import { DOCK_NEED, DOCKED_MAIN, edges, outside, seenHeight, VISIBLE_HEIGHT } from '../dockRoom.js';
 import { px } from '../px.js';
+import { DOCKED_LAYER } from './dockedLayer.js';
 import { useDockView } from './dockSight.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
 // On a phone, the visible viewport's height on <html>: when the on-screen keyboard takes part
@@ -157,5 +160,5 @@ export function DockedScreen(p) {
     useDockNeed(screen, p.withoutChat !== true);
     // Narrowed here: what is left is the dock's own props (and `withoutChat`, which it ignores).
     const dock = p.withoutChat === true ? null : _jsx(ChatDock, { ...p, phone: view === 'phone' });
-    return (_jsxs("div", { ref: screen, className: "sk-docked", "data-sk-view": view, "data-testid": "docked-screen", children: [_jsx("div", { ref: main, className: "sk-docked-main sk-scroll-box", role: "group", "aria-labelledby": name, children: p.children }), _jsx("span", { id: name, hidden: true, children: "Game screen" }), dock] }));
+    return (_jsxs("div", { ref: screen, className: "sk-docked", "data-sk-view": view, "data-testid": "docked-screen", children: [_jsxs("div", { className: "sk-docked-content", children: [_jsx("div", { ref: main, className: "sk-docked-main sk-scroll-box", role: "group", "aria-labelledby": name, children: p.children }), _jsx("div", { className: DOCKED_LAYER })] }), _jsx("span", { id: name, hidden: true, children: "Game screen" }), dock] }));
 }

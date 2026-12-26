@@ -24,6 +24,7 @@ const none: Probe = {
   coveredParts: [],
   emptyPanels: [],
   twinRows: [],
+  shortBlocks: [],
   moving: [],
   textSizes: [],
 };

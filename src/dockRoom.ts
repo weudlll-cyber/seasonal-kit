@@ -17,10 +17,11 @@
 import { px } from './px.js';
 
 // What the two reckonings share by name: the height seen and the screen's least height as properties, and the
-// docked screen's content as a selector from the screen.
+// docked screen's content as a selector from the screen (the content's box stands in `.sk-docked-content`, the one
+// positioned wrapper it shares with the overlay layer, K263).
 export const VISIBLE_HEIGHT = '--sk-visible-height';
 export const DOCK_NEED = '--sk-dock-need';
-export const DOCKED_MAIN = ':scope > .sk-docked-main';
+export const DOCKED_MAIN = ':scope > .sk-docked-content > .sk-docked-main';
 
 // A box's padding and border, top and bottom.
 export function edges(style: CSSStyleDeclaration): number {

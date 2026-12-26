@@ -115,6 +115,7 @@ const clean = {
           coveredParts: [],
           emptyPanels: [],
           twinRows: [],
+          shortBlocks: [],
           collapsedFits: [],
           moving: [],
           textSizes: [],

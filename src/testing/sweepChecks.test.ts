@@ -47,6 +47,7 @@ function counting() {
           coveredParts: [],
           emptyPanels: [],
           twinRows: [],
+          shortBlocks: [],
           collapsedFits: [],
           moving: [],
           textSizes: [],

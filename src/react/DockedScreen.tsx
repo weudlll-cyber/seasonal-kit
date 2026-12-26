@@ -24,6 +24,8 @@
  *                 from a hidden element (since v0.39.0): axe `region` counts an `aria-label` as
  *                 content of the box itself, outside every landmark, but looks inside a box named
  *                 this way and finds the game's own `main`.
+ *                 The content's box and an overlay layer (`sk-docked-layer`, ./dockedLayer) stand in one positioned
+ *                 wrapper (`sk-docked-content`), the layer over the box and nothing measured (K263).
  *                 The room it reckons (edges, box model, height seen) is ../dockRoom's, as the
  *                 sheet's least height (../sheetLeast) has it.
  * Source:         seasonal-mini-games apps/web/src/match/DockedMatch.tsx and docked.css at 866df03
@@ -43,6 +45,7 @@ import {
 import { ChatDock, type ChatDockProps } from './ChatDock.js';
 import { DOCK_NEED, DOCKED_MAIN, edges, outside, seenHeight, VISIBLE_HEIGHT } from '../dockRoom.js';
 import { px } from '../px.js';
+import { DOCKED_LAYER } from './dockedLayer.js';
 import { useDockView } from './dockSight.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
 
@@ -176,8 +179,18 @@ export function DockedScreen(p: DockedScreenProps): ReactElement {
       {/* When it scrolls the keyboard must reach it (axe scrollable-region-focusable): the
             hook gives it the stop then; a name needs a role, and a group is no landmark around
             the game's own `main` (axe landmark-main-is-top-level, since v0.36.0). */}
-      <div ref={main} className="sk-docked-main sk-scroll-box" role="group" aria-labelledby={name}>
-        {p.children}
+      <div className="sk-docked-content">
+        <div
+          ref={main}
+          className="sk-docked-main sk-scroll-box"
+          role="group"
+          aria-labelledby={name}
+        >
+          {p.children}
+        </div>
+        {/* The layer over the content, in the same place by CSS alone (K263): a part that lies
+            over the play area (the help) is portalled into it; the dock stays outside. Empty, it is nothing. */}
+        <div className={DOCKED_LAYER} />
       </div>
       {/* Hidden: a name's source may be, and nothing of it is read or drawn on its own. */}
       <span id={name} hidden>

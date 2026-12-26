@@ -24,6 +24,7 @@
 import { scrollOf } from './fitScroll.js';
 import { renewLeast } from './leastRows.js';
 import { px } from './px.js';
+import { styleOver, type Decls } from './styleOver.js';
 
 // The one tolerance (K168, K261): layout is in fractions of a px (a browser zoom, a display scale of 150 %), and the
 // sizes below are read as those fractions (`layoutSize`), not as the whole numbers `clientHeight` and `clientWidth` round
@@ -63,26 +64,6 @@ function partsOf(root: HTMLElement): HTMLElement[] {
   return all.filter((part): part is HTMLElement => part instanceof HTMLElement);
 }
 
-// Sets the given styles over an element's own, and returns what puts its own back.
-type Decls = ReadonlyArray<readonly [string, string]>;
-function override(el: HTMLElement, decls: Decls): () => void {
-  const { style } = el;
-  // An inline `flex` shorthand takes its longhands with it when it is removed.
-  const names = decls.flatMap(([name]) =>
-    name === 'flex' ? ['flex', 'flex-grow', 'flex-shrink', 'flex-basis'] : [name],
-  );
-  const kept = names.map(
-    (name) => [name, style.getPropertyValue(name), style.getPropertyPriority(name)] as const,
-  );
-  for (const [name, value] of decls) style.setProperty(name, value, 'important');
-  return () => {
-    for (const [name, value, priority] of kept) {
-      if (value === '') style.removeProperty(name);
-      else style.setProperty(name, value, priority);
-    }
-  };
-}
-
 const UNSTRETCH: Decls = [
   ['height', 'auto'],
   ['min-height', '0'],
@@ -99,7 +80,7 @@ const GROWTH: Decls = [
 // How far each part reaches down at the height its content needs, all read in one layout.
 export function naturalBottoms(items: ReadonlyArray<readonly [HTMLElement, number]>): number[] {
   const restores = items.map(([part]) =>
-    override(part, part.hasAttribute('data-sk-draw') ? UNGROW : UNSTRETCH),
+    styleOver(part, part.hasAttribute('data-sk-draw') ? UNGROW : UNSTRETCH),
   );
   try {
     return items.map(([part, top]) => top + part.getBoundingClientRect().height);
@@ -122,7 +103,7 @@ function grows(part: HTMLElement): boolean {
 // Turns that growth off for a reading, and returns what puts it back (a scrolled box keeps its place).
 export function ungrow(parts: readonly HTMLElement[], box: HTMLElement): () => void {
   const scrollTop = scrollOf(box);
-  const restores = parts.filter(grows).map((part) => override(part, GROWTH));
+  const restores = parts.filter(grows).map((part) => styleOver(part, GROWTH));
   return () => {
     for (const restore of restores) restore();
     // A box at its start stays there; only a scrolled one is looked at, after the writes.

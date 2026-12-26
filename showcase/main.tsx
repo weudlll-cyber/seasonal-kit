@@ -35,7 +35,7 @@ import { createRoot } from 'react-dom/client';
 
 import { applyTheme, resolveTheme, storeTheme } from '../src/theme.js';
 import { FigureScreen } from './FigureScreen.js';
-import { CasesRoleHeader, FullHeader, LowStrip, Places } from './Fixtures.js';
+import { FullHeader, LowStrip, Places, RoleHeader } from './Fixtures.js';
 import { DrawScreen } from './DrawScreen.js';
 import { LARGE_SCREENS } from './LargeText.js';
 import { NamesScreen } from './NamesScreen.js';
@@ -68,7 +68,7 @@ function page(screen: string | null): ReactElement {
   if (screen === 'places') return <Places dense={params.get('dense') === '1'} />;
   if (screen === 'full-header') return <FullHeader />;
   if (screen === 'strip') return <LowStrip />;
-  if (screen === 'cases-header') return <CasesRoleHeader role={params.get('role') ?? 'player'} />;
+  if (screen === 'role-header') return <RoleHeader role={params.get('role') ?? 'player'} />;
   const Bare = screen === null ? undefined : BARE_SCREENS[screen];
   if (Bare !== undefined) return <Bare />;
   if (screen === 'figures') {

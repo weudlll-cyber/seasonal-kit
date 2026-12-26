@@ -47,7 +47,7 @@ describe('useLeastRows', () => {
 });
 
 describe('ScrollBox', () => {
-  it('has the class, its own class, the rows it keeps and the caller’s ref in either form', () => {
+  it('has the class, its own class and the caller’s ref in either form', () => {
     const object = createRef<HTMLDivElement>();
     const { container, rerender } = render(
       <ScrollBox as="section" className="mine" leastRows={3} boxRef={object} />,
@@ -55,7 +55,6 @@ describe('ScrollBox', () => {
     const box = container.firstElementChild as HTMLElement;
     expect(box.tagName).toBe('SECTION');
     expect(box.className).toBe('sk-scroll-box mine');
-    expect(box.getAttribute('data-sk-least-rows')).toBe('3');
     expect(object.current).toBe(box);
     const seen: Array<HTMLDivElement | null> = [];
     rerender(<ScrollBox boxRef={(el) => void seen.push(el)} />);

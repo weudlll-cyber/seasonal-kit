@@ -131,6 +131,8 @@ function result(o: {
   readonly phonePage?: boolean;
   readonly panel?: boolean;
   readonly reveal?: boolean;
+  // The reveal's floor in px as the page gives it (`--sk-reveal-floor`); 4 rem at 16 px by default.
+  readonly revealFloor?: number;
 }): void {
   const placesTop = o.stacked === false ? 120 : 220;
   const floor = o.floor ?? 0;
@@ -144,7 +146,7 @@ function result(o: {
     o.reveal === false
       ? ''
       : '<div class="sk-result-reveal" data-top="120" data-bottom="200"></div>';
-  const first = `<div class="sk-result-first" style="padding:10px 0;row-gap:8px" data-top="0" data-bottom="${String(o.firstBottom)}">
+  const first = `<div class="sk-result-first" style="padding:10px 0;row-gap:8px;--sk-reveal-floor:${String(o.revealFloor ?? 64)}px" data-top="0" data-bottom="${String(o.firstBottom)}">
     <div class="sk-result-head" data-top="10" data-bottom="110"></div>${reveal}
     <div class="sk-result-places" data-top="${String(placesTop)}" data-bottom="500">${rows}</div></div>`;
   const variant = o.panel === true ? 'panel' : 'page';
@@ -167,6 +169,11 @@ describe('rowsFloor and partFacts', () => {
       top: 0,
       page: false,
     });
+  });
+
+  it('follow the reveal’s floor the page gives, a game’s own included', () => {
+    result({ firstBottom: 700, floor: 200, revealFloor: 100 });
+    expect(partFacts()?.others).toBe(20 + 100 + 100 + 16);
   });
 
   it('take the docked scroller’s room, and no reveal as no reveal floor', () => {

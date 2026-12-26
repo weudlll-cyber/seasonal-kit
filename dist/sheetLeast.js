@@ -17,12 +17,14 @@
  *                 inside a size observer's delivery.
  *                 The edges, box model and height seen it reckons with are ./dockRoom's, as the docked
  *                 screen's own need (./react/DockedScreen) has them.
- * Depends on:     ./dockRoom, ./viewMarks
+ * Depends on:     ./dockRoom, ./fit (`FLOORS.row`), ./px, ./styleOver, ./viewMarks
  * Source:         new in the kit (a game's measure of 2026-12-16).
  */
 import { edges, outside, seenHeight } from './dockRoom.js';
+import { FLOORS } from './fit.js';
 import { watchView } from './viewMarks.js';
 import { px } from './px.js';
+import { styleOver } from './styleOver.js';
 const NEED = '--sk-sheet-need';
 const OVER = 'data-sk-sheet-over';
 // One line of a message.
@@ -31,34 +33,19 @@ const LINE = '1.5rem';
 // kit cannot see into (since v0.65.1: with one line the embedded chat's frame was 63 px high).
 const LINE_AND_FIELD = '4.25rem';
 // What a box that gives way is while it is measured: its least, and nothing stretches it.
-const least = (height) => ({
-    flex: 'none',
-    height,
-    'min-height': height,
-    'max-height': height,
-});
+const least = (height) => [
+    ['flex', 'none'],
+    ['height', height],
+    ['min-height', height],
+    ['max-height', height],
+];
 // What the boxes around it are: as high as their content.
-const AS_HIGH_AS_CONTENT = {
-    flex: 'none',
-    height: 'auto',
-    'min-height': '0',
-    'max-height': 'none',
-};
-// Sets inline styles and returns what puts the old ones back. Through the CSSOM alone: a page with
-// `style-src self` refuses a style attribute that is written, and the measuring styles stayed.
-function turned(el, styles) {
-    const had = el.hasAttribute('style');
-    const before = el.style.cssText;
-    for (const [name, value] of Object.entries(styles))
-        el.style.setProperty(name, value, 'important');
-    return () => {
-        el.style.cssText = before;
-        // Read first: Chromium brings the attribute up to date only when it is asked for, and a removal
-        // before that leaves `style=""` behind.
-        if (!had && el.getAttribute('style') !== null)
-            el.removeAttribute('style');
-    };
-}
+const AS_HIGH_AS_CONTENT = [
+    ['flex', 'none'],
+    ['height', 'auto'],
+    ['min-height', '0'],
+    ['max-height', 'none'],
+];
 // A box that scrolls by itself, or a frame (an embedded chat): it can give way to one line.
 function givesWay(el) {
     return el.tagName === 'IFRAME' || /auto|scroll/.test(getComputedStyle(el).overflowY);
@@ -69,10 +56,10 @@ export function sheetNeed(sheet) {
     const small = all.filter(givesWay);
     const around = all.filter((el) => !small.includes(el) && small.some((s) => el.contains(s)));
     const restore = [
-        turned(sheet, AS_HIGH_AS_CONTENT),
-        ...[...sheet.children].map((el) => turned(el, { flex: 'none' })),
-        ...around.map((el) => turned(el, AS_HIGH_AS_CONTENT)),
-        ...small.map((el) => turned(el, least(el.tagName === 'IFRAME' ? LINE_AND_FIELD : LINE))),
+        styleOver(sheet, AS_HIGH_AS_CONTENT),
+        ...[...sheet.children].map((el) => styleOver(el, [['flex', 'none']])),
+        ...around.map((el) => styleOver(el, AS_HIGH_AS_CONTENT)),
+        ...small.map((el) => styleOver(el, least(el.tagName === 'IFRAME' ? LINE_AND_FIELD : LINE))),
     ];
     const need = sheet.offsetHeight - outside(getComputedStyle(sheet));
     for (const back of restore.reverse())
@@ -103,7 +90,9 @@ function seen(screen) {
 }
 // The floor a squeezed scrolling box takes (../css/scroll-box.css). The content has it only once it
 // scrolls, which the sheet's own room brings about, so the reckoning asks for it beforehand.
-const FLOOR = 'var(--sk-floor-row, max(22px, 1.375rem))';
+// The row floor is `FLOORS.row` (./fit), the one source: the fallback, for a game that does not load the kit's
+// `fit.css`, is the same `max(px, rem)` that file declares (tests/fit-floors.test.ts keeps the two equal).
+const FLOOR = `var(--sk-floor-row, max(${String(FLOORS.row)}px, ${String(FLOORS.row / 16)}rem))`;
 // The height the content above the dock never gives up: its least height or, squeezed, the scroll
 // floor as far as it has content, and its padding.
 function keptAbove(screen) {
@@ -112,11 +101,15 @@ function keptAbove(screen) {
         return 0;
     const style = getComputedStyle(content);
     const own = px(style.minHeight) + outside(style);
-    const back = turned(content, { 'min-height': FLOOR });
+    const back = styleOver(content, [['min-height', FLOOR]]);
     const floor = px(getComputedStyle(content).minHeight);
     back();
     return Math.max(own, Math.min(floor, content.scrollHeight), edges(style));
 }
+// Half a pixel: what a sum of several heights (each of them a rounded or fractional layout value) may differ from a
+// place on the screen by, and still be the same place. Not the fit's tolerance (./fitMeasure, 0.05: one measurement of
+// a box against the room layout gives it): this one covers a reckoning of many parts.
+const HALF_PX = 0.5;
 // Whether a sheet that takes its room in the flow leaves too little for the dock at its least: the
 // docked screen's top, the height its content keeps, what stands above the sheet in the dock (the call
 // strip), the sheet's least height and what stands below the sheet. Reckoned, not looked at: the screen makes that room for itself only a frame later.
@@ -133,7 +126,7 @@ function noRoom(dock, sheet) {
     const above = (screen?.getBoundingClientRect().top ?? 0) + keptAbove(screen);
     const head = Math.max(0, sheet.getBoundingClientRect().top - dock.getBoundingClientRect().top);
     const need = above + head + least + below + px(getComputedStyle(dock).marginBottom);
-    return need > seen(screen).end + 0.5;
+    return need > seen(screen).end + HALF_PX;
 }
 // Sets what the sheet needs and, where the flow has no room for that, lays the sheet over the screen.
 function give(sheet) {
@@ -146,7 +139,7 @@ function give(sheet) {
         return;
     dock.setAttribute(OVER, '');
     // Above the bar as a rule; fixed to the window where a box around the screen would cut its head off.
-    if (sheet.getBoundingClientRect().top < seen(dock.parentElement).top - 0.5)
+    if (sheet.getBoundingClientRect().top < seen(dock.parentElement).top - HALF_PX)
         dock.setAttribute(OVER, 'fixed');
 }
 export function watchSheetLeast(sheet) {

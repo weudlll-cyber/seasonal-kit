@@ -55,7 +55,6 @@ export function ScrollBox({
     <Box
       {...props}
       ref={attach}
-      data-sk-least-rows={leastRows}
       className={className === undefined ? 'sk-scroll-box' : `sk-scroll-box ${className}`}
     />
   );

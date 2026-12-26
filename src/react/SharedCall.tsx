@@ -20,7 +20,7 @@
  *                 message (./useViewTheme, since v0.47.0) and the address stays, so a listener
  *                 keeps the sound. ./ChatDock keeps the slot at one place in its tree, so a change
  *                 between the desktop and the phone layout does not remount it either.
- * Depends on:     react, ../callSlot, ../callView, ./CallFrame (the sandbox), ./CallSlotBox
+ * Depends on:     react, ../callSlot, ../callView, ./CallViewFrame (the frame), ./CallSlotBox
  *                 (`useSlotForm`, the form's state both slots have), ./useViewTheme
  * Source:         new in the kit (K77), built on ./CallSlotBox and ./CallFrame.
  * Spec:           Seasonal Entertainment docs/GAME-INTEGRATION.md §9 "The shared call" and
@@ -32,8 +32,8 @@ import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { callSlot } from '../callSlot.js';
 import { connectSharedCall, sharedCallEmbedUrl, type ToCall } from '../callView.js';
 import type { FrameLink } from '../frameMessages.js';
-import { SANDBOX } from './CallFrame.js';
 import { useSlotForm } from './CallSlotBox.js';
+import { CallViewFrame } from './CallViewFrame.js';
 import { useViewTheme } from './useViewTheme.js';
 
 export interface SharedCallSlotProps {
@@ -95,16 +95,7 @@ export function SharedCallSlot(p: SharedCallSlotProps): ReactElement {
       data-sk-form={slot?.form}
       data-testid="shared-call-slot"
     >
-      <iframe
-        ref={frame}
-        className="sk-call-frame"
-        title="Call"
-        src={src}
-        sandbox={SANDBOX}
-        allow="autoplay; fullscreen"
-        referrerPolicy="strict-origin"
-        data-testid="shared-call-frame"
-      />
+      <CallViewFrame frame={frame} src={src} testId="shared-call-frame" />
     </div>
   );
 }

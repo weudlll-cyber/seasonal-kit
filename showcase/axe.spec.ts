@@ -34,7 +34,7 @@ const SCREENS = [
   'places',
   'full-header',
   'strip',
-  'cases-header',
+  'role-header',
   'figures',
   'shared',
   'long-board',

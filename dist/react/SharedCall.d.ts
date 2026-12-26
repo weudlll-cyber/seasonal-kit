@@ -20,7 +20,7 @@
  *                 message (./useViewTheme, since v0.47.0) and the address stays, so a listener
  *                 keeps the sound. ./ChatDock keeps the slot at one place in its tree, so a change
  *                 between the desktop and the phone layout does not remount it either.
- * Depends on:     react, ../callSlot, ../callView, ./CallFrame (the sandbox), ./CallSlotBox
+ * Depends on:     react, ../callSlot, ../callView, ./CallViewFrame (the frame), ./CallSlotBox
  *                 (`useSlotForm`, the form's state both slots have), ./useViewTheme
  * Source:         new in the kit (K77), built on ./CallSlotBox and ./CallFrame.
  * Spec:           Seasonal Entertainment docs/GAME-INTEGRATION.md §9 "The shared call" and

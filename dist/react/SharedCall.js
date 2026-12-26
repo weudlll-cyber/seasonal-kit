@@ -21,7 +21,7 @@ import { jsx as _jsx } from "react/jsx-runtime";
  *                 message (./useViewTheme, since v0.47.0) and the address stays, so a listener
  *                 keeps the sound. ./ChatDock keeps the slot at one place in its tree, so a change
  *                 between the desktop and the phone layout does not remount it either.
- * Depends on:     react, ../callSlot, ../callView, ./CallFrame (the sandbox), ./CallSlotBox
+ * Depends on:     react, ../callSlot, ../callView, ./CallViewFrame (the frame), ./CallSlotBox
  *                 (`useSlotForm`, the form's state both slots have), ./useViewTheme
  * Source:         new in the kit (K77), built on ./CallSlotBox and ./CallFrame.
  * Spec:           Seasonal Entertainment docs/GAME-INTEGRATION.md §9 "The shared call" and
@@ -31,8 +31,8 @@ import { jsx as _jsx } from "react/jsx-runtime";
 import { useEffect, useRef, useState } from 'react';
 import { callSlot } from '../callSlot.js';
 import { connectSharedCall, sharedCallEmbedUrl } from '../callView.js';
-import { SANDBOX } from './CallFrame.js';
 import { useSlotForm } from './CallSlotBox.js';
+import { CallViewFrame } from './CallViewFrame.js';
 import { useViewTheme } from './useViewTheme.js';
 // The link to the view: the live call it reports, and the form it asks for.
 function useSharedView(onCollapsed, callPath) {
@@ -80,7 +80,7 @@ export function SharedCallSlot(p) {
         onCall(live);
     }, [live, onCall]);
     const slot = callSlot({ callId: live, phone, collapsed, windowHeight });
-    return (_jsx("div", { className: slot?.className ?? 'sk-call-slot', hidden: slot === null, "data-sk-form": slot?.form, "data-testid": "shared-call-slot", children: _jsx("iframe", { ref: frame, className: "sk-call-frame", title: "Call", src: src, sandbox: SANDBOX, allow: "autoplay; fullscreen", referrerPolicy: "strict-origin", "data-testid": "shared-call-frame" }) }));
+    return (_jsx("div", { className: slot?.className ?? 'sk-call-slot', hidden: slot === null, "data-sk-form": slot?.form, "data-testid": "shared-call-slot", children: _jsx(CallViewFrame, { frame: frame, src: src, testId: "shared-call-frame" }) }));
 }
 export function BackToCall(p) {
     if (p.callId === null)

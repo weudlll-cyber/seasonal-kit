@@ -21,6 +21,7 @@ const asOneScript = (file: string): string =>
 // What dist/fit.js reads, in the order it needs: the scroll marks, the page's fit, the view's marks, the lists' least rows.
 export const FIT_MODULES = [
   'dist/px.js',
+  'dist/styleOver.js',
   'dist/react/scrollingMark.js',
   'dist/refit.js',
   'dist/fitScroll.js',

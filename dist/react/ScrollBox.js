@@ -29,5 +29,5 @@ export function ScrollBox({ as: Tag = 'div', boxRef, leastRows, className, ...pr
     }, [boxRef, floor]);
     // Typed as one element: the props and the ref are those every one of them takes.
     const Box = Tag;
-    return (_jsx(Box, { ...props, ref: attach, "data-sk-least-rows": leastRows, className: className === undefined ? 'sk-scroll-box' : `sk-scroll-box ${className}` }));
+    return (_jsx(Box, { ...props, ref: attach, className: className === undefined ? 'sk-scroll-box' : `sk-scroll-box ${className}` }));
 }

@@ -89,9 +89,9 @@ export function partFacts() {
     // What the part's own sizes add up to besides the placings' rows.
     const others = () => {
         const style = getComputedStyle(first);
-        const root = px(getComputedStyle(document.documentElement).fontSize);
         const gaps = px(style.rowGap) * (reveal === null ? 1 : 2);
-        const floor = reveal === null ? 0 : 4 * root;
+        // The reveal's floor as the page has it (a registered length, css/frames-base.css), not a copy of its 4 rem.
+        const floor = reveal === null ? 0 : px(style.getPropertyValue('--sk-reveal-floor'));
         const pad = px(style.paddingTop) + px(style.paddingBottom);
         return pad + head.getBoundingClientRect().height + floor + gaps;
     };

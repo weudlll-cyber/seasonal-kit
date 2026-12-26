@@ -12,7 +12,9 @@
  *                 in the file, a container query in rem (with a px minimum, so it never applies at
  *                 100 %) gives its first part `height: auto`; the browser measures it at 200 %
  *                 (showcase/large.spec.ts). In the phone view the docked screen's result frame has
- *                 `auto` rows from the top, after the rule that gave its first row the room.
+ *                 `auto` rows from the top, after the rule that gave its first row the room. The placings
+ *                 box has no `gap` (a margin keeps its header and rows apart), so the foot shadow, the
+ *                 last item of its grid, takes no room.
  * Depends on:     vitest, node:fs
  * Source:         docs/concepts/result-frame.md (points 1 and 2).
  */
@@ -68,6 +70,22 @@ describe('the docked result frame in the phone view', () => {
     expect(
       css.indexOf("html[data-sk-view='phone'] .sk-docked-main > .sk-result {"),
     ).toBeGreaterThan(room);
+  });
+});
+
+describe('the placings box', () => {
+  // The foot shadow is a last grid item of the box (css/scroll-box.css): a `gap` would put 8 px before it.
+  const box = /\.sk-result-places\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+
+  it('is a grid without a gap, so the foot shadow takes no room', () => {
+    expect(box).toMatch(/display:\s*grid;/);
+    expect(box).not.toMatch(/\bgap\s*:/);
+  });
+
+  it('keeps the space between its header and its rows as a margin', () => {
+    expect(css).toMatch(
+      /\.sk-result-places > \* \+ \*\s*\{\s*margin-top:\s*var\(--sk-space-1\);\s*\}/,
+    );
   });
 });
 

@@ -24,6 +24,7 @@
 import { scrollOf } from './fitScroll.js';
 import { renewLeast } from './leastRows.js';
 import { px } from './px.js';
+import { styleOver } from './styleOver.js';
 // The one tolerance (K168, K261): layout is in fractions of a px (a browser zoom, a display scale of 150 %), and the
 // sizes below are read as those fractions (`layoutSize`), not as the whole numbers `clientHeight` and `clientWidth` round
 // to. What is left is float noise of a sum of such fractions: that far past its room a measurement still fits, and
@@ -51,22 +52,6 @@ function partsOf(root) {
     const all = marked.length > 0 ? [...marked] : [...root.children].filter((c) => !visuallyHidden(c));
     return all.filter((part) => part instanceof HTMLElement);
 }
-function override(el, decls) {
-    const { style } = el;
-    // An inline `flex` shorthand takes its longhands with it when it is removed.
-    const names = decls.flatMap(([name]) => name === 'flex' ? ['flex', 'flex-grow', 'flex-shrink', 'flex-basis'] : [name]);
-    const kept = names.map((name) => [name, style.getPropertyValue(name), style.getPropertyPriority(name)]);
-    for (const [name, value] of decls)
-        style.setProperty(name, value, 'important');
-    return () => {
-        for (const [name, value, priority] of kept) {
-            if (value === '')
-                style.removeProperty(name);
-            else
-                style.setProperty(name, value, priority);
-        }
-    };
-}
 const UNSTRETCH = [
     ['height', 'auto'],
     ['min-height', '0'],
@@ -81,7 +66,7 @@ const GROWTH = [
 ];
 // How far each part reaches down at the height its content needs, all read in one layout.
 export function naturalBottoms(items) {
-    const restores = items.map(([part]) => override(part, part.hasAttribute('data-sk-draw') ? UNGROW : UNSTRETCH));
+    const restores = items.map(([part]) => styleOver(part, part.hasAttribute('data-sk-draw') ? UNGROW : UNSTRETCH));
     try {
         return items.map(([part, top]) => top + part.getBoundingClientRect().height);
     }
@@ -101,7 +86,7 @@ function grows(part) {
 // Turns that growth off for a reading, and returns what puts it back (a scrolled box keeps its place).
 export function ungrow(parts, box) {
     const scrollTop = scrollOf(box);
-    const restores = parts.filter(grows).map((part) => override(part, GROWTH));
+    const restores = parts.filter(grows).map((part) => styleOver(part, GROWTH));
     return () => {
         for (const restore of restores)
             restore();

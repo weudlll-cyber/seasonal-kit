@@ -110,7 +110,7 @@ export function panelCut(args: { readonly rows: string }): number | null {
 }
 
 export interface PartFacts {
-  // Padding, the head and the gaps between the tracks, and the reveal's 4 rem where there is one.
+  // Padding, the head and the gaps between the tracks, and the reveal's floor where there is one.
   readonly others: number;
   readonly stacked: boolean;
   readonly height: number;
@@ -135,9 +135,9 @@ export function partFacts(): PartFacts | null {
   // What the part's own sizes add up to besides the placings' rows.
   const others = (): number => {
     const style = getComputedStyle(first);
-    const root = px(getComputedStyle(document.documentElement).fontSize);
     const gaps = px(style.rowGap) * (reveal === null ? 1 : 2);
-    const floor = reveal === null ? 0 : 4 * root;
+    // The reveal's floor as the page has it (a registered length, css/frames-base.css), not a copy of its 4 rem.
+    const floor = reveal === null ? 0 : px(style.getPropertyValue('--sk-reveal-floor'));
     const pad = px(style.paddingTop) + px(style.paddingBottom);
     return pad + head.getBoundingClientRect().height + floor + gaps;
   };

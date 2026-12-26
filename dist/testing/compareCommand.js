@@ -71,7 +71,8 @@ const OPTIONS = {
     root: { type: 'string' },
     help: { type: 'boolean' },
 };
-// The kit version a game's working tree has installed: what the adoption brings.
+// The kit version a game's working tree has installed: what the adoption brings. Exported as a test
+// seam: compareCommand.test.ts checks the three cases (installed, no package, no folder) on their own.
 export function kitVersionOf(repo) {
     const file = join(repo, 'node_modules', '@seasonal', 'kit', 'package.json');
     if (!existsSync(file))

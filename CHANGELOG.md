@@ -9,6 +9,7 @@ applies it.
 
 ### Removed
 
+- Four exports that only tests used (audit 2026-12-26, theme dead, 09-14) are kept as named test seams, each with its reason in a comment: `MARKER` and `withRoot` of `compareFolder`, `QUIET_MS` of `compareIdle` and `kitVersionOf` of `compareCommand`. Nothing a game sees changes.
 - Dead code of the audit of 2026-12-26 (theme dead; nothing a game sees): the unused exports `AA` and `NON_TEXT` of `scripts/contrast.mjs`, a `console.log` in every name test of `showcase/names.spec.ts`, the never-read `before` column of `showcase/startTitle.spec.ts`, and the never-called `tables()` of `ops/test/backup.test.sh`.
 
 ## [0.67.6] - 2026-12-24

@@ -21,9 +21,11 @@ import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
 import { gameConfig } from './gameConfig.js';
-// The file sk-compare writes into every version folder it makes: one line, version and date.
+// The file sk-compare writes into every version folder it makes: one line, version and date. Exported as
+// a test seam: the tests write and read the marker to set up and check a folder.
 export const MARKER = '.sk-compare';
-// Another root for the comparisons (`--root`, else `SK_COMPARE_ROOT`; since v0.58.0).
+// Another root for the comparisons (`--root`, else `SK_COMPARE_ROOT`; since v0.58.0). Exported as a test
+// seam: compareFolder.test.ts checks the root alone, with no environment and no game config.
 export function withRoot(places, root) {
     return root === undefined || root === '' ? places : { ...places, root: resolve(root) };
 }

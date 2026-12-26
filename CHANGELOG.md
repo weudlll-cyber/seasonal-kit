@@ -7,6 +7,11 @@ applies it.
 
 ## [Unreleased]
 
+### Changed
+
+- More config (audit of 2026-12-26, theme config, chain 3; no change for a game): Trivy's image is the `TRIVY_IMAGE` of the job's `env` in `.github/workflows/static.yml` and `docs/templates/static.yml` (the form Renovate reads), and the two minimatch overrides of `pnpm-workspace.yaml` are gone with the `overrides:` block of the lockfile: without them the lockfile holds only minimatch 11.0.19.
+- Config (audit of 2026-12-26, theme config; no change for a game): the CI shellcheck step takes every `*.sh` the repository tracks (`git ls-files`) instead of a list kept by hand, which had left out `scripts/gitleaks-staged.sh`; `.prettierignore` keeps only what `.gitignore` does not already hold; a test (`tests/gitleaks-image.test.ts`) makes the gitleaks image of the pre-commit script equal the one in `ci.yml`.
+
 ## [0.67.6] - 2026-12-24
 
 Owner decision of 2026-12-24 (K247, K248, K249). No new kit part (K210); games change nothing.

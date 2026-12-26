@@ -88,6 +88,8 @@ jobs:
   trivy:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -97,7 +99,7 @@ jobs:
       # `--exit-code` Trivy exits 0 for findings.
       - name: Trivy fs (report only)
         run: |
-          docker run --rm -v "$PWD:/src:ro" ghcr.io/aquasecurity/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222 fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --skip-dirs node_modules --no-progress /src | tee "$RUNNER_TEMP/trivy.txt"
+          docker run --rm -v "$PWD:/src:ro" "$TRIVY_IMAGE" fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --skip-dirs node_modules --no-progress /src | tee "$RUNNER_TEMP/trivy.txt"
           { echo '## Trivy fs'; echo '```'; head -c 60000 "$RUNNER_TEMP/trivy.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
   dependencies:

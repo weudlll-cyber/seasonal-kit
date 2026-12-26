@@ -82,6 +82,8 @@ rm -f "$file"
 ask="source '$root/ops/lib/operator.sh'; sk_operator_email >'$work/answer'"
 at_terminal() {
   : >"$work/terminal"
+  # The waiting half reads the file the terminal's output is written to: that is the point of it.
+  # shellcheck disable=SC2094
   (
     n=0
     until grep -q 'Operator e-mail' "$work/terminal" || [ $n -ge 100 ]; do n=$((n + 1)); sleep 0.1; done

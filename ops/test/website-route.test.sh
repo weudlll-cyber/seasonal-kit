@@ -248,6 +248,8 @@ for h in $OTHERS; do
   echo+="hdr $(lower "$h")={header.$h} "
 done
 fill "$work/caddy/Caddyfile" "${site%$'\n'}" "$echo"
+# The $n of the wait is the container shell's, not this one's.
+# shellcheck disable=SC2016
 in_proxy "$CADDY_IMAGE" 'caddy start --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 &&
   n=0 && until nc -z 127.0.0.1 8080 || [ $n -ge 100 ]; do n=$((n + 1)); sleep 0.1; done && sh /probe.sh' \
   "$work/caddy/Caddyfile:/etc/caddy/Caddyfile" "$work/caddy/routes:/etc/caddy/routes" "$work/probe.sh:/probe.sh"

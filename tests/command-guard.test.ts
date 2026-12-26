@@ -24,12 +24,14 @@
  */
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
 import { check, scan } from '../.claude/hooks/command-guard.mjs';
 
 const NL = '\n';
+const HOOK = fileURLToPath(new URL('../.claude/hooks/command-guard.mjs', import.meta.url));
 const bash = (command: string): string | null =>
   check({ tool_name: 'Bash', tool_input: { command } });
 const ps = (command: string): string | null =>
@@ -175,8 +177,7 @@ describe('the EnterWorktree tool (v0.53.0)', () => {
   it('is blocked, with the reason, and the hook exits 2 on it', () => {
     expect(check({ tool_name: 'EnterWorktree', tool_input: {} })).toMatch(/^No EnterWorktree/);
     expect(check({ tool_name: 'EnterWorktree' })).toMatch(/^No EnterWorktree/);
-    const hook = new URL('../.claude/hooks/command-guard.mjs', import.meta.url);
-    const done = spawnSync(process.execPath, [hook.pathname.replace(/^\/([A-Za-z]:)/, '$1')], {
+    const done = spawnSync(process.execPath, [HOOK], {
       input: JSON.stringify({ tool_name: 'EnterWorktree', tool_input: {} }),
       encoding: 'utf8',
     });
@@ -248,9 +249,8 @@ describe('what it cannot read', () => {
 });
 
 describe('the hook as Claude Code runs it', () => {
-  const hook = new URL('../.claude/hooks/command-guard.mjs', import.meta.url);
   const run = (input: string) =>
-    spawnSync(process.execPath, [hook.pathname.replace(/^\/([A-Za-z]:)/, '$1')], {
+    spawnSync(process.execPath, [HOOK], {
       input,
       encoding: 'utf8',
     });

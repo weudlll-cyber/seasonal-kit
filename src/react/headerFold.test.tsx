@@ -17,6 +17,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { stubMatchMedia } from '../../tests/dom.js';
 import { AppHeader, type AppHeaderProps } from './AppHeader.js';
 
 // Whether the stubbed layout puts the theme toggle on a second row.
@@ -39,11 +40,7 @@ beforeEach(() => {
   fonts = Object.assign(new EventTarget(), { ready });
   Object.defineProperty(document, 'fonts', { value: fonts, configurable: true });
   vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(() => height);
-  vi.stubGlobal('matchMedia', () => ({
-    matches: false,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
+  stubMatchMedia();
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
     measured += 1;
     const low = secondRow && this.classList.contains('sk-theme-toggle');
@@ -86,7 +83,7 @@ const admin: AppHeaderProps = {
 const folded = (): string | undefined => screen.getByTestId('app-header').dataset['skFolded'];
 
 const widen = (to: number): void => {
-  Object.defineProperty(window, 'innerWidth', { value: to, configurable: true });
+  vi.stubGlobal('innerWidth', to);
   fireEvent(window, new Event('resize'));
 };
 

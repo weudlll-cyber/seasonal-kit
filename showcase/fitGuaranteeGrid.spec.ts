@@ -45,8 +45,7 @@ const boxOf = (page: Page, selector: string) =>
       top: r.top,
       bottom: r.bottom,
       height: r.height,
-      cut: el.scrollHeight - el.clientHeight,
-      scrolls: el.scrollHeight - el.clientHeight,
+      over: el.scrollHeight - el.clientHeight,
     };
   });
 
@@ -66,10 +65,10 @@ for (const w of [
       const list = await boxOf(page, '.sweep-grid-list');
       const main = await boxOf(page, '.sk-docked-main');
       // The stage is as high as its content (it was 110 px of 613 and lay over the list).
-      expect(stage.cut).toBeLessThanOrEqual(1);
+      expect(stage.over).toBeLessThanOrEqual(1);
       expect(stage.bottom).toBeLessThanOrEqual(list.top + 1);
       // The grid is as high as its rows, so the docked area scrolls, and the strip stays below it.
-      expect(main.scrolls).toBeGreaterThan(0);
+      expect(main.over).toBeGreaterThan(0);
       const dock = await boxOf(page, '.sk-chat-dock');
       expect(dock.top).toBeGreaterThanOrEqual(main.bottom - 1);
       expect(await page.locator('.sweep-grid').getAttribute('data-sk-fit-grow')).toBe('');
@@ -124,7 +123,7 @@ test.describe('a root with a height of its own keeps its content inside itself',
       expect(seen.clippedFits).toEqual([]);
       const root = await boxOf(page, '[data-testid="fitted"]');
       // The content ends inside the root, not only inside its box.
-      expect(root.cut).toBeLessThanOrEqual(1);
+      expect(root.over).toBeLessThanOrEqual(1);
     });
   }
 });

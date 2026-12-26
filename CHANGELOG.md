@@ -7,6 +7,11 @@ applies it.
 
 ## [Unreleased]
 
+### Changed
+
+- Tests of the audit of 2026-12-26, second part (chain 3; no code of the kit changes): the compare idle test runs on fake timers with exact times, the real-shell compare tests moved to `compareReal.test.ts` without a sleep, the picture and game-settings helpers of three compare tests are `tests/compareKit.ts`, the header tests share `tests/dom.ts`'s `matchMedia` stub, the pinned-row and shell tests restore what they stub, two showcase specs name their field and their squeeze once.
+- Tests of the audit of 2026-12-26 (theme tests; no code of the kit changes): a describe of three games' rounds that passed a game's data through unchanged is gone (`openRounds`); the append-only test no longer pins the last item or the whole headwear list; a title that promised a second surface checks two (`plain-css`); the hook's path is one `HOOK` in `command-guard.test.ts`.
+
 ## [0.67.6] - 2026-12-24
 
 Owner decision of 2026-12-24 (K247, K248, K249). No new kit part (K210); games change nothing.

@@ -13,7 +13,7 @@
 import { EventEmitter } from 'node:events';
 
 import type { Page } from '@playwright/test';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { QUIET_MS, watchNetwork } from './compareIdle.js';
 
@@ -26,17 +26,31 @@ const fake = (): { page: Page; emit: (event: string, type?: string) => void } =>
   return { page, emit };
 };
 
+// The fake clock moves a millisecond at a time until the wait is over: how long it took, exactly.
 const took = async (wait: Promise<void>): Promise<number> => {
   const from = Date.now();
-  await wait;
+  const state = { over: false };
+  void wait.then(() => {
+    state.over = true;
+  });
+  await vi.advanceTimersByTimeAsync(0);
+  while (!state.over) await vi.advanceTimersByTimeAsync(1);
   return Date.now() - from;
 };
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('watchNetwork', () => {
   it('is quiet after the quiet time when nothing is requested', async () => {
     const { page } = fake();
     const watch = watchNetwork(page);
-    expect(await took(watch.quiet())).toBeGreaterThanOrEqual(QUIET_MS - 60);
+    expect(await took(watch.quiet())).toBe(QUIET_MS);
     watch.stop();
   });
 
@@ -47,13 +61,13 @@ describe('watchNetwork', () => {
     setTimeout(() => {
       emit('requestfinished');
     }, 300);
-    expect(await took(watch.quiet())).toBeGreaterThanOrEqual(300 + QUIET_MS - 60);
+    expect(await took(watch.quiet())).toBe(300 + QUIET_MS);
     // A failed request counts as ended too.
     emit('request');
     setTimeout(() => {
       emit('requestfailed');
     }, 100);
-    expect(await took(watch.quiet())).toBeGreaterThanOrEqual(100 + QUIET_MS - 60);
+    expect(await took(watch.quiet())).toBe(100 + QUIET_MS);
     watch.stop();
   });
 
@@ -61,9 +75,7 @@ describe('watchNetwork', () => {
     const { page, emit } = fake();
     const watch = watchNetwork(page);
     emit('request');
-    const time = await took(watch.quiet(400));
-    expect(time).toBeGreaterThanOrEqual(380);
-    expect(time).toBeLessThan(1500);
+    expect(await took(watch.quiet(400))).toBe(400);
     watch.stop();
   });
 
@@ -72,10 +84,11 @@ describe('watchNetwork', () => {
     const watch = watchNetwork(page);
     emit('request', 'eventsource');
     emit('requestfinished', 'eventsource');
-    expect(await took(watch.quiet(2000))).toBeLessThan(1200);
+    expect(await took(watch.quiet(2000))).toBe(QUIET_MS);
     watch.stop();
     emit('request');
-    expect(await took(watch.quiet(2000))).toBeLessThan(1200);
+    // Nothing is counted: the page has been still for longer than the quiet time already.
+    expect(await took(watch.quiet(2000))).toBe(0);
   });
 
   it('never has fewer than none in flight: an end without a start is no debt', async () => {
@@ -86,7 +99,7 @@ describe('watchNetwork', () => {
     setTimeout(() => {
       emit('requestfinished');
     }, 50);
-    expect(await took(watch.quiet())).toBeLessThan(1500);
+    expect(await took(watch.quiet())).toBe(50 + QUIET_MS);
     watch.stop();
   });
 });

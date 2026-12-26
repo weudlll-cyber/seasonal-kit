@@ -53,8 +53,8 @@ describe('the catalogue', () => {
       'flowers',
       'balloon',
     ]);
-    expect(FIGURE_ITEMS.at(-1)).toEqual({ id: 23, key: 'horseshoe', name: 'Horseshoe' });
-    expect(FIGURE_HEADWEAR.map((h) => h.key)).toEqual([
+    // A part appended later is allowed: only the keys that exist are held in place.
+    expect(FIGURE_HEADWEAR.map((h) => h.key).slice(0, 6)).toEqual([
       'none',
       'cap',
       'beanie',

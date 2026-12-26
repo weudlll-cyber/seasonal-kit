@@ -6,8 +6,7 @@
  *                 cut to 80 and 40 (never through an emoji), ids never; each rule the website
  *                 checks leaves a broken round out and says why (id, title, time, count,
  *                 joinUrl, closed), with only its id; at most 20, counted after the check; no
- *                 unknown field passes. The three games' own rounds (Bingo, Mini Games, Cases)
- *                 come out as the website accepts them.
+ *                 unknown field passes.
  * Depends on:     vitest
  * Spec:           Seasonal Entertainment docs/OPEN-ROUNDS.md version 1 and
  *                 server/src/games/openRoundsContract.js at d4230af
@@ -99,38 +98,5 @@ describe('the open-rounds page leaves out what the website would drop', () => {
     // Without `now` it takes the clock; the round has no close time, so it stays.
     const out = openRoundsPage([round()], { origin: `${ORIGIN}/games/bingo/` });
     expect(out.rounds).toHaveLength(1);
-  });
-});
-
-describe('the three games’ rounds, as each builds them today', () => {
-  it('Bingo: a match UUID, its type as kind, close at the lobby close', () => {
-    const r = round({
-      id: '7d1f4c3e-9a2b-4c1d-8e5f-0a1b2c3d4e5f',
-      startsAt: new Date('2026-11-23T20:00:00Z'),
-      signupClosesAt: new Date('2026-11-23T19:55:00Z'),
-    });
-    expect(page([r]).rounds).toHaveLength(1);
-  });
-
-  it('Mini Games: the match code, "Seasonal Mini Games · <game>", no close time', () => {
-    const r = round({
-      id: 'K7Q2',
-      kind: 'Seasonal Mini Games · Bomb Defusal',
-      signupClosesAt: null,
-      joinUrl: `${ORIGIN}/games/mini-games/#/match/K7Q2`,
-    });
-    expect(page([r]).rounds[0]?.kind).toBe('Seasonal Mini Games · Bomb Defusal');
-  });
-
-  it('Cases: a generated title, no times, the case count as maxPlayers', () => {
-    const r = round({
-      id: 'show-1',
-      title: 'Seasonal Cases: 12 cases, 3 prizes',
-      kind: 'Seasonal Cases',
-      startsAt: null,
-      maxPlayers: 12,
-      joinUrl: `${ORIGIN}/games/cases/`,
-    });
-    expect(page([r]).rounds[0]?.maxPlayers).toBe(12);
   });
 });

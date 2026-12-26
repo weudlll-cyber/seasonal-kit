@@ -12,6 +12,7 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { stubMatchMedia } from '../../tests/dom.js';
 import { AppHeader, type AppHeaderProps } from './AppHeader.js';
 
 const base: AppHeaderProps = {
@@ -30,11 +31,7 @@ afterEach(cleanup);
 
 describe('the header’s one primary button', () => {
   it.each([false, true])('signed out it is "Sign in" alone (website mode: %s)', (websiteMode) => {
-    vi.stubGlobal('matchMedia', () => ({
-      matches: false,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    }));
+    stubMatchMedia();
     render(<AppHeader {...base} websiteMode={websiteMode} />);
     expect(primaries()).toEqual(['Sign in']);
   });

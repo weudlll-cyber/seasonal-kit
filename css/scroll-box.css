@@ -132,7 +132,7 @@ html[data-sk-view='phone']
    which wins over the card's wash (zero specificity) and lies over the ground. */
 .sk-scroll-box [data-sk-own] {
   position: sticky !important;
-  top: var(--sk-own-gap, 3px);
+  top: var(--sk-own-top, var(--sk-own-gap, 3px));
   bottom: var(--sk-own-gap, 3px);
   z-index: 2;
   background-color: var(--sk-list-ground) !important;
@@ -163,7 +163,9 @@ html[data-sk-view='phone']
 }
 
 /* A table row has no plate (the pseudo-element would be a cell of it), so nothing paints its gap to the box's edge and the
-   rows that scroll under it showed through there as a sliver of cut text. It is held flush with the edge: no gap. */
+   rows that scroll under it showed through there as a sliver of cut text. It is held flush with the edge: no gap.
+   A table whose head is held at the top edge too (the game's own `position: sticky`) sets `--sk-own-top` on its rows to
+   the head's height, so the row held at the top stands below the head and does not cover it. */
 .sk-scroll-box tr[data-sk-own] {
   --sk-own-gap: 0px;
 }

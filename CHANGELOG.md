@@ -7,6 +7,13 @@ applies it.
 
 ## [Unreleased]
 
+### Fixed
+
+- `testersOnlyWatcher.current()` made a call that came while the first read of the feed was still on its way wait for that read; it used to answer `false` (everyone admitted) from the empty state (audit 09-1).
+- The backup restore refuses a link or a folder under a name it knows (`db.dump`, `secret-*`, `vol-*.tar`), not only an unknown name (audit 03-1).
+- The preview's "Coming soon" switch (testing stand-in) answers 403 unless the request's Host is this machine's own name, so a name that resolves to 127.0.0.1 no longer passes with a matching Origin (audit 11-7).
+- The comment at `SANDBOX` says `allow-scripts` with `allow-same-origin` lets a same-origin frame lift its sandbox (audit 07-17).
+
 ## [0.67.6] - 2026-12-24
 
 Owner decision of 2026-12-24 (K247, K248, K249). No new kit part (K210); games change nothing.

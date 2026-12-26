@@ -98,6 +98,14 @@ describe('testersOnlyWatcher', () => {
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 
+  it('makes a call that comes during the first read wait for it', async () => {
+    const { fetch, watcher } = setup([feedWith(true)]);
+    const [first, second] = await Promise.all([watcher.current(), watcher.current()]);
+    expect(first).toEqual({ testersOnly: true, at: 1_000_000 });
+    expect(second).toEqual(first);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
   it('is false, with no time, before any good read', async () => {
     const { watcher } = setup([]);
     expect(await watcher.current()).toEqual({ testersOnly: false, at: null });

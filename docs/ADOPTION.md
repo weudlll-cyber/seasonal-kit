@@ -205,7 +205,7 @@ Each step pins the newest tag; a step never mixes two tags.
   Fastify's `req.ip`: with `trustProxy` it comes from a forwarding header anyone can send. The
   same holds for Bingo.
 - **Two-factor:** codes are stored as HMAC-SHA-256 with the game's recovery key (K20); the
-  lookup asks for the one keyed hash (`recoveryLookups` gives a one-element list). Codes stored as
+  lookup is for the one keyed hash, `recoveryHash` (`code_hash = $2`). Codes stored as
   plain SHA-256 stop working since the owner decision of 2026-12-25 (it ends K27). Run
   `adminTwoFactor.integration.test.ts`.
 - **The header:** the chip's "Signed in as" is shown only above 1440 px, as Bingo does. The

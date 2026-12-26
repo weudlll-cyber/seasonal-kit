@@ -14,10 +14,11 @@
  *                 is leaving. A call that gets no answer within `timeoutMs` (10 s; the whole
  *                 exchange, body included; `ApiCall.timeoutMs` for one call) is aborted through an
  *                 `AbortSignal` and fails as any call without an answer does (status 0,
- *                 `'NO_ANSWER'`); each sending, a `retry` too, has its own time. `retry` (since v0.34.0) is asked about a refusing answer; when it
- *                 says true, the same method, path and body are sent once more (with the CSRF
- *                 token as it is then), and that second answer stands. `basePathOf` is the folder the page is served from ("/" alone,
- *                 "/games/bingo/" inside the website).
+ *                 `'NO_ANSWER'`); each sending, a `retry` too, has its own time. `retry` (since
+ *                 v0.34.0) is asked about a refusing answer; when it says true, the same method,
+ *                 path and body are sent once more (with the CSRF token as it is then), and that
+ *                 second answer stands. `basePathOf` is the folder the page is served from ("/"
+ *                 alone, "/games/bingo/" inside the website).
  * Depends on:     nothing (the browser's fetch)
  * Source:         seasonal-bingo-royale apps/web/src/shell/http.ts at 8d20904 and
  *                 seasonal-mini-games the same path at 9e3c6f3 (73 % alike), which share the

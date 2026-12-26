@@ -24,7 +24,6 @@ import {
   looksLikeRecoveryCode,
   newRecoveryCodes,
   recoveryHash,
-  recoveryLookups,
   recoveryMatches,
 } from './recoveryCodes.js';
 
@@ -92,13 +91,12 @@ describe('recovery codes under a server key (D4)', () => {
     expect(recoveryMatches('abcd-efgh', 'grouped', stored, KEY)).toBe(true);
   });
 
-  it('looks a code up under its keyed hash alone, in both styles', () => {
-    expect(recoveryLookups('abcd-efgh', 'grouped', KEY)).toEqual([
-      recoveryHash('abcd-efgh', 'grouped', KEY),
-    ]);
-    expect(recoveryLookups('AB12 cd-34ef', 'hex', KEY)).toEqual([
-      recoveryHash('ab12cd34ef', 'hex', KEY),
-    ]);
+  it("matches a code typed in its style's form against the stored keyed hash", () => {
+    const hex = recoveryHash('ab12cd34ef', 'hex', KEY);
+    expect(recoveryMatches('AB12 cd-34ef', 'hex', hex, KEY)).toBe(true);
+    expect(
+      recoveryMatches('abcd-efgh', 'grouped', recoveryHash('abcd-efgh', 'grouped', KEY), KEY),
+    ).toBe(true);
   });
 
   it('no longer verifies a plain SHA-256 hash (owner decision of 2026-12-25)', () => {
@@ -130,7 +128,6 @@ describe('recovery codes under a server key (D4)', () => {
 describe('the recovery key (D4, independent review of v0.9.0)', () => {
   it('refuses a key under 32 bytes, one byte repeated, or not bytes at all', () => {
     expect(() => recoveryHash('abcd-efgh', 'grouped', KEY.subarray(0, 31))).toThrow(RangeError);
-    expect(() => recoveryLookups('abcd-efgh', 'grouped', KEY.subarray(0, 16))).toThrow(RangeError);
     expect(() => recoveryHash('abcd-efgh', 'grouped', Buffer.alloc(32))).toThrow(RangeError);
     expect(() => recoveryHash('abcd-efgh', 'grouped', Buffer.alloc(64, 7))).toThrow(RangeError);
     // A JavaScript caller's text key of the right length.

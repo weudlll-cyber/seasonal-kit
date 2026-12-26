@@ -11,7 +11,7 @@ Small security version from the audits of 2026-12-25 (owner decisions of 2026-12
 
 ### Changed (breaking)
 
-- **`recoveryLookups` and `recoveryMatches` know only the keyed hash** (`@seasonal/kit/server`): the plain SHA-256 legacy hash is gone (K27 ends). `recoveryLookups(code, style, key)` returns `readonly [Buffer]` (the keyed hash alone, was a pair) and `recoveryMatches` compares only against it. A game that adopts looks up one hash instead of two (`code_hash = ANY($2)` still works with the one-element list, or `= $1` with `recoveryHash`), and recovery codes stored under the legacy hash stop working, as decided: those members sign in with their TOTP code or a new set of recovery codes.
+- **`recoveryLookups` is removed and `recoveryMatches` knows only the keyed hash** (`@seasonal/kit/server`): the plain SHA-256 legacy hash is gone (K27 ends). `recoveryHash(code, style, key)` is the one lookup value and `recoveryMatches` compares against it alone. A game that adopts changes its statement from `code_hash = ANY($2)` with `recoveryLookups` to `code_hash = $2` with `recoveryHash` (one value instead of a list of two), and recovery codes stored under the legacy hash stop working, as decided: those members sign in with their TOTP code or a new set of recovery codes.
 
 ### Fixed
 

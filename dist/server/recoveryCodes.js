@@ -18,8 +18,9 @@
  *                 losing the recovery key voids the codes stored with it. A leaked database
  *                 alone gives nothing to brute-force for the keyed codes (about 40 bits each).
  *                 Codes stored as plain SHA-256 no longer verify (owner decision of 2026-12-25,
- *                 which ends K27): `recoveryLookups` gives the keyed hash alone and
- *                 `recoveryMatches` compares only against it, in constant time. The game
+ *                 which ends K27): `recoveryHash` is the one value a code is looked up
+ *                 by (`code_hash = $2`) and `recoveryMatches` compares only against it, in
+ *                 constant time. The game
  *                 marks a code used in the same statement that finds it, and never stores or
  *                 logs a code itself. `looksLikeRecoveryCode` tells a recovery code from a
  *                 6-digit TOTP code.
@@ -68,15 +69,10 @@ function checkedKey(key) {
 export function recoveryHash(code, style, key) {
     return createHmac('sha256', checkedKey(key)).update(formOf(code, style)).digest();
 }
-// The one hash a typed code may be stored under, in a one-element list so the game's single
-// lookup stays `code_hash = ANY($2)`.
-export function recoveryLookups(code, style, key) {
-    return [recoveryHash(code, style, key)];
-}
 // Whether `stored` is this code's keyed hash, compared in constant time.
 export function recoveryMatches(code, style, stored, key) {
     // The key is checked first, so a bad key fails loudly whatever is stored.
-    const [keyed] = recoveryLookups(code, style, key);
+    const keyed = recoveryHash(code, style, key);
     // Bytes, not elements: a 32-element Uint16Array is 64 bytes and matches nothing.
     if (stored.byteLength !== 32)
         return false;

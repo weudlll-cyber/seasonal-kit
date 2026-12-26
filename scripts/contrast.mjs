@@ -13,7 +13,7 @@
  */
 import { tokenValue } from './css-tokens.mjs';
 
-export const AA = 4.5;
+const AA = 4.5;
 
 /** @typedef {[number, number, number, number]} Rgba channels 0-255, alpha 0-1 */
 
@@ -84,7 +84,7 @@ const PAIRS = [
 ];
 
 // Non-text contrast (WCAG 1.4.11): a focus ring against what is next to it.
-export const NON_TEXT = 3;
+const NON_TEXT = 3;
 
 // Points sampled between two adjacent stops: a blend can be darker or lighter than both of its
 // ends, so the stops alone do not cover the width (v0.10.0 security pass, finding 3).

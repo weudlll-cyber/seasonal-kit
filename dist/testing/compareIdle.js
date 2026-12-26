@@ -1,4 +1,5 @@
-// How long the network must have been still, and how long the wait may last (ms).
+// How long the network must have been still, and how long the wait may last (ms). QUIET_MS is a test
+// seam: compareIdle.test.ts measures the wait against it.
 export const QUIET_MS = 500;
 const IDLE_TIMEOUT_MS = 5000;
 export function watchNetwork(page) {

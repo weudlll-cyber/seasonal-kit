@@ -116,7 +116,6 @@ for (const look of LOOKS.flatMap((l) => [
     }
     // Counted last: a folded header's chip is read with the menu open.
     const parts = await partsOf(page, player, phone);
-    console.log(name, JSON.stringify(parts));
     for (const [part, count] of Object.entries(parts)) {
       expect.soft(count, part).toBeGreaterThanOrEqual(10);
     }

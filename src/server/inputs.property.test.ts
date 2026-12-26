@@ -19,12 +19,12 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
+import { mostly, RUNS } from '../../tests/fc.js';
 import { openRoundsPage, type OpenRoundInput } from './openRounds.js';
 import { safeNext } from './returnPath.js';
 import { parseSeasonFeed } from './seasonFeed.js';
 
 // A fixed seed, so CI runs the same cases every time; FC_SEED tries others.
-const RUNS = { numRuns: 400, seed: Number(process.env['FC_SEED'] ?? 20261125) };
 const BASE = '/games/bingo/';
 
 describe('safeNext', () => {
@@ -76,9 +76,6 @@ const day = fc.date({
   noInvalidDate: true,
 });
 const token = fc.constantFrom(...SEASONS).map((s) => s.toUpperCase());
-// Mostly right, so the accepting branch is reached; a few fields spoiled, so the refusing ones are.
-const mostly = <T>(good: fc.Arbitrary<T>, bad: fc.Arbitrary<unknown>): fc.Arbitrary<unknown> =>
-  fc.oneof({ weight: 6, arbitrary: good }, { weight: 1, arbitrary: bad });
 const iso = (d: Date): string => d.toISOString().replace(/\.\d{3}Z$/, 'Z');
 // Halving days oldest first, as the website lists them; sorted, so a good list stays good.
 const days = fc

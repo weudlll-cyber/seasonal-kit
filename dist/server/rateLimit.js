@@ -6,10 +6,10 @@
  *                 has `limit` tokens refilled evenly over `windowMs`; `take` answers whether a
  *                 request may pass and, if not, after how many milliseconds to retry. Lockout is
  *                 soft: a delay, never a lock. Keys idle for a whole window are forgotten every
- *                 1000 requests, and the map holds at most `maxKeys` (100 000). When it is full,
+ *                 1000 requests, and the map holds at most `maxKeys` (100 000); when it is full,
  *                 it is scanned for idle keys at most once a tenth of the window; between scans,
  *                 and while every held key is active, a new key is refused at once, without a
- *                 scan. A flood of fresh keys therefore neither grows the map, nor costs a scan
+ *                 scan (the bound is ./keyMap's, the failure brake's too). A flood of fresh keys therefore neither grows the map, nor costs a scan
  *                 per request, nor resets another key's bucket. The trade-off: someone who keeps
  *                 100 000 keys busy shuts out new ones. Games key by account and by IPv6 /64
  *                 (never a whole address), which makes that cost one address range per key. Keys
@@ -28,9 +28,7 @@
  *                 5c613c0 (feat/kit-adoption); the rules stay in the games.
  * Spec:           Seasonal Entertainment docs/GAME-INTEGRATION.md §2; the games' 03 §13
  */
-// How many keys a limiter holds at most by default; past it, idle keys go first, and a new key
-// is refused while every held key is still active (v0.8.0 pass, review 1, finding 5).
-const MAX_KEYS = 100_000;
+import { KeyMap, MAX_KEYS } from './keyMap.js';
 // The rule read once into a frozen copy of its own, or null when it is no valid rule: a whole
 // limit ≥ 1 over a whole window of 1 ms or more. A copy, because a rule the game changes in
 // place (or a getter) would otherwise skip this check (v0.11.0 pass, findings 9, 10 and 12).
@@ -69,33 +67,23 @@ export function ruleReader(source, error) {
 }
 export class RateLimiter {
     now;
-    maxKeys;
-    buckets = new Map();
-    takes = 0;
-    // When a full map was last scanned for idle keys: at most once a tenth of the window, so a
-    // flood of new keys against a full map costs nothing per request (v0.8.0 pass, review 2, finding
-    // 1).
-    fullPrunedAt = Number.NEGATIVE_INFINITY;
+    // The bound (the cap, the forgetting, the scans) is ./keyMap's, also the failure brake's.
+    buckets;
     // The rule for this request (ruleReader above).
     ruleNow;
     constructor(source, now = Date.now, maxKeys = MAX_KEYS) {
         this.now = now;
-        this.maxKeys = maxKeys;
         this.ruleNow = ruleReader(source, RULE_ERROR);
-        if (!Number.isSafeInteger(maxKeys) || maxKeys < 1)
-            throw new RangeError(RULE_ERROR);
+        // A bucket idle for a whole window is full again, so it is forgotten.
+        this.buckets = new KeyMap(maxKeys, (bucket, t, windowMs) => t - bucket.updatedAt >= windowMs ? undefined : bucket);
     }
     // The key's bucket, a new full one, or null when the map is full of active keys.
     bucketOf(key, t, rule) {
         const held = this.buckets.get(key);
         if (held !== undefined)
             return held;
-        if (this.buckets.size >= this.maxKeys && t - this.fullPrunedAt >= rule.windowMs / 10) {
-            this.fullPrunedAt = t;
-            this.prune(t, rule);
-        }
         // Full of active keys: refuse the newcomer, never reset another key's bucket.
-        return this.buckets.size >= this.maxKeys ? null : { tokens: rule.limit, updatedAt: t };
+        return this.buckets.hasRoom(t, rule.windowMs) ? { tokens: rule.limit, updatedAt: t } : null;
     }
     take(key) {
         const t = this.now();
@@ -104,8 +92,7 @@ export class RateLimiter {
         if (!Number.isFinite(t))
             return { allowed: false, retryAfterMs: rule.windowMs };
         // Every 1000 requests, forget keys idle for a whole window (their bucket is full again).
-        if ((this.takes += 1) % 1000 === 0)
-            this.prune(t, rule);
+        this.buckets.tick(t, rule.windowMs);
         const refillPerMs = rule.limit / rule.windowMs;
         const bucket = this.bucketOf(key, t, rule);
         if (bucket === null)
@@ -125,11 +112,5 @@ export class RateLimiter {
     // How many keys are held (tests watch the forgetting).
     get size() {
         return this.buckets.size;
-    }
-    prune(t, rule) {
-        for (const [key, bucket] of this.buckets) {
-            if (t - bucket.updatedAt >= rule.windowMs)
-                this.buckets.delete(key);
-        }
     }
 }

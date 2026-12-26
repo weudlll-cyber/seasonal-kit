@@ -14,6 +14,7 @@
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { placeOf } from './playPlace.js';
 import { BASE } from './probeBase.js';
 import { runProbe, type Probe } from './probe.js';
 import { COVER } from './probeCover.js';
@@ -224,6 +225,9 @@ describe('a row’s place in a name', () => {
     document.body.innerHTML = '<ul><li>a</li><li><b class="name">Ben</b></li></ul>';
     const name = document.querySelector('.name');
     expect(name && BASE.nameOf(name)).toBe('b.name "Ben" {row 2}');
+    // ./playPlace reads the same mark back (one spelling, `rowMark`), and `plainName` has none.
+    expect(name && placeOf(BASE.nameOf(name))).toBe('b.name  {row 2}');
+    expect(name && BASE.plainName(name)).toBe('b.name');
   });
 });
 

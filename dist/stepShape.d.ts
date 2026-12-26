@@ -24,4 +24,5 @@ export interface Step {
     readonly icon: string | null;
 }
 export declare const MAX_STEPS = 3;
+export declare const stepIconPath: (n: number | string) => string;
 export declare function isStepIcon(icon: unknown): icon is string;

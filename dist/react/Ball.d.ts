@@ -12,7 +12,8 @@
  *                 (apps/web/src/game/glossBall.css at 1acb90d).
  */
 import type { ReactElement } from 'react';
-export type BallTone = 'spring' | 'summer' | 'autumn' | 'winter' | 'accent';
+import type { Season } from './StartCard.js';
+export type BallTone = Season | 'accent';
 export type BallSize = 'large' | 'medium' | 'small';
 export type BallFace = 'disc' | 'tone';
 export interface BallProps {

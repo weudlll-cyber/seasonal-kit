@@ -12,6 +12,9 @@
  *                 key's count. A broken rule or bound fails at construction, and a fixed rule is
  *                 read once into a copy; a function is read at each check. `reserve` holds a slot
  *                 for an attempt under way, so parallel guesses cannot pass the limit.
+ *                 The brake's limits follow (moved from ./edges.test.ts, audit 08-13): a clock that
+ *                 is not finite, no more than `limit` times held, the prune every 1000 failures, a
+ *                 newcomer while there is room.
  * Depends on:     vitest
  * Source:         seasonal-cases apps/server/src/auth/failureBrake.ts at 073f9ad (D51), without
  *                 its sign-in rules and keys, which stay in the game; the bounding as
@@ -276,15 +279,15 @@ describe('the bound', () => {
     const { b, clock } = brake({ limit: 3, windowMs: 1_000 }, 2);
     b.failed('ann');
     b.failed('bob');
-    // Full of active keys: the first newcomer starts a scan, the next ones within 100 ms do not.
+    // Full of active keys: the newcomer at 999 starts a scan, which finds nothing idle.
+    clock.now = 999;
     expect(b.braked('cy')).toBe(true);
-    const scan = vi.spyOn(b as unknown as { forgetIdle: () => void }, 'forgetIdle');
-    clock.now = 50;
+    // At 1000 both keys have aged out, but the next scan is not due within 100 ms of the last ...
+    clock.now = 1_000;
     for (let i = 0; i < 20; i += 1) expect(b.braked(`z${String(i)}`)).toBe(true);
-    expect(scan).not.toHaveBeenCalled();
-    clock.now = 100;
-    expect(b.braked('z')).toBe(true);
-    expect(scan).toHaveBeenCalledTimes(1);
+    // ... and at 1099 it is: the room it makes takes the newcomer in.
+    clock.now = 1_099;
+    expect(b.braked('z')).toBe(false);
   });
 });
 
@@ -302,6 +305,10 @@ describe('a broken rule or bound', () => {
   it('refuses a bound that is not a whole number of keys', () => {
     expect(() => new FailureBrake(RULE, () => 0, 0)).toThrow(RangeError);
     expect(() => new FailureBrake(RULE, () => 0, 1.5)).toThrow(RangeError);
+    // It says the key cap is wrong, not the rule (audit 08-2).
+    expect(() => new FailureBrake(RULE, () => 0, 0)).toThrow(
+      /maxKeys, the key cap, is a whole number/,
+    );
   });
 
   it('reads the rule once into a copy of its own', () => {
@@ -311,5 +318,50 @@ describe('a broken rule or bound', () => {
     b.failed('ann');
     b.failed('ann');
     expect(b.braked('ann')).toBe(true);
+  });
+});
+
+describe('the failure brake at its limits', () => {
+  it('counts nothing on a clock that is not finite, and holds no more than `limit` times', () => {
+    const at = { now: 0 };
+    const brake = new FailureBrake({ limit: 2, windowMs: 100 }, () => at.now);
+    at.now = Number.NaN;
+    brake.failed('x');
+    expect(brake.size).toBe(0);
+    at.now = 0;
+    for (let i = 0; i < 6; i += 1) {
+      at.now = i;
+      brake.failed('a');
+    }
+    // Only the newest `limit` count: of the six failures, 4 and 5 are held, so at 104 the brake has
+    // lifted (all six held would still be braked), and at 103 it has not.
+    at.now = 103;
+    expect(brake.braked('a')).toBe(true);
+    at.now = 104;
+    expect(brake.braked('a')).toBe(false);
+  });
+
+  it('forgets idle keys on the 1000th failure only', () => {
+    const at = { now: 0 };
+    const brake = new FailureBrake({ limit: 3, windowMs: 100 }, () => at.now);
+    for (let i = 0; i < 998; i += 1) brake.failed(`k${String(i)}`);
+    at.now = 1_000;
+    brake.failed('k998');
+    expect(brake.size).toBe(999);
+    brake.failed('k999');
+    expect(brake.size).toBe(2);
+  });
+
+  it('takes a newcomer while there is room, and refuses it only when the map is full', () => {
+    const brake = new FailureBrake({ limit: 3, windowMs: 100 }, () => 0, 3);
+    brake.failed('a');
+    brake.failed('b');
+    brake.failed('c');
+    expect(brake.size).toBe(3);
+    expect(brake.braked('d')).toBe(true);
+    const roomy = new FailureBrake({ limit: 3, windowMs: 100 }, () => 0, 3);
+    roomy.failed('a');
+    roomy.failed('b');
+    expect(roomy.braked('c')).toBe(false);
   });
 });

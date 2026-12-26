@@ -13,7 +13,7 @@
  * Depends on:     ./figureDraw
  * Source:         new in the kit (owner decisions of 2026-12-07, K153).
  */
-import { el, INK, inked, lined, nums, outlinedLine, part, type Pivot } from './figureDraw.js';
+import { el, INK, inked, lined, nums, outlinedLine, part, SHOE, type Pivot } from './figureDraw.js';
 
 const path = (d: string, fill: string, width?: number): string =>
   el('path', { d, ...inked(fill, width) });
@@ -162,10 +162,10 @@ export function wheelchair(): string {
     'wheelchair',
     [60, 104],
     outlinedLine('M -24 2 L -24 -38 L -31 -38', frame, 2.4) +
-      rect([-27, -34, 5, 30], '#2d2a30', 1.5) +
+      rect([-27, -34, 5, 30], SHOE, 1.5) +
       rearWheel() +
       outlinedLine(nums`M 20 4 L 25 30 M 26 30 L ${CASTER[0]} ${CASTER[1]}`, frame, 2) +
-      rect([-25, 1, 49, 6], '#2d2a30', 2) +
+      rect([-25, 1, 49, 6], SHOE, 2) +
       rect([19, 30, 20, 3.5], frame, 1) +
       el('circle', { cx: CASTER[0], cy: CASTER[1], r: 5, ...inked('#3a3d45') }) +
       circle(CASTER[0], CASTER[1], 1.4, '#9aa0aa'),

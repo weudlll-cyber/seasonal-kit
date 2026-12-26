@@ -53,6 +53,16 @@ export interface FigureSvgOptions {
 const VIEW_BOX: Readonly<Record<FigureView, string>> = { full: '0 0 120 160', bust: '28 6 64 64' };
 const POSES: readonly string[] = ['default', 'cheer'];
 
+const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+
+// The view's width to height as a CSS `aspect-ratio` ("3 / 4"), from its view box, so the picture's
+// box and its drawing cannot drift apart.
+export function figureAspect(view: FigureView): string {
+  const [width = 1, height = 1] = VIEW_BOX[view].split(' ').slice(2).map(Number);
+  const common = gcd(width, height);
+  return `${String(width / common)} / ${String(height / common)}`;
+}
+
 // The arms' rest (hanging a little outward) and the raised arm with an item.
 const HANG = 10;
 const RAISED = -140;

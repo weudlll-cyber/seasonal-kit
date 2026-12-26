@@ -8,6 +8,9 @@
  *                 following redirects, for JSON; a failure (HTTP status, not JSON, invalid, too
  *                 large, a thrown fetch) keeps the last good answer and says why; staleness
  *                 counts from the last good answer.
+ *                 The fields at their edges follow (moved from ./feedEdges.test.ts, audit 08-13):
+ *                 each season, the shapes of an instant and a day, 64 halvings, the same day twice,
+ *                 an object where an array is wanted.
  * Depends on:     vitest
  * Spec:           Seasonal Entertainment docs/GAME-INTEGRATION.md §6; server/src/season/routes.js
  *                 and server/test/seasonFeed.test.js at d4230af
@@ -135,5 +138,82 @@ describe('the season feed reader when a read fails', () => {
       fetch: () => Promise.reject('x'),
     });
     expect((await reader.refresh()).lastError).toBe('failed');
+  });
+});
+
+const withIn = (patch: object) => ({ ...FEED, inSeason: { ...FEED.inSeason, ...patch } });
+const days = (n: number) =>
+  Array.from({ length: n }, (_, i) => ({
+    day: new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10),
+    token: 'WINTER',
+  }));
+
+describe('the season feed at the edges of its fields', () => {
+  it('takes each of the four seasons with its token', () => {
+    for (const season of ['spring', 'summer', 'autumn', 'winter']) {
+      const token = season.toUpperCase();
+      expect(parseSeasonFeed(withIn({ season, token }))?.inSeason).toMatchObject({ season, token });
+    }
+  });
+
+  it('refuses a season or token that is not exactly one of the four', () => {
+    for (const patch of [
+      { season: 'Autumn' },
+      { season: 'fall' },
+      { season: 3 },
+      { token: 'autumn' },
+      { token: 'FALL' },
+      { token: 3 },
+    ]) {
+      expect(parseSeasonFeed(withIn(patch))).toBeNull();
+    }
+  });
+
+  it('takes an instant with or without milliseconds, and nothing that only looks like one', () => {
+    for (const since of [
+      '2026-03-05T22:32:17Z',
+      '2026-03-05T22:32:17.000Z',
+      '2026-03-05T22:32:17.250Z',
+    ]) {
+      expect(parseSeasonFeed(withIn({ since }))).not.toBeNull();
+    }
+    for (const since of [
+      '2026-02-30T00:00:00Z',
+      '2026-03-05T22:32:17.5Z',
+      'x2026-03-05T22:32:17Z',
+      '2026-03-05T22:32:17Zx',
+      '2026-03-05',
+      20260305,
+      null,
+    ]) {
+      expect(parseSeasonFeed(withIn({ since }))).toBeNull();
+    }
+  });
+});
+
+describe('the season feed, days and lists', () => {
+  it('takes a real day, and nothing that only looks like one', () => {
+    const feed = (day: unknown) => ({ ...FEED, halvingDays: [{ day, token: 'AUTUMN' }] });
+    expect(parseSeasonFeed(feed('2026-12-04'))).not.toBeNull();
+    for (const day of ['2026-02-30', '2026-13-01', 'x2026-12-04', '2026-12-04x', 20261204, null]) {
+      expect(parseSeasonFeed(feed(day))).toBeNull();
+    }
+  });
+
+  it('takes 64 halvings and refuses 65; the same day twice, never an earlier one', () => {
+    expect(parseSeasonFeed({ ...FEED, halvingDays: days(64) })?.halvingDays).toHaveLength(64);
+    expect(parseSeasonFeed({ ...FEED, halvingDays: days(65) })).toBeNull();
+    const twice = [days(1)[0], days(1)[0]];
+    expect(parseSeasonFeed({ ...FEED, halvingDays: twice })?.halvingDays).toHaveLength(2);
+    expect(parseSeasonFeed({ ...FEED, halvingDays: days(2).reverse() })).toBeNull();
+  });
+
+  it('refuses an array, null or a string where an object is wanted', () => {
+    for (const bad of [[], null, 'x', 5]) {
+      expect(parseSeasonFeed({ ...FEED, inSeason: bad })).toBeNull();
+      expect(parseSeasonFeed({ ...FEED, halvingDays: [bad] })).toBeNull();
+      expect(parseSeasonFeed(bad)).toBeNull();
+    }
+    expect(parseSeasonFeed({ ...FEED, halvingDays: {} })).toBeNull();
   });
 });

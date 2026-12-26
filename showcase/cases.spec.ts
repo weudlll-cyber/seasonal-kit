@@ -227,6 +227,13 @@ function organiser(page: Page) {
     .getByTestId('game-bar')
     .evaluate((bar) => {
       const box = bar.getBoundingClientRect();
+      const lengthOf = (token: string): number => {
+        const probe = bar.appendChild(document.createElement('span'));
+        probe.style.cssText = `position:absolute;width:var(${token})`;
+        const width = probe.getBoundingClientRect().width;
+        probe.remove();
+        return width;
+      };
       const facts = [...bar.querySelectorAll<HTMLElement>('.sk-bar-fact')].map((f) => {
         const style = getComputedStyle(f);
         // The widest word, laid out in the fact's own font.
@@ -256,6 +263,7 @@ function organiser(page: Page) {
         right: box.right,
         pad: parseFloat(getComputedStyle(bar).paddingLeft),
         rootPx: parseFloat(getComputedStyle(document.documentElement).fontSize),
+        gutter: lengthOf('--sk-gutter'), // as the page computes it, not as its CSS is written here
         facts,
         rows: new Set(buttons.map((b) => Math.round(b.top))).size,
         lastRight: Math.max(...buttons.map((b) => b.right)),
@@ -283,13 +291,9 @@ for (const theme of THEMES) {
         expect(seen.lastRight, 'the last button ends inside the bar').toBeLessThanOrEqual(
           seen.right,
         );
-        // The screen's gutter, giving way only where six buttons would not fit beside it (v0.65.1).
-        const gutter = Math.min(
-          Math.max(seen.rootPx, seen.rootPx / 2 + width * 0.02),
-          seen.rootPx * 2,
-        );
+        // The gutter gives way only where six buttons (18 rem, css/bar.css) would not fit beside it.
         const room = (width - 18 * seen.rootPx) / 2;
-        expect(seen.pad).toBeCloseTo(Math.max(seen.rootPx / 4, Math.min(room, gutter)), 0);
+        expect(seen.pad).toBeCloseTo(Math.max(seen.rootPx / 4, Math.min(room, seen.gutter)), 0);
       });
     }
   }

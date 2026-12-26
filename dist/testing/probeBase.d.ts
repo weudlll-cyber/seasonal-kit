@@ -2,7 +2,8 @@
  * @file   src/testing/probeBase.ts
  * @brief  The probe's shared in-page helpers: names, controls, boxes, what is clipped and seen.
  *
- * Responsibility: `nameOf` names an element for a report; `meet` is two boxes' common part;
+ * Responsibility: `nameOf` names an element for a report (`plainName` without its text and place,
+ *                 `rowMark` the place's one spelling); `meet` is two boxes' common part;
  *                 `clipsOf` what the ancestors let be seen (the scrolling boxes, and the hard
  *                 clips: hidden or clip); `unit` the page zoom, window px per page px (since v0.58.0); `shown` whether a reader sees it
  *                 (visible, and no 1 px box for screen readers only); `textBoxes` the boxes of an element's own text;
@@ -26,6 +27,8 @@ export interface Rect {
     right: number;
 }
 export type Steps<T> = Generator<undefined, T>;
+declare function rowMark(place: number): string;
+declare function plainName(el: Element): string;
 declare function nameOf(el: Element): string;
 declare function meet(a: Rect, b: Rect): Rect;
 declare function paddingBox(el: Element): Rect;
@@ -48,6 +51,8 @@ export declare function notVisible(): string;
 declare function marked(el: Element, finding: string): string;
 declare function drawnBox(el: Element): Rect | null;
 export declare const BASE: {
+    rowMark: typeof rowMark;
+    plainName: typeof plainName;
     nameOf: typeof nameOf;
     meet: typeof meet;
     crosses: typeof crosses;

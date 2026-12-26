@@ -19,10 +19,15 @@ function resolved(asks) {
         box.remove();
     return sizes;
 }
+// The four size tokens, smallest first, as custom-property names; the one list `hasTokens` and
+// `inParents` both read (in the page, with the others of `TEXT`).
+function tokenNames() {
+    return ['small', 'body', 'lead', 'title'].map((name) => `--sk-font-size-${name}`);
+}
 // True where the page sets all four tokens inside `parent`.
 function hasTokens(parent) {
     const style = getComputedStyle(parent);
-    return ['small', 'body', 'lead', 'title'].every((name) => style.getPropertyValue(`--sk-font-size-${name}`).trim() !== '');
+    return tokenNames().every((name) => style.getPropertyValue(name).trim() !== '');
 }
 // What decides how a `var()` size resolves inside an element: the variables' own text, the font and
 // the page zoom there. Empty where one is in container units, which depend on the box itself.
@@ -64,7 +69,7 @@ function* resolvedAlike(b, els, names, sizes) {
 // judged there, since v0.58.0), and the kit bars' scale there, `--sk-bar-scale` (1 where nothing sets
 // it), so a header that took a scale of its own is read as it is.
 function* inParents(b, parents) {
-    const names = ['small', 'body', 'lead', 'title'].map((name) => `--sk-font-size-${name}`);
+    const names = tokenNames();
     const sizes = [...names.map((name) => `var(${name})`), 'calc(var(--sk-bar-scale, 1) * 1000px)'];
     const px = yield* resolvedAlike(b, parents, [...names, '--sk-bar-scale'], sizes);
     return new Map(parents.map((parent) => {
@@ -163,6 +168,7 @@ function* offScaleText(b, meant = []) {
 // The rule as one object, in the order the page defines its parts.
 export const TEXT = {
     kitSizes,
+    tokenNames,
     resolved,
     hasTokens,
     sizeKey,

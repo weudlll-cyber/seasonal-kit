@@ -5,7 +5,7 @@
  *
  * Responsibility: name everything a game's browser code may import from the package root: the
  *                 theme, the website sign-in, the chat embed and its arrivals, the call-view slot
- *                 with its messages, `clockText`, the `FrameLink` type and the
+ *                 with its messages, `isLocalPath` (since this version), `clockText`, the `FrameLink` type and the
  *                 player figure (K153): its catalogue for pickers, its code and parser, the seeded
  *                 random figure and its SVG, pure so the website's server uses them too.
  *                 The CSS files and the early theme script are their own exports; the Vite
@@ -16,6 +16,7 @@
 export { applyTheme, onShownThemeChange, onSystemThemeChange, resolveTheme, shownTheme, storedTheme, storeTheme, systemTheme, } from './theme.js';
 export { ApiError, basePathOf, createApiClient, } from './apiClient.js';
 export { clockOffset } from './serverClock.js';
+export { isLocalPath } from './localPath.js';
 export { signInAgain, signInAgainAfter, websiteLoginHref, websiteSignInHref, } from './websiteSignIn.js';
 export { chatEmbedUrl, connectChat, } from './chatEmbed.js';
 export { chatBarText, createChatArrivals, } from './chatArrivals.js';

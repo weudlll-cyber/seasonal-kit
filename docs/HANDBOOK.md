@@ -615,7 +615,7 @@ The games also allow squash and rebase merges (the kit allows merge commits only
 | A sign-in's failures are braked with `FailureBrake`, in every game of the kit: the route asks `braked(key)` before the password check and calls `failed(key)` on a wrong one, so only failures count (K46). It replaces `RateLimiter` for sign-in only; `RateLimiter` stays for the other routes. The website keeps its own brake (K49).                                                                                                | `src/server/failureBrake.test.ts`; the game's sign-in tests                                                                                                           |
 | The website sends HSTS for every route of the host, the game's routes included. A game leaves HSTS to the website in a website install and sets no `add_header` of its own in an nginx route file, or the server's HSTS is lost in that location (website `docs/DEPLOYMENT.md`, "HSTS for the whole host", master `046ec70`).                                                                                                           | the website's `deploy/test/games.test.sh` (real nginx and Caddy with a game's route file) and `server/test/securityHeaders.test.js`; the game's route file in review  |
 | A server never fetches a URL it was handed without its guarded fetch: https only, public addresses only, no redirects, a timeout and a size limit. The kit's `guardedFetch` is that fetch (K62); the season feed reader takes it, or the game's own.                                                                                                                                                                                    | `src/server/guardedFetch.test.ts`, `guardedAddress.test.ts`; the game's fetch tests                                                                                   |
-| Two-factor sign-in with TOTP and recovery codes stored as HMAC-SHA-256 with the server's key (K20); legacy SHA-256 codes keep working (K27).                                                                                                                                                                                                                                                                                            | `src/server/totp.test.ts`, `recoveryCodes.test.ts`                                                                                                                    |
+| Two-factor sign-in with TOTP and recovery codes stored as HMAC-SHA-256 with the server's key (K20); plain SHA-256 codes no longer verify (owner decision of 2026-12-25).                                                                                                                                                                                                                                                                | `src/server/totp.test.ts`, `recoveryCodes.test.ts`                                                                                                                    |
 | A return path stays on the site (`safeNext`); the chat frame is sandboxed (K17) and sends `strict-origin`; a frame from another origin is for local development on a loopback host only (`OriginChatFrame`).                                                                                                                                                                                                                            | `src/server/guards.test.ts`, `src/react/dock.test.tsx`, `casesRequests.test.tsx`                                                                                      |
 | A Content Security Policy and framing headers on every page (`frame-ancestors`: the website only). The kit's `securityHeaderSet` is that policy as data (K63); a game hands it to `securityHeadersHook` and sets no HSTS of its own.                                                                                                                                                                                                    | each game's security pass ([security-pass.md](security-pass.md) is the kit's)                                                                                         |
 | Dependencies are scanned and pinned exactly; actions are pinned to a full SHA, every job has a time limit and the least permissions; Renovate updates them in reviewed PRs, never automerged.                                                                                                                                                                                                                                           | CI `osv-scanner`, `analyze` (CodeQL); `sha_pinning_required` (K24); `tests/renovate.test.ts`, `tests/workflows.test.ts`                                               |
@@ -722,7 +722,29 @@ running Vite keeps serving the old pre-bundled kit.
 - **Failure brake:** `FailureBrake` for the failed tries of a sign-in, in every game (K46); a
   route that can be tried in parallel takes `reserve(key)` and ends the attempt (K92); the rules
   and keys stay in the game.
+- **Local paths:** `isLocalPath(path)` from the package root for every redirect target or link a
+  game builds from text it was handed (a `next` parameter, a return path): true only for printable
+  ASCII with one leading slash, no `//` and no backslash, so `/\t/evil.example` and `//evil.example`
+  are refused. The kit's `safeNext` and the frame and sign-in builders use it already. The website
+  keeps its own copy until it adopts (audit 03-1 and 14-1).
 - **Rate limiter:** `RateLimiter` with the game's own rules, for the routes other than sign-in.
+- **Addresses a game stores or counts** (owner decision of 2026-12-25): `storedAddress(ip)` is what a
+  game may store of a visitor's address (an IPv4 address as its /24, `203.0.113.0/24`; an IPv6 address
+  as its /48, `2001:db8:1::/48`) and `rateLimitKey(ip)` is what a limit counts by (an IPv4 address as
+  itself, an IPv6 address by its /64, `2001:db8:1:2::/64`). An IPv4 address written as IPv6
+  (`::ffff:a.b.c.d`) is the IPv4 address in both; a zone id (`%eth0`) is ignored. Text that is no
+  address gives `null`: the caller then **stores nothing** (and a limit counts the request under one
+  shared key of its own, never skips it). Pass the TCP peer or the address the game's proxy rule
+  trusts, never a forwarding header's text unchecked. Replaces: Cases' `apps/server/src/addressKey.ts`
+  (`addressKey`); Mini Games' `apps/server/src/http/routes/auth.ts` (the limits keyed by
+  `request.ip`: guest, register), `websiteSignIn.ts`, `handoff.ts`, `password.ts`, `accountExport.ts`
+  and `auth/sessionPlugin.ts` (keys) and `admin/pgAuditLog.ts` with `adminGuard.ts` and
+  `twoFactor.ts` (`actor.ip`, stored in full today: store `storedAddress` instead); Bingo's
+  `http/routes/auth.ts`, `passwordReset.ts` and `auth/sessionPlugin.ts` (limits keyed by
+  `request.ip`; its audit log stores no address); the website's `server/src/accounts/loginRoutes.js`
+  (`keyGenerator`) and `server/src/chat/socket.js` (the client address chain). Found by a code search
+  on GitHub of 2026-12-26, which may miss a place: each project greps `request.ip` and
+  `remoteAddress` when it adopts.
 - **Website stand-in:** `startWebsiteStandIn` of the testing entry for the browser tests of sign-in,
   chat and call in website mode (K74); no game writes its own half of the website's contract. The
   command `sk-preview` puts it before a game's dev server for the owner's look (K124); the real
@@ -754,7 +776,8 @@ running Vite keeps serving the old pre-bundled kit.
 - **Season feed:** `seasonFeedReader` with `guardedFetch({ allowedHosts })` or the game's own (K62).
 - **API calls** (K70): `createApiClient` with `ApiError` as the one error shape, and `useApiGet` for a
   screen's answer; the game keeps its rule for a lost session and its error sentences. A request
-  that needs a second sending (a two-factor step-up) uses its `retry` (K100), no wrapper.
+  that needs a second sending (a two-factor step-up) uses its `retry` (K100), no wrapper. A call ends after
+  10 s without an answer as `NO_ANSWER` (`timeoutMs` on the client or one call: a long upload sets its own).
 - **Countdowns** (K69): `useCountdown` (or `StartCard`'s `opensAt`) with the offset `clockOffset`
   measures; never the page's clock alone.
 - **Season icons** (K83): `SeasonIcon` with `seasons.css`, or the files by their package paths; the
@@ -790,7 +813,8 @@ running Vite keeps serving the old pre-bundled kit.
 - **Health routes:** `/healthz` and `/readyz` (`HEALTH_PATHS`), the readiness answer from `readiness`
   (K64); the game limits the routes per address and owns the probe.
 - **Guarded fetch:** `guardedFetch` and `isPublicAddress` for every call a server makes to an address
-  it was handed (K62).
+  it was handed (K62). A request body is text or bytes (a `Buffer` as web-push
+  sends it); another kind is refused, never dropped.
 
 ## The frameless look (since v0.55.0, K146 to K149)
 

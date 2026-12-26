@@ -204,10 +204,10 @@ Each step pins the newest tag; a step never mixes two tags.
 - **The peer:** `websiteSignInCheck` takes the TCP peer, `req.socket.remoteAddress`. Never pass
   Fastify's `req.ip`: with `trustProxy` it comes from a forwarding header anyone can send. The
   same holds for Bingo.
-- **Two-factor:** stored recovery-code hashes keep working with `'grouped'`. New codes are
-  stored as HMAC-SHA-256 with the game's recovery key (K20); the lookup asks for both hashes
-  (`code_hash = ANY($2)` with `recoveryLookups`). Run `adminTwoFactor.integration.test.ts`, once
-  with a code stored before the change.
+- **Two-factor:** codes are stored as HMAC-SHA-256 with the game's recovery key (K20); the
+  lookup is for the one keyed hash, `recoveryHash` (`code_hash = $2`). Codes stored as
+  plain SHA-256 stop working since the owner decision of 2026-12-25 (it ends K27). Run
+  `adminTwoFactor.integration.test.ts`.
 - **The header:** the chip's "Signed in as" is shown only above 1440 px, as Bingo does. The
   header folds whenever its items do not fit on one row (measured since v0.11.0; before it,
   below 960 px), so a short bar may stay in one row on a tablet. Run the shell's tests and the
@@ -1380,3 +1380,4 @@ in v0.10.0, before any game adopts the kit (K29); every game takes them with the
   codes.
   Decided on 2026-11-22: legacy SHA-256 recovery codes stay valid with no end date, and no game
   sets a deadline for them (K27). A member's legacy codes keep working until each is used.
+  Ended on 2026-12-25: the kit no longer verifies plain SHA-256 codes.

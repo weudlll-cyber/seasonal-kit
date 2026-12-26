@@ -7,6 +7,23 @@ applies it.
 
 ## [Unreleased]
 
+Small security version from the audits of 2026-12-25 (owner decisions of 2026-12-25). Version number left for the merge.
+
+### Changed (breaking)
+
+- **`recoveryLookups` is removed and `recoveryMatches` knows only the keyed hash** (`@seasonal/kit/server`): the plain SHA-256 legacy hash is gone (K27 ends). `recoveryHash(code, style, key)` is the one lookup value and `recoveryMatches` compares against it alone. A game that adopts changes its statement from `code_hash = ANY($2)` with `recoveryLookups` to `code_hash = $2` with `recoveryHash` (one value instead of a list of two), and recovery codes stored under the legacy hash stop working, as decided: those members sign in with their TOTP code or a new set of recovery codes.
+
+### Fixed
+
+- **`guardedFetch` sends a binary body** (website audit 24-1): a body that was no string was dropped, so web-push's encrypted `Buffer` never arrived and the request hung until its timeout. A `Uint8Array` (a `Buffer` is one) is sent whole, text still works, and any other kind of body (`URLSearchParams`, `Blob`, a stream) is refused with a `FetchRefused` instead of being dropped.
+
+- **`createApiClient` has a timeout** (BACKLOG 261): every call carries an `AbortSignal` of 10 000 ms by default, `timeoutMs` on the client (or on one call) overrides it, and a call that gets no answer in time, the body included, fails as `ApiError` with status 0 and code `NO_ANSWER`, like any call without an answer. A game that had its own timer can drop it; a long upload sets a longer `timeoutMs`.
+
+### Added
+
+- **`isLocalPath`** (package root, `@seasonal/kit`): whether a path stays on this site (printable ASCII, one leading slash, no `//`, no backslash, no tab or newline the URL parser would drop). It was the kit's internal check behind every redirect and frame address; games and the website use it for their own redirects (website audit 03-1 and 14-1; the website keeps its own copy until it adopts).
+- **`storedAddress` and `rateLimitKey`** (`@seasonal/kit/server`): what a game may store of a visitor's address (IPv4 as its /24, IPv6 as its /48) and what a rate limit counts by (IPv4 as itself, IPv6 by its /64); an IPv4-mapped IPv6 address is the IPv4 address, a zone id is ignored, text that is no address gives `null` and the caller stores nothing. Replaces the games' own copies (HANDBOOK "Addresses a game stores or counts"). `isPublicAddress` reads the mapped form through the same code.
+
 ## [0.67.6] - 2026-12-24
 
 Owner decision of 2026-12-24 (K247, K248, K249). No new kit part (K210); games change nothing.

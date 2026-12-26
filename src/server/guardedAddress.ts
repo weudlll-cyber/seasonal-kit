@@ -9,7 +9,7 @@
  *                 documentation, 6to4 and NAT64 ranges, and an IPv4-mapped IPv6 address (in the
  *                 dotted or the hex form the URL parser produces) is judged as its IPv4 address.
  *                 Text that is no address, or carries a zone id, is not public. It never throws.
- * Depends on:     node:net
+ * Depends on:     node:net, ./addressForm.ts (`mappedV4`, the IPv4 address inside a mapped one)
  * Source:         seasonal-mini-games apps/server/src/seasons/safeFetch.ts (`isPublicAddress`
  *                 and its ranges) at 9e3c6f3. Added: the hex form of an IPv4-mapped address
  *                 (`new URL('https://[::ffff:127.0.0.1]').hostname` is `[::ffff:7f00:1]`, which
@@ -18,6 +18,8 @@
  * Spec:           docs/concepts/shared-server-parts.md §2
  */
 import { BlockList, isIP } from 'node:net';
+
+import { mappedV4 } from './addressForm.js';
 
 const blocked = new BlockList();
 for (const [net, prefix] of [
@@ -49,22 +51,6 @@ for (const [net, prefix] of [
   ['ff00::', 8], // multicast
 ] as const) {
   blocked.addSubnet(net, prefix, 'ipv6');
-}
-
-// The IPv4 address inside an IPv4-mapped IPv6 one, or null. The address is first written the
-// way the URL parser writes it (compressed, lower case), so every spelling is one form.
-function mappedV4(address: string): string | null {
-  let canonical: string;
-  try {
-    canonical = new URL(`http://[${address}]`).hostname.slice(1, -1);
-  } catch {
-    return null;
-  }
-  const hex = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(canonical);
-  if (hex?.[1] === undefined || hex[2] === undefined) return null;
-  const high = Number.parseInt(hex[1], 16);
-  const low = Number.parseInt(hex[2], 16);
-  return `${String(high >> 8)}.${String(high & 255)}.${String(low >> 8)}.${String(low & 255)}`;
 }
 
 export function isPublicAddress(address: string): boolean {

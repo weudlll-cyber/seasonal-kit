@@ -61,7 +61,8 @@ Only the latest tag receives security fixes.
   - A TOTP step works once, and all candidates are compared in constant time. Recovery codes
     come from the system's random source and are kept only as HMAC-SHA-256 hashes with the
     game's recovery key (since v0.9.0, K20), so a leaked table cannot be searched without the
-    key. A legacy SHA-256 hash still verifies; both are compared in constant time.
+    key. A plain SHA-256 hash no longer verifies (owner decision of 2026-12-25); the keyed hash is
+    compared in constant time.
   - The username header is decoded as the website encodes it (K22); bytes that are not UTF-8
     give no identity, and so does a name with a control, line-separator or bidi character.
   - The kit stores nothing: secrets, sessions and accounts stay in each game's database.

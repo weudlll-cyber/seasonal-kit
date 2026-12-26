@@ -15,7 +15,8 @@
  *                 `view` (K160): `strip` while the chat is the docked strip or the phone's closed
  *                 bar, `open` while the full chat window or the phone's sheet is open, so the website
  *                 shows its pin bar only in `open`; sent on connect, on every change and again on every
- *                 `ready`, once a game gives it (it gives none outside a dock). Nothing the page sends
+ *                 `ready`, once a game gives it (it gives none outside a dock, and no `visible` either: a link there carries the theme
+ *                 only: owner decision of 2026-12-26). Nothing the page sends
  *                 is secret: only flags and a theme name.
  * Source:         seasonal-mini-games apps/web/src/chat/useHostChatFrame.ts and ChatPanel.tsx
  *                 (`withTheme`) at 91b23bc, without React; seasonal-bingo-royale
@@ -57,8 +58,7 @@ function encodeChat(message) {
     }
 }
 export function connectChat(options) {
-    let visible = options.visible;
-    let view = options.view;
+    let { visible, view } = options;
     const link = linkFrame({
         frame: options.frame,
         origin: options.origin ?? window.location.origin,
@@ -68,7 +68,8 @@ export function connectChat(options) {
         encode: encodeChat,
         onMessage(message) {
             if (message.type === 'ready') {
-                link.post({ type: 'visible', visible });
+                if (visible !== undefined)
+                    link.post({ type: 'visible', visible });
                 if (view !== undefined)
                     link.post({ type: 'view', view });
             }
@@ -82,7 +83,8 @@ export function connectChat(options) {
             view = message.view;
         link.post(message);
     };
-    post({ type: 'visible', visible });
+    if (visible !== undefined)
+        post({ type: 'visible', visible });
     if (view !== undefined)
         post({ type: 'view', view });
     return { post, close: link.close };

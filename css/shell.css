@@ -92,16 +92,6 @@
   min-width: var(--sk-hit-target);
 }
 
-:where(html[data-sk-view='phone']) .sk-game-bar .sk-back-words,
-:where(html[data-sk-view='phone']) .sk-back-link-bar .sk-back-words {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .sk-theme-toggle {
   display: inline-grid;
   place-items: center;
@@ -121,9 +111,20 @@
   background: var(--sk-color-active-bg);
 }
 
-/* Read out, not shown ("3 unread"): the dock's and the game bar's words (./dock.css,
-   ./bar.css). */
-.sk-visually-hidden {
+/* Read out, not shown ("3 unread"): the dock's and the game bar's words (./dock.css, ./bar.css) by
+   the class, and by their own condition the parts that give way: the back link's words and the
+   bar's labels on a phone or in a compact bar (./bar.css), the header chip's "Signed in as" below
+   1600 px (./header-account.css) and the step badges that give way before the bar folds
+   (./steps.css). One rule: a part hidden this way is still read out. */
+.sk-visually-hidden,
+:where(html[data-sk-view='phone']) .sk-game-bar .sk-back-words,
+:where(html[data-sk-view='phone']) .sk-back-link-bar .sk-back-words,
+:where(html[data-sk-view='phone']) .sk-bar-desktop,
+:where(html[data-sk-view='phone']) .sk-bar-label,
+.sk-game-bar[data-sk-compact] .sk-bar-label,
+:where(html:not([data-sk-signed-in-as])) .sk-header-chip-prefix,
+.sk-header[data-sk-steps='one'] .sk-header-step:not(:first-child),
+.sk-header[data-sk-steps='none'] .sk-header-step {
   position: absolute;
   width: 1px;
   height: 1px;

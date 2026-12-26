@@ -76,10 +76,11 @@ const BACKGROUNDS = [
   '--sk-color-surface-2',
   '--sk-color-card',
 ];
-// Text token → the backgrounds it is read on.
-const PAIRS = [
+// The text tokens read on every background of BACKGROUNDS and on the header (backgroundsOf).
+const TEXTS = ['--sk-color-text', '--sk-color-text-muted'];
+// The text tokens that are read on one colour only: on a season, and on the solid.
+const OWN_PAIRS = [
   ...SEASONS.map((s) => ['--sk-color-on-season', s]),
-  ...['--sk-color-text', '--sk-color-text-muted'].flatMap((t) => BACKGROUNDS.map((b) => [t, b])),
   ['--sk-color-on-solid', '--sk-color-solid'],
 ];
 
@@ -151,6 +152,17 @@ export function sidebarColours(tokens, theme) {
 }
 
 /**
+ * The colour a token names in `theme`; a missing token throws, so it cannot pass unchecked.
+ * @param {import('./css-tokens.mjs').Tokens} tokens
+ * @param {'light' | 'dark'} theme
+ * @param {string} name
+ * @returns {Rgba}
+ */
+function colourOf(tokens, theme, name) {
+  return parseColour(tokenValue(tokens, theme, name) ?? `missing ${name}`);
+}
+
+/**
  * The opaque backgrounds a colour is checked on in `theme`, by name: the page, surfaces and
  * card (laid over the page), and the colours across the header's background.
  * @param {import('./css-tokens.mjs').Tokens} tokens
@@ -159,11 +171,11 @@ export function sidebarColours(tokens, theme) {
  * @returns {[string, Rgba][]}
  */
 function backgroundsOf(tokens, theme, names) {
-  /** @type {(name: string) => Rgba} */
-  const colour = (name) => parseColour(tokenValue(tokens, theme, name) ?? `missing ${name}`);
-  const page = colour('--sk-color-background');
+  const page = colourOf(tokens, theme, '--sk-color-background');
   return [
-    ...names.map((name) => /** @type {[string, Rgba]} */ ([name, over(colour(name), page)])),
+    ...names.map(
+      (name) => /** @type {[string, Rgba]} */ ([name, over(colourOf(tokens, theme, name), page)]),
+    ),
     ...sidebarColours(tokens, theme).map(
       (stop, i) =>
         /** @type {[string, Rgba]} */ ([`--sk-sidebar-background point ${String(i + 1)}`, stop]),
@@ -178,26 +190,26 @@ function backgroundsOf(tokens, theme, names) {
  * @returns {{ theme: string, text: string, background: string, ratio: number }[]}
  */
 export function contrastFailures(tokens) {
-  /** @type {(theme: 'light' | 'dark', name: string) => Rgba} */
-  const colour = (theme, name) => parseColour(tokenValue(tokens, theme, name) ?? `missing ${name}`);
   return /** @type {const} */ (['light', 'dark']).flatMap((theme) => {
-    const page = colour(theme, '--sk-color-background');
-    const pairs = PAIRS.map(([text = '', background = '']) => ({
+    const colour = (/** @type {string} */ name) => colourOf(tokens, theme, name);
+    const page = colour('--sk-color-background');
+    const own = OWN_PAIRS.map(([text = '', background = '']) => ({
       theme,
       text,
       background,
       // A translucent background (the card) is seen over the page's base colour.
-      ratio: contrast(colour(theme, text), over(colour(theme, background), page)),
+      ratio: contrast(colour(text), over(colour(background), page)),
     }));
-    const header = ['--sk-color-text', '--sk-color-text-muted'].flatMap((text) =>
-      sidebarColours(tokens, theme).map((stop, i) => ({
+    // Page, surfaces, card and every point of the header's background (backgroundsOf).
+    const read = TEXTS.flatMap((text) =>
+      backgroundsOf(tokens, theme, BACKGROUNDS).map(([background, rgba]) => ({
         theme,
         text,
-        background: `--sk-sidebar-background point ${String(i + 1)}`,
-        ratio: contrast(colour(theme, text), stop),
+        background,
+        ratio: contrast(colour(text), rgba),
       })),
     );
-    return [...pairs, ...header].filter((p) => p.ratio < AA);
+    return [...own, ...read].filter((p) => p.ratio < AA);
   });
 }
 

@@ -33,23 +33,28 @@ export function chatEmbedUrl(room, theme, path = EMBED_PATH) {
     return `${path}?${new URLSearchParams({ room, theme }).toString()}`;
 }
 const isRoom = (value) => value === null || typeof value === 'string';
+// One reader per message type, each checking only its own fields (as ./callView does).
+const READERS = {
+    ready: ({ room, signedIn }) => isRoom(room) && isFlag(signedIn) ? { type: 'ready', room, signedIn } : null,
+    unread: ({ room, count }) => isRoom(room) && isCount(count) ? { type: 'unread', room, count } : null,
+    resize: ({ height }) => (isSize(height) ? { type: 'resize', height } : null),
+};
 export function parseChat(data) {
-    const { type, room, signedIn, count, height } = data;
-    if (type === 'ready' && isRoom(room) && isFlag(signedIn))
-        return { type, room, signedIn };
-    if (type === 'unread' && isRoom(room) && isCount(count))
-        return { type, room, count };
-    if (type === 'resize' && isSize(height))
-        return { type, height };
-    return null;
+    const type = data.type;
+    if (typeof type !== 'string' || !Object.hasOwn(READERS, type))
+        return null;
+    return READERS[type]?.(data) ?? null;
 }
 // Only the fields EMBED.md names for each message.
 function encodeChat(message) {
-    if (message.type === 'visible')
-        return { type: 'visible', visible: message.visible };
-    if (message.type === 'view')
-        return { type: 'view', view: message.view };
-    return { type: 'theme', theme: message.theme };
+    switch (message.type) {
+        case 'visible':
+            return { type: 'visible', visible: message.visible };
+        case 'view':
+            return { type: 'view', view: message.view };
+        case 'theme':
+            return { type: 'theme', theme: message.theme };
+    }
 }
 export function connectChat(options) {
     let visible = options.visible;

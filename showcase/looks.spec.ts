@@ -21,7 +21,7 @@
 import type { Page } from '@playwright/test';
 
 import { expect, test } from './csp.js';
-import { settled } from './screens.js';
+import { report, settled } from './screens.js';
 
 const SIZES = [
   [1280, 720],
@@ -227,8 +227,9 @@ for (const width of [390, 360, 320]) {
       expect(back.high).toBeGreaterThanOrEqual(44);
       // And it takes nothing from the brand's target under it.
       expect((await targetHeight(page, '.sk-header-brand')).high).toBeGreaterThanOrEqual(44);
-      process.stdout.write(
-        `MEASURE ${at}: target ${String(back.high)}, row ${back.row.toFixed(1)}, line ${back.line.toFixed(1)}\n`,
+      report(
+        `${at}:`,
+        `target ${String(back.high)}, row ${back.row.toFixed(1)}, line ${back.line.toFixed(1)}`,
       );
     });
   }
@@ -249,11 +250,10 @@ for (const width of [1280, 1366, 1536, 1920]) {
       await expect(page.getByTestId('signed-in-as')).toHaveAccessibleName(/^Signed in as /);
       // The finding: an organiser's bar at 1536 px stays one row.
       if (width >= 1536) expect(seen.state).not.toBe('folded');
-      if (process.env['SK_MEASURE'] === '1') {
-        process.stdout.write(
-          `MEASURE header ${String(width)} ${role}: ${String(seen.state)}, ${String(seen.shown)} badges\n`,
-        );
-      }
+      report(
+        `header ${String(width)} ${role}:`,
+        `${String(seen.state)}, ${String(seen.shown)} badges`,
+      );
     });
   }
 }

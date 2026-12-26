@@ -54,6 +54,15 @@ equals 'restore refuses an unknown option' "$status" 1
 backup=$(find "$work/srv/backups/prod" -name '*.tar.age' -size +0 | head -n 1)
 game --yes restore "$backup" --identity "$work/game"
 said 'restore goes through the kit' "restored $(basename "$backup")"
+# The restore is asked once, in the admin's wording; the backup script is told --yes and does not ask again.
+: >"$LOG"
+answer=no game restore "$backup" --identity "$work/game"
+said 'a restore asks in the admin wording' 'over the live prod data? Everything since that backup is lost. Type yes to go on:'
+said 'no: nothing is restored' 'STOP: stopped; nothing changed'
+uncalled 'the data is untouched' 'pg_restore'
+answer=yes game restore "$backup" --identity "$work/game"
+said 'yes: it restores, asked once' "restored $(basename "$backup")"
+equals 'and the backup script did not ask again' "$(grep -c '\[y/N\]' "$work/out")" 0
 # The drill's throw-away database is ready only over TCP: while a new one is being set up, its
 # first server answers on the socket alone (v0.39.0). The stand-ins restore no table.
 : >"$LOG"

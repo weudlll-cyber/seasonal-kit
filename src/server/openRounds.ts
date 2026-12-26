@@ -27,6 +27,7 @@
  *                 apps/server/src/openRoundsRoutes.ts at cc75504.
  * Spec:           Seasonal Entertainment docs/OPEN-ROUNDS.md (version 1)
  */
+import { cutUnits } from './cutUnits.js';
 
 const OPEN_ROUNDS_VERSION = 1;
 const MAX_OPEN_ROUNDS = 20;
@@ -76,14 +77,6 @@ export interface OpenRoundsOptions {
   readonly onDrop?: (id: string, why: OpenRoundDrop) => void;
 }
 
-// `text` cut to `max` units, never through the middle of a character (an emoji is two units):
-// a half left at the end is dropped too.
-function cut(text: string, max: number): string {
-  if (text.length <= max) return text;
-  const end = text.charCodeAt(max - 1);
-  return text.slice(0, end >= 0xd800 && end <= 0xdbff ? max - 1 : max);
-}
-
 // An instant in UTC as the contract writes it, null for none, undefined for a broken one.
 // A string the website reads (ends in "Z", parses) passes as the game wrote it.
 function utc(value: Date | string | null): string | null | undefined {
@@ -112,7 +105,7 @@ function joinOn(url: string, origin: string): string | null {
 // One round as the contract has it, or why the website would drop it.
 function checked(r: OpenRoundInput, origin: string, now: number): OpenRound | OpenRoundDrop {
   if (r.id.trim() === '' || r.id.length > MAX_ID) return 'id';
-  const title = cut(r.title, MAX_TITLE);
+  const title = cutUnits(r.title, MAX_TITLE);
   if (title.trim() === '') return 'title';
   const startsAt = utc(r.startsAt);
   const signupClosesAt = utc(r.signupClosesAt);
@@ -121,7 +114,7 @@ function checked(r: OpenRoundInput, origin: string, now: number): OpenRound | Op
   const joinUrl = joinOn(r.joinUrl, origin);
   if (joinUrl === null) return 'joinUrl';
   if (signupClosesAt !== null && Date.parse(signupClosesAt) <= now) return 'closed';
-  const kind = cut(r.kind, MAX_KIND);
+  const kind = cutUnits(r.kind, MAX_KIND);
   const { id, players, maxPlayers } = r;
   return { id, title, kind, startsAt, signupClosesAt, players, maxPlayers, joinUrl };
 }

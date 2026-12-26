@@ -8,7 +8,11 @@
  *                 with a landmark (`<main>`) between; none where nothing scrolls above it (the
  *                 page), where the box is as tall as the window or taller (and then never looked at
  *                 again), where no room is left, or without a ResizeObserver; it measures again
- *                 when the box changes size or a bar above the part changes; it goes with the part.
+ *                 when the box changes size or a bar above the part changes; it goes with the part. It takes
+ *                 off what the part's wrappers add under it (their padding and border) and leaves no room
+ *                 for a strip for what lies over the box, stands beside the part or takes no height
+ *                 (v0.64.0). `--sk-first-min`, the part's least height, is its head and the two floors,
+ *                 follows the head, and is not set for a part without a head and a reveal (K186).
  *                 jsdom lays nothing out, so the boxes' numbers are data attributes here.
  * Depends on:     vitest, jsdom, @testing-library/react
  * Source:         new in the kit.
@@ -240,23 +244,6 @@ describe('useResultBox, what else is in the box (v0.64.0)', () => {
     );
     // 500 - 40 - (8 + 1)
     expect(value()).toBe('451px');
-  });
-
-  it('leaves room for "More below" where something follows the part, shown or not', () => {
-    render(
-      <div className="sk-scroll-box" data-scrolls="" data-height="500" data-top="0">
-        <Part />
-        <p data-top="600" data-tall="30">
-          more
-        </p>
-      </div>,
-    );
-    expect(value()).toBe('438px');
-    // The sign comes (an overlay, no border): the box keeps its inside, the answer is the same.
-    const box = document.querySelector<HTMLElement>('.sk-scroll-box');
-    if (box !== null) box.dataset['skScrolls'] = 'true';
-    sizes.fire();
-    expect(value()).toBe('438px');
   });
 
   it.each([

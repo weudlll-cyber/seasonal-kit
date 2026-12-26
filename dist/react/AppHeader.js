@@ -1,6 +1,7 @@
 import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
 import { BackLink } from './BackLink.js';
 import { useViewMarks } from './dockSight.js';
+import { HelpButton } from './HelpButton.js';
 import { MenuFold } from './MenuFold.js';
 import { StepBadges } from './StepBadges.js';
 import { ThemeToggle } from './theme.js';
@@ -15,5 +16,5 @@ function Account(p) {
 }
 export function AppHeader(p) {
     useViewMarks();
-    return (_jsxs("header", { className: "sk-header", "data-testid": "app-header", children: [_jsx(BackLink, { websiteMode: p.websiteMode }), _jsxs("a", { className: "sk-header-brand", href: p.brand.href, children: [_jsx("span", { className: "sk-header-emblem", "aria-hidden": "true", children: p.brand.emblem }), _jsxs("span", { children: [p.brand.name, _jsx("small", { children: "Seasonal Entertainment" })] })] }), _jsxs("div", { className: "sk-header-controls", children: [_jsxs(MenuFold, { closeKey: p.closeKey, ...(p.buttonClassName === undefined ? {} : { buttonClassName: p.buttonClassName }), ...(p.foldBelow === undefined ? {} : { foldBelow: p.foldBelow }), children: [_jsx(Nav, { links: p.links, navExtra: p.navExtra }), _jsx(Account, { ...p })] }), _jsx(ThemeToggle, {})] })] }));
+    return (_jsxs("header", { className: "sk-header", "data-testid": "app-header", children: [_jsx(BackLink, { websiteMode: p.websiteMode }), _jsxs("a", { className: "sk-header-brand", href: p.brand.href, children: [_jsx("span", { className: "sk-header-emblem", "aria-hidden": "true", children: p.brand.emblem }), _jsxs("span", { children: [p.brand.name, _jsx("small", { children: "Seasonal Entertainment" })] })] }), _jsxs("div", { className: "sk-header-controls", children: [_jsxs(MenuFold, { closeKey: p.closeKey, ...(p.buttonClassName === undefined ? {} : { buttonClassName: p.buttonClassName }), ...(p.foldBelow === undefined ? {} : { foldBelow: p.foldBelow }), children: [_jsx(Nav, { links: p.links, navExtra: p.navExtra }), _jsx(Account, { ...p })] }), p.help === undefined ? null : (_jsx(HelpButton, { content: p.help, ...(p.buttonClassName === undefined ? {} : { buttonClassName: p.buttonClassName }) })), _jsx(ThemeToggle, {})] })] }));
 }

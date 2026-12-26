@@ -241,7 +241,7 @@ for (const width of [1280, 1366, 1536, 1920]) {
     test(`Cases' ${role} at ${String(width)} px: the prefix only from 1600 px`, async ({
       page,
     }) => {
-      await open(page, width, width === 1920 ? 1080 : 768, `screen=cases-header&role=${role}`);
+      await open(page, width, width === 1920 ? 1080 : 768, `screen=role-header&role=${role}`);
       const seen = await barOf(page);
       const prefix = await page.locator('.sk-header-chip-prefix').boundingBox();
       expect((prefix?.width ?? 0) > 2).toBe(width >= 1600 && seen.state !== 'folded');

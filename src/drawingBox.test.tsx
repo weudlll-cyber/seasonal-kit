@@ -5,9 +5,11 @@
  *
  * Responsibility: `watchDrawingBox` says width, height, scale and least height at once, after a fitting and
  *                 after a new size in the next frame, only where one changed; a new least height is told to
- *                 the fit once; `useDrawingBox` renders it and stops watching with the element. The fit's
- *                 measure keeps the box's least height and takes off its growth. jsdom lays nothing out:
- *                 sizes are set by hand. A real browser: showcase/draw.spec.ts.
+ *                 the fit once; `useDrawingBox` renders it and stops watching with the element. The
+ *                 height in sight (`sightOf` and `watchSight`, ./sightWatch) is the window's, or the visual
+ *                 viewport's where there is one, and is said again when it changes. How the fit measures a
+ *                 drawing box is ./fitMeasure.test.ts. jsdom lays nothing out: sizes are set by hand. A real
+ *                 browser: showcase/draw.spec.ts.
  * Depends on:     vitest, jsdom, react
  * Source:         new in the kit.
  */
@@ -17,9 +19,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { watchDrawingBox, type DrawingBox } from './drawingBox.js';
 import { watchFit } from './fit.js';
-import { naturalBottoms, ungrow } from './fitParts.js';
 import { useDrawingBox } from './react/useDrawingBox.js';
 import { DRAW_EVENT, refitted } from './refit.js';
+import { sightOf, watchSight } from './sightWatch.js';
 
 let resize: () => void = () => undefined;
 let frames: Array<() => void> = [];
@@ -51,11 +53,14 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   frames = [];
   document.body.innerHTML = '';
 });
 
 const size = { width: 400, height: 300 };
+// What a drawing is in sight of: the window's height (jsdom's).
+const inSight = window.innerHeight;
 function sized(el: HTMLElement): HTMLElement {
   Object.defineProperties(el, {
     clientWidth: { configurable: true, get: () => size.width },
@@ -85,7 +90,7 @@ describe('watchDrawingBox', () => {
     watchDrawingBox(el, { least: (width) => width / 4 }, (box) => said.push(box));
     expect(el.hasAttribute('data-sk-draw')).toBe(true);
     expect(el.style.getPropertyValue('--sk-draw-least')).toBe('100px');
-    expect(said).toEqual([{ width: 400, height: 300, fit: 0.8, least: 80, inSight: 768 }]);
+    expect(said).toEqual([{ width: 400, height: 300, fit: 0.8, least: 80, inSight }]);
   });
 
   it('says a new size in the next frame, and nothing where nothing changed', () => {
@@ -94,7 +99,7 @@ describe('watchDrawingBox', () => {
     resize();
     expect(said).toHaveLength(1);
     nextFrame();
-    expect(said.at(-1)).toEqual({ width: 400, height: 200, fit: 1, least: 50, inSight: 768 });
+    expect(said.at(-1)).toEqual({ width: 400, height: 200, fit: 1, least: 50, inSight });
     resize();
     nextFrame();
     expect(said).toHaveLength(2);
@@ -141,7 +146,7 @@ describe('the height in sight (v0.66.1)', () => {
     seen.height = 2000;
     window.dispatchEvent(new Event('resize'));
     nextFrame();
-    expect(said.at(-1)?.inSight).toBe(768);
+    expect(said.at(-1)?.inSight).toBe(inSight);
     stop();
     seen.height = 300;
     window.dispatchEvent(new Event('resize'));
@@ -200,22 +205,37 @@ describe('watchDrawingBox, after the first look', () => {
   });
 });
 
-describe('the fit’s measure of a drawing box', () => {
-  it('keeps its least height and takes off only what stretches it', () => {
-    document.body.innerHTML =
-      '<div style="display: flex; flex-direction: column"><div data-sk-draw style="flex-grow: 1; min-height: 40px"><b style="overflow-y: auto"></b></div></div>';
-    const part = document.querySelector('[data-sk-draw]') as HTMLElement;
-    let during = '';
-    part.getBoundingClientRect = () => {
-      during = part.style.minHeight;
-      return new DOMRect(0, 0, 10, 40);
-    };
-    expect(naturalBottoms([[part, 0]])).toEqual([40]);
-    expect(during).toBe('40px');
-    const restore = ungrow([part], part.parentElement as HTMLElement);
-    expect(part.style.flexGrow).toBe('0');
-    restore();
-    expect(part.style.flexGrow).toBe('1');
+describe('the height in sight, on a browser with a visual viewport', () => {
+  const view = (height: number, scale: number): string[] => {
+    const added: string[] = [];
+    vi.stubGlobal('visualViewport', {
+      height,
+      scale,
+      addEventListener: (type: string) => added.push(type),
+      removeEventListener: () => undefined,
+    });
+    return added;
+  };
+
+  it('takes a pinch zoom’s factor back, and listens to the viewport’s resize', () => {
+    const added = view(400, 1.5);
+    expect(sightOf(null)).toBe(600);
+    document.body.innerHTML = '<div></div>';
+    const stop = watchSight(document.body.firstElementChild as HTMLElement, () => undefined);
+    expect(added).toEqual(['resize']);
+    stop();
+  });
+
+  it('works where the DOM has no ResizeObserver', () => {
+    vi.stubGlobal('ResizeObserver', undefined);
+    document.body.innerHTML = '<div class="sk-docked-main"><div></div></div>';
+    const looks: Array<Element | null> = [];
+    const stop = watchSight(document.querySelector('.sk-docked-main > div') as HTMLElement, (m) =>
+      looks.push(m),
+    );
+    expect(looks).toHaveLength(1);
+    expect(looks[0]?.className).toBe('sk-docked-main');
+    stop();
   });
 });
 
@@ -226,8 +246,8 @@ describe('useDrawingBox', () => {
   it('renders the box, measures again for a new least, and stops with the element', async () => {
     Object.assign(size, { width: 400, height: 300 });
     const proto = HTMLElement.prototype;
-    const width = vi.spyOn(proto, 'clientWidth', 'get').mockImplementation(() => size.width);
-    const height = vi.spyOn(proto, 'clientHeight', 'get').mockImplementation(() => size.height);
+    vi.spyOn(proto, 'clientWidth', 'get').mockImplementation(() => size.width);
+    vi.spyOn(proto, 'clientHeight', 'get').mockImplementation(() => size.height);
     function Board({ least }: { least: number }) {
       const { ref, box } = useDrawingBox({ least });
       return (
@@ -253,7 +273,5 @@ describe('useDrawingBox', () => {
     size.height = 100;
     resize();
     expect(frames).toHaveLength(0);
-    width.mockRestore();
-    height.mockRestore();
   });
 });

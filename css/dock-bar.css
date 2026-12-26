@@ -65,7 +65,7 @@
   flex: none;
   padding: 2px 9px;
   border-radius: var(--sk-radius-pill);
-  /* The accent blue with Mini Games' dark text (8.4:1). */
+  /* The accent blue with dark text (8.4:1). */
   background: var(--sk-color-accent);
   color: #0a1233;
   font-size: max(var(--sk-floor-text), 0.875rem);

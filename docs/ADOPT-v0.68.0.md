@@ -2,6 +2,8 @@
 
 Status: draft, written 2026-12-26 for the version the seasonal-kit window merges that night. Read only: this file is the only change. It is not a decision; every "what must change" is a finding for the game's planner.
 
+**Refs moved while this was written.** Every line below was read on the heads named in the table. Since then kit master has moved (`18222ef`, which includes the merged #220) and `feat/base-blocks` has merged master (`7c25fca`, so the B lines have shifted: the wrapper in `DockedScreen.tsx` is at line 182 there). "master" in a line reference means `2e5dc9f` (0.67.6), the version the games pin, so a line that #220 removed can still be read.
+
 How it was made, and what it rests on:
 
 - **Kit side** (Piece 1): the diffs of the PRs below against master `2e5dc9f` (version 0.67.6), their CHANGELOG entries, and a script that compared the exported names of every package entry (`src/index.ts`, `src/server/index.ts`, `src/react/index.ts`, `src/react/dev/index.ts`, `src/devtools/index.ts`, `src/testing/index.ts`, `src/vite.ts`) and every `.sk-` class, `--sk-` property, `data-sk-` attribute and keyframe name in `css/` on master and on each branch. File:line are on the branch head named in the table, so they can move when the branches are merged.
@@ -858,6 +860,13 @@ For the owner or the kit planner:
 10. **D4, Bingo:** `ops/kit/` is a committed copy of the kit's ops folder and `apps/server/src/kitOpsCopy.test.ts:36` fails unless it is refreshed: the 12 files change with the new `admin restore` wording.
 11. **Merge order of the kit:** the cosign checksums of #221 must win over #228's older ones (`ops/lib/image.sh:35,36`).
 
-## 4. How this file was checked
+## 4. Added after the independent check
 
-`.work/CHECK.md` of the kit's second folder (not committed, it holds the evidence per unit) was counted against the sources and one fresh read-only helper verified its lines. Every file:line of section 1 was read on the branch head named at the top, not on master, except where it says "master" (a thing that no longer exists after the PR).
+- **Also removed with #220 (A3):** the custom properties `--sk-own-pin-shadow` and `--sk-own-pin-top` (master `css/scroll-box.css:263-282`) went with the pinned copy. Bingo uses `--sk-own-pin-shadow` at `results.css:77`.
+- **D6 note:** #223 (`css/bar.css`) writes the text size of `.sk-game-bar`, `.sk-phases` and `.sk-phase-line` as one shared rule instead of three. It was made to be equivalent; a game that overrides one of the three should look at the bar once.
+- Mini Games has its own `ActionButton` (`components/fields.tsx:226`, about 7 files): not a kit import and no conflict, but the name is the same as B1's.
+- The website's A4 note is hedged: the kit's sticky rule is `.sk-scroll-box [data-sk-own]` (proto `css/scroll-box.css:139`), so it only applies inside a scroll box.
+
+## 5. How this file was checked
+
+A list of units (4 repositories, 25 ids) was counted against this file, and one fresh read-only helper then verified the kit lines on the branches, about 15 consumer hits per repository in fresh clones (including searches behind the zero-hit claims), the four pins, and the PR; its findings are section 4. Every file:line of section 1 was read on the branch head named at the top, not on master, except where it says "master" (a thing that no longer exists after the PR).

@@ -7,6 +7,8 @@ applies it.
 
 ## [Unreleased]
 
+Docs only: the four patch-on-patch findings of the audit of 2026-12-26 are listed in BACKLOG 269 (none rebuilt).
+
 ## [0.67.6] - 2026-12-24
 
 Owner decision of 2026-12-24 (K247, K248, K249). No new kit part (K210); games change nothing.

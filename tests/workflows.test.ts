@@ -116,8 +116,15 @@ describe('no image comes from Docker Hub, which limits a shared runner’s pulls
 
   it('gives the images the build actions and a project’s files pull the mirror too', () => {
     const release = read('workflows/release-image.yml');
-    expect(release).toContain('image: mirror.gcr.io/tonistiigi/binfmt:');
-    expect(release).toContain('driver-opts: image=mirror.gcr.io/moby/buildkit:');
+    // Both are named once, with tag and digest, where Renovate's `*_IMAGE` manager reads them.
+    expect(release).toMatch(
+      /BINFMT_IMAGE: mirror\.gcr\.io\/tonistiigi\/binfmt:[\w.-]+@sha256:[0-9a-f]{64}/,
+    );
+    expect(release).toMatch(
+      /BUILDKIT_IMAGE: mirror\.gcr\.io\/moby\/buildkit:v[\d.]+@sha256:[0-9a-f]{64}/,
+    );
+    expect(release).toContain('image: ${{ env.BINFMT_IMAGE }}');
+    expect(release).toContain('driver-opts: image=${{ env.BUILDKIT_IMAGE }}');
     expect(release).toContain('mirrors = ["mirror.gcr.io"]');
     expect(read('workflows/scan.yml')).toContain('"registry-mirrors" = ["https://mirror.gcr.io"]');
   });

@@ -26,7 +26,10 @@ import type { FrameLink } from '../frameMessages.js';
 import { useViewTheme } from './useViewTheme.js';
 
 // The chat's sandbox (scripts, the site's own cookie, forms, popups), and popups that leave it:
-// the call page must work as a page of its own (K44).
+// the call page must work as a page of its own (K44). With `allow-scripts` and
+// `allow-same-origin` together, a framed page of the same origin can lift its own sandbox: the
+// list limits popups, forms and navigation, it is no wall, so only the website's own pages may
+// be framed (K17).
 export const SANDBOX =
   'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox';
 

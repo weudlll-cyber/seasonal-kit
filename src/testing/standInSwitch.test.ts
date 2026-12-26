@@ -178,6 +178,28 @@ describe('the "Coming soon" switch, refused (v0.53.0)', () => {
   });
 });
 
+describe('the "Coming soon" switch and a name that only resolves to this machine', () => {
+  it('is refused where Host and Origin agree on a name that is not this machine’s own', () => {
+    const calls: boolean[] = [];
+    const sent: number[] = [];
+    const response = {
+      writeHead: (status: number) => sent.push(status),
+      end: () => undefined,
+    } as unknown as http.ServerResponse;
+    const control = { on: () => false, set: (on: boolean) => calls.push(on) };
+    const url = new URL('http://127.0.0.1:1/preview/coming-soon?on=1');
+    for (const host of ['evil.example:1', 'evil.example']) {
+      const request = {
+        method: 'POST',
+        headers: { host, origin: `http://${host}` },
+        socket: { remoteAddress: '127.0.0.1' },
+      } as unknown as http.IncomingMessage;
+      switchRoute({ slug: 'demo', members, soon: control }, request, url, response);
+    }
+    expect([sent, calls]).toEqual([[403, 403], []]);
+  });
+});
+
 describe('/login?as=', () => {
   it('signs in the member named, for that browser alone, else the test’s choice', async () => {
     const site = await standIn();

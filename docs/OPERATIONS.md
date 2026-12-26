@@ -182,7 +182,7 @@ Windows computer, backup included, runs in a Linux container.
 
 - It refuses a file of another prefix or environment, by its name and by its manifest, unless
   `--force-env`.
-- It refuses to unpack an archive with a member it does not know.
+- It refuses to unpack an archive with a member it does not know, or one that is not a plain file (a link, a folder).
 - **Every refusal is decided before anything is stopped or replaced** (since v0.33.0): the
   manifest, the database address and schema name, the volume settings, a `--secrets-to` that is no
   folder, and a secret file that differs from the one there (unless `--force-env`). Without

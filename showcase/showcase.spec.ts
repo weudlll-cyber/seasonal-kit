@@ -19,7 +19,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 
 import { expect, test } from './csp.js';
-import { SCREENS, SCREENS_SHOWN, THEMES, VIEWPORTS } from './screens.js';
+import { SCREENS, SCREENS_SHOWN, settled, THEMES, VIEWPORTS } from './screens.js';
 
 // Serious or critical axe violations of the page as it is now, as "rule: targets". axe ships
 // WCAG 2.5.8's `target-size` (24 px) switched off by default. The `wcag22aa` tag already
@@ -106,6 +106,9 @@ for (const viewport of VIEWPORTS) {
           'data-sk-view',
           phone ? 'phone' : 'desktop',
         );
+        // The picture is of a fit that has come to rest: the bars' size follows the fit, which is still moving while
+        // the fonts load (two runs of the same code gave two pictures at 1920 x 1080).
+        await settled(page);
         await page.screenshot({
           path: `${SCREENS}${shown}-${viewport.name}-${theme}.png`,
           fullPage: true,

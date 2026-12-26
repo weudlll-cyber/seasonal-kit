@@ -1,5 +1,5 @@
 import { pageStyle } from './pageStyle.js';
-import { sessionMemberId } from './standInContract.js';
+import { sessionCookieHeader, sessionMemberId } from './standInContract.js';
 // A name inside HTML text or an attribute.
 const escaped = (text) => text.replace(/[&<>"']/g, (c) => `&#${String(c.charCodeAt(0))};`);
 const RULES = `
@@ -74,7 +74,7 @@ export function switchRoute(framed, request, url, response) {
     response.writeHead(200, {
         'content-type': 'text/html; charset=utf-8',
         'cache-control': 'no-store',
-        'set-cookie': `se.sid=${String(member.id)}; Path=/; SameSite=Lax`,
+        'set-cookie': sessionCookieHeader(member.id),
     });
     response.end(switchPage(framed.slug, framed.members, member.id, soon?.on()));
     return true;

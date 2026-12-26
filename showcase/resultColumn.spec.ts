@@ -25,18 +25,10 @@ import { SWEEP_SIZES } from '../src/testing/screens.js';
 import { floorLines } from '../src/testing/sweepFloors.js';
 import { resultLines } from '../src/testing/sweepResult.js';
 import { expect, test } from './csp.js';
-import { settled, steady } from './screens.js';
+import { openAt, steady } from './screens.js';
 
-async function open(
-  page: Page,
-  screen: string,
-  [width, height]: readonly [number, number],
-  font: number,
-) {
-  await page.setViewportSize({ width, height });
-  await page.goto(`/?theme=light&screen=${screen}`);
-  await page.addStyleTag({ content: `html { font-size: ${String(font)}px; }` });
-  await settled(page);
+async function open(page: Page, screen: string, size: readonly [number, number], font: number) {
+  await openAt(page, screen, size, font);
   // The first part's box and least height settle over a few frames after the font (src/react/useResultBox.ts:
   // a measure, a resize, a second measure): WebKit read the first one now and then.
   await steady(page, () =>

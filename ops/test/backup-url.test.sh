@@ -17,10 +17,8 @@ script="$root/ops/backup.sh"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-failures=0
-ok() { printf '  ok   %s\n' "$1"; }
-bad() { printf '  FAIL %s\n' "$1"; failures=$((failures + 1)); }
-equals() { if [[ $2 == "$3" ]]; then ok "$1"; else bad "$1: got [$2]"; fi; }
+# shellcheck source=SCRIPTDIR/check.lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/check.lib.sh"
 
 # The stand-in clients: one line per argument, and the password they were given.
 mkdir "$work/bin"
@@ -83,5 +81,4 @@ for refused in 'postgresql://game@db/game?password=topsecret' 'postgresql://game
   if [[ ! -e $work/args ]]; then ok 'and no client is run'; else bad 'a client ran'; fi
 done
 
-[[ $failures -eq 0 ]] || { echo "$failures checks failed"; exit 1; }
-echo 'all checks passed'
+finish

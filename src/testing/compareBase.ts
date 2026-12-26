@@ -103,6 +103,8 @@ export function copyCapture(repo: string, clone: string, files: readonly string[
 }
 
 const KIT = join('node_modules', '@seasonal', 'kit');
+// The folder of the fresh testing build inside the old kit, and the name its one entry re-exports.
+const SIDE = 'dist-compare';
 
 export function overlayTesting(clone: string, repo: string): void {
   const [fresh, old] = [join(repo, KIT, 'dist'), join(clone, KIT)];
@@ -116,12 +118,12 @@ export function overlayTesting(clone: string, repo: string): void {
   if (relative(realpathSync(clone), realpathSync(old)).startsWith('..')) {
     throw new Error("the base's installed kit lies outside the clone: it is not changed");
   }
-  const side = join(old, 'dist-compare');
+  const side = join(old, SIDE);
   rmSync(side, { recursive: true, force: true });
   cpSync(fresh, side, { recursive: true });
   const entry = join(old, 'dist', 'testing', 'index.js');
   // Deleted first: the old file may be a hard link into a package store.
   rmSync(entry, { force: true });
   mkdirSync(dirname(entry), { recursive: true });
-  writeFileSync(entry, "export * from '../../dist-compare/testing/index.js';\n");
+  writeFileSync(entry, `export * from '../../${SIDE}/testing/index.js';\n`);
 }

@@ -12,13 +12,12 @@
  *                 not here: it was not run under 30 minutes (BACKLOG 142).
  * Source:         new in the kit.
  */
-import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 import { describe, expect, it } from 'vitest';
 
-const read = (path: string): string =>
-  readFileSync(new URL(`../${path}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+import { readText as read, triggersOf } from './workflowText.js';
+
 const load = createRequire(import.meta.url);
 
 interface Rule {
@@ -35,7 +34,7 @@ describe.each(['docs/templates/static.yml', '.github/workflows/static.yml'])(
     const text = read(file);
 
     it('starts only by hand or nightly and reads the repository only', () => {
-      const triggers = /\non:\n((?: .*\n|\n)+)/.exec(text)?.[1] ?? '';
+      const triggers = triggersOf(text);
       expect([...triggers.matchAll(/^ {2}(\w+):/gm)].map((m) => m[1])).toEqual([
         'workflow_dispatch',
         'schedule',
@@ -55,6 +54,14 @@ describe.each(['docs/templates/static.yml', '.github/workflows/static.yml'])(
       ]) {
         expect(text).toMatch(pinned);
       }
+    });
+
+    it('scans with the Trivy image of the scan workflow, by the same digest (03-15)', () => {
+      const image = /TRIVY_IMAGE: (ghcr\.io\/aquasecurity\/trivy:[\w.]+@sha256:[0-9a-f]{64})/.exec(
+        read('.github/workflows/scan.yml'),
+      )?.[1];
+      expect(image).toBeDefined();
+      expect(text).toContain(`${image ?? ''} fs `);
     });
 
     it('turns the exit code for findings off in each tool that has one', () => {
@@ -117,7 +124,7 @@ describe('the mutation workflow', () => {
   const text = read('.github/workflows/mutation.yml');
 
   it('starts only by hand and reads the repository only', () => {
-    const triggers = /\non:\n((?: .*\n|\n)+)/.exec(text)?.[1] ?? '';
+    const triggers = triggersOf(text);
     expect([...triggers.matchAll(/^ {2}(\w+):/gm)].map((m) => m[1])).toEqual(['workflow_dispatch']);
     expect(text).toContain('permissions:\n  contents: read\n');
     expect(text).toContain('defaults:\n  run:\n    shell: bash\n');

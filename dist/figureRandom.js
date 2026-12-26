@@ -1,4 +1,5 @@
 import { pick } from './figureDraw.js';
+import { mulberry32 } from './mulberry32.js';
 // Ids 0 .. n-1, each with weight 1.
 const equal = (n) => Array.from({ length: n }, (_, id) => [id, 1]);
 // "none" (id 0) with `rest` times the weight of each other id: `others / (rest + others)` pick one.
@@ -42,16 +43,6 @@ function hash(seed) {
     }
     return h >>> 0;
 }
-// mulberry32: small, fast and the same in every engine.
-function generator(seed) {
-    let state = seed;
-    return () => {
-        state = (state + 0x6d2b79f5) | 0;
-        let t = Math.imul(state ^ (state >>> 15), 1 | state);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-}
 // One id by weight, from one draw in [0, 1).
 function weighted(rows, draw) {
     let left = draw * rows.reduce((sum, [, w]) => sum + w, 0);
@@ -64,7 +55,7 @@ function weighted(rows, draw) {
     return pick(rows, at)[0];
 }
 export function randomFigure(seed) {
-    const next = generator(hash(seed));
+    const next = mulberry32(hash(seed));
     const spec = Object.fromEntries(RANDOM_V1.map(([field, rows]) => [field, weighted(rows, next())]));
     // The second colour is one of the 15 others: count on from the base, skipping it.
     spec.topSecondColour = (spec.topColour + 1 + spec.topSecondColour) % 16;

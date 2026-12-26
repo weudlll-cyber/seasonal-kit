@@ -28,10 +28,8 @@ import { useEffect, useRef, type ReactElement } from 'react';
 
 import { chatEmbedUrl, connectChat } from '../chatEmbed.js';
 import { useDockSight } from './dockSight.js';
+import { CHAT_SANDBOX } from './frameSandbox.js';
 import { useShownTheme } from './theme.js';
-
-// Mini Games' sandbox: scripts, the site's own cookie, forms and the login popup.
-const SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-popups';
 
 export interface WebsiteChatFrameProps {
   // The game's room on the website, e.g. `mini-games` or `bingo`.
@@ -73,7 +71,7 @@ function ChatFrame(p: {
       className={p.className ?? 'sk-chat-frame'}
       title="Chat"
       src={src}
-      sandbox={SANDBOX}
+      sandbox={CHAT_SANDBOX}
       referrerPolicy="strict-origin"
       data-testid="chat-frame"
     />

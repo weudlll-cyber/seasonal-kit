@@ -35,7 +35,7 @@
  * Spec:           website docs/GAME-INTEGRATION.md at cc743b9
  */
 import http, {} from 'node:http';
-import { checkOpenRounds } from './standInContract.js';
+import { checkOpenRounds, SESSION_COOKIE, } from './standInContract.js';
 import { appHeaders, forward, forwardUpgrade } from './standInProxy.js';
 import { asked, send, setSoon, targetOf, website } from './standInSite.js';
 function handle(state, request, response) {
@@ -107,7 +107,11 @@ export async function startWebsiteStandIn(options) {
         setTestersOnly: (slug, on) => {
             setSoon(state, slug, on);
         },
-        sessionCookie: (memberId) => ({ name: 'se.sid', value: String(memberId), url: state.origin }),
+        sessionCookie: (memberId) => ({
+            name: SESSION_COOKIE,
+            value: String(memberId),
+            url: state.origin,
+        }),
         openRounds: (slug, publicOrigin) => readOpenRounds(state, slug, publicOrigin),
         close: () => new Promise((done) => {
             for (const socket of upgraded)

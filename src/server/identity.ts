@@ -68,6 +68,8 @@ export interface IdentityHeaders {
   readonly figure?: string;
 }
 
+const CONTRACT_FIGURE = 'x-acting-user-figure';
+
 // The contract's names, lower case as Node gives request headers.
 export const IDENTITY_HEADERS: IdentityHeaders = {
   id: 'x-acting-user-id',
@@ -79,7 +81,7 @@ export const IDENTITY_HEADERS: IdentityHeaders = {
   testersOnly: 'x-game-testers-only',
   steps: 'x-acting-user-steps',
   guest: 'x-acting-guest',
-  figure: 'x-acting-user-figure',
+  figure: CONTRACT_FIGURE,
 };
 
 export interface WebsiteIdentity {
@@ -163,18 +165,13 @@ const isSubject = (subject: string): boolean =>
 
 // Header names as Node gives them: lower case (v0.8.0 pass, review 1, finding 9).
 function lowerNames(names: IdentityHeaders): Required<IdentityHeaders> {
-  return {
-    id: names.id.toLowerCase(),
-    name: names.name.toLowerCase(),
-    roles: names.roles.toLowerCase(),
-    emailVerified: names.emailVerified.toLowerCase(),
-    canHost: names.canHost.toLowerCase(),
-    canTest: names.canTest.toLowerCase(),
-    testersOnly: names.testersOnly.toLowerCase(),
-    steps: names.steps.toLowerCase(),
-    guest: names.guest.toLowerCase(),
-    figure: (names.figure ?? 'x-acting-user-figure').toLowerCase(),
+  // The contract's figure name stands where a game passes none (K153).
+  const all: Required<IdentityHeaders> = {
+    ...names,
+    figure: names.figure ?? CONTRACT_FIGURE,
   };
+  const lower = Object.entries(all).map(([key, name]) => [key, name.toLowerCase()] as const);
+  return Object.fromEntries(lower) as Required<IdentityHeaders>;
 }
 
 function gameName(websiteName: string, subject: string): string {

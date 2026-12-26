@@ -17,7 +17,7 @@ import type { ReactElement } from 'react';
 
 import { DevSignIn } from '../src/react/dev/index.js';
 import { AppHeader, type AppHeaderProps } from '../src/react/index.js';
-import type { Step } from '../src/stepShape.js';
+import { SAMPLE_STEPS as STEPS } from './stepSamples.js';
 
 // A placeholder emblem: a disc in the winter colour, decorative like the games' own.
 const EMBLEM = (
@@ -39,25 +39,9 @@ const base: AppHeaderProps = {
   closeKey: 'showcase',
 };
 
-// A member's three steps, as the website sends them; the files are the showcase's own
-// (showcase/public/media/step-icons/), at the address the contract names.
-const STEPS: readonly Step[] = [
-  {
-    ladder: 'holder',
-    name: 'Diamond holder',
-    icon: '/media/step-icons/00000000000000000000000000000001.webp',
-  },
-  {
-    ladder: 'farmer',
-    name: 'Golden farmer',
-    icon: '/media/step-icons/00000000000000000000000000000002.webp',
-  },
-  {
-    ladder: 'investor',
-    name: 'Early investor',
-    icon: '/media/step-icons/00000000000000000000000000000003.webp',
-  },
-];
+// The website's sign-in of a game, back to the game.
+const LOGIN = (game: string): string =>
+  `/games/${game}/auth/website/login?next=%2Fgames%2F${game}%2F`;
 
 const account = { name: 'Walter', role: 'host', href: '#/account', onSignOut: () => undefined };
 
@@ -74,7 +58,7 @@ function StepHeaders(): ReactElement {
           {...base}
           websiteMode
           account={{ ...account, role: 'player', steps: STEPS }}
-          signIn={{ href: '/games/bingo/auth/website/login?next=%2Fgames%2Fbingo%2F' }}
+          signIn={{ href: LOGIN('bingo') }}
         />
       </div>
       <h3>The longest account chip: a long name, a long role, three steps</h3>
@@ -90,7 +74,7 @@ function StepHeaders(): ReactElement {
             role: 'website admin',
             steps: STEPS,
           }}
-          signIn={{ href: '/games/bingo/auth/website/login?next=%2Fgames%2Fbingo%2F' }}
+          signIn={{ href: LOGIN('bingo') }}
         />
       </div>
     </>
@@ -127,16 +111,16 @@ const CASES_MEMBERS: Readonly<Record<string, { name: string; role: string }>> = 
   admin: { name: 'Adam Admin', role: 'admin' },
 };
 
+// The first `count` of Cases' links, the first one the page it is on.
+const casesLinks = (count: number): AppHeaderProps['links'] =>
+  CASES_LINKS.slice(0, count).map((label, i) => ({ href: `#/${label}`, label, active: i === 0 }));
+
 export function casesHeader(role: string): AppHeaderProps {
   return {
     ...base,
     websiteMode: true,
     brand: { href: '#/', emblem: EMBLEM, name: 'Seasonal Cases' },
-    links: CASES_LINKS.slice(0, 5).map((label, i) => ({
-      href: `#/${label}`,
-      label,
-      active: i === 0,
-    })),
+    links: casesLinks(5),
     account: { ...account, ...(CASES_MEMBERS[role] ?? CASES_MEMBERS['player']), steps: STEPS },
     signIn: { href: '#/sign-in' },
   };
@@ -148,23 +132,19 @@ function CasesHeader(): ReactElement {
       <h3>Seasonal Cases' bar: six links and a member with three steps</h3>
       <div data-testid="cases-header" style={FULL_WIDTH}>
         <AppHeader
-          {...base}
-          websiteMode
-          brand={{ href: '#/', emblem: EMBLEM, name: 'Seasonal Cases' }}
-          links={CASES_LINKS.map((label, i) => ({ href: `#/${label}`, label, active: i === 0 }))}
+          {...casesHeader('player')}
+          links={casesLinks(CASES_LINKS.length)}
           account={{ ...account, name: 'Ana', role: 'player · rank 2', steps: STEPS }}
-          signIn={{ href: '/games/cases/auth/website/login?next=%2Fgames%2Fcases%2F' }}
+          signIn={{ href: LOGIN('cases') }}
         />
       </div>
       <h3>Seasonal Cases' longest member: 24 characters, a rank, three steps</h3>
       <div data-testid="cases-long-header" style={FULL_WIDTH}>
         <AppHeader
-          {...base}
-          websiteMode
-          brand={{ href: '#/', emblem: EMBLEM, name: 'Seasonal Cases' }}
-          links={CASES_LINKS.map((label, i) => ({ href: `#/${label}`, label, active: i === 0 }))}
+          {...casesHeader('player')}
+          links={casesLinks(CASES_LINKS.length)}
           account={{ ...account, name: LONG_NAME, role: 'player · rank 12', steps: STEPS }}
-          signIn={{ href: '/games/cases/auth/website/login?next=%2Fgames%2Fcases%2F' }}
+          signIn={{ href: LOGIN('cases') }}
         />
       </div>
     </>
@@ -178,12 +158,7 @@ export function Headers(): ReactElement {
       <h3>Signed out, standalone</h3>
       <AppHeader {...base} />
       <h3>Signed in, website mode</h3>
-      <AppHeader
-        {...base}
-        websiteMode
-        account={account}
-        signIn={{ href: '/games/bingo/auth/website/login?next=%2Fgames%2Fbingo%2F' }}
-      />
+      <AppHeader {...base} websiteMode account={account} signIn={{ href: LOGIN('bingo') }} />
       <h3>Signed in, with the development tools</h3>
       <AppHeader
         {...base}
@@ -212,7 +187,7 @@ export function Headers(): ReactElement {
             { href: '#/admin', label: 'Admin', active: false },
           ]}
           account={{ ...account, name: 'Walter Weudl-Admin', role: 'website admin' }}
-          signIn={{ href: '/games/bingo/auth/website/login?next=%2Fgames%2Fbingo%2F' }}
+          signIn={{ href: LOGIN('bingo') }}
         />
       </div>
       <StepHeaders />

@@ -43,7 +43,7 @@ import { earlierEntries } from './compareEntries.js';
 import { compareImages } from './compareImages.js';
 import { watchNetwork } from './compareIdle.js';
 import { within } from './compareFolder.js';
-import { applyTheme, type Size } from './screens.js';
+import { applyTheme, sizeName, type Size } from './screens.js';
 import type { SweepScreen } from './sweep.js';
 import { motionEnded } from './sweepMotion.js';
 import { setupGroups, unitsOf } from './sweepShare.js';
@@ -119,7 +119,6 @@ export interface CaptureOptions {
   readonly idleMs?: number;
 }
 
-const sizeName = (size: Size): string => `${String(size.width)}x${String(size.height)}`;
 const fileOf = (screen: string, size: Size): string =>
   `${screen
     .toLowerCase()

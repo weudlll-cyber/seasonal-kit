@@ -10,13 +10,9 @@
 import type { ReactElement } from 'react';
 
 import { StepBadges } from '../src/react/index.js';
-import type { Step } from '../src/stepShape.js';
+import { SAMPLE_STEPS } from './stepSamples.js';
 
-const icon = (n: number): string => `/media/step-icons/${String(n).padStart(32, '0')}.webp`;
-const STEPS: readonly Step[] = [
-  { ladder: 'holder', name: 'Diamond holder', icon: icon(1) },
-  { ladder: 'farmer', name: 'Golden farmer', icon: icon(2) },
-];
+const STEPS = SAMPLE_STEPS.slice(0, 2);
 
 export function StepLists(): ReactElement {
   return (

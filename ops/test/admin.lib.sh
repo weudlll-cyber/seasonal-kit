@@ -3,7 +3,7 @@
 # @brief  The stand-ins and the stand-in game of the admin command tests (split out of admin.test.sh, v0.67.1).
 #
 # Responsibility: sourced by ./admin.test.sh and ./admin-update.test.sh, never run alone: the temporary folder with a
-#                 copy of ops/, the check helpers (`ok`, `bad`, `equals`, `said`, `called`, `uncalled`, `there`, `gone`),
+#                 copy of ops/, the check helpers (./check.lib.sh),
 #                 the `docker`, `systemctl`, `sleep`, `age` and PostgreSQL stand-ins that record their calls in $LOG,
 #                 the stand-in game command that uses ops/lib/admin.sh, `fresh` (a server with prod and staging) and
 #                 `game <args>` (its output in $work/out, its status in $status). The folder is removed on exit.
@@ -20,26 +20,11 @@ cp -R "$kit/ops" "$work/ops"
 chmod -R a+rX "$work/ops"
 export W=$work LOG=$work/calls
 
-failures=0
-ok() { printf '  ok   %s\n' "$1"; }
-bad() { printf '  FAIL %s\n' "$1"; failures=$((failures + 1)); }
-equals() { if [[ $2 == "$3" ]]; then ok "$1"; else bad "$1: got [$2]"; fi; }
-# said <what> <text>: the last call's output holds the text.
-said() { if grep -qF -e "$2" "$work/out"; then ok "$1"; else bad "$1: $(tr '\n' '|' <"$work/out")"; fi; }
-called() { if grep -qF -e "$2" "$LOG"; then ok "$1"; else bad "$1: no call [$2]"; fi; }
-uncalled() { if grep -qF -e "$2" "$LOG"; then bad "$1: [$2] was called"; else ok "$1"; fi; }
-there() { if [[ -e $2 ]]; then ok "$1"; else bad "$1: $2 is gone"; fi; }
-gone() { if [[ -e $2 ]]; then bad "$1: $2 is there"; else ok "$1"; fi; }
+# shellcheck source=SCRIPTDIR/check.lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/check.lib.sh"
 
 # The stand-ins. A file named fail.<what> in $W makes that tool fail.
 mkdir "$work/bin"
-stub() {
-  {
-    printf '#!/usr/bin/env bash\n'
-    cat
-  } >"$work/bin/$1"
-  chmod 0755 "$work/bin/$1"
-}
 stub docker <<'EOF'
 printf 'docker %s\n' "$*" >>"$LOG"
 case "$*" in
@@ -65,7 +50,8 @@ if [[ $1 == -d ]]; then cat "${@: -1}"; else cat; fi
 EOF
 stub pg_dump <<'EOF'
 printf 'pg_dump\n' >>"$LOG"
-printf 'dump'
+[[ ! -e $W/fail.dump ]] || exit 1
+[[ -e $W/empty.dump ]] || printf 'dump'
 EOF
 stub pg_restore <<'EOF'
 printf 'pg_restore\n' >>"$LOG"

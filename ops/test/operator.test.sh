@@ -15,10 +15,8 @@ trap 'rm -rf "$work"' EXIT
 export SK_OPERATOR_DIR="$work/etc"
 file="$SK_OPERATOR_DIR/operator.env"
 
-failures=0
-ok() { printf '  ok   %s\n' "$1"; }
-bad() { printf '  FAIL %s\n' "$1"; failures=$((failures + 1)); }
-equals() { if [[ $2 == "$3" ]]; then ok "$1"; else bad "$1: got [$2]"; fi; }
+# shellcheck source=SCRIPTDIR/check.lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/check.lib.sh"
 
 # One call without a terminal: its output in $out, what it says in $said, its status in $status.
 # The single quotes are meant: the code inside them is expanded by that shell.
@@ -89,5 +87,4 @@ equals 'at a terminal it asks and answers' "$(cat "$work/answer" 2>/dev/null)" '
 equals 'and writes the answer' "$(cat "$file" 2>/dev/null)" 'SK_OPERATOR_EMAIL=asked@example.org'
 equals 'asking once' "$(grep -o 'Operator e-mail' "$work/terminal" | wc -l)" 1
 
-[[ $failures -eq 0 ]] || { echo "$failures checks failed"; exit 1; }
-echo 'all checks passed'
+finish

@@ -53,16 +53,12 @@ export interface WriteCheckOptions {
   readonly crossOrigin?: readonly CrossOriginWrite[];
 }
 
-export type WriteDecision =
-  | { readonly ok: true }
-  | {
-      readonly ok: false;
-      readonly reason: 'cross-site' | 'origin-mismatch' | 'no-origin' | 'bad-header';
-    };
+type Reason = 'cross-site' | 'origin-mismatch' | 'no-origin' | 'bad-header';
+
+export type WriteDecision = { readonly ok: true } | { readonly ok: false; readonly reason: Reason };
 
 const SAFE = new Set(['GET', 'HEAD', 'OPTIONS']);
-const REFUSED = (reason: 'cross-site' | 'origin-mismatch' | 'no-origin' | 'bad-header') =>
-  ({ ok: false, reason }) as const;
+const REFUSED = (reason: Reason) => ({ ok: false, reason }) as const;
 
 // A header that must be one string; `undefined` when absent, null when repeated or empty.
 function single(value: HeaderValue): string | undefined | null {

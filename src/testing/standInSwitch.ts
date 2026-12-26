@@ -28,7 +28,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import { pageStyle } from './pageStyle.js';
-import { sessionMemberId, type StandInMember } from './standInContract.js';
+import { sessionCookieHeader, sessionMemberId, type StandInMember } from './standInContract.js';
 
 // A name inside HTML text or an attribute.
 const escaped = (text: string): string =>
@@ -135,7 +135,7 @@ export function switchRoute(
   response.writeHead(200, {
     'content-type': 'text/html; charset=utf-8',
     'cache-control': 'no-store',
-    'set-cookie': `se.sid=${String(member.id)}; Path=/; SameSite=Lax`,
+    'set-cookie': sessionCookieHeader(member.id),
   });
   response.end(switchPage(framed.slug, framed.members, member.id, soon?.on()));
   return true;

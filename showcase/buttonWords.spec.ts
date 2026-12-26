@@ -11,6 +11,10 @@
 
 import { expect, test } from './csp.js';
 import { shipped } from './shipped.js';
+import { addShippedCss } from './shippedCss.js';
+
+// The sheets a kit button needs on a page of its own.
+const BUTTON_CSS = ['tokens', 'fit', 'shell', 'components'];
 
 for (const font of [16, 32]) {
   test(`a button row breaks only a word longer than the line at ${String(font)} px`, async ({
@@ -34,10 +38,7 @@ for (const font of [16, 32]) {
         .join('');
       document.body.append(row);
     });
-    for (const file of ['tokens', 'fit', 'shell', 'components']) {
-      // Without the `@import` (fit.css's scroll-box): on a page of its own it cannot resolve.
-      await page.addStyleTag({ content: shipped(`css/${file}.css`).replace(/@import[^;]*;/g, '') });
-    }
+    await addShippedCss(page, BUTTON_CSS);
     await page.addStyleTag({
       content: `html { font-size: ${String(font)}px; } body { margin: 0; }`,
     });
@@ -67,9 +68,7 @@ test('a flex kit button keeps its text centred in a tall box', async ({ page }) 
   await page.setContent(
     '<button type="button" class="sk-btn" style="display: inline-flex; height: 120px">Menu</button>',
   );
-  for (const file of ['tokens', 'fit', 'shell', 'components']) {
-    await page.addStyleTag({ content: shipped(`css/${file}.css`).replace(/@import[^;]*;/g, '') });
-  }
+  await addShippedCss(page, BUTTON_CSS);
   const off = await page.locator('button').evaluate((b) => {
     const range = document.createRange();
     range.selectNodeContents(b);
@@ -92,9 +91,7 @@ for (const font of [16, 32]) {
         '<span style="width: 1em; height: 1em; background: red"></span>' +
         '<span>Spielergruppe</span><span>3</span></button></div>',
     );
-    for (const file of ['tokens', 'fit', 'shell', 'components']) {
-      await page.addStyleTag({ content: shipped(`css/${file}.css`).replace(/@import[^;]*;/g, '') });
-    }
+    await addShippedCss(page, BUTTON_CSS);
     await page.addStyleTag({ content: `html { font-size: ${String(font)}px; }` });
     const seen = await page.locator('button').evaluate((b) => {
       const boxes = [...b.children].map((c) => c.getBoundingClientRect());
@@ -113,9 +110,7 @@ for (const font of [16, 32]) {
 // on a block, which Safari has only from 17.4 (v0.64.4).
 test('a link kit button keeps its text centred in a tall box', async ({ page }) => {
   await page.setContent('<a href="#" class="sk-btn" style="height: 120px">Open</a>');
-  for (const file of ['tokens', 'fit', 'shell', 'components']) {
-    await page.addStyleTag({ content: shipped(`css/${file}.css`).replace(/@import[^;]*;/g, '') });
-  }
+  await addShippedCss(page, BUTTON_CSS);
   await page.addStyleTag({ content: '.sk-btn { align-content: normal; }' });
   const off = await page.locator('a').evaluate((b) => {
     const range = document.createRange();

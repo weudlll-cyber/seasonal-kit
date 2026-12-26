@@ -8,11 +8,11 @@
  *                 `playWindows(set, part)` is the set's windows, or part `i/n` of them (the sweep's
  *                 parts, ./sweepShard), so a nightly run can be split over jobs, each with a match of
  *                 its own. `windowName` words a window for the report.
- * Depends on:     ./compareCapture, ./screens (types), ./sweepShard
+ * Depends on:     ./compareCapture, ./screens, ./sweepShard
  * Source:         new in the kit (owner decision of 2026-12-12).
  */
 import { COMPARE_SIZES } from './compareCapture.js';
-import type { Size } from './screens.js';
+import { PHONE, type Size } from './screens.js';
 import { partOf } from './sweepShard.js';
 
 export interface PlayWindow extends Size {
@@ -22,7 +22,7 @@ export interface PlayWindow extends Size {
 
 const OWNER = COMPARE_SIZES.filter((size) => size.scale === 1.5);
 
-export const PLAY_DAY: readonly PlayWindow[] = [...OWNER, { width: 390, height: 844 }];
+export const PLAY_DAY: readonly PlayWindow[] = [...OWNER, PHONE];
 
 export const PLAY_NIGHT: readonly PlayWindow[] = [
   ...PLAY_DAY,

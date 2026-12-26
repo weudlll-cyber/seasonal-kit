@@ -13,7 +13,7 @@
  * Depends on:     ./figureDraw
  * Source:         new in the kit (owner decisions of 2026-12-07, K153).
  */
-import { el, INK, inked, lined, nums, outlinedLine, part } from './figureDraw.js';
+import { el, INK, inked, lined, nums, outlinedLine, part, SHOE } from './figureDraw.js';
 const path = (d, fill, width) => el('path', { d, ...inked(fill, width) });
 // A box as [x, y, width, height].
 const rect = (box, fill, rx = 1) => el('rect', { x: box[0], y: box[1], width: box[2], height: box[3], rx, ...inked(fill) });
@@ -118,10 +118,10 @@ function rearWheel() {
 export function wheelchair() {
     const frame = '#4a4e57';
     return part('wheelchair', [60, 104], outlinedLine('M -24 2 L -24 -38 L -31 -38', frame, 2.4) +
-        rect([-27, -34, 5, 30], '#2d2a30', 1.5) +
+        rect([-27, -34, 5, 30], SHOE, 1.5) +
         rearWheel() +
         outlinedLine(nums `M 20 4 L 25 30 M 26 30 L ${CASTER[0]} ${CASTER[1]}`, frame, 2) +
-        rect([-25, 1, 49, 6], '#2d2a30', 2) +
+        rect([-25, 1, 49, 6], SHOE, 2) +
         rect([19, 30, 20, 3.5], frame, 1) +
         el('circle', { cx: CASTER[0], cy: CASTER[1], r: 5, ...inked('#3a3d45') }) +
         circle(CASTER[0], CASTER[1], 1.4, '#9aa0aa'));

@@ -14,8 +14,9 @@
 import type { CSSProperties, ReactElement } from 'react';
 
 import { useViewMarks } from './dockSight.js';
+import type { Season } from './StartCard.js';
 
-export type BallTone = 'spring' | 'summer' | 'autumn' | 'winter' | 'accent';
+export type BallTone = Season | 'accent';
 export type BallSize = 'large' | 'medium' | 'small';
 export type BallFace = 'disc' | 'tone';
 

@@ -25,6 +25,8 @@ import path from 'node:path';
 import { motionEnded, stillMoving } from './sweepMotion.js';
 export const DESKTOP = { width: 1280, height: 800 };
 export const PHONE = { width: 390, height: 844 };
+// A size as the sweep and the compare tool name it: "1280x720".
+export const sizeName = (size) => `${String(size.width)}x${String(size.height)}`;
 // Window sizes, not screen sizes (K128): the largest window, the size owner decisions name, the
 // tightest desktop corner, a common phone and the smallest phone.
 export const SWEEP_SIZES = [

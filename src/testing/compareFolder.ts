@@ -21,7 +21,7 @@ import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
 
-import { gameConfig } from './gameConfig.js';
+import { GAME_NAME, gameConfig } from './gameConfig.js';
 
 // The file sk-compare writes into every version folder it makes: one line, version and date.
 export const MARKER = '.sk-compare';
@@ -54,7 +54,7 @@ export function placesFor(places: Places, root: string | undefined, repo: string
 }
 
 export function checkedGame(game: string): string {
-  if (!/^[a-z0-9-]+$/.test(game)) throw new Error('the game is its name: letters, digits and "-"');
+  if (!GAME_NAME.test(game)) throw new Error('the game is its name: letters, digits and "-"');
   return game;
 }
 
@@ -78,8 +78,16 @@ export interface Deleted {
   readonly left: readonly string[];
 }
 
+// What the helpers below fill in; the public functions hand it back as `Deleted`.
+interface Report {
+  deleted: string[];
+  left: string[];
+}
+
+const newReport = (): Report => ({ deleted: [], left: [] });
+
 // Deletes a folder, and says what became of it: nothing to delete is nothing said.
-function remove(path: string, report: { deleted: string[]; left: string[] }): void {
+function remove(path: string, report: Report): void {
   if (!existsSync(path)) return;
   try {
     rmSync(path, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
@@ -92,24 +100,28 @@ function remove(path: string, report: { deleted: string[]; left: string[] }): vo
 }
 
 // A folder that is empty is removed with its place in the list; a full one stays.
-function removeIfEmpty(path: string, report: { deleted: string[]; left: string[] }): void {
+function removeIfEmpty(path: string, report: Report): void {
   if (existsSync(path) && readdirSync(path).length === 0) remove(path, report);
 }
 
-export function cleanGame(places: Places, game: string): Deleted {
-  const report = { deleted: [] as string[], left: [] as string[] };
-  remove(gameFolder(places, game), report);
-  removeIfEmpty(resolve(places.root), report);
+// The temporary clone and its place when empty: what a finished run no longer needs.
+function cleanCloneInto(places: Places, game: string, report: Report): void {
   remove(cloneFolder(places, game), report);
   removeIfEmpty(resolve(places.cloneRoot), report);
+}
+
+export function cleanGame(places: Places, game: string): Deleted {
+  const report = newReport();
+  remove(gameFolder(places, game), report);
+  removeIfEmpty(resolve(places.root), report);
+  cleanCloneInto(places, game, report);
   return report;
 }
 
 // Only the temporary clone (and its place when empty): what a finished run no longer needs.
 export function cleanClone(places: Places, game: string): Deleted {
-  const report = { deleted: [] as string[], left: [] as string[] };
-  remove(cloneFolder(places, game), report);
-  removeIfEmpty(resolve(places.cloneRoot), report);
+  const report = newReport();
+  cleanCloneInto(places, game, report);
   return report;
 }
 
@@ -117,7 +129,7 @@ export function cleanClone(places: Places, game: string): Deleted {
 // game's folder and the root when that leaves them empty. A file or folder of the game's own in
 // there stays (since v0.58.0); `--clean`, being explicit, still deletes the whole game folder.
 export function cleanMade(places: Places, game: string): Deleted {
-  const report = { deleted: [] as string[], left: [] as string[] };
+  const report = newReport();
   const dir = gameFolder(places, game);
   const made = existsSync(dir)
     ? readdirSync(dir).filter((name) => existsSync(join(dir, name, MARKER)))
@@ -125,8 +137,7 @@ export function cleanMade(places: Places, game: string): Deleted {
   for (const name of made) remove(join(dir, name), report);
   removeIfEmpty(dir, report);
   removeIfEmpty(resolve(places.root), report);
-  remove(cloneFolder(places, game), report);
-  removeIfEmpty(resolve(places.cloneRoot), report);
+  cleanCloneInto(places, game, report);
   return report;
 }
 

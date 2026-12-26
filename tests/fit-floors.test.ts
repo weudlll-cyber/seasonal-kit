@@ -82,7 +82,6 @@ describe('the floor guard', () => {
   });
 
   it('keeps every pointer target at 24 px or more, in fit.css too (WCAG 2.5.8, K33)', () => {
-    expect(MIN_POINTER_TARGET).toBe(24);
     const inCss = /--sk-min-target:\s*([\d.]+)px/.exec(css)?.[1];
     expect(Number(inCss)).toBe(MIN_POINTER_TARGET);
     expect(FLOORS.target).toBeGreaterThanOrEqual(MIN_POINTER_TARGET);

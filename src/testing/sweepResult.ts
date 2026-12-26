@@ -13,10 +13,10 @@
  *                   hidden inside its own box is still found missing. It remembers every scroll
  *                   position it moved; `restoreScroll` puts them back, so the checks after it see
  *                   the page as it opened;
- *                 - `rowsFloor` and `partFacts` measure the kit's result frame (a
+ *                 - `rowsMeasure` (its floor) and `partFacts` measure the kit's result frame (a
  *                   first part with `.sk-result-first`, not a panel): the first three real rows,
  *                   the part's head, padding and gaps, and the room its scroller gives it;
- *                 - `panelCut` (since v0.52.1, K138 covers panel results too) counts the first
+ *                 - `rowsMeasure` (its cut; since v0.52.1, K138 covers panel results too) counts the first
  *                   three real rows of a kit panel result (`data-sk-variant` panel) that its own
  *                   boxes cut off: a panel keeps its content's height, so it must show them
  *                   wholly before it scrolls, at every size and font; `resultLines` reports them;
@@ -63,48 +63,57 @@ export function restoreScroll(): void {
   delete kept['__skScrolled'];
 }
 
-// Where the third shown row of the placings ends, from the box's top; null without a kit result
-// or without rows. Measured here, not read from the frame's own property, so a frame that did not
-// keep it is found out.
-export function rowsFloor(args: { readonly rows: string }): number | null {
-  const places = document.querySelector(
-    '.sk-result:not([data-sk-variant="panel"]) .sk-result-places',
-  );
-  if (places === null) return null;
-  const kept: Element[] = [];
-  for (const row of places.querySelectorAll(args.rows)) {
-    if (row.getClientRects().length === 0 || kept.some((k) => k.contains(row))) continue;
-    kept.push(row);
-    if (kept.length === 3) break;
-  }
-  const last = kept.at(-1);
-  if (last === undefined) return null;
-  const origin = places.getBoundingClientRect().top - places.scrollTop;
-  return Math.ceil(last.getBoundingClientRect().bottom - origin);
-}
+// How many real rows the result's checks look at: the first three (K138).
+const FIRST_ROWS = 3;
 
-// How many of a kit panel result's first three real rows its own boxes cut off (a row ending below
-// the panel's first part, or below a box inside it that clips); null for no panel or no rows.
-export function panelCut(args: { readonly rows: string }): number | null {
-  const first = document.querySelector('.sk-result[data-sk-variant="panel"] .sk-result-first');
-  if (first === null) return null;
-  const kept: Element[] = [];
-  for (const row of first.querySelectorAll(args.rows)) {
-    if (row.getClientRects().length === 0 || kept.some((k) => k.contains(row))) continue;
-    kept.push(row);
-    if (kept.length === 3) break;
-  }
-  if (kept.length === 0) return null;
-  const cut = (row: Element): boolean => {
-    const bottom = row.getBoundingClientRect().bottom;
-    for (let up = row.parentElement; up !== null; up = up.parentElement) {
-      const clips = up === first || /auto|scroll|hidden|clip/.test(getComputedStyle(up).overflowY);
-      if (clips && bottom > up.getBoundingClientRect().bottom + 1) return true;
-      if (up === first) break;
+// Two measures of a kit result's first real rows, in one function, so the choice of the rows is
+// written once and sent to the page once (audit 11-5; each function sent to the page carries what it
+// uses). Not a panel (`panel` false): where the last of the first rows of the placings ends, from the
+// box's top, or null without a kit result or without rows; measured here, not read from the frame's
+// own property, so a frame that did not keep it is found out. A panel (`panel` true): how many of its
+// first rows its own boxes cut off (a row ending below the panel's first part, or below a box inside
+// it that clips), or null for no panel or no rows.
+export function rowsMeasure(args: {
+  readonly rows: string;
+  readonly panel: boolean;
+  readonly count: number;
+}): number | null {
+  // The first `count` rows of `root` with a box, none of them inside a row already kept.
+  const firstRows = (root: Element): Element[] => {
+    const kept: Element[] = [];
+    for (const row of root.querySelectorAll(args.rows)) {
+      if (row.getClientRects().length === 0 || kept.some((k) => k.contains(row))) continue;
+      kept.push(row);
+      if (kept.length === args.count) break;
     }
-    return false;
+    return kept;
   };
-  return kept.filter(cut).length;
+  const floor = (): number | null => {
+    const places = document.querySelector(
+      '.sk-result:not([data-sk-variant="panel"]) .sk-result-places',
+    );
+    const last = places === null ? undefined : firstRows(places).at(-1);
+    if (places === null || last === undefined) return null;
+    const origin = places.getBoundingClientRect().top - places.scrollTop;
+    return Math.ceil(last.getBoundingClientRect().bottom - origin);
+  };
+  const cut = (): number | null => {
+    const first = document.querySelector('.sk-result[data-sk-variant="panel"] .sk-result-first');
+    const kept = first === null ? [] : firstRows(first);
+    if (first === null || kept.length === 0) return null;
+    const cutOff = (row: Element): boolean => {
+      const bottom = row.getBoundingClientRect().bottom;
+      for (let up = row.parentElement; up !== null; up = up.parentElement) {
+        const clips =
+          up === first || /auto|scroll|hidden|clip/.test(getComputedStyle(up).overflowY);
+        if (clips && bottom > up.getBoundingClientRect().bottom + 1) return true;
+        if (up === first) break;
+      }
+      return false;
+    };
+    return kept.filter(cutOff).length;
+  };
+  return args.panel ? cut() : floor();
 }
 
 export interface PartFacts {
@@ -161,7 +170,7 @@ export function partFacts(): PartFacts | null {
 
 // The findings for a panel result, or null where the result is no panel (or is only measured).
 async function panelLines(page: Page, rows: string): Promise<string[] | null> {
-  const cut = await page.evaluate(panelCut, { rows });
+  const cut = await page.evaluate(rowsMeasure, { rows, panel: true, count: FIRST_ROWS });
   if (cut === null) return null;
   return cut === 0
     ? []
@@ -174,7 +183,7 @@ export async function resultLines(page: Page, rows: string, measure = false): Pr
   // A panel keeps its content's height: its first three rows must be whole before it scrolls.
   const panel = measure ? null : await panelLines(page, rows);
   if (panel !== null) return panel;
-  const floor = await page.evaluate(rowsFloor, { rows });
+  const floor = await page.evaluate(rowsMeasure, { rows, panel: false, count: FIRST_ROWS });
   const facts = floor === null ? null : await page.evaluate(partFacts);
   if (floor === null || facts === null || !facts.stacked) return [];
   const needed = facts.others + floor;

@@ -2,7 +2,8 @@
  * @file   src/testing/probeBase.ts
  * @brief  The probe's shared in-page helpers: names, controls, boxes, what is clipped and seen.
  *
- * Responsibility: `nameOf` names an element for a report; `meet` is two boxes' common part;
+ * Responsibility: `nameOf` names an element for a report (`plainName` without its text and place,
+ *                 `rowMark` the place's one spelling); `meet` is two boxes' common part;
  *                 `clipsOf` what the ancestors let be seen (the scrolling boxes, and the hard
  *                 clips: hidden or clip); `unit` the page zoom, window px per page px (since v0.58.0); `shown` whether a reader sees it
  *                 (visible, and no 1 px box for screen readers only); `textBoxes` the boxes of an element's own text;
@@ -30,17 +31,28 @@ export interface Rect {
 // played match can let the page paint inside a check, and returns what it found (since v0.63.0).
 export type Steps<T> = Generator<undefined, T>;
 
-// A short name for a report: the nearest test id, the tag, its first two classes, its text and, in
-// a list, the place of its row (since v0.64.0): a run is compared by the place, not by who stands there.
-function nameOf(el: Element): string {
+// The mark of a row's place in a name, the one place it is written (audit 10-4): ./playPlace reads
+// it back with a pattern made from this function, so the two cannot drift apart.
+function rowMark(place: number): string {
+  return ` {row ${String(place)}}`;
+}
+
+// An element without its text and its place: the nearest test id, the tag and its first two classes.
+function plainName(el: Element): string {
   const classes = [...el.classList].slice(0, 2).map((c) => `.${c}`);
   const own = `${el.tagName.toLowerCase()}${classes.join('')}`;
   const id = el.closest('[data-testid]')?.getAttribute('data-testid');
+  return `${id === undefined || id === null ? '' : `[${id}] `}${own}`;
+}
+
+// A short name for a report: its plain name, its text and, in a list, the place of its row (since
+// v0.64.0): a run is compared by the place, not by who stands there.
+function nameOf(el: Element): string {
   const text = el.textContent.trim().slice(0, 30);
   const row = el.closest('li, tr, [role=row], [role=listitem]');
   const rows = [...(row?.parentElement?.children ?? [])].filter((c) => c.tagName === row?.tagName);
-  const place = row === null ? '' : ` {row ${String(rows.indexOf(row) + 1)}}`;
-  return `${id === undefined || id === null ? '' : `[${id}] `}${own}${text === '' ? '' : ` "${text}"`}${place}`;
+  const place = row === null ? '' : rowMark(rows.indexOf(row) + 1);
+  return `${plainName(el)}${text === '' ? '' : ` "${text}"`}${place}`;
 }
 
 function meet(a: Rect, b: Rect): Rect {
@@ -199,6 +211,8 @@ function drawnBox(el: Element): Rect | null {
 
 // The helpers as one object, handed to the rules.
 export const BASE = {
+  rowMark,
+  plainName,
   nameOf,
   meet,
   crosses,

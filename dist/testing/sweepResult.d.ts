@@ -13,10 +13,10 @@
  *                   hidden inside its own box is still found missing. It remembers every scroll
  *                   position it moved; `restoreScroll` puts them back, so the checks after it see
  *                   the page as it opened;
- *                 - `rowsFloor` and `partFacts` measure the kit's result frame (a
+ *                 - `rowsMeasure` (its floor) and `partFacts` measure the kit's result frame (a
  *                   first part with `.sk-result-first`, not a panel): the first three real rows,
  *                   the part's head, padding and gaps, and the room its scroller gives it;
- *                 - `panelCut` (since v0.52.1, K138 covers panel results too) counts the first
+ *                 - `rowsMeasure` (its cut; since v0.52.1, K138 covers panel results too) counts the first
  *                   three real rows of a kit panel result (`data-sk-variant` panel) that its own
  *                   boxes cut off: a panel keeps its content's height, so it must show them
  *                   wholly before it scrolls, at every size and font; `resultLines` reports them;
@@ -35,11 +35,10 @@ export declare function scrollToRows(args: {
     readonly least: number;
 }): void;
 export declare function restoreScroll(): void;
-export declare function rowsFloor(args: {
+export declare function rowsMeasure(args: {
     readonly rows: string;
-}): number | null;
-export declare function panelCut(args: {
-    readonly rows: string;
+    readonly panel: boolean;
+    readonly count: number;
 }): number | null;
 export interface PartFacts {
     readonly others: number;

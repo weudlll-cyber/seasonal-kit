@@ -5,7 +5,7 @@
  *
  * Responsibility: `scrollToRows` brings the third row's place into the window by scrolling what
  *                 scrolls the result, the box the rows are in staying at its top, and
- *                 `restoreScroll` puts every scroll position back; `rowsFloor` and `partFacts`
+ *                 `restoreScroll` puts every scroll position back; `rowsMeasure` and `partFacts`
  *                 measure the kit's result (rows, head, padding, gaps, the scroller's room), and
  *                 `resultLines` finds nothing for a page without it, for a wide layout, for a first
  *                 part that ends inside the screen and for one whose head, reveal floor and three
@@ -18,16 +18,13 @@
 import type { Page } from '@playwright/test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  panelCut,
-  partFacts,
-  restoreScroll,
-  resultLines,
-  rowsFloor,
-  scrollToRows,
-} from './sweepResult.js';
+import { partFacts, restoreScroll, resultLines, rowsMeasure, scrollToRows } from './sweepResult.js';
 
 const num = (el: Element, name: string): number => Number(el.getAttribute(name) ?? 0);
+
+// The two measures of `rowsMeasure`: where the first three rows end, and how many of them a panel cuts.
+const floorOf = (): number | null => rowsMeasure({ rows: 'li', panel: false, count: 3 });
+const cutOf = (): number | null => rowsMeasure({ rows: 'li', panel: true, count: 3 });
 
 // A page whose `evaluate` runs the function here, in jsdom.
 const page = {
@@ -153,10 +150,10 @@ function result(o: {
       : `<section class="sk-result" data-sk-variant="${variant}">${first}</section>`;
 }
 
-describe('rowsFloor and partFacts', () => {
+describe('rowsMeasure (the floor) and partFacts', () => {
   it('measure the third row, and the part’s head, padding, gaps and room', () => {
     result({ firstBottom: 700, floor: 200 });
-    expect(rowsFloor({ rows: 'li' })).toBe(200);
+    expect(floorOf()).toBe(200);
     // 10 + 10 padding, 100 head, 4 rem reveal, 2 gaps of 8.
     expect(partFacts()).toEqual({
       others: 20 + 100 + 64 + 16,
@@ -174,11 +171,11 @@ describe('rowsFloor and partFacts', () => {
 
   it('are none without the kit’s result, for a panel, and without rows', () => {
     document.body.innerHTML = '<p>no result</p>';
-    expect([rowsFloor({ rows: 'li' }), partFacts()]).toEqual([null, null]);
+    expect([floorOf(), partFacts()]).toEqual([null, null]);
     result({ firstBottom: 700, floor: 200, panel: true });
-    expect([rowsFloor({ rows: 'li' }), partFacts()]).toEqual([null, null]);
+    expect([floorOf(), partFacts()]).toEqual([null, null]);
     result({ firstBottom: 700 });
-    expect(rowsFloor({ rows: 'li' })).toBeNull();
+    expect(floorOf()).toBeNull();
   });
 
   it('count neither a hidden row nor one inside another', () => {
@@ -186,7 +183,7 @@ describe('rowsFloor and partFacts', () => {
     const rows = document.querySelectorAll('li');
     rows[0]?.setAttribute('data-hidden', '');
     rows[1]?.append(Object.assign(document.createElement('li'), { textContent: 'inside' }));
-    expect(rowsFloor({ rows: 'li' })).toBe(200);
+    expect(floorOf()).toBe(200);
   });
 
   it('say a wide layout is not stacked', () => {
@@ -243,10 +240,10 @@ describe('a panel result (v0.52.1, K138 covers panels too)', () => {
   it('has its first three rows counted cut where the panel ends above them', async () => {
     // Rows end at 287, 353 and 420 (floor 200 under the placings' top of 220).
     result({ firstBottom: 700, floor: 200, panel: true });
-    expect(panelCut({ rows: 'li' })).toBe(0);
+    expect(cutOf()).toBe(0);
     expect(await resultLines(page, 'li')).toEqual([]);
     result({ firstBottom: 300, floor: 200, panel: true });
-    expect(panelCut({ rows: 'li' })).toBe(2);
+    expect(cutOf()).toBe(2);
     expect(await resultLines(page, 'li')).toEqual([
       'the panel cuts 2 of its first three placings before it scrolls (K138)',
     ]);
@@ -256,22 +253,22 @@ describe('a panel result (v0.52.1, K138 covers panels too)', () => {
     result({ firstBottom: 700, floor: 200, panel: true });
     document.querySelector('.sk-result-places')?.setAttribute('style', 'overflow-y:auto');
     // The placings box ends at 500, below every row: nothing is cut.
-    expect(panelCut({ rows: 'li' })).toBe(0);
+    expect(cutOf()).toBe(0);
     document.querySelector('.sk-result-places')?.setAttribute('data-bottom', '400');
-    expect(panelCut({ rows: 'li' })).toBe(1);
+    expect(cutOf()).toBe(1);
     document
       .querySelector('.sk-result-places')
       ?.append(Object.assign(document.createElement('li'), { textContent: 'a fourth, past 400' }));
-    expect(panelCut({ rows: 'li' })).toBe(1);
+    expect(cutOf()).toBe(1);
   });
 
   it('is null for no panel, for a page result and without rows, and is not asked to measure', async () => {
     document.body.innerHTML = '<p>no result</p>';
-    expect(panelCut({ rows: 'li' })).toBeNull();
+    expect(cutOf()).toBeNull();
     result({ firstBottom: 700, floor: 200 });
-    expect(panelCut({ rows: 'li' })).toBeNull();
+    expect(cutOf()).toBeNull();
     result({ firstBottom: 300, panel: true });
-    expect(panelCut({ rows: 'li' })).toBeNull();
+    expect(cutOf()).toBeNull();
     result({ firstBottom: 300, floor: 200, panel: true });
     expect(await resultLines(page, 'li', true)).toEqual([]);
   });

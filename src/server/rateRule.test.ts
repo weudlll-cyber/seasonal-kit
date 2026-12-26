@@ -25,8 +25,10 @@ describe('a rule read on every request', () => {
       },
       () => 0,
     );
+    const built = reads;
     expect(limiter.take('a').allowed).toBe(true);
-    expect(reads).toBe(2);
+    // The rule is read again for the request, not kept from the construction.
+    expect(reads).toBeGreaterThan(built);
     // Lowered to 2: "a" has 4 tokens left, capped at 2 now; one passes, the next waits.
     rule = { limit: 2, windowMs: 1_000 };
     expect(limiter.take('a').allowed).toBe(true);

@@ -276,15 +276,15 @@ describe('the bound', () => {
     const { b, clock } = brake({ limit: 3, windowMs: 1_000 }, 2);
     b.failed('ann');
     b.failed('bob');
-    // Full of active keys: the first newcomer starts a scan, the next ones within 100 ms do not.
+    // Full of active keys: the newcomer at 999 starts a scan, which finds nothing idle.
+    clock.now = 999;
     expect(b.braked('cy')).toBe(true);
-    const scan = vi.spyOn(b as unknown as { forgetIdle: () => void }, 'forgetIdle');
-    clock.now = 50;
+    // At 1000 both keys have aged out, but the next scan is not due within 100 ms of the last ...
+    clock.now = 1_000;
     for (let i = 0; i < 20; i += 1) expect(b.braked(`z${String(i)}`)).toBe(true);
-    expect(scan).not.toHaveBeenCalled();
-    clock.now = 100;
-    expect(b.braked('z')).toBe(true);
-    expect(scan).toHaveBeenCalledTimes(1);
+    // ... and at 1099 it is: the room it makes takes the newcomer in.
+    clock.now = 1_099;
+    expect(b.braked('z')).toBe(false);
   });
 });
 
@@ -302,6 +302,10 @@ describe('a broken rule or bound', () => {
   it('refuses a bound that is not a whole number of keys', () => {
     expect(() => new FailureBrake(RULE, () => 0, 0)).toThrow(RangeError);
     expect(() => new FailureBrake(RULE, () => 0, 1.5)).toThrow(RangeError);
+    // It says the key cap is wrong, not the rule (audit 08-2).
+    expect(() => new FailureBrake(RULE, () => 0, 0)).toThrow(
+      /maxKeys, the key cap, is a whole number/,
+    );
   });
 
   it('reads the rule once into a copy of its own', () => {

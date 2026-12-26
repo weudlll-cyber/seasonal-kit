@@ -14,7 +14,7 @@
  *                 mapped IPv4 form); the identity's name, subject and cut name.
  * Depends on:     vitest
  */
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { FailureBrake } from './failureBrake.js';
 import { IDENTITY_HEADERS, identityFrom } from './identity.js';
@@ -232,17 +232,23 @@ describe('the failure brake', () => {
       at.now = i;
       brake.failed('a');
     }
-    const held = (brake as unknown as { slots: Map<string, { at: number }[]> }).slots.get('a');
-    expect(held).toEqual([{ at: 4 }, { at: 5 }]);
+    // Only the newest `limit` count: of the six failures, 4 and 5 are held, so at 104 the brake has
+    // lifted (all six held would still be braked), and at 103 it has not.
+    at.now = 103;
+    expect(brake.braked('a')).toBe(true);
+    at.now = 104;
+    expect(brake.braked('a')).toBe(false);
   });
 
-  it('prunes idle keys on the 1000th failure only', () => {
-    const brake = new FailureBrake({ limit: 3, windowMs: 100 }, () => 0);
-    const prune = vi.spyOn(brake as unknown as { forgetIdle: () => void }, 'forgetIdle');
-    for (let i = 0; i < 999; i += 1) brake.failed(`k${String(i)}`);
-    expect(prune).not.toHaveBeenCalled();
+  it('forgets idle keys on the 1000th failure only', () => {
+    const at = { now: 0 };
+    const brake = new FailureBrake({ limit: 3, windowMs: 100 }, () => at.now);
+    for (let i = 0; i < 998; i += 1) brake.failed(`k${String(i)}`);
+    at.now = 1_000;
+    brake.failed('k998');
+    expect(brake.size).toBe(999);
     brake.failed('k999');
-    expect(prune).toHaveBeenCalledTimes(1);
+    expect(brake.size).toBe(2);
   });
 
   it('takes a newcomer while there is room, and refuses it only when the map is full', () => {

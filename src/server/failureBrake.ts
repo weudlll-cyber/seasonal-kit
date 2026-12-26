@@ -23,13 +23,11 @@
  *                 - keys are held as given, so a game passes short, normalised keys (an account
  *                   id, an IPv6 /64 range; never a raw login name before sign-in), and the
  *                   rules and the keys themselves stay in each game;
- *                 - the map holds at most `maxKeys` (100 000); idle keys are forgotten every 1000
- *                   failures, and when it is full a scan for idle keys runs at most once a tenth
- *                   of the window; while every held key is still active a new key is refused
- *                   (`braked` answers true) and never takes another key's count (a flood of
- *                   fresh keys neither grows the map, costs a scan per request, nor lifts
- *                   another key's brake; someone who keeps 100 000 keys busy shuts out new
- *                   ones);
+ *                 - the map holds at most `maxKeys` (100 000), bounded as the limiter's is
+ *                   (./keyMap): idle keys are forgotten every 1000 failures, a full map is
+ *                   scanned at most once a tenth of the window, and while every held key is still
+ *                   active a new key is refused (`braked` answers true) and never takes another
+ *                   key's count; a `maxKeys` that is no whole number of at least 1 throws;
  *                 - a clock that went back drains nothing; one that is not finite brakes and
  *                   counts nothing;
  *                 - the clock is passed in, so tests do not wait.
@@ -41,10 +39,8 @@
  *                 (feat/kit-0.22). Reused: `ruleReader` and `RateRuleSource` of ./rateLimit.
  * Spec:           Seasonal Cases docs/BACKLOG.md 49; kit DECISIONS K46, K92
  */
+import { KeyMap, MAX_KEYS } from './keyMap.js';
 import { ruleReader, type RateRule, type RateRuleSource } from './rateLimit.js';
-
-// How many keys a brake holds at most by default, as the rate limiter's.
-const MAX_KEYS = 100_000;
 
 const RULE_ERROR = 'A failure rule needs a whole limit ≥ 1 and a whole window of 1 ms or more';
 
@@ -60,19 +56,20 @@ interface Slot {
 }
 
 export class FailureBrake {
-  private readonly slots = new Map<string, Slot[]>();
+  // The bound is the limiter's, written once (./keyMap): a key goes when no slot is left in the window.
+  private readonly slots: KeyMap<Slot[]>;
   private readonly rule: () => RateRule;
-  private count = 0;
-  // When a full map was last scanned for idle keys (the limiter's throttle).
-  private fullScannedAt = Number.NEGATIVE_INFINITY;
 
   constructor(
     rule: RateRuleSource,
     private readonly now: () => number = Date.now,
-    private readonly maxKeys = MAX_KEYS,
+    maxKeys = MAX_KEYS,
   ) {
     this.rule = ruleReader(rule, RULE_ERROR);
-    if (!Number.isSafeInteger(maxKeys) || maxKeys < 1) throw new RangeError(RULE_ERROR);
+    this.slots = new KeyMap(maxKeys, (held, at, windowMs) => {
+      const inside = held.filter((slot) => at - slot.at < windowMs);
+      return inside.length === 0 ? undefined : inside;
+    });
   }
 
   // Keeps a key's slots; the key goes when none is left.
@@ -89,25 +86,10 @@ export class FailureBrake {
     return inside;
   }
 
-  private forgetIdle(at: number, rule: RateRule): void {
-    for (const key of [...this.slots.keys()]) this.recent(key, at, rule);
-  }
-
-  // Whether a key without a slot can be taken in: there is room, or a scan (at most once a tenth
-  // of the window) made some. Full of active keys, it cannot, and never replaces another key.
-  private hasRoom(at: number, rule: RateRule): boolean {
-    if (this.slots.size < this.maxKeys) return true;
-    if (at - this.fullScannedAt >= rule.windowMs / 10) {
-      this.fullScannedAt = at;
-      this.forgetIdle(at, rule);
-    }
-    return this.slots.size < this.maxKeys;
-  }
-
   private full(key: string, at: number, rule: RateRule): boolean {
     if (this.recent(key, at, rule).length >= rule.limit) return true;
     // A key with no slot and no room is refused, as the limiter refuses a newcomer.
-    return !this.slots.has(key) && !this.hasRoom(at, rule);
+    return !this.slots.has(key) && !this.slots.hasRoom(at, rule.windowMs);
   }
 
   /** True while `limit` failures or attempts are inside the window: refuse before checking. */
@@ -148,9 +130,9 @@ export class FailureBrake {
     if (!Number.isFinite(at)) return;
     const rule = this.rule();
     // Every 1000 failures, forget keys idle for a whole window.
-    if ((this.count += 1) % 1000 === 0) this.forgetIdle(at, rule);
+    this.slots.tick(at, rule.windowMs);
     const inside = this.recent(key, at, rule);
-    if (!this.slots.has(key) && !this.hasRoom(at, rule)) return;
+    if (!this.slots.has(key) && !this.slots.hasRoom(at, rule.windowMs)) return;
     // Only the newest `limit` matter for the brake; older ones are dropped.
     this.hold(key, [...inside, { at }].slice(-rule.limit));
   }

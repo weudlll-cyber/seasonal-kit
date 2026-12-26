@@ -19,7 +19,7 @@
 # Source:         new in the kit.
 set -euo pipefail
 
-# The bundle's files, relative to the repository's root. One place; the test reads this line.
+# The bundle's files, relative to the repository's root. One place; ops/test/ops-bundle.test.sh names the same file and changes with this line.
 BUNDLE_FILES=(ops/lib/image.sh)
 
 die() {

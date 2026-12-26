@@ -14,8 +14,7 @@
  *                 - below 360 px window width the brand's name one size step smaller, in at most
  *                   two lines (since v0.44.0, K131);
  *                 - folded (`data-sk-folded`, set before the paint when the items would take a
- *                   second row, src/react/useHeaderFold.ts; since v0.11.0, before it below
- *                   960 px) one row (brand, Menu, toggle), the navigation and the account in an
+ *                   second row, src/react/useHeaderFold.ts) one row (brand, Menu, toggle), the navigation and the account in an
  *                   opaque panel under it (src/react/MenuFold.tsx); Menu and toggle wrap
  *                   together (since v0.33.0);
  *                 - on a phone (≤ 640 px) the back link its own short first row (its words may
@@ -171,8 +170,8 @@ html:has(.sk-header):where(:not([data-sk-under-640])) {
    button (Seasonal Cases, D65 follow-up). The basis stays 0, so where the brand, Menu and toggle
    fit one row nothing moves; where they do not, the Menu and the toggle take a row of their
    own below the brand instead of covering it. */
-/* Folded (src/react/useHeaderFold.ts: the items would take a second row; since v0.11.0, before
-   it below a fixed 960 px): one row, brand, Menu, toggle; the menu an opaque panel under the
+/* Folded (src/react/useHeaderFold.ts: the items would take a second row, or the window is under
+   the game's `foldBelow`): one row, brand, Menu, toggle; the menu an opaque panel under the
    bar. */
 .sk-header[data-sk-folded='true'] .sk-header-brand {
   flex: 1 1 0;

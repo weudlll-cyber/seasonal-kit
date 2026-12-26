@@ -4,6 +4,9 @@ An investigation, read-only, no code (2026-11-26). Nothing in the kit changes wi
 recommends, and the owner decides. It is the counterpart of
 [shared-server-parts.md](shared-server-parts.md) for the browser side and the test tools.
 
+**Status:** sections 1 to 8, 10 and 11 are in the kit (K66 to K74, K83, K95; the test entry is `@seasonal/kit/testing`).
+Not built: the socket client and the forms and router parts. The text below is as written on 2026-11-26.
+
 Read on 2026-11-26 from each game's `origin/master`: Seasonal Bingo Royale `8d20904` ("Bingo"),
 Seasonal Mini Games `9e3c6f3` ("Mini Games"), Seasonal Cases `073f9ad` ("Cases"). Every path below
 is at those commits. Line counts are the file's lines. "Alike" is measured as in the server note: the
@@ -52,7 +55,7 @@ game next to it.
 - **Cases** takes its pictures inside one spec (`e2e/screens.spec.ts`, 285 lines: sizes 1536×768,
   1280×720, 390×844 and 360×780, light and dark, into `.local/screens/proto-v5/`); it switches the
   theme in its own way. It would use the helper for its theme switch and capture only.
-- **A kit part:** a test entry, `@seasonal/kit/e2e` (optional peer `@playwright/test`, no runtime
+- **A kit part:** a test entry, `@seasonal/kit/testing` (optional peer `@playwright/test`, no runtime
   dependency), with `setTheme`, `captureLook` and the two sizes as constants; `SHOTS_DIR` stays a
   parameter. About 70 lines.
 - **Effort:** small. **Each game would change:** delete its `screens.ts` and import (Bingo and Mini
@@ -89,7 +92,7 @@ game next to it.
   largest is 24 px, 150 %; `git grep` over the three `e2e` folders). **Bingo's probe is the right base**
   (it names what failed: `smallText`, `cut`, `overlaps`, `hScroll`), with **Mini Games' pixel contrast
   as a second check**, and axe on top.
-- **A kit part:** in `@seasonal/kit/e2e`: `probe(page)` (Bingo's in-page function, game-neutral: it
+- **A kit part:** in `@seasonal/kit/testing`: `probe(page)` (Bingo's in-page function, game-neutral: it
   reads the game's floor from `--sk-floor-text` instead of "14 px"), `sweep(page, { sizes, fonts,
 themes, axe })` that runs a screen through every size, both themes and 100 % and 200 % font, and
   returns one report, and `contrast(page)` (Mini Games'). `@axe-core/playwright` stays an optional peer.
@@ -107,7 +110,7 @@ themes, axe })` that runs a screen through every size, both themes and 100 % and
   `minTextSize.test.ts` Bingo 121 (2 kit hits), none in Mini Games or Cases.
 - **Where they diverge:** the token names (`--color-*` in the games' own `packages/ui`, `--sk-*` in the
   kit) and the folders scanned. Cases has none of the three.
-- **A kit part:** pure functions in `@seasonal/kit/e2e` or `@seasonal/kit/devtools`:
+- **A kit part:** pure functions in `@seasonal/kit/testing` or `@seasonal/kit/devtools`:
   `findFixedColours(dir)`, `findUnknownTokens(css, tokens)`, `findSmallText(css, floor)`; each game
   keeps a three-line test that calls them. No peer.
 - **Effort:** small. **Each game would change:** the two files become three lines each; Cases gains
@@ -227,7 +230,7 @@ ready(value)`, an older answer arriving late is dropped (`live` flag, lines 30 t
   reach the website)"). **Mini Games' list of rules** (403 without the original method,
   500 if the secret reached the website, 204 plus headers for a member, 204 with `X-Acting-Guest` for
   anyone else, never 401) is the most complete and is the website's own.
-- **A kit part:** `startWebsiteStandIn({ gamePath, headers, members })` in `@seasonal/kit/e2e`:
+- **A kit part:** `startWebsiteStandIn({ gamePath, headers, members })` in `@seasonal/kit/testing`:
   only the contract half, on `node:http`, with the kit's own header names from `IDENTITY_HEADERS`
   (`src/server/identity.ts`). The stack around it (databases, nginx, ports) stays each game's.
 - **Effort:** large (it has to track the website's contract; the kit's server half already does, so

@@ -21,7 +21,7 @@
  *                 - `checkOpenRounds(page, origin, now)`: reads a game's open-rounds page as the
  *                   website does: a page that is not the contract's throws; each round that breaks a
  *                   rule is dropped with the rule it broke, and only the first 20 are read.
- * Depends on:     ../stepShape
+ * Depends on:     ../figureCode, ../figureRandom, ../stepShape
  * Source:         new in the kit (K74), after seasonal-mini-games and seasonal-cases
  *                 e2e/websiteStub.ts and seasonal-bingo-royale e2e/websiteStack.ts.
  * Spec:           website docs/AUTH.md "Embedded games" and server/src/games/embeddedRoutes.js

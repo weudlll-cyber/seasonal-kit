@@ -11,6 +11,9 @@ recommends, and the owner decides. Read from committed state only:
 - **W**, the website, Seasonal Entertainment `10c4619` (master).
 - **K**, this kit's working tree.
 
+**Status:** items a to e are in the kit, from v0.29.0 to v0.34.0 (K87 to K90). The text below is as written on 2026-11-26;
+the line numbers in it are those of the commits named above.
+
 `B ops/sbr:68` is that file and line at B's commit; "Proposal" marks what no project has. Every `ops/…` and
 `deploy/…` path in this page is a file of a game at the commit named, not of the kit (the kit's own ops parts are in
 `ops/` and `ops/lib/` of this repository: `admin.sh`, `backup.sh`, `lib/website-route.sh`, `lib/backup-core.sh`).

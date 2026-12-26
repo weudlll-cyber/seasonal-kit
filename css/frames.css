@@ -120,8 +120,10 @@
    as a list game's does, so nothing in it is cut at 200 %. The widths are in rem, so they follow
    the root font, and the px minimums keep them from ever applying at 100 %: under 16 rem wide (a
    320 px phone is 20 rem at 100 %, 10 rem at 200 %); under 21 rem and yet over 340 px (a wide
-   phone at 200 %); under 50 rem and yet over 801 px (a desktop window at 200 %). Last in the
-   file, so it wins over the fixed height above. */
+   phone at 200 %); under 50 rem and yet over 801 px (a desktop window at 200 %). It comes after
+   the fixed height above and wins over it; for a result with a reveal that is no panel, the
+   42rem block below sets the height again, so this rule still decides a panel and a result
+   with no reveal. */
 @container sk-result (max-width: 16rem) or ((max-width: 21rem) and (min-width: 340px)) or
   ((max-width: 50rem) and (min-width: 801px)) {
   .sk-result-first {

@@ -2,17 +2,18 @@
  * @file   src/vite.ts
  * @brief  The kit's Vite plugin: serves ../browser/theme-init.js as `<base>theme-init.js`.
  *
- * Responsibility: Bingo's and Mini Games' index.html load `<script src="theme-init.js">` (an
- *                 external file before the first paint, as their strict CSP needs) from their own
+ * Responsibility: two plugins. `themeInit()`: a game's index.html loads `<script src="theme-init.js">`
+ *                 (an external file before the first paint, as a strict CSP needs) from its own
  *                 copy in public/. With `themeInit()` in its Vite plugins a game drops that copy
  *                 and keeps the tag: in development the file is answered at the base path, in a
  *                 build it is written as `theme-init.js` beside index.html, unhashed, so the
- *                 relative src finds it under any base (`/games/<slug>/`).
+ *                 relative src finds it under any base (`/games/<slug>/`). `buildStamp(game)`
+ *                 writes the server's build badge, `<meta name="sk-build">` with the game and the
+ *                 short commit (`SK_BUILD_COMMIT`, else git, asked each time the page is made;
+ *                 `-dirty` where the working tree has uncommitted changes), which sk-play and
+ *                 sk-compare read before they measure (K178).
  * Source:         new; replaces seasonal-mini-games and seasonal-bingo-royale
  *                 apps/web/public/theme-init.js (copies) with one file in the kit.
- *                 `buildStamp(game)` writes the server's build badge, `<meta name="sk-build">` with
- *                 the game and the short commit (`SK_BUILD_COMMIT`, else git, asked each time the
- *                 page is made; `-dirty` where the working tree has uncommitted changes), which sk-play and sk-compare read before they measure (K178).
  * Depends on:     vite (types only, an optional peer: a game brings its own Vite), node:fs,
  *                 node:child_process, git
  */

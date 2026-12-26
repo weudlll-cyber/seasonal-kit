@@ -19,6 +19,7 @@ the kit gets only fixes and simplification (K210).
 - 146\. Season ring around the figure in season games.
 - 148\. TypeScript 7: blocked until `typescript-eslint` supports it (Renovate #153; 2026-12-14: the lint of its pull request still stops with "typescript-eslint does not support TS 7.0").
 - 158\. Fit: a refit costs about 300-600 ms of style work (Bingo 4399db7), stalling the drum's rAF loop and CSS animations during the ball draw: done when a signature change during the draw costs no drum frame. v0.64.1 (K184) cut the fit's part at the change to the round from about 1200 to 220-300 ms and an ordinary refit to 26-61 ms, with no change to how a screen looks; under 50 ms at a change of screen needs a change of how screens are sized: the owner's question.
+- 264\. The kit list of 2026-12-25 ([KIT-LIST-2026-12-25.md](KIT-LIST-2026-12-25.md)): all audit findings for the kit in one list, and the removal lists for the panel, ranking and podium blocks; done when each row is closed or decided by the owner (BACKLOG 264).
 - 166\. The sweep does not reach played states: done when the owner decides to build it.
 - 168\. In a list with a sticky row, rows arriving above the reader move the list: done when the owner decides.
 - 171\. Probe: some slices of a pass are still over 50 ms in a played match: done when none is, or the cause is shown to be the game's.

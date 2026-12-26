@@ -18,12 +18,14 @@ import { readFileSync } from 'node:fs';
 import { homedir, platform, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 export const CONFIG_ENV = 'SK_GAME_CONFIG';
+// A game's name: lower-case letters, digits and "-" (it names a folder, so nothing else passes).
+export const GAME_NAME = /^[a-z0-9-]+$/;
 const HOW = '"seasonalKit": { "game": "<name>", "port": <number>, "folder": "<its own folder>" }';
 // The raw entry as a checked config, its folder absolute.
 function checked(raw, where) {
     const { game, port, folder } = (raw ?? {});
     if (typeof game !== 'string' ||
-        !/^[a-z0-9-]+$/.test(game) ||
+        !GAME_NAME.test(game) ||
         typeof port !== 'number' ||
         !Number.isInteger(port) ||
         port < 1 ||

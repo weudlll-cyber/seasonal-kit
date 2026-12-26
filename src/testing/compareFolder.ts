@@ -21,7 +21,7 @@ import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
 
-import { gameConfig } from './gameConfig.js';
+import { GAME_NAME, gameConfig } from './gameConfig.js';
 
 // The file sk-compare writes into every version folder it makes: one line, version and date.
 export const MARKER = '.sk-compare';
@@ -54,7 +54,7 @@ export function placesFor(places: Places, root: string | undefined, repo: string
 }
 
 export function checkedGame(game: string): string {
-  if (!/^[a-z0-9-]+$/.test(game)) throw new Error('the game is its name: letters, digits and "-"');
+  if (!GAME_NAME.test(game)) throw new Error('the game is its name: letters, digits and "-"');
   return game;
 }
 

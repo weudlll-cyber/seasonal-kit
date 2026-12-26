@@ -7,6 +7,10 @@ applies it.
 
 ## [Unreleased]
 
+### Changed
+
+- Copies made one (audit 2026-12-26, theme copies; no change of what any function returns): the size name `1280x720` (`sizeName` in `src/testing/screens.ts`, used by the sweep, its share and the compare capture), the rule for a game's name (`GAME_NAME` in `src/testing/gameConfig.ts`, used by `compareFolder`), the folder `dist-compare` (one constant in `src/testing/compareBase.ts`), the refusal reasons of `writeCheck` (one type), the wheelchair's shoe colour (`SHOE`); a test now compares the expression keys with their type, and two showcase specs take `THEMES` and `instantAfter` instead of a retyped list and instant.
+
 ## [0.67.6] - 2026-12-24
 
 Owner decision of 2026-12-24 (K247, K248, K249). No new kit part (K210); games change nothing.

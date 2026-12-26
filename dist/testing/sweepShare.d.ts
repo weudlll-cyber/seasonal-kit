@@ -16,7 +16,7 @@
  *                 result, its recap and its history are looked at from it).
  */
 import type { Page } from '@playwright/test';
-import type { Size } from './screens.js';
+import { type Size } from './screens.js';
 export interface SharedSetup {
     readonly run: (page: Page) => Promise<void>;
     readonly perSize: boolean;

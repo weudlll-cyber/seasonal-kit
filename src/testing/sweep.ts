@@ -39,7 +39,7 @@ import type { Page } from '@playwright/test';
 
 import { probe, type IntendedOverlap, type ProbeDeclarations } from './probe.js';
 import { notVisible } from './probeBase.js';
-import { applyTheme, SWEEP_SIZES, type Size, type Theme } from './screens.js';
+import { applyTheme, SWEEP_SIZES, sizeName, type Size, type Theme } from './screens.js';
 import type { AxeFinder } from './sweepAxe.js';
 import { checksOf, type Check, type Checks } from './sweepChecks.js';
 import { floorLines, leftOut, uncheckedFloors, type VisibleFloor } from './sweepFloors.js';
@@ -112,8 +112,6 @@ interface Look {
   readonly font: number;
   readonly theme: Theme;
 }
-
-const sizeName = (size: Size): string => `${String(size.width)}x${String(size.height)}`;
 
 // An error's first line: the rest is a call log or a stack.
 const firstLine = (error: unknown): string =>

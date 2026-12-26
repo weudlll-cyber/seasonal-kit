@@ -1,13 +1,12 @@
 import { probe } from './probe.js';
 import { notVisible } from './probeBase.js';
-import { applyTheme, SWEEP_SIZES } from './screens.js';
+import { applyTheme, SWEEP_SIZES, sizeName } from './screens.js';
 import { checksOf } from './sweepChecks.js';
 import { floorLines, leftOut, uncheckedFloors } from './sweepFloors.js';
 import { motionEnded, stillMoving } from './sweepMotion.js';
 import { linesOf } from './sweepLines.js';
 import { shardUnits } from './sweepShard.js';
 import { setupGroups, unitsOf } from './sweepShare.js';
-const sizeName = (size) => `${String(size.width)}x${String(size.height)}`;
 // An error's first line: the rest is a call log or a stack.
 const firstLine = (error) => (error instanceof Error ? error.message : String(error)).split('\n')[0] ?? '';
 function allows(known, line) {

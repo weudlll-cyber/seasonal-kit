@@ -40,7 +40,7 @@ import { earlierEntries } from './compareEntries.js';
 import { compareImages } from './compareImages.js';
 import { watchNetwork } from './compareIdle.js';
 import { within } from './compareFolder.js';
-import { applyTheme } from './screens.js';
+import { applyTheme, sizeName } from './screens.js';
 import { motionEnded } from './sweepMotion.js';
 import { setupGroups, unitsOf } from './sweepShare.js';
 import { checkServerBuild, headCommit } from './serverBuild.js';
@@ -84,7 +84,6 @@ async function resize(page, size, height = size.height) {
 // The one screenshot of the testing entry's tools (the compare pictures and, since v0.61.0, the played
 // match's): the caret hidden, everything else as the caller says.
 export const pictureOf = (page, options = {}) => page.screenshot({ caret: 'hide', ...options });
-const sizeName = (size) => `${String(size.width)}x${String(size.height)}`;
 const fileOf = (screen, size) => `${screen
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')

@@ -40,6 +40,9 @@ export interface Size {
 export const DESKTOP: Size = { width: 1280, height: 800 };
 export const PHONE: Size = { width: 390, height: 844 };
 
+// A size as the sweep and the compare tool name it: "1280x720".
+export const sizeName = (size: Size): string => `${String(size.width)}x${String(size.height)}`;
+
 // Window sizes, not screen sizes (K128): the largest window, the size owner decisions name, the
 // tightest desktop corner, a common phone and the smallest phone.
 export const SWEEP_SIZES: readonly Size[] = [

@@ -8,28 +8,12 @@ check that runs on every pull request. It lives in `showcase/`
 
 ## What it shows
 
-- **The shell:** the back link and the theme toggle.
-- **The app header** four times ([`showcase/Headers.tsx`](../showcase/Headers.tsx)):
-  - signed out and standalone (Sign in, Register);
-  - signed in, in website mode (the back link, "Walter (host)");
-  - signed in with the development tools (a Quick Test link and the Dev sign-in menu);
-  - a website admin's long bar in website mode.
-
-  Each folds into one Menu whenever its items do not fit on one row: the phones fold all four,
-  and 1280 px folds the admin's.
-
-- **The game bar:** the season pill, "Shared", "9:50 left", Chat with 3 unread, Players and Host,
-  and the phase strip with "Play · now". Under it a crowded bar, as Seasonal Cases has it.
-- **The docked screen,** in a box 640 px high: the start card (or, with `?screen=result`, the
-  result) on top, and under it the chat strip with the website's chat frame (a stub page,
-  [`showcase/embed/chat/`](../showcase/embed/chat/index.html)) and the call slot with call id 7,
-  which frames a stub of the call view
-  ([`showcase/embed/call/7.html`](../showcase/embed/call/7.html), since v0.13.0). A phone shows
-  the chat bar and the 48 px call strip instead.
-- **The result frame** on its own.
-- **The player figures** (`?screen=figures`, K153): every option of each family once, 12 random figures, and the
-  same as a bust at 24, 32 and 48 px and whole at 64 and 128 px. `showcase/figures.spec.ts` saves
-  `figures-<viewport>-<theme>.png` at `desktop-1280x720` and `phone-390x844`, light and dark.
+Every part of `@seasonal/kit/react` with sample content, as a game would use it, and whole screens a game
+meets (a docked screen, a result, the player figures, the fit's test screens). The list of screens, with the
+`?screen=` name of each, is the header comment of [`showcase/main.tsx`](../showcase/main.tsx); the app headers are
+in [`showcase/Headers.tsx`](../showcase/Headers.tsx), the stub frames of the chat and the call in
+[`showcase/embed/`](../showcase/embed/). Each screen has a spec, `showcase/<screen>.spec.ts`, whose header says what it
+proves and at which sizes.
 
 `?theme=light` or `?theme=dark` opens the page in that theme; without it, the toggle starts from the
 stored choice or the system setting, as in a game.
@@ -104,7 +88,7 @@ the transitions off.
 
 `pnpm showcase`, then <http://localhost:5173/components/> (`?theme=light` or `?theme=dark`, or the
 toggle): the kit's `components.css` beside Bingo Royale's, Mini Games' and Seasonal Cases' rules
-as they are today. [`showcase/components.spec.ts`](../showcase/components.spec.ts) checks the kit's
+as they were when the page was made (K95). [`showcase/components.spec.ts`](../showcase/components.spec.ts) checks the kit's
 column (44 px controls, axe) and saves one picture per theme to `showcase/screens/`; at 1280 x 720 and 390 x 844 the page must not
 scroll sideways.
 

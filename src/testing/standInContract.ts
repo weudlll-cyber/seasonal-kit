@@ -21,7 +21,7 @@
  *                 - `checkOpenRounds(page, origin, now)`: reads a game's open-rounds page as the
  *                   website does: a page that is not the contract's throws; each round that breaks a
  *                   rule is dropped with the rule it broke, and only the first 20 are read.
- * Depends on:     ../stepShape
+ * Depends on:     ../figureCode, ../figureRandom, ../stepShape
  * Source:         new in the kit (K74), after seasonal-mini-games and seasonal-cases
  *                 e2e/websiteStub.ts and seasonal-bingo-royale e2e/websiteStack.ts.
  * Spec:           website docs/AUTH.md "Embedded games" and server/src/games/embeddedRoutes.js
@@ -163,7 +163,7 @@ export function seasonFeed(
       token: 'AUTUMN',
       since: new Date(now - 90 * DAY_MS).toISOString(),
     },
-    // From 30 days ago to the two years ahead, oldest first.
+    // 30 days ago and 100 days ahead, oldest first.
     halvingDays: [
       { day: day(now - 30 * DAY_MS), token: 'SUMMER' },
       { day: day(now + 100 * DAY_MS), token: 'AUTUMN' },

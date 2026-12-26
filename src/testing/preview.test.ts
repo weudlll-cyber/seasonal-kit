@@ -4,7 +4,7 @@
  *         the game, the call's stand-in, and a clean stop (K124).
  *
  * Responsibility: wrong or missing options are refused with a sentence and nothing starts, the
- *                 secret never printed; the port has no default; the members are the two defaults, the ones named, or the
+ *                 secret never printed; the port has no default; the members are the three defaults, the ones named, or the
  *                 one `--role` and `--can-host` describe; a single member's address signs them in
  *                 and leads to the game's website sign-in, which receives the member's identity
  *                 and the secret and no e-mail address; with several the address is the switch

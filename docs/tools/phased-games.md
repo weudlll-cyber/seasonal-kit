@@ -46,4 +46,4 @@ of them: shorten it the same way.
    Retries and sleeps are not the fix (a flaky test is fixed at its cause, the first time).
 5. What is about the time itself (the last second, the edge of a window, a clock that is held)
    is tested on the real value in the one real-time spec, or on a held clock without waiting
-   ("A held clock" above), not by lowering a setting until the edge is lost.
+   ([sk-compare.md](sk-compare.md) "A held clock"), not by lowering a setting until the edge is lost.

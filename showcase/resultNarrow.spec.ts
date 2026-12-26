@@ -2,7 +2,7 @@
  * @file   showcase/resultNarrow.spec.ts
  * @brief  A result's "more" part keeps its width at a 32 px root on a 320 px window (BACKLOG 163).
  *
- * Responsibility: on the showcase's result: the part's padding leaves the list all but 24 px of the card.
+ * Responsibility: on the showcase's result: the part's padding takes at most 16 px of the card's width from the list.
  * Depends on:     @playwright/test, ./screens
  * Source:         new in the kit.
  */

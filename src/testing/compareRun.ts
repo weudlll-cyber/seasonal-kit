@@ -3,7 +3,7 @@
  * @brief  The two captures of a game, old kit and new, set against each other: which screens
  *         changed, which did not, which cannot be compared (K140).
  *
- * Responsibility: `compareCaptures(oldDir, newDir, outDir)` reads the `captures.json` of both runs and
+ * Responsibility: `compareCaptures(oldDir, newDir, outDir, meta)` reads the `captures.json` of both runs and
  *                 sets each screen at each size against itself: changed (one image, old and new side
  *                 by side with the changed area outlined, in `<outDir>/changed/`), unchanged, or not
  *                 comparable (the reason a capture gave, or the screen is in one run only). A

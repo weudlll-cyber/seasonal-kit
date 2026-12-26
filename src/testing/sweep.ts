@@ -30,7 +30,7 @@
  *                 looked at from one run of it. Since v0.54.0 `shard: 'i/n'` (or SK_SWEEP_SHARD)
  *                 walks one part of the units (./sweepShard; since v0.56.0 over all calls), for CI.
  * Depends on:     ./probe, ./screens, ./sweepAxe, ./sweepChecks, ./sweepFloors, ./sweepMotion,
- *                 ./sweepShard, ./sweepShare;
+ *                 ./sweepShard, ./sweepShare, ./probeBase, ./sweepLines;
  *                 @playwright/test (types)
  * Source:         seasonal-bingo-royale e2e/acceptance/websiteSweep.ts and the size x font loop
  *                 pasted into its e2e specs, at 8d20904 (e.g. adminAccounts.spec.ts `expectFits`).

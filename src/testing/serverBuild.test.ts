@@ -4,7 +4,7 @@
  *
  * Responsibility: the stamp names the game and the commit, marked where the tree has changes; the check passes the same game and commit
  *                 and refuses another game, another commit and a missing badge (which only the old
- *                 state of a first adoption may lack); `captureScreens` asks once under sk-compare.
+ *                 state of a first adoption may lack).
  * Depends on:     vitest, ./serverBuild, ../vite
  * Source:         new in the kit.
  */

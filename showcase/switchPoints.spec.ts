@@ -2,7 +2,7 @@
  * @file   showcase/switchPoints.spec.ts
  * @brief  The kit's switch points are measured in root-font steps, in a real browser (v0.59.0, K167).
  *
- * Responsibility: on ./screens' docked `round` screen in a 1280 x 720 window: at a 16 px root font
+ * Responsibility: on ./LargeText's docked `round` screen in a 1280 x 720 window: at a 16 px root font
  *                 it is the desktop (the docked strip, no chat bar); at 32 px it is the phone (the chat
  *                 bar, the page marked `data-sk-view="phone"` and the low sheet), whether the font is
  *                 set before the page loads or on the page with the `sk-root-font` event, as the

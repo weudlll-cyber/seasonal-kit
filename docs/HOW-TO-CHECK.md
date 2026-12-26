@@ -132,11 +132,11 @@ nightly run it. Time: under a minute (23 windows, 7 workers). Output: read the l
 `Expected` and `Received`. Verified 2026-12-09. The name `showcase/fitGuarantee` is a filter that takes both files, `fitGuarantee.spec.ts` and `fitGuaranteeFill.spec.ts` (v0.60.2). A debugging spec that prints boxes in the page is the fastest way to
 see why a fit chose a scale: write one in `showcase/`, run it with `--reporter=line`, delete it.
 
-**Whole rows in list boxes** (`src/wholeItems.ts`, `src/placingRows.ts`, `css/scroll-box.css`; v0.62.0, K173): `pnpm exec vitest run
-src/wholeItems.test.ts src/leastRows.test.ts --reporter=dot` and the spec `showcase/scroll-box.spec.ts` (about
-half a minute). A test that moves rows needs a box that scrolls at its window (`data-sk-scrolls="true"`; at 1280 x
-630 `#even` does not) and an offset that is not one row high, or it passes without the helper doing anything.
-Verified 2026-12-13.
+**Least rows and whole items in list boxes** (`src/leastRows.ts`, `src/wholeItems.ts`, `src/placingRows.ts`,
+`css/scroll-box.css`): `pnpm exec vitest run src/wholeItems.test.ts src/leastRows.test.ts --reporter=dot` and
+the spec `showcase/scroll-box.spec.ts` (about half a minute). A test that moves rows needs a box that scrolls at its
+window (`data-sk-scrolls="true"`; at 1280 x 630 `#even` does not) and an offset that is not one row high, or it
+passes without the code doing anything. Verified 2026-12-13.
 
 **A played match of each game against the kit branch** (K172, a release that can alter a screen): clones and
 pointing as for the sweeps below, then one `playMatch` script per game in the clone's `e2e/`, never pushed. Bingo
@@ -226,7 +226,8 @@ owner's own tests run (`e2e/testStack.ts`, `e2e/*.ts`). Verified 2026-12-15.
 in a fresh scratch clone installed with `--ignore-scripts` (Bingo `review-pictures --kit <unpacked package dir>`,
 Cases `review:pictures --scratch --kit <tgz>`, Mini Games' and the website's the same way), once on the last kit
 before the change and once on the build, at ports of your own: Cases' default 3801 is the owner's own server
-(`--port 5601`), and Mini Games' review tool rewrites `pnpm-lock.yaml` (`git checkout --` it before another ref).
+(`--port 5601`), and Mini Games' review tool rewrites the kit override and the lockfile: in the scratch clone, run
+`git checkout -- pnpm-workspace.yaml package.json pnpm-lock.yaml` before every run, or pnpm stops on a duplicate key.
 A first Cases run can time out at 60 s on the server's start: run it again. Run two chains at most at once. Then
 compare the two folders with the kit's `compareImages` and look at every differing picture whose difference is
 not run-to-run data (clock, codes, order). A mask or a fade is judged on a pixel picture (the showcase spec
@@ -567,8 +568,8 @@ night, its sheet branch). Verified 2026-12-09.
 
 **Notes from the v0.67.1 final check** (2026-12-23):
 
-- Mini Games' `review:pictures` rewrites `pnpm-workspace.yaml` with the kit override: run `git checkout -- pnpm-workspace.yaml`
-  in the scratch clone before every run, or pnpm stops on a duplicate key. Bingo's takes `--kit` as an unpacked folder
+- Mini Games' `review:pictures` rewrites `pnpm-workspace.yaml` with the kit override: put the files back before every
+  run (the command under "The final check of a change to a screen"). Bingo's takes `--kit` as an unpacked folder
   (its own `tar` call reads `C:` as a host): unpack the tarball first.
 - Two pictures of one game differ in data (codes, times, the order of a live call): compare the two kits with the kit's
   own `compareImages` (`dist/testing/compareImages.js`), view the side-by-side, and read a changed clock as no change.

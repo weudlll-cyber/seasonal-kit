@@ -1158,11 +1158,8 @@ crosses the visible bottom. Page scroll is 0 px everywhere a fit root exists. Th
 
 - `dist/` is committed and must equal a fresh `pnpm build`; CI fails otherwise
   (`.github/workflows/ci.yml`, job `verify`).
-- `package.json` `"files"` decides what a game receives: `browser/`, `css/` and `dist/` since
-  v0.1.0, and `fonts/` since v0.2.0 (`css/call.css` since v0.3.0 is in `css/`). A new folder that
-  a game needs goes in there.
-  Two pairs of folders must ship together: `css/fonts.css` points at `../fonts/`, and
-  `dist/vite.js` reads `../browser/theme-init.js` from the installed package.
+- `package.json` `"files"` decides what a game receives (docs/DELIVERY.md "How a game pins the kit"): `browser/`, `css/`
+  and `dist/` since v0.1.0, and `fonts/` since v0.2.0 (`css/call.css` since v0.3.0 is in `css/`).
 - `exports` names every entry. Types come first, so TypeScript finds the `.d.ts`.
 - A game's lockfile pins the commit, not just the tag. A tag moved after the fact would not reach
   a game unnoticed: the integrity hash would no longer match. Tags are never moved

@@ -7,6 +7,15 @@ applies it.
 
 ## [Unreleased]
 
+### Added
+
+- The security pass for v0.66.7 to v0.67.6 in `docs/security-pass.md` (gitleaks and osv-scanner clean; one finding, the cosign checksums, fixed on `night/kit-security`) replaces the note that no entry existed (audit 03-9).
+
+### Fixed
+
+- Comments, headers and docs made true, second part (audit of 2026-12-26, theme docs; no behaviour change): 25 more stale statements in workflow, CSS, spec and source headers, `docs/DELIVERY.md` (three peers, the `"files"` list once, no dangling HANDBOOK section names, the release sections of v0.64.0 to v0.64.6 oldest first), HOW-TO-CHECK, SHOWCASE, the archive of decisions (K124 to K135 in order, two removed files named as removed) and the concept pages (status lines). `dist/` is rebuilt for the header comments only.
+- Comments, headers and docs made true (audit of 2026-12-26, theme docs; no code changes): 31 stale or wrong statements, among them wrong paths (`docs/templates/sweep.yml`, the real pin spec files), a missing section pointer (`sk-compare.md` "A held clock", HANDBOOK "Ports and folders of a game"), two pnpm versions named for one pin, an `OPERATIONS.md` table row with four cells, `Used by` and `Depends on` lists that missed their modules, a doc comment above the wrong member in `websiteStandIn.ts`, a stack of two comments on `DevStubOptions`, the three defaults of the preview, and the "two years ahead" of a stand-in contract that is 100 days.
+
 ## [0.67.6] - 2026-12-24
 
 Owner decision of 2026-12-24 (K247, K248, K249). No new kit part (K210); games change nothing.

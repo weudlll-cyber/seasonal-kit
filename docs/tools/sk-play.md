@@ -97,7 +97,7 @@ phase (the last one before the change, at most about a second earlier). The page
 first, then the pictures by phase, role and window, and says what the probe cost: the longest
 unbroken slice of a pass (and over 50 ms in which check) and a whole pass. The findings at rest stand in a
 list of their own, those while moving in a second one. It and `summary.md` and `findings.json` are in `SK_PLAY_OUT`, else
-the game's own folder ("Ports and folders of a game" below); a new run deletes
+the game's own folder ([HANDBOOK.md](../HANDBOOK.md) "Ports and folders of a game"); a new run deletes
 the previous one's pictures, and only a folder sk-play made or an empty one is touched.
 A game's own lines for `summary.md`, such as the night's random seed, go in the option `summaryLines` (since
 v0.65.1), not appended afterwards: a run with a new finding throws, and they are in the file all the same.

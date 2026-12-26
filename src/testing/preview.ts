@@ -128,7 +128,7 @@ function parseMember(text: string): PreviewMember {
 }
 
 // The members: those named, or the one --role and --can-host describe (as before v0.46.0), or the
-// two defaults.
+// three defaults (a host, a player and a tester).
 function membersOf(values: {
   member?: string[];
   role?: string;

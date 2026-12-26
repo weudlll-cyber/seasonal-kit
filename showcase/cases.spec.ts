@@ -2,9 +2,9 @@
  * @file   showcase/cases.spec.ts
  * @brief  What Seasonal Cases measured on its kit adoption, now proved in the kit (v0.22.0).
  *
- * Responsibility: each test is one of Cases' four patches, measured in the browser at the sizes
- *                 and settings it named (1536x768, 1280x720, 390x844, 375x667, 360x780; root font
- *                 100 % and 200 %; light and dark):
+ * Responsibility: five groups of tests, what Seasonal Cases measured, in the browser at the sizes the
+ *                 loops name (the windows in the first test's table, `PHONES`, `FONTS` and
+ *                 `THEMES` below; root font 100 % and 200 %; light and dark):
  *                 - the header folds only where Cases' bar (back link, brand, six links, a member
  *                   with three steps) does not fit one row, with the badges given way (v0.33.0):
  *                   forced open it takes two rows at 1280 px and one at 1536 and 1920 px; Cases'

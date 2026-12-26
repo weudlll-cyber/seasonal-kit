@@ -11,6 +11,12 @@ the kit gets only fixes and simplification (K210).
 - 9\. React wrappers: `ChatDock` and the call slot are in the kit since v0.4.0, open until a game
   uses them (the chat frame's link, the dock's arrivals and `DockedScreen` are closed).
 - 14\. Framing a host chat from another https origin (T412): deferred, decided 2026-11-23.
+- 260\. Prototype "simple fit" (branch proto/simple-fit, K250 to K262, not released): the owner judges it by pictures; open until the owner decides to release it or drop it. Games adopt it by setting `--sk-list-ground`, keeping headings outside their lists and marking only real lists `sk-scroll-box`. The sticky own row keeps `--sk-own-gap` (3 px) to the box edge.
+- 261\. apiClient: `createApiClient` has no timeout or `AbortSignal`; a request that never answers leaves the caller's promise pending (latent, never observed, 2026-12-25): taken with the next kit work on `apiClient`.
+- 262\. Mini Games' result room: the own row in "Match standings" scrolls away at the end of the panel (the team result follows the table in one scrolling body): to be solved by the coming kit block "Ranking with own row", not in the game.
+- 263\. Cases' phone start card: at its ceiling the page scrolls past "All shows": to be solved with the screen templates, not in the game.
+- 264\. Seasonal Target, 20x20 board: the main thread is busy 1.2 to 1.9 s after a round ends; the cause is in the game's result drawing (BACKLOG 264), to be looked at in the game.
+- 265\. The website uses no kit list part, so `--sk-list-ground` is not added there: to be revisited when the website gets its first list.
 - 142\. Mutation testing: a manual GitHub workflow since v0.67.3 (K237), not a check; its first report is in BACKLOG 142.
 - 143\. Player figure (K153): released in v0.57.0; open until the website hands the code to the games
   (`X-Acting-User-Figure`, the website's own task).
@@ -20,9 +26,9 @@ the kit gets only fixes and simplification (K210).
 - 148\. TypeScript 7: blocked until `typescript-eslint` supports it (Renovate #153; 2026-12-14: the lint of its pull request still stops with "typescript-eslint does not support TS 7.0").
 - 158\. Fit: a refit costs about 300-600 ms of style work (Bingo 4399db7), stalling the drum's rAF loop and CSS animations during the ball draw: done when a signature change during the draw costs no drum frame. v0.64.1 (K184) cut the fit's part at the change to the round from about 1200 to 220-300 ms and an ordinary refit to 26-61 ms, with no change to how a screen looks; under 50 ms at a change of screen needs a change of how screens are sized: the owner's question.
 - 166\. The sweep does not reach played states: done when the owner decides to build it.
-- 168\. In a list with a sticky row, rows arriving above the reader move the list: done when the owner decides.
+- 168\. In a list with a sticky row, rows arriving above the reader move the list: done when the owner decides (on the prototype, 260, the helper is gone: the item is struck when the owner releases it).
 - 171\. Probe: some slices of a pass are still over 50 ms in a played match: done when none is, or the cause is shown to be the game's.
-- 173\. Repair audit 2026-12-13, rework at the cause: planned as one rework after the three games have adopted v0.64.0.
+- 173\. Repair audit 2026-12-13, rework at the cause: planned as one rework after the three games have adopted v0.64.0 (the prototype, 260, has no code left for F3, F5, F6, F12 and T3: BACKLOG 173).
 - 177\. Two browser flakes of the nightly run, found while building v0.66.5: WebKit `cases.spec.ts` "the fold does
   not depend on the way to 1536 px" (once on CI, 10 of 10 pass locally) and Firefox `resultColumn.spec.ts` long
   boards at 32 px (passes alone): done when each is fixed at its cause or shown to be the runner's load. Measured in

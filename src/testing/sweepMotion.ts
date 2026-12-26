@@ -15,19 +15,18 @@
  *                 for like any other: CSS animations and transitions run on the browser's own
  *                 timeline, which a held clock does not stop, while motion a script drives stands
  *                 still and counts as still.
- * Depends on:     ../fitFollow, ./decision; @playwright/test (types)
+ * Depends on:     ./decision; @playwright/test (types)
  * Source:         ./sweep (`motionEnded`, v0.36.0), rewritten (v0.39.0) after Bingo Royale's
  *                 report that an animation started while the screen was judged.
  */
 import type { Page } from '@playwright/test';
 
-import { AGAIN_MS } from '../fitFollow.js';
 import { needsNumber } from './decision.js';
 
 const MOTION_LIMIT_MS = 5000;
 // So long must nothing move before the screen counts as still: past the fit's second look after a
-// resize (../fitFollow), which may lay a game's parts out anew (since v0.64.4).
-export const MOTION_QUIET_MS = AGAIN_MS + 150;
+// resize (./fit looks again a frame after a change), which may lay a game's parts out anew (since v0.64.4).
+export const MOTION_QUIET_MS = 450;
 
 // The words for a screen that did not come to rest, in the sweep's finding and settle's error.
 export const stillMoving = (moving: string, limit = MOTION_LIMIT_MS): string =>
@@ -54,10 +53,12 @@ function stillRunning(excused: readonly string[]): string[] | null {
     if (part === null) return 'an animation';
     return [part.tagName.toLowerCase(), ...[...part.classList].slice(0, 1)].join('.');
   };
-  // One that a scroll drives (the sign's fade of what comes into the strip, v0.67.4) moves with the scroll, never by
+  // One that a scroll drives (the foot shadow of a list, v0.67.4) moves with the scroll, never by
   // itself: it is no motion to wait for. Its timeline (a `ScrollTimeline` or a `ViewTimeline`, which the types here do not
-  // have) has a `source`; the document's has none.
-  const byScroll = (a: Animation): boolean => Reflect.has(a.timeline ?? {}, 'source');
+  // have) has a `source`; the document's has none. One with no timeline at all (the foot shadow of a box with no
+  // child to time it by, or whose last child is not shown: the name finds nothing) stays pending and never moves.
+  const byScroll = (a: Animation): boolean =>
+    a.timeline === null || Reflect.has(a.timeline, 'source');
   return document
     .getAnimations()
     .filter(

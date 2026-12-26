@@ -36,6 +36,7 @@
  *                 root-font handling.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { ROOT_FONT_EVENT } from '../refit.js';
 import { earlierEntries } from './compareEntries.js';
 import { compareImages } from './compareImages.js';
 import { watchNetwork } from './compareIdle.js';
@@ -108,10 +109,10 @@ async function look(page, screen, size, idleMs) {
 }
 async function settle(page, screen, size, dataArrived) {
     // As the sweep does: the page's own size logic hears that the root font is 16 px.
-    await page.evaluate(() => {
+    await page.evaluate((event) => {
         document.documentElement.style.fontSize = '16px';
-        document.dispatchEvent(new CustomEvent('sk-root-font', { detail: { fontSize: 16 } }));
-    });
+        document.dispatchEvent(new CustomEvent(event, { detail: { fontSize: 16 } }));
+    }, ROOT_FONT_EVENT);
     await applyTheme(page, 'light');
     // A pixel off the height and back: parts that measure on a resize measure again.
     await resize(page, size, size.height - 1);

@@ -7,12 +7,15 @@
  *                 window counts for the refill and the forgetting. A broken rule given later, or a
  *                 function that throws, keeps the last valid rule (the limit never lifts, `take`
  *                 never throws); a broken first rule fails at construction as a fixed one does.
+ *                 The limiter's own limits follow (moved from ./edges.test.ts, audit 08-13): what a
+ *                 rule is, a window of 1 ms, one key, the exact wait, the forgetting of idle keys.
  * Depends on:     vitest
  * Source:         seasonal-bingo-royale apps/server/src/auth/rateLimit.ts at 5c613c0 (`liveRule`)
  */
 import { describe, expect, it } from 'vitest';
 
-import { RateLimiter, type RateRule } from './rateLimit.js';
+import { FailureBrake } from './failureBrake.js';
+import { RateLimiter, ruleOf, type RateRule } from './rateLimit.js';
 
 describe('a rule read on every request', () => {
   it('applies a lowered or raised limit at once', () => {
@@ -109,5 +112,59 @@ describe('the rule held as a copy (v0.11.0 security pass, findings 9, 10 and 12)
       expect(() => new RateLimiter({ limit: 1, windowMs })).toThrow(RangeError);
     }
     expect(() => new RateLimiter(() => null as unknown as RateRule)).toThrow(RangeError);
+  });
+});
+
+describe('the rate limiter at its limits', () => {
+  it('knows what a rule is: an object with a whole limit and window, copied', () => {
+    expect(ruleOf(null)).toBeNull();
+    expect(ruleOf({ limit: 1, windowMs: 1 })).toEqual({ limit: 1, windowMs: 1 });
+    expect(ruleOf({ limit: 0, windowMs: 1 })).toBeNull();
+    expect(ruleOf({ limit: 1, windowMs: 0 })).toBeNull();
+    expect(Object.isFrozen(ruleOf({ limit: 1, windowMs: 1 }))).toBe(true);
+  });
+
+  it('says what is wrong, and takes one key and a window of 1 ms', () => {
+    expect(() => new RateLimiter({ limit: 0, windowMs: 1 })).toThrow(
+      'A rate rule needs a whole limit',
+    );
+    expect(() => new FailureBrake({ limit: 0, windowMs: 1 })).toThrow(
+      'A failure rule needs a whole limit',
+    );
+    expect(new RateLimiter({ limit: 1, windowMs: 1 }, () => 0, 1).take('a').allowed).toBe(true);
+    expect(new FailureBrake({ limit: 1, windowMs: 1 }, () => 0, 1).braked('a')).toBe(false);
+  });
+
+  it('tells the wait exactly: the part of a token still missing', () => {
+    const at = { now: 0 };
+    const limiter = new RateLimiter({ limit: 1, windowMs: 1000 }, () => at.now);
+    expect(limiter.take('a')).toEqual({ allowed: true, retryAfterMs: 0 });
+    at.now = 400;
+    expect(limiter.take('a')).toEqual({ allowed: false, retryAfterMs: 600 });
+  });
+
+  it('forgets idle keys on the 1000th request but keeps one used a moment ago', () => {
+    const at = { now: 0 };
+    const limiter = new RateLimiter({ limit: 1, windowMs: 100 }, () => at.now);
+    for (let i = 0; i < 500; i += 1) limiter.take(`old${String(i)}`);
+    at.now = 950;
+    limiter.take('recent');
+    at.now = 1000;
+    for (let i = 0; i < 498; i += 1) limiter.take('busy');
+    // 500 + 1 + 498 takes so far; the 1000th is next.
+    expect(limiter.size).toBe(502);
+    limiter.take('busy');
+    expect(limiter.size).toBe(2);
+  });
+
+  it('forgets idle keys on the 1000th request, and not before', () => {
+    const at = { now: 0 };
+    const limiter = new RateLimiter({ limit: 1, windowMs: 100 }, () => at.now);
+    for (let i = 0; i < 500; i += 1) limiter.take(`old${String(i)}`);
+    at.now = 1000;
+    for (let i = 0; i < 499; i += 1) limiter.take('busy');
+    expect(limiter.size).toBe(501);
+    limiter.take('busy');
+    expect(limiter.size).toBe(1);
   });
 });

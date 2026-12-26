@@ -11,6 +11,8 @@
  *                 - The key: bytes from any realm, 32 or more, not one byte repeated, checked
  *                   before anything else.
  *                 Moved out of ./guards.test.ts (audit 2026-11-22: its 400-line limit).
+ *                 The recovery key's checks and words and what is no recovery code follow (moved
+ *                 from ./edges.test.ts, audit 08-13).
  * Depends on:     vitest, node:crypto, node:vm
  * Source:         ./guards.test.ts at v0.9.0, moved.
  * Spec:           Seasonal Entertainment docs/AUTH.md "Two-factor authentication"; DECISIONS K20
@@ -161,5 +163,29 @@ describe('the recovery key (D4, independent review of v0.9.0)', () => {
     expect(looksLikeRecoveryCode(' 123456 ')).toBe(false);
     expect(looksLikeRecoveryCode('abcd-efgh')).toBe(true);
     expect(looksLikeRecoveryCode('0a1b2c3d4e')).toBe(true);
+  });
+});
+
+describe('the recovery key and code', () => {
+  it('says what is wrong with a key, and takes one of 32 bytes', () => {
+    const key = (n: number) => Uint8Array.from({ length: n }, (_, i) => i + 1);
+    expect(() => recoveryHash('abcd', 'hex', 'x'.repeat(32) as never)).toThrow(
+      'A recovery key is a byte array',
+    );
+    expect(() => recoveryHash('abcd', 'hex', key(31))).toThrow(
+      'A recovery key needs 32 bytes or more',
+    );
+    expect(() => recoveryHash('abcd', 'hex', new Uint8Array(32).fill(9))).toThrow(
+      'A recovery key cannot be one byte repeated',
+    );
+    expect(recoveryHash('abcd', 'hex', key(32))).toHaveLength(32);
+  });
+
+  it('takes anything but exactly six digits for a recovery code', () => {
+    expect(looksLikeRecoveryCode('123456')).toBe(false);
+    expect(looksLikeRecoveryCode(' 123456 ')).toBe(false);
+    for (const code of ['1234567', 'abc123456', '123456abc', '12345', 'abcd-efgh']) {
+      expect(looksLikeRecoveryCode(code)).toBe(true);
+    }
   });
 });

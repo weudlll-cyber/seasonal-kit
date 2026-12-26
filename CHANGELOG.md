@@ -9,7 +9,7 @@ applies it.
 
 ### Changed
 
-- Tests of the audit of 2026-12-26 (theme tests; no code of the kit changes): a test that could not fail is gone (`figureRandom`'s "part appended": the file takes the catalogue as a type only) and so is a describe of three games' rounds that passed a game's data through unchanged (`openRounds`); a constant the test itself set is no longer asserted (`fit-floors`); the append-only test no longer pins the last item or the whole headwear list; the token test no longer pins the count 49; a title that promised a second surface checks two (`plain-css`); the hook's path is one `HOOK` in `command-guard.test.ts`.
+- Tests of the audit of 2026-12-26 (theme tests; no code of the kit changes): a describe of three games' rounds that passed a game's data through unchanged is gone (`openRounds`); the append-only test no longer pins the last item or the whole headwear list; a title that promised a second surface checks two (`plain-css`); the hook's path is one `HOOK` in `command-guard.test.ts`.
 
 ## [0.67.6] - 2026-12-24
 

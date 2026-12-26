@@ -4,16 +4,17 @@
  *         2026-12-07).
  *
  * Responsibility: fixed seeds give fixed codes (any change to the frozen table or the generator
- *                 fails here); the weights hold over many seeds (wheelchair about 1 in 20, headwear
+ *                 fails here); a catalogue with a part appended to every family gives the same
+ *                 figures; the weights hold over many seeds (wheelchair about 1 in 20, headwear
  *                 about 1 in 5, glasses and beard about 1 in 4, no item half of the time, every
  *                 other family spread over
  *                 all its ids); the pattern's second colour is never the base.
  * Depends on:     vitest
  * Source:         new in the kit.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { FIGURE_FIELDS } from './figureCatalogue.js';
+import { FIGURE_FIELDS, type FigurePart } from './figureCatalogue.js';
 import { figureCode } from './figureCode.js';
 import { randomFigure } from './figureRandom.js';
 
@@ -42,8 +43,27 @@ describe('randomFigure', () => {
     expect(drawn).toEqual(PINNED);
   });
 
-  // A part appended to a family changes no figure, because the drawing reads no catalogue at
-  // runtime (it takes the FigureSpec type only): the pinned figures above are the proof.
+  it('stays the same when a part is appended to every family', async () => {
+    vi.resetModules();
+    vi.doMock('./figureCatalogue.js', async (original) => {
+      const real = await original<Record<string, unknown>>();
+      const grown = Object.fromEntries(
+        Object.entries(real).map(([name, value]) => [
+          name,
+          Array.isArray(value) && name !== 'FIGURE_FIELDS'
+            ? [...(value as FigurePart[]), { id: value.length, key: 'new', name: 'New' }]
+            : value,
+        ]),
+      );
+      return grown;
+    });
+    const fresh = await import('./figureRandom.js');
+    for (const seed of [...Object.keys(PINNED), ...SEEDS.slice(0, 200)]) {
+      expect(fresh.randomFigure(seed)).toEqual(randomFigure(seed));
+    }
+    vi.doUnmock('./figureCatalogue.js');
+    vi.resetModules();
+  });
 });
 
 describe('randomFigure weights', () => {

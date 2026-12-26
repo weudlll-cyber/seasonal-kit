@@ -3,7 +3,7 @@
  * @brief  css/tokens.css parses into the shared set, every reference resolves, nothing
  *         game-specific is in it.
  *
- * Responsibility: the shared tokens of the light theme, each with a value; the dark theme only
+ * Responsibility: the 49 shared tokens of the light theme, each with a value; the dark theme only
  *                 replaces names the light one defines; every `var(--x)` names a token defined
  *                 here; no arena token, player mark or own tint of a single game moved in.
  * Source:         new in the kit.
@@ -18,8 +18,9 @@ const css = readFileSync(new URL('../css/tokens.css', import.meta.url), 'utf8');
 const tokens = readTokens(css);
 
 describe('css/tokens.css', () => {
-  it('parses into the shared tokens, with values', () => {
-    expect(tokens.light.size).toBeGreaterThan(0);
+  // The shared tokens of the light theme; a new token changes this number on purpose.
+  it('parses into the 49 shared tokens, with values', () => {
+    expect(tokens.light.size).toBe(49);
     for (const value of tokens.light.values()) expect(value).not.toBe('');
   });
 

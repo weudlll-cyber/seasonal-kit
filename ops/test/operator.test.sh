@@ -77,10 +77,16 @@ equals 'a file with another form is refused' "$status" 1
 if [[ ! -e $work/ran ]]; then ok 'and the file is never run'; else bad 'the file was run'; fi
 
 rm -f "$file"
-# The one question, at a terminal of its own: <answer> is typed at it.
+# The one question, at a terminal of its own: <answer> is typed at it once the question is shown (up
+# to 10 s), not after a guess of how long the prompt takes.
 ask="source '$root/ops/lib/operator.sh'; sk_operator_email >'$work/answer'"
 at_terminal() {
-  (sleep 1; printf '%s\n' "$1") | script -qec "bash -c \"$ask\"" /dev/null >"$work/terminal" 2>&1 || true
+  : >"$work/terminal"
+  (
+    n=0
+    until grep -q 'Operator e-mail' "$work/terminal" || [ $n -ge 100 ]; do n=$((n + 1)); sleep 0.1; done
+    printf '%s\n' "$1"
+  ) | script -qec "bash -c \"$ask\"" /dev/null >"$work/terminal" 2>&1 || true
 }
 at_terminal 'not-an-address'
 if [[ ! -e $file ]]; then ok 'a typed answer of a wrong form is not written'; else bad 'it was written'; fi

@@ -88,8 +88,22 @@ req() {
   name=$1 path=$2
   shift 2
   printf '== %s\n' "$name"
-  { printf 'GET %s HTTP/1.0\r\nHost: localhost\r\n' "$path"; for h in "$@"; do printf '%s\r\n' "$h"; done; printf '\r\n'; sleep 1; } |
-    nc 127.0.0.1 8080 | tr -d '\r'
+  # The request stays open until the answer is in: a client that closes its side at once is a gone
+  # client (Caddy answers 499 and drops the call), and a fixed sleep guesses how long the answer
+  # takes. nc ends when the proxy closes (HTTP/1.0); the writer waits for that, at most 5 s.
+  fifo=$(mktemp -u) && mkfifo "$fifo"
+  nc 127.0.0.1 8080 <"$fifo" >"$fifo.out" &
+  pid=$!
+  {
+    printf 'GET %s HTTP/1.0\r\nHost: localhost\r\n' "$path"
+    for h in "$@"; do printf '%s\r\n' "$h"; done
+    printf '\r\n'
+    n=0
+    while kill -0 "$pid" 2>/dev/null && [ $n -lt 100 ]; do n=$((n + 1)); sleep 0.05; done
+  } >"$fifo"
+  kill "$pid" 2>/dev/null || true
+  tr -d '\r' <"$fifo.out"
+  rm -f "$fifo" "$fifo.out"
   printf '\n'
 }
 b=/games/mini-games
@@ -234,7 +248,8 @@ for h in $OTHERS; do
   echo+="hdr $(lower "$h")={header.$h} "
 done
 fill "$work/caddy/Caddyfile" "${site%$'\n'}" "$echo"
-in_proxy "$CADDY_IMAGE" 'caddy start --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 && sleep 1 && sh /probe.sh' \
+in_proxy "$CADDY_IMAGE" 'caddy start --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 &&
+  n=0 && until nc -z 127.0.0.1 8080 || [ $n -ge 100 ]; do n=$((n + 1)); sleep 0.1; done && sh /probe.sh' \
   "$work/caddy/Caddyfile:/etc/caddy/Caddyfile" "$work/caddy/routes:/etc/caddy/routes" "$work/probe.sh:/probe.sh"
 run_checks
 

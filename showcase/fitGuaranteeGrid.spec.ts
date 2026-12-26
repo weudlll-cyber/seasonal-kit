@@ -21,7 +21,7 @@ import type { Page } from '@playwright/test';
 
 import { probe } from '../src/testing/index.js';
 import { expect, test } from './csp.js';
-import { settled } from './screens.js';
+import { settled, steady } from './screens.js';
 
 async function open(page: Page, query: string, font?: number): Promise<void> {
   await page.goto(`/sweep/?screen=${query}`);
@@ -169,7 +169,10 @@ test.describe('no ResizeObserver notice after load', () => {
         });
       });
       await page.goto(`/sweep/?screen=${screen}`);
-      await page.waitForTimeout(3000);
+      // Once the page holds still, as a fitted screen does after its second fitting: a notice that
+      // comes from a loop would have come by then.
+      await settled(page);
+      await steady(page, () => page.evaluate(() => document.documentElement.scrollHeight));
       expect(await page.evaluate(() => (window as unknown as { skLoops: number }).skLoops)).toBe(0);
     });
   }

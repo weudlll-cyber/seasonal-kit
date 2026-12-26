@@ -33,8 +33,15 @@ test('a screen fitted on the page scrolls with the kit’s sign', async ({ page 
   // Firefox's first wheel step of 5000 stops 22 px (the sign's own height) short of the end: a person turns
   // the wheel again, and so does the spec, until the sign goes or the steps are used up.
   for (let step = 0; step < 5 && (await read()).more === 'true'; step += 1) {
+    const before = (await read()).top;
     await page.mouse.wheel(0, 5000);
-    await page.waitForTimeout(500);
+    // The step has come when the page moved, or the sign went.
+    await expect
+      .poll(async () => {
+        const now = await read();
+        return now.top !== before || now.more === 'false';
+      })
+      .toBe(true);
   }
   await expect.poll(async () => (await read()).more).toBe('false');
 });

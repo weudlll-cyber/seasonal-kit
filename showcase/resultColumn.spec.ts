@@ -25,7 +25,7 @@ import { SWEEP_SIZES } from '../src/testing/screens.js';
 import { floorLines } from '../src/testing/sweepFloors.js';
 import { resultLines } from '../src/testing/sweepResult.js';
 import { expect, test } from './csp.js';
-import { settled, steady } from './screens.js';
+import { measuring, report, settled, steady } from './screens.js';
 
 async function open(
   page: Page,
@@ -141,11 +141,11 @@ for (const screen of [
           fonts: [16, 32],
         };
         expect(await floorLines(page, [floor], { size, font })).toEqual([]);
-        if (process.env['SK_MEASURE'] === '1') {
+        if (measuring()) {
           const [says] = await resultLines(page, floor.selector, true);
-          process.stdout.write(
-            `SCROLL ${screen} ${String(size.width)}x${String(size.height)} ${String(font)} ${says ?? 'n/a'}
-`,
+          report(
+            `scroll ${screen} ${String(size.width)}x${String(size.height)} ${String(font)}`,
+            says ?? 'n/a',
           );
         }
         // The stand-in chat's own <main> is the website's, not this screen's.

@@ -85,6 +85,8 @@ export interface ComingSoon {
 
 const COMING_SOON = '/preview/coming-soon';
 const LOCAL = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
+// The names a browser on this machine calls the stand-in by (the URL parser keeps the brackets).
+const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]']);
 
 // `POST /preview/coming-soon?on=1|0`: local only, from the stand-in's own page only; then back to
 // the switch page, whose frame signs in anew.
@@ -97,9 +99,13 @@ function comingSoon(
   const origin = request.headers.origin;
   // Without a Host header `own` matches no page's origin, so a request with an Origin is refused.
   const own = `http://${String(request.headers.host)}`;
+  // The Host header is the sender's word: a name that resolves to this machine (DNS rebinding)
+  // would make Origin and Host agree, so only this machine's own names count as the stand-in's.
+  const hostName = URL.canParse(own) ? new URL(own).hostname : '';
   if (
     request.method !== 'POST' ||
     !LOCAL.has(String(request.socket.remoteAddress)) ||
+    !LOCAL_HOSTS.has(hostName) ||
     (origin !== undefined && origin !== own)
   ) {
     response.writeHead(403, { 'content-type': 'text/plain' });

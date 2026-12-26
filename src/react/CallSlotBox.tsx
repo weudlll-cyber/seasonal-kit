@@ -10,7 +10,8 @@
  *                 (`resize`) the box takes that form's size, and when the call ended or was
  *                 deleted the box hides and the game goes on (GAME-INTEGRATION §9). A new call
  *                 id starts over. Until v0.12.0 the box stayed empty; since v0.13.0 the frame is
- *                 in it (BACKLOG 8).
+ *                 in it (BACKLOG 8). `useSlotForm` is the form's state, which ./SharedCall's slot
+ *                 shares (K261).
  * Source:         ./ChatDock's `CallSlotBox` (moved here, v0.13.0); the slot's rules are
  *                 ../callSlot, the frame's ./CallFrame.
  */
@@ -27,18 +28,29 @@ export interface CallSlotBoxProps {
   readonly callPath?: string;
 }
 
-export function CallSlotBox(p: CallSlotBoxProps): ReactElement {
-  // The collapsed form: a phone starts in it, a desktop in the picture; the view moves it.
+// The slot's form, for this box and for ./SharedCall's: collapsed (a phone starts in it, a desktop in
+// the picture; the view moves it, and a change of layout starts over) and the window's height the
+// form is sized from.
+export function useSlotForm(phone: boolean): {
+  readonly collapsed: boolean;
+  readonly setCollapsed: (collapsed: boolean) => void;
+  readonly windowHeight: number;
+} {
   const windowHeight = useViewHeight();
-  const [collapsed, setCollapsed] = useState(p.phone);
+  const [collapsed, setCollapsed] = useState(phone);
+  useEffect(() => {
+    setCollapsed(phone);
+  }, [phone]);
+  return { collapsed, setCollapsed, windowHeight };
+}
+
+export function CallSlotBox(p: CallSlotBoxProps): ReactElement {
+  const { collapsed, setCollapsed, windowHeight } = useSlotForm(p.phone);
   const [ended, setEnded] = useState(false);
   // Stable, so the frame's link is made once per call, not on every render.
   const end = useCallback((): void => {
     setEnded(true);
   }, []);
-  useEffect(() => {
-    setCollapsed(p.phone);
-  }, [p.phone]);
   useEffect(() => {
     setEnded(false);
   }, [p.callId]);

@@ -76,6 +76,18 @@ describe('compareImages', () => {
     expect(at(both, 0, 0)).toEqual([255, 0, 255, 255]);
     expect(at(both, 124, 0)).toEqual([255, 0, 255, 255]);
   });
+});
+
+describe('compareImages, a small picture', () => {
+  it('draws the outline of a picture smaller than it only as far as the picture goes', () => {
+    // 5 x 4: the box covers it all and its 3 px outline is wider than the picture is high.
+    const result = compareImages(png(picture(5, 4)), png(picture(5, 4, [0, 0, 5, 4])));
+    const both = decodePng(result.sideBySide ?? Buffer.alloc(0));
+    expect(result.changed).toBe(true);
+    expect([both.width, both.height]).toEqual([5 + 24 + 5, 4]);
+    expect(at(both, 0, 0)).toEqual([255, 0, 255, 255]);
+    expect(at(both, 4, 3)).toEqual([255, 0, 255, 255]);
+  });
 
   it('counts a single large change that is at least the least number of pixels', () => {
     const edge = picture(60, 60, [0, 0, 6, 6]);

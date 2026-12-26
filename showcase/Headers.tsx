@@ -127,7 +127,7 @@ const CASES_MEMBERS: Readonly<Record<string, { name: string; role: string }>> = 
   admin: { name: 'Adam Admin', role: 'admin' },
 };
 
-export function casesHeader(role: string): AppHeaderProps {
+export function rankHeader(role: string): AppHeaderProps {
   return {
     ...base,
     websiteMode: true,
@@ -142,11 +142,11 @@ export function casesHeader(role: string): AppHeaderProps {
   };
 }
 
-function CasesHeader(): ReactElement {
+function RankHeader(): ReactElement {
   return (
     <>
       <h3>Seasonal Cases' bar: six links and a member with three steps</h3>
-      <div data-testid="cases-header" style={FULL_WIDTH}>
+      <div data-testid="rank-header" style={FULL_WIDTH}>
         <AppHeader
           {...base}
           websiteMode
@@ -216,7 +216,7 @@ export function Headers(): ReactElement {
         />
       </div>
       <StepHeaders />
-      <CasesHeader />
+      <RankHeader />
     </section>
   );
 }

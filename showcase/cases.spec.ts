@@ -51,11 +51,11 @@ async function open(page: Page, { width, height, theme, font = 16 }: Setting) {
   await settled(page);
 }
 
-const casesHeader = (page: Page) => page.getByTestId('cases-header').getByTestId('app-header');
+const rankHeader = (page: Page) => page.getByTestId('rank-header').getByTestId('app-header');
 
 // How many rows the header's items take when it is forced open: the fold's own question.
 function rowsWhenOpen(page: Page) {
-  return casesHeader(page).evaluate((h) => {
+  return rankHeader(page).evaluate((h) => {
     const was = h.getAttribute('data-sk-folded');
     h.setAttribute('data-sk-folded', 'false');
     const items = [...h.querySelectorAll(':scope > *, .sk-header-controls > *, .sk-menu > *')]
@@ -70,7 +70,7 @@ function rowsWhenOpen(page: Page) {
 
 // The brand's and the Menu button's boxes, rounded.
 function brandBoxes(page: Page) {
-  return casesHeader(page).evaluate((h) => {
+  return rankHeader(page).evaluate((h) => {
     const brand = h.querySelector('.sk-header-brand')?.getBoundingClientRect();
     const menu = h.querySelector('.sk-menu-button')?.getBoundingClientRect();
     return [brand?.width, brand?.height, menu?.left, menu?.top].map((n) => Math.round(n ?? -1));
@@ -88,7 +88,7 @@ for (const theme of THEMES) {
 
     test(`Cases' bar folds only where it does not fit: ${size}`, async ({ page }) => {
       await open(page, { width, height, theme });
-      await expect(casesHeader(page)).toHaveAttribute('data-sk-folded', folded);
+      await expect(rankHeader(page)).toHaveAttribute('data-sk-folded', folded);
       // A fold here is right: forced open, the items would need a second row.
       expect(await rowsWhenOpen(page)).toBe(folded === 'true' ? 2 : 1);
     });
@@ -126,7 +126,7 @@ for (const [width, height] of [
 
 // The brand, the Menu button and the toggle, as the folded header lays them out.
 function folded(page: Page) {
-  return casesHeader(page).evaluate((h) => {
+  return rankHeader(page).evaluate((h) => {
     const box = (selector: string) => h.querySelector(selector)?.getBoundingClientRect();
     const brand = box('.sk-header-brand');
     const name = h.querySelector('.sk-header-brand')?.lastElementChild?.getBoundingClientRect();

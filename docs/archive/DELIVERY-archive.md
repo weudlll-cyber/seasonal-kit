@@ -1,8 +1,24 @@
 # Delivery archive: v0.1.0 to v0.63.2
 
-The release sections of [DELIVERY.md](../DELIVERY.md) older than the last three minor versions, moved out on
-2026-12-22 (K215). Each says what a game did when it adopted that release; the pin, the peer ranges and the
+The release sections of [DELIVERY.md](../DELIVERY.md) up to v0.63.2, moved out on 2026-12-22 (K215), each
+release's changes followed by its install proof, oldest first. Each says what a game did when it adopted that release; the pin, the peer ranges and the
 first tag's proof stay in DELIVERY.md.
+
+## How the install proofs below were made
+
+Where a section below begins "Installed `#vX.Y.Z` (merge `hash`)", the proof is the standard one: two scratch consumers outside
+every repository, one with pnpm and one with npm, both with `ignore-scripts=true`, installed the tag by its GitHub address,
+typechecked, and ran the tests or read the installed files the section names. The sections that begin otherwise say how theirs
+differed (the toolchain, the folder, one manager only).
+
+## The ops bundle's checksum
+
+The ops bundle of v0.48.0 to v0.57.0 has one checksum, read back from each release asset and equal to the bundle built on
+the tag (the bundle did not change; docs/OPERATIONS.md "The ops bundle" says how it is read):
+
+`69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`
+
+The sections that gave it in full, in order: v0.48.0, v0.49.1, v0.49.2, v0.49.3, v0.50.0, v0.50.1, v0.51.0, v0.52.0, v0.52.1, v0.53.0, v0.54.0, v0.55.0, v0.56.0, v0.57.0. They abbreviate it as `69701f77…3dc8`.
 
 ## The v0.1.0 entries (2026-11-20, branch `feat/design-basics` before its merge)
 
@@ -669,8 +685,7 @@ the session's scratch directory.
 
 ## v0.34.0, with pnpm and with npm (2026-11-26, the tag itself)
 
-Two scratch consumers outside every repository, one with pnpm and one with npm, with
-`ignore-scripts=true`, installed `#v0.34.0` (merge `7c1e97f`), typechecked and ran three tests on
+Installed `#v0.34.0` (merge `7c1e97f`), typechecked and ran three tests on
 the installed files: the new stylesheets, the two shipped ops files, the primary "Sign in" and the
 one-colour season icon; the client's `retry`, a local frame path and a token mix in the contrast
 guard; the website stand-in's refusal of the proxy secret. Both passed. The scratch folders are
@@ -678,8 +693,7 @@ left in the session's scratch directory.
 
 ## v0.35.0, with pnpm and with npm (2026-11-26, the tag itself)
 
-Two scratch consumers outside every repository, one with pnpm and one with npm, with
-`ignore-scripts=true`, installed `#v0.35.0` (merge `8324170`), typechecked and ran three tests on
+Installed `#v0.35.0` (merge `8324170`), typechecked and ran three tests on
 the installed files: `findPrivacyGaps` on a filled and an unfilled list, the stand-in's 64 px step
 icon, and the shipped `ops/lib/image.sh` and route comments. Both passed. The scratch folders are
 left in the session's scratch directory.
@@ -689,32 +703,28 @@ before its `build-args` input was added; the scan workflow was proven again afte
 
 ## v0.36.0, with pnpm and with npm (2026-11-27, the tag itself)
 
-Two scratch consumers outside every repository, one with pnpm and one with npm, with
-`ignore-scripts=true`, installed `#v0.36.0` (merge `4f342ce`), typechecked (the exported `Attempt`
+Installed `#v0.36.0` (merge `4f342ce`), typechecked (the exported `Attempt`
 type included) and ran four tests on the installed files: `axeFinder`'s `exclude`, the stand-in with
 `keepAliveMs`, and the shipped large-text styles, `.sk-dense-list` and ops files. Both passed. The
 scratch folders are left in the session's scratch directory.
 
 ## v0.37.0, with pnpm and with npm (2026-11-27, the tag itself)
 
-Two scratch consumers outside every repository, one with pnpm and one with npm, with
-`ignore-scripts=true`, installed `#v0.37.0` (merge `f3d005a`), typechecked and ran three tests on
+Installed `#v0.37.0` (merge `f3d005a`), typechecked and ran three tests on
 the installed files: the shared call's address and React exports, the stand-in's
 `/embed/call/shared`, and the dock's `onSharedCall`. Both passed. The scratch folders are left in
 the session's scratch directory.
 
 ## v0.38.0, with pnpm and with npm (2026-11-27, the tag itself)
 
-Two scratch consumers outside every repository, one with pnpm and one with npm, with
-`ignore-scripts=true`, installed `#v0.38.0` (merge `a21ffe4`), typechecked (the type
+Installed `#v0.38.0` (merge `a21ffe4`), typechecked (the type
 `VisibleFloor` included) and ran two tests on the installed files: a failing `setup` as a finding
 and a floor no look checks, and the shipped `wholeItems`. Both passed. The scratch folders are
 left in the session's scratch directory.
 
 ## v0.39.0, with pnpm and with npm (2026-11-27, the tag itself)
 
-Two scratch consumers outside every repository, one with pnpm and one with npm, with
-`ignore-scripts=true`, installed `#v0.39.0` (merge `cd25b4f`), typechecked (the types `Allowed` and
+Installed `#v0.39.0` (merge `cd25b4f`), typechecked (the types `Allowed` and
 `IntendedOverlap` included) and ran two tests on the installed files: the new exports and the
 refusal of an overlap without a decision number, and the shipped ops files, docked screen and dense
 list's stylesheet. Both passed. The scratch folders are left in the session's scratch directory.
@@ -730,99 +740,87 @@ verified. The run deleted the test package; the tag was deleted on origin and lo
 
 ## v0.39.1, with pnpm and with npm (2026-11-27, the tag itself)
 
-Two scratch consumers outside every repository, one with pnpm and one with npm, with
-`ignore-scripts=true`, installed `#v0.39.1` (merge `29c0f01`), typechecked and ran two tests on the
+Installed `#v0.39.1` (merge `29c0f01`), typechecked and ran two tests on the
 installed files: `settle` throwing what still moves, and the shipped overflow check, one wait and
 usage words. Both passed. The scratch folders are left in the session's scratch directory.
 
 ## v0.40.0, with pnpm and with npm (2026-11-27, the tag itself)
 
-Two scratch consumers outside every repository, one with pnpm and one with npm, with
-`ignore-scripts=true`, installed `#v0.40.0` (merge `23f10b9`), typechecked and ran three tests on
+Installed `#v0.40.0` (merge `23f10b9`), typechecked and ran three tests on
 the installed files: the command `sk-preview --help` from each manager's `node_modules/.bin`,
 `settle` with declared motion, and the shipped floor and hook code. Both passed (on Windows). The
 scratch folders are left in the session's scratch directory.
 
 ## v0.41.0, with pnpm and with npm (2026-11-28, the tag itself)
 
-Two scratch consumers outside every repository, one with pnpm and one with npm, with
-`ignore-scripts=true`, installed `#v0.41.0` (merge `a360957`), typechecked and ran three tests on
+Installed `#v0.41.0` (merge `a360957`), typechecked and ran three tests on
 the installed files: the 100 px call slot and strip, the four scale floors of 0.6, the five window
 sizes with `edges` and `first`, and the shipped probe code. Both passed (on Windows). The scratch
 folders are left in the session's scratch directory.
 
 ## v0.42.0, with pnpm and with npm (2026-11-30, the tag itself)
 
-Two scratch consumers outside every repository, one with pnpm and one with npm, with
-`ignore-scripts=true`, installed `#v0.42.0` (merge `7fcf838`), typechecked and ran three tests on
+Installed `#v0.42.0` (merge `7fcf838`), typechecked and ran three tests on
 the installed files: the one set of floors in px and rem, a declaration refused without a decision
 number, and the shipped fit, probe and sweep code. Both passed (on Windows). The scratch folders are
 left in the session's scratch directory.
 
 ## v0.42.1, with pnpm and with npm (2026-11-30, the tag itself)
 
-Two scratch consumers outside every repository, one with pnpm and one with npm, with
-`ignore-scripts=true`, installed `#v0.42.1` (merge `ada705c`), typechecked and ran three tests on
+Installed `#v0.42.1` (merge `ada705c`), typechecked and ran three tests on
 the installed files: the fixed 44 px target floor beside the floors that follow the root font, the
 theme toggle's least size, and the version. Both passed (on Windows). The scratch folders are left
 in the session's scratch directory.
 
 ## v0.43.0, with pnpm and with npm (2026-11-30, the tag itself)
 
-Two scratch consumers outside every repository, one with pnpm and one with npm, with
-`ignore-scripts=true`, installed `#v0.43.0` (merge `cee15b6`), typechecked and ran three tests on
+Installed `#v0.43.0` (merge `cee15b6`), typechecked and ran three tests on
 the installed files: the open sheet's least height, the sweep's axe leaving out a finding under
 the sheet, and the new fields with the version. Both passed (on Windows). The scratch folders are
 left in the session's scratch directory.
 
 ## v0.44.0, with pnpm and with npm (2026-12-01, the tag itself)
 
-Two scratch consumers outside every repository, one with pnpm and one with npm, with
-`ignore-scripts=true`, installed `#v0.44.0` (merge `0280ee0`), typechecked and ran three tests on
+Installed `#v0.44.0` (merge `0280ee0`), typechecked and ran three tests on
 the installed files: the compact brand's rule, the big button's 64 px and the version; the probe's
 `partlySeen`; and that the probe puts it into the page. Both passed (on Windows). The scratch
 folders were deleted.
 
 ## v0.44.1, with pnpm and with npm (2026-12-01, the tag itself)
 
-Two scratch consumers outside every repository, one with pnpm and one with npm, with
-`ignore-scripts=true`, installed `#v0.44.1` (merge `3925e31`), typechecked and ran two tests on
+Installed `#v0.44.1` (merge `3925e31`), typechecked and ran two tests on
 the installed files: the version, and that the testing entry loads (the release changes documents
 only, which the package does not ship). Both passed (on Windows). The scratch folders were deleted.
 
 ## v0.45.0, with pnpm and with npm (2026-12-01, the tag itself)
 
-Two scratch consumers outside every repository, one with pnpm and one with npm, with
-`ignore-scripts=true`, installed `#v0.45.0` (merge `7e2bca9`), typechecked and ran three tests on
+Installed `#v0.45.0` (merge `7e2bca9`), typechecked and ran three tests on
 the installed files: the version; `ops/pull-backups.ps1` is shipped with `-KeyFile`, `-LocalDir`,
 `-Keep` and `-LogFile`, and its Pester file is not; and the testing entry loads. Both passed (on
 Windows). The scratch folders were deleted.
 
 ## v0.46.0, with pnpm and with npm (2026-12-01, the tag itself)
 
-Two scratch consumers outside every repository, one with pnpm and one with npm, with
-`ignore-scripts=true`, installed `#v0.46.0` (merge `e67075f`), typechecked and ran two tests on
+Installed `#v0.46.0` (merge `e67075f`), typechecked and ran two tests on
 the installed files: the version; and `startPreview` from `@seasonal/kit/testing` with two
 members: the switch page names both, each has an address, the account feed answers empty. Both
 passed (on Windows). The scratch folders were deleted.
 
 ## v0.47.0, with pnpm and with npm (2026-12-02, the tag itself)
 
-Two scratch consumers outside every repository, one with pnpm and one with npm, with
-`ignore-scripts=true`, installed `#v0.47.0` (merge `a0ac542`), typechecked and ran three tests on
+Installed `#v0.47.0` (merge `a0ac542`), typechecked and ran three tests on
 the installed files: the version, `@seasonal/kit/scroll-box.css` and the result's container query;
 `ScrollBox`, `useScrollHint` and `sharedSetup` from the entries; and that `renovate.json` is not in
 the package. Both passed (on Windows). The scratch folders were deleted.
 
 ## v0.48.0, with pnpm and with npm (2026-12-02, the tag itself)
 
-Two scratch consumers outside every repository, one with pnpm and one with npm, with
-`ignore-scripts`, installed `#v0.48.0` (merge `3fc948c`) and read the installed files: the version,
+Installed `#v0.48.0` (merge `3fc948c`) and read the installed files: the version,
 `.sk-back-link-bar` in `css/shell.css` and not the game bar's link rule in `css/bar.css`, the
 modifier in `dist/react/BackLink.js`, `ops/lib/image.sh` present, and neither `scripts/` nor
 `.github/` in the package. Both passed (on Windows). The release's ops bundle was downloaded over
 https from its asset URL and has the checksum of the one built on the tag
-(`69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`). The scratch folders under
+(`69701f77…3dc8` (in full under "The ops bundle's checksum")). The scratch folders under
 `/tmp` (`skp`, `tmp.FVwHBn7qcK`) could not be deleted by the session (the delete was refused) and
 are left for the owner.
 
@@ -833,7 +831,7 @@ Two scratch consumers, one with pnpm and one with npm, with `ignore-scripts`, in
 the scaled tokens in `css/fit.css`, `scripts/ops-bundle.sh` and `ops/lib/image.sh` present,
 `DEFAULT_MEMBERS` in `dist/testing/index.js`, and no `.github/` in the package. Both passed (on
 Windows). The installed script, run from each consumer, built the bundle with the checksum of the
-release asset (`69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`), which is also
+release asset (`69701f77…3dc8` (in full under "The ops bundle's checksum")), which is also
 the value of the v0.48.0 to v0.49.0 assets. The scratch consumers were made in the session's own
 scratch folder this time, not under `/tmp`.
 
@@ -843,7 +841,7 @@ One scratch consumer in the session's scratch folder, with npm and `--ignore-scr
 `#v0.49.2` (merge `f4ece42`) and read the installed files: version 0.49.2, the one-column rule in
 `css/frames.css` and the placings box in `dist/react/ResultFrame.js`. It passed (on Windows). Only
 npm this time: the change is CSS and one component, with no new file in the package. The release
-asset's checksum is again `69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`.
+asset's checksum is again `69701f77…3dc8` (in full under "The ops bundle's checksum").
 
 ## v0.49.3, with npm (2026-12-03, the tag itself)
 
@@ -852,7 +850,7 @@ One scratch consumer in the session's scratch folder, with npm and `--ignore-scr
 `min-height: min-content` in `css/frames.css`, and the sideways check in
 `dist/react/useScrollTabStop.js`. It passed (on Windows). Only npm: CSS and one hook, no new file in
 the package. The release asset's checksum is again
-`69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`.
+`69701f77…3dc8` (in full under "The ops bundle's checksum").
 
 ## v0.50.0, with npm (2026-12-03, the tag itself)
 
@@ -862,7 +860,7 @@ One scratch consumer in the session's scratch folder, with npm and `--ignore-scr
 `css/components.css` and "Preview Tester" in `dist/testing/preview.js`. It passed (on Windows).
 Only npm: the change is additive, with no new file outside the folders the package already ships.
 The release asset's checksum is again
-`69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`.
+`69701f77…3dc8` (in full under "The ops bundle's checksum").
 
 ## v0.50.1, with npm (2026-12-03, the tag itself)
 
@@ -871,7 +869,7 @@ One scratch consumer in the session's scratch folder, with npm and `--ignore-scr
 in `dist/react/usePlacingsFloor.js`, and `rowsFloor` in `dist/testing/sweepResult.js`. It passed
 (on Windows). Only npm: CSS, one hook and the sweep's code, in folders the package already ships.
 The release asset's checksum is again
-`69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`.
+`69701f77…3dc8` (in full under "The ops bundle's checksum").
 
 ## v0.51.0, with npm (2026-12-03, the tag itself)
 
@@ -882,7 +880,7 @@ One scratch consumer in the session's scratch folder, with npm and `--ignore-scr
 the new files are in `dist/`, which the package already ships. A real run of `sk-compare` on a
 small repository of the session's own (a plain clone, two captures, one changed screen of two) was
 cleaned by `sk-compare --clean`, which deleted the folder and `SeasonalCompare` itself. The release
-asset's checksum is again `69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`.
+asset's checksum is again `69701f77…3dc8` (in full under "The ops bundle's checksum").
 
 ## v0.52.0, with pnpm and npm (2026-12-04, the tag itself)
 
@@ -891,7 +889,7 @@ Two scratch consumers in the session's scratch folder, one with pnpm and one wit
 `dist/`: `parseSeasonFeed` keeps the feed's `testersOnly`, `testersOnlyFromSeason` says `true` for
 `race`, `false` for `bingo` and for no feed, `testersOnlyWatcher` and `startWebsiteStandIn` are
 exported. Both passed (on Windows) and were deleted afterwards. The release asset's checksum is
-again `69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`: the ops bundle did not
+again `69701f77…3dc8` (in full under "The ops bundle's checksum"): the ops bundle did not
 change.
 
 ## v0.52.1, with pnpm and npm (2026-12-04, the tag itself)
@@ -902,7 +900,7 @@ Two scratch consumers in the session's scratch folder, one with pnpm and one wit
 `captureScreens` is exported and the fixed instant is in `dist/testing/compareCapture.js`,
 `useResultBox`, `ancestorStop` and `compareBase` are in `dist/`, and `css/frames.css` has
 `--sk-result-box`. Both passed (on Windows) and were deleted afterwards. The release asset's
-checksum is again `69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`: the ops
+checksum is again `69701f77…3dc8` (in full under "The ops bundle's checksum"): the ops
 bundle did not change.
 
 ## v0.53.0, with pnpm and npm (2026-12-05, the tag itself)
@@ -912,7 +910,7 @@ Two scratch consumers in the system's temp folder, one with pnpm and one with np
 package: `dist/react/scrollingMark.js`, `dist/testing/compareScript.js`,
 `dist/testing/compareIdle.js`, `dist/testing/compareReal.js`, `dist/testing/standInSwitch.js` and
 `css/scrollbars.css` are all there. Both passed (on Windows). The release asset's checksum is
-again `69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`: the ops bundle did not
+again `69701f77…3dc8` (in full under "The ops bundle's checksum"): the ops bundle did not
 change.
 
 ## v0.54.0, with pnpm and npm (2026-12-06, the tag itself)
@@ -925,7 +923,7 @@ answers part 2 of 3 with every third unit; `css/dock.css` clamps `--sk-dock-low-
 190 px; `css/frames.css` brings the frameless rules; `ResultFrame` has `data-sk-frame`;
 `css/scroll-box.css` has the fade; the stand-in's frames follow the colour scheme. Both passed (on
 Windows). The release asset's checksum is again
-`69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`: the ops bundle did not change.
+`69701f77…3dc8` (in full under "The ops bundle's checksum"): the ops bundle did not change.
 
 ## v0.55.0, with pnpm and npm (2026-12-06, the tag itself)
 
@@ -935,7 +933,7 @@ package: `css/ball.css`, `css/plain.css`, `dist/react/Ball.js` and `dist/react/B
 the version is 0.55.0; `exports` names `./ball.css` and `./plain.css`; the React entry exports
 `Ball`; `css/components.css` has `.sk-panel--bare`; the ball's size tokens, the dense plain list and
 the caption are in the CSS. Both passed (on Windows). The release asset's checksum is again
-`69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`: the ops bundle did not change.
+`69701f77…3dc8` (in full under "The ops bundle's checksum"): the ops bundle did not change.
 
 ## v0.56.0, with pnpm and npm (2026-12-07, the tag itself)
 
@@ -945,7 +943,7 @@ than the kit's own exists; npm reported no `ERESOLVE`) and ran a script against 
 version is 0.56.0; `dist/testing/sweepShard.js` counts the units across calls (one call per unit, part 2 of 3
 gets only the second unit, SC-N35); `css/plain.css` keeps the prose lists' disc, circle and decimal markers.
 Both passed (on Windows) and were deleted afterwards. The release asset's checksum is again
-`69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`: the ops bundle did not change.
+`69701f77…3dc8` (in full under "The ops bundle's checksum"): the ops bundle did not change.
 
 ## v0.57.0, with pnpm and npm (2026-12-07, the tag itself)
 
@@ -958,7 +956,7 @@ catalogue, with their `.d.ts`; `randomFigure('1')` and `randomFigure('3')` give 
 `parseFigure('<script>')` is `undefined`; `@seasonal/kit/react` exports `Figure`; the server's `identityFrom`
 keeps a valid `x-acting-user-figure` as `figure` and signs a member with an invalid one in without it. Both passed
 (on Windows) and were deleted afterwards. The release asset's checksum is again
-`69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8`: the ops bundle did not change.
+`69701f77…3dc8` (in full under "The ops bundle's checksum"): the ops bundle did not change.
 
 ## v0.58.0, the collected game wishes and findings (2026-12-09, the tag itself)
 
@@ -1080,6 +1078,17 @@ The kit was run against the three games on the branch, as scratch clones that ar
 - **Mini Games, the watcher's share:** three screens at 390x844 (`guess-the-number round`, `guess-the-number round, chat`, `bomb-defusal round, players`) have one notice more with the watcher on, one screen at 1920x950 (`seasonal-target result`) has one fewer; earlier runs of the same set on the branch read 10 and 16 on, 14 and 15 off at 390x844. The rows are the rank box: when its strip comes on, the game's own observers above re-measure it inside their observer's delivery. Accepted for this release by the owner as a finding for Mini Games (K170): 17 against 14 at 390x844 and 22 against 20 over the 176 screens, within the run-to-run spread of 10 to 16 on and 14 to 15 off, and every traced notice names a Mini observer (the six files above, with their lines). Mini's observers must write sizes outside the observer's delivery (in a frame), as the kit's watcher does.
 - **The kit's fit observer** (`src/fit.ts:144`) still shows notices with the watcher off: BACKLOG 154.
 
+## v0.60.4, with pnpm and npm (2026-12-12, the tag itself)
+
+Recorded with v0.61.0. Two scratch consumers, one with pnpm 12.14.0 and one with npm 11.19.0, both with
+`ignore-scripts=true`, installed `#v0.60.4` (merge `ec3fdd6`) with React 19.3.1, Vite 8.4.1, TypeScript 5.9.3,
+`@types/react` 19.3.3, `@types/node` 22.20.7 and `@playwright/test` 1.65.2 (npm: no `ERESOLVE`) and ran a script
+against the installed package: the version is 0.60.4; `dist/testing/probeSign.js` and `.d.ts` exist;
+`dist/scrollMore.js` writes the edge mark; `css/scroll-box.css` draws the strip as the box's border with
+`box-sizing: border-box` and shows the words by `data-sk-edge`; the probe declares `signWords`. A `tsc` typecheck of
+`Probe['signWords']`, `signOverlaps` and `signJumps` passed in both. Both passed (on Windows) and were deleted
+afterwards. CI (run 48935941357) was green on the merge commit.
+
 ## The v0.60.5 strip (2026-12-12, branch `fix/strip-height`, K170): what each game changes and finds
 
 The strip is 1.375rem (22 px at a 16 px root) instead of 2.25rem. Measured on Mini Games (`fix/scene-faults` 7923ccb)
@@ -1165,17 +1174,6 @@ crosses the visible bottom. Page scroll is 0 px everywhere a fit root exists. Th
   a game unnoticed: the integrity hash would no longer match. Tags are never moved
   (docs/RELEASING.md).
 
-## v0.60.4, with pnpm and npm (2026-12-12, the tag itself)
-
-Recorded with v0.61.0. Two scratch consumers, one with pnpm 12.14.0 and one with npm 11.19.0, both with
-`ignore-scripts=true`, installed `#v0.60.4` (merge `ec3fdd6`) with React 19.3.1, Vite 8.4.1, TypeScript 5.9.3,
-`@types/react` 19.3.3, `@types/node` 22.20.7 and `@playwright/test` 1.65.2 (npm: no `ERESOLVE`) and ran a script
-against the installed package: the version is 0.60.4; `dist/testing/probeSign.js` and `.d.ts` exist;
-`dist/scrollMore.js` writes the edge mark; `css/scroll-box.css` draws the strip as the box's border with
-`box-sizing: border-box` and shows the words by `data-sk-edge`; the probe declares `signWords`. A `tsc` typecheck of
-`Probe['signWords']`, `signOverlaps` and `signJumps` passed in both. Both passed (on Windows) and were deleted
-afterwards. CI (run 48935941357) was green on the merge commit.
-
 ## v0.60.6, with pnpm and npm (2026-12-12, the tag itself)
 
 Recorded with v0.61.0. Two scratch consumers, one with pnpm 12.14.0 and one with npm 11.19.0, both with
@@ -1196,6 +1194,15 @@ Nothing changes in a game's screens. To use the played match, each game (HANDBOO
 | Seasonal Mini Games   | the same, for a game night with several rounds; `data-sk-motion` on each round's moving part    | the same                                                   | its own cron minute                          |
 | Seasonal Cases        | the same, with many owned cases (24); `data-sk-motion` on the case opening                      | the same                                                   | its own cron minute                          |
 | Seasonal Party        | when it adopts the kit                                                                          |                                                            |                                              |
+
+## v0.61.0, with pnpm and npm (2026-12-12, the release's own branch)
+
+Two scratch consumers, one with pnpm 12.14.0 and one with npm 11.19.0, both with `ignore-scripts=true`, installed the
+branch's last code commit `bdeead5` (K171: before the merge) with the peers and tools above (npm: no `ERESOLVE`) and
+ran a script against the installed package: the version is 0.61.0; `@seasonal/kit/testing` exports `playMatch`,
+`PLAY_DAY` (3 windows) and `PLAY_NIGHT` (13); `dist/testing/probeText.js` measures in one pass. A `tsc` typecheck of
+a `PlayScript` passed in both. Both passed (on Windows) and were deleted afterwards. The release can alter no screen
+of a game (testing entry, workflow and docs only), so no game played a match for it.
 
 ## v0.62.0 whole rows (2026-12-13, branch `feat/whole-rows`, K173): what each game changes
 
@@ -1269,6 +1276,16 @@ Found in the played journeys (not the helper): on the winners screen at 1280 x 6
 (`cases/img/0033.jpg`, 2026-12-13) the case grid and the prize list are cut at the bottom. Cases' own layout
 (its SC-N57 canvas work).
 
+## v0.62.0, with pnpm and npm (2026-12-13, the release's own branch)
+
+Two scratch consumers outside every repository, one with pnpm 12.26.0 and one with npm 11.19.0, both with
+`ignore-scripts=true`, installed the branch's last code commit `857c12e` (K171: before the merge) with react and
+react-dom 19.3.1, the newest their range gave (npm: no `ERESOLVE`). In both: a `tsc` typecheck of `useWholeRows`
+and `ScrollBox wholeRows` passed, and a script found version 0.62.0, rendered the box with `react-dom/server`, and
+found `--sk-scroll-cut` in `scroll-box.css` and the built helper. Both passed (on Windows) and were deleted
+afterwards. The played matches of the three games are in the section above and in BACKLOG 156: Bingo's demo
+match, Mini Games and Cases driven (they have none).
+
 ## v0.62.1 the probe's cost (2026-12-13, branch `fix/probe-cost-findings`): what a game does
 
 Nothing: the testing entry only. A play script passes what the game's sweep declares (`declared`); Bingo's and Mini
@@ -1298,6 +1315,15 @@ only** under that load: 184 of 364 passes had a slice over it, the largest check
 and the cut texts; the worst was one `signOverlaps` of 2.3 s. Two passes run back to back disturb each other (the
 first scrolls Bingo's lists, and the next can catch their rows moving: twice the small targets and overlaps); with
 released, unsliced and sliced passes rotated on 324 looks, released found 130 of the two and sliced 128.
+
+## v0.62.1, with pnpm and npm (2026-12-13, the release's own branch)
+
+Two scratch consumers outside every repository, one with pnpm 12.14.0 and one with npm 11.19.0, both with
+`ignore-scripts=true`, installed the branch's last code commit `c061d01` (K171: before the merge). In both: a `tsc`
+typecheck of `playMatch` with a `PlayScript` passed, and a script found version 0.62.1 and the in-page pass with
+its new parts. Both passed (on Windows) and were deleted afterwards. The release can alter no screen of a game
+(testing entry only), so RELEASING asks for no played match; Bingo's and Mini Games' were played for the numbers
+above and BACKLOG 170.
 
 ## v0.63.0 open defects (2026-12-13, branch `fix/v0.63.0`, K175, K176): what each game changes
 
@@ -1359,12 +1385,14 @@ Bingo: the arena and the host console took different values in the two runs (are
 0.66-1.25 at 1279 x 663, 0.66-1.29 against 0.60-1.25 at 1280 x 630), with no box over in any of them; the states
 differ, so they are not compared.
 
-## v0.63.2 for the games (2026-12-14, K178, K179)
+## v0.63.0, with pnpm and npm (2026-12-13, the release's own branch)
 
-The games adopt **v0.63.2 in place of v0.63.1**. What a game sets for sk-play and sk-compare is in the
-next section, unchanged. `sk-preview` takes its port by `--port` again, with no default: a game that
-starts it with `--port` changes nothing in its script; one that relied on the default 4400 names a port.
-The port is the preview's own, never the one in the game's `"seasonalKit"` entry.
+Two scratch consumers outside every repository, one with pnpm 12.14.0 and one with npm 11.19.0, both with
+`ignore-scripts=true`, installed the branch's last code commit `1c4f528` (K171: before the merge) with react and
+`@playwright/test` from their ranges (npm: no `ERESOLVE`). In both: a `tsc` typecheck of `playMatch` with a
+`PlayScript` passed, and a script found version 0.63.0, compared two runs with `dist/testing/playCompare.js` (one
+NEW, its backslash and pipe escaped), and found `dist/scrollFloor.js` and `data-sk-floor` in `scroll-box.css`. Both
+passed (on Windows) and were deleted afterwards. The games' demo matches are in the section above.
 
 ## v0.63.1 sessions and names (2026-12-14, K177, K178): what each game sets
 
@@ -1409,16 +1437,6 @@ The NEW findings, by cause:
 - **Mini Games, 2** (Safecracker: the player's round view scrolls in a 6-digit round): not from the branch. The
   v0.63.0 run has the same two findings for the host and the watching player.
 
-## v0.63.2, with pnpm and npm (2026-12-14, the release's own branch)
-
-Two scratch consumers outside every repository, one with pnpm 12.14.0 and one with npm 11.19.0, both with
-`ignore-scripts=true`, installed the branch's last code commit `e54ce06` (K171: before the merge), which holds
-the minor and patch updates, with react, `@playwright/test` and vite from their ranges (npm: no `ERESOLVE`). In
-both: a strict `tsc` typecheck of `buildStamp` and `startPreview` passed, and a script found version 0.63.2,
-`sk-preview` stopping without `--port` and naming it, and taking the given port with no `"seasonalKit"` entry.
-Both passed (on Windows) and were deleted afterwards. The release changes no screen (the preview command and
-development dependencies), so no match was played (K171).
-
 ## v0.63.1, with pnpm and npm (2026-12-14, the release's own branch)
 
 Two scratch consumers outside every repository, one with pnpm 12.14.0 and one with npm 11.19.0, both with
@@ -1428,39 +1446,19 @@ Two scratch consumers outside every repository, one with pnpm 12.14.0 and one wi
 game, and `sk-preview` refusing to start without a `"seasonalKit"` entry and refusing `--port`. Both passed (on
 Windows) and were deleted afterwards. The release gate is in the section above.
 
-## v0.63.0, with pnpm and npm (2026-12-13, the release's own branch)
+## v0.63.2 for the games (2026-12-14, K178, K179)
+
+The games adopt **v0.63.2 in place of v0.63.1**. What a game sets for sk-play and sk-compare is in the
+next section, unchanged. `sk-preview` takes its port by `--port` again, with no default: a game that
+starts it with `--port` changes nothing in its script; one that relied on the default 4400 names a port.
+The port is the preview's own, never the one in the game's `"seasonalKit"` entry.
+
+## v0.63.2, with pnpm and npm (2026-12-14, the release's own branch)
 
 Two scratch consumers outside every repository, one with pnpm 12.14.0 and one with npm 11.19.0, both with
-`ignore-scripts=true`, installed the branch's last code commit `1c4f528` (K171: before the merge) with react and
-`@playwright/test` from their ranges (npm: no `ERESOLVE`). In both: a `tsc` typecheck of `playMatch` with a
-`PlayScript` passed, and a script found version 0.63.0, compared two runs with `dist/testing/playCompare.js` (one
-NEW, its backslash and pipe escaped), and found `dist/scrollFloor.js` and `data-sk-floor` in `scroll-box.css`. Both
-passed (on Windows) and were deleted afterwards. The games' demo matches are in the section above.
-
-## v0.62.1, with pnpm and npm (2026-12-13, the release's own branch)
-
-Two scratch consumers outside every repository, one with pnpm 12.14.0 and one with npm 11.19.0, both with
-`ignore-scripts=true`, installed the branch's last code commit `c061d01` (K171: before the merge). In both: a `tsc`
-typecheck of `playMatch` with a `PlayScript` passed, and a script found version 0.62.1 and the in-page pass with
-its new parts. Both passed (on Windows) and were deleted afterwards. The release can alter no screen of a game
-(testing entry only), so RELEASING asks for no played match; Bingo's and Mini Games' were played for the numbers
-above and BACKLOG 170.
-
-## v0.62.0, with pnpm and npm (2026-12-13, the release's own branch)
-
-Two scratch consumers outside every repository, one with pnpm 12.26.0 and one with npm 11.19.0, both with
-`ignore-scripts=true`, installed the branch's last code commit `857c12e` (K171: before the merge) with react and
-react-dom 19.3.1, the newest their range gave (npm: no `ERESOLVE`). In both: a `tsc` typecheck of `useWholeRows`
-and `ScrollBox wholeRows` passed, and a script found version 0.62.0, rendered the box with `react-dom/server`, and
-found `--sk-scroll-cut` in `scroll-box.css` and the built helper. Both passed (on Windows) and were deleted
-afterwards. The played matches of the three games are in the section above and in BACKLOG 156: Bingo's demo
-match, Mini Games and Cases driven (they have none).
-
-## v0.61.0, with pnpm and npm (2026-12-12, the release's own branch)
-
-Two scratch consumers, one with pnpm 12.14.0 and one with npm 11.19.0, both with `ignore-scripts=true`, installed the
-branch's last code commit `bdeead5` (K171: before the merge) with the peers and tools above (npm: no `ERESOLVE`) and
-ran a script against the installed package: the version is 0.61.0; `@seasonal/kit/testing` exports `playMatch`,
-`PLAY_DAY` (3 windows) and `PLAY_NIGHT` (13); `dist/testing/probeText.js` measures in one pass. A `tsc` typecheck of
-a `PlayScript` passed in both. Both passed (on Windows) and were deleted afterwards. The release can alter no screen
-of a game (testing entry, workflow and docs only), so no game played a match for it.
+`ignore-scripts=true`, installed the branch's last code commit `e54ce06` (K171: before the merge), which holds
+the minor and patch updates, with react, `@playwright/test` and vite from their ranges (npm: no `ERESOLVE`). In
+both: a strict `tsc` typecheck of `buildStamp` and `startPreview` passed, and a script found version 0.63.2,
+`sk-preview` stopping without `--port` and naming it, and taking the given port with no `"seasonalKit"` entry.
+Both passed (on Windows) and were deleted afterwards. The release changes no screen (the preview command and
+development dependencies), so no match was played (K171).

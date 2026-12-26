@@ -1,7 +1,7 @@
 # Notes found while building releases
 
-What was found while building v0.64.2 to v0.66.11, moved out of [HOW-TO-CHECK.md](../HOW-TO-CHECK.md) on
-2026-12-22 (K208): narratives and one-off measurement recipes. The commands of the sheet stay there.
+What was found while building v0.64.2 to v0.67.1, moved out of [HOW-TO-CHECK.md](../HOW-TO-CHECK.md) on
+2026-12-22 and 2026-12-26 (K208): narratives and one-off measurement recipes. The commands of the sheet stay there.
 
 ## Found while building v0.64.2 (2026-12-15)
 
@@ -236,3 +236,50 @@ playwright test <spec> --project=webkit --workers=1 --repeat-each=<n>` inside (a
   showed a tall card cut through a line in Bingo's lobby that v0.66.10 had pushed out of sight (BACKLOG 195). Read the
   rows under the foot, not only the ones in sight, when a rule stops filling room.
 - **The floor state of a Mini Games screen comes and goes with the data** (seasonal-target-result at 1280 x 630: the standings' tie order). To see it, run the one screen four times and keep the runs at 0.60; to see the end of a scroller take the picture after scrolling only that element (`el.scrollTop = el.scrollHeight`, then 400 ms): scrolling every box, the game's inner lists too, moved the screen and read as if the scroller had not scrolled.
+
+## What a refit costs (moved 2026-12-26)
+
+**In a game's scratch clone** (BACKLOG 158): in a game's scratch clone, a spec of one's own that wraps
+`CSSStyleDeclaration.prototype.setProperty` to set a `performance.mark` at each `--fit` write and at the
+`sk-fit-page` event, and reads a Chrome trace (`browser.startTracing`, `devtools.timeline` and
+`blink.user_timing`): `UpdateLayoutTree` (with its element count), `Layout` and `RunTask` between the marks.
+The task holds the game's own update too. Say N and the machine's CPU load with every number. Verified
+2026-12-14.
+
+**What a refit costs in a whole match** (v0.64.1): the same wrap, in a spec that plays Bingo's demo match with
+the host console and a player (1280 x 630 at 1.5), takes a rolling 12-second trace and keeps only the chunks
+that held a long task (`PerformanceObserver` for `longtask`, a `requestAnimationFrame` gap loop). A refit is the
+`--fit` writes less than 300 ms apart; the long task that holds the first write is split into what comes before
+the write (the game's mounting) and what follows (the fit). In the trace the task event is
+`ThreadControllerImpl::RunTask`; to see which call forces a layout, add `disabled-by-default-devtools.timeline.stack`.
+Take the CPU load as samples during the run and give it with every number: two runs under different load are
+compared by their counts of restyles and layouts (a refit of three writes: about 13 restyles and 12 layouts
+before v0.64.1, 7 and 6 after), not by their times. One run takes 9 minutes; a Postgres and a mail container on
+ports of their own are needed (`sk-scratch-pg-*`, `sk-scratch-mail-*`).
+
+## Notes from the v0.67.0 and v0.67.1 final checks (moved 2026-12-26)
+
+**Notes from the v0.67.0 final check** (2026-12-23; what had to be searched or retried):
+
+- `gh pr checks <n> --watch` returns early while checks are still queued: sleep, then poll `gh pr checks <n>`.
+- A scratch game consumes the kit from the packed tarball (`pnpm pack`), not from `dist/`: its CSS is read from the
+  tarball, so repack after every source or CSS change and reinstall in the scratch clone.
+- Never put backticks inside a double-quoted shell string (`node -e "..."`): the shell runs them as command
+  substitution. Text with backticks goes in through the Edit or Write tool.
+- A multi-step script goes into the scratchpad with the Write tool and runs as `node <path>` alone; the command
+  guard blocks chained state-changing commands and heredocs that hide a second command.
+- The fit-memory timing run (K216) is a one-off script over 300 refits, with and without the memory: 627 ms against
+  8932 ms. Rerun it only if `src/fitMemory.ts` changes.
+- (Before v0.67.1) A dark panel on a light page needed `--sk-scroll-ground` set to its own ground, or the sign's pale band covered its
+  last row; look for it in the pictures of every game's dark panels.
+
+**Notes from the v0.67.1 final check** (2026-12-23):
+
+- Mini Games' `review:pictures` rewrites `pnpm-workspace.yaml` with the kit override: put the files back before every
+  run (the command under "The final check of a change to a screen"). Bingo's takes `--kit` as an unpacked folder
+  (its own `tar` call reads `C:` as a host): unpack the tarball first.
+- Two pictures of one game differ in data (codes, times, the order of a live call): compare the two kits with the kit's
+  own `compareImages` (`dist/testing/compareImages.js`), view the side-by-side, and read a changed clock as no change.
+- The sign has no ground since v0.67.1 (K220): a row under it shows as a faint ghost behind the words. Look for it in
+  the pictures of every list with a half row.
+- The Mini Games fit of seasonal-target-result no longer flips with the standings' tie order: three runs, 0.60 and 0.74.

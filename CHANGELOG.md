@@ -9,6 +9,7 @@ applies it.
 
 ### Added
 
+- Docs of the audit of 2026-12-26, chain 4 (no code changes): `docs/TAGS.md` names the pull request of each of its 24 rows that said "merge of the release PR" (02-6); the notes of the v0.67.0 and v0.67.1 final checks and "What a refit costs" are in `docs/archive/HOW-TO-CHECK-notes.md` (02-7); four archived decisions carry "Superseded by K…" where a later entry replaces them (02-11); the install-proof preamble and the ops bundle's checksum are written once in `docs/archive/DELIVERY-archive.md`, whose last sections are now in release order (02-14, 02-15).
 - The security pass for v0.66.7 to v0.67.6 in `docs/security-pass.md` (gitleaks and osv-scanner clean; one finding, the cosign checksums, fixed on `night/kit-security`) replaces the note that no entry existed (audit 03-9).
 
 ### Fixed

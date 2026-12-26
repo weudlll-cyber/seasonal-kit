@@ -99,6 +99,58 @@ describe('watchLeastRows, what it reads', () => {
   });
 });
 
+describe('watchLeastRows, the viewer’s own row (K261, 2026-12-26)', () => {
+  it('reserves three rows of the others and the own row held after them: four', () => {
+    const { part, box } = panelOf([0, 34, 68, 102]);
+    (box.querySelectorAll('li')[3] as HTMLElement).dataset['skOwn'] = '';
+    const stop = watchLeastRows(part, 3);
+    // 44 around the box, three others to 98, the own row 30 high and the rows' gap of 4.
+    expect(part.style.minHeight).toBe('176px');
+    stop();
+  });
+
+  it('reserves four rows too where the own row stands among the first ones', () => {
+    const { part, box } = panelOf([0, 34, 68, 102]);
+    (box.querySelectorAll('li')[1] as HTMLElement).dataset['skOwn'] = '';
+    const stop = watchLeastRows(part, 3);
+    // The others are rows 1, 3 and 4: they end at 132, the own row's place is in that.
+    expect(part.style.minHeight).toBe('176px');
+    stop();
+  });
+
+  it('reserves three rows where there is no own row', () => {
+    const { part } = panelOf([0, 34, 68, 102]);
+    const stop = watchLeastRows(part, 3);
+    expect(part.style.minHeight).toBe('142px');
+    stop();
+  });
+
+  it('takes no room for an own row that is not shown', () => {
+    const { part, box } = panelOf([0, 34, 68, 102]);
+    const own = box.querySelectorAll('li')[3] as HTMLElement;
+    own.dataset['skOwn'] = '';
+    own.getBoundingClientRect = () => new DOMRect(0, 142, 100, 0);
+    const stop = watchLeastRows(part, 3);
+    expect(part.style.minHeight).toBe('142px');
+    stop();
+  });
+
+  it('measures again where the own row moves', async () => {
+    const due: Array<() => void> = [];
+    vi.stubGlobal('requestAnimationFrame', (run: () => void) => due.push(run));
+    vi.stubGlobal('cancelAnimationFrame', () => undefined);
+    const { part, box } = panelOf([0, 34, 68, 102]);
+    const stop = watchLeastRows(part, 3);
+    expect(part.style.minHeight).toBe('142px');
+    (box.querySelectorAll('li')[3] as HTMLElement).dataset['skOwn'] = '';
+    await Promise.resolve();
+    expect(due).toHaveLength(1);
+    due[0]?.();
+    expect(part.style.minHeight).toBe('176px');
+    stop();
+  });
+});
+
 describe('watchLeastRows, edge cases', () => {
   it("reads the part as it stands outside the fit's reading of the lists, and puts that back", () => {
     const { part, box } = panelOf([0, 34]);

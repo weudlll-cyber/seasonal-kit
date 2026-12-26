@@ -90,7 +90,10 @@ export function declaredText(meant, declared) {
     // Only what the page needs: the sweep hands its options over, functions and all.
     return JSON.stringify({ overlaps: meant, intendedTextSizes, intendedTargets });
 }
-export async function probe(page, targetPx = 44, meant = [], declared = {}) {
+// The least width and height of a control the probe asks for, in px (WCAG 2.5.5); the sweep and the play
+// probe use it unless a game names another.
+export const TARGET_PX = 44;
+export async function probe(page, targetPx = TARGET_PX, meant = [], declared = {}) {
     const all = declaredText(meant, declared);
     const { intendedMotion = [] } = declared;
     // What glides or fades is measured where it stops, not on its way (rows of a ranked list gliding

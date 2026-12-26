@@ -12,7 +12,7 @@
  *                 fonts (16 px without any), may be allowed by name, and a floor that no look
  *                 checks stops the sweep; a walk with sizes of its own leaves out a floor of other
  *                 sizes and says so (v0.43.0). What counts as an item in sight is
- *                 ./wholeCount.test.ts.
+ *                 ./sweepFloorsCount.test.ts.
  * Depends on:     vitest, jsdom
  * Source:         new in the kit.
  */

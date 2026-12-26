@@ -15,11 +15,15 @@
  *                 time more of them have loaded (`loadingdone`), through the one listener this module keeps
  *                 while anyone waits. Each redo of `afterFit` is on it, and so are ./fit's own refit and
  *                 ./react/useLeastRows's placings floor.
- * Used by:        ./fit, ./leastRows, ./sightWatch, ./react/useLongWords
+ *                 The names of the events the fit and its neighbours send and hear are here too.
+ * Used by:        ./fit, ./leastRows, ./sightWatch, ./fitPage, ./viewMarks, ./react/useLongWords,
+ *                 ./react/useHeaderFold, ./testing/sweep, ./testing/compareCapture
  * Source:         new in the kit.
  */
 export declare const DRAW_EVENT = "sk-draw";
 export declare const REFIT_EVENT = "sk-refit";
+export declare const PAGE_FIT_EVENT = "sk-fit-page";
+export declare const ROOT_FONT_EVENT = "sk-root-font";
 export declare function whenFonts(redo: () => void): () => void;
 export declare function afterFit(box: Element, redo: () => void): () => void;
 export declare function refitted(root: Element, box: Element): void;

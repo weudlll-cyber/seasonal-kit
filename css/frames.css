@@ -37,10 +37,9 @@
 @import './frames-dense.css';
 /* The result without the kit's card around its parts (since v0.54.0, K144). After the dense one. */
 @import './frames-frameless.css';
-/* The thin scrollbar of the reveal and placings boxes, shown only when needed (since v0.53.0, K141). */
-@import './scrollbars.css';
-
-/* The list foot's shadow and the own row's hold for the reveal and the placings boxes (./scroll-box.css). */
+/* The list foot's shadow and the own row's hold for the reveal and the placings boxes, and with them the
+   thin scrollbar those boxes show only when needed (./scroll-box.css, which imports ./scrollbars.css;
+   since v0.53.0, K141). */
 @import './scroll-box.css';
 
 @import './frames-base.css';
@@ -223,10 +222,10 @@ html[data-sk-view='phone'] .sk-docked-main > .sk-result {
 
   /* Where the result scrolls as a page anyway and the reveal would not fit its share
      (src/react/resultFloors.ts, since v0.64.2; a page that goes on under the part since v0.64.4) the
-     reveal shows whole, not in a scroll box of its own inside a page that scrolls. The part is as tall as its rows (the intrinsic keywords do not size this grid
-     alike in every browser: Firefox took the head alone, K186), and not stretched to the row of the
-     docked screen it may be an item of. After the rules that set the height, with the same
-     specificity. */
+     reveal shows whole, not in a scroll box of its own inside a page that scrolls. The part is as tall as
+     its rows (the intrinsic keywords do not size this grid alike in every browser: Firefox took the head
+     alone, K186), and not stretched to the row of the docked screen it may be an item of. After the rules
+     that set the height, with the same specificity. */
   .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none'])
     .sk-result-first[data-sk-reveal-whole] {
     height: auto;

@@ -51,6 +51,12 @@ const flush = (): void => {
   for (const run of due) run();
 };
 
+// What a mutation observer's delivery and the one `then` that `watchFit` waits on take: two microtasks.
+const observed = async (): Promise<void> => {
+  await Promise.resolve();
+  await Promise.resolve();
+};
+
 describe('FLOORS and boxOf', () => {
   it('holds the one set', () => {
     expect(FLOORS).toEqual({
@@ -72,29 +78,57 @@ describe('FLOORS and boxOf', () => {
   });
 });
 
+// Each reason alone asks for one fitting in the next frame (a listener that is gone fails its own case),
+// and all of them together still ask for one.
+const reasons: ReadonlyArray<readonly [string, (root: HTMLElement) => void]> = [
+  ['an sk-refit event', () => document.dispatchEvent(new Event(REFIT_EVENT))],
+  [
+    'a change of the content',
+    (root) => {
+      root.append('x');
+    },
+  ],
+  [
+    'a style element',
+    () => {
+      document.head.append(document.createElement('style'));
+    },
+  ],
+  ['an sk-draw event', (root) => root.dispatchEvent(new Event(DRAW_EVENT, { bubbles: true }))],
+];
+
 describe('watchFit', () => {
   it('fits at once, with the ceiling the options allow', () => {
     const root = document.getElementById('root') as HTMLElement;
     watchFit(root)();
-    expect(settled).toHaveBeenLastCalledWith(root, document.getElementById('box'), 0.6, 1.5);
+    const { scale, ceiling } = FLOORS;
+    expect(settled).toHaveBeenLastCalledWith(root, document.getElementById('box'), scale, ceiling);
     watchFit(root, true, { grow: false })();
-    expect(settled).toHaveBeenLastCalledWith(root, root, 0.6, 1);
+    expect(settled).toHaveBeenLastCalledWith(root, root, scale, 1);
   });
 
-  it('fits again once in the next frame, whatever the reasons were', () => {
+  it.each(reasons)('fits again once in the next frame for %s', async (_, ask) => {
     const root = document.getElementById('root') as HTMLElement;
     const stop = watchFit(root);
     settled.mockClear();
-    document.dispatchEvent(new Event(REFIT_EVENT));
-    root.append('x');
-    document.head.append(document.createElement('style'));
-    root.dispatchEvent(new Event(DRAW_EVENT, { bubbles: true }));
-    return Promise.resolve().then(() => {
-      expect(frames).toHaveLength(1);
-      flush();
-      expect(settled).toHaveBeenCalledTimes(1);
-      stop();
-    });
+    ask(root);
+    await observed();
+    expect(frames).toHaveLength(1);
+    flush();
+    expect(settled).toHaveBeenCalledTimes(1);
+    stop();
+  });
+
+  it('fits again once in the next frame, whatever the reasons were', async () => {
+    const root = document.getElementById('root') as HTMLElement;
+    const stop = watchFit(root);
+    settled.mockClear();
+    for (const [, ask] of reasons) ask(root);
+    await observed();
+    expect(frames).toHaveLength(1);
+    flush();
+    expect(settled).toHaveBeenCalledTimes(1);
+    stop();
   });
 
   it('fits again after a new size of the box, not after the size it was left at', () => {
@@ -148,8 +182,7 @@ describe('watchFit, the fonts and the stop', () => {
       },
     });
     const stop = watchFit(root);
-    await Promise.resolve();
-    await Promise.resolve();
+    await observed();
     expect(frames).toHaveLength(1);
     flush();
     for (const run of loaded) run();

@@ -72,6 +72,9 @@ describe('markFit', () => {
   it('leaves a box that was a list before as one', () => {
     const { root, box } = screen('sk-scroll-box');
     markFit(root, box, true);
+    // Marked first, so what `clearFit` takes away is the mark and not a box that never had it.
+    expect(box.dataset['skFit']).toBe('scroll');
+    expect(root.dataset['skFit']).toBe('scroll');
     clearFit(root, box);
     expect(box.classList.contains('sk-scroll-box')).toBe(true);
     expect(box.hasAttribute('data-sk-fit')).toBe(false);

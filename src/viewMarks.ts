@@ -10,12 +10,12 @@
  *                 font set on the page, as the sweep and sk-compare set it (`sk-root-font`): a media
  *                 query in em would follow the first only.
  *
- *                 Why script marks and not CSS media queries (looked at again for K261, follow-on g):
+ *                 Why script marks and not CSS media queries (looked at again for K261):
  *                 a media query's rem is the browser's initial font size, never the root font a page
  *                 sets (`html { font-size }`), and a page can set it, so the queries would disagree
  *                 with the script that fits the screen by exactly that size. And
  *                 the script needs the same decision (`useDockView`, the fit's refit on a change, the
- *                 px-counting code below), so one function marks the page and CSS reads the marks:
+ *                 px-counting `viewHeightPx` and `viewWidthPx` below), so one function marks the page and CSS reads the marks:
  *                 two decisions, one in CSS and one in script, are what K167 ended. It is not only for
  *                 the tests: they set the page's root font because a page can.
  *
@@ -38,10 +38,14 @@
  *                 neither, is heard too, through a 1 rem gauge box a ResizeObserver watches (K168), so
  *                 the fit (./fit `watchFit`) fits again without a resize.
  *                 `viewHeightPx()` and `viewWidthPx()` give the window's size in px at a 16 px root
- *                 font, for the code that still counts px (`callSlot`, `dockStripHeight`, `foldBelow`).
+ *                 font, for the code that still counts px: `useViewHeight` (./react/dockSight; its height is
+ *                 what `callSlot` and `dockStripHeight` take) and the header's `foldBelow`
+ *                 (./react/useHeaderFold).
  * Source:         new in the kit (owner decision of 2026-12-09, K167; Seasonal Bingo Royale's sweep
  *                 48378286077). The desktop/phone choice is `useDockView`'s of v0.58.0 (./react/dockSight).
  */
+import { ROOT_FONT_EVENT } from './refit.js';
+
 export type DockView = 'desktop' | 'phone';
 
 // The switch points, in rem: the px value at a 16 px root font divided by 16 (K155's list).
@@ -166,7 +170,7 @@ let stopRootFont = (): void => undefined;
 export function watchView(listener: Listener = () => undefined): () => void {
   if (listeners.size === 0) {
     window.addEventListener('resize', update);
-    document.addEventListener('sk-root-font', update);
+    document.addEventListener(ROOT_FONT_EVENT, update);
     stopRootFont = watchRootFont();
   }
   listeners.add(listener);
@@ -175,7 +179,7 @@ export function watchView(listener: Listener = () => undefined): () => void {
     listeners.delete(listener);
     if (listeners.size > 0) return;
     window.removeEventListener('resize', update);
-    document.removeEventListener('sk-root-font', update);
+    document.removeEventListener(ROOT_FONT_EVENT, update);
     stopRootFont();
     heard = '';
     unmark();

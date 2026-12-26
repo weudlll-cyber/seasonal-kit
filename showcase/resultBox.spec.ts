@@ -3,16 +3,16 @@
  * @brief  The result's first part is as high as the box it scrolls in (v0.52.1, K138).
  *
  * Responsibility: on ./BoxedResults' `boxed-*` screens (a bar above, a padded scrolling box, a chat
- *                 below, the game's own `<main>` around the frame) and on its `wrapped-*` screens
- *                 (the frame wrapped in the game's `<main>` inside the docked screen, no direct
- *                 child of the docked main), at every sweep size and at 16 px and 32 px, the first
- *                 part is no taller than what the box has left for it, except where its own floors
- *                 (K138: head, the reveal's 4 rem, three real rows) need more, which is the accepted
- *                 scroll; nothing of the part is cut and axe finds nothing. A wrapped frame in the
- *                 phone view is as high as its content, the page scrolls (K261). With the old rule
- *                 put back (`height: calc(100dvh - var(--sk-result-top))`, what css/frames.css had
- *                 before v0.52.1) the 16 px cases fail: the part ends below its box (the last two
- *                 tests).
+ *                 below, the game's own `<main>` around the frame), at every sweep size and at 16 px
+ *                 and 32 px, the first part is no taller than what the box has left for it, except
+ *                 where its own floors (K138: head, the reveal's 4 rem, three real rows) need more,
+ *                 which is the accepted scroll. On its `wrapped-*` screens (the frame wrapped in the
+ *                 game's `<main>` inside the docked screen, no direct child of the docked main) that
+ *                 limit is not asked: the frame has no box of the kit's to follow, and in the phone
+ *                 view it is as high as its content and the page scrolls (K261). On both kinds nothing
+ *                 of the part is cut and axe finds nothing. With the old rule put back (`height:
+ *                 calc(100dvh - var(--sk-result-top))`, what css/frames.css had before v0.52.1) the
+ *                 16 px cases fail: the part ends below its box (the last three tests).
  * Depends on:     @playwright/test, @axe-core/playwright, ./BoxedResults.tsx
  * Source:         new in the kit.
  */
@@ -80,7 +80,13 @@ const measure = (page: Page) =>
     };
   });
 
-for (const screen of ['boxed-board', 'boxed-list', 'wrapped-board', 'wrapped-list']) {
+// Each screen, and whether its first part follows a box of the kit's (a wrapped frame has none).
+for (const [screen, followsBox] of [
+  ['boxed-board', true],
+  ['boxed-list', true],
+  ['wrapped-board', false],
+  ['wrapped-list', false],
+] as const) {
   for (const size of SWEEP_SIZES) {
     for (const font of [16, 32]) {
       test(`the first part follows its box: ${screen} ${String(size.width)}x${String(size.height)} at ${String(font)} px`, async ({
@@ -91,8 +97,7 @@ for (const screen of ['boxed-board', 'boxed-list', 'wrapped-board', 'wrapped-lis
         // Within its box, or as tall as its own floors need (the accepted scroll).
         // A wrapped frame has no box of the kit's to follow: in the phone view the page scrolls and the
         // part is as high as its content (K261), wider the game's own wrapper scrolls.
-        const checked = seen.bounded && !seen.grows && screen.startsWith('boxed');
-        if (checked) {
+        if (followsBox && seen.bounded && !seen.grows) {
           expect(seen.hasBox).toBe(true);
           expect(seen.height).toBeLessThanOrEqual(Math.max(seen.room, seen.floors) + 1);
         }

@@ -26,6 +26,8 @@ import { clearFit, markFit, markFloor, reading } from './fitScroll.js';
 // Scales are kept to a hundredth: a few pixels at most.
 const GRID = 0.01;
 const rounded = (scale) => Math.round(scale / GRID) * GRID;
+// Two scales no more than a grid step and a half apart are one: a step, and the half of it that rounding adds.
+const NEAR = GRID * 1.5;
 // Whether the content fits: within the room, with the rounding of its axis (./fitMeasure `limitOf`).
 const fitsIn = (f) => f.used <= limitOf(f);
 // Whether the content is over the box by its own size, not the margin of `fitsIn`.
@@ -73,7 +75,7 @@ function advance(known, point, fits, span) {
 function aimInside(known, point, span) {
     const [low, high] = [known.low ?? span[0] - GRID, known.high ?? span[1] + GRID];
     const aimed = rounded(aim(point, known.before));
-    known.creeps = Math.abs(aimed - point.scale) <= GRID * 1.5 ? known.creeps + 1 : 0;
+    known.creeps = Math.abs(aimed - point.scale) <= NEAR ? known.creeps + 1 : 0;
     // Both ends known: an aim that did not halve the range since the reading before is followed by its middle.
     const closed = known.low !== null && known.high !== null;
     const stalled = closed && high - low > known.width / 2;
@@ -109,7 +111,7 @@ function search(probe, floor, ceiling, start) {
             floor,
             ceiling,
         ]);
-        if (known.low !== null && known.high !== null && known.high - known.low < GRID * 1.5)
+        if (known.low !== null && known.high !== null && known.high - known.low < NEAR)
             return known.low;
     }
     return known.low ?? floor;

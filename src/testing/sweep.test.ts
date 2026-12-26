@@ -194,8 +194,9 @@ function walker(seen: Partial<Probe> = {}) {
     },
     evaluate: (code: unknown, arg?: unknown) => {
       if (typeof code === 'string') return Promise.resolve({ ...clean, ...seen });
-      // The root font is the one number handed to the page.
-      if (typeof arg === 'number') log.push(`${viewport} ${String(arg)}`);
+      // The root font is the first of what is handed to the page (with the event's name).
+      if (Array.isArray(arg) && typeof arg[0] === 'number')
+        log.push(`${viewport} ${String(arg[0])}`);
       const fn = code as (a?: unknown) => unknown;
       return Promise.resolve(fn(arg));
     },

@@ -1,5 +1,5 @@
 import { pictureOf } from './compareCapture.js';
-import { declaredText, inPage, } from './probe.js';
+import { declaredText, inPage, TARGET_PX, } from './probe.js';
 import { motionEnded } from './sweepMotion.js';
 // In the page: the scrollbars there are now, the page's and every box's.
 export function* scrollbars(b) {
@@ -26,7 +26,7 @@ const SLICE_MS = 10;
 // v0.62.1, BACKLOG 167).
 export function passSource(declared) {
     return inPage(`(async () => {
-const steps = { ...checksOf(44, base, rules, ${declared}), bars: () => (${scrollbars.toString()})(base) };
+const steps = { ...checksOf(${String(TARGET_PX)}, base, rules, ${declared}), bars: () => (${scrollbars.toString()})(base) };
 const found = {};
 const parts = {};
 // A task of its own, so the page paints and answers in between. By a message and no timer: a timer

@@ -218,9 +218,13 @@ export function declaredText(
   return JSON.stringify({ overlaps: meant, intendedTextSizes, intendedTargets });
 }
 
+// The least width and height of a control the probe asks for, in px (WCAG 2.5.5); the sweep and the play
+// probe use it unless a game names another.
+export const TARGET_PX = 44;
+
 export async function probe(
   page: Page,
-  targetPx = 44,
+  targetPx = TARGET_PX,
   meant: readonly IntendedOverlap[] = [],
   declared: ProbeDeclarations = {},
 ): Promise<Probe> {

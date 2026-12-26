@@ -53,8 +53,11 @@ function useSharedView(onCollapsed, callPath) {
             onMessage: (message) => {
                 if (message.type === 'resize')
                     onCollapsed(message.mode === 'collapsed');
-                if (message.type === 'ended')
+                // The view is told it is in sight only here, where the live call changes (`ready`, `ended`).
+                if (message.type === 'ended') {
                     setLive(null);
+                    open.post({ type: 'visible', visible: false });
+                }
                 if (message.type !== 'ready')
                     return;
                 setLive(message.status === 'live' ? message.call : null);
@@ -67,9 +70,6 @@ function useSharedView(onCollapsed, callPath) {
             link.current = null;
         };
     }, [onCollapsed, src]);
-    useEffect(() => {
-        link.current?.post({ type: 'visible', visible: live !== null });
-    }, [live]);
     return { frame, live, src };
 }
 export function SharedCallSlot(p) {

@@ -7,12 +7,19 @@
  *                 vertically inside the slot the fit gives it (`overflow-y: auto`, `min-height: 0`). The thin scrollbar
  *                 that shows only when needed is ./scrollbars.css. While content lies below the box's bottom edge a
  *                 soft shadow shows over the rows at the foot; it goes over the last part of the way to the end, and is
- *                 not there where nothing scrolls. Pure CSS: a sticky last child that a scroll-driven animation fades, by the box's last row, not the box's padding.
- *                 There is no text and no strip.
+ *                 not there where nothing scrolls. It is pure CSS: a sticky last child of the box (its `::after`) that a
+ *                 scroll-driven animation fades, placed by the box's last row and not by the box's padding. There is no
+ *                 text and no strip. Its height is `--sk-list-shadow-height` (22 px; 0 on a box that is no list) and its
+ *                 ink the contrast of `--sk-list-ground`, the flat colour the list stands on, which a game sets where
+ *                 its ground is not flat.
  *                 The viewer's own row (`data-sk-own`) is `position: sticky` at both edges of the box on an opaque
  *                 ground, `--sk-own-gap` (3 px) inside the box's edges, its corners and that gap painted on the
- *                 ground too: rows scroll under it and never show through. A game builds no copy of
+ *                 ground too: rows scroll under it and never show through. A table whose own head is held at the
+ *                 top sets `--sk-own-top` on its rows to the head's height, so the row held at the top stands below
+ *                 the head and does not cover it. A game builds no copy of
  *                 it; the row in the list is the one row. A half row at the box's edge is normal.
+ *                 `.sk-list-area` is a flex column that gives the box `.sk-list-rest`, the list that ends the area,
+ *                 what is left of it, to scroll in.
  * Source:        seasonal-bingo-royale apps/web/src/scrollHint.css at 829864a (the class), reduced.
  */
 
@@ -131,8 +138,8 @@ html[data-sk-view='phone']
    which wins over the card's wash (zero specificity) and lies over the ground. */
 .sk-scroll-box [data-sk-own] {
   position: sticky !important;
-  top: var(--sk-own-top, var(--sk-own-gap, 3px));
-  bottom: var(--sk-own-gap, 3px);
+  top: var(--sk-own-top, var(--sk-own-gap));
+  bottom: var(--sk-own-gap);
   z-index: 2;
   background-color: var(--sk-list-ground) !important;
 }
@@ -153,7 +160,7 @@ html[data-sk-view='phone']
   inset: 0;
   border-radius: inherit;
   box-shadow: 0 0 0 1rem var(--sk-list-ground);
-  clip-path: inset(calc(-1 * var(--sk-own-gap, 3px) - 1px) 0);
+  clip-path: inset(calc(-1 * var(--sk-own-gap) - 1px) 0);
   opacity: 0;
   pointer-events: none;
   animation: sk-foot-shadow linear both;

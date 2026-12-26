@@ -35,11 +35,13 @@ export function useLeastRows(rows) {
         return watchLeastRows(part, rows);
     }, [rows]);
 }
+// The rows of the others a placings box always shows: the first three (K138).
+const PLACINGS_SHOWN = 3;
 // Where the third row of the others ends, with the room of the viewer's own row held at the edge on top (K261, owner
 // decision of 2026-12-26): the same reading as a list's least rows (../leastRows), from the box's top edge in the
 // content's own coordinates, whole pixels up.
 function floorOf(box, selector) {
-    const end = shownEnd(box, 3, selector);
+    const end = shownEnd(box, PLACINGS_SHOWN, selector);
     return end === null ? null : Math.ceil(end);
 }
 function watch(box, selector) {

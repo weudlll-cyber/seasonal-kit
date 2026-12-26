@@ -7,7 +7,7 @@
  */
 import { readFileSync } from 'node:fs';
 
-// The shipped fit and the kit's own class, on a page of their own.
+// A file of the package (a built module or a stylesheet) as text, for a page of a spec's own.
 export const shipped = (file: string): string =>
   readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 

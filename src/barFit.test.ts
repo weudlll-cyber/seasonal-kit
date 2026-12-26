@@ -16,6 +16,7 @@ import { watchBar } from './barFit.js';
 
 afterEach(() => {
   document.body.innerHTML = '';
+  vi.unstubAllGlobals();
 });
 
 // A bar of a fact and two buttons; `tops` gives each part's top, by whether the bar is compact.
@@ -68,17 +69,18 @@ describe('watchBar on new content', () => {
       return 0;
     });
     vi.stubGlobal('ResizeObserver', undefined);
+    // The new words make the bar wrap, and only the compact form (the words gone) is one row again.
     let top = 0;
-    const bar = barOf(() => [0, 0, top]);
+    const bar = barOf((compact) => (compact ? [0, 0, 0] : [0, 0, top]));
     const stop = watchBar(bar);
+    expect(bar.hasAttribute('data-sk-compact')).toBe(false);
     top = 52;
     bar.firstElementChild?.append('new');
     await Promise.resolve();
     window.dispatchEvent(new Event('resize'));
-    expect(bar.hasAttribute('data-sk-compact')).toBe(false);
+    expect(bar.hasAttribute('data-sk-compact')).toBe(true);
     expect(foot()).toBe('56px');
     stop();
-    vi.unstubAllGlobals();
   });
 });
 
@@ -95,7 +97,6 @@ describe('watchBar, several changes in one frame', () => {
     window.dispatchEvent(new Event('resize'));
     expect(due).toHaveLength(2);
     stop();
-    vi.unstubAllGlobals();
   });
 });
 
@@ -114,6 +115,5 @@ describe('watchBar with a ResizeObserver', () => {
     const bar = barOf(() => [0, 0, 0]);
     watchBar(bar)();
     expect(watched).toEqual([bar]);
-    vi.unstubAllGlobals();
   });
 });

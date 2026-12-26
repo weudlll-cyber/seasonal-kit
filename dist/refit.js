@@ -15,7 +15,9 @@
  *                 time more of them have loaded (`loadingdone`), through the one listener this module keeps
  *                 while anyone waits. Each redo of `afterFit` is on it, and so are ./fit's own refit and
  *                 ./react/useLeastRows's placings floor.
- * Used by:        ./fit, ./leastRows, ./sightWatch, ./react/useLongWords
+ *                 The names of the events the fit and its neighbours send and hear are here too.
+ * Used by:        ./fit, ./leastRows, ./sightWatch, ./fitPage, ./viewMarks, ./react/useLongWords,
+ *                 ./react/useHeaderFold, ./testing/sweep, ./testing/compareCapture
  * Source:         new in the kit.
  */
 // What a drawing box (./drawingBox) and a list's least rows (./leastRows) tell the fit when a least
@@ -26,6 +28,11 @@ export const DRAW_EVENT = 'sk-draw';
 // model (`sheet.insertRule`, `rule.style.setProperty`); a style or link element added, taken away or
 // rewritten is seen without it (./fit).
 export const REFIT_EVENT = 'sk-refit';
+// The page's fit was published (./fitPage, heard by ./react/useHeaderFold), and the root font size changed
+// (sent by a game's own size control, a sweep or a capture; heard by ./viewMarks). Event names are kept
+// here so a sender and a listener cannot differ.
+export const PAGE_FIT_EVENT = 'sk-fit-page';
+export const ROOT_FONT_EVENT = 'sk-root-font';
 // Who hears of the fonts, and the font set the one listener is on (a DOM without one, a test's, has none).
 const waiting = new Set();
 let listening = null;

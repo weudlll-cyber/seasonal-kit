@@ -11,7 +11,10 @@
  *                 part that ends inside the screen and for one whose head, reveal floor and three
  *                 real rows need more than the screen has (the accepted scroll), and finds the
  *                 first part that runs past a screen it could have fitted, on the page and in a
- *                 docked scroller. jsdom lays nothing out: boxes are what their data attributes say.
+ *                 docked scroller, but none in the phone's page, where the part is as high as its
+ *                 content (K261). A panel result (v0.52.1) has its first three rows counted cut where
+ *                 the panel, or a box inside it that clips, ends above them; no panel, a page result
+ *                 and no rows give null. jsdom lays nothing out: boxes are what their data attributes say.
  * Depends on:     vitest, jsdom
  * Source:         new in the kit.
  */

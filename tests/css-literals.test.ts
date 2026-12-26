@@ -7,7 +7,7 @@
  * Responsibility: every `#hex`, `rgb()`, `rgba()` and `hsl()` in css/*.css other than tokens.css
  *                 is a finding, unless its line is in ALLOWED with its reason: the glossy ball's white and black shading, the phone dock's
  *                 drop shadow (a black shadow, no palette colour) and the unread badge's dark
- *                 text on the accent (Mini Games' own, 8.4:1, ./contrast.test.ts). The season's
+ *                 text on the accent (8.4:1, as css/dock-bar.css says; no test measures that ratio). The season's
  *                 colours in motion.css come from `--sk-color-autumn`. A game's own CSS is the
  *                 game's to check; this test is the kit's own.
  * Depends on:     vitest, node:fs

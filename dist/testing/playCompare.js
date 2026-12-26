@@ -10,11 +10,13 @@
  *                 the name a test id carries. Only what both runs watched is compared: the roles and
  *                 windows, and the phases, so a run of one window or one cut short calls nothing
  *                 gone that it never looked at. Findings seen only while something moved are a class
- *                 of their own (since v0.64.0). `compareText(comparison)` is the tables and the
- *                 counts by kind, as Markdown. `runsIn(folder)` keeps the last run of each branch in
- *                 `history/` under the run's folder, which a new run leaves standing;
- *                 `branchOf(folder)` reads the checked-out branch.
- * Depends on:     ./playLoop (types), ./playPage, ./playPlace; node:fs, node:path
+ *                 of their own (since v0.64.0). `compareText(comparison, branch, previous, link)` is the
+ *                 tables and the counts by kind, as Markdown (`previous` false says there was no run to
+ *                 compare with; `link` gives a finding's picture). `runsIn(folder, branch)` keeps the
+ *                 last run of each branch in `history/` under the run's folder, which a new run leaves
+ *                 standing; `branchOf(folder)` reads the checked-out branch.
+ * Depends on:     ./playLoop (types), ./playPage (`matchTime`), ./playPlace (`MATCH`, `placeOf`);
+ *                 node:fs, node:path
  * Source:         new in the kit.
  */
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -124,6 +126,8 @@ export function compareText(c, branch, previous, link = () => undefined) {
         ...section('## While something moved (the owner decides on each NEW one)', c.moving, link),
     ].join('\n');
 }
+// What `.git/HEAD` starts with when a branch is checked out.
+const BRANCH_REF = 'ref: refs/heads/';
 export function branchOf(from) {
     for (let dir = resolve(from);; dir = dirname(dir)) {
         const dot = join(dir, '.git');
@@ -135,7 +139,7 @@ export function branchOf(from) {
                     .replace(/^gitdir:/, '')
                     .trim());
             const head = readFileSync(join(at, 'HEAD'), 'utf8').trim();
-            return head.startsWith('ref: refs/heads/') ? head.slice(16) : 'detached';
+            return head.startsWith(BRANCH_REF) ? head.slice(BRANCH_REF.length) : 'detached';
         }
         if (dirname(dir) === dir)
             return 'no-branch';

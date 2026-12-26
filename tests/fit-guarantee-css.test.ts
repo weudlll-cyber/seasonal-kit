@@ -5,10 +5,14 @@
  *
  * Responsibility: css/fit.css makes a box marked `data-sk-fit="scroll"` scroll with `!important`
  *                 (a game's `overflow: hidden` never clips a screen, nothing is cut), loads the
- *                 "More below" sign and the thin scrollbar, and defines `--sk-bar-scale` as max(1,
+ *                 list box's stylesheet and the thin scrollbar, and defines `--sk-bar-scale` as max(1,
  *                 the fit) up to the ceiling, on the page and on a fitted root; css/bar.css grows
  *                 the game bar's and the phase strip's text and spacing with it, and the 44 px
- *                 targets with nothing.
+ *                 targets with nothing. css/scroll-box.css draws the foot shadow, shows every row of
+ *                 the lists of the phone page, and holds the viewer's own row at the box's edge on an
+ *                 opaque ground with its corners, its gap and its band (K261); css/dock-sheet.css keeps
+ *                 the open chat sheet on a phone without room fixed to the window and its title whole
+ *                 (v0.64.4); the app header grows with the fit (v0.60.1).
  * Source:         new in the kit (K168).
  */
 import { readFileSync } from 'node:fs';
@@ -98,20 +102,19 @@ describe('the list’s foot and the viewer’s own row (K261)', () => {
   it('holds the own row a gap inside the box’s edge and paints its corners and that gap on the ground', () => {
     const sheet = css('scroll-box.css');
     expect(sheet).toContain(
-      'top: var(--sk-own-top, var(--sk-own-gap, 3px)); bottom: var(--sk-own-gap, 3px);',
+      'top: var(--sk-own-top, var(--sk-own-gap)); bottom: var(--sk-own-gap);',
     );
     // Only the corners and the gap: a shadow of the row's own shape, cut to its box and the gap.
     expect(sheet).toContain(
-      "::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 1rem var(--sk-list-ground); clip-path: inset(calc(-1 * var(--sk-own-gap, 3px) - 1px) 0);",
+      "::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 1rem var(--sk-list-ground); clip-path: inset(calc(-1 * var(--sk-own-gap) - 1px) 0);",
     );
   });
 });
 
 describe('the own row’s shadow band (K261)', () => {
   // One rule for the own row's band: it is seen only where the held row covers list content above it inside the same
-  // scroll box. The box clips it (a row first in its list, or after a game's hidden copy, shows none over the caption
-  // above the box), and a list that is part of the phone's page does not clip, so it has none. No exception per row
-  // position: a selector that names `:first-child` or a pin sibling would be a patch for one list.
+  // scroll box. The box clips it, so a row first in its list shows none over what stands above the box, and a list
+  // that is part of the phone's page does not clip, so it has none.
   it('lays the foot shadow’s gradient over the rows above the own row, with one exclusion (table rows and pin copies)', () => {
     const sheet = css('scroll-box.css');
     expect(sheet).toContain(
@@ -121,7 +124,8 @@ describe('the own row’s shadow band (K261)', () => {
       'opacity: 0; pointer-events: none; animation: sk-foot-shadow linear both;',
     );
     expect(sheet).not.toContain(':first-child');
-    // A game builds no copy of the row, so the kit has no rule or exception for one.
+    // The band follows the row itself, whatever its place in the list: no rule names a first child, and a
+    // game builds no copy of the row, so none names one.
     expect(sheet).not.toContain('data-sk-own-pin');
   });
 

@@ -43,8 +43,10 @@ function screen(): { root: HTMLElement; box: HTMLElement } {
   };
 }
 
+// The model's content; it starts the count of reads again and has no fixed part (`model.fixed` is
+// what does not follow the scale).
 const content = (parts: number, whole = 0, least = 0, room = 100): void =>
-  void Object.assign(model, { fixed: 0, parts, whole, least, room });
+  void Object.assign(model, { fixed: 0, parts, whole, least, room, reads: 0 });
 
 describe('settle', () => {
   it('stays at 1 where the content fits and the ceiling is 1', () => {
@@ -78,7 +80,8 @@ describe('settle', () => {
   it('refines the guess where the parts do not shrink in proportion', () => {
     const { root, box } = screen();
     // The model shrinks with scale, but a fixed part makes the guess (of 1) too low.
-    Object.assign(model, { fixed: 60, parts: 100, whole: 0, least: 0, room: 100 });
+    content(100);
+    model.fixed = 60;
     const scale = settle(root, box, 0.2, 1);
     expect(scale).toBeGreaterThan(0.25);
     expect(scale).toBeLessThanOrEqual(0.4);
@@ -136,8 +139,8 @@ describe('settle, how many readings', () => {
 
   it('finds a screen whose parts follow the scale in a line in a few readings, from any start', () => {
     const { root, box } = screen();
-    Object.assign(model, { fixed: 30, parts: 120, whole: 0, least: 0, room: 100 });
-    model.reads = 0;
+    content(120);
+    model.fixed = 30;
     const scale = settle(root, box, 0.2, 1);
     expect(model.reads).toBeLessThanOrEqual(6);
     expect(scale).toBeGreaterThan(0.55);
@@ -149,7 +152,8 @@ describe('settle, a content that does not follow the scale', () => {
   it('reaches the ceiling in a few readings where the content sits at its limit at every scale', () => {
     const { root, box } = screen();
     // Used 100 of 100 at every scale (a width that is the box's width): the aim stays where it is.
-    Object.assign(model, { fixed: 100, parts: 0, whole: 0, least: 0, room: 100, reads: 0 });
+    content(0);
+    model.fixed = 100;
     expect(settle(root, box, 0.6, 1.5)).toBe(1.5);
     expect(model.reads).toBeLessThanOrEqual(12);
   });
@@ -202,6 +206,7 @@ describe('settle, what stays the same', () => {
     content(500);
     expect(settle(root, box, 1, 1)).toBe(1);
     expect(root.dataset['skFit']).toBe('fit');
+    expect(model.reads).toBe(0);
   });
 
   it('takes the floor at once where the floor is 1 or the first guess is under it', () => {

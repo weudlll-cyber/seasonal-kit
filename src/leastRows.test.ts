@@ -30,18 +30,23 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-// A panel 44 px around a box of rows at the given tops, each 30 px high.
-function panelOf(tops: readonly number[]) {
-  const items = tops.map(() => '<li></li>').join('');
-  document.body.innerHTML = `<section style="min-height: 0px"><h2></h2><div class="sk-scroll-box"><ul>${items}</ul></div></section>`;
-  const part = document.querySelector('section') as HTMLElement;
-  const box = document.querySelector<HTMLElement>('.sk-scroll-box') as HTMLElement;
+// A part 44 px around a box (200 high, at 40) puts its rows at the given tops, each 30 px high.
+function place(part: HTMLElement, box: HTMLElement, tops: readonly number[]): void {
   Object.defineProperty(part, 'offsetHeight', { get: () => 244 });
   Object.defineProperty(box, 'offsetHeight', { get: () => 200 });
   box.getBoundingClientRect = () => new DOMRect(0, 40, 100, 200);
   box.querySelectorAll('li').forEach((row, i) => {
     row.getBoundingClientRect = () => new DOMRect(0, 40 + (tops[i] ?? 0), 100, 30);
   });
+}
+
+// A panel of rows at the given tops (`place`).
+function panelOf(tops: readonly number[]) {
+  const items = tops.map(() => '<li></li>').join('');
+  document.body.innerHTML = `<section style="min-height: 0px"><h2></h2><div class="sk-scroll-box"><ul>${items}</ul></div></section>`;
+  const part = document.querySelector('section') as HTMLElement;
+  const box = document.querySelector<HTMLElement>('.sk-scroll-box') as HTMLElement;
+  place(part, box, tops);
   return { part, box };
 }
 
@@ -245,12 +250,7 @@ describe('renewLeast, many lists', () => {
     document.body.append(other);
     const otherBox = other.querySelector<HTMLElement>('.sk-scroll-box') as HTMLElement;
     // The clone has no places of its own yet (panelOf set them on the first).
-    Object.defineProperty(other, 'offsetHeight', { get: () => 244 });
-    Object.defineProperty(otherBox, 'offsetHeight', { get: () => 200 });
-    otherBox.getBoundingClientRect = () => new DOMRect(0, 40, 100, 200);
-    otherBox.querySelectorAll('li').forEach((row, i) => {
-      row.getBoundingClientRect = () => new DOMRect(0, 40 + i * 34, 100, 30);
-    });
+    place(other, otherBox, [0, 34, 68]);
     const stopOne = watchLeastRows(part, 1);
     const stopTwo = watchLeastRows(other, 1);
     const seen: string[] = [];

@@ -24,6 +24,7 @@
  *                 (./react/useHeaderFold), measures again (since v0.60.1).
  * Source:         new in the kit (owner decision of 2026-12-09, K168).
  */
+import { PAGE_FIT_EVENT } from './refit.js';
 // The screen whose fit `--sk-fit-page` holds now.
 let publisher = null;
 const fillsPage = (box) => box === document.documentElement ||
@@ -79,7 +80,7 @@ export function publishFit(root, box, scale) {
     give(value);
 }
 export function announceFit() {
-    document.dispatchEvent(new Event('sk-fit-page'));
+    document.dispatchEvent(new Event(PAGE_FIT_EVENT));
 }
 // Taken off after the work at hand: a fit that stops and starts again at once (a new signature)
 // publishes before that, and the page is not restyled twice for nothing.

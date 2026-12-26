@@ -5,11 +5,13 @@
  * Responsibility: imports every kit stylesheet as a game does, sets `?theme=light|dark` on
  *                 <html> before the first render (without it the early script's rule applies,
  *                 through the toggle), and renders ./Showcase, the result instead of the start
- *                 card with `?screen=result`, or one of ./Fixtures' whole screens
- *                 (`places`, `full-header`, `strip`), ./LargeText's (`bar`, `card`, `round`, `panel`),
- *                 ./SharedScreen (`shared`, `standalone=1`), ./ScrollScreen (`scroll-box`),
- *                 ./FigureScreen (`figures`, the player
- *                 figure, K153) or ./DrawScreen (`draw`, K197).
+ *                 card with `?screen=result`, or the whole screen `?screen=` names in `SCREENS`:
+ *                 ./Fixtures' (`places`, `full-header`, `strip`, `role-header`), ./LargeText's (`bar`,
+ *                 `card`, `round`, `panel`), ./SharedScreen (`shared`, `standalone=1`), ./FigureScreen
+ *                 (`figures`, the player figure, K153), ./DrawScreen (`draw`, K197) and the plain
+ *                 ones of ./ScrollScreen (`scroll-box`), ./PlainScreen (`plain`), ./NamesScreen
+ *                 (`names`), ./ContentBoxScreen (`content-box`), ./PaddedScreen (`scroll-box-padded`)
+ *                 and ./PageFit (`page-fit`).
  * Source:         new in the kit.
  */
 import '../css/tokens.css';
@@ -52,8 +54,8 @@ const theme = params.get('theme');
 // The toggle starts from the stored choice, so the page's theme is stored first.
 if (theme === 'light' || theme === 'dark') storeTheme(theme);
 
-// The screens that take nothing from the address.
-const BARE_SCREENS: Readonly<Record<string, () => ReactElement>> = {
+// Every whole screen by its `?screen=` name; the ones that read the address do it here.
+const SCREENS: Readonly<Record<string, () => ReactElement>> = {
   'scroll-box': ScrollScreen,
   plain: PlainScreen,
   names: NamesScreen,
@@ -61,25 +63,23 @@ const BARE_SCREENS: Readonly<Record<string, () => ReactElement>> = {
   'scroll-box-padded': PaddedScreen,
   'page-fit': PageFit,
   draw: DrawScreen,
-};
-
-// A whole screen of its own (./Fixtures.tsx), or the showcase page.
-function page(screen: string | null): ReactElement {
-  if (screen === 'places') return <Places dense={params.get('dense') === '1'} />;
-  if (screen === 'full-header') return <FullHeader />;
-  if (screen === 'strip') return <LowStrip />;
-  if (screen === 'role-header') return <RoleHeader role={params.get('role') ?? 'player'} />;
-  const Bare = screen === null ? undefined : BARE_SCREENS[screen];
-  if (Bare !== undefined) return <Bare />;
-  if (screen === 'figures') {
+  'full-header': FullHeader,
+  strip: LowStrip,
+  places: () => <Places dense={params.get('dense') === '1'} />,
+  'role-header': () => <RoleHeader role={params.get('role') ?? 'player'} />,
+  shared: () => <SharedScreen website={params.get('standalone') !== '1'} />,
+  figures: () => {
     // No header applies the theme here: the figures are checked on both grounds.
     applyTheme(resolveTheme());
     return <FigureScreen />;
-  }
-  if (screen === 'shared') return <SharedScreen website={params.get('standalone') !== '1'} />;
-  const Large = screen === null ? undefined : LARGE_SCREENS[screen];
-  if (Large !== undefined) return <Large />;
-  return <Showcase result={screen === 'result'} />;
+  },
+  ...LARGE_SCREENS,
+};
+
+// A whole screen of its own, or the showcase page.
+function page(screen: string | null): ReactElement {
+  const Screen = screen === null ? undefined : SCREENS[screen];
+  return Screen === undefined ? <Showcase result={screen === 'result'} /> : <Screen />;
 }
 
 const root = document.getElementById('root');

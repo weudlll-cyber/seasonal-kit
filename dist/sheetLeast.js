@@ -20,7 +20,7 @@
  * Depends on:     ./dockRoom, ./fit (`FLOORS.row`), ./px, ./styleOver, ./viewMarks
  * Source:         new in the kit (a game's measure of 2026-12-16).
  */
-import { edges, outside, seenHeight } from './dockRoom.js';
+import { DOCK_NEED, DOCKED_MAIN, edges, outside, seenHeight } from './dockRoom.js';
 import { FLOORS } from './fit.js';
 import { watchView } from './viewMarks.js';
 import { px } from './px.js';
@@ -33,7 +33,7 @@ const LINE = '1.5rem';
 // kit cannot see into (since v0.65.1: with one line the embedded chat's frame was 63 px high).
 const LINE_AND_FIELD = '4.25rem';
 // What a box that gives way is while it is measured: its least, and nothing stretches it.
-const least = (height) => [
+const atHeight = (height) => [
     ['flex', 'none'],
     ['height', height],
     ['min-height', height],
@@ -59,7 +59,7 @@ export function sheetNeed(sheet) {
         styleOver(sheet, AS_HIGH_AS_CONTENT),
         ...[...sheet.children].map((el) => styleOver(el, [['flex', 'none']])),
         ...around.map((el) => styleOver(el, AS_HIGH_AS_CONTENT)),
-        ...small.map((el) => styleOver(el, least(el.tagName === 'IFRAME' ? LINE_AND_FIELD : LINE))),
+        ...small.map((el) => styleOver(el, atHeight(el.tagName === 'IFRAME' ? LINE_AND_FIELD : LINE))),
     ];
     const need = sheet.offsetHeight - outside(getComputedStyle(sheet));
     for (const back of restore.reverse())
@@ -82,7 +82,7 @@ function seen(screen) {
     }
     // A screen whose least height a page's own rule took away (a `min-height` of zero against the need
     // published for it) does not grow to hold the dock: its own end is then the room.
-    if (screen instanceof HTMLElement && px(screen.style.getPropertyValue('--sk-dock-need')) > 0) {
+    if (screen instanceof HTMLElement && px(screen.style.getPropertyValue(DOCK_NEED)) > 0) {
         if (px(getComputedStyle(screen).minHeight) === 0)
             end = Math.min(end, screen.getBoundingClientRect().bottom);
     }
@@ -96,7 +96,7 @@ const FLOOR = `var(--sk-floor-row, max(${String(FLOORS.row)}px, ${String(FLOORS.
 // The height the content above the dock never gives up: its least height or, squeezed, the scroll
 // floor as far as it has content, and its padding.
 function keptAbove(screen) {
-    const content = screen?.querySelector(':scope > .sk-docked-main') ?? null;
+    const content = screen?.querySelector(DOCKED_MAIN) ?? null;
     if (content === null)
         return 0;
     const style = getComputedStyle(content);

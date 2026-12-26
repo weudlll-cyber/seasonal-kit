@@ -7,11 +7,11 @@ import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-run
  * Responsibility: wraps the header's items in a panel and puts a "Menu" button before it. While
  *                 the items fit, the button is hidden and the panel lays its items into the bar
  *                 (display: contents, ../../css/header.css). When they would take a second row
- *                 (./useHeaderFold, measured before the paint; since v0.11.0, before it below a
- *                 fixed 960 px), or the window is under the game's `foldBelow` (since v0.13.0),
- *                 the header is folded: one row (brand, Menu, theme toggle), and
- *                 the button opens the panel under it. The
- *                 button reports aria-expanded and names the panel. Opening moves the focus to
+ *                 (./useHeaderFold, measured before the paint; since v0.11.0, where before it the
+ *                 header folded below a fixed 960 px only), or the window is under the game's
+ *                 `foldBelow` (since v0.13.0), the header is folded: one row (brand, Menu, theme
+ *                 toggle), and the button opens the panel under it. The button reports
+ *                 aria-expanded and names the panel. Opening moves the focus to
  *                 the panel's first item. It closes:
  *                 - on Escape, in the panel or on the button, with the focus on the button;
  *                 - when the focus leaves panel and button (Tab past the last item), so the
@@ -22,7 +22,7 @@ import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-run
  *                 Audit 2026-11-22, B7 findings 2 and 3 (DECISIONS K29). Built on
  *                 ./useDisclosure (its `close` and `dismiss`) and ./usePressOutside since
  *                 v0.10.1.
- *                 Not the native popover (looked at for K261, follow-on i): the same panel is the
+ *                 Not the native popover (looked at for K261): the same panel is the
  *                 bar's own row of items while they fit (`display: contents`), and a popover is
  *                 not displayed until it is open and then stands in the top layer, so the items
  *                 could not be laid into the bar; its light dismiss closes on a press outside and

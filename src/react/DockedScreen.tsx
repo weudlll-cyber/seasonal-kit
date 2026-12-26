@@ -41,12 +41,10 @@ import {
 } from 'react';
 
 import { ChatDock, type ChatDockProps } from './ChatDock.js';
-import { edges, outside, seenHeight } from '../dockRoom.js';
+import { DOCK_NEED, DOCKED_MAIN, edges, outside, seenHeight, VISIBLE_HEIGHT } from '../dockRoom.js';
 import { px } from '../px.js';
 import { useDockView } from './dockSight.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
-
-const VISIBLE = '--sk-visible-height';
 
 // On a phone, the visible viewport's height on <html>: when the on-screen keyboard takes part
 // of it, the game's root shrinks with it.
@@ -57,13 +55,13 @@ function useVisibleHeight(phone: boolean): void {
     if (!phone || vv == null) return undefined;
     const root = document.documentElement;
     const follow = (): void => {
-      root.style.setProperty(VISIBLE, `${String(Math.round(vv.height))}px`);
+      root.style.setProperty(VISIBLE_HEIGHT, `${String(Math.round(vv.height))}px`);
     };
     follow();
     vv.addEventListener('resize', follow);
     return () => {
       vv.removeEventListener('resize', follow);
-      root.style.removeProperty(VISIBLE);
+      root.style.removeProperty(VISIBLE_HEIGHT);
     };
   }, [phone]);
 }
@@ -96,7 +94,7 @@ function needOf(box: Element, dock: Element): number {
   // The screen's own edges count only where its `min-height` includes them (border-box).
   const outer = mine.boxSizing === 'border-box' ? edges(mine) : 0;
   const high = Math.max(dock.getBoundingClientRect().height, dock.scrollHeight);
-  const kept = keptOf(box.querySelector(':scope > .sk-docked-main'));
+  const kept = keptOf(box.querySelector(DOCKED_MAIN));
   const least = high - slackOf(dock);
   return Math.ceil(least + Math.max(0, Math.min(margins + kept + outer, seenHeight() - least)));
 }
@@ -113,8 +111,8 @@ function useDockNeed(screen: RefObject<HTMLDivElement | null>, withChat: boolean
     if (box == null || dock == null || typeof ResizeObserver === 'undefined') return undefined;
     const follow = (): void => {
       const value = `${String(needOf(box, dock))}px`;
-      if (box.style.getPropertyValue('--sk-dock-need') !== value) {
-        box.style.setProperty('--sk-dock-need', value);
+      if (box.style.getPropertyValue(DOCK_NEED) !== value) {
+        box.style.setProperty(DOCK_NEED, value);
       }
     };
     follow();
@@ -133,7 +131,7 @@ function useDockNeed(screen: RefObject<HTMLDivElement | null>, withChat: boolean
     // dock's row; a part that comes later is taken up when it comes.
     const watchParts = (): void => {
       const parts = dock.querySelectorAll(':scope > *, :scope > .sk-chat-dock-row > *');
-      for (const part of [dock, box.querySelector(':scope > .sk-docked-main'), ...parts]) {
+      for (const part of [dock, box.querySelector(DOCKED_MAIN), ...parts]) {
         if (part !== null) watch.observe(part);
       }
     };
@@ -150,7 +148,7 @@ function useDockNeed(screen: RefObject<HTMLDivElement | null>, withChat: boolean
       content.disconnect();
       watch.disconnect();
       cancelAnimationFrame(frame);
-      box.style.removeProperty('--sk-dock-need');
+      box.style.removeProperty(DOCK_NEED);
     };
   }, [screen, withChat]);
 }
@@ -169,9 +167,9 @@ export function DockedScreen(p: DockedScreenProps): ReactElement {
   // The content's box: a Tab stop only while it scrolls (BACKLOG 34 gave it a stop for keyboard access).
   const main = useRef<HTMLDivElement>(null);
   useScrollTabStop(main);
-  // Narrowed here: what is left is the dock's own props (and `withoutChat`, which it ignores).
   const screen = useRef<HTMLDivElement>(null);
   useDockNeed(screen, p.withoutChat !== true);
+  // Narrowed here: what is left is the dock's own props (and `withoutChat`, which it ignores).
   const dock = p.withoutChat === true ? null : <ChatDock {...p} phone={view === 'phone'} />;
   return (
     <div ref={screen} className="sk-docked" data-sk-view={view} data-testid="docked-screen">

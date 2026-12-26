@@ -23,7 +23,7 @@
  *                 `min-height`: Firefox sizes `min-content` on the grid to the head alone. Reused: the ResizeObserver and MutationObserver pair and the
  *                 ref-callback form of ./useScrollTabStop and ./useLeastRows.
  *
- *                 Why it is not folded into the fit (./useFitScale, ../fit; looked at for K261, follow-on h):
+ *                 Why it is not folded into the fit (./useFitScale, ../fit; looked at for K261):
  *                 the fit chooses a scale for a root the kit marks, from the room that root has. This hook
  *                 gives a height to the first part, from the room of a box that is the game's own and that
  *                 the kit does not mark, so the fit has no root there and no room to read. Three things stop

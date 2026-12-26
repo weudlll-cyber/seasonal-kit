@@ -80,7 +80,9 @@ describe('readView at a larger root font', () => {
     expect(on(wide(40), 900, root)).toContain('data-sk-under-640');
     expect(on(wide(40) + 1, 900, root)).not.toContain('data-sk-under-640');
     expect(on(wide(100), 900, root)).toContain('data-sk-signed-in-as');
-    expect(on(wide(47.5) - 1, 1, root)).toContain('data-sk-low-strip');
+    // The low strip is a height: one px under 47.5 rem high marks it, 47.5 rem does not.
+    expect(on(1280, wide(47.5) - 1, root)).toContain('data-sk-low-strip');
+    expect(on(1280, wide(47.5), root)).not.toContain('data-sk-low-strip');
   });
 });
 
@@ -133,6 +135,7 @@ describe('the root font and the window', () => {
 describe('the root font gauge', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
     document.documentElement.removeAttribute('style');
   });
 
@@ -153,9 +156,9 @@ describe('the root font gauge', () => {
       },
     );
     let rem = 16;
-    const width = vi
-      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
-      .mockImplementation(() => ({ width: rem }) as DOMRect);
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+      () => ({ width: rem }) as DOMRect,
+    );
     const stop = watchView();
     expect(html.getAttribute('data-sk-view')).toBe('desktop');
     // The first delivery only reports the start: the width is the same.
@@ -169,7 +172,6 @@ describe('the root font gauge', () => {
     stop();
     expect(disconnect).toHaveBeenCalledTimes(1);
     expect(document.querySelector('span[aria-hidden]')).toBeNull();
-    width.mockRestore();
   });
 });
 

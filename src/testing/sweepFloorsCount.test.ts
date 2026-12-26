@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * @file   src/testing/wholeCount.test.ts
+ * @file   src/testing/sweepFloorsCount.test.ts
  * @brief  What counts as an item in sight for a floor of visible items (K116).
  *
  * Responsibility: runs the page function of ./sweepFloors.ts in jsdom, with the boxes' rectangles

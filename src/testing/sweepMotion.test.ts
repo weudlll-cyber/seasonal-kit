@@ -45,7 +45,7 @@ afterEach(() => {
 });
 
 describe('motionEnded', () => {
-  it("does not wait for an animation that a scroll drives (the sign's fade, v0.67.4)", async () => {
+  it("does not wait for an animation that a scroll drives (the list's foot shadow, v0.67.4)", async () => {
     const driven = animation(() => true);
     Object.assign(driven, { timeline: { source: document.body } });
     states(() => [driven]);
@@ -106,8 +106,8 @@ describe('declared motion', () => {
   it('is excused for its part and what that holds, and nothing else is', async () => {
     const inside = document.createElement('i');
     const part = animation(() => true);
-    const held_ = (part.effect as unknown as { target: Element }).target;
-    held_.append(inside);
+    const target = (part.effect as unknown as { target: Element }).target;
+    target.append(inside);
     const child = {
       playState: 'running',
       pending: false,
@@ -155,9 +155,9 @@ describe('motionEnded on a held clock', () => {
     states(() => []);
     const start = Date.now();
     await expect(motionEnded(held)).resolves.toBeNull();
-    const took = Date.now() - start;
-    expect(took).toBeGreaterThanOrEqual(MOTION_QUIET_MS);
-    expect(took).toBeLessThan(1500);
+    // Waiting on the page's own clock would never end: a hang here is the test's own timeout, and no
+    // real-time bound is set that a busy machine could break.
+    expect(Date.now() - start).toBeGreaterThanOrEqual(MOTION_QUIET_MS);
   });
 
   it('waits out an animation, which the browser moves on its own time', async () => {

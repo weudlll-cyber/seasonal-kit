@@ -105,5 +105,6 @@ export declare function checksOf(targetPx: number, b: Base, r: InPage, declared:
 export declare function runProbe(targetPx: number, b?: Base, r?: InPage, declared?: Declared): Found;
 export declare function inPage(call: string): string;
 export declare function declaredText(meant: readonly IntendedOverlap[], declared: ProbeDeclarations): string;
+export declare const TARGET_PX = 44;
 export declare function probe(page: Page, targetPx?: number, meant?: readonly IntendedOverlap[], declared?: ProbeDeclarations): Promise<Probe>;
 export {};

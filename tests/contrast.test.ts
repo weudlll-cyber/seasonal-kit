@@ -5,8 +5,11 @@
  * Responsibility: scripts/contrast.mjs over css/tokens.css: the text on each season colour, the
  *                 text and muted text on the page, surfaces and card, the solid pill's text —
  *                 light and dark. The check itself is pinned to known ratios and to a sabotaged
- *                 colour, so a broken check cannot pass silently.
- *                 Since v0.53.0 also the scrollbar thumb against its track (K141).
+ *                 colour, so a broken check cannot pass silently. The header's whole background
+ *                 gradient (every stop and the points between) and the focus ring on every
+ *                 background (audit B7, K29); since v0.53.0 the scrollbar thumb against its track
+ *                 (K141); the WCAG arithmetic itself; and the dark ground a page of either theme
+ *                 may have (K232), whose own token values must not drift from the dark theme's.
  * Source:         new in the kit.
  */
 import { readFileSync } from 'node:fs';

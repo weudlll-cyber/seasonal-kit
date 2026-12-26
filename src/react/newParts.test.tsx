@@ -16,12 +16,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ScrollBox } from './ScrollBox.js';
 import { useLeastRows } from './useLeastRows.js';
 
+const watched = { observe: 0, disconnect: 0 };
+
 beforeEach(() => {
+  Object.assign(watched, { observe: 0, disconnect: 0 });
   vi.stubGlobal(
     'ResizeObserver',
     class {
-      observe(): void {}
-      disconnect(): void {}
+      observe(): void {
+        watched.observe += 1;
+      }
+      disconnect(): void {
+        watched.disconnect += 1;
+      }
     },
   );
 });
@@ -40,8 +47,14 @@ describe('useLeastRows', () => {
   it('attaches to its element and lets go of it', () => {
     const { container, rerender, unmount } = render(<Screen rows={2} />);
     const box = container.firstElementChild as HTMLElement;
+    // The watcher is on the element (it looks at it with an observer) and, taken off, leaves it as it was.
+    expect(watched.observe).toBeGreaterThan(0);
+    expect(watched.disconnect).toBe(0);
     rerender(<Screen rows={undefined} />);
+    expect(watched.disconnect).toBeGreaterThan(0);
+    const stopped = watched.disconnect;
     unmount();
+    expect(watched.disconnect).toBe(stopped);
     expect(box.style.minHeight).toBe('');
   });
 });

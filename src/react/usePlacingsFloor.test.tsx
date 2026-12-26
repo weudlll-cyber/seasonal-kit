@@ -162,7 +162,29 @@ describe('usePlacingsFloor, selectors and changes', () => {
     expect(floor()).toBe('140px');
   });
 
-  it('measures again when a child changes size, a row comes or the fonts have loaded', async () => {
+  it('measures again when the fonts have loaded', () => {
+    const loaded: Array<() => void> = [];
+    Object.defineProperty(document, 'fonts', {
+      configurable: true,
+      value: {
+        ready: new Promise(() => undefined),
+        addEventListener: (_: string, run: () => void) => loaded.push(run),
+        removeEventListener: () => undefined,
+      },
+    });
+    try {
+      const view = render(<Box>{rows([100, 200, 300])}</Box>);
+      expect(floor()).toBe('300px');
+      document.querySelectorAll('li')[2]?.setAttribute('data-bottom', '420');
+      for (const run of loaded) run();
+      expect(floor()).toBe('420px');
+      view.unmount();
+    } finally {
+      Reflect.deleteProperty(document, 'fonts');
+    }
+  });
+
+  it('measures again when a child changes size or a row comes', async () => {
     const view = render(<Box>{rows([100, 200, 300])}</Box>);
     expect(floor()).toBe('300px');
     document.querySelectorAll('li')[2]?.setAttribute('data-bottom', '420');

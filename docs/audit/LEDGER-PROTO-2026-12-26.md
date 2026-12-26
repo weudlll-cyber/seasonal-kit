@@ -70,7 +70,7 @@ at `10619a2`. "Read" is whole unless said. Finding IDs are those of
 | 62  | src/testing/sweepResult.test.ts       | whole                                        | H14                                            |
 | 63  | src/testing/sweepResult.ts            | whole                                        | C13, C15, N7                                   |
 | 64  | src/testing/sweepShard.test.ts        | whole                                        | C24                                            |
-| 65  | src/testing/wholeCount.test.ts        | whole                                        | D10, D11                                       |
+| 65  | src/testing/sweepFloorsCount.test.ts  | whole                                        | D10, D11                                       |
 | 66  | src/viewMarks.test.ts                 | whole                                        | T6, C17, C2                                    |
 | 67  | src/viewMarks.ts                      | whole                                        | C2, D5, H6, H10                                |
 | 68  | tests/contrast.test.ts                | whole                                        | H14                                            |

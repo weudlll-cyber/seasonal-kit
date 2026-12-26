@@ -7,15 +7,23 @@
  *                 CSS object model, which a page policy without `unsafe-inline` allows (v0.66.5), and nowhere
  *                 else: not on `<html>`'s style, in no constructed sheet; where the page holds no readable rule
  *                 of the kit's the attribute is still set and nothing else is written (K261). jsdom takes its
- *                 own sheets only: the rule is a `<style>` the test adds.
- * Depends on:     vitest, jsdom
+ *                 own sheets only: the rule is a `<style>` the test adds, with the text of the real rule read from
+ *                 ../css/fit.css.
+ * Depends on:     vitest, jsdom, ../css/fit.css
+ * Source:         new in the kit (prototype "simple fit", K261).
  */
+import { readFileSync } from 'node:fs';
+
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { publishFit, retractFit } from './fitPage.js';
 
 const root = document.documentElement;
-const RULE = ':where(.sk-header, .sk-game-bar, .sk-phase-strip) { --sk-fit-page: 1; }';
+// The kit's real rule for the slot, as ../css/fit.css has it (a change to that rule is a change here).
+const RULE =
+  /:where\(\.sk-header[^{]*\{\s*--sk-fit-page: 1;\s*\}/.exec(
+    readFileSync('css/fit.css', 'utf8'),
+  )?.[0] ?? '';
 
 // The kit's rule in a sheet of the page, and the rule itself.
 function kitSheet(css = RULE): { style: HTMLStyleElement; rule: () => CSSStyleRule } {
@@ -32,6 +40,10 @@ afterEach(async () => {
 });
 
 describe('the page’s fit for the bars', () => {
+  it('has the kit’s slot rule to write into, in ../css/fit.css', () => {
+    expect(RULE).toMatch(/^:where\(\.sk-header, \.sk-game-bar, \.sk-phase-strip\)/);
+  });
+
   it('is in the kit’s rule for the bars, not on <html>’s style, and goes back to 1 when taken off', async () => {
     const { rule } = kitSheet();
     const screen = document.createElement('div');

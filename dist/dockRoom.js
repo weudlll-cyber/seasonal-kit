@@ -9,10 +9,17 @@
  *                 ./react/DockedScreen), else the window's. The screen's least height (`--sk-dock-need`,
  *                 ./react/DockedScreen) and the open sheet's (`--sk-sheet-need`, ./sheetLeast) are two
  *                 reckonings that differ in what they hold the content above the dock to, and share these.
+ *                 The names of those properties and of the content's selector are here too (`VISIBLE_HEIGHT`,
+ *                 `DOCK_NEED`, `DOCKED_MAIN`).
  * Used by:        ./sheetLeast, ./react/DockedScreen
  * Source:         new in the kit; it was in both of them (v0.64.2, v0.64.4).
  */
 import { px } from './px.js';
+// What the two reckonings share by name: the height seen and the screen's least height as properties, and the
+// docked screen's content as a selector from the screen.
+export const VISIBLE_HEIGHT = '--sk-visible-height';
+export const DOCK_NEED = '--sk-dock-need';
+export const DOCKED_MAIN = ':scope > .sk-docked-main';
 // A box's padding and border, top and bottom.
 export function edges(style) {
     return [
@@ -28,6 +35,6 @@ export function outside(style) {
 }
 // The height that is seen: what an on-screen keyboard leaves (`--sk-visible-height`), else the window's.
 export function seenHeight() {
-    const published = px(document.documentElement.style.getPropertyValue('--sk-visible-height'));
+    const published = px(document.documentElement.style.getPropertyValue(VISIBLE_HEIGHT));
     return published || (window.visualViewport?.height ?? window.innerHeight);
 }

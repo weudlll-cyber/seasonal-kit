@@ -7,7 +7,10 @@ applies it.
 
 ## [Unreleased]
 
-Docs only: the four patch-on-patch findings of the audit of 2026-12-26 are listed in BACKLOG 269 (none rebuilt).
+### Changed
+
+- The probe's text-size check (`offScaleText`) judges what it found in one read with no pause in it, instead of three re-checks (a text that left the page, whose size changed, whose parent's sizes changed) spread over the loop; a page that does not change during the pause gives the findings it gave (audit 10-7).
+- The showcase's policy harness (`showcase/csp.ts`) no longer counts the console during a picture: no picture asks Playwright for the style sheet WebKit refuses under the policy (audit 05-12). Showcase only, never shipped.
 
 ## [0.67.6] - 2026-12-24
 

@@ -13,13 +13,23 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { afterFit, refitted, whenFonts } from './refit.js';
 
-function fontSet(): { added: string[]; removed: string[]; load: () => void } {
+function fontSet(): {
+  added: string[];
+  removed: string[];
+  load: () => void;
+  ready: () => Promise<void>;
+} {
   const heard: Array<() => void> = [];
   const added: string[] = [];
   const removed: string[] = [];
+  let settle = (): void => undefined;
+  const ready = new Promise<void>((resolve) => {
+    settle = resolve;
+  });
   Object.defineProperty(document, 'fonts', {
     configurable: true,
     value: {
+      ready,
       addEventListener: (type: string, run: () => void) => {
         added.push(type);
         heard.push(run);
@@ -34,6 +44,10 @@ function fontSet(): { added: string[]; removed: string[]; load: () => void } {
     removed,
     load: () => {
       for (const run of heard) run();
+    },
+    ready: async () => {
+      settle();
+      await ready;
     },
   };
 }
@@ -57,6 +71,17 @@ describe('whenFonts', () => {
     expect(fonts.removed).toEqual([]);
     stopTwo();
     expect(fonts.removed).toEqual(['loadingdone']);
+  });
+
+  it('calls each that still waits once the fonts that were loading have (ready)', async () => {
+    const fonts = fontSet();
+    const [one, two] = [vi.fn(), vi.fn()];
+    const stopOne = whenFonts(one);
+    const stopTwo = whenFonts(two);
+    stopOne();
+    await fonts.ready();
+    expect([one, two].map((f) => f.mock.calls.length)).toEqual([0, 1]);
+    stopTwo();
   });
 
   it('does nothing in a DOM without a font set', () => {

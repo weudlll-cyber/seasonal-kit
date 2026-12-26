@@ -1,7 +1,6 @@
 export interface Fitting {
     readonly used: number;
     readonly room: number;
-    readonly wide?: true;
     readonly collapsed?: true;
 }
 export declare const limitOf: ({ room }: Fitting) => number;

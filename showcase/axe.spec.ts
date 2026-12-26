@@ -28,8 +28,6 @@ const SCREENS = [
   'plain',
   'names',
   'content-box',
-  'own-pin',
-  'own-pin-fits',
   'scroll-box-padded',
   'page-fit',
   'draw',

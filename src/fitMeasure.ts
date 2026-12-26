@@ -23,18 +23,17 @@
  */
 import { scrollOf } from './fitScroll.js';
 import { renewLeast } from './leastRows.js';
+import { px } from './px.js';
 
 // The one tolerance (K168, K261): layout is in fractions of a px (a browser zoom, a display scale of 150 %), and the
 // sizes below are read as those fractions (`layoutSize`), not as the whole numbers `clientHeight` and `clientWidth` round
 // to. What is left is float noise of a sum of such fractions: that far past its room a measurement still fits, and
-// that far from the content's bottom edge a part is taken as flush with it. No other allowance is made anywhere.
+// that far from the content's bottom edge a part is taken as flush with it. The measure makes no other allowance.
 const TOLERANCE_PX = 0.05;
 
 export interface Fitting {
   readonly used: number;
   readonly room: number;
-  // The measurement is a width (the tighter axis may be either).
-  readonly wide?: true;
   // The box is laid out but has no height while content stands in it.
   readonly collapsed?: true;
 }
@@ -116,7 +115,7 @@ function grows(part: HTMLElement): boolean {
     column !== null &&
     column.display.includes('flex') &&
     column.flexDirection.startsWith('column') &&
-    parseFloat(getComputedStyle(part).flexGrow) > 0
+    px(getComputedStyle(part).flexGrow) > 0
   );
 }
 
@@ -134,9 +133,7 @@ export function ungrow(parts: readonly HTMLElement[], box: HTMLElement): () => v
 // The padding and border of the root on one side, where the root is not the box itself.
 function after(style: CSSStyleDeclaration | null, side: 'Bottom' | 'Right'): number {
   if (style === null) return 0;
-  return (
-    (parseFloat(style[`padding${side}`]) || 0) + (parseFloat(style[`border${side}Width`]) || 0)
-  );
+  return px(style[`padding${side}`]) + px(style[`border${side}Width`]);
 }
 
 // Where the parts reach: the bottom (a part flush with the box's edge at its natural height), the left and right.
@@ -160,8 +157,8 @@ function layoutSize(el: HTMLElement, axis: 'height' | 'width'): number {
   const style = getComputedStyle(el);
   const high = axis === 'height';
   const edges =
-    (parseFloat(high ? style.borderTopWidth : style.borderLeftWidth) || 0) +
-    (parseFloat(high ? style.borderBottomWidth : style.borderRightWidth) || 0);
+    px(high ? style.borderTopWidth : style.borderLeftWidth) +
+    px(high ? style.borderBottomWidth : style.borderRightWidth);
   const [outer, inner] = high
     ? [el.offsetHeight, el.clientHeight]
     : [el.offsetWidth, el.clientWidth];
@@ -201,7 +198,7 @@ export function measure(root: HTMLElement, box: HTMLElement): Fitting {
     ];
     const style = getComputedStyle(box);
     const own = box === root ? null : getComputedStyle(root);
-    const tail = (parseFloat(style.paddingBottom) || 0) + after(own, 'Bottom');
+    const tail = px(style.paddingBottom) + after(own, 'Bottom');
     const { high, near, far } = reachOf(parts, top + layoutSize(box, 'height') - tail, {
       top,
       left,
@@ -216,8 +213,7 @@ export function measure(root: HTMLElement, box: HTMLElement): Fitting {
       ? { used: Math.max(used, box.scrollHeight), room: 0, collapsed: true }
       : { used, room: space };
     const wide: Fitting = {
-      wide: true,
-      used: far - near + (parseFloat(style.paddingRight) || 0) + after(own, 'Right'),
+      used: far - near + px(style.paddingRight) + after(own, 'Right'),
       room: box.clientWidth > 0 ? layoutSize(box, 'width') : 0,
     };
     return share(wide) > share(tall) ? wide : tall;

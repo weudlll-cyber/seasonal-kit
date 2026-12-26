@@ -77,7 +77,6 @@ const measure = (page: Page) =>
       height: rect.height,
       floors,
       cut: first.scrollHeight > first.clientHeight + 1,
-      view: document.querySelector('[data-testid="docked-screen"]')?.getAttribute('data-sk-view'),
     };
   });
 

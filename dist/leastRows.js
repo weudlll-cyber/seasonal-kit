@@ -11,14 +11,19 @@
  *                 in steps that only read or only write, each over all parts (where the boxes are scrolled, all set
  *                 back, all read, all set, the scroll put back), so the screen is laid out three times however many
  *                 lists it has), and puts the part's own `min-height` back when stopped. Nothing else: no strip, no pinned copy, no give-way step.
- * Depends on:     ./fitScroll, ./refit
+ * Depends on:     ./fitScroll, ./placingRows (the rows' selector), ./px, ./refit
  * Used by:        ./react/useLeastRows, ./react/ScrollBox
  * Source:         Seasonal Cases packages/ui/src/pending/useLeastRows.ts and Mini Games
  *                 packages/ui/src/useRowsFloor.ts (2026-12-17), reduced.
  */
-import { LEAST, READING, scrollOf, trackScroll } from './fitScroll.js';
+import { READING, scrollOf, trackScroll } from './fitScroll.js';
+import { PLACING_ROWS as ROWS } from './placingRows.js';
+import { px } from './px.js';
 import { afterFit, DRAW_EVENT } from './refit.js';
-const ROWS = '[data-sk-row], li, tbody tr, [role="row"]';
+// The least height in px a part was last given, as a mark: the fit reads it to see whether a list's least grew.
+const LEAST = 'data-sk-least';
+// A growth of the least height below this is noise (a rounding), not a change the fit must hear of.
+const NOISE_PX = 1;
 // Whether a row counts: no head row, no row inside a row, no sticky one. The cheap tests first: the style is read
 // only of a row that is laid out.
 const counts = (row) => row.parentElement?.closest(ROWS) == null &&
@@ -76,8 +81,7 @@ export function renewLeast(root) {
 // The steps of a part: it leaves the box where it found it, and the fit's reading of the lists as it was: the part
 // around the box is taken as it stands with the box filling what it leaves (a list read at no height would count the
 // part's stretch as its own chrome).
-function stepsOf(part, rows, boxOf) {
-    const before = part.style.minHeight;
+function stepsOf(part, rows, boxOf, before) {
     let at = 0;
     let reading = null;
     return {
@@ -96,7 +100,7 @@ function stepsOf(part, rows, boxOf) {
                 reading[0].setAttribute(READING, reading[1]);
             if (least === null)
                 return false;
-            const grew = least > Number.parseFloat(part.getAttribute(LEAST) ?? '0') + 1;
+            const grew = least > px(part.getAttribute(LEAST) ?? '0') + NOISE_PX;
             part.setAttribute(LEAST, String(least));
             part.style.minHeight = `${String(least)}px`;
             return grew;
@@ -117,7 +121,7 @@ export function watchLeastRows(part, rows) {
     const boxOf = () => part.matches('.sk-scroll-box')
         ? part
         : (part.querySelector('.sk-scroll-box') ?? part);
-    const steps = stepsOf(part, rows, boxOf);
+    const steps = stepsOf(part, rows, boxOf, before);
     const take = () => renew([steps])[0] === true;
     const measure = () => {
         frame = 0;

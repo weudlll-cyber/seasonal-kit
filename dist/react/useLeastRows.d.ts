@@ -16,7 +16,7 @@
  *                 the root font changes, a row comes), when the content changes and when web fonts have loaded. The
  *                 measure sets the property only when the value differs, so setting it (which resizes the box)
  *                 cannot loop.
- * Depends on:     react, ../leastRows, ../placingRows
+ * Depends on:     react, ../leastRows, ../placingRows, ../refit (the fonts)
  * Used by:        ./ScrollBox, ./ResultFrame, a game's own list panel
  * Source:         new in the kit.
  */

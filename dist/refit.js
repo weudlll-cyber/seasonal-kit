@@ -11,9 +11,10 @@
  *                 root and every scroll box, drawing box and pinned part in it, in the order of the
  *                 calls. ./fit calls it after each fitting, never inside an observer's delivery.
  *                 A web font that swaps in changes row heights the same way, and that is heard in one
- *                 place: `whenFonts(redo)` calls `redo` each time more of the document's fonts have loaded
- *                 (`loadingdone`), through the one listener this module keeps while anyone waits. Each redo
- *                 of `afterFit` is on it, and so is ./fit's own refit.
+ *                 place: `whenFonts(redo)` calls `redo` once the fonts that are loading have (`ready`) and each
+ *                 time more of them have loaded (`loadingdone`), through the one listener this module keeps
+ *                 while anyone waits. Each redo of `afterFit` is on it, and so are ./fit's own refit and
+ *                 ./react/useLeastRows's placings floor.
  * Used by:        ./fit, ./leastRows, ./sightWatch, ./react/useLongWords
  * Source:         new in the kit.
  */
@@ -41,6 +42,12 @@ export function whenFonts(redo) {
         fonts.addEventListener('loadingdone', fontsDone);
     }
     waiting.add(redo);
+    // The fonts that were loading when the page asked: done once `ready` settles (`loadingdone` only
+    // reports loads that follow).
+    void fonts.ready.then(() => {
+        if (waiting.has(redo))
+            redo();
+    });
     return () => {
         waiting.delete(redo);
         if (waiting.size === 0 && listening !== null) {

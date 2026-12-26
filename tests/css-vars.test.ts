@@ -28,7 +28,7 @@ const tokens = readTokens(text('tokens.css')).light;
 const codeDirs = [new URL('../src/react/', import.meta.url), new URL('../src/', import.meta.url)];
 const setByCode = codeDirs.flatMap((dir) =>
   readdirSync(dir)
-    .filter((f) => /.tsx?$/.test(f) && !f.includes('.test.'))
+    .filter((f) => /\.tsx?$/.test(f) && !f.includes('.test.'))
     .flatMap((f) =>
       [...readFileSync(new URL(f, dir), 'utf8').matchAll(/'(--sk-[\w-]+)'/g)].map((m) => m[1]),
     ),

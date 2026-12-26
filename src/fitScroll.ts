@@ -18,8 +18,6 @@
  * Source:         new in the kit (owner decision of 2026-12-24, prototype).
  */
 
-export const LEAST = 'data-sk-least';
-
 export const READING = 'data-sk-reading';
 
 // Where the boxes under watch are scrolled, kept by their scroll events: a read of `scrollTop` after a style change

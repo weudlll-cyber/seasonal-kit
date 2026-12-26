@@ -44,6 +44,7 @@ Prototype "simple fit" (branch `proto/simple-fit`, owner decisions K250 to K255,
 - A list that goes on shows a soft shadow at its foot (`css/scroll-box.css`, a local-background shadow), and the viewer's own row (`data-sk-own`) is `position: sticky` at its edge.
 - `leastRows` writes the part's `min-height` and nothing else.
 - The docked screen's need (`--sk-dock-need`) and the open sheet's least height (`--sk-sheet-need`) read edges, box model and the height seen from one place (`src/dockRoom.ts`); the kit's sheet no longer names a game in its comments. The two keep their own reckoning of what the content above the dock holds to (merging would change the published values).
+- Audit of the prototype's own files (`docs/audit/SIMPLER-PROTO-2026-12-26.md`), first fixes: fonts are heard in one place (`whenFonts` also calls its redo once when `ready` settles, and `useLeastRows` and the fit use it, so a late `ready` no longer writes after the placings box is gone); the fit's two list-reading rules in `css/fit.css` are one rule; `fitMeasure` and `leastRows` read lengths with `px`, `leastRows` takes its rows' selector from `placingRows`; the unused `settle` re-export and `Fitting.wide` are gone; two axe screens that no longer exist are off the list.
 - The call slot's form (collapsed, window height) is one hook, `useSlotForm`, for the chat's own slot and the shared call's; headers of `viewMarks`, `useResultBox` and `MenuFold` say why the view's marks are script, why the result's height is not the fit's and why the menu is not a native popover.
 
 ### Removed

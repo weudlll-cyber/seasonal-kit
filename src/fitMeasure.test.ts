@@ -46,9 +46,8 @@ function screen(
 }
 
 describe('limitOf', () => {
-  it('is the room and one tolerance of float noise, the same on both axes', () => {
+  it('is the room and one tolerance of float noise', () => {
     expect(limitOf({ used: 0, room: 300 })).toBeCloseTo(300.05, 6);
-    expect(limitOf({ used: 0, room: 300, wide: true })).toBe(limitOf({ used: 0, room: 300 }));
     expect(limitOf({ used: 0, room: 0 })).toBeCloseTo(0.05, 6);
   });
 });
@@ -78,7 +77,7 @@ describe('measure', () => {
   it('is decided by the width where that is the tighter axis', () => {
     const { root, box } = screen('<p id="a"></p>');
     lay(document.getElementById('a') as HTMLElement, [0, 0, 520, 40]);
-    expect(measure(root, box)).toEqual({ used: 520, room: 400, wide: true });
+    expect(measure(root, box)).toEqual({ used: 520, room: 400 });
   });
 
   it('counts the root’s padding after its last part where the root is not the box', () => {
@@ -144,7 +143,7 @@ describe('measure, the room as layout fractions', () => {
     lay(document.getElementById('a') as HTMLElement, [0, 0, 100, 242.23]);
     Object.defineProperty(box, 'clientHeight', { value: 242, configurable: true });
     Object.defineProperty(box, 'clientWidth', { value: 400, configurable: true });
-    // A box as high as its content (the Cases start card on a phone) is not over by the rounding of its client height.
+    // A box as high as its content is not over by the rounding of its client height.
     const fitting = measure(root, box);
     expect(fitting.room).toBeCloseTo(242.23, 6);
     expect(fitting.used).toBeLessThanOrEqual(limitOf(fitting));

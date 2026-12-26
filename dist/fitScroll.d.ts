@@ -17,7 +17,6 @@
  * Used by:        ./fit, ./fitSettle, ./fitMeasure, ./leastRows
  * Source:         new in the kit (owner decision of 2026-12-24, prototype).
  */
-export declare const LEAST = "data-sk-least";
 export declare const READING = "data-sk-reading";
 export declare function trackScroll(box: HTMLElement): () => void;
 export declare const scrollOf: (box: HTMLElement) => number;

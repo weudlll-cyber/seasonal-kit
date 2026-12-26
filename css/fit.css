@@ -59,15 +59,15 @@
   --sk-fit-ceiling: 1.5;
 }
 
-/* What the bars grow by (since v0.60.0, K168): 1 below a fit of 1, the fit above it, never past the
-   ceiling. Beside a fitted root from the fit of the screen that fills the page (the bars alone read
-   it, so a change restyles them only, since v0.64.0), inside one from that root's own. The app header
-   sets `--sk-bar-cap` where it keeps one row only up to a scale under the ceiling (since v0.64.4). */
 /* The slot the page's fit is written into (src/fitPage.ts), through the CSS object model: 1 until a fit publishes. */
 :where(.sk-header, .sk-game-bar, .sk-phase-strip) {
   --sk-fit-page: 1;
 }
 
+/* What the bars grow by (since v0.60.0, K168): 1 below a fit of 1, the fit above it, never past the
+   ceiling. Beside a fitted root from the fit of the screen that fills the page (the bars alone read
+   it, so a change restyles them only, since v0.64.0), inside one from that root's own. The app header
+   sets `--sk-bar-cap` where it keeps one row only up to a scale under the ceiling (since v0.64.4). */
 :where(.sk-header, .sk-game-bar, .sk-phase-strip):where(:not([data-sk-fit-scale] *)) {
   --sk-bar-scale: min(
     var(--sk-bar-cap, var(--sk-fit-ceiling)),
@@ -99,19 +99,12 @@
   min-height: 0;
 }
 
-/* A screen that scrolls as a whole shows every row of its lists: no list scrolls inside a page scroll. */
-[data-sk-fit='scroll'] .sk-scroll-box {
-  overflow: visible !important;
-  flex: none !important;
-  height: auto !important;
-  max-height: none !important;
-  min-height: 0 !important;
-}
-
-/* How the fit reads a screen's lists (prototype "simple fit", src/fitScroll.ts `reading`): `whole`, every list as
-   high as its rows, so the scale is the one at which the screen's content fits; `least`, every list as low as its
-   least rows (its own or its part's `min-height`), so what is over then is what must scroll as a whole. Only while
-   a measure runs: the screen is never painted so. */
+/* A screen that scrolls as a whole shows every row of its lists: no list scrolls inside a page scroll. The same
+   is how the fit reads a screen's lists (prototype "simple fit", src/fitScroll.ts `reading`): `whole`, every list as
+   high as its rows, so the scale is the one at which the screen's content fits; `least`, below, every list as low as
+   its least rows (its own or its part's `min-height`), so what is over then is what must scroll as a whole. Only
+   while a measure runs: the screen is never painted so. */
+[data-sk-fit='scroll'] .sk-scroll-box,
 [data-sk-reading='whole'] .sk-scroll-box {
   overflow: visible !important;
   flex: none !important;
@@ -131,7 +124,7 @@
    of the page's height, and the root's content lies over the rows below it. The grid is as high as its
    rows want instead, and the box that holds it scrolls. Needed by the showcase's `fitted-grid` screen
    (showcase/fitGuaranteeGrid.spec.ts): without it its stage is cut by 503 px at 1280x720 and 307 px at 390x844.
-   Mini Games' phone screens no longer need it (their 62 phone pictures show the same text sizes without it, K261). */
+   One game's phone screens no longer need it (its 62 phone pictures show the same text sizes without it, K261). */
 [data-sk-fit-grow] {
   min-height: max-content !important;
 }

@@ -16,7 +16,7 @@
  *                 the root font changes, a row comes), when the content changes and when web fonts have loaded. The
  *                 measure sets the property only when the value differs, so setting it (which resizes the box)
  *                 cannot loop.
- * Depends on:     react, ../leastRows, ../placingRows
+ * Depends on:     react, ../leastRows, ../placingRows, ../refit (the fonts)
  * Used by:        ./ScrollBox, ./ResultFrame, a game's own list panel
  * Source:         new in the kit.
  */
@@ -24,6 +24,7 @@ import { useCallback, type RefCallback } from 'react';
 
 import { watchLeastRows } from '../leastRows.js';
 import { PLACING_ROWS } from '../placingRows.js';
+import { whenFonts } from '../refit.js';
 
 export function useLeastRows<E extends HTMLElement = HTMLElement>(
   rows: number | undefined,
@@ -76,9 +77,9 @@ function watch(box: HTMLElement, selector: string): (() => void) | undefined {
   });
   content.observe(box, { childList: true, subtree: true, characterData: true });
   // Web fonts change the lines a row takes without any size of the box's own changing first.
-  const fonts = (document as { fonts?: FontFaceSet }).fonts;
-  void fonts?.ready.then(measure);
+  const stopFonts = whenFonts(measure);
   return () => {
+    stopFonts();
     sizes.disconnect();
     content.disconnect();
     first.style.removeProperty('--sk-places-min');

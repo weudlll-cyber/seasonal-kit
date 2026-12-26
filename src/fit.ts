@@ -26,7 +26,7 @@ import { releaseGrid } from './fitGrow.js';
 import { retractFit } from './fitPage.js';
 import { clearFit, trackScroll } from './fitScroll.js';
 import { settle } from './fitSettle.js';
-import { DRAW_EVENT, REFIT_EVENT, refitted } from './refit.js';
+import { DRAW_EVENT, REFIT_EVENT, refitted, whenFonts } from './refit.js';
 import { watchView } from './viewMarks.js';
 
 export { settle } from './fitSettle.js';
@@ -80,16 +80,15 @@ function listen(
   window.visualViewport?.addEventListener('resize', resized);
   document.addEventListener(REFIT_EVENT, redo);
   box.addEventListener(DRAW_EVENT, drawing);
-  const fonts = document.fonts as FontFaceSet | undefined;
-  fonts?.addEventListener('loadingdone', redo);
-  void fonts?.ready.then(redo);
+  const stopFonts = whenFonts(redo);
+  void (document.fonts as FontFaceSet | undefined)?.ready.then(redo);
   return () => {
+    stopFonts();
     live?.disconnect();
     changes.disconnect();
     window.visualViewport?.removeEventListener('resize', resized);
     document.removeEventListener(REFIT_EVENT, redo);
     box.removeEventListener(DRAW_EVENT, drawing);
-    fonts?.removeEventListener('loadingdone', redo);
   };
 }
 

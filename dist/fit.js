@@ -25,7 +25,7 @@ import { releaseGrid } from './fitGrow.js';
 import { retractFit } from './fitPage.js';
 import { clearFit, trackScroll } from './fitScroll.js';
 import { settle } from './fitSettle.js';
-import { DRAW_EVENT, REFIT_EVENT, refitted } from './refit.js';
+import { DRAW_EVENT, REFIT_EVENT, refitted, whenFonts } from './refit.js';
 import { watchView } from './viewMarks.js';
 export { settle } from './fitSettle.js';
 // The one set for every game (K14): the smallest scale 0.6, the ceiling 1.5 (K158), and the least CSS px at a 16 px
@@ -65,16 +65,15 @@ function listen(box, call) {
     window.visualViewport?.addEventListener('resize', resized);
     document.addEventListener(REFIT_EVENT, redo);
     box.addEventListener(DRAW_EVENT, drawing);
-    const fonts = document.fonts;
-    fonts?.addEventListener('loadingdone', redo);
-    void fonts?.ready.then(redo);
+    const stopFonts = whenFonts(redo);
+    void document.fonts?.ready.then(redo);
     return () => {
+        stopFonts();
         live?.disconnect();
         changes.disconnect();
         window.visualViewport?.removeEventListener('resize', resized);
         document.removeEventListener(REFIT_EVENT, redo);
         box.removeEventListener(DRAW_EVENT, drawing);
-        fonts?.removeEventListener('loadingdone', redo);
     };
 }
 // Fits the screen now and again on each new size of its box, a change of the page's content, the visual viewport,

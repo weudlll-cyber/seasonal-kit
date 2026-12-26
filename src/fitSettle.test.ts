@@ -145,6 +145,16 @@ describe('settle, how many readings', () => {
   });
 });
 
+describe('settle, a content that does not follow the scale', () => {
+  it('reaches the ceiling in a few readings where the content sits at its limit at every scale', () => {
+    const { root, box } = screen();
+    // Used 100 of 100 at every scale (a width that is the box's width): the aim stays where it is.
+    Object.assign(model, { fixed: 100, parts: 0, whole: 0, least: 0, room: 100, reads: 0 });
+    expect(settle(root, box, 0.6, 1.5)).toBe(1.5);
+    expect(model.reads).toBeLessThanOrEqual(12);
+  });
+});
+
 describe('settle, a content that jumps', () => {
   it('ends at the last scale before the jump in a few readings, where the aim cannot find it', () => {
     const { root, box } = screen();

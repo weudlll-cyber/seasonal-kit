@@ -64,25 +64,29 @@ function aim(last: Point, before: Point | null): number {
 }
 
 // The most readings one search takes. Each reading is a layout of the whole screen; the aim usually needs three to six,
-// and the midpoint rule below halves the open range at least every second reading, so a range of 0.5 ends in under 15.
-const MAX_READINGS = 16;
+// and a creeping aim is cut off by the midpoint (below), so a range of 0.5 ends in well under 20.
+const MAX_READINGS = 20;
 
 const within = (value: number, low: number, high: number): number =>
   Math.min(Math.max(value, low), high);
 
-// What the search knows: the largest scale that fitted, the smallest that did not, the last two readings, and how wide
-// the open range between the two ends was at the reading before.
+// What the search knows: the largest scale that fitted, the smallest that did not, the last two readings, and how many
+// aims in a row stayed within a step of the scale just read.
 interface Bracket {
   low: number | null;
   high: number | null;
   last: Point | null;
   before: Point | null;
+  creeps: number;
+  // How wide the range between the two ends was at the reading before, once both are known.
   width: number;
 }
 
-// Takes a reading in and says where to read next: the aim, kept inside what is still open between the two ends. Where
-// both ends are known and the reading did not halve the open range, the middle of it instead, so the search ends as
-// halving would, whatever the screen does between two scales.
+// Takes a reading in and says where to read next: the aim, kept inside what is still open between the two ends. An aim
+// that stays within a step of the scale just read twice in a row is creeping (a content that does not follow the
+// scale, or hardly does, aims at where it already is), and with both ends known an aim that did not halve the range
+// since the reading before is stalled: the middle of what is open is read instead, so the search ends as halving
+// would, whatever the screen does between two scales.
 function advance(
   known: Bracket,
   point: Point,
@@ -96,14 +100,22 @@ function advance(
   // A screen that fits at its first reading (the scale it was settled at, or 1) is most likely settled there: the step
   // above is read next, and where that is over the answer is known after two readings, not three or four.
   if (first && fits) return rounded(point.scale + GRID);
+  return aimInside(known, point, span);
+}
+
+// Where to read next, with the two ends known so far (an end not found yet is the floor or the ceiling, one step
+// beyond: that scale stands for "fits" (below) or "does not fit" (above)).
+function aimInside(known: Bracket, point: Point, span: readonly [number, number]): number {
   const [low, high] = [known.low ?? span[0] - GRID, known.high ?? span[1] + GRID];
-  const stalled = known.low !== null && known.high !== null && high - low > known.width / 2;
-  known.width = high - low;
-  return within(
-    rounded(stalled ? (low + high) / 2 : aim(point, known.before)),
-    low + GRID,
-    high - GRID,
-  );
+  const aimed = rounded(aim(point, known.before));
+  known.creeps = Math.abs(aimed - point.scale) <= GRID * 1.5 ? known.creeps + 1 : 0;
+  // Both ends known: an aim that did not halve the range since the reading before is followed by its middle.
+  const closed = known.low !== null && known.high !== null;
+  const stalled = closed && high - low > known.width / 2;
+  if (closed) known.width = high - low;
+  const middle = known.creeps >= 2 || stalled;
+  if (middle) known.creeps = 0;
+  return within(middle ? rounded((low + high) / 2) : aimed, low + GRID, high - GRID);
 }
 
 // The scale of a fitting: the largest at which the screen fits, up to the ceiling and down to the floor. It starts at
@@ -116,7 +128,14 @@ function search(
   ceiling: number,
   start: number,
 ): number {
-  const known: Bracket = { low: null, high: null, last: null, before: null, width: Infinity };
+  const known: Bracket = {
+    low: null,
+    high: null,
+    last: null,
+    before: null,
+    creeps: 0,
+    width: Infinity,
+  };
   let scale = within(rounded(start), floor, ceiling);
   for (let i = 0; i < MAX_READINGS; i += 1) {
     const found = probe(scale);

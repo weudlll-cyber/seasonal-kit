@@ -47,12 +47,14 @@ function aim(last, before) {
     return last.used > 0 ? (last.scale * last.limit) / last.used : last.scale;
 }
 // The most readings one search takes. Each reading is a layout of the whole screen; the aim usually needs three to six,
-// and the midpoint rule below halves the open range at least every second reading, so a range of 0.5 ends in under 15.
-const MAX_READINGS = 16;
+// and a creeping aim is cut off by the midpoint (below), so a range of 0.5 ends in well under 20.
+const MAX_READINGS = 20;
 const within = (value, low, high) => Math.min(Math.max(value, low), high);
-// Takes a reading in and says where to read next: the aim, kept inside what is still open between the two ends. Where
-// both ends are known and the reading did not halve the open range, the middle of it instead, so the search ends as
-// halving would, whatever the screen does between two scales.
+// Takes a reading in and says where to read next: the aim, kept inside what is still open between the two ends. An aim
+// that stays within a step of the scale just read twice in a row is creeping (a content that does not follow the
+// scale, or hardly does, aims at where it already is), and with both ends known an aim that did not halve the range
+// since the reading before is stalled: the middle of what is open is read instead, so the search ends as halving
+// would, whatever the screen does between two scales.
 function advance(known, point, fits, span) {
     const first = known.last === null;
     if (fits)
@@ -64,17 +66,37 @@ function advance(known, point, fits, span) {
     // above is read next, and where that is over the answer is known after two readings, not three or four.
     if (first && fits)
         return rounded(point.scale + GRID);
+    return aimInside(known, point, span);
+}
+// Where to read next, with the two ends known so far (an end not found yet is the floor or the ceiling, one step
+// beyond: that scale stands for "fits" (below) or "does not fit" (above)).
+function aimInside(known, point, span) {
     const [low, high] = [known.low ?? span[0] - GRID, known.high ?? span[1] + GRID];
-    const stalled = known.low !== null && known.high !== null && high - low > known.width / 2;
-    known.width = high - low;
-    return within(rounded(stalled ? (low + high) / 2 : aim(point, known.before)), low + GRID, high - GRID);
+    const aimed = rounded(aim(point, known.before));
+    known.creeps = Math.abs(aimed - point.scale) <= GRID * 1.5 ? known.creeps + 1 : 0;
+    // Both ends known: an aim that did not halve the range since the reading before is followed by its middle.
+    const closed = known.low !== null && known.high !== null;
+    const stalled = closed && high - low > known.width / 2;
+    if (closed)
+        known.width = high - low;
+    const middle = known.creeps >= 2 || stalled;
+    if (middle)
+        known.creeps = 0;
+    return within(middle ? rounded((low + high) / 2) : aimed, low + GRID, high - GRID);
 }
 // The scale of a fitting: the largest at which the screen fits, up to the ceiling and down to the floor. It starts at
 // `start` (the last fitting's scale: a screen that has not changed is settled by two readings, that one and the next
 // step up) and aims at the scale that uses exactly the room, from the two readings it has, so a screen of 400 tiles
 // is not laid out ten times. The answer is the one halving would give: the largest scale on the grid that fits.
 function search(probe, floor, ceiling, start) {
-    const known = { low: null, high: null, last: null, before: null, width: Infinity };
+    const known = {
+        low: null,
+        high: null,
+        last: null,
+        before: null,
+        creeps: 0,
+        width: Infinity,
+    };
     let scale = within(rounded(start), floor, ceiling);
     for (let i = 0; i < MAX_READINGS; i += 1) {
         const found = probe(scale);

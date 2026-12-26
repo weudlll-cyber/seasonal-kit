@@ -28,7 +28,7 @@ export const REFIT_EVENT = 'sk-refit';
 // Who hears of the fonts, and the font set the one listener is on (a DOM without one, a test's, has none).
 const waiting = new Set();
 let listening = null;
-const heard = () => {
+const fontsDone = () => {
     for (const redo of [...waiting])
         redo();
 };
@@ -38,13 +38,13 @@ export function whenFonts(redo) {
         return () => undefined;
     if (listening === null) {
         listening = fonts;
-        fonts.addEventListener('loadingdone', heard);
+        fonts.addEventListener('loadingdone', fontsDone);
     }
     waiting.add(redo);
     return () => {
         waiting.delete(redo);
         if (waiting.size === 0 && listening !== null) {
-            listening.removeEventListener('loadingdone', heard);
+            listening.removeEventListener('loadingdone', fontsDone);
             listening = null;
         }
     };

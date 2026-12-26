@@ -31,7 +31,7 @@ export const REFIT_EVENT = 'sk-refit';
 const waiting = new Set<() => void>();
 let listening: FontFaceSet | null = null;
 
-const heard = (): void => {
+const fontsDone = (): void => {
   for (const redo of [...waiting]) redo();
 };
 
@@ -40,13 +40,13 @@ export function whenFonts(redo: () => void): () => void {
   if (fonts === undefined) return () => undefined;
   if (listening === null) {
     listening = fonts;
-    fonts.addEventListener('loadingdone', heard);
+    fonts.addEventListener('loadingdone', fontsDone);
   }
   waiting.add(redo);
   return () => {
     waiting.delete(redo);
     if (waiting.size === 0 && listening !== null) {
-      listening.removeEventListener('loadingdone', heard);
+      listening.removeEventListener('loadingdone', fontsDone);
       listening = null;
     }
   };

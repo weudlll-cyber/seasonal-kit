@@ -7,6 +7,10 @@ applies it.
 
 ## [Unreleased]
 
+### Added
+
+- Designs for the three next blocks, docs only, nothing built (night chain 2, 2026-12-26): `docs/blocks/panel.md`, `docs/blocks/ranking.md`, `docs/blocks/podium.md`, each as step 1 and the plan for steps 2 and 3 of HANDBOOK "Building blocks" (K262), from the removal lists of `docs/KIT-LIST-2026-12-25.md`.
+
 ## [0.67.6] - 2026-12-24
 
 Owner decision of 2026-12-24 (K247, K248, K249). No new kit part (K210); games change nothing.

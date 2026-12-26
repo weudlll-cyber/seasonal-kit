@@ -50,6 +50,12 @@ Prototype "simple fit" (merged from `proto/simple-fit`, owner decisions K250 to 
 
 ### Fixed
 
+- The release workflow builds with a pinned QEMU installer and a pinned BuildKit (tag and digest, in the job's `env`, read by Renovate like the other images) instead of `binfmt:latest` and a floating BuildKit (audit 01-14).
+- The two cosign checksums in `ops/lib/image.sh` are those of cosign 3.1.7 (the version bump had changed the version only, so the installer refused its download; found in the security pass for v0.67.0 to v0.67.6).
+- `testersOnlyWatcher.current()` made a call that came while the first read of the feed was still on its way wait for that read; it used to answer `false` (everyone admitted) from the empty state (audit 09-1).
+- The backup restore refuses a link or a folder under a name it knows (`db.dump`, `secret-*`, `vol-*.tar`), not only an unknown name (audit 03-1).
+- The preview's "Coming soon" switch (testing stand-in) answers 403 unless the request's Host is this machine's own name, so a name that resolves to 127.0.0.1 no longer passes with a matching Origin (audit 11-7).
+- The comment at `CALL_SANDBOX` (`src/react/CallViewFrame.tsx`) says `allow-scripts` with `allow-same-origin` lets a same-origin frame lift its sandbox (audit 07-17).
 - **`guardedFetch` sends a binary body** (website audit 24-1): a body that was no string was dropped, so web-push's encrypted `Buffer` never arrived and the request hung until its timeout. A `Uint8Array` (a `Buffer` is one) is sent whole, text still works, and any other kind of body (`URLSearchParams`, `Blob`, a stream) is refused with a `FetchRefused` instead of being dropped.
 - **`createApiClient` has a timeout** (BACKLOG 261): every call carries an `AbortSignal` of 10 000 ms by default, `timeoutMs` on the client (or on one call) overrides it, and a call that gets no answer in time, the body included, fails as `ApiError` with status 0 and code `NO_ANSWER`, like any call without an answer. A game that had its own timer can drop it; a long upload sets a longer `timeoutMs`.
 - Prototype (K261, found in the picture pairs of 2026-12-26, master against prototype): the result's placings box has no `gap` (`css/frames-base.css`); the space between its header and its rows is a margin. The foot shadow is the last item of that grid and takes no room, but the 8 px gap before it stood under the last row: every placings box, and so every result card on a desktop, was 8 px higher than its rows (measured in Chromium at 1280 x 720: box 97 px, master 89, now 89).

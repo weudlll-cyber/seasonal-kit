@@ -186,6 +186,12 @@ mkdir -p "$evil"
 refused "an archive with a member the script does not know is not unpacked" "holds a member this script does not know" \
   bash "$script" restore "$tmp/backups/sk-prod-20260102T000000Z.tar.age" --identity "$tmp/key.txt" --yes
 
+link="$tmp/link"
+mkdir -p "$link"
+(cd "$link" && printf 'x' >manifest.txt && ln -s /etc/hostname db.dump && tar -cf - db.dump manifest.txt | age -r "$recipient" >"$tmp/backups/sk-prod-20260103T000000Z.tar.age")
+refused "a link under a known name is not unpacked either" "holds a member this script does not know" \
+  bash "$script" restore "$tmp/backups/sk-prod-20260103T000000Z.tar.age" --identity "$tmp/key.txt" --yes
+
 echo "units"
 check "print-units writes a service, a failure unit and a 03:30 timer" bash -c "SK_BACKUP_PREFIX=sk SK_BACKUP_ENV_FILE=/etc/sk/backup.env bash '$script' print-units | grep -q 'OnCalendar=\*-\*-\* 03:30:00'"
 

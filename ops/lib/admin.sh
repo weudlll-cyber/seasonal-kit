@@ -56,6 +56,8 @@ sk_admin_cleanup() {
 
 sk_admin_app() { printf '%s' "${SK_ADMIN_APP_SERVICE:-app}"; }
 sk_admin_env_file() { printf '%s/%s.env' "$SK_ADMIN_ETC" "$1"; }
+# The settings file of the install (the image reference), beside the environments' files.
+sk_admin_install_conf() { printf '%s/install.conf' "$SK_ADMIN_ETC"; }
 sk_admin_has() { declare -F "$1" >/dev/null; }
 sk_admin_hook() { sk_admin_has "$1" || die "this game's command defines no $1 (docs/OPERATIONS.md)"; }
 
@@ -135,7 +137,7 @@ sk_admin_status() {
   local env=$1 file last unit="$SK_ADMIN_PREFIX-backup@$1"
   file=$(sk_admin_env_file "$env")
   info "environment: $env"
-  info "image:       $(sk_admin_value "$file" "$SK_ADMIN_IMAGE_KEY") (ref $(sk_admin_value "$SK_ADMIN_ETC/install.conf" "$SK_ADMIN_REF_KEY"))"
+  info "image:       $(sk_admin_value "$file" "$SK_ADMIN_IMAGE_KEY") (ref $(sk_admin_value "$(sk_admin_install_conf)" "$SK_ADMIN_REF_KEY"))"
   game_compose "$env" ps --format 'table {{.Service}}\t{{.Status}}'
   if sk_admin_ready "$env"; then
     info "health:      ready"

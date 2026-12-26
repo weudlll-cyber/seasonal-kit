@@ -13,9 +13,9 @@
  */
 import { expect, test as base, type Locator, type Page } from '@playwright/test';
 
-import { CSP } from './policy.js';
+import { CSP, SHOWCASE_ORIGIN } from './policy.js';
 
-const ORIGIN = 'http://localhost:4317';
+const ORIGIN = SHOWCASE_ORIGIN;
 const KEPT = 'data-spec-style';
 // How many pictures a page is being taken of now.
 const shooting = new WeakMap<Page, number>();

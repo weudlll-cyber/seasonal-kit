@@ -100,8 +100,11 @@ export function publishFit(root: HTMLElement, box: HTMLElement, scale: number): 
   give(value);
 }
 
+// The event the page's fit is settled by: ./react/useHeaderFold measures again on it.
+export const FIT_PAGE_EVENT = 'sk-fit-page';
+
 export function announceFit(): void {
-  document.dispatchEvent(new Event('sk-fit-page'));
+  document.dispatchEvent(new Event(FIT_PAGE_EVENT));
 }
 
 // Taken off after the work at hand: a fit that stops and starts again at once (a new signature)

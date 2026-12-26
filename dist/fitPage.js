@@ -95,8 +95,10 @@ export function publishFit(root, box, scale) {
     page['skFitPage'] = value;
     give(value);
 }
+// The event the page's fit is settled by: ./react/useHeaderFold measures again on it.
+export const FIT_PAGE_EVENT = 'sk-fit-page';
 export function announceFit() {
-    document.dispatchEvent(new Event('sk-fit-page'));
+    document.dispatchEvent(new Event(FIT_PAGE_EVENT));
 }
 // Taken off after the work at hand: a fit that stops and starts again at once (a new signature)
 // publishes before that, and the page is not restyled twice for nothing.

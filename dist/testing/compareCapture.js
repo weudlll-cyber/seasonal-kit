@@ -44,6 +44,8 @@ import { applyTheme } from './screens.js';
 import { motionEnded } from './sweepMotion.js';
 import { setupGroups, unitsOf } from './sweepShare.js';
 import { checkServerBuild, headCommit } from './serverBuild.js';
+// The wait between a screen's two pictures when `settleMs` is not given, in ms.
+const SETTLE_MS = 1100;
 // The instant the page's clock stands at in every picture (since v0.52.1), the same in both runs.
 export const COMPARE_INSTANT = '2026-01-15T12:00:00.000Z';
 // The instant the page's clock is moved to after a screen opened, `advanceMs` later than
@@ -151,7 +153,7 @@ async function takeOne(page, screen, size, { options, served }) {
         maskColor: MASK_COLOUR,
     });
     const first = await shot();
-    await page.waitForTimeout(options.settleMs ?? 1100);
+    await page.waitForTimeout(options.settleMs ?? SETTLE_MS);
     if (compareImages(first, await shot()).changed) {
         const why = 'it changes by itself between two pictures a moment apart (a clock, a timer or a random value the stand-in does not pin)';
         return { ...entry, notComparable: why };

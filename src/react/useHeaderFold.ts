@@ -36,6 +36,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
+import { FIT_PAGE_EVENT } from '../fitPage.js';
 import { rootFontPx, viewWidthPx, watchView } from '../viewMarks.js';
 
 // A pixel of rounding between a row's bottom and the next item's top is no second row.
@@ -143,7 +144,7 @@ function useRetry(seen: RefObject<Seen>): void {
     // A resize, `sk-root-font` and the root font set in the browser (../viewMarks).
     const unwatch = watchView(resized);
     // The page's fit grows the header's own items (since v0.60.1, ../fitPage).
-    document.addEventListener('sk-fit-page', resized);
+    document.addEventListener(FIT_PAGE_EVENT, resized);
     const box = seen.current.header;
     // Browsers only; a test's DOM may have no ResizeObserver, and no font set.
     const observer =
@@ -157,7 +158,7 @@ function useRetry(seen: RefObject<Seen>): void {
     return () => {
       live = false;
       unwatch();
-      document.removeEventListener('sk-fit-page', resized);
+      document.removeEventListener(FIT_PAGE_EVENT, resized);
       observer?.disconnect();
       fonts?.removeEventListener('loadingdone', retry);
     };

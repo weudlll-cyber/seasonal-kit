@@ -7,6 +7,10 @@ applies it.
 
 ## [Unreleased]
 
+### Changed
+
+- Numbers named once (audit of 2026-12-26, theme magic; nothing a game sees): the code's six digits and the 30 s step of `totp.ts` are two constants, and the link to the authenticator app is written from them; the event `sk-fit-page` is `FIT_PAGE_EVENT` in `src/fitPage.ts`; the compare capture's 1100 ms wait is `SETTLE_MS`; the showcase's port 4317 is `SHOWCASE_PORT` in `showcase/policy.ts` (preview, base URL, wait URL and the specs' origin); the sweep grid's 14.25rem is `--sweep-list-floor`; the install's `install.conf` is `sk_admin_install_conf` in `ops/lib/admin.sh`.
+
 ## [0.67.6] - 2026-12-24
 
 Owner decision of 2026-12-24 (K247, K248, K249). No new kit part (K210); games change nothing.

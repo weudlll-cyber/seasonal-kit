@@ -16,6 +16,7 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { FIT_PAGE_EVENT } from '../fitPage.js';
 import { AppHeader, type AppHeaderProps } from './AppHeader.js';
 
 // Above this scale the stubbed layout needs a second row; `secondRow` forces one at any scale.
@@ -104,7 +105,7 @@ describe('the header grows with the page fit, and the fold does not', () => {
     wrapsAbove = Infinity;
     document.documentElement.dataset['skFitPage'] = '1.3';
     act(() => {
-      document.dispatchEvent(new Event('sk-fit-page'));
+      document.dispatchEvent(new Event(FIT_PAGE_EVENT));
     });
     delete document.documentElement.dataset['skFitPage'];
     expect(own()).toEqual(['', '']);

@@ -10,7 +10,8 @@
  *                 (`resize`) the box takes that form's size, and when the call ended or was
  *                 deleted the box hides and the game goes on (GAME-INTEGRATION §9). A new call
  *                 id starts over. Until v0.12.0 the box stayed empty; since v0.13.0 the frame is
- *                 in it (BACKLOG 8).
+ *                 in it (BACKLOG 8). `useSlotForm` is the form's state, which ./SharedCall's slot
+ *                 shares (K261).
  * Source:         ./ChatDock's `CallSlotBox` (moved here, v0.13.0); the slot's rules are
  *                 ../callSlot, the frame's ./CallFrame.
  */
@@ -20,4 +21,9 @@ export interface CallSlotBoxProps {
     readonly phone: boolean;
     readonly callPath?: string;
 }
+export declare function useSlotForm(phone: boolean): {
+    readonly collapsed: boolean;
+    readonly setCollapsed: (collapsed: boolean) => void;
+    readonly windowHeight: number;
+};
 export declare function CallSlotBox(p: CallSlotBoxProps): ReactElement;

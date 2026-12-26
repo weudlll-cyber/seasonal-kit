@@ -23,6 +23,18 @@
  *                 height as `--sk-first-min` (K186), in the page too, which css/frames.css takes as
  *                 `min-height`: Firefox sizes `min-content` on the grid to the head alone. Reused: the ResizeObserver and MutationObserver pair and the
  *                 ref-callback form of ./useScrollTabStop and ./useLeastRows.
+ *
+ *                 Why it is not folded into the fit (./useFitScale, ../fit; looked at for K261, follow-on h):
+ *                 the fit chooses a scale for a root the kit marks, from the room that root has. This hook
+ *                 gives a height to the first part, from the room of a box that is the game's own and that
+ *                 the kit does not mark, so the fit has no root there and no room to read. Three things stop
+ *                 it: (1) the box has to be found (the nearest ancestor that scrolls, any landmark between),
+ *                 and in CSS alone only a box that is a size container (`container-type: size`) gives its
+ *                 height to its children, which would change every game's layout; (2) the part's least
+ *                 height (`--sk-first-min`, ./resultFloors) must be a measured px value, as Firefox sizes
+ *                 `min-content` on the grid to the head alone; (3) the reveal's "whole" mark depends on both.
+ *                 Where the frame is `fitted` the fit still scales what is inside the part, so the two do
+ *                 not size the same thing: this one the part's height, the fit its content's scale.
  * Source:         new in the kit; Seasonal Mini Games sweep run 47226553425 and Seasonal Cases
  *                 SC-N23 (2026-12-04).
  */

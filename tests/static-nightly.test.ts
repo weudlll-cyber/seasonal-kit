@@ -46,7 +46,9 @@ describe.each(['docs/templates/static.yml', '.github/workflows/static.yml'])(
 
     it('runs the six tools, each pinned to an exact version', () => {
       for (const pinned of [
-        /ghcr\.io\/aquasecurity\/trivy:\d+\.\d+\.\d+@sha256:[0-9a-f]{64} fs /,
+        // The image is the job's `env`, in the form Renovate reads, and the command uses it.
+        /TRIVY_IMAGE: ghcr\.io\/aquasecurity\/trivy:\d+\.\d+\.\d+@sha256:[0-9a-f]{64}\n/,
+        /"\$TRIVY_IMAGE" fs /,
         /zizmor==\d+\.\d+\.\d+ zizmor/,
         /actionlint@v\d+\.\d+\.\d+/,
         /jscpd@\d+\.\d+\.\d+/,

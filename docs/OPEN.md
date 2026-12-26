@@ -39,4 +39,4 @@ the kit gets only fixes and simplification (K210).
 - 222\. Cases' result screens show "More below" over a band (K222, K233): measured in v0.67.3 at the three windows, 7, 40 (painted 15 to 38) and 0 px; the band is the heading the fold of 2026-12-22 moves whole below the sign (`src/foldHeadings.ts`), its height with the margins, not a cause of Cases': it stays, no kit change (the owner of 2026-12-23: rule A covers a band up to about 40 px). Cases' registration page scrolling 5 px at 1280 x 630 (K221) is Cases' own.
 - 191\. A column in the docked main follows the fit's scale but is not read by it (Mini Games' Mind Games host view):
   done when Mini Games puts the log column into the fitted root (owner answer of 2026-12-22; the kit's part is finished).
-- 272\. Kit audit of 2026-12-26, theme config, CI and ops: 01-6 and 11-11 wait for the kit planner; four are not reached (BACKLOG 272).
+- 272\. Kit audit of 2026-12-26, theme config, CI and ops: 01-6, 11-11, 04-6 and 11-12 wait for the kit planner (BACKLOG 272).

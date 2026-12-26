@@ -42,9 +42,8 @@ trap cleanup EXIT
 docker() { MSYS_NO_PATHCONV=1 command docker "$@"; }
 host_path() { if command -v cygpath >/dev/null; then cygpath -w "$1"; else printf '%s' "$1"; fi; }
 
-failures=0
-ok() { printf '  ok   %s\n' "$1"; }
-bad() { printf '  FAIL %s\n' "$1"; failures=$((failures + 1)); }
+# shellcheck source=SCRIPTDIR/check.lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/check.lib.sh"
 # check <what> <section> <pattern>: the section's answer holds the pattern (an extended regex).
 # grep reads a here-string, not a pipe: under pipefail an early `grep -q` could fail the pipe (SC2337).
 check() {
@@ -292,5 +291,4 @@ rm "$route"
 SK_ROUTE_CHECK_CMD=false sk_route_install 2>/dev/null || true
 if [[ ! -e $route && -z $(ls "$work/routes") ]]; then ok 'a refused first file leaves nothing behind'; else bad "left: $(ls "$work/routes")"; fi
 
-[[ $failures -eq 0 ]] || { echo "$failures checks failed"; exit 1; }
-echo 'all checks passed'
+finish

@@ -2,7 +2,7 @@
  * @file   src/figureRandom.ts
  * @brief  `randomFigure(seed)`: the seeded random figure of a member who never chose one (K153).
  *
- * Responsibility: deterministic (FNV-1a seeding a mulberry32 generator): the same seed (the
+ * Responsibility: deterministic (FNV-1a seeding ./mulberry32): the same seed (the
  *                 website's user id) gives the same figure, today and after the catalogue grows.
  *                 It draws ONLY from its own frozen table (RANDOM_V1: explicit ids and weights per
  *                 field, in the code's field order), never from a family's length, so a part added
@@ -13,11 +13,12 @@
  *                 family is equal. The pattern's second colour is never the base.
  *                 RANDOM_V1 is never edited: another table is another version. Pure, runs in
  *                 browsers and in Node; it does not read the catalogue.
- * Depends on:     ./figureCatalogue (the FigureSpec type only), ./figureDraw (pick)
+ * Depends on:     ./figureCatalogue (the FigureSpec type only), ./figureDraw (pick), ./mulberry32
  * Source:         new in the kit (owner decisions of 2026-12-07, K153).
  */
 import type { FigureSpec } from './figureCatalogue.js';
 import { pick } from './figureDraw.js';
+import { mulberry32 } from './mulberry32.js';
 
 // Ids 0 .. n-1, each with weight 1.
 const equal = (n: number): readonly (readonly [number, number])[] =>
@@ -68,17 +69,6 @@ function hash(seed: string): number {
   return h >>> 0;
 }
 
-// mulberry32: small, fast and the same in every engine.
-function generator(seed: number): () => number {
-  let state = seed;
-  return () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let t = Math.imul(state ^ (state >>> 15), 1 | state);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 // One id by weight, from one draw in [0, 1).
 function weighted(rows: readonly (readonly [number, number])[], draw: number): number {
   let left = draw * rows.reduce((sum, [, w]) => sum + w, 0);
@@ -92,7 +82,7 @@ function weighted(rows: readonly (readonly [number, number])[], draw: number): n
 }
 
 export function randomFigure(seed: string): FigureSpec {
-  const next = generator(hash(seed));
+  const next = mulberry32(hash(seed));
   const spec = Object.fromEntries(
     RANDOM_V1.map(([field, rows]) => [field, weighted(rows, next())]),
   ) as Record<keyof FigureSpec, number>;

@@ -28,9 +28,8 @@ import { jsx as _jsx } from "react/jsx-runtime";
 import { useEffect, useRef } from 'react';
 import { chatEmbedUrl, connectChat } from '../chatEmbed.js';
 import { useDockSight } from './dockSight.js';
+import { CHAT_SANDBOX } from './frameSandbox.js';
 import { useShownTheme } from './theme.js';
-// Mini Games' sandbox: scripts, the site's own cookie, forms and the login popup.
-const SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-popups';
 // The frame both kinds share: `src` on `origin` (this page's when left out), the checked link.
 function ChatFrame(p) {
     const sight = useDockSight();
@@ -55,7 +54,7 @@ function ChatFrame(p) {
         });
         return link.close;
     }, [src, origin, visible, view, arrivals]);
-    return (_jsx("iframe", { ref: frame, className: p.className ?? 'sk-chat-frame', title: "Chat", src: src, sandbox: SANDBOX, referrerPolicy: "strict-origin", "data-testid": "chat-frame" }));
+    return (_jsx("iframe", { ref: frame, className: p.className ?? 'sk-chat-frame', title: "Chat", src: src, sandbox: CHAT_SANDBOX, referrerPolicy: "strict-origin", "data-testid": "chat-frame" }));
 }
 export function WebsiteChatFrame(p) {
     const theme = useShownTheme();

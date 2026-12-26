@@ -23,20 +23,12 @@ import type { Page } from '@playwright/test';
 
 import { probe } from '../src/testing/index.js';
 import { expect, test } from './csp.js';
-import { settled } from './screens.js';
+import { openFitted, settledFit } from './screens.js';
 
 const SCREENS = [
   { name: 'a screen that does not fill its box', query: '' },
   { name: 'a screen that fills its box', query: '&fill' },
 ] as const;
-
-async function open(page: Page, query: string): Promise<void> {
-  await page.goto(`/sweep/?screen=fitted${query}`);
-  await page.getByTestId('fitted').waitFor();
-  // The fit, then the box's new size once the bars have grown, then the fit again.
-  await settled(page);
-  await settled(page);
-}
 
 const scaleOf = (page: Page): Promise<number> =>
   page.evaluate(() =>
@@ -72,9 +64,9 @@ test.describe('a layout that fills its box fits when its content does', () => {
       test('has the scale of the screen that does not fill, and shows nothing over', async ({
         page,
       }) => {
-        await open(page, '');
+        await openFitted(page, 'fitted');
         const plain = await scaleOf(page);
-        await open(page, '&fill');
+        await openFitted(page, 'fitted&fill');
         expect(await scaleOf(page)).toBe(plain);
         expect(plain).toBeGreaterThan(0.6);
         const seen = await shown(page);
@@ -89,24 +81,21 @@ test.describe('the settled scale never falls as the window grows', () => {
     test(`${screen.name}: by height and by width`, async ({ page }) => {
       test.setTimeout(120_000);
       await page.setViewportSize({ width: 1280, height: 600 });
-      await open(page, screen.query);
+      await openFitted(page, `fitted${screen.query}`);
       let before = 0;
       for (const height of [600, 650, 700, 750, 800, 900, 1000, 1100]) {
         await page.setViewportSize({ width: 1280, height });
-        await settled(page);
-        await settled(page);
+        await settledFit(page);
         const now = await scaleOf(page);
         expect(now, `at 1280x${String(height)}`).toBeGreaterThanOrEqual(before);
         before = now;
       }
       await page.setViewportSize({ width: 1024, height: 900 });
-      await settled(page);
-      await settled(page);
+      await settledFit(page);
       before = await scaleOf(page);
       for (const width of [1100, 1280, 1536, 1920, 2560]) {
         await page.setViewportSize({ width, height: 900 });
-        await settled(page);
-        await settled(page);
+        await settledFit(page);
         const now = await scaleOf(page);
         expect(now, `at ${String(width)}x900`).toBeGreaterThanOrEqual(before);
         before = now;
@@ -122,7 +111,7 @@ test.describe('the probe accepts the kit’s own grown bars', () => {
   ]) {
     test(`${String(size.width)}x${String(size.height)}`, async ({ page }) => {
       await page.setViewportSize(size);
-      await open(page, '');
+      await openFitted(page, 'fitted');
       const grown = await page.evaluate(() =>
         parseFloat(getComputedStyle(document.querySelector('.sk-game-bar') as Element).fontSize),
       );
@@ -141,7 +130,7 @@ test.describe('a fitted page with growing bars is quiet', () => {
         deviceScaleFactor: w.scale,
       });
       const page = await context.newPage();
-      await open(page, '');
+      await openFitted(page, 'fitted');
       // Every fit sets the attribute, the same value or not: count them for a second and a half.
       const fits = await page.evaluate(
         () =>

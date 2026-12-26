@@ -10,14 +10,11 @@
 import type { Page } from '@playwright/test';
 
 import { expect, test } from './csp.js';
-import { settled } from './screens.js';
+import { openFitted, settledFit } from './screens.js';
 
 async function open(page: Page, width: number, height: number): Promise<void> {
   await page.setViewportSize({ width, height });
-  await page.goto('/sweep/?screen=fitted');
-  await page.getByTestId('fitted').waitFor();
-  await settled(page);
-  await settled(page);
+  await openFitted(page);
 }
 
 // The fit's scale and whether the marked part was dropped, after a refit.
@@ -25,8 +22,7 @@ async function read(page: Page): Promise<{ scale: number; dropped: boolean; show
   await page.evaluate(() => {
     document.dispatchEvent(new Event('sk-refit'));
   });
-  await settled(page);
-  await settled(page);
+  await settledFit(page);
   return page.evaluate(() => {
     const part = document.getElementById('gives-way') as HTMLElement;
     return {

@@ -19,10 +19,10 @@ import { describe, expect, it } from 'vitest';
 
 import { callEmbedUrl, parseCall } from './callView.js';
 import { chatEmbedUrl, parseChat } from './chatEmbed.js';
+import { RUNS } from '../tests/fc.js';
 import { isStepIcon } from './stepShape.js';
 
 // A fixed seed, so CI runs the same cases every time; FC_SEED tries others.
-const RUNS = { numRuns: 400, seed: Number(process.env['FC_SEED'] ?? 20261125) };
 const HEX = fc.string({
   unit: fc.constantFrom(...Array.from('0123456789abcdef')),
   minLength: 32,

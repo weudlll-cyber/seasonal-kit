@@ -47,11 +47,18 @@
      v0.65.1). A game whose page already has a gutter sets `--sk-bar-gutter` (0, since v0.27.0),
      which then is the bar's inline padding at every width. */
   padding-inline: var(--sk-bar-gutter, var(--sk-gutter));
+  white-space: nowrap;
+}
+
+/* The text of the bar, its phase strip's lines and its phase line: the small size grown by the bar's
+   scale, never past the body size, never under the floor. */
+.sk-game-bar,
+.sk-phases,
+.sk-phase-line {
   font-size: max(
     var(--sk-floor-text),
     min(calc(var(--sk-bar-scale, 1) * var(--sk-font-size-small)), var(--sk-font-size-body))
   );
-  white-space: nowrap;
 }
 
 /* A fact gives way first when the bar is narrow: it wraps to a further line, never narrower than
@@ -196,10 +203,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: max(
-    var(--sk-floor-text),
-    min(calc(var(--sk-bar-scale, 1) * var(--sk-font-size-small)), var(--sk-font-size-body))
-  );
 }
 
 .sk-phase {
@@ -248,10 +251,6 @@
 
 .sk-phase-line {
   margin: 0;
-  font-size: max(
-    var(--sk-floor-text),
-    min(calc(var(--sk-bar-scale, 1) * var(--sk-font-size-small)), var(--sk-font-size-body))
-  );
 }
 
 :where(html[data-sk-view='phone']) .sk-phase {

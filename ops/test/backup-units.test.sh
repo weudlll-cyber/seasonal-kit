@@ -16,10 +16,8 @@ root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-failures=0
-ok() { printf '  ok   %s\n' "$1"; }
-bad() { printf '  FAIL %s\n' "$1"; failures=$((failures + 1)); }
-equals() { if [[ $2 == "$3" ]]; then ok "$1"; else bad "$1: got [$2]"; fi; }
+# shellcheck source=SCRIPTDIR/check.lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/check.lib.sh"
 
 store="$work/game/node_modules/.pnpm/kit@1/node_modules/@seasonal/kit"
 link="$work/game/node_modules/@seasonal/kit"
@@ -50,5 +48,4 @@ else
   bad "the refusal names the link: $(cat "$work/refusal")"
 fi
 
-[[ $failures -eq 0 ]] || { echo "$failures checks failed"; exit 1; }
-echo 'all checks passed'
+finish

@@ -23,12 +23,8 @@ import { useEffect, useRef, type ReactElement } from 'react';
 
 import { callEmbedUrl, connectCall, type ToCall } from '../callView.js';
 import type { FrameLink } from '../frameMessages.js';
+import { CALL_SANDBOX } from './frameSandbox.js';
 import { useViewTheme } from './useViewTheme.js';
-
-// The chat's sandbox (scripts, the site's own cookie, forms, popups), and popups that leave it:
-// the call page must work as a page of its own (K44).
-export const SANDBOX =
-  'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox';
 
 export interface CallFrameProps {
   readonly callId: number;
@@ -69,7 +65,7 @@ export function CallFrame(p: CallFrameProps): ReactElement {
       className="sk-call-frame"
       title="Call"
       src={callEmbedUrl(callId, theme, p.path)}
-      sandbox={SANDBOX}
+      sandbox={CALL_SANDBOX}
       allow="autoplay; fullscreen"
       // As the chat frame: the site learns the origin, not the path of the game's page (v0.20.0).
       referrerPolicy="strict-origin"

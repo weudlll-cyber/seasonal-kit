@@ -33,6 +33,11 @@ export const MAX_STEPS = 3;
 // 3).
 const ICON = /^\/media\/step-icons\/[0-9a-f]{32}\.webp$/;
 
+// A contract icon address for the number `n` (hex digits as text allowed): the stand-in's and the
+// tests' step icons are built here, so the one form is written once.
+export const stepIconPath = (n: number | string): string =>
+  `/media/step-icons/${String(n).padStart(32, '0')}.webp`;
+
 // True for exactly the contract's icon address, and for nothing else (a non-string included).
 export function isStepIcon(icon: unknown): icon is string {
   return typeof icon === 'string' && ICON.test(icon);

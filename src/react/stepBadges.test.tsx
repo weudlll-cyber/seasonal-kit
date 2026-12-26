@@ -16,12 +16,11 @@ import path from 'node:path';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import type { Step } from '../stepShape.js';
+import { stepIconPath as icon, type Step } from '../stepShape.js';
 import { StepBadges } from './StepBadges.js';
 
 afterEach(cleanup);
 
-const icon = (n: string): string => `/media/step-icons/${n.padStart(32, '0')}.webp`;
 const step = (ladder: Step['ladder'], name: string, at: string | null): Step => ({
   ladder,
   name,

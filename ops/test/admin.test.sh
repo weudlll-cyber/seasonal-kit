@@ -119,5 +119,4 @@ gone 'status writes no secret file' "$work/made-secret"
 game backup
 there 'a backup has the game write it first' "$work/made-secret"
 
-[[ $failures -eq 0 ]] || { echo "$failures checks failed"; exit 1; }
-echo 'all checks passed'
+finish

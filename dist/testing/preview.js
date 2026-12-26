@@ -29,6 +29,7 @@
  * Source:         new in the kit, on the stand-in (K74).
  */
 import { parseArgs } from 'node:util';
+import { stepIconPath } from '../stepShape.js';
 import { startWebsiteStandIn } from './websiteStandIn.js';
 const previewUsage = `usage: sk-preview --slug <game> --app <http://127.0.0.1:port> --secret-header <name>
                   --secret-env <VARIABLE> --port <port> [--member <name>:<role>[:host]]...
@@ -138,7 +139,6 @@ export function previewSettings(argv, env) {
 // A test member for the stand-in: no e-mail address, and three steps so the header shows its
 // badges. Ids count up from 1001.
 function testMember(member, index) {
-    const icon = (n) => `/media/step-icons/${String(n).padStart(32, '0')}.webp`;
     return {
         id: 1001 + index,
         name: member.name,
@@ -146,9 +146,9 @@ function testMember(member, index) {
         canHost: member.canHost,
         canTest: member.canTest === true,
         steps: [
-            { ladder: 'holder', name: 'Diamond holder', icon: icon(1) },
-            { ladder: 'farmer', name: 'Golden farmer', icon: icon(2) },
-            { ladder: 'investor', name: 'Early investor', icon: icon(3) },
+            { ladder: 'holder', name: 'Diamond holder', icon: stepIconPath(1) },
+            { ladder: 'farmer', name: 'Golden farmer', icon: stepIconPath(2) },
+            { ladder: 'investor', name: 'Early investor', icon: stepIconPath(3) },
         ],
     };
 }

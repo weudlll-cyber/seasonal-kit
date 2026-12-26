@@ -70,8 +70,13 @@ describe('the bars grow with the fit', () => {
   it('scales the game bar’s text and spacing and the phase strip’s, never a target', () => {
     const capped =
       'min(calc(var(--sk-bar-scale, 1) * var(--sk-font-size-small)), var(--sk-font-size-body))';
-    // The bar's text, the strip's text and its line: each never past the next larger token.
-    expect(bar.split(capped)).toHaveLength(4);
+    // The bar's text, the strip's text and its line, in one rule: each never past the next larger
+    // token and never under the floor.
+    const flat = bar.replaceAll(/\s+/g, ' ');
+    expect(flat).toContain(
+      `.sk-game-bar, .sk-phases, .sk-phase-line { font-size: max( var(--sk-floor-text), ${capped} ); }`,
+    );
+    expect(bar.split(capped)).toHaveLength(2);
     expect(bar).toContain('gap: calc(var(--sk-bar-scale, 1) * var(--sk-space-1))');
     expect(bar).toContain(
       'padding: calc(var(--sk-bar-scale, 1) * 0.3rem) calc(var(--sk-bar-scale, 1) * 0.6rem);',

@@ -52,6 +52,7 @@ import { parseFigure } from '../figureCode.js';
 import { stepsFrom } from './steps.js';
 import { secretMatches, trustedPeers } from './trust.js';
 import { UTF8 } from './utf8.js';
+const CONTRACT_FIGURE = 'x-acting-user-figure';
 // The contract's names, lower case as Node gives request headers.
 export const IDENTITY_HEADERS = {
     id: 'x-acting-user-id',
@@ -63,7 +64,7 @@ export const IDENTITY_HEADERS = {
     testersOnly: 'x-game-testers-only',
     steps: 'x-acting-user-steps',
     guest: 'x-acting-guest',
-    figure: 'x-acting-user-figure',
+    figure: CONTRACT_FIGURE,
 };
 const SUBJECT = /^[1-9]\d{0,15}$/;
 const NAME_CHARS = /[^\p{L}\p{N}_.-]+/gu;
@@ -118,18 +119,13 @@ function rolesOf(value) {
 const isSubject = (subject) => SUBJECT.test(subject) && Number.isSafeInteger(Number(subject));
 // Header names as Node gives them: lower case (v0.8.0 pass, review 1, finding 9).
 function lowerNames(names) {
-    return {
-        id: names.id.toLowerCase(),
-        name: names.name.toLowerCase(),
-        roles: names.roles.toLowerCase(),
-        emailVerified: names.emailVerified.toLowerCase(),
-        canHost: names.canHost.toLowerCase(),
-        canTest: names.canTest.toLowerCase(),
-        testersOnly: names.testersOnly.toLowerCase(),
-        steps: names.steps.toLowerCase(),
-        guest: names.guest.toLowerCase(),
-        figure: (names.figure ?? 'x-acting-user-figure').toLowerCase(),
+    // The contract's figure name stands where a game passes none (K153).
+    const all = {
+        ...names,
+        figure: names.figure ?? CONTRACT_FIGURE,
     };
+    const lower = Object.entries(all).map(([key, name]) => [key, name.toLowerCase()]);
+    return Object.fromEntries(lower);
 }
 function gameName(websiteName, subject) {
     const cleaned = websiteName.trim().replace(NAME_CHARS, '_').slice(0, 24).replace(CUT_PAIR, '');

@@ -21,8 +21,8 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-const read = (path: string): string =>
-  readFileSync(new URL(`../${path}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+import { readText as read } from './workflowText.js';
+
 const workflow = read('.github/workflows/changes.yml');
 const ci = read('.github/workflows/ci.yml');
 

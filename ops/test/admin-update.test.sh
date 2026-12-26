@@ -59,6 +59,20 @@ uncalled 'the data is untouched' 'pg_restore'
 equals 'the old stack is back' "$(cat "$work/srv/opt/compose.yml")" 'stack of v1'
 gone 'no rollback data is left' "$work/srv/state/prod/rollback.conf"
 
+# A dump that fails or comes out empty stops the update and leaves no file behind (dump_database).
+fresh
+touch "$work/fail.dump"
+game update v2
+equals 'a failing dump stops the update' "$status" 1
+said 'saying so' 'pg_dump failed'
+gone 'no half dump is left' "$work/srv/state/prod/pre-update.dump.partial"
+rm "$work/fail.dump"
+touch "$work/empty.dump"
+game update v2
+said 'an empty dump stops it too' 'pg_dump wrote nothing'
+gone 'and no dump is kept' "$work/srv/state/prod/pre-update.dump"
+rm "$work/empty.dump"
+
 fresh
 game update v2
 echo 4 >"$work/migrations"
@@ -129,5 +143,4 @@ gone 'the game folder' "$work/srv/opt"
 called 'the images' 'image rm gm-app:v1'
 called 'systemd reread' 'daemon-reload'
 
-[[ $failures -eq 0 ]] || { echo "$failures checks failed"; exit 1; }
-echo 'all checks passed'
+finish

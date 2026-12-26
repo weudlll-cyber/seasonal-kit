@@ -53,6 +53,7 @@ export function within(root, ...parts) {
 }
 const gameFolder = (places, game) => within(places.root, checkedGame(game));
 export const cloneFolder = (places, game) => within(places.cloneRoot, checkedGame(game));
+const newReport = () => ({ deleted: [], left: [] });
 // Deletes a folder, and says what became of it: nothing to delete is nothing said.
 function remove(path, report) {
     if (!existsSync(path))
@@ -74,26 +75,29 @@ function removeIfEmpty(path, report) {
     if (existsSync(path) && readdirSync(path).length === 0)
         remove(path, report);
 }
-export function cleanGame(places, game) {
-    const report = { deleted: [], left: [] };
-    remove(gameFolder(places, game), report);
-    removeIfEmpty(resolve(places.root), report);
+// The temporary clone and its place when empty: what a finished run no longer needs.
+function cleanCloneInto(places, game, report) {
     remove(cloneFolder(places, game), report);
     removeIfEmpty(resolve(places.cloneRoot), report);
+}
+export function cleanGame(places, game) {
+    const report = newReport();
+    remove(gameFolder(places, game), report);
+    removeIfEmpty(resolve(places.root), report);
+    cleanCloneInto(places, game, report);
     return report;
 }
 // Only the temporary clone (and its place when empty): what a finished run no longer needs.
 export function cleanClone(places, game) {
-    const report = { deleted: [], left: [] };
-    remove(cloneFolder(places, game), report);
-    removeIfEmpty(resolve(places.cloneRoot), report);
+    const report = newReport();
+    cleanCloneInto(places, game, report);
     return report;
 }
 // Only what sk-compare made: the version folders of the game that carry the marker, and the
 // game's folder and the root when that leaves them empty. A file or folder of the game's own in
 // there stays (since v0.58.0); `--clean`, being explicit, still deletes the whole game folder.
 export function cleanMade(places, game) {
-    const report = { deleted: [], left: [] };
+    const report = newReport();
     const dir = gameFolder(places, game);
     const made = existsSync(dir)
         ? readdirSync(dir).filter((name) => existsSync(join(dir, name, MARKER)))
@@ -102,8 +106,7 @@ export function cleanMade(places, game) {
         remove(join(dir, name), report);
     removeIfEmpty(dir, report);
     removeIfEmpty(resolve(places.root), report);
-    remove(cloneFolder(places, game), report);
-    removeIfEmpty(resolve(places.cloneRoot), report);
+    cleanCloneInto(places, game, report);
     return report;
 }
 // The folder for a new comparison: the previous one of the game is deleted first (and so is a

@@ -14,14 +14,7 @@
 import type { Page } from '@playwright/test';
 
 import { expect, test } from './csp.js';
-import { settled } from './screens.js';
-
-async function open(page: Page, screen: string, size: readonly [number, number], font: number) {
-  await page.setViewportSize({ width: size[0], height: size[1] });
-  await page.goto(`/?theme=light&screen=${screen}`);
-  await page.addStyleTag({ content: `html { font-size: ${String(font)}px; }` });
-  await settled(page);
-}
+import { openAt } from './screens.js';
 
 // Whether the box the result stands in scrolls, and whether the reveal scrolls inside itself.
 const nesting = (page: Page) =>
@@ -55,7 +48,7 @@ for (const screen of ['long-board', 'long-list', 'long-board-docked', 'long-list
       test(`${screen} ${String(size[0])}x${String(size[1])} at ${String(font)} px`, async ({
         page,
       }) => {
-        await open(page, screen, size, font);
+        await openAt(page, screen, size, font);
         const seen = await nesting(page);
         // Never two "More below" of nested boxes: where the result scrolls, its reveal does not.
         if (seen.scrolls) expect(seen.revealScrolls).toBe(false);

@@ -24,6 +24,8 @@
  *                 from a hidden element (since v0.39.0): axe `region` counts an `aria-label` as
  *                 content of the box itself, outside every landmark, but looks inside a box named
  *                 this way and finds the game's own `main`.
+ *                 The room it reckons (edges, box model, height seen) is ../dockRoom's, as the
+ *                 sheet's least height (../sheetLeast) has it.
  * Source:         seasonal-mini-games apps/web/src/match/DockedMatch.tsx and docked.css at 866df03
  *                 (`useVisibleHeight` set the app's #root height; here a custom property the
  *                 game's root reads).

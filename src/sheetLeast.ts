@@ -15,9 +15,12 @@
  *                 or the view changes, and returns the stop, which takes the property off. A
  *                 measure turns styles for its own length only and runs in a frame of its own, never
  *                 inside a size observer's delivery.
- * Depends on:     ./viewMarks
- * Source:         new in the kit (Mini Games' measure of 2026-12-16).
+ *                 The edges, box model and height seen it reckons with are ./dockRoom's, as the docked
+ *                 screen's own need (./react/DockedScreen) has them.
+ * Depends on:     ./dockRoom, ./viewMarks
+ * Source:         new in the kit (a game's measure of 2026-12-16).
  */
+import { edges, outside, seenHeight } from './dockRoom.js';
 import { watchView } from './viewMarks.js';
 import { px } from './px.js';
 
@@ -64,22 +67,6 @@ function givesWay(el: HTMLElement): boolean {
   return el.tagName === 'IFRAME' || /auto|scroll/.test(getComputedStyle(el).overflowY);
 }
 
-function edges(style: CSSStyleDeclaration): number {
-  const sides = [
-    style.paddingTop,
-    style.paddingBottom,
-    style.borderTopWidth,
-    style.borderBottomWidth,
-  ];
-  return sides.reduce((sum, side) => sum + px(side), 0);
-}
-
-// The sheet's padding and border, where `height` and `min-height` leave them out: a `border-box`
-// page's lengths include them.
-function outside(style: CSSStyleDeclaration): number {
-  return style.boxSizing === 'border-box' ? 0 : edges(style);
-}
-
 // The height, as `min-height` takes it, with everything that gives way at one line.
 export function sheetNeed(sheet: HTMLElement): number {
   const all = [...sheet.querySelectorAll<HTMLElement>('*')];
@@ -96,17 +83,11 @@ export function sheetNeed(sheet: HTMLElement): number {
   return Math.max(0, Math.ceil(need));
 }
 
-// What an on-screen keyboard leaves, as DockedScreen publishes it; else the window's height.
-function windowHeight(): number {
-  const published = px(document.documentElement.style.getPropertyValue('--sk-visible-height'));
-  return published || (window.visualViewport?.height ?? window.innerHeight);
-}
-
 // What is seen without scrolling: the window, or less where a box around the docked screen cuts off
-// or scrolls (Mini Games' page box). `top` is that box's alone.
+// or scrolls (a game's page box). `top` is that box's alone.
 function seen(screen: Element | null): { top: number; end: number } {
   let top = -Infinity;
-  let end = windowHeight();
+  let end = seenHeight();
   let el = screen?.parentElement ?? null;
   while (el !== null && el !== document.body && el !== document.documentElement) {
     if (/auto|scroll|hidden|clip/.test(getComputedStyle(el).overflowY)) {
@@ -116,8 +97,8 @@ function seen(screen: Element | null): { top: number; end: number } {
     }
     el = el.parentElement;
   }
-  // A screen whose least height a page's own rule took away does not grow to hold the dock (Mini
-  // Games' zero): its own end is then the room.
+  // A screen whose least height a page's own rule took away (a `min-height` of zero against the need
+  // published for it) does not grow to hold the dock: its own end is then the room.
   if (screen instanceof HTMLElement && px(screen.style.getPropertyValue('--sk-dock-need')) > 0) {
     if (px(getComputedStyle(screen).minHeight) === 0)
       end = Math.min(end, screen.getBoundingClientRect().bottom);

@@ -12,5 +12,5 @@
 export const px = (value) => Number.parseFloat(value) || 0;
 // A pixel of rounding is no overflow: a box's content is over it only by more than this (audit
 // 2026-12-26, 08-5; the scroll tab stop, the long words and the content below a box ask the same).
-const ROUNDING_PX = 1;
-export const runsOver = (content, box) => content > box + ROUNDING_PX;
+const RUNS_OVER_PX = 1;
+export const runsOver = (content, box) => content > box + RUNS_OVER_PX;

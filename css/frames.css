@@ -198,6 +198,21 @@
     height: var(--sk-result-box, auto);
   }
 
+  /* In the phone view the docked main column is the page's scroller and a list in it shows every row
+     (css/scroll-box.css, K261): the first part is as high as its content, wrapped or not, its rows as
+     high as the reveal and the placings. Held to a height, or to floors and shares of it, the two
+     boxes, which no longer scroll in their own there, ran over each other (the showcase's `wrapped-*`
+     and `long-*-docked` screens). */
+  html[data-sk-view='phone']
+    .sk-docked-main
+    .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none'])
+    > .sk-result-first {
+    height: auto;
+    min-height: 0;
+    align-self: start;
+    grid-template-rows: auto auto auto;
+  }
+
   /* Where the result scrolls as a page anyway and the reveal would not fit its share
      (src/react/resultFloors.ts, since v0.64.2; a page that goes on under the part since v0.64.4) the
      reveal shows whole, not in a scroll box of its own inside a page that scrolls, with a second

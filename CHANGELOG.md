@@ -9,6 +9,7 @@ applies it.
 
 ### Changed
 
+- `admin restore` asks once, in the admin's one wording (`sk_admin_confirm`, "Type yes to go on:"), and passes `--yes` on to the backup script, which no longer asks a second time in its own words (`[y/N]`); the drill asks nothing (planner's decision on audit 03-5; ops tests added). The question now comes before the backup's own checks.
 - One cut of a string to UTF-16 units (`src/server/cutUnits.ts`, not exported from the entry): `./identity` (a name of 24 and of 128 units) and `./openRounds` (a title and a kind) each had a copy of the rule (audit 08-10). No change of what comes out.
 
 ## [0.67.6] - 2026-12-24

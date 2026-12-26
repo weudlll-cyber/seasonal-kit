@@ -15,17 +15,16 @@
  *                 comes last (v0.27.0). A docked screen whose content scrolls passes axe's
  *                 scrollable-region-focusable (v0.27.0), and the sweep's landmark rules with a
  *                 game's `main` inside (v0.39.0).
- * Depends on:     @playwright/test, @axe-core/playwright
+ * Depends on:     @playwright/test, @axe-core/playwright, ./shipped
  * Source:         new in the kit.
  */
-import { readFileSync } from 'node:fs';
-
 import { AxeBuilder } from '@axe-core/playwright';
 
 import { AXE_LANDMARK_RULES } from '../src/testing/sweepAxe.js';
 import { readView } from '../src/viewMarks.js';
 import { expect, test } from './csp.js';
 import { settled } from './screens.js';
+import { shipped } from './shipped.js';
 
 // At least this much, in CSS px, between the arrow and the words: a third of the small text.
 const MIN_GAP_PX = 4;
@@ -50,9 +49,6 @@ test('the back link keeps a gap between arrow and words', async ({ page }) => {
 
 // The Menu button carries two of the kit's classes; whichever file a game imports last, it
 // shows only in a folded header (Seasonal Cases, v0.27.0).
-const sheet = (name: string): string =>
-  readFileSync(new URL(`../css/${name}`, import.meta.url), 'utf8');
-
 for (const order of [
   ['bar.css', 'header.css'],
   ['header.css', 'bar.css'],
@@ -60,7 +56,7 @@ for (const order of [
   test(`the Menu button shows only when folded, with ${order.join(' before ')}`, async ({
     page,
   }) => {
-    const styles = order.map((name) => `<style>${sheet(name)}</style>`).join('');
+    const styles = order.map((name) => `<style>${shipped(`css/${name}`)}</style>`).join('');
     const button = '<button class="sk-bar-button sk-menu-button">Menu</button>';
     await page.setContent(
       `${styles}<header class="sk-header" data-sk-folded="false">${button}</header>`,
@@ -83,7 +79,9 @@ for (const [width, unset] of [
 ] as const) {
   test(`the game bar's gutter is a token at ${String(width)} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    const styles = ['tokens.css', 'bar.css'].map((n) => `<style>${sheet(n)}</style>`).join('');
+    const styles = ['tokens.css', 'bar.css']
+      .map((n) => `<style>${shipped(`css/${n}`)}</style>`)
+      .join('');
     await page.setContent(`${styles}<div class="sk-game-bar">Round 1</div>`);
     // The bare stylesheets have no component to mark the page: the kit's marks, as set by hand (K167).
     const view = readView(width, 800, 16);

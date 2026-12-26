@@ -7,6 +7,10 @@ applies it.
 
 ## [Unreleased]
 
+### Changed
+
+- One cut of a string to UTF-16 units (`src/server/cutUnits.ts`, not exported from the entry): `./identity` (a name of 24 and of 128 units) and `./openRounds` (a title and a kind) each had a copy of the rule (audit 08-10). No change of what comes out.
+
 ## [0.67.6] - 2026-12-24
 
 Owner decision of 2026-12-24 (K247, K248, K249). No new kit part (K210); games change nothing.

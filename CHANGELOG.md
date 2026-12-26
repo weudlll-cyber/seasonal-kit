@@ -7,6 +7,10 @@ applies it.
 
 ## [Unreleased]
 
+### Changed
+
+- Config (audit of 2026-12-26, theme config; no change for a game): the CI shellcheck step takes every `*.sh` the repository tracks (`git ls-files`) instead of a list kept by hand, which had left out `scripts/gitleaks-staged.sh`; `.prettierignore` keeps only what `.gitignore` does not already hold; a test (`tests/gitleaks-image.test.ts`) makes the gitleaks image of the pre-commit script equal the one in `ci.yml`.
+
 ## [0.67.6] - 2026-12-24
 
 Owner decision of 2026-12-24 (K247, K248, K249). No new kit part (K210); games change nothing.

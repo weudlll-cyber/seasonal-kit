@@ -9,7 +9,9 @@
  *                 another host, and the URL parser drops a tab or newline before it parses, so
  *                 "/\t/evil.example" would become "//evil.example" (audit 2026-11-22, B1
  *                 finding 1). No DOM and no Node API, so ./websiteSignIn.ts, ./chatEmbed.ts and
- *                 ./server/returnPath.ts share it.
+ *                 ./server/returnPath.ts share it, and a game's own redirect and link checks
+ *                 take it from the package root (since this version, website audit 03-1 and
+ *                 14-1).
  * Source:         new in the kit (2026-11-22): `isLocalPath` of ./websiteSignIn.ts and the
  *                 login-path check of ./server/returnPath.ts, merged, with the printable-ASCII
  *                 rule `safeNext` already applied.

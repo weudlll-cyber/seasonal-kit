@@ -11,7 +11,10 @@
  *                 `onAnswer` sees every answer before it is judged: a game reports a lost session
  *                 there, or sends the page to the website's sign-in (`signInAgainAfter`,
  *                 ./websiteSignIn) and returns true, and the call then never settles, as the page
- *                 is leaving. `retry` (since v0.34.0) is asked about a refusing answer; when it
+ *                 is leaving. A call that gets no answer within `timeoutMs` (10 s; the whole
+ *                 exchange, body included; `ApiCall.timeoutMs` for one call) is aborted through an
+ *                 `AbortSignal` and fails as any call without an answer does (status 0,
+ *                 `'NO_ANSWER'`); each sending, a `retry` too, has its own time. `retry` (since v0.34.0) is asked about a refusing answer; when it
  *                 says true, the same method, path and body are sent once more (with the CSRF
  *                 token as it is then), and that second answer stands. `basePathOf` is the folder the page is served from ("/" alone,
  *                 "/games/bingo/" inside the website).
@@ -53,6 +56,8 @@ export interface ApiClientOptions {
   // A refused call: true (after whatever the game does first, e.g. a two-factor step-up) sends
   // the same request once more. Never asked a second time, nor when no answer came.
   readonly retry?: (error: ApiError) => boolean | Promise<boolean>;
+  // Milliseconds a call may take, the answer's body included. Default 10 000.
+  readonly timeoutMs?: number;
   // Tests: the fetch to use.
   readonly fetch?: typeof fetch;
 }
@@ -60,11 +65,23 @@ export interface ApiClientOptions {
 export interface ApiCall {
   readonly method?: string;
   readonly body?: unknown;
+  // This call's time, in place of the client's.
+  readonly timeoutMs?: number;
 }
 
 export type Api = <T>(path: string, call?: ApiCall) => Promise<T>;
 
-function requestOf(call: ReturnType<typeof written>, token: string | null): RequestInit {
+const DEFAULT_TIMEOUT_MS = 10_000;
+
+// A time of its own for every sending: the call's, else the client's, else 10 s.
+const timeLimit = (options: ApiClientOptions, call: ApiCall): AbortSignal =>
+  AbortSignal.timeout(call.timeoutMs ?? options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+
+function requestOf(
+  call: ReturnType<typeof written>,
+  token: string | null,
+  signal: AbortSignal,
+): RequestInit {
   const method = call.method ?? 'GET';
   const headers: Record<string, string> = {};
   if (call.text !== undefined) headers['content-type'] = 'application/json';
@@ -74,6 +91,7 @@ function requestOf(call: ReturnType<typeof written>, token: string | null): Requ
     method,
     headers,
     credentials: 'same-origin',
+    signal,
     ...(call.text === undefined ? {} : { body: call.text }),
   };
 }
@@ -113,13 +131,17 @@ export function createApiClient(options: ApiClientOptions = {}): Api {
   const once = async <T>(path: string, call: ReturnType<typeof written>): Promise<T> => {
     const base = options.basePath ?? basePathOf(document.baseURI);
     const url = `${base}${prefix}${path}`;
+    // The time runs over the answer's body as well.
+    const signal = timeLimit(options, call);
     // Read at call time, so a test or a page that replaces fetch is heard.
     const response = await answerTo(
       options.fetch ?? fetch,
       url,
-      requestOf(call, options.csrf?.() ?? null),
+      requestOf(call, options.csrf?.() ?? null, signal),
     );
     const body = await bodyOf(response);
+    // A body cut off by the time is no body: the call has no answer, like a lost connection.
+    if (signal.aborted) throw new ApiError(0, 'NO_ANSWER');
     const code = textOf(body, 'code');
     // The page is on its way to a sign-in: nothing may happen with this answer.
     if (options.onAnswer?.(response, code) === true) return new Promise<T>(() => undefined);

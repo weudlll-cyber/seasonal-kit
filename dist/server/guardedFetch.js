@@ -16,6 +16,9 @@
  *                   socket the check never saw;
  *                 - the whole exchange, body included, ends within `timeoutMs` (5 s), and an
  *                   answer larger than `maxBytes` (64 KiB) is cut off and refused as it arrives;
+ *                 - a request body is text or bytes (a `Uint8Array`, so a `Buffer` too, since
+ *                   this version; before it a binary body was dropped and the request hung until
+ *                   its timeout); any other kind of body is refused, not dropped;
  *                 - the answer is a `Response` with the status and headers, so `response.ok`
  *                   and `response.json()` work; the caller's `init.signal` also aborts it.
  *                 `localOrigins` (since v0.27.0) names exact origins from the game's server
@@ -25,7 +28,7 @@
  *                 other address is judged as without the option. `allowLocal` (development and
  *                 tests only) allows plain http and private addresses for all. Nothing here logs; a refusal is a `FetchRefused` whose message
  *                 names the rule, never the address or a header.
- * Depends on:     node:http, node:https, node:dns, node:net, ./guardedAddress, ./exactOrigins
+ * Depends on:     node:http, node:https, node:dns, node:net, node:util, ./guardedAddress, ./exactOrigins
  * Source:         seasonal-mini-games apps/server/src/seasons/safeFetch.ts (`readLimited`, the
  *                 https and redirect rules, 5 s and 64 KiB) and
  *                 apps/server/src/integration/safePost.ts (the checked lookup) at 9e3c6f3.
@@ -38,6 +41,7 @@ import { lookup as dnsLookup } from 'node:dns';
 import http from 'node:http';
 import https from 'node:https';
 import { isIP } from 'node:net';
+import { types } from 'node:util';
 import { exactOrigins } from './exactOrigins.js';
 import { isPublicAddress } from './guardedAddress.js';
 export class FetchRefused extends Error {
@@ -87,6 +91,18 @@ function target(address, options, localOrigins) {
     }
     return { url, local };
 }
+// The body to send: text or bytes (a Buffer is bytes, as web-push's encrypted body is), or none.
+// Any other kind would be dropped silently and leave the peer waiting for it, so it is refused.
+function bodyOf(body) {
+    if (body === undefined || body === null)
+        return undefined;
+    if (typeof body === 'string')
+        return body;
+    // types.isUint8Array holds across realms, as in ./recoveryCodes.ts.
+    if (types.isUint8Array(body))
+        return body;
+    throw new FetchRefused('the body must be text or bytes');
+}
 function headersOf(raw) {
     const headers = new Headers();
     for (const [name, value] of Object.entries(raw)) {
@@ -135,6 +151,7 @@ export function guardedFetch(options = {}) {
     const localOrigins = exactOrigins(options.localOrigins ?? [], 'localOrigins');
     return (address, init = {}) => new Promise((resolve, reject) => {
         const { url, local } = target(address, options, localOrigins);
+        const body = bodyOf(init.body);
         const transport = url.protocol === 'https:' ? https : http;
         const req = transport.request(url, {
             method: init.method ?? 'GET',
@@ -166,6 +183,6 @@ export function guardedFetch(options = {}) {
                 resolve(answerOf(res, chunks));
             });
         });
-        req.end(typeof init.body === 'string' ? init.body : undefined);
+        req.end(body);
     });
 }

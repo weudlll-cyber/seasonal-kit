@@ -722,6 +722,11 @@ running Vite keeps serving the old pre-bundled kit.
 - **Failure brake:** `FailureBrake` for the failed tries of a sign-in, in every game (K46); a
   route that can be tried in parallel takes `reserve(key)` and ends the attempt (K92); the rules
   and keys stay in the game.
+- **Local paths:** `isLocalPath(path)` from the package root for every redirect target or link a
+  game builds from text it was handed (a `next` parameter, a return path): true only for printable
+  ASCII with one leading slash, no `//` and no backslash, so `/\t/evil.example` and `//evil.example`
+  are refused. The kit's `safeNext` and the frame and sign-in builders use it already. The website
+  keeps its own copy until it adopts (audit 03-1 and 14-1).
 - **Rate limiter:** `RateLimiter` with the game's own rules, for the routes other than sign-in.
 - **Addresses a game stores or counts** (owner decision of 2026-12-25): `storedAddress(ip)` is what a
   game may store of a visitor's address (an IPv4 address as its /24, `203.0.113.0/24`; an IPv6 address
@@ -771,7 +776,8 @@ running Vite keeps serving the old pre-bundled kit.
 - **Season feed:** `seasonFeedReader` with `guardedFetch({ allowedHosts })` or the game's own (K62).
 - **API calls** (K70): `createApiClient` with `ApiError` as the one error shape, and `useApiGet` for a
   screen's answer; the game keeps its rule for a lost session and its error sentences. A request
-  that needs a second sending (a two-factor step-up) uses its `retry` (K100), no wrapper.
+  that needs a second sending (a two-factor step-up) uses its `retry` (K100), no wrapper. A call ends after
+  10 s without an answer as `NO_ANSWER` (`timeoutMs` on the client or one call: a long upload sets its own).
 - **Countdowns** (K69): `useCountdown` (or `StartCard`'s `opensAt`) with the offset `clockOffset`
   measures; never the page's clock alone.
 - **Season icons** (K83): `SeasonIcon` with `seasons.css`, or the files by their package paths; the
@@ -807,7 +813,8 @@ running Vite keeps serving the old pre-bundled kit.
 - **Health routes:** `/healthz` and `/readyz` (`HEALTH_PATHS`), the readiness answer from `readiness`
   (K64); the game limits the routes per address and owns the probe.
 - **Guarded fetch:** `guardedFetch` and `isPublicAddress` for every call a server makes to an address
-  it was handed (K62).
+  it was handed (K62). A request body is text or bytes (a `Buffer` as web-push
+  sends it); another kind is refused, never dropped.
 
 ## The frameless look (since v0.55.0, K146 to K149)
 

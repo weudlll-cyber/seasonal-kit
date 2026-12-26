@@ -12,7 +12,6 @@ the kit gets only fixes and simplification (K210).
   uses them (the chat frame's link, the dock's arrivals and `DockedScreen` are closed).
 - 14\. Framing a host chat from another https origin (T412): deferred, decided 2026-11-23.
 - 260\. Prototype "simple fit" (branch proto/simple-fit, K250 to K262, not released): the owner judges it by pictures; open until the owner decides to release it or drop it. Games adopt it by setting `--sk-list-ground`, keeping headings outside their lists and marking only real lists `sk-scroll-box`. The sticky own row keeps `--sk-own-gap` (3 px) to the box edge.
-- 261\. apiClient: `createApiClient` has no timeout or `AbortSignal`; a request that never answers leaves the caller's promise pending (latent, never observed, 2026-12-25): taken with the next kit work on `apiClient`.
 - 262\. Mini Games' result room: the own row in "Match standings" scrolls away at the end of the panel (the team result follows the table in one scrolling body): to be solved by the coming kit block "Ranking with own row", not in the game.
 - 263\. Cases' phone start card: at its ceiling the page scrolls past "All shows": to be solved with the screen templates, not in the game.
 - 264\. Seasonal Target, 20x20 board: the main thread is busy 1.2 to 1.9 s after a round ends; the cause is in the game's result drawing (BACKLOG 264), to be looked at in the game.

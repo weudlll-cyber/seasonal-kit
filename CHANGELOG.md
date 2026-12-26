@@ -7,6 +7,7 @@ applies it.
 
 ## [Unreleased]
 
+Small security version from the audits of 2026-12-25 (owner decisions of 2026-12-25). Version number left for the merge.
 Owner decision of 2026-12-25 (K263): the kit becomes a building-block system. Branch `feat/base-blocks`, not released.
 Prototype "simple fit" (merged from `proto/simple-fit`, owner decisions K250 to K262, not released).
 
@@ -15,6 +16,12 @@ Prototype "simple fit" (merged from `proto/simple-fit`, owner decisions K250 to 
 - The base blocks (HANDBOOK "Building blocks"), exported from `@seasonal/kit/react`, styled in `css/blocks.css` (taken in by `components.css`), shown on the showcase's `?screen=blocks`: `useAction` and `ActionButton` (busy, a second click does nothing, the refusal as one sentence), `ConfirmButton` and `useConfirm` (the confirmation in the page), `FieldMessage`, `ActionMessage` and `Banner`, `LoadState` and `useLoad`, `HelpButton`, `HelpPanel`, `checkHelp` and the `help` prop of `AppHeader` and `GameBar`.
 - The docked screen's overlay layer (K264): `DockedScreen` renders its content box and an empty `sk-docked-layer` in one positioned wrapper (`sk-docked-content`), the layer in the box's place by CSS alone; the help panel is portalled into it and fills it, and is `position: fixed` over the window with no docked screen. Nothing is measured. The layer is a general slot for later overlays (HANDBOOK "Help").
 - The probe's `shortBlocks` (`src/testing/probeBlocks.ts`): a block (`data-sk-block`) with less space than its minimum in the HANDBOOK table is a finding of the sweep.
+- **`isLocalPath`** (package root, `@seasonal/kit`): whether a path stays on this site (printable ASCII, one leading slash, no `//`, no backslash, no tab or newline the URL parser would drop). It was the kit's internal check behind every redirect and frame address; games and the website use it for their own redirects (website audit 03-1 and 14-1; the website keeps its own copy until it adopts).
+- **`storedAddress` and `rateLimitKey`** (`@seasonal/kit/server`): what a game may store of a visitor's address (IPv4 as its /24, IPv6 as its /48) and what a rate limit counts by (IPv4 as itself, IPv6 by its /64); an IPv4-mapped IPv6 address is the IPv4 address, a zone id is ignored, text that is no address gives `null` and the caller stores nothing. Replaces the games' own copies (HANDBOOK "Addresses a game stores or counts"). `isPublicAddress` reads the mapped form through the same code.
+
+### Changed (breaking)
+
+- **`recoveryLookups` is removed and `recoveryMatches` knows only the keyed hash** (`@seasonal/kit/server`): the plain SHA-256 legacy hash is gone (K27 ends). `recoveryHash(code, style, key)` is the one lookup value and `recoveryMatches` compares against it alone. A game that adopts changes its statement from `code_hash = ANY($2)` with `recoveryLookups` to `code_hash = $2` with `recoveryHash` (one value instead of a list of two), and recovery codes stored under the legacy hash stop working, as decided: those members sign in with their TOTP code or a new set of recovery codes.
 
 ### Changed
 
@@ -43,6 +50,8 @@ Prototype "simple fit" (merged from `proto/simple-fit`, owner decisions K250 to 
 
 ### Fixed
 
+- **`guardedFetch` sends a binary body** (website audit 24-1): a body that was no string was dropped, so web-push's encrypted `Buffer` never arrived and the request hung until its timeout. A `Uint8Array` (a `Buffer` is one) is sent whole, text still works, and any other kind of body (`URLSearchParams`, `Blob`, a stream) is refused with a `FetchRefused` instead of being dropped.
+- **`createApiClient` has a timeout** (BACKLOG 261): every call carries an `AbortSignal` of 10 000 ms by default, `timeoutMs` on the client (or on one call) overrides it, and a call that gets no answer in time, the body included, fails as `ApiError` with status 0 and code `NO_ANSWER`, like any call without an answer. A game that had its own timer can drop it; a long upload sets a longer `timeoutMs`.
 - Prototype (K261, found in the picture pairs of 2026-12-26, master against prototype): the result's placings box has no `gap` (`css/frames-base.css`); the space between its header and its rows is a margin. The foot shadow is the last item of that grid and takes no room, but the 8 px gap before it stood under the last row: every placings box, and so every result card on a desktop, was 8 px higher than its rows (measured in Chromium at 1280 x 720: box 97 px, master 89, now 89).
 - Prototype (K261, found taking the showcase's pictures): the page's fit is taken off when the screen's box no longer fills the page (`publishFit`, `src/fitPage.ts`). It was kept while the scale stayed the same, so a window that had been taller once (the capture of a whole page is one) left the bars at the scale of the tall window; two pictures of one page differed by the bars' size, with the capture and the refit racing. Now the bars follow the page as it is.
 - Prototype (K261, found by the kit's showcase job): the sweep's look at a result's first part (`resultLines`, `partFacts.page`, `src/testing/sweepResult.ts`) finds nothing where the part stands in the phone's page (the docked main that scrolls, every row shown): the part is as high as its content there, as the phone-page result rule above has it. The rule "ends inside its screen where head, reveal floor and three rows fit" is for a part held to a box's height.

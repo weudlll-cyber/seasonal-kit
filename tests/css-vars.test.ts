@@ -38,7 +38,8 @@ const setByCode = codeDirs.flatMap((dir) =>
 // K159), and the shadow a game puts on its viewer's row, which the pinned copy shows in front of the kit's
 // edge cover (since v0.66.6, K202).
 // The foot shadow's height (`@property` in scroll-box.css, K261) is set by a game to 0 on a box that is no list.
-const setByGames = ['--sk-dock-strip-height', '--sk-list-shadow-height'];
+// The own row's top offset (`--sk-own-top`, scroll-box.css, K261) is set by a game whose table holds a head at the top.
+const setByGames = ['--sk-dock-strip-height', '--sk-list-shadow-height', '--sk-own-top'];
 const defined = new Set([
   ...setByGames,
   ...sheets.flatMap((f) => [...text(f).matchAll(/(--sk-[\w-]+)\s*:/g)].map((m) => m[1])),

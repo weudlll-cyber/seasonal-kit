@@ -15,10 +15,15 @@ import { describe, expect, it } from 'vitest';
 
 import { contrast, parseColour } from '../scripts/contrast.mjs';
 import {
+  FIGURE_BEARDS,
+  FIGURE_BOTTOMS,
   FIGURE_FIELDS,
+  FIGURE_GLASSES,
+  FIGURE_HEADS,
   FIGURE_HEADWEAR,
   FIGURE_ITEMS,
   FIGURE_SKINS,
+  idOf,
   type FigureSpec,
 } from './figureCatalogue.js';
 import { figureCode, parseFigure } from './figureCode.js';
@@ -254,5 +259,28 @@ describe('the cheer pose', () => {
     expect(figureSvg(BASE, { view: 'bust', pose: 'cheer' })).toBe(
       figureSvg(BASE, { view: 'bust' }),
     );
+  });
+});
+
+describe('idOf, the drawing code’s names for parts', () => {
+  it('gives the id of a part by its key, and throws for a key the list has not', () => {
+    expect(idOf(FIGURE_BOTTOMS, 'dungarees')).toBe(4);
+    expect(idOf(FIGURE_HEADWEAR, 'headscarf')).toBe(4);
+    expect(() => idOf(FIGURE_BOTTOMS, 'kilt')).toThrow(RangeError);
+  });
+
+  it('finds every part the drawing names on its own (the modules load only if they exist)', () => {
+    for (const [list, keys] of [
+      [
+        FIGURE_BOTTOMS,
+        ['long-trousers', 'short-trousers', 'short-skirt', 'long-skirt', 'dungarees'],
+      ],
+      [FIGURE_BEARDS, ['stubble', 'moustache', 'goatee', 'full']],
+      [FIGURE_GLASSES, ['none', 'round', 'sunglasses']],
+      [FIGURE_HEADS, ['oval']],
+      [FIGURE_HEADWEAR, ['none', 'headscarf']],
+    ] as const) {
+      for (const key of keys) expect(() => idOf(list, key)).not.toThrow();
+    }
   });
 });

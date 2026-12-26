@@ -24,7 +24,7 @@ import type { Page } from '@playwright/test';
 
 import { SWEEP_SIZES } from '../src/testing/screens.js';
 import { expect, test } from './csp.js';
-import { settled } from './screens.js';
+import { floorPx, settled } from './screens.js';
 
 const SIZES = SWEEP_SIZES.map(({ width, height }) => [width, height] as const);
 const FONTS = [16, 32] as const;
@@ -142,7 +142,7 @@ for (const [width, height] of SIZES) {
             .map((el) => Number.parseFloat(getComputedStyle(el).fontSize)),
         ),
       );
-      expect(smallest).toBeGreaterThanOrEqual((14 * font) / 16 - 0.5);
+      expect(smallest).toBeGreaterThanOrEqual((await floorPx(page)) - 0.5);
     });
 
     test(`the panel and the headline keep their words: ${at}`, async ({ page }) => {
@@ -260,7 +260,7 @@ for (const [width, height] of SIZES) {
         };
       });
       expect([seen.inside, seen.whole]).toEqual([true, true]);
-      expect(seen.size).toBeGreaterThanOrEqual((14 * font) / 16 - 0.5);
+      expect(seen.size).toBeGreaterThanOrEqual((await floorPx(page)) - 0.5);
       // The switch is a switch and flips; its target is the kit's 44 px.
       const toggle = page.getByRole('switch');
       await expect(toggle).toHaveAttribute('aria-checked', 'false');

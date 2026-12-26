@@ -93,15 +93,15 @@ sk_admin_ready() {
 
 # Waits up to 3 minutes for the app's /readyz inside its container.
 sk_admin_wait_ready() {
-  local i tries=${SK_ADMIN_WAIT_TRIES:-90}
+  local i step=2 tries=${SK_ADMIN_WAIT_TRIES:-90}
   for ((i = 1; i <= tries; i++)); do
     if sk_admin_ready "$1"; then
-      info "  the app is ready (after ${i}x2 s)"
+      info "  the app is ready (after $((i * step)) s)"
       return 0
     fi
-    sleep 2
+    sleep "$step"
   done
-  die "the app did not become ready within $((tries * 2)) s ($SK_ADMIN_NAME logs)"
+  die "the app did not become ready within $((tries * step)) s ($SK_ADMIN_NAME logs)"
 }
 
 sk_admin_usage() {

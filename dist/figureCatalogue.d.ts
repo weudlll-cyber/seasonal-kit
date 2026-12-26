@@ -24,6 +24,7 @@ export interface FigureColour extends FigurePart {
 export interface FigureSkin extends FigureColour {
     readonly line: string;
 }
+export declare function idOf(list: readonly FigurePart[], key: string): number;
 export declare const FIGURE_BODIES: readonly FigurePart[];
 export declare const FIGURE_BOTTOMS: readonly FigurePart[];
 export declare const FIGURE_PATTERNS: readonly FigurePart[];

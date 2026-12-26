@@ -143,7 +143,7 @@ function result(o: {
     o.reveal === false
       ? ''
       : '<div class="sk-result-reveal" data-top="120" data-bottom="200"></div>';
-  const first = `<div class="sk-result-first" style="padding:10px 0;row-gap:8px" data-top="0" data-bottom="${String(o.firstBottom)}">
+  const first = `<div class="sk-result-first" style="padding:10px 0;row-gap:8px;--sk-reveal-floor:64px" data-top="0" data-bottom="${String(o.firstBottom)}">
     <div class="sk-result-head" data-top="10" data-bottom="110"></div>${reveal}
     <div class="sk-result-places" data-top="${String(placesTop)}" data-bottom="500">${rows}</div></div>`;
   const variant = o.panel === true ? 'panel' : 'page';
@@ -157,7 +157,7 @@ describe('rowsFloor and partFacts', () => {
   it('measure the third row, and the part’s head, padding, gaps and room', () => {
     result({ firstBottom: 700, floor: 200 });
     expect(rowsFloor({ rows: 'li' })).toBe(200);
-    // 10 + 10 padding, 100 head, 4 rem reveal, 2 gaps of 8.
+    // 10 + 10 padding, 100 head, the reveal floor of 64 px, 2 gaps of 8.
     expect(partFacts()).toEqual({
       others: 20 + 100 + 64 + 16,
       stacked: true,

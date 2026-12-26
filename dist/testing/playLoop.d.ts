@@ -28,6 +28,7 @@ export interface Timing {
     readonly endMs: number;
     readonly maxMs: number;
 }
+export declare const SLICE_BUDGET_MS = 50;
 export declare const TIMING: Timing;
 export interface Clock {
     now(): number;

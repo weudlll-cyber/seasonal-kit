@@ -15,7 +15,7 @@
  * Depends on:     ./px
  * Source:         new in the kit (v0.67.2).
  */
-import { px } from './px.js';
+import { px, runsOver } from './px.js';
 // Replaced elements and controls draw something with no text of their own.
 const DRAWN = new Set([
     'IMG',
@@ -64,7 +64,7 @@ function below(parent, edge) {
         const own = rect.width > 0 || rect.height > 0;
         // An element that ends above the edge is skipped whole, unless what it holds runs out of it (a flex child
         // with `min-height: 0` shorter than its rows).
-        if (own && rect.bottom <= edge && el.scrollHeight <= el.clientHeight + 1)
+        if (own && rect.bottom <= edge && !runsOver(el.scrollHeight, el.clientHeight))
             continue;
         if (!own && getComputedStyle(el).display !== 'contents')
             continue;

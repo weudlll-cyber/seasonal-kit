@@ -30,6 +30,7 @@
  */
 import { useCallback, useEffect, useRef, type RefCallback, type RefObject } from 'react';
 
+import { runsOver } from '../px.js';
 import { clearScrolling, markScrolling } from './scrollingMark.js';
 
 // What follows was ./ancestorStop until v0.67.1.
@@ -60,8 +61,8 @@ const FOCUSABLE = [
 const scrolls = (el: HTMLElement): boolean => {
   const style = getComputedStyle(el);
   return (
-    (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(style.overflowY)) ||
-    (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(style.overflowX))
+    (runsOver(el.scrollHeight, el.clientHeight) && /auto|scroll/.test(style.overflowY)) ||
+    (runsOver(el.scrollWidth, el.clientWidth) && /auto|scroll/.test(style.overflowX))
   );
 };
 

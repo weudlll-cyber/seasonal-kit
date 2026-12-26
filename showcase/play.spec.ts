@@ -31,7 +31,11 @@ test.skip(
 );
 
 // The fake match in the page: the phase on <html>, a part that moves, and a line that is cut late.
-function runMatch(): void {
+function runMatch(times: {
+  readonly move: number;
+  readonly fault: number;
+  readonly end: number;
+}): void {
   const phase = (name: string): void => {
     document.documentElement.dataset['skPhase'] = name;
   };
@@ -46,19 +50,21 @@ function runMatch(): void {
   // It keeps moving to the match's end: a busy machine may look seconds apart.
   setTimeout(() => {
     box('width:40px;height:40px;background:#c60', '').setAttribute('data-sk-motion', '');
-  }, 500);
+  }, times.move);
   setTimeout(() => {
     box('height:10px;overflow:hidden;font-size:20px', 'the last line of the feed').setAttribute(
       'data-testid',
       'feed',
     );
-  }, 1500);
+  }, times.fault);
   setTimeout(() => {
     phase('final');
-  }, 3000);
+  }, times.end);
 }
 
-const FAULT_MS = 1500;
+// When the match moves a part, cuts a line and ends, in ms: the page runs them, the checks derive their bounds.
+const TIMES = { move: 500, fault: 1500, end: 3000 } as const;
+const FAULT_MS = TIMES.fault;
 const PROBE_MS = 1000;
 
 // The folder `SK_PLAY_OUT` names (the played-match workflow's, which keeps it), else one of its own.
@@ -103,7 +109,7 @@ function fakeScript(scrolled: Set<number>): PlayScript {
       },
     })),
     start: async () => {
-      await Promise.all(pages.map((p) => p.evaluate(runMatch)));
+      await Promise.all(pages.map((p) => p.evaluate(runMatch, TIMES)));
     },
     // Read while the probe passes go on: where each page's scrolled box stands goes with the phase.
     phase: async (by) => {
@@ -167,7 +173,7 @@ test('a fake match is followed to its end and every finding and picture reported
     expect(found.at).toBeGreaterThanOrEqual(FAULT_MS - PROBE_MS);
     // Within one probe's gap of its time, and the time a pass and the pictures of four viewers
     // take on a busy machine.
-    expect(found.at).toBeLessThanOrEqual(FAULT_MS + PROBE_MS + 3000);
+    expect(found.at).toBeLessThanOrEqual(FAULT_MS + PROBE_MS + TIMES.end);
   }
   expect(result.findings.filter((f) => f.kind === 'match').map((f) => f.what)).toEqual([]);
   // The probe scrolls nothing: the box stands where the match had it in every look.

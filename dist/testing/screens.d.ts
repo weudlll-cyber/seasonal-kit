@@ -8,6 +8,7 @@ export interface Size {
 }
 export declare const DESKTOP: Size;
 export declare const PHONE: Size;
+export declare const OWNER_WINDOW: Size;
 export declare const SWEEP_SIZES: readonly Size[];
 export declare function settle(page: Page, meant?: readonly IntendedMotion[]): Promise<void>;
 export declare function applyTheme(page: Page, theme: Theme): Promise<void>;

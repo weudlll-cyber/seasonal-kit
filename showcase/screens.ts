@@ -39,6 +39,19 @@ export async function settled(page: Page): Promise<void> {
   });
 }
 
+// The text floor in px as the page resolves it (`--sk-floor-text`, which follows the reader's root
+// font), read through a probe element as the page's own text would be.
+export function floorPx(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const probe = document.createElement('span');
+    probe.style.fontSize = 'var(--sk-floor-text)';
+    document.body.append(probe);
+    const px = Number.parseFloat(getComputedStyle(probe).fontSize);
+    probe.remove();
+    return px;
+  });
+}
+
 // A reading of the page once it holds still. A fitted screen can still change the bars' scale after
 // `settled` (a second fitting follows the first by up to 300 ms), so what is compared with a later
 // reading is read only once it has stopped moving.

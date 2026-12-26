@@ -20,7 +20,7 @@
  *                   three real rows of a kit panel result (`data-sk-variant` panel) that its own
  *                   boxes cut off: a panel keeps its content's height, so it must show them
  *                   wholly before it scrolls, at every size and font; `resultLines` reports them;
- *                 - `resultLines(page, rows, measure)` decides: where head, the reveal's 4 rem
+ *                 - `resultLines(page, rows, measure)` decides: where head, the reveal's floor
  *                   and the three real rows fit the screen (or the docked part above the chat)
  *                   the first part must end inside it; where they do not, the result scrolls and
  *                   that is accepted, there and nowhere else. It is the same everywhere, from
@@ -108,7 +108,7 @@ export function panelCut(args: { readonly rows: string }): number | null {
 }
 
 export interface PartFacts {
-  // Padding, the head and the gaps between the tracks, and the reveal's 4 rem where there is one.
+  // Padding, the head and the gaps between the tracks, and the reveal's floor where there is one.
   readonly others: number;
   readonly stacked: boolean;
   readonly height: number;
@@ -130,9 +130,9 @@ export function partFacts(): PartFacts | null {
   // What the part's own sizes add up to besides the placings' rows.
   const others = (): number => {
     const style = getComputedStyle(first);
-    const root = px(getComputedStyle(document.documentElement).fontSize);
     const gaps = px(style.rowGap) * (reveal === null ? 1 : 2);
-    const floor = reveal === null ? 0 : 4 * root;
+    // The reveal's least height, as the page resolves it (a registered length, so already in px).
+    const floor = reveal === null ? 0 : px(style.getPropertyValue('--sk-reveal-floor'));
     const pad = px(style.paddingTop) + px(style.paddingBottom);
     return pad + head.getBoundingClientRect().height + floor + gaps;
   };

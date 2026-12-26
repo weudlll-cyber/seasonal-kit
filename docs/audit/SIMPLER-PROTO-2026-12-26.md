@@ -4,16 +4,16 @@ Scope: every file in `git diff --diff-filter=MA --name-only origin/master...orig
 read whole as it stands on proto/simple-fit at `10619a2`: 71 files (deleted files are not read; they are gone).
 The ledger is [LEDGER-PROTO-2026-12-26.md](LEDGER-PROTO-2026-12-26.md). Four readers took the files in four groups
 (A fit core and css, B react parts and testing tools, C unit tests, D testing tests, specs and docs); every
-finding below was checked by its reader at the quoted lines, and the ones this document's author re-read are
-marked `✓`. Two reads are partial and said so: CHANGELOG.md lines 1 to 70 (the whole Unreleased section; the
-rest of the file is released history the branch did not change) and docs/BACKLOG.md lines 1 to 130 (the
-rest is closed history, searched for removed names only).
+finding below was checked by its reader at the quoted lines, and every one was re-read again by this document's
+author at `10619a2` in follow-on 3 (see "Final status"). CHANGELOG.md and docs/BACKLOG.md were first read in part
+(lines 1 to 70 and 1 to 130) and then whole in follow-on 3 (see "Read of the two long files").
 
 Themes, in the order asked: 1 security, 2 two mechanisms for one job, 3 copies of code or constants, 4 dead
 code, 5 patch on patch, 6 special cases and game-specific text, 7 magic numbers, 8 tests that cannot fail and
 fixed sleeps, 9 comments, headers and docs that no longer match.
-"Status" is filled when the fix work ends: `fixed`, `planner` (needs the kit planner's word, with one
-sentence), `not reached`, `kept` (looked at, deliberately left, with the reason).
+"Status" is filled when the fix work ends: `fixed`, `withdrawn`, `kept` (looked at, deliberately left, with the
+reason). No finding is open and none waits for the kit planner's word. The tables show each finding as quoted at
+`10619a2`; a `planner` note in them is the state then, and "Final status" is the state now.
 
 ## Numbers
 
@@ -196,34 +196,51 @@ No code-level special case for a game exists in these files; every selector uses
 
 ## Final status of every finding
 
-Every one of the 111 IDs is in exactly one list below: 31 fixed, 1 withdrawn, 9 need the kit planner's word, 21 kept,
-49 not reached (31 + 1 + 9 + 21 + 49 = 111).
+Every one of the 111 IDs is in exactly one list below: 86 fixed, 1 withdrawn, 24 kept (31 + 1 + 9 + 21 + 49 = 111 was
+the count before the follow-on work; nothing is open, and nothing waits for the kit planner's word any more).
+Every finding's cited lines were re-read at `10619a2` in follow-on 3 (the `✓` rows earlier by the author, the rest by
+`git show 10619a2:<path>` at the quoted lines, theme by theme); each one was true when quoted.
 
-**Fixed** (commits "audit fixes, themes 2 to 4" and "audit fixes, comments, headers and tests"): M1, M2, M7, C1, C9,
-C10, C26, D1, D3, D4, D8, D9, D12, S1, S2, S3, S4, S5, S7, N5, T2, T9, T13, H1 (all the places the audit named in
-code and css), H2 (`scrollbars.css`, `scrollingMark.ts`; `sk-compare.md` stays), H5, H11, H12 (`px.ts`,
-`sweepMotion.ts`, `probeBase.ts`; `probeCover.ts` stays), H17 (the stale numbers and statements; the structure of
-the Unreleased list stays), H3 (the misplaced comment; the header's missing rules stay), H9.
+**Fixed, first round** (commits "audit fixes, themes 2 to 4" and "audit fixes, comments, headers and tests"): M1, M2,
+M7, C1, C9, C10, C26, D1, D3, D4, D8, D9, D12, S1, S2, S3, S4, S5, S7, N5, T2, T9, T13, H1, H2 (`scrollbars.css`,
+`scrollingMark.ts`; `sk-compare.md` in the last round), H3, H5, H9, H11, H12 (all four files in the last round), H17.
 
-**Withdrawn** (a reader's finding that was wrong when tried): D10. The `<i class="it">` in `wholeCount.test.ts` is
+**Fixed on the planner's decisions** (piece 4, `14a9662`, and piece 6, `d696561`): M4 (K262: the placings' floor and
+`leastRows` read the same rows, three of the others and the held own row), M10 (one `CallViewFrame`; a test pins
+`sandbox` and `allow`), C8 (`FLOORS.row` is the one source, `sheetLeast`'s `FLOOR` is gone), D6 (`data-sk-least-rows`
+is no longer written), S6 (the showcase's `role-header` fixture names no game), N4 (`TOLERANCE_PX` where the 0.5 px
+meant the same), N7 (the sweep reads `--sk-reveal-floor` from the page).
+
+**Fixed, last round** (piece 3 and 5, this commit): M3 (`styleOver`, piece 4), M6 (the handler alone posts the
+visibility), M8 (one `SCREENS` table), C2 (`PAGE_FIT_EVENT`, `ROOT_FONT_EVENT` in `refit.ts`), C3 (the repeated
+`scrollbars.css` import is gone; the other `scroll-box.css` imports stay, see Kept), C6 (no `3px` fallback), C11 and
+C12 (`VISIBLE_HEIGHT`, `DOCK_NEED`, `DOCKED_MAIN` in `dockRoom.ts`), C16 (`TARGET_PX`), C17 (`afterEach`), C20
+(`place`), C21 (`content()` takes no second place for `fixed`; `model.fixed` is set where a test needs it), C22, C23
+(`RULE` is read from `css/fit.css` and a test asserts it), D11 (renamed `sweepFloorsCount.test.ts`), S8, N3, N6, N8,
+N9, T1, T3 (`it.each` per reason), T4 (`observed()`), T5, T6, T7, T8, T10, T11, T12 (`expect.poll`), T14, T16, T17,
+H4, H6, H7, H8, H10, H13, H14, H15, H16, H18 (BACKLOG item 260 added, notes on 142, 168, 171, 173, OPEN lines
+262 to 265), H19 (marks on K226, K227, K230, K234, K235, K247, K249; K252 corrected), H20, H21 (`--mutate` names live
+files), H22, H23.
+
+**Withdrawn** (a reader's finding that was wrong when tried): D10. The `<i class="it">` in the floors count test is
 needed by three of its four tests; taking it out made them fail, so it was put back.
 
-**Needs the kit planner's word:**
-M4 (merging the placings' floor with `leastOf` changes which rows count: the held own row), M5 (folding the result
-part's height rules could change docked, wrapped and long pictures), M10 (one call frame component touches the
-iframe's `sandbox` and `allow`), C8 (dropping the `FLOOR` fallback in `sheetLeast` changes a game that does not load
-`fit.css`), D6 (`data-sk-least-rows` is a DOM attribute of the exported `ScrollBox`), S6 (a `cases-header` screen in
-the kit's showcase is a game-named fixture), N4 (the 0.5 px allowance in `sheetLeast` could use `TOLERANCE_PX` only
-after a test run that may change a picture), N7 (reading `--sk-reveal-floor` in the sweep would follow a game's
-override), P3 (`useResultBox` is at 58 of 60 lines; no verified simpler form).
+**Kept** (looked at, left, with the reason): M5 and P2 (the phone rule and the whole-reveal rule differ in rows and
+specificity; the planner allowed folding only where the pictures of every screen with a result frame stay identical,
+and a fold of two rules that differ in rows could not be shown to keep them, so it was not made), P3 (`useResultBox`'s `watch`: no verified simpler form; the planner said
+it stays), M9 (three ref mergers: a helper would be new code for three call sites), C4 (plain CSS has no custom
+selector, a test pins the literal), C5 (`--sk-fit-ceiling` is guarded by `tests/fit-floors.test.ts`), C7 (`markFit`
+starts clean as an invariant of a function a test calls directly), C13, C14, C15 (in-page code cannot import), C18,
+C19, C24, C25 (no shared place for test fakes, and not in the build or coverage), C27 (the spec's model of the CSS),
+D2, D5, D7 (a unit test uses the export), N1, N2, N10, T15, S9, P1 (reordering nine commits' own-row rules would be a
+rewrite of a block the pictures were checked on). Two repeats inside fixed findings are kept on purpose: the three
+`screen()` builders of C21 differ in what they build, and the `scroll-box.css` imports in `frames.css`, `dock.css`
+and `fit.css` let each sheet load alone (`tests/fit-guarantee-css.test.ts` guards it).
 
-**Kept** (looked at, left, with the reason): M9 (three ref mergers: a helper would be new code for three call
-sites), C4 (plain CSS has no custom selector, a test pins the literal), C5 (`--sk-fit-ceiling` is guarded by
-`tests/fit-floors.test.ts`), C7 (`markFit` starts clean as an invariant of a function a test calls directly),
-C13, C14, C15 (in-page code cannot import), C18, C19, C24, C25 (no shared place for test fakes, and not in the
-build or coverage), C27 (the spec's model of the CSS), D2, D5, D7 (a unit test uses the export), N1, N2, N10,
-T15, S9, P1 (reordering nine commits' own-row rules would be a rewrite of a block the pictures were checked on).
+## Read of the two long files
 
-**Not reached** (listed by theme): theme 2: M3, M6, M8; theme 3: C2, C3, C6, C11, C12, C16, C17, C20, C21, C22,
-C23; theme 4: D11; theme 6: S8; theme 7: N3, N6, N8, N9; theme 8: T1, T3, T4, T5, T6, T7, T8, T10, T11, T12, T14,
-T16, T17; theme 9: H4, H6, H7, H8, H10, H13, H14, H15, H16, H18, H19, H20, H21, H22, H23; theme 5: P2 (is M5).
+CHANGELOG.md was read whole in follow-on 3 (4,760 lines). Besides the Unreleased section, which was regrouped under
+Changed, Fixed, Kept and why, and Removed (H17), it found one fault: the link list at its foot stopped at v0.66.2,
+named no 0.67.x release and none of 0.64.2, 0.52.1 to 0.50.0 and 0.49.x; it is rebuilt from the headings (117
+versions, each compared with the one before). docs/BACKLOG.md was read whole: it added item 260 and the notes named
+under H18. docs/OPEN.md was read whole too.

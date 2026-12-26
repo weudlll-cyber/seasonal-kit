@@ -86,7 +86,25 @@ ledger has 71 rows numbered 1 to 71, one per listed file, none twice. The four r
 Files without a finding: showcase/testing.spec.ts, src/dockRoom.ts, src/refit.ts, src/testing/compareImages.test.ts,
 src/testing/probeSteps.test.ts, src/testing/sweepLines.ts (6; `dockRoom.ts` and `refit.ts` are the sources of
 findings that sit in other files).
-Partly read: rows 1 and 6 (the lines the branch did not change are released history).
+Partly read at the audit: rows 1 and 6 (the lines the branch did not change are released history). Both were read
+whole afterwards, in follow-on 3: CHANGELOG.md (4,760 lines) and docs/BACKLOG.md (560 lines), with what they added
+named in SIMPLER's "Read of the two long files".
 Findings outside the list, found on the way and recorded in SIMPLER: `src/px.ts:7`, `css/dock.css:24,34`,
 `src/react/scrollingMark.ts:12`, `src/testing/probeBase.ts:56`, `src/testing/probeCover.ts:12`,
 `src/react/CallFrame.tsx`, `src/testing/playProbe.ts:63`, `.github/workflows/mutation.yml:50`.
+
+## Files the diff has gained since the audit
+
+The same command now lists more files than the 71 rows (`node` over the ledger's rows and the command's output: 71
+rows, none gone, the rest new to the list). They entered the diff in follow-on 3 and are not audit reads; each is
+named for the finding or piece that changed it. The two audit documents are themselves in the diff.
+
+- Piece 4 and piece 6: `src/react/CallViewFrame.tsx`, `src/react/callViewFrame.test.tsx`, `src/react/CallFrame.tsx`
+  (M10), `src/styleOver.ts`, `src/styleOver.test.ts` (M3), `src/react/usePlacingsFloorOwn.test.tsx`,
+  `src/react/resultFloors.ts` (K262), `css/frames-base.css`, `css/dock.css` (the places gap, H1), `tests/result-shape-css.test.ts`,
+  `showcase/BoxedResults.tsx`, `showcase/Fixtures.tsx`, `showcase/Headers.tsx` (S6), `showcase/cases.spec.ts`,
+  `showcase/looks.spec.ts`, `showcase/ownRoom.spec.ts`, `showcase/showcase.spec.ts` (piece 1 and 6 pictures).
+- Findings outside the audited list, closed in follow-on 3: `src/px.ts` (D12), `src/react/scrollingMark.ts` (H2),
+  `src/testing/probeBase.ts` (H12), `src/testing/playProbe.ts` (C16), `.github/workflows/mutation.yml` (H21).
+- Piece 5 edits to files that had no finding row: `css/dock-bar.css` (S8/H15 comment), `src/react/useHeaderFold.ts`
+  (C2), `src/testing/compareCapture.ts` (C2), `src/testing/sweep.ts` (C2).

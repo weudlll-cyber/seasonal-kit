@@ -7,10 +7,12 @@
  *                 1, and with every list whole (`reading` "whole") above 1: a screen shrinks until the least rows
  *                 fit (the rest of a list scrolls in its box) and grows only while everything is shown (the growth
  *                 cap). The scale is the largest on a grid of a hundredth, between the floor and the ceiling, at
- *                 which that content fits the box. One reading at 1 gives the first guess (the parts shrink or
- *                 grow about in proportion to the scale); the answer is then found by halving between a scale that
- *                 fits and one that does not, so it depends on the screen and the box only, never on the way it
- *                 was reached. Where the content is still over at the floor, the screen scrolls as a whole
+ *                 which that content fits the box. It is found by one search: a reading at the scale the screen was
+ *                 settled at (1 at first), then readings aimed at where the content would use exactly its room
+ *                 (the parts shrink or grow about in proportion to the scale), kept inside the range still open
+ *                 between a scale that fits and one that does not, and the middle of that range where an aim did
+ *                 not halve it. The answer depends on the screen and the box only, never on the way it was reached.
+ *                 Where the content is still over at the floor, the screen scrolls as a whole
  *                 (`data-sk-fit="scroll"`) and its lists show every row. Marks the root `data-sk-fit` and `data-sk-fit-floor`, sets
  *                 `data-sk-fit-scale` (before the first reading: the fitted text sizes follow it) and publishes
  *                 its scale for the bars beside it (./fitPage).
@@ -23,8 +25,6 @@ import { growGrid } from './fitGrow.js';
 import { clearFit, markFit, markFloor, reading } from './fitScroll.js';
 // Scales are kept to a hundredth: a few pixels at most.
 const GRID = 0.01;
-// How many halvings the search takes: a range of 0.5 is under 0.004 wide after seven.
-const HALVINGS = 7;
 const rounded = (scale) => Math.round(scale / GRID) * GRID;
 // Whether the content fits: within the room, with the rounding of its axis (./fitMeasure `limitOf`).
 const fitsIn = (f) => f.used <= limitOf(f);
@@ -37,26 +37,6 @@ function setScale(root, box, scale) {
     // The four text sizes follow `--fit` only on a root with its mark (../css/fit.css): the first reading has it too.
     root.dataset['skFitScale'] = String(scale);
 }
-// The nearest scale to `used` of `room` at `current`: parts take about in proportion to the scale.
-export function nextScale(current, used, room, floor) {
-    if (used <= 0 || room <= 0 || used <= room)
-        return current;
-    return Math.max(floor, rounded(Math.min(1, (current * room) / used)));
-}
-// The largest scale between `fit` (taken as fitting) and `over` (taken as not) at which the screen fits, by halving.
-function largestFitting(probe, fit, over) {
-    let [low, high] = [fit, over];
-    for (let i = 0; i < HALVINGS && high - low > GRID * 1.5; i += 1) {
-        const middle = rounded((low + high) / 2);
-        if (middle <= low || middle >= high)
-            break;
-        if (fitsIn(probe(middle)))
-            low = middle;
-        else
-            high = middle;
-    }
-    return low;
-}
 // Where the content would use exactly its room: the line through the last two readings where there are two (the
 // parts take a fixed share and a share in proportion to the scale), else in proportion to the scale.
 function aim(last, before) {
@@ -66,10 +46,13 @@ function aim(last, before) {
     }
     return last.used > 0 ? (last.scale * last.limit) / last.used : last.scale;
 }
-// How many readings the aim gets before the search halves what is left. Each reading is a layout of the whole screen.
-const AIMS = 6;
+// The most readings one search takes. Each reading is a layout of the whole screen; the aim usually needs three to six,
+// and the midpoint rule below halves the open range at least every second reading, so a range of 0.5 ends in under 15.
+const MAX_READINGS = 16;
 const within = (value, low, high) => Math.min(Math.max(value, low), high);
-// Takes a reading in and says where to read next: the aim, kept inside what is still open between the two ends.
+// Takes a reading in and says where to read next: the aim, kept inside what is still open between the two ends. Where
+// both ends are known and the reading did not halve the open range, the middle of it instead, so the search ends as
+// halving would, whatever the screen does between two scales.
 function advance(known, point, fits, span) {
     const first = known.last === null;
     if (fits)
@@ -81,16 +64,19 @@ function advance(known, point, fits, span) {
     // above is read next, and where that is over the answer is known after two readings, not three or four.
     if (first && fits)
         return rounded(point.scale + GRID);
-    return within(rounded(aim(point, known.before)), known.low === null ? span[0] : known.low + GRID, known.high === null ? span[1] : known.high - GRID);
+    const [low, high] = [known.low ?? span[0] - GRID, known.high ?? span[1] + GRID];
+    const stalled = known.low !== null && known.high !== null && high - low > known.width / 2;
+    known.width = high - low;
+    return within(rounded(stalled ? (low + high) / 2 : aim(point, known.before)), low + GRID, high - GRID);
 }
 // The scale of a fitting: the largest at which the screen fits, up to the ceiling and down to the floor. It starts at
 // `start` (the last fitting's scale: a screen that has not changed is settled by two readings, that one and the next
 // step up) and aims at the scale that uses exactly the room, from the two readings it has, so a screen of 400 tiles
 // is not laid out ten times. The answer is the one halving would give: the largest scale on the grid that fits.
 function search(probe, floor, ceiling, start) {
-    const known = { low: null, high: null, last: null, before: null };
+    const known = { low: null, high: null, last: null, before: null, width: Infinity };
     let scale = within(rounded(start), floor, ceiling);
-    for (let i = 0; i < AIMS; i += 1) {
+    for (let i = 0; i < MAX_READINGS; i += 1) {
         const found = probe(scale);
         const fits = fitsIn(found);
         if (!fits && scale <= floor)
@@ -104,8 +90,7 @@ function search(probe, floor, ceiling, start) {
         if (known.low !== null && known.high !== null && known.high - known.low < GRID * 1.5)
             return known.low;
     }
-    // A scale that never failed has the ceiling itself still open: one step above it stands for "not fitting".
-    return largestFitting(probe, known.low ?? floor, known.high ?? ceiling + GRID);
+    return known.low ?? floor;
 }
 // The scale each root was fitted to last: where its next fitting starts.
 const settled = new WeakMap();

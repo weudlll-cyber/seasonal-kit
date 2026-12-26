@@ -21,7 +21,7 @@
  *                 44 px from seasonal-bingo-royale apps/web/src/minTextSize.test.ts at a43209a.
  * Spec:           Mini Games DECISIONS O111; Bingo docs/concepts/fit-audit.md; kit DECISIONS K14
  */
-export { nextScale, settle } from './fitSettle.js';
+export { settle } from './fitSettle.js';
 export declare const FLOORS: {
     scale: number;
     ceiling: number;

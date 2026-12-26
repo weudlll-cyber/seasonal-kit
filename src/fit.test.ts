@@ -14,7 +14,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const settled = vi.fn((): number => 1);
-vi.mock('./fitSettle.js', () => ({ settle: settled, nextScale: () => 1 }));
+vi.mock('./fitSettle.js', () => ({ settle: settled }));
 
 const { boxOf, FLOORS, watchFit } = await import('./fit.js');
 const { DRAW_EVENT, REFIT_EVENT } = await import('./refit.js');

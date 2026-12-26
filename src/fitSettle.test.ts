@@ -6,7 +6,7 @@
  * Responsibility: `settle` finds the largest scale in [floor, ceiling] at which a modelled content fits, the same
  *                 answer however it is reached; counts the lists at their least rows up to 1 and whole above 1; marks
  *                 `fit` where the lists can scroll inside, `scroll` where even the least rows are over; leaves a
- *                 screen with floor and ceiling 1 alone. `nextScale` is the proportional guess. The measurement is a
+ *                 screen with floor and ceiling 1 alone. The measurement is a
  *                 model (jsdom lays nothing out): used = fixed + parts * scale, a list as high as its rows or its least.
  * Depends on:     vitest, jsdom
  * Source:         new in the kit.
@@ -29,7 +29,7 @@ vi.mock('./fitMeasure.js', async (original) => ({
   },
 }));
 
-const { nextScale, settle } = await import('./fitSettle.js');
+const { settle } = await import('./fitSettle.js');
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -45,19 +45,6 @@ function screen(): { root: HTMLElement; box: HTMLElement } {
 
 const content = (parts: number, whole = 0, least = 0, room = 100): void =>
   void Object.assign(model, { fixed: 0, parts, whole, least, room });
-
-describe('nextScale', () => {
-  it('keeps the scale where the content fits or nothing was read', () => {
-    expect(nextScale(1, 80, 100, 0.6)).toBe(1);
-    expect(nextScale(1, 0, 100, 0.6)).toBe(1);
-    expect(nextScale(1, 120, 0, 0.6)).toBe(1);
-  });
-
-  it('takes the share of the room the content used, never under the floor', () => {
-    expect(nextScale(1, 125, 100, 0.6)).toBe(0.8);
-    expect(nextScale(1, 400, 100, 0.6)).toBe(0.6);
-  });
-});
 
 describe('settle', () => {
   it('stays at 1 where the content fits and the ceiling is 1', () => {
@@ -159,13 +146,15 @@ describe('settle, how many readings', () => {
 });
 
 describe('settle, a content that jumps', () => {
-  it('halves what is left to the last scale before the jump, where the aim cannot find it', () => {
+  it('ends at the last scale before the jump in a few readings, where the aim cannot find it', () => {
     const { root, box } = screen();
     content(50);
     model.cliff = 0.73;
+    model.reads = 0;
     const scale = settle(root, box, 0.2, 1);
     model.cliff = Infinity;
     expect(scale).toBeLessThanOrEqual(0.73);
+    expect(model.reads).toBeLessThanOrEqual(16);
     expect(scale).toBeGreaterThan(0.7);
   });
 });

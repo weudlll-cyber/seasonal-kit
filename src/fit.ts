@@ -29,7 +29,7 @@ import { settle } from './fitSettle.js';
 import { DRAW_EVENT, REFIT_EVENT, refitted } from './refit.js';
 import { watchView } from './viewMarks.js';
 
-export { nextScale, settle } from './fitSettle.js';
+export { settle } from './fitSettle.js';
 
 // The one set for every game (K14): the smallest scale 0.6, the ceiling 1.5 (K158), and the least CSS px at a 16 px
 // root font of each kind of size: 14 px text, 24 px display values, 22 px rows, 44 px touch targets on a phone

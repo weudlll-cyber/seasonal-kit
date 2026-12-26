@@ -9,6 +9,7 @@ applies it.
 
 ### Fixed
 
+- The two cosign checksums in `ops/lib/image.sh` are those of cosign 3.1.7 (the version bump had changed the version only, so the installer refused its download; found in the security pass for v0.67.0 to v0.67.6).
 - `testersOnlyWatcher.current()` made a call that came while the first read of the feed was still on its way wait for that read; it used to answer `false` (everyone admitted) from the empty state (audit 09-1).
 - The backup restore refuses a link or a folder under a name it knows (`db.dump`, `secret-*`, `vol-*.tar`), not only an unknown name (audit 03-1).
 - The preview's "Coming soon" switch (testing stand-in) answers 403 unless the request's Host is this machine's own name, so a name that resolves to 127.0.0.1 no longer passes with a matching Origin (audit 11-7).

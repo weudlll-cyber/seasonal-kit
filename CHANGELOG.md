@@ -7,6 +7,10 @@ applies it.
 
 ## [Unreleased]
 
+### Changed
+
+- Game names out of kit code (audit of 2026-12-26, theme special; comments only, no behaviour): `useScrollTabStop`, `steps` and `play` describe the rule and not the game that first met it; `showcase/cases.spec.ts` no longer carries a copy of Cases' own CSS rule and the test that showed it redundant (the kit's own brand rule is proved by the fold and Menu tests beside it).
+
 ## [0.67.6] - 2026-12-24
 
 Owner decision of 2026-12-24 (K247, K248, K249). No new kit part (K210); games change nothing.

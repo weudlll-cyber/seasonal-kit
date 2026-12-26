@@ -8,10 +8,14 @@ applies it.
 ## [Unreleased]
 
 Small security version from the audits of 2026-12-25 (owner decisions of 2026-12-25). Version number left for the merge.
-Prototype "simple fit" (branch `proto/simple-fit`, owner decisions K250 to K262, not released).
+Owner decision of 2026-12-25 (K263): the kit becomes a building-block system. Branch `feat/base-blocks`, not released.
+Prototype "simple fit" (merged from `proto/simple-fit`, owner decisions K250 to K262, not released).
 
 ### Added
 
+- The base blocks (HANDBOOK "Building blocks"), exported from `@seasonal/kit/react`, styled in `css/blocks.css` (taken in by `components.css`), shown on the showcase's `?screen=blocks`: `useAction` and `ActionButton` (busy, a second click does nothing, the refusal as one sentence), `ConfirmButton` and `useConfirm` (the confirmation in the page), `FieldMessage`, `ActionMessage` and `Banner`, `LoadState` and `useLoad`, `HelpButton`, `HelpPanel`, `checkHelp` and the `help` prop of `AppHeader` and `GameBar`.
+- The docked screen's overlay layer (K264): `DockedScreen` renders its content box and an empty `sk-docked-layer` in one positioned wrapper (`sk-docked-content`), the layer in the box's place by CSS alone; the help panel is portalled into it and fills it, and is `position: fixed` over the window with no docked screen. Nothing is measured. The layer is a general slot for later overlays (HANDBOOK "Help").
+- The probe's `shortBlocks` (`src/testing/probeBlocks.ts`): a block (`data-sk-block`) with less space than its minimum in the HANDBOOK table is a finding of the sweep.
 - **`isLocalPath`** (package root, `@seasonal/kit`): whether a path stays on this site (printable ASCII, one leading slash, no `//`, no backslash, no tab or newline the URL parser would drop). It was the kit's internal check behind every redirect and frame address; games and the website use it for their own redirects (website audit 03-1 and 14-1; the website keeps its own copy until it adopts).
 - **`storedAddress` and `rateLimitKey`** (`@seasonal/kit/server`): what a game may store of a visitor's address (IPv4 as its /24, IPv6 as its /48) and what a rate limit counts by (IPv4 as itself, IPv6 by its /64); an IPv4-mapped IPv6 address is the IPv4 address, a zone id is ignored, text that is no address gives `null` and the caller stores nothing. Replaces the games' own copies (HANDBOOK "Addresses a game stores or counts"). `isPublicAddress` reads the mapped form through the same code.
 

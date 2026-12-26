@@ -14,6 +14,7 @@ import { expect, it } from 'vitest';
 
 import { checksOf } from './probe.js';
 import { BASE } from './probeBase.js';
+import { BLOCKS } from './probeBlocks.js';
 import { CLIPPED } from './probeClipped.js';
 import { COVER } from './probeCover.js';
 import { FIXED } from './probeFixed.js';
@@ -32,6 +33,7 @@ it('answers in steps in every check that walks elements', () => {
     ...FIXED,
     ...CLIPPED,
     ...COVER,
+    ...BLOCKS,
   };
   const atOnce = Object.entries(checksOf(44, BASE, rules, {}))
     .filter(([, check]) => typeof (check() as { next?: unknown }).next !== 'function')

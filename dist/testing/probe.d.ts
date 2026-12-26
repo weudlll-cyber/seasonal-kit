@@ -36,6 +36,8 @@
  *                 - `coveredParts`, `emptyPanels`, `twinRows` (since v0.64.0): an opaque part lying over
  *                   text or a control, a panel with a heading and controls but nothing in it, a list row
  *                   shown twice (./probeCover);
+ *                 - `shortBlocks` (K263): a base block (`data-sk-block`) with less space than its minimum in
+ *                   the HANDBOOK table, or one that does not fill what it must (./probeBlocks);
  *                 - `moving` (since v0.60.3): set by `probe` itself, which waits up to 2 s for every
  *                   animation and transition that ends before it measures (a list gliding to new places
  *                   is not overlapping), and says so here where something still ran;
@@ -47,7 +49,7 @@
  *                 with " (not visible)" (since v0.39.0).
  *                 The in-page functions (./probeBase, ./probeRules, ./probeTargets, ./probeText
  *                 and those below) are put into the page as source text and call each other by name.
- * Depends on:     ./decision, ./probeBase, ./probeClipped, ./probeCover, ./probeFixed, ./probeRules,
+ * Depends on:     ./decision, ./probeBase, ./probeBlocks, ./probeClipped, ./probeCover, ./probeFixed, ./probeRules,
  *                 ./probeTargets, ./probeText, ./sweepMotion;
  *                 @playwright/test (types)
  * Source:         seasonal-bingo-royale e2e/acceptance/fitProbe.ts at 8d20904 (`clipsOf`,
@@ -58,6 +60,7 @@
 import type { Page } from '@playwright/test';
 import { type Base, type Steps } from './probeBase.js';
 import { type Clipped } from './probeClipped.js';
+import { type Blocks } from './probeBlocks.js';
 import { type Cover } from './probeCover.js';
 import { type Fixed } from './probeFixed.js';
 import { type Meant, type Rules } from './probeRules.js';
@@ -77,6 +80,7 @@ export interface Probe {
     readonly coveredParts: readonly string[];
     readonly emptyPanels: readonly string[];
     readonly twinRows: readonly string[];
+    readonly shortBlocks: readonly string[];
     readonly moving: readonly string[];
     readonly textSizes: readonly string[];
 }
@@ -84,7 +88,7 @@ export type Found = Omit<Probe, 'moving'>;
 export type Checks = {
     readonly [Name in keyof Found]: () => Found[Name] | Steps<Found[Name]>;
 };
-type InPage = Rules & Targets & Text & Fixed & Clipped & Cover;
+type InPage = Rules & Targets & Text & Fixed & Clipped & Cover & Blocks;
 export interface IntendedOverlap extends Meant {
     readonly decision: string;
 }

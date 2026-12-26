@@ -10,8 +10,8 @@
  *                 `card`, `round`, `panel`), ./SharedScreen (`shared`, `standalone=1`), ./FigureScreen
  *                 (`figures`, the player figure, K153), ./DrawScreen (`draw`, K197) and the plain
  *                 ones of ./ScrollScreen (`scroll-box`), ./PlainScreen (`plain`), ./NamesScreen
- *                 (`names`), ./ContentBoxScreen (`content-box`), ./PaddedScreen (`scroll-box-padded`)
- *                 and ./PageFit (`page-fit`).
+ *                 (`names`), ./ContentBoxScreen (`content-box`), ./PaddedScreen (`scroll-box-padded`),
+ *                 ./PageFit (`page-fit`) and ./BlocksScreen (`blocks`, the base blocks, K263).
  * Source:         new in the kit.
  */
 import '../css/tokens.css';
@@ -36,6 +36,7 @@ import type { ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { applyTheme, resolveTheme, storeTheme } from '../src/theme.js';
+import { BlocksScreen } from './BlocksScreen.js';
 import { FigureScreen } from './FigureScreen.js';
 import { FullHeader, LowStrip, Places, RoleHeader } from './Fixtures.js';
 import { DrawScreen } from './DrawScreen.js';
@@ -63,6 +64,7 @@ const SCREENS: Readonly<Record<string, () => ReactElement>> = {
   'scroll-box-padded': PaddedScreen,
   'page-fit': PageFit,
   draw: DrawScreen,
+  blocks: BlocksScreen,
   'full-header': FullHeader,
   strip: LowStrip,
   places: () => <Places dense={params.get('dense') === '1'} />,

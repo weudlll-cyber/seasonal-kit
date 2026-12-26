@@ -189,7 +189,13 @@ sk_admin_restore() {
   done
   [[ -f $file ]] ||
     die "usage: $SK_ADMIN_NAME restore [--drill] <file> [--identity <age key file>] [--force-env]"
-  [[ $verb != restore || $SK_ADMIN_YES != 1 ]] || pass+=(--yes)
+  # The restore verb is asked here, once, in the admin's one wording (sk_admin_confirm), and the
+  # backup script is told --yes so it does not ask a second time in its own words; a drill asks
+  # nothing (it touches no live data).
+  if [[ $verb == restore ]]; then
+    sk_admin_confirm "Restore $(basename "$file") over the live $env data? Everything since that backup is lost."
+    pass+=(--yes)
+  fi
   sk_admin_script "$env" "$verb" "$file" "${pass[@]}"
 }
 

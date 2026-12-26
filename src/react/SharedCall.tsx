@@ -20,7 +20,8 @@
  *                 message (./useViewTheme, since v0.47.0) and the address stays, so a listener
  *                 keeps the sound. ./ChatDock keeps the slot at one place in its tree, so a change
  *                 between the desktop and the phone layout does not remount it either.
- * Depends on:     react, ../callView, ./CallBox, ./useViewTheme
+ * Depends on:     react, ../callView, ./CallViewFrame (the frame), ./CallBox (the slot's box and its form,
+ *                 which both slots have), ./useViewTheme
  * Source:         new in the kit (K77), built on ./CallSlotBox and ./CallFrame.
  * Spec:           Seasonal Entertainment docs/GAME-INTEGRATION.md §9 "The shared call" and
  *                 client/src/embed/EmbedSharedCallPage.jsx at f8f2cdf (merged 2026-11-27);
@@ -30,7 +31,8 @@ import { useEffect, useRef, useState, type ReactElement } from 'react';
 
 import { connectSharedCall, sharedCallEmbedUrl, type ToCall } from '../callView.js';
 import type { FrameLink } from '../frameMessages.js';
-import { CallBox, CallIframe, useSlotForm } from './CallBox.js';
+import { CallBox, useSlotForm } from './CallBox.js';
+import { CallViewFrame } from './CallViewFrame.js';
 import { useViewTheme } from './useViewTheme.js';
 
 export interface SharedCallSlotProps {
@@ -59,7 +61,11 @@ function useSharedView(onCollapsed: (collapsed: boolean) => void, callPath: stri
       frame: element,
       onMessage: (message) => {
         if (message.type === 'resize') onCollapsed(message.mode === 'collapsed');
-        if (message.type === 'ended') setLive(null);
+        // The view is told it is in sight only here, where the live call changes (`ready`, `ended`).
+        if (message.type === 'ended') {
+          setLive(null);
+          open.post({ type: 'visible', visible: false });
+        }
         if (message.type !== 'ready') return;
         setLive(message.status === 'live' ? message.call : null);
         open.post({ type: 'visible', visible: message.status === 'live' });
@@ -71,9 +77,6 @@ function useSharedView(onCollapsed: (collapsed: boolean) => void, callPath: stri
       link.current = null;
     };
   }, [onCollapsed, src]);
-  useEffect(() => {
-    link.current?.post({ type: 'visible', visible: live !== null });
-  }, [live]);
   return { frame, live, src };
 }
 
@@ -92,7 +95,7 @@ export function SharedCallSlot(p: SharedCallSlotProps): ReactElement {
       windowHeight={windowHeight}
       testId="shared-call-slot"
     >
-      <CallIframe frame={frame} src={src} testId="shared-call-frame" />
+      <CallViewFrame frame={frame} src={src} testId="shared-call-frame" />
     </CallBox>
   );
 }
@@ -102,7 +105,7 @@ export interface BackToCallProps {
   readonly callId: number | null;
   readonly className?: string;
   // The link's words; "Back to the call" by default. A game that sends a member who is not yet in the
-  // call (Bingo: "Join the call", owner choice 2026-12-08) names its own.
+  // call ("Join the call", owner choice 2026-12-08) names its own.
   readonly callLabel?: string;
 }
 

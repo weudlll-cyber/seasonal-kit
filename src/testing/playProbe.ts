@@ -21,6 +21,7 @@ import type { Look, Seen, Viewer } from './playLoop.js';
 import {
   declaredText,
   inPage,
+  TARGET_PX,
   type Found,
   type IntendedOverlap,
   type ProbeDeclarations,
@@ -60,7 +61,7 @@ const SLICE_MS = 10;
 // v0.62.1, BACKLOG 167).
 export function passSource(declared: string): string {
   return inPage(`(async () => {
-const steps = { ...checksOf(44, base, rules, ${declared}), bars: () => (${scrollbars.toString()})(base) };
+const steps = { ...checksOf(${String(TARGET_PX)}, base, rules, ${declared}), bars: () => (${scrollbars.toString()})(base) };
 const found = {};
 const parts = {};
 // A task of its own, so the page paints and answers in between. By a message and no timer: a timer

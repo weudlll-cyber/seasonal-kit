@@ -1,21 +1,20 @@
 /**
  * @file   src/react/CallBox.tsx
- * @brief  The call slot's box and the call's checked iframe, written once (audit 2026-12-26, 07-5).
+ * @brief  The call slot's box and its form, written once for the linked call's slot and the shared call's (audit
+ *         2026-12-26, 07-5).
  *
  * Responsibility: `useSlotForm(phone)` is the slot's collapsed form (a phone starts collapsed, a desktop in
- *                 the picture; the view moves it) and the window's height; `CallBox` is the wrapper whose
- *                 class, `hidden` and `data-sk-form` come from ../callSlot; `CallIframe` is the frame with
- *                 the attributes every call frame has: the call's sandbox, `autoplay; fullscreen`, and
- *                 `strict-origin`, so the site learns the origin and not the path of the game's page (v0.20.0).
- * Depends on:     react, ../callSlot, ./dockSight, ./frameSandbox
+ *                 the picture; the view moves it, and a change of layout starts over) and the window's height the
+ *                 form is sized from; `CallBox` is the wrapper whose class, `hidden` and `data-sk-form` come from
+ *                 ../callSlot. The call's frame in it is ./CallViewFrame's.
+ * Depends on:     react, ../callSlot, ./dockSight
  * Used by:        ./CallSlotBox, ./SharedCall
  * Source:         new in the kit (the two slots had the same body).
  */
-import { useEffect, useState, type ReactElement, type ReactNode, type Ref } from 'react';
+import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 
 import { callSlot } from '../callSlot.js';
 import { useViewHeight } from './dockSight.js';
-import { CALL_SANDBOX } from './frameSandbox.js';
 
 export function useSlotForm(phone: boolean): {
   readonly collapsed: boolean;
@@ -61,26 +60,5 @@ export function CallBox(p: CallBoxProps): ReactElement {
     >
       {p.lazy === true && !shown ? null : p.children}
     </div>
-  );
-}
-
-export interface CallIframeProps {
-  readonly frame: Ref<HTMLIFrameElement>;
-  readonly src: string;
-  readonly testId: string;
-}
-
-export function CallIframe(p: CallIframeProps): ReactElement {
-  return (
-    <iframe
-      ref={p.frame}
-      className="sk-call-frame"
-      title="Call"
-      src={p.src}
-      sandbox={CALL_SANDBOX}
-      allow="autoplay; fullscreen"
-      referrerPolicy="strict-origin"
-      data-testid={p.testId}
-    />
   );
 }

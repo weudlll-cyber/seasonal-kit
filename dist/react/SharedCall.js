@@ -21,7 +21,8 @@ import { jsx as _jsx } from "react/jsx-runtime";
  *                 message (./useViewTheme, since v0.47.0) and the address stays, so a listener
  *                 keeps the sound. ./ChatDock keeps the slot at one place in its tree, so a change
  *                 between the desktop and the phone layout does not remount it either.
- * Depends on:     react, ../callView, ./CallBox, ./useViewTheme
+ * Depends on:     react, ../callView, ./CallViewFrame (the frame), ./CallBox (the slot's box and its form,
+ *                 which both slots have), ./useViewTheme
  * Source:         new in the kit (K77), built on ./CallSlotBox and ./CallFrame.
  * Spec:           Seasonal Entertainment docs/GAME-INTEGRATION.md §9 "The shared call" and
  *                 client/src/embed/EmbedSharedCallPage.jsx at f8f2cdf (merged 2026-11-27);
@@ -29,7 +30,8 @@ import { jsx as _jsx } from "react/jsx-runtime";
  */
 import { useEffect, useRef, useState } from 'react';
 import { connectSharedCall, sharedCallEmbedUrl } from '../callView.js';
-import { CallBox, CallIframe, useSlotForm } from './CallBox.js';
+import { CallBox, useSlotForm } from './CallBox.js';
+import { CallViewFrame } from './CallViewFrame.js';
 import { useViewTheme } from './useViewTheme.js';
 // The link to the view: the live call it reports, and the form it asks for.
 function useSharedView(onCollapsed, callPath) {
@@ -50,8 +52,11 @@ function useSharedView(onCollapsed, callPath) {
             onMessage: (message) => {
                 if (message.type === 'resize')
                     onCollapsed(message.mode === 'collapsed');
-                if (message.type === 'ended')
+                // The view is told it is in sight only here, where the live call changes (`ready`, `ended`).
+                if (message.type === 'ended') {
                     setLive(null);
+                    open.post({ type: 'visible', visible: false });
+                }
                 if (message.type !== 'ready')
                     return;
                 setLive(message.status === 'live' ? message.call : null);
@@ -64,9 +69,6 @@ function useSharedView(onCollapsed, callPath) {
             link.current = null;
         };
     }, [onCollapsed, src]);
-    useEffect(() => {
-        link.current?.post({ type: 'visible', visible: live !== null });
-    }, [live]);
     return { frame, live, src };
 }
 export function SharedCallSlot(p) {
@@ -76,7 +78,7 @@ export function SharedCallSlot(p) {
     useEffect(() => {
         onCall(live);
     }, [live, onCall]);
-    return (_jsx(CallBox, { callId: live, phone: phone, collapsed: collapsed, windowHeight: windowHeight, testId: "shared-call-slot", children: _jsx(CallIframe, { frame: frame, src: src, testId: "shared-call-frame" }) }));
+    return (_jsx(CallBox, { callId: live, phone: phone, collapsed: collapsed, windowHeight: windowHeight, testId: "shared-call-slot", children: _jsx(CallViewFrame, { frame: frame, src: src, testId: "shared-call-frame" }) }));
 }
 export function BackToCall(p) {
     if (p.callId === null)

@@ -198,4 +198,19 @@ describe('the kit’s own ci.yml', () => {
     expect(ci).toMatch(/\n {2}gitleaks:\n {4}runs-on/);
     expect(ci).toContain("if: ${{ !cancelled() && needs.changes.outputs.image != 'false' }}");
   });
+
+  it('builds the image when the scan workflow or the test image changes too (01-16)', () => {
+    const image = new RegExp(/\n {6}image: '(.*)'\n/.exec(ci)?.[1] ?? '(none)');
+    for (const path of [
+      '.github/workflows/scan.yml',
+      '.github/test-image/Dockerfile',
+      '.github/test-image/app/index.html',
+      'pnpm-lock.yaml',
+    ]) {
+      expect(image.test(path), path).toBe(true);
+    }
+    for (const path of ['src/a.ts', '.github/workflows/ci.yml', 'docs/HANDBOOK.md']) {
+      expect(image.test(path), path).toBe(false);
+    }
+  });
 });

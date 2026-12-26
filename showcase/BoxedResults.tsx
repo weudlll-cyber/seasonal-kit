@@ -10,7 +10,8 @@
  *                 is no direct child of the docked main. ./resultBox.spec.ts checks the first part
  *                 against the box it scrolls in, at the sweep's sizes, 16 px and 32 px. Never
  *                 shipped. `?screen=panel-free` and `panel-bounded`: a panel result, free and held at
- *                 16 rem by the game (./resultPanel.spec.ts).
+ *                 16 rem by the game (./resultPanel.spec.ts). `&own=5` on the boxed and wrapped screens
+ *                 makes the fifth of the six placings the viewer's own row, held at the list's edge.
  * Source:         new in the kit; the layouts of Seasonal Mini Games' result under its bar and
  *                 Seasonal Cases' result page (findings of 2026-12-04).
  */
@@ -24,10 +25,13 @@ import {
 } from '../src/react/index.js';
 
 function Result(p: { readonly layout: 'list' | 'board' }): ReactElement {
+  const params = new URLSearchParams(window.location.search);
+  // `&own=5`: the viewer's own row is the fifth, held at the list's edge (the placings' floor keeps room for it).
+  const own = Number(params.get('own'));
   return (
     <ResultFrame
       layout={p.layout}
-      frameless={new URLSearchParams(window.location.search).get('frameless') === '1'}
+      frameless={params.get('frameless') === '1'}
       headline="The winners"
       proof={<p>Seed 7f3a9c, hash 5e1d.</p>}
       reveal={
@@ -42,7 +46,9 @@ function Result(p: { readonly layout: 'list' | 'board' }): ReactElement {
           <p className="showcase-rows-head">Place and player</p>
           <ol className="showcase-rows">
             {Array.from({ length: 6 }, (_, i) => (
-              <li key={String(i)}>Player {i + 1}</li>
+              <li key={String(i)} data-sk-own={own === i + 1 ? '' : undefined}>
+                Player {i + 1}
+              </li>
             ))}
           </ol>
         </>

@@ -8,8 +8,7 @@
  *                 ./useResultBox), because `min-height: min-content` on that grid is the head alone in
  *                 Firefox, and the rows' floors in Chromium and WebKit. `revealWhole(part, room, goesOn)`
  *                 says whether the reveal is to show whole (css/frames.css, `data-sk-reveal-whole`)
- *                 instead of scrolling in a box of its own inside a page that scrolls, with a second
- *                 "More below": where the least heights alone are over `room`, the box the part was
+ *                 instead of scrolling in a box of its own inside a page that scrolls: where the least heights alone are over `room`, the box the part was
  *                 given, and, since v0.64.4, wherever the page goes on under the part (`goesOn`) and
  *                 the reveal is higher than the share that room gives it. It adds up figures that do
  *                 not depend on which of the two layouts the part is in (the head, the two floors, the

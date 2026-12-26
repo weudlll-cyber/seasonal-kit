@@ -6,15 +6,12 @@
  * Responsibility: frames `/embed/call/<id>?theme=` (../callView `callEmbedUrl`) with the theme
  *                 the page shows; a later change of theme is sent to the view as a message
  *                 (./useViewTheme, since v0.47.0) and does not load it anew, and
- *                 only for a valid call id: the slot (./CallSlotBox) renders it only then. The
- *                 frame allows `autoplay; fullscreen` and nothing more (no microphone, camera or
- *                 display capture: the view listens only, GAME-INTEGRATION §9). It is sandboxed
- *                 as the chat's frame is (K17), and its popups may leave the sandbox, because
- *                 "Open the call page" opens `/calls/<id>` in a new tab as an ordinary page of
- *                 the site (K44). Its `referrerPolicy` is `strict-origin`, as the chat frame's: the
- *                 site learns the origin, not the game's path (v0.20.0). `connectCall` hears the view: `ended` and a `resize` to its
+ *                 only for a valid call id: the slot (./CallSlotBox) renders it only then. The frame itself
+ *                 (its sandbox, `allow` and referrer policy) is ./CallViewFrame's, the same for the shared
+ *                 call's. `connectCall` hears the view: `ended` and a `resize` to its
  *                 other form are handed on, so the slot can follow; every other message is
  *                 heard and dropped, because the game needs nothing of it today.
+ * Depends on:     react, ../callView, ./CallViewFrame, ./useViewTheme
  * Source:         new for the kit; built on ../callView (reused: callEmbedUrl, connectCall) and
  *                 ./useViewTheme, the frame as ./WebsiteChatFrame has it.
  * Spec:           Seasonal Entertainment docs/GAME-INTEGRATION.md §9 "Framing"
@@ -23,7 +20,7 @@ import { useEffect, useRef, type ReactElement } from 'react';
 
 import { callEmbedUrl, connectCall, type ToCall } from '../callView.js';
 import type { FrameLink } from '../frameMessages.js';
-import { CallIframe } from './CallBox.js';
+import { CallViewFrame } from './CallViewFrame.js';
 import { useViewTheme } from './useViewTheme.js';
 
 export interface CallFrameProps {
@@ -59,5 +56,7 @@ export function CallFrame(p: CallFrameProps): ReactElement {
       link.current = null;
     };
   }, [callId, onCollapsed, onEnded]);
-  return <CallIframe frame={frame} src={callEmbedUrl(callId, theme, p.path)} testId="call-frame" />;
+  return (
+    <CallViewFrame frame={frame} src={callEmbedUrl(callId, theme, p.path)} testId="call-frame" />
+  );
 }

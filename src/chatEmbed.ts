@@ -15,7 +15,8 @@
  *                 `view` (K160): `strip` while the chat is the docked strip or the phone's closed
  *                 bar, `open` while the full chat window or the phone's sheet is open, so the website
  *                 shows its pin bar only in `open`; sent on connect, on every change and again on every
- *                 `ready`, once a game gives it (it gives none outside a dock). Nothing the page sends
+ *                 `ready`, once a game gives it (it gives none outside a dock, and no `visible` either: a link there carries the theme
+ *                 only: owner decision of 2026-12-26). Nothing the page sends
  *                 is secret: only flags and a theme name.
  * Source:         seasonal-mini-games apps/web/src/chat/useHostChatFrame.ts and ChatPanel.tsx
  *                 (`withTheme`) at 91b23bc, without React; seasonal-bingo-royale
@@ -61,25 +62,38 @@ export function chatEmbedUrl(room: string, theme: EmbedTheme, path: string = EMB
 const isRoom = (value: unknown): value is string | null =>
   value === null || typeof value === 'string';
 
+// One reader per message type, each checking only its own fields (as ./callView does).
+const READERS: Readonly<Record<string, (d: Fields) => FromChat | null>> = {
+  ready: ({ room, signedIn }) =>
+    isRoom(room) && isFlag(signedIn) ? { type: 'ready', room, signedIn } : null,
+  unread: ({ room, count }) =>
+    isRoom(room) && isCount(count) ? { type: 'unread', room, count } : null,
+  resize: ({ height }) => (isSize(height) ? { type: 'resize', height } : null),
+};
+
 export function parseChat(data: Fields): FromChat | null {
-  const { type, room, signedIn, count, height } = data;
-  if (type === 'ready' && isRoom(room) && isFlag(signedIn)) return { type, room, signedIn };
-  if (type === 'unread' && isRoom(room) && isCount(count)) return { type, room, count };
-  if (type === 'resize' && isSize(height)) return { type, height };
-  return null;
+  const type = data.type;
+  if (typeof type !== 'string' || !Object.hasOwn(READERS, type)) return null;
+  return READERS[type]?.(data) ?? null;
 }
 
 // Only the fields EMBED.md names for each message.
 function encodeChat(message: ToChat): Fields {
-  if (message.type === 'visible') return { type: 'visible', visible: message.visible };
-  if (message.type === 'view') return { type: 'view', view: message.view };
-  return { type: 'theme', theme: message.theme };
+  switch (message.type) {
+    case 'visible':
+      return { type: 'visible', visible: message.visible };
+    case 'view':
+      return { type: 'view', view: message.view };
+    case 'theme':
+      return { type: 'theme', theme: message.theme };
+  }
 }
 
 export interface ChatLinkOptions {
   readonly frame: HTMLIFrameElement;
-  // Whether the chat is in sight now (the frame counts unread messages while it is not).
-  readonly visible: boolean;
+  // Whether the chat is in sight now (the frame counts unread messages while it is not); none:
+  // no `visible` message is sent, as outside a dock, where only the theme goes to the frame.
+  readonly visible?: boolean;
   // What the chat is now (since v0.58.0); none: no `view` message is sent.
   readonly view?: ChatView;
   readonly onMessage: (message: FromChat) => void;
@@ -88,8 +102,7 @@ export interface ChatLinkOptions {
 }
 
 export function connectChat(options: ChatLinkOptions): FrameLink<ToChat> {
-  let visible = options.visible;
-  let view = options.view;
+  let { visible, view } = options;
   const link = linkFrame<FromChat, ToChat>({
     frame: options.frame,
     origin: options.origin ?? window.location.origin,
@@ -99,7 +112,7 @@ export function connectChat(options: ChatLinkOptions): FrameLink<ToChat> {
     encode: encodeChat,
     onMessage(message) {
       if (message.type === 'ready') {
-        link.post({ type: 'visible', visible });
+        if (visible !== undefined) link.post({ type: 'visible', visible });
         if (view !== undefined) link.post({ type: 'view', view });
       }
       options.onMessage(message);
@@ -110,7 +123,7 @@ export function connectChat(options: ChatLinkOptions): FrameLink<ToChat> {
     if (message.type === 'view') view = message.view;
     link.post(message);
   };
-  post({ type: 'visible', visible });
+  if (visible !== undefined) post({ type: 'visible', visible });
   if (view !== undefined) post({ type: 'view', view });
   return { post, close: link.close };
 }

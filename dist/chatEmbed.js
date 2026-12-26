@@ -15,7 +15,8 @@
  *                 `view` (K160): `strip` while the chat is the docked strip or the phone's closed
  *                 bar, `open` while the full chat window or the phone's sheet is open, so the website
  *                 shows its pin bar only in `open`; sent on connect, on every change and again on every
- *                 `ready`, once a game gives it (it gives none outside a dock). Nothing the page sends
+ *                 `ready`, once a game gives it (it gives none outside a dock, and no `visible` either: a link there carries the theme
+ *                 only: owner decision of 2026-12-26). Nothing the page sends
  *                 is secret: only flags and a theme name.
  * Source:         seasonal-mini-games apps/web/src/chat/useHostChatFrame.ts and ChatPanel.tsx
  *                 (`withTheme`) at 91b23bc, without React; seasonal-bingo-royale
@@ -33,27 +34,31 @@ export function chatEmbedUrl(room, theme, path = EMBED_PATH) {
     return `${path}?${new URLSearchParams({ room, theme }).toString()}`;
 }
 const isRoom = (value) => value === null || typeof value === 'string';
+// One reader per message type, each checking only its own fields (as ./callView does).
+const READERS = {
+    ready: ({ room, signedIn }) => isRoom(room) && isFlag(signedIn) ? { type: 'ready', room, signedIn } : null,
+    unread: ({ room, count }) => isRoom(room) && isCount(count) ? { type: 'unread', room, count } : null,
+    resize: ({ height }) => (isSize(height) ? { type: 'resize', height } : null),
+};
 export function parseChat(data) {
-    const { type, room, signedIn, count, height } = data;
-    if (type === 'ready' && isRoom(room) && isFlag(signedIn))
-        return { type, room, signedIn };
-    if (type === 'unread' && isRoom(room) && isCount(count))
-        return { type, room, count };
-    if (type === 'resize' && isSize(height))
-        return { type, height };
-    return null;
+    const type = data.type;
+    if (typeof type !== 'string' || !Object.hasOwn(READERS, type))
+        return null;
+    return READERS[type]?.(data) ?? null;
 }
 // Only the fields EMBED.md names for each message.
 function encodeChat(message) {
-    if (message.type === 'visible')
-        return { type: 'visible', visible: message.visible };
-    if (message.type === 'view')
-        return { type: 'view', view: message.view };
-    return { type: 'theme', theme: message.theme };
+    switch (message.type) {
+        case 'visible':
+            return { type: 'visible', visible: message.visible };
+        case 'view':
+            return { type: 'view', view: message.view };
+        case 'theme':
+            return { type: 'theme', theme: message.theme };
+    }
 }
 export function connectChat(options) {
-    let visible = options.visible;
-    let view = options.view;
+    let { visible, view } = options;
     const link = linkFrame({
         frame: options.frame,
         origin: options.origin ?? window.location.origin,
@@ -63,7 +68,8 @@ export function connectChat(options) {
         encode: encodeChat,
         onMessage(message) {
             if (message.type === 'ready') {
-                link.post({ type: 'visible', visible });
+                if (visible !== undefined)
+                    link.post({ type: 'visible', visible });
                 if (view !== undefined)
                     link.post({ type: 'view', view });
             }
@@ -77,7 +83,8 @@ export function connectChat(options) {
             view = message.view;
         link.post(message);
     };
-    post({ type: 'visible', visible });
+    if (visible !== undefined)
+        post({ type: 'visible', visible });
     if (view !== undefined)
         post({ type: 'view', view });
     return { post, close: link.close };

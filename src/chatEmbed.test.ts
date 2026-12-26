@@ -154,6 +154,18 @@ describe('the chat link: what it says', () => {
     ]);
   });
 
+  it('says no visibility, on connect or on ready, where the page gives none (outside a dock)', () => {
+    const t = testFrame();
+    const chat = connectChat({ frame: t.frame, onMessage: vi.fn() });
+    closers.push(chat.close);
+    deliver(t.win, { source: 'seasonal-chat', type: 'ready', room: 'bingo', signedIn: false });
+    expect(t.posted()).toEqual([]);
+    chat.post({ type: 'theme', theme: 'dark' });
+    expect(t.posted()).toEqual([
+      [{ type: 'theme', theme: 'dark', source: 'seasonal-chat-host' }, ORIGIN],
+    ]);
+  });
+
   it('sends the theme with nothing else, even when given more', () => {
     const { chat, posted } = link();
     const extra = { type: 'theme', theme: 'dark', token: 'secret' } as const;

@@ -16,7 +16,7 @@ the kit gets only fixes and simplification (K210).
 - 263\. Cases' phone start card: at its ceiling the page scrolls past "All shows": to be solved with the screen templates, not in the game.
 - 264\. Seasonal Target, 20x20 board: the main thread is busy 1.2 to 1.9 s after a round ends; the cause is in the game's result drawing (BACKLOG 264), to be looked at in the game.
 - 265\. The website uses no kit list part, so `--sk-list-ground` is not added there: to be revisited when the website gets its first list.
-- 266\. The base blocks (K263, K264): merged from `feat/base-blocks`, not released; done when every project has adopted them and deleted its own build (BACKLOG 266).
+- 276\. The base blocks (K263, K264): merged from `feat/base-blocks`, not released; done when every project has adopted them and deleted its own build (BACKLOG 276).
 - 142\. Mutation testing: a manual GitHub workflow since v0.67.3 (K237), not a check; its first report is in BACKLOG 142.
 - 143\. Player figure (K153): released in v0.57.0; open until the website hands the code to the games
   (`X-Acting-User-Figure`, the website's own task).
@@ -45,4 +45,5 @@ the kit gets only fixes and simplification (K210).
 - 222\. Cases' result screens show "More below" over a band (K222, K233): measured in v0.67.3 at the three windows, 7, 40 (painted 15 to 38) and 0 px; the band is the heading the fold of 2026-12-22 moves whole below the sign (`src/foldHeadings.ts`), its height with the margins, not a cause of Cases': it stays, no kit change (the owner of 2026-12-23: rule A covers a band up to about 40 px). Cases' registration page scrolling 5 px at 1280 x 630 (K221) is Cases' own.
 - 191\. A column in the docked main follows the fit's scale but is not read by it (Mini Games' Mind Games host view):
   done when Mini Games puts the log column into the fitted root (owner answer of 2026-12-22; the kit's part is finished).
-- 265\. Kit audit of 2026-12-26, theme security: the command guard and the settings (01-1, 01-2, 01-7) are left (01-14, the release's builder images, is pinned); see BACKLOG 265.
+- 266\. Kit audit of 2026-12-26, theme mechanisms: every id is closed, 07-6 by the owner's decision of 2026-12-26 (K265, a visible change; BACKLOG 266).
+- 275\. Kit audit of 2026-12-26, theme security: the command guard and the settings (01-1, 01-2, 01-7) are left (01-14, the release's builder images, is pinned); see BACKLOG 275.

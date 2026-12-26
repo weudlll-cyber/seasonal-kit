@@ -50,6 +50,7 @@
 import { createHash } from 'node:crypto';
 
 import { parseFigure } from '../figureCode.js';
+import { cutUnits } from './cutUnits.js';
 import { stepsFrom, type Step, type StepsMode } from './steps.js';
 import { secretMatches, trustedPeers, type HeaderValue } from './trust.js';
 import { UTF8 } from './utf8.js';
@@ -107,8 +108,6 @@ export type RequestHeaders = Readonly<Record<string, HeaderValue>>;
 
 const SUBJECT = /^[1-9]\d{0,15}$/;
 const NAME_CHARS = /[^\p{L}\p{N}_.-]+/gu;
-// A high surrogate left alone at the end of a cut string.
-const CUT_PAIR = /[\uD800-\uDBFF]$/;
 
 // Node joins a repeated custom header into one string with ", " (only set-cookie stays a
 // list; `headersDistinct` gives lists): a list counts as missing, and the flag and role
@@ -178,7 +177,7 @@ function lowerNames(names: IdentityHeaders): Required<IdentityHeaders> {
 }
 
 function gameName(websiteName: string, subject: string): string {
-  const cleaned = websiteName.trim().replace(NAME_CHARS, '_').slice(0, 24).replace(CUT_PAIR, '');
+  const cleaned = cutUnits(websiteName.trim().replace(NAME_CHARS, '_'), 24);
   if (cleaned.replace(/_/g, '').length >= 3) return cleaned;
   return `player-${createHash('sha256').update(subject).digest('hex').slice(0, 6)}`;
 }
@@ -208,7 +207,7 @@ export function identityFrom(
   return {
     subject,
     // Never cut inside a surrogate pair (v0.8.0 pass, review 2, finding 7).
-    websiteName: websiteName.slice(0, 128).replace(CUT_PAIR, ''),
+    websiteName: cutUnits(websiteName, 128),
     displayName: gameName(websiteName, subject),
     roles,
     emailVerified: isTrue(headers[n.emailVerified]),

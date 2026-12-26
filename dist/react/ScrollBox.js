@@ -1,54 +1,33 @@
-import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-runtime";
+import { jsx as _jsx } from "react/jsx-runtime";
 /**
  * @file   src/react/ScrollBox.tsx
- * @brief  A box that may scroll and says so: "More below" while its content continues.
+ * @brief  A box that scrolls inside the slot the fit gives it (prototype "simple fit").
  *
- * Responsibility: an element (`as`: div, section, aside or ol) with the attributes it is given and the
- *                 class `sk-scroll-box`, marked by ./useScrollHint so ../../css/scroll-box.css
- *                 draws the sign at its bottom edge. The sign is a picture for the eye
- *                 (it has an empty alternative); while more lies below, the box is described by
- *                 a note for screen readers, "More below: scroll to read on" (a hidden element
- *                 beside it that `aria-describedby` names, so the box's own content is untouched).
- *                 The box is not a Tab stop by itself: a box that scrolls takes `useScrollTabStop`
- *                 and a name from its caller (WCAG 2.1.1, axe `scrollable-region-focusable`), as
- *                 `.sk-docked-main` does. It needs a height the content can exceed, from the
- *                 caller's style (`overflow-y: auto`). The sweep's probe and floors know the sign
- *                 and do not count it as a cover. With `leastRows` (since
- *                 v0.65.0) it is at least as high as that many lines of rows (./useLeastRows). The viewer's
- *                 row (`data-sk-own`) is pinned while out of sight where the box holds its copy (./useOwnPin).
- * Depends on:     react, ./useLeastRows, ./useOwnPin, ./useScrollHint, ../../css/scroll-box.css (a game imports it)
- * Source:         seasonal-bingo-royale apps/web/src/components/ScrollBox.tsx at 829864a, with the
- *                 class, the described-by note and a `ref` of the caller's.
+ * Responsibility: an element (`as`: div, section, aside or ol) with the attributes it is given and the class
+ *                 `sk-scroll-box`, which ../../css/scroll-box.css makes scroll vertically, with a soft shadow at its
+ *                 foot while more lies below and the viewer's own row (`data-sk-own`) held at its edge. No text, no
+ *                 strip, no script of its own. The box is not a Tab stop by itself: a box that scrolls takes
+ *                 `useScrollTabStop` and a name from its caller (WCAG 2.1.1, axe `scrollable-region-focusable`),
+ *                 as `.sk-docked-main` does. With `leastRows` it is at least as high as that many lines of rows
+ *                 (./useLeastRows).
+ * Depends on:     react, ./useLeastRows, ../../css/scroll-box.css (a game imports it)
+ * Source:         seasonal-bingo-royale apps/web/src/components/ScrollBox.tsx at 829864a, reduced.
  */
-import { useCallback, useId, useRef, } from 'react';
+import { useCallback, useRef, } from 'react';
 import { useLeastRows } from './useLeastRows.js';
-import { useOwnPin } from './useOwnPin.js';
-import { useScrollHint } from './useScrollHint.js';
 export function ScrollBox({ as: Tag = 'div', boxRef, leastRows, className, ...props }) {
-    const box = useRef(null);
-    const more = useScrollHint(box);
     const floor = useLeastRows(leastRows);
-    // Pins the viewer's row where the box holds one and its copy (v0.65.0, ../ownPin).
-    const pin = useOwnPin();
-    const unpin = useRef(undefined);
     const unfloor = useRef(undefined);
     // Both the caller's ref and the hook's, one function between renders so neither re-attaches.
     const attach = useCallback((el) => {
-        box.current = el;
         unfloor.current?.();
         unfloor.current = floor(el) ?? undefined;
-        unpin.current?.();
-        unpin.current = pin(el) ?? undefined;
         if (typeof boxRef === 'function')
             boxRef(el);
         else if (boxRef !== null && boxRef !== undefined)
             boxRef.current = el;
-    }, [boxRef, floor, pin]);
+    }, [boxRef, floor]);
     // Typed as one element: the props and the ref are those every one of them takes.
     const Box = Tag;
-    const note = useId();
-    const described = [props['aria-describedby'], more ? note : undefined]
-        .filter((id) => id !== undefined)
-        .join(' ');
-    return (_jsxs(_Fragment, { children: [_jsx(Box, { ...props, ref: attach, "data-sk-least-rows": leastRows, className: className === undefined ? 'sk-scroll-box' : `sk-scroll-box ${className}`, "aria-describedby": described === '' ? undefined : described }), more ? (_jsx("span", { id: note, hidden: true, children: "More below: scroll to read on" })) : null] }));
+    return (_jsx(Box, { ...props, ref: attach, "data-sk-least-rows": leastRows, className: className === undefined ? 'sk-scroll-box' : `sk-scroll-box ${className}` }));
 }

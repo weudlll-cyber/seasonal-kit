@@ -82,6 +82,23 @@ describe('watchBar on new content', () => {
   });
 });
 
+describe('watchBar, several changes in one frame', () => {
+  it('asks for one frame, and the next change after it asks again', () => {
+    const due: Array<() => void> = [];
+    vi.stubGlobal('requestAnimationFrame', (run: () => void) => due.push(run));
+    const bar = barOf(() => [0, 0, 0]);
+    const stop = watchBar(bar);
+    window.dispatchEvent(new Event('resize'));
+    window.dispatchEvent(new Event('resize'));
+    expect(due).toHaveLength(1);
+    due[0]?.();
+    window.dispatchEvent(new Event('resize'));
+    expect(due).toHaveLength(2);
+    stop();
+    vi.unstubAllGlobals();
+  });
+});
+
 describe('watchBar with a ResizeObserver', () => {
   it('watches the bar with it', () => {
     const watched: Element[] = [];

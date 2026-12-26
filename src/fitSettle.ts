@@ -1,271 +1,183 @@
 /**
  * @file   src/fitSettle.ts
- * @brief  One fitting of a screen: the largest scale at which its fixed parts fit (K168).
+ * @brief  One fitting of a screen: the largest scale at which its content fits (prototype "simple fit").
  *
- * Responsibility: `settle(root, box, floor, ceiling)` sets `--fit` on the root and returns it: 1 where the parts fit, below 1 (never under the floor) where they
- *                 do not, and, with a ceiling above 1 (`grow`, since v0.58.0), up to it where there
- *                 is room. The result is the largest scale on a fixed grid (a hundredth, anchored
- *                 at the floor or at 1) at which the parts fit, found by halving between a scale
- *                 that fits and one that does not; so it depends on the box and the screen only,
- *                 never on the way the search went, and a larger box never settles on a smaller
- *                 scale (since v0.60.2, K168: the result used to be within 1 % of the largest, and
- *                 where it fell inside that depended on the first guess). Since v0.64.0 (K180) a
- *                 refit looks at the last fitting's scale first (./fitMemory): where nothing became
- *                 smaller and it still fits and holds, nothing is written at all (no restyle, no
- *                 skipped frame). Since v0.66.7 (K203) it goes on from there only so far; where the
- *                 memory no longer holds, the search is a load's, from 1 (`fromOne`), because the
- *                 used height is not monotone in the scale and a search from elsewhere may end on
- *                 another scale. The root is marked `data-sk-fit-scale` before the first reading, so
- *                 the fitted text sizes (css/fit.css) are those of every later one. Since v0.64.1 (K184)
- *                 the next scale tried is where the line through two measurements crosses the limit
- *                 (`crossing`), and the scale the search ends on is not measured a second time:
- *                 fewer scales tried and fewer layouts of the whole screen, the same scale found.
- *                 `nextScale` is a guess below 1. Marks the root `data-sk-fit` (./fitScroll), sets `data-sk-fit-scale` and
- *                 publishes its scale for the bars beside it (./fitPage). Since v0.64.2 it also sets
- *                 `data-sk-fit-floor` while the scale stands at its floor and the screen was shrunk. A game
- *                 may change the screen by that mark, so every scale is tried without it, and the floor's
- *                 result is measured again with it: what `data-sk-fit` says is the screen as it is shown
- *                 (since v0.64.4). A floor's result is never remembered, whatever that second look says:
- *                 the floor is often a passing state of a loading screen, and its scale, started from
- *                 again, would stand once that has passed (since v0.64.5). Since v0.66.1 a screen that
- *                 ended there is tried at the floor first, and searched as before where it fits there.
- *                 A screen still over at its floor gives its lists' least heights their first row only
- *                 (./leastRows, v0.66.2). A part a game marks `data-sk-gives-way` is dropped before any
- *                 scale below 1 is tried, and stays wherever the screen fits at 1 with it (./fitGiveWay, v0.66.11).
- *                 Used by ./fit `watchFit`.
- * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (O111: `nextScale`,
- *                 `settle`), moved here from ./fit in v0.60.2.
+ * Responsibility: `settle(root, box, floor, ceiling)` sets `--fit` on the root and returns it. The screen is read
+ *                 with every list as low as its least rows (`reading` "least", ../css/fit.css) for a scale up to
+ *                 1, and with every list whole (`reading` "whole") above 1: a screen shrinks until the least rows
+ *                 fit (the rest of a list scrolls in its box) and grows only while everything is shown (the growth
+ *                 cap). The scale is the largest on a grid of a hundredth, between the floor and the ceiling, at
+ *                 which that content fits the box. It is found by one search: a reading at the scale the screen was
+ *                 settled at (1 at first), then readings aimed at where the content would use exactly its room
+ *                 (the parts shrink or grow about in proportion to the scale), kept inside the range still open
+ *                 between a scale that fits and one that does not, and the middle of that range where an aim did
+ *                 not halve it. The answer depends on the screen and the box only, never on the way it was reached.
+ *                 Where the content is still over at the floor, the screen scrolls as a whole
+ *                 (`data-sk-fit="scroll"`) and its lists show every row. Marks the root `data-sk-fit` and `data-sk-fit-floor`, sets
+ *                 `data-sk-fit-scale` (before the first reading: the fitted text sizes follow it) and publishes
+ *                 its scale for the bars beside it (./fitPage).
+ * Used by:        ./fit `watchFit`
+ * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (O111), reduced to its search.
  */
 import { limitOf, measure, type Fitting } from './fitMeasure.js';
 import { announceFit, publishFit } from './fitPage.js';
-import { giveWay } from './fitGiveWay.js';
 import { growGrid } from './fitGrow.js';
-import { forgetFollowed } from './fitParts.js';
-import { forget, keep, recall, type Recalled } from './fitMemory.js';
-import { clearFit, markFit, markFloor, stepLeast } from './fitScroll.js';
+import { clearFit, markFit, markFloor, reading } from './fitScroll.js';
 
-// How far below the proportional scale the first guess stays, so it lands inside rather than on
-// the edge (Mini Games' useFit.ts, 866df03).
-const UNDER_BY = 0.005;
-// Scales are kept to three decimals (a 1000th), finer than a pixel at any size.
-const SCALE_STEP = 1000;
-// The grid of results: a hundredth, a few pixels at most.
+// Scales are kept to a hundredth: a few pixels at most.
 const GRID = 0.01;
 
-const rounded = (scale: number): number => Math.round(scale * SCALE_STEP) / SCALE_STEP;
+const rounded = (scale: number): number => Math.round(scale / GRID) * GRID;
 
-// Whether the fixed parts fit: within the room, with the rounding of its axis (./fitMeasure
-// `limitOf`, K168), or, with no room at all (a test's DOM), taking none.
+// Whether the content fits: within the room, with the rounding of its axis (./fitMeasure `limitOf`).
 const fitsIn = (f: Fitting): boolean => f.used <= limitOf(f);
 
-// The scale on the root and, where the root fills the page, on the page for the bars beside it
-// (their growth changes the room, so each tried scale is published too). The page first: it reads
-// the box's size, and after `--fit` that read would restyle the screen once more.
-function setScale(root: HTMLElement, box: HTMLElement, scale: number): void {
-  publishFit(root, box, scale);
-  root.style.setProperty('--fit', String(scale));
-}
-
-// Whether the content is over the box at all, by the box's own size, not the margin of `fitsIn`:
-// only a screen that is still over at its floor scrolls (K168).
+// Whether the content is over the box by its own size, not the margin of `fitsIn`.
 const overflows = ({ used, room, collapsed }: Fitting): boolean =>
   collapsed === true || (room > 0 && used > room);
 
-// The next scale from one measurement: the fixed parts took `used` pixels of `room` at the
-// scale `current`; they shrink about in proportion, so the largest scale ≤ 1 that fits, a
-// little under it to stay inside (never below the floor). Already fitting: `current` stays.
-export function nextScale(current: number, used: number, room: number, floor: number): number {
-  if (fitsIn({ used, room }) || used <= 0 || room <= 0) return current;
-  const next = Math.min(1, (current * room) / used) - UNDER_BY;
-  return Math.max(floor, rounded(next));
+// The scale on the root and, where the root fills the page, on the page for the bars beside it.
+function setScale(root: HTMLElement, box: HTMLElement, scale: number): void {
+  publishFit(root, box, scale);
+  root.style.setProperty('--fit', String(scale));
+  // The four text sizes follow `--fit` only on a root with its mark (../css/fit.css): the first reading has it too.
+  root.dataset['skFitScale'] = String(scale);
 }
 
-// The largest scale of the grid `low + k * 0.01` below `high` at which the parts fit, where `low` is
-// taken as fitting and `high` as not (the caller knows it). `first` is the first scale tried; where
-// it is `near` the answer, the search steps out from it in doubling steps before it halves. `lowUsed`
-// and `highUsed` are what the parts took at those two, where that is known (NaN where not). None of
-// it changes what is found, only how many scales are tried: two, where `first` is right.
-interface Bounds {
-  readonly low: number;
-  readonly high: number;
-  readonly first: number;
-  readonly near: boolean;
-  readonly lowUsed: number;
-  readonly highUsed: number;
-}
-
-// What the search knows of one scale of the grid: its index, and what the parts took there.
-interface Edge {
-  readonly k: number;
+// A reading: what the content used of the room it was allowed at a scale.
+interface Point {
+  readonly scale: number;
   readonly used: number;
+  readonly limit: number;
 }
 
-// Where the parts would take just `limit` (since v0.64.1): they grow about in line with the scale, a
-// part that does not shrink adding a constant. The line runs through the measurements at the two ends
-// of what is left, where both are known, else through the two nearest to the limit. Where the parts take
-// no more at the larger of the two, the line never reaches the limit: it is infinitely far up where they
-// fit, down where they do not. Null with fewer than two measurements.
-function crossing(known: readonly Edge[], left: { fit: number; over: number }, limit: number) {
-  const ends = [left.fit, left.over].map((k) => known.find((edge) => edge.k === k));
-  const nearest = [...known].sort((p, q) => Math.abs(p.used - limit) - Math.abs(q.used - limit));
-  const [a, b] = ends.every((edge) => edge !== undefined) ? ends : nearest;
-  if (a === undefined || b === undefined) return null;
-  const slope = (b.used - a.used) / (b.k - a.k);
-  if (!(slope > 0)) return a.used <= limit ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY;
-  return a.k + (limit - a.used) / slope + 1e-9;
-}
-
-// One measurement at the scale the root has, or at one that is set first.
-type Probe = (scale?: number) => Fitting;
-
-// The search ends when the two are one step apart. The next scale is, in the order of what is known:
-// where the two measurements cross the limit; one step further the way the last one went, while that
-// stays in between (where `near`); else the middle. Where three crossings did not halve what was left,
-// the search halves from then on, so no function of the scale can make it slow.
-function largestFitting(probe: Probe, bounds: Bounds): number {
-  const { low, high, first, near } = bounds;
-  const at = (k: number): number => rounded(low + k * GRID);
-  let [fit, over] = [0, Math.round((high - low) / GRID)];
-  const known: Edge[] = [
-    { k: 0, used: bounds.lowUsed },
-    { k: over, used: bounds.highUsed },
-  ].filter((edge) => !Number.isNaN(edge.used));
-  let next = (first - low) / GRID + 1e-9;
-  // How many crossings did not halve what was left.
-  let slow = 0;
-  let guessed = false;
-  for (let step = 1; over - fit > 1; step *= 2) {
-    const k = Math.min(over - 1, Math.max(fit + 1, Math.floor(next)));
-    const width = over - fit;
-    const reading = probe(at(k));
-    const held = fitsIn(reading);
-    known.push({ k, used: reading.used });
-    if (held) fit = k;
-    else over = k;
-    if (guessed && over - fit > width / 2) slow += 1;
-    const crosses = slow < 3 ? crossing(known, { fit, over }, limitOf(reading)) : null;
-    guessed = crosses !== null;
-    next = crosses ?? (held ? k + step : k - step);
-    if (crosses === null && (!near || next <= fit || next >= over)) next = (fit + over) / 2;
+// Where the content would use exactly its room: the line through the last two readings where there are two (the
+// parts take a fixed share and a share in proportion to the scale), else in proportion to the scale.
+function aim(last: Point, before: Point | null): number {
+  if (before !== null && before.used !== last.used) {
+    return (
+      last.scale +
+      ((last.limit - last.used) * (last.scale - before.scale)) / (last.used - before.used)
+    );
   }
-  return at(fit);
+  return last.used > 0 ? (last.scale * last.limit) / last.used : last.scale;
 }
 
-// The screens whose last fitting ended at the floor (since v0.66.1). Not a remembered result: only
-// which scale is tried first.
-const floored = new WeakSet<HTMLElement>();
+// The most readings one search takes. Each reading is a layout of the whole screen; the aim usually needs three to six,
+// and a creeping aim is cut off by the midpoint (below), so a range of 0.5 ends in well under 20.
+const MAX_READINGS = 20;
 
-// Whether a screen that ended at its floor is still over there: then the floor is the answer after
-// one scale, as the search takes the floor for it anyway. Where the box takes its height from its
-// content, nothing ever fits by the pixel kept back, and every refit walked the whole grid down to the
-// floor (a phone stage of Cases: ten layouts of 2000 elements a refit).
-const stillFloored = (probe: Probe, root: HTMLElement, floor: number): boolean =>
-  floored.has(root) && !fitsIn(probe(floor));
+const within = (value: number, low: number, high: number): number =>
+  Math.min(Math.max(value, low), high);
 
-// The floor's mark on the screen, and whether the next fitting tries the floor first.
-function noteFloor(root: HTMLElement, atFloor: boolean): void {
-  markFloor(root, atFloor);
-  floored[atFloor ? 'add' : 'delete'](root);
+// What the search knows: the largest scale that fitted, the smallest that did not, the last two readings, and how many
+// aims in a row stayed within a step of the scale just read.
+interface Bracket {
+  low: number | null;
+  high: number | null;
+  last: Point | null;
+  before: Point | null;
+  creeps: number;
+  // How wide the range between the two ends was at the reading before, once both are known.
+  width: number;
 }
 
-// Whether the screen is over as it is shown. At its floor it may change by the mark, so it is measured
-// again; still over there, its lists' least heights give way to their first row (v0.66.2) and it is
-// measured once more. The scale stays: the next fitting starts from the full least heights again.
-function shownOver(root: HTMLElement, box: HTMLElement, atFloor: boolean, last: Fitting): boolean {
-  if (!atFloor) return overflows(last);
-  if (!overflows(measure(root, box))) return false;
-  stepLeast(root, true);
-  return overflows(measure(root, box));
+// Takes a reading in and says where to read next: the aim, kept inside what is still open between the two ends. An aim
+// that stays within a step of the scale just read twice in a row is creeping (a content that does not follow the
+// scale, or hardly does, aims at where it already is), and with both ends known an aim that did not halve the range
+// since the reading before is stalled: the middle of what is open is read instead, so the search ends as halving
+// would, whatever the screen does between two scales.
+function advance(
+  known: Bracket,
+  point: Point,
+  fits: boolean,
+  span: readonly [number, number],
+): number {
+  const first = known.last === null;
+  if (fits) known.low = point.scale;
+  else known.high = point.scale;
+  [known.before, known.last] = [known.last, point];
+  // A screen that fits at its first reading (the scale it was settled at, or 1) is most likely settled there: the step
+  // above is read next, and where that is over the answer is known after two readings, not three or four.
+  if (first && fits) return rounded(point.scale + GRID);
+  return aimInside(known, point, span);
 }
 
-// A part marked "gives way first" is dropped before any scale below 1 is tried (./fitGiveWay, v0.66.11): the
-// screen is read at 1 as it stands, and the scale the search starts from is put back after.
-function droppedFirst(root: HTMLElement, box: HTMLElement, probe: Probe): void {
-  const was = root.style.getPropertyValue('--fit');
-  if (!giveWay(root, () => fitsIn(probe(1)))) return;
-  setScale(root, box, was === '' ? 1 : Number.parseFloat(was));
+// Where to read next, with the two ends known so far (an end not found yet is the floor or the ceiling, one step
+// beyond: that scale stands for "fits" (below) or "does not fit" (above)).
+function aimInside(known: Bracket, point: Point, span: readonly [number, number]): number {
+  const [low, high] = [known.low ?? span[0] - GRID, known.high ?? span[1] + GRID];
+  const aimed = rounded(aim(point, known.before));
+  known.creeps = Math.abs(aimed - point.scale) <= GRID * 1.5 ? known.creeps + 1 : 0;
+  // Both ends known: an aim that did not halve the range since the reading before is followed by its middle.
+  const closed = known.low !== null && known.high !== null;
+  const stalled = closed && high - low > known.width / 2;
+  if (closed) known.width = high - low;
+  const middle = known.creeps >= 2 || stalled;
+  if (middle) known.creeps = 0;
+  return within(middle ? rounded((low + high) / 2) : aimed, low + GRID, high - GRID);
 }
 
-// The search of a load: from 1, up to the ceiling where the screen fits, down to the floor where it does not.
-function fromOne(probe: Probe, floor: number, ceiling: number): number {
-  const first = probe(1);
-  const { used, room } = first;
-  if (fitsIn(first)) {
-    // Where the parts grow with the scale, about to fill the room. Nothing to measure (a box not
-    // shown) takes the ceiling: 0 of 0 is no number.
-    const filling = used > 0 ? room / used : ceiling;
-    const above = {
-      low: 1,
-      high: ceiling + GRID,
-      first: Math.min(ceiling, Math.max(1 + GRID, filling)),
-    };
-    return largestFitting(probe, { ...above, near: true, lowUsed: used, highUsed: Number.NaN });
-  }
-  if (floor >= 1) return floor;
-  // Where the parts shrink with the scale, about in proportion to it.
-  const below = { low: floor, high: 1, first: nextScale(1, used, room, floor), near: true };
-  return largestFitting(probe, { ...below, lowUsed: Number.NaN, highUsed: used });
-}
-
-// The scale of a fitting. The last one's scale (./fitMemory) only answers where it still holds, and then
-// nothing is written; every other search is a load's, whatever the last scale was. The size a screen takes
-// is not quite smooth in the scale (a line that wraps, a part that ends flush with the box: an isolated
-// scale may fit between two that do not), so two searches that began at different scales ended on
-// different ones: a screen's scale at rest is a function of its content and window only, never of the
-// order it was reached in (v0.66.7; v0.64.1 and v0.64.2 found the same for a new screen and for a
-// result that was over).
-function search(probe: Probe, last: Recalled | null, floor: number, ceiling: number): number {
-  if (last !== null) {
-    const held = probe();
-    if (fitsIn(held) && (last.scale >= ceiling || last.holds(held, ceiling))) {
-      return Math.min(last.scale, ceiling);
-    }
-  }
-  return fromOne(probe, floor, ceiling);
-}
-
-// One fitting: the largest scale between the floor and the ceiling at which the parts fit. A floor
-// and a ceiling of 1 mean a screen that never changes: nothing is measured for it.
-export function settle(root: HTMLElement, box: HTMLElement, floor: number, ceiling = 1): number {
-  // What each scale measured: nothing but `--fit` changes between a probe and the end, so the scale the
-  // search ends on needs no second reading (a layout of the whole screen, v0.64.1).
-  const seen = new Map<string, Fitting>();
-  const probe: Probe = (scale) => {
-    if (scale !== undefined) setScale(root, box, scale);
-    // The four text sizes follow `--fit` only on a root with its mark (../css/fit.css): a screen's first
-    // fitting was read with text that did not scale, and found another scale than every later one (v0.66.7).
-    if (root.dataset['skFitScale'] === undefined) {
-      root.dataset['skFitScale'] = root.style.getPropertyValue('--fit') || '1';
-    }
-    const reading = measure(root, box);
-    seen.set(root.style.getPropertyValue('--fit'), reading);
-    return reading;
+// The scale of a fitting: the largest at which the screen fits, up to the ceiling and down to the floor. It starts at
+// `start` (the last fitting's scale: a screen that has not changed is settled by two readings, that one and the next
+// step up) and aims at the scale that uses exactly the room, from the two readings it has, so a screen of 400 tiles
+// is not laid out ten times. The answer is the one halving would give: the largest scale on the grid that fits.
+function search(
+  probe: (scale: number) => Fitting,
+  floor: number,
+  ceiling: number,
+  start: number,
+): number {
+  const known: Bracket = {
+    low: null,
+    high: null,
+    last: null,
+    before: null,
+    creeps: 0,
+    width: Infinity,
   };
+  let scale = within(rounded(start), floor, ceiling);
+  for (let i = 0; i < MAX_READINGS; i += 1) {
+    const found = probe(scale);
+    const fits = fitsIn(found);
+    if (!fits && scale <= floor) return floor;
+    if (fits && scale >= ceiling) return ceiling;
+    scale = advance(known, { scale, used: found.used, limit: limitOf(found) }, fits, [
+      floor,
+      ceiling,
+    ]);
+    if (known.low !== null && known.high !== null && known.high - known.low < GRID * 1.5)
+      return known.low;
+  }
+  return known.low ?? floor;
+}
+
+// The scale each root was fitted to last: where its next fitting starts.
+const settled = new WeakMap<HTMLElement, number>();
+
+// One fitting: the largest scale between the floor and the ceiling at which the content fits. A floor and a
+// ceiling of 1 mean a screen that never changes: nothing is measured for it.
+export function settle(root: HTMLElement, box: HTMLElement, floor: number, ceiling = 1): number {
   // A new fitting starts clean: no mark of the last one, no scrollbar in the box's size.
   clearFit(root, box);
-  forgetFollowed(box);
   growGrid(root, box);
-  droppedFirst(root, box, probe);
   const changes = floor < 1 || ceiling > 1;
-  const run = (from: Recalled | null): { scale: number; last: Fitting } => {
-    let scale = 1;
-    if (changes) {
-      scale = stillFloored(probe, root, floor) ? floor : search(probe, from, floor, ceiling);
-    }
+  const probe = (scale: number): Fitting => {
     setScale(root, box, scale);
-    return { scale, last: seen.get(root.style.getPropertyValue('--fit')) ?? measure(root, box) };
+    // Shrinking counts the least rows of the lists, growing needs all of their rows.
+    reading(root, scale > 1 ? 'whole' : 'least');
+    return measure(root, box);
   };
-  const { scale, last } = run(changes ? recall(root, box) : null);
-  // Written only when it differs: a look that finds the same scale changes nothing a watcher could see.
-  if (root.dataset['skFitScale'] !== String(scale)) root.dataset['skFitScale'] = String(scale);
-  // At its floor the screen may change by the mark, so it is measured again as it is shown.
+  const scale = changes ? search(probe, floor, ceiling, settled.get(root) ?? 1) : 1;
+  settled.set(root, scale);
+  setScale(root, box, scale);
   const atFloor = changes && scale <= floor;
-  noteFloor(root, atFloor);
-  const over = shownOver(root, box, atFloor, last);
+  markFloor(root, atFloor);
+  // At the floor with the least rows still over the box, the screen scrolls as a whole (lists show every row).
+  reading(root, 'least');
+  const over = atFloor && overflows(measure(root, box));
+  reading(root, null);
   markFit(root, box, over);
-  // A floor's result is never remembered: the next fitting searches anew (since v0.64.5).
-  if (over || atFloor || !changes) forget(root);
-  else keep(root, box, { scale, used: last.used, wide: last.wide === true, ceiling });
   announceFit();
   return scale;
 }

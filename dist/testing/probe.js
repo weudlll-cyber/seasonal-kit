@@ -3,21 +3,17 @@ import { BASE } from './probeBase.js';
 import { CLIPPED } from './probeClipped.js';
 import { COVER } from './probeCover.js';
 import { FIXED } from './probeFixed.js';
-import { SIGN } from './probeSign.js';
 import { RULES } from './probeRules.js';
 import { TARGETS } from './probeTargets.js';
 import { TEXT } from './probeText.js';
-import { WHOLE } from './probeWhole.js';
 import { motionEnded, stillMoving } from './sweepMotion.js';
 const IN_PAGE = {
     ...RULES,
     ...TARGETS,
     ...TEXT,
     ...FIXED,
-    ...SIGN,
     ...CLIPPED,
     ...COVER,
-    ...WHOLE,
 };
 // A check's finding, its steps run through without a break.
 export function finished(value) {
@@ -48,9 +44,6 @@ export function checksOf(targetPx, b, r, declared) {
         fitScrolls: () => r.fitScrolls(b),
         fixedOverlaps: () => r.fixedOverlaps(b),
         collapsedFits: () => r.collapsedParts(b),
-        signOverlaps: () => r.signOverlaps(b),
-        signJumps: () => r.signJumps(b),
-        signWords: () => r.signWords(b),
         coveredParts: () => r.coveredParts(b, r, declared.overlaps ?? []),
         emptyPanels: () => r.emptyPanels(b),
         twinRows: () => r.twinRows(b),
@@ -100,12 +93,9 @@ export function declaredText(meant, declared) {
 export async function probe(page, targetPx = 44, meant = [], declared = {}) {
     const all = declaredText(meant, declared);
     const { intendedMotion = [] } = declared;
-    // What glides or fades is measured where it stops, not on its way (Bingo: rows of a ranked list gliding
+    // What glides or fades is measured where it stops, not on its way (rows of a ranked list gliding
     // to new places read as overlapping controls). No quiet moment is waited for: at once where nothing moves.
     const moving = await motionEnded(page, intendedMotion, WAIT_MS, 0);
     const seen = await page.evaluate(inPage(`runProbe(${String(targetPx)}, base, rules, ${all})`));
     return { ...seen, moving: typeof moving === 'string' ? [stillMoving(moving, WAIT_MS)] : [] };
-}
-export async function wholeCount(page, selector, leading = false) {
-    return page.evaluate(inPage(`wholeItems(base, ${JSON.stringify(selector)}, ${String(leading)})`));
 }

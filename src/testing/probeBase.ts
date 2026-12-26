@@ -53,7 +53,7 @@ function meet(a: Rect, b: Rect): Rect {
 }
 
 // Where a box that clips shows its content: inside its borders (its padding box), as a browser clips.
-// The heading fold's cut (../foldHeadings) is a bottom border, so a row under it is not seen (since v0.64.0).
+// A bottom border cuts the view of what lies under it (the heading fold's cut, removed in the prototype), so a row under it is not seen.
 function paddingBox(el: Element): Rect {
   const box = el.getBoundingClientRect();
   const style = getComputedStyle(el);

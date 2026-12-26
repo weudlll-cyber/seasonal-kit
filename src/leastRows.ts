@@ -1,194 +1,166 @@
 /**
  * @file   src/leastRows.ts
- * @brief  A list's least height in whole rows: its chrome, its first rows and, where the box goes on, the strip
- *         (v0.65.0; anything past them, v0.66.5).
+ * @brief  A list's least height in whole rows, as a `min-height` only (prototype "simple fit").
  *
- * Responsibility: `watchLeastRows(part, rows)` keeps `part`'s `min-height` at what shows the first `rows`
- *                 lines of its list whole: the part's height around its scroll box (`.sk-scroll-box`, or the
- *                 part itself), those lines as they are (cards side by side are one line; a line of two
- *                 lines of text is as high as it is; heading rows count with what they head, not as lines)
- *                 and, where the box goes on past them (more rows, or a line, a note, a team line: v0.66.5), the "More below" strip. Measured from the rows, without what
- *                 the fold set (./foldRoom). The fit reads it as any least height. It measures again after
- *                 a resize, new content and a fit, in the next frame, and puts the part's own `min-height`
- *                 back when stopped. Fewer rows give the height of those there are. It also writes what
- *                 the first line alone takes, which a screen over at its fit floor gives way to
- *                 (./fitScroll `stepLeast`, v0.66.2). The fit asks for both again at every scale it
- *                 reads (./fitMeasure), so it never judges a scale by another's px, and a least height
- *                 that grew with new content is fitted again (v0.66.2: a list filled after the fit left
- *                 the screen over its box). A scroll asks for no fit, and a sticky row is no row to
- *                 count: it stands where the box is scrolled to. Where the viewer's own row lies past the
- *                 counted lines, the room of its pinned copy is counted once; the copy is hidden while
- *                 the rows are read, so the height is the same whether it shows or not (./leastPin,
- *                 v0.66.7). Where a panel above the part cuts for good and its slot is smaller than the least
- *                 (Mind Games' round log, 99 px in 23 px), the part's `min-height` takes the slot instead,
- *                 so the box is as high as its room and shows its strip (v0.66.11, K207).
- * Depends on:     ./fitClip, ./fitScroll, ./foldRoom, ./leastPin, ./refit
+ * Responsibility: `watchLeastRows(part, rows)` keeps `part`'s `min-height` at what shows the first `rows` lines of
+ *                 its list: the part's height around its scroll box (`.sk-scroll-box`, or the part itself) plus those
+ *                 lines as they are (cards side by side are one line; a line of two lines of text is as high as it is;
+ *                 heading rows count with what they head, not as lines; a sticky row, the viewer's own, is no row to
+ *                 count). Fewer rows give the height of those there are. It measures again after a resize, new
+ *                 content, a font and at every scale the fit reads (`renewLeast`, ./fitMeasure: every part of a screen
+ *                 in steps that only read or only write, each over all parts (where the boxes are scrolled, all set
+ *                 back, all read, all set, the scroll put back), so the screen is laid out three times however many
+ *                 lists it has), and puts the part's own `min-height` back when stopped. Nothing else: no strip, no pinned copy, no give-way step.
+ * Depends on:     ./fitScroll, ./placingRows (the rows' selector), ./px, ./refit
  * Used by:        ./react/useLeastRows, ./react/ScrollBox
  * Source:         Seasonal Cases packages/ui/src/pending/useLeastRows.ts and Mini Games
- *                 packages/ui/src/useRowsFloor.ts (2026-12-17), one kit part for both.
+ *                 packages/ui/src/useRowsFloor.ts (2026-12-17), reduced.
  */
-import { clippedBy } from './fitClip.js';
-import { GIVEN, LEAST, LEAST_ASK, LEAST_FIRST } from './fitScroll.js';
-import { withCopyHidden, type Pin } from './leastPin.js';
-import { afterFit, DRAW_EVENT } from './refit.js';
-import { liftRoom } from './foldRoom.js';
+import { READING, scrollOf, trackScroll } from './fitScroll.js';
+import { PLACING_ROWS } from './placingRows.js';
 import { px } from './px.js';
+import { afterFit, DRAW_EVENT } from './refit.js';
 
-const ROWS = '[data-sk-row], li, tbody tr, [role="row"]';
+// The least height in px a part was last given, as a mark: the fit reads it to see whether a list's least grew.
+const LEAST = 'data-sk-least';
+// A growth of the least height below this is noise (a rounding), not a change the fit must hear of.
+const NOISE_PX = 1;
 
-// The list's rows that count: no head rows, no row inside a row, no pinned one.
-const rowsOf = (box: Element): HTMLElement[] =>
-  [...box.querySelectorAll<HTMLElement>(ROWS)].filter(
-    (row) =>
-      row.parentElement?.closest(ROWS) == null &&
-      row.closest('thead') === null &&
-      row.dataset['skRow'] !== 'head' &&
-      getComputedStyle(row).position !== 'sticky',
-  );
+// Whether a row counts: no head row, no row inside a row, no sticky one. The cheap tests first: the style is read
+// only of a row that is laid out.
+const counts = (row: HTMLElement): boolean =>
+  row.parentElement?.closest(PLACING_ROWS) == null &&
+  row.closest('thead') === null &&
+  row.dataset['skRow'] !== 'head' &&
+  getComputedStyle(row).position !== 'sticky';
 
-// Whether anything but a counted row goes on past `end` (a viewport y): a line after the rows, a note, a
-// team line. Such content makes the box scroll, so the strip belongs to the least height (v0.66.5). What
-// lies inside a row, around the counted rows (their wrapper's padding), out of flow or pinned is no content.
-function goesOn(box: HTMLElement, rows: readonly HTMLElement[], end: number): boolean {
-  return [...box.querySelectorAll<HTMLElement>('*')].some((el) => {
-    if (el.getBoundingClientRect().bottom <= end + 1 || el.getBoundingClientRect().height <= 0)
-      return false;
-    if (el.closest(ROWS) !== null || rows.some((row) => el.contains(row))) return false;
-    const style = getComputedStyle(el);
-    return style.position === 'static' || style.position === 'relative';
-  });
+// The rects of the first `rows` lines of the list's rows, read in order and no further: a list of 400 tiles is read
+// down to the first row past the lines wanted (K260; the whole list was read at every scale the fit tried, and a
+// board of 400 tiles held the main thread for seconds). Rows that are not laid out are left out.
+function firstLines(box: Element, rows: number): DOMRect[] {
+  const found: DOMRect[] = [];
+  const tops = new Set<number>();
+  for (const row of box.querySelectorAll<HTMLElement>(PLACING_ROWS)) {
+    const rect = row.getBoundingClientRect();
+    if (rect.height <= 0 || !counts(row)) continue;
+    // A row on a line below the last wanted one ends the reading.
+    if (tops.size >= rows && !tops.has(Math.round(rect.top))) break;
+    tops.add(Math.round(rect.top));
+    found.push(rect);
+  }
+  return found;
 }
 
-const linesOf = (rects: readonly DOMRect[]): number[] =>
-  [...new Set(rects.map((rect) => Math.round(rect.top)))].sort((a, b) => a - b);
-
-interface Laid {
-  readonly row: HTMLElement;
-  readonly rect: DOMRect;
-}
-
-// The rows the least height counts, and what the viewer's own row adds to it (v0.67.4, K240). The own row is counted
-// once, by its copy's room, wherever it stands: the lines counted are the others' and the row's height is taken out
-// of the span where it lies inside it. Standing among the counted lines it was counted twice (as a row and as the
-// copy's room that v0.67.1 added), and past them once: two tied players swapping places moved the least height by the
-// row's height and the fit flipped (Mini Games' seasonal-target-next-round at 1279 x 663: 0.88 with the host's row
-// first, 1.04 with it third; its row is three lines high, the others one). A row beside another on a line (cards) is
-// part of that line and stays counted; a list of the own row alone has no copy to show.
-function countedOf(
-  laid: readonly Laid[],
-  pin: Pin,
-): { rects: DOMRect[]; apart: DOMRect | undefined; copy: number } {
-  const mine = pin.room > 0 ? laid.find(({ row }) => row === pin.own) : undefined;
-  const others = laid.filter((one) => one !== mine);
-  const beside =
-    mine !== undefined &&
-    others.some(({ rect }) => Math.round(rect.top) === Math.round(mine.rect.top));
-  const apart = mine !== undefined && !beside && others.length > 0 ? mine.rect : undefined;
-  const alone = mine !== undefined && others.length === 0;
-  return {
-    rects: (apart === undefined ? laid : others).map(({ rect }) => rect),
-    apart,
-    copy: pin.own === undefined || alone ? 0 : pin.room,
-  };
-}
-
-// The least height, in px; null without a row laid out. The own row's copy is hidden (./leastPin).
-function leastOf(part: HTMLElement, box: HTMLElement, rows: number, pin: Pin): number | null {
-  const laid = rowsOf(box)
-    .map((row) => ({ row, rect: row.getBoundingClientRect() }))
-    .filter(({ rect }) => rect.height > 0);
-  const { rects, apart, copy } = countedOf(laid, pin);
-  const lines = linesOf(rects);
+// The least height, in px; null without a row laid out.
+function leastOf(part: HTMLElement, box: HTMLElement, rows: number): number | null {
+  const rects = firstLines(box, rows);
+  const lines = [...new Set(rects.map((rect) => Math.round(rect.top)))].sort((x, y) => x - y);
   const last = lines[Math.min(rows, lines.length) - 1];
   if (last === undefined) return null;
   const end = Math.max(...rects.filter((r) => Math.round(r.top) <= last).map((r) => r.bottom));
-  // Where the own row lies inside the span, what it takes out is its pitch: its height and the gap to the line under it.
-  const under =
-    apart === undefined ? undefined : lines.find((top) => top >= Math.round(apart.bottom) - 1);
-  const inside =
-    apart === undefined || apart.bottom > end + 1 ? 0 : (under ?? apart.bottom) - apart.top;
-  const shown = end - box.getBoundingClientRect().top + box.scrollTop - inside;
-  const more = linesOf(laid.map(({ rect }) => rect)).length > rows || goesOn(box, rowsOf(box), end);
-  const strip = more ? px(getComputedStyle(box).getPropertyValue('--sk-scroll-fade-height')) : 0;
-  return Math.ceil(part.offsetHeight - box.offsetHeight + shown + strip + copy);
+  const shown = end - box.getBoundingClientRect().top + box.scrollTop;
+  return Math.ceil(part.offsetHeight - box.offsetHeight + shown);
 }
 
-// Writes the two heights on the part and the one in force as its least; true where the full one grew.
-function write(part: HTMLElement, least: number, first: number): boolean {
-  const grew = least > px(part.getAttribute(LEAST) ?? '') + 1;
-  part.setAttribute(LEAST, String(least));
-  part.setAttribute(LEAST_FIRST, String(first));
-  part.style.minHeight = `${String(part.hasAttribute(GIVEN) ? first : least)}px`;
-  capToSlot(part);
+// The steps of one measure of a part, each of them reads or writes only, so many parts can take each step together: save
+// where the box is scrolled, put the part's own height back, read the lines, set the least height, put the scroll back.
+interface Steps {
+  readonly save: () => void;
+  readonly reset: () => void;
+  readonly read: () => number | null;
+  // True where the least height grew.
+  readonly apply: (least: number | null) => boolean;
+  readonly restore: () => void;
+}
+
+// The parts being watched: the fit renews them all at once, so many lists cost three layouts, not three each.
+const watched = new Map<HTMLElement, Steps>();
+
+// One measure of every step by itself over all parts: reads together, writes together, so a layout is forced once per
+// step and not once per part (a read after a write lays the screen out again: 400 tiles, ten milliseconds each).
+function renew(steps: readonly Steps[]): boolean[] {
+  for (const step of steps) step.save();
+  for (const step of steps) step.reset();
+  const read = steps.map((step) => step.read());
+  const grew = steps.map((step, i) => step.apply(read[i] ?? null));
+  for (const step of steps) step.restore();
   return grew;
 }
 
-// A least height stands out of a panel that cuts it for good, in a slot a game's layout made smaller than the
-// least (Mind Games' round log: 99 px in a slot of 23 px, its first row half cut, no sign): the part takes
-// the slot, so its box is as high as the room it has and shows its strip (v0.66.11, K207). Measured with the
-// least written, so a panel that grows with it is not capped; the written attributes stay the full least.
-function capToSlot(part: HTMLElement): void {
-  const out = clippedBy(part, part.getBoundingClientRect().bottom, document.documentElement, true);
-  if (out > 0) part.style.minHeight = `${String(Math.max(0, part.offsetHeight - out))}px`;
+// Renews the least height of every watched part in the root, at the scale the fit is reading.
+export function renewLeast(root: Element): void {
+  renew([...watched].filter(([part]) => root.contains(part)).map(([, steps]) => steps));
+}
+
+// The steps of a part: it leaves the box where it found it, and the fit's reading of the lists as it was: the part
+// around the box is taken as it stands with the box filling what it leaves (a list read at no height would count the
+// part's stretch as its own chrome).
+function stepsOf(part: HTMLElement, rows: number, boxOf: () => HTMLElement, before: string): Steps {
+  let at = 0;
+  let reading: [Element, string] | null = null;
+  return {
+    save: () => {
+      at = scrollOf(boxOf());
+      const held = part.closest(`[${READING}]`);
+      reading = held === null ? null : [held, held.getAttribute(READING) ?? ''];
+    },
+    reset: () => {
+      reading?.[0].removeAttribute(READING);
+      part.style.minHeight = before;
+    },
+    read: () => leastOf(part, boxOf(), rows),
+    apply: (least) => {
+      if (reading !== null) reading[0].setAttribute(READING, reading[1]);
+      if (least === null) return false;
+      const grew = least > px(part.getAttribute(LEAST) ?? '0') + NOISE_PX;
+      part.setAttribute(LEAST, String(least));
+      part.style.minHeight = `${String(least)}px`;
+      return grew;
+    },
+    // A box at its start stays there whatever its height: only a scrolled one is looked at (a read after the writes).
+    restore: () => {
+      const box = boxOf();
+      if (at > 0 && box.scrollTop !== at) box.scrollTop = at;
+    },
+  };
 }
 
 export function watchLeastRows(part: HTMLElement, rows: number): () => void {
   if (typeof ResizeObserver === 'undefined') return () => undefined;
   const before = part.style.minHeight;
   let frame = 0;
-  // New content since the last measure: only then is a grown least height the fit's business.
-  let filled = true;
   const boxOf = (): HTMLElement =>
     part.matches('.sk-scroll-box')
       ? part
       : (part.querySelector<HTMLElement>('.sk-scroll-box') ?? part);
-  // True where the least height grew.
-  const take = (): boolean => {
-    const box = boxOf();
-    // A measure leaves the box where it found it (v0.66.8): without the rows' room and the pinned copy
-    // the content is shorter, and a box scrolled to its end is pulled up by the browser, as a user's
-    // scroll to the end was undone by the note "More below" coming and going.
-    const at = box.scrollTop;
-    part.style.minHeight = before;
-    const again = liftRoom(box);
-    const [least, first] = withCopyHidden(
-      box,
-      (pin) => [leastOf(part, box, rows, pin), leastOf(part, box, 1, pin)] as const,
-    );
-    again();
-    const grew = least !== null && first !== null && write(part, least, first);
-    // After the write, when the box is as tall as it was: put back while it was taller (Mini Games'
-    // ranking: 83 px for 65 while its least height was lifted) the position is cut to what that allowed.
-    if (box.scrollTop !== at) box.scrollTop = at;
-    return grew;
-  };
+  const steps = stepsOf(part, rows, boxOf, before);
+  const take = (): boolean => renew([steps])[0] === true;
   const measure = (): void => {
     frame = 0;
     // What the fit listens for (./fit): a least height is no size or content it would hear of.
-    if (take() && filled) part.dispatchEvent(new Event(DRAW_EVENT, { bubbles: true }));
-    filled = false;
+    if (take()) part.dispatchEvent(new Event(DRAW_EVENT, { bubbles: true }));
   };
   const later = (): void => {
     if (frame === 0) frame = requestAnimationFrame(measure);
   };
-  part.addEventListener(LEAST_ASK, take);
+  watched.set(part, steps);
+  const untrack = trackScroll(boxOf());
   measure();
   const size = new ResizeObserver(later);
   size.observe(part);
-  for (const child of boxOf().children) size.observe(child);
-  const content = new MutationObserver(() => {
-    filled = true;
-    later();
-  });
+  // The box, not each of its rows: a list of 400 tiles has 400 sizes that change with every scale the fit tries.
+  size.observe(boxOf());
+  const content = new MutationObserver(later);
   content.observe(part, { childList: true, subtree: true, characterData: true });
   const unfit = afterFit(part, later);
   return () => {
     cancelAnimationFrame(frame);
-    part.removeEventListener(LEAST_ASK, take);
+    untrack();
+    watched.delete(part);
     size.disconnect();
     content.disconnect();
     unfit();
     part.style.minHeight = before;
-    for (const name of [LEAST, LEAST_FIRST, GIVEN]) part.removeAttribute(name);
+    part.removeAttribute(LEAST);
   };
 }

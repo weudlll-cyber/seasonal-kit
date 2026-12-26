@@ -8,11 +8,11 @@
  *                 child of the docked main), at every sweep size and at 16 px and 32 px, the first
  *                 part is no taller than what the box has left for it, except where its own floors
  *                 (K138: head, the reveal's 4 rem, three real rows) need more, which is the accepted
- *                 scroll; nothing of the part is cut and axe finds nothing. Where the box is the
- *                 docked screen that scrolls (the phone view, below 700 px) the part ends within
- *                 it. With the old rule put back (`height: calc(100dvh - var(--sk-result-top))`,
- *                 what css/frames.css had before v0.52.1) the 16 px cases fail: the part ends
- *                 below its box (the last two tests).
+ *                 scroll; nothing of the part is cut and axe finds nothing. A wrapped frame in the
+ *                 phone view is as high as its content, the page scrolls (K261). With the old rule
+ *                 put back (`height: calc(100dvh - var(--sk-result-top))`, what css/frames.css had
+ *                 before v0.52.1) the 16 px cases fail: the part ends below its box (the last two
+ *                 tests).
  * Depends on:     @playwright/test, @axe-core/playwright, ./BoxedResults.tsx
  * Source:         new in the kit.
  */
@@ -77,7 +77,6 @@ const measure = (page: Page) =>
       height: rect.height,
       floors,
       cut: first.scrollHeight > first.clientHeight + 1,
-      view: document.querySelector('[data-testid="docked-screen"]')?.getAttribute('data-sk-view'),
     };
   });
 
@@ -90,10 +89,9 @@ for (const screen of ['boxed-board', 'boxed-list', 'wrapped-board', 'wrapped-lis
         await open(page, screen, size, font);
         const seen = await measure(page);
         // Within its box, or as tall as its own floors need (the accepted scroll).
-        // The docked screen scrolls only in the phone view: wider, a wrapped frame has no box of the
-        // kit's to follow, and the game's own wrapper is the one that scrolls.
-        const checked =
-          seen.bounded && !seen.grows && (screen.startsWith('boxed') || seen.view === 'phone');
+        // A wrapped frame has no box of the kit's to follow: in the phone view the page scrolls and the
+        // part is as high as its content (K261), wider the game's own wrapper scrolls.
+        const checked = seen.bounded && !seen.grows && screen.startsWith('boxed');
         if (checked) {
           expect(seen.hasBox).toBe(true);
           expect(seen.height).toBeLessThanOrEqual(Math.max(seen.room, seen.floors) + 1);

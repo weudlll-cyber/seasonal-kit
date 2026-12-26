@@ -8,7 +8,18 @@
  *                 900 px is 56.25 rem. The window's size is divided by the root font's, so a very
  *                 large browser font setting reflows the layout (WCAG 1.4.10), and so does a root
  *                 font set on the page, as the sweep and sk-compare set it (`sk-root-font`): a media
- *                 query in em would follow the first only. `watchView(listener)` marks `<html>` on
+ *                 query in em would follow the first only.
+ *
+ *                 Why script marks and not CSS media queries (looked at again for K261, follow-on g):
+ *                 a media query's rem is the browser's initial font size, never the root font a page
+ *                 sets (`html { font-size }`), and a page can set it, so the queries would disagree
+ *                 with the script that fits the screen by exactly that size. And
+ *                 the script needs the same decision (`useDockView`, the fit's refit on a change, the
+ *                 px-counting code below), so one function marks the page and CSS reads the marks:
+ *                 two decisions, one in CSS and one in script, are what K167 ended. It is not only for
+ *                 the tests: they set the page's root font because a page can.
+ *
+ *                 `watchView(listener)` marks `<html>` on
  *                 start, on `resize` and on `sk-root-font`, and tells its listener, while anyone
  *                 watches (a count, as the kit's components do through `useViewMarks`). The marks
  *                 (a mark with no value is on, absent is off):
@@ -98,13 +109,27 @@ function unmark(): void {
   for (const name of Object.keys(readNow().marks)) root.removeAttribute(name);
 }
 
-type Listener = (view: DockView) => void;
+// A listener hears every resize with the view and whether the view or a mark changed by it. A resize that changes
+// neither (a scroll bar that came or went) is no news to a fitted screen, which is not fitted again for it; the header
+// and the chat sheet decide again at every new width (./react/useHeaderFold, ./sheetLeast).
+type Listener = (view: DockView, changed: boolean) => void;
 const listeners = new Set<Listener>();
+
+// The reading the listeners last heard, as one string.
+let heard = '';
+const keyOf = (reading: ViewReading): string =>
+  reading.view +
+  Object.values(reading.marks)
+    .map((on) => (on ? '1' : '0'))
+    .join('');
 
 function update(): void {
   const reading = readNow();
   mark(reading);
-  for (const listener of listeners) listener(reading.view);
+  const key = keyOf(reading);
+  const changed = key !== heard;
+  heard = key;
+  for (const listener of listeners) listener(reading.view, changed);
 }
 
 // A box 1 rem wide that takes no room and shows nothing: a ResizeObserver on it hears the root
@@ -152,6 +177,7 @@ export function watchView(listener: Listener = () => undefined): () => void {
     window.removeEventListener('resize', update);
     document.removeEventListener('sk-root-font', update);
     stopRootFont();
+    heard = '';
     unmark();
   };
 }

@@ -55,11 +55,20 @@ function unmark() {
         root.removeAttribute(name);
 }
 const listeners = new Set();
+// The reading the listeners last heard, as one string.
+let heard = '';
+const keyOf = (reading) => reading.view +
+    Object.values(reading.marks)
+        .map((on) => (on ? '1' : '0'))
+        .join('');
 function update() {
     const reading = readNow();
     mark(reading);
+    const key = keyOf(reading);
+    const changed = key !== heard;
+    heard = key;
     for (const listener of listeners)
-        listener(reading.view);
+        listener(reading.view, changed);
 }
 // A box 1 rem wide that takes no room and shows nothing: a ResizeObserver on it hears the root
 // font size change by a browser's font setting, which fires neither a resize nor `sk-root-font`
@@ -107,6 +116,7 @@ export function watchView(listener = () => undefined) {
         window.removeEventListener('resize', update);
         document.removeEventListener('sk-root-font', update);
         stopRootFont();
+        heard = '';
         unmark();
     };
 }

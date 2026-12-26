@@ -89,8 +89,8 @@ describe('compareRuns', () => {
 describe('compareText', () => {
   it('lists every finding with its phase, role, window and match time, and the counts by kind', () => {
     const c = compareRuns(
-      run([found('[a] p', { kind: 'textSizes' }), found('[b] p', { kind: 'signWords' })]),
-      run([found('[b] p', { kind: 'signWords' }), found('[c] a|b', { kind: 'fixedOverlaps' })]),
+      run([found('[a] p', { kind: 'textSizes' }), found('[b] p', { kind: 'cut' })]),
+      run([found('[b] p', { kind: 'cut' }), found('[c] a|b', { kind: 'fixedOverlaps' })]),
     );
     const text = compareText(c, 'fix/x', true);
     expect(text).toContain('NEW 1, GONE 1, STAYED 1.');
@@ -99,7 +99,7 @@ describe('compareText', () => {
     );
     expect(text).toContain('| text size | 0 | 1 | 0 |');
     expect(text).toContain('| overlap | 1 | 0 | 0 |');
-    expect(text).toContain('| sign | 0 | 0 | 1 |');
+    expect(text).toContain('| cut | 0 | 0 | 1 |');
     expect(text).toContain('| other | 0 | 0 | 0 |');
   });
 

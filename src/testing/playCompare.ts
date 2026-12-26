@@ -116,7 +116,6 @@ const GROUPS: ReadonlyArray<readonly [string, readonly string[]]> = [
   ['text size', ['textSizes']],
   ['overlap', ['overlaps', 'fixedOverlaps', 'coveredParts']],
   ['cut', ['cut', 'clippedFits', 'outside']],
-  ['sign', ['signOverlaps', 'signJumps', 'signWords']],
 ];
 
 const groupOf = (kind: string): string =>

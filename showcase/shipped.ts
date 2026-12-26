@@ -18,25 +18,19 @@ const asOneScript = (file: string): string =>
     .replace(/^(import|export \{).*$/gm, '')
     .replace(/^export /gm, '');
 
-// What dist/fit.js reads, in the order it needs: the scroll marks, the page's fit, the view's marks.
+// What dist/fit.js reads, in the order it needs: the scroll marks, the page's fit, the view's marks, the lists' least rows.
 export const FIT_MODULES = [
   'dist/px.js',
   'dist/react/scrollingMark.js',
   'dist/refit.js',
-  'dist/foldRoom.js',
-  'dist/contentBelow.js',
-  'dist/scrollMore.js',
   'dist/fitScroll.js',
   'dist/fitPage.js',
   'dist/viewMarks.js',
-  'dist/fitGiveWay.js',
-  'dist/fitParts.js',
-  'dist/fitClip.js',
+  'dist/placingRows.js',
+  'dist/leastRows.js',
   'dist/fitMeasure.js',
   'dist/fitGrow.js',
-  'dist/fitMemory.js',
   'dist/fitSettle.js',
-  'dist/fitFollow.js',
   'dist/fit.js',
 ];
 

@@ -25,14 +25,6 @@ const LITERAL = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/;
 const ALLOWED = new Map([
   ['dock.css', ['box-shadow: 0 -8px 24px rgb(0 0 0 / 18%);']],
   ['dock-bar.css', ['color: #0a1233;']],
-  // The sign's mask (K247) is alpha only: its black is never drawn, it says how much of the item stays.
-  [
-    'scroll-box.css',
-    [
-      '#000 calc(var(--sk-fd) - var(--sk-fade-zone)),',
-      'linear-gradient(#000, #000), linear-gradient(#000, #000);',
-    ],
-  ],
   // The glossy ball's shading is white light and black shade over the colour a game gives it
   // (v0.55.0, K146), no palette colour.
   [

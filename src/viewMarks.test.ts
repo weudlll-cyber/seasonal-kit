@@ -129,3 +129,76 @@ describe('the root font and the window', () => {
     expect(html.hasAttribute('data-sk-view')).toBe(false);
   });
 });
+
+describe('the root font gauge', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.documentElement.removeAttribute('style');
+  });
+
+  it('hears a root font set by the browser through a 1 rem gauge, and removes the gauge', () => {
+    const html = document.documentElement;
+    vi.stubGlobal('innerWidth', 1280);
+    vi.stubGlobal('innerHeight', 720);
+    let deliver: () => void = () => undefined;
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(run: () => void) {
+          deliver = run;
+        }
+        observe(): void {}
+        disconnect = disconnect;
+      },
+    );
+    let rem = 16;
+    const width = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(() => ({ width: rem }) as DOMRect);
+    const stop = watchView();
+    expect(html.getAttribute('data-sk-view')).toBe('desktop');
+    // The first delivery only reports the start: the width is the same.
+    deliver();
+    expect(html.getAttribute('data-sk-view')).toBe('desktop');
+    // A new browser font setting: the gauge is wider and the root font follows.
+    html.style.fontSize = '32px';
+    rem = 32;
+    deliver();
+    expect(html.getAttribute('data-sk-view')).toBe('phone');
+    stop();
+    expect(disconnect).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('span[aria-hidden]')).toBeNull();
+    width.mockRestore();
+  });
+});
+
+describe('what the listeners hear', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.documentElement.removeAttribute('style');
+  });
+
+  it('is every resize, told whether the view or a mark changed by it; a late listener hears at once', () => {
+    vi.stubGlobal('innerWidth', 1280);
+    vi.stubGlobal('innerHeight', 720);
+    const first = vi.fn();
+    const stop = watchView(first);
+    expect(first).toHaveBeenLastCalledWith('desktop', true);
+    // A resize that changes neither the view nor a mark (a scroll bar came): heard, as no change.
+    vi.stubGlobal('innerWidth', 1270);
+    window.dispatchEvent(new Event('resize'));
+    expect(first).toHaveBeenCalledTimes(2);
+    expect(first).toHaveBeenLastCalledWith('desktop', false);
+    // A mark flips: the height falls under the low strip's step.
+    vi.stubGlobal('innerHeight', 500);
+    window.dispatchEvent(new Event('resize'));
+    expect(first).toHaveBeenLastCalledWith('desktop', true);
+    // A listener that comes later hears the view at once.
+    const late = vi.fn();
+    const stopLate = watchView(late);
+    expect(late).toHaveBeenCalledWith('desktop', false);
+    stopLate();
+    stop();
+  });
+});

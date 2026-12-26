@@ -21,6 +21,12 @@
  *                 Audit 2026-11-22, B7 findings 2 and 3 (DECISIONS K29). Built on
  *                 ./useDisclosure (its `close` and `dismiss`) and ./usePressOutside since
  *                 v0.10.1.
+ *                 Not the native popover (looked at for K261, follow-on i): the same panel is the
+ *                 bar's own row of items while they fit (`display: contents`), and a popover is
+ *                 not displayed until it is open and then stands in the top layer, so the items
+ *                 could not be laid into the bar; its light dismiss closes on a press outside and
+ *                 on Escape but returns no focus to the button on a route change and does not close
+ *                 when Tab leaves the panel (WCAG 2.4.11), so those two rules would stay in script.
  * Source:         seasonal-bingo-royale apps/web/src/shell/MenuFold.tsx at a43209a (its `where`
  *                 and `who` are one `closeKey` here; the panel's id is React's own, so two
  *                 headers on a page never share one).

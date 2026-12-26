@@ -13,7 +13,6 @@
 import type { Page } from '@playwright/test';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { AGAIN_MS } from '../fitFollow.js';
 import { motionEnded, MOTION_QUIET_MS } from './sweepMotion.js';
 
 // The page's `evaluate` runs the handed function here, on jsdom's document.
@@ -31,6 +30,8 @@ function animation(running: () => boolean, endTime = 200, paused = false): Anima
       return running() ? 'running' : 'finished';
     },
     pending: false,
+    // The document's timeline, which has no source: time moves it.
+    timeline: { currentTime: 0 },
     effect: { target, getComputedTiming: () => ({ endTime }) },
   } as unknown as Animation;
 }
@@ -50,10 +51,15 @@ describe('motionEnded', () => {
     states(() => [driven]);
     await expect(motionEnded(page, [], 200, 0)).resolves.toBeNull();
     // The document's timeline has no source: an animation on it is time's.
-    const timed = animation(() => true);
-    Object.assign(timed, { timeline: { currentTime: 0 } });
-    states(() => [timed]);
+    states(() => [animation(() => true)]);
     await expect(motionEnded(page, [], 200, 0)).resolves.toContain('div.card');
+  });
+
+  it('does not wait for an animation with no timeline: the foot shadow of a box with no child to time it by', async () => {
+    const lost = animation(() => true);
+    Object.assign(lost, { timeline: null });
+    states(() => [lost]);
+    await expect(motionEnded(page, [], 200, 0)).resolves.toBeNull();
   });
 
   it('waits for an animation that starts after the first look', async () => {
@@ -79,7 +85,12 @@ describe('motionEnded', () => {
     let clock = 0;
     // The test side's clock: the limit is measured there.
     vi.spyOn(Date, 'now').mockImplementation(() => (clock += 1000));
-    const bare = { playState: 'running', pending: false, effect: null } as unknown as Animation;
+    const bare = {
+      playState: 'running',
+      pending: false,
+      timeline: { currentTime: 0 },
+      effect: null,
+    } as unknown as Animation;
     states(() => [animation(() => true), bare]);
     await expect(motionEnded(page)).resolves.toBe('div.card, an animation');
   });
@@ -100,6 +111,7 @@ describe('declared motion', () => {
     const child = {
       playState: 'running',
       pending: false,
+      timeline: { currentTime: 0 },
       effect: { target: inside, getComputedTiming: () => ({ endTime: 200 }) },
     } as unknown as Animation;
     states(() => [part, child]);
@@ -145,8 +157,6 @@ describe('motionEnded on a held clock', () => {
     await expect(motionEnded(held)).resolves.toBeNull();
     const took = Date.now() - start;
     expect(took).toBeGreaterThanOrEqual(MOTION_QUIET_MS);
-    // Past the look the fit takes after a resize.
-    expect(MOTION_QUIET_MS).toBeGreaterThan(AGAIN_MS);
     expect(took).toBeLessThan(1500);
   });
 

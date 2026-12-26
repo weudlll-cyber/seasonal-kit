@@ -128,6 +128,7 @@ function result(o: {
   readonly floor?: number;
   readonly firstBottom: number;
   readonly docked?: boolean;
+  readonly phonePage?: boolean;
   readonly panel?: boolean;
   readonly reveal?: boolean;
 }): void {
@@ -149,7 +150,7 @@ function result(o: {
   const variant = o.panel === true ? 'panel' : 'page';
   document.body.innerHTML =
     o.docked === true
-      ? `<div class="sk-result" data-sk-variant="${variant}" style="overflow-y:auto" data-top="0" data-client-height="600">${first}</div>`
+      ? `<div class="sk-result${o.phonePage === true ? ' sk-docked-main' : ''}" data-sk-variant="${variant}" style="overflow-y:auto" data-top="0" data-client-height="600">${first}</div>`
       : `<section class="sk-result" data-sk-variant="${variant}">${first}</section>`;
 }
 
@@ -164,6 +165,7 @@ describe('rowsFloor and partFacts', () => {
       height: 700,
       room: window.innerHeight,
       top: 0,
+      page: false,
     });
   });
 
@@ -227,6 +229,22 @@ describe('resultLines', () => {
     expect((await resultLines(page, 'li'))[0]).toContain('runs 50 px past the screen');
     result({ firstBottom: 650, floor: 600, docked: true });
     expect(await resultLines(page, 'li')).toEqual([]);
+  });
+
+  it('finds nothing in the phone’s page, where the part is as high as its content (K261)', async () => {
+    document.documentElement.setAttribute('data-sk-view', 'phone');
+    try {
+      result({ firstBottom: 3000, floor: 200, docked: true, phonePage: true });
+      expect(partFacts()?.page).toBe(true);
+      expect(await resultLines(page, 'li')).toEqual([]);
+      expect(await resultLines(page, 'li', true)).toEqual(['scrolls']);
+      // The same docked main outside the phone view is a box of its own again.
+      document.documentElement.removeAttribute('data-sk-view');
+      result({ firstBottom: 3000, floor: 200, docked: true, phonePage: true });
+      expect(await resultLines(page, 'li')).toHaveLength(1);
+    } finally {
+      document.documentElement.removeAttribute('data-sk-view');
+    }
   });
 
   it('only says fits or scrolls when asked to measure', async () => {

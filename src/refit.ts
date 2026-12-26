@@ -1,19 +1,21 @@
 /**
  * @file   src/refit.ts
- * @brief  What a scroll box redoes in the same step as a fit, so no frame is painted in between
+ * @brief  What a part redoes in the same step as a fit, and when more fonts have loaded: one list, one listener
  *         (v0.64.0).
  *
- * Responsibility: a fit changes row heights and box heights; the "More below" marks
- *                 (./scrollMore) and the heading fold (./foldHeadings) heard of it from their size
- *                 observers only a frame later, so one frame was painted with the sign over half a
- *                 line. `afterFit(box, redo)` puts a box's redo on the list (in the order of the
- *                 calls: the marks before the cut, which reads them) and returns the take-off;
- *                 `refitted(root, box)` runs those of the fitted box, the root and every scroll box
- *                 and drawing box (./drawingBox) and pinned part (./pinFit) in it. ./fit calls it after each
- *                 fitting, never inside an observer's delivery. A
- *                 web font that swaps in changes row heights the same way, so each redo also runs
- *                 when the document's fonts have loaded (`loadingdone`).
- * Used by:        ./fit, ./scrollMore, ./foldHeadings, ./sightWatch
+ * Responsibility: a fit changes row heights and box heights; what measures them (a list's least rows
+ *                 ./leastRows, a drawing's or a pin's sight ./sightWatch, a result's long words
+ *                 ./react/useLongWords) heard of it from their size observers only a frame later, so one
+ *                 frame was painted with the old measure. `afterFit(box, redo)` puts a box's redo on the
+ *                 list and returns the take-off; `refitted(root, box)` runs those of the fitted box, the
+ *                 root and every scroll box, drawing box and pinned part in it, in the order of the
+ *                 calls. ./fit calls it after each fitting, never inside an observer's delivery.
+ *                 A web font that swaps in changes row heights the same way, and that is heard in one
+ *                 place: `whenFonts(redo)` calls `redo` once the fonts that are loading have (`ready`) and each
+ *                 time more of them have loaded (`loadingdone`), through the one listener this module keeps
+ *                 while anyone waits. Each redo of `afterFit` is on it, and so are ./fit's own refit and
+ *                 ./react/useLeastRows's placings floor.
+ * Used by:        ./fit, ./leastRows, ./sightWatch, ./react/useLongWords
  * Source:         new in the kit.
  */
 // What a drawing box (./drawingBox) and a list's least rows (./leastRows) tell the fit when a least
@@ -26,17 +28,45 @@ export const DRAW_EVENT = 'sk-draw';
 // rewritten is seen without it (./fit).
 export const REFIT_EVENT = 'sk-refit';
 
+// Who hears of the fonts, and the font set the one listener is on (a DOM without one, a test's, has none).
+const waiting = new Set<() => void>();
+let listening: FontFaceSet | null = null;
+
+const fontsDone = (): void => {
+  for (const redo of [...waiting]) redo();
+};
+
+export function whenFonts(redo: () => void): () => void {
+  const fonts = (document as { fonts?: FontFaceSet }).fonts;
+  if (fonts === undefined) return () => undefined;
+  if (listening === null) {
+    listening = fonts;
+    fonts.addEventListener('loadingdone', fontsDone);
+  }
+  waiting.add(redo);
+  // The fonts that were loading when the page asked: done once `ready` settles (`loadingdone` only
+  // reports loads that follow).
+  void fonts.ready.then(() => {
+    if (waiting.has(redo)) redo();
+  });
+  return () => {
+    waiting.delete(redo);
+    if (waiting.size === 0 && listening !== null) {
+      listening.removeEventListener('loadingdone', fontsDone);
+      listening = null;
+    }
+  };
+}
+
 const redone = new WeakMap<Element, Set<() => void>>();
 
 export function afterFit(box: Element, redo: () => void): () => void {
   const list = redone.get(box) ?? new Set();
   redone.set(box, list.add(redo));
-  // Undefined in a DOM without a font set (a test's).
-  const fonts = (document as { fonts?: FontFaceSet }).fonts;
-  fonts?.addEventListener('loadingdone', redo);
+  const unwait = whenFonts(redo);
   return () => {
     list.delete(redo);
-    fonts?.removeEventListener('loadingdone', redo);
+    unwait();
   };
 }
 

@@ -8,7 +8,18 @@
  *                 900 px is 56.25 rem. The window's size is divided by the root font's, so a very
  *                 large browser font setting reflows the layout (WCAG 1.4.10), and so does a root
  *                 font set on the page, as the sweep and sk-compare set it (`sk-root-font`): a media
- *                 query in em would follow the first only. `watchView(listener)` marks `<html>` on
+ *                 query in em would follow the first only.
+ *
+ *                 Why script marks and not CSS media queries (looked at again for K261, follow-on g):
+ *                 a media query's rem is the browser's initial font size, never the root font a page
+ *                 sets (`html { font-size }`), and a page can set it, so the queries would disagree
+ *                 with the script that fits the screen by exactly that size. And
+ *                 the script needs the same decision (`useDockView`, the fit's refit on a change, the
+ *                 px-counting code below), so one function marks the page and CSS reads the marks:
+ *                 two decisions, one in CSS and one in script, are what K167 ended. It is not only for
+ *                 the tests: they set the page's root font because a page can.
+ *
+ *                 `watchView(listener)` marks `<html>` on
  *                 start, on `resize` and on `sk-root-font`, and tells its listener, while anyone
  *                 watches (a count, as the kit's components do through `useViewMarks`). The marks
  *                 (a mark with no value is on, absent is off):
@@ -50,7 +61,7 @@ export declare function rootFontPx(): number;
 export declare function readView(width: number, height: number, rootPx: number): ViewReading;
 export declare const viewWidthPx: () => number;
 export declare const viewHeightPx: () => number;
-type Listener = (view: DockView) => void;
+type Listener = (view: DockView, changed: boolean) => void;
 export declare function watchView(listener?: Listener): () => void;
 export declare const viewNow: () => DockView;
 export {};

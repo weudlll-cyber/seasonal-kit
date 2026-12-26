@@ -9,8 +9,8 @@
  *                 so React keeps it mounted from the round to the result and back: its room and
  *                 what was typed survive. The layout, desktop or phone, is ./dockSight
  *                 `useDockView`. Content taller than its box scrolls there, above the dock, with
- *                 the kit's "More below" (../../css/scroll-box.css, since v0.64.0; up to v0.63.x a
- *                 phone's box scrolled unmarked and a desktop's let it run behind the strip). On a
+ *                 the kit's foot shadow (../../css/scroll-box.css; up to v0.63.x a phone's box scrolled
+ *                 unmarked and a desktop's let it run behind the strip). On a
  *                 phone the visible viewport's height is published as `--sk-visible-height` on <html>: the
  *                 game's root (the element a screen high) takes it, so the bar stays directly
  *                 above the on-screen keyboard. With `withoutChat` (since v0.12.0) there is no
@@ -24,6 +24,8 @@
  *                 from a hidden element (since v0.39.0): axe `region` counts an `aria-label` as
  *                 content of the box itself, outside every landmark, but looks inside a box named
  *                 this way and finds the game's own `main`.
+ *                 The room it reckons (edges, box model, height seen) is ../dockRoom's, as the
+ *                 sheet's least height (../sheetLeast) has it.
  * Source:         seasonal-mini-games apps/web/src/match/DockedMatch.tsx and docked.css at 866df03
  *                 (`useVisibleHeight` set the app's #root height; here a custom property the
  *                 game's root reads).

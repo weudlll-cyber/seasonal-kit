@@ -15,9 +15,12 @@
  *                 or the view changes, and returns the stop, which takes the property off. A
  *                 measure turns styles for its own length only and runs in a frame of its own, never
  *                 inside a size observer's delivery.
- * Depends on:     ./viewMarks
- * Source:         new in the kit (Mini Games' measure of 2026-12-16).
+ *                 The edges, box model and height seen it reckons with are ./dockRoom's, as the docked
+ *                 screen's own need (./react/DockedScreen) has them.
+ * Depends on:     ./dockRoom, ./viewMarks
+ * Source:         new in the kit (a game's measure of 2026-12-16).
  */
+import { edges, outside, seenHeight } from './dockRoom.js';
 import { watchView } from './viewMarks.js';
 import { px } from './px.js';
 
@@ -25,9 +28,8 @@ const NEED = '--sk-sheet-need';
 const OVER = 'data-sk-sheet-over';
 // One line of a message.
 const LINE = '1.5rem';
-// What a frame keeps: one line of a message and the field under it, which the kit cannot see into
-// (since v0.65.1, the website's chat: one line left its frame 63 px high).
-// The line (1.5rem) and a field (2.75rem, 44 px at a 16 px root).
+// What a frame keeps: one line of a message (1.5rem) and the field under it (2.75rem, 44 px at a 16 px root), which the
+// kit cannot see into (since v0.65.1: with one line the embedded chat's frame was 63 px high).
 const LINE_AND_FIELD = '4.25rem';
 // What a box that gives way is while it is measured: its least, and nothing stretches it.
 const least = (height: string): Record<string, string> => ({
@@ -59,25 +61,9 @@ function turned(el: HTMLElement, styles: Readonly<Record<string, string>>): () =
   };
 }
 
-// A box that scrolls by itself, or a frame (the website's chat): it can give way to one line.
+// A box that scrolls by itself, or a frame (an embedded chat): it can give way to one line.
 function givesWay(el: HTMLElement): boolean {
   return el.tagName === 'IFRAME' || /auto|scroll/.test(getComputedStyle(el).overflowY);
-}
-
-function edges(style: CSSStyleDeclaration): number {
-  const sides = [
-    style.paddingTop,
-    style.paddingBottom,
-    style.borderTopWidth,
-    style.borderBottomWidth,
-  ];
-  return sides.reduce((sum, side) => sum + px(side), 0);
-}
-
-// The sheet's padding and border, where `height` and `min-height` leave them out: a `border-box`
-// page's lengths include them.
-function outside(style: CSSStyleDeclaration): number {
-  return style.boxSizing === 'border-box' ? 0 : edges(style);
 }
 
 // The height, as `min-height` takes it, with everything that gives way at one line.
@@ -96,17 +82,11 @@ export function sheetNeed(sheet: HTMLElement): number {
   return Math.max(0, Math.ceil(need));
 }
 
-// What an on-screen keyboard leaves, as DockedScreen publishes it; else the window's height.
-function windowHeight(): number {
-  const published = px(document.documentElement.style.getPropertyValue('--sk-visible-height'));
-  return published || (window.visualViewport?.height ?? window.innerHeight);
-}
-
 // What is seen without scrolling: the window, or less where a box around the docked screen cuts off
-// or scrolls (Mini Games' page box). `top` is that box's alone.
+// or scrolls (a game's page box). `top` is that box's alone.
 function seen(screen: Element | null): { top: number; end: number } {
   let top = -Infinity;
-  let end = windowHeight();
+  let end = seenHeight();
   let el = screen?.parentElement ?? null;
   while (el !== null && el !== document.body && el !== document.documentElement) {
     if (/auto|scroll|hidden|clip/.test(getComputedStyle(el).overflowY)) {
@@ -116,8 +96,8 @@ function seen(screen: Element | null): { top: number; end: number } {
     }
     el = el.parentElement;
   }
-  // A screen whose least height a page's own rule took away does not grow to hold the dock (Mini
-  // Games' zero): its own end is then the room.
+  // A screen whose least height a page's own rule took away (a `min-height` of zero against the need
+  // published for it) does not grow to hold the dock: its own end is then the room.
   if (screen instanceof HTMLElement && px(screen.style.getPropertyValue('--sk-dock-need')) > 0) {
     if (px(getComputedStyle(screen).minHeight) === 0)
       end = Math.min(end, screen.getBoundingClientRect().bottom);
@@ -127,7 +107,7 @@ function seen(screen: Element | null): { top: number; end: number } {
 
 // The floor a squeezed scrolling box takes (../css/scroll-box.css). The content has it only once it
 // scrolls, which the sheet's own room brings about, so the reckoning asks for it beforehand.
-const FLOOR = 'calc(var(--sk-floor-row, max(22px, 1.375rem)) + var(--sk-scroll-fade-height))';
+const FLOOR = 'var(--sk-floor-row, max(22px, 1.375rem))';
 
 // The height the content above the dock never gives up: its least height or, squeezed, the scroll
 // floor as far as it has content, and its padding.

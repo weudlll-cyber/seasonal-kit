@@ -29,11 +29,11 @@ function counting() {
     setViewportSize: () => Promise.resolve(),
     getByTestId: () => ({ first: () => ({ isVisible: () => Promise.resolve(false) }) }),
     evaluate: (code: unknown, arg?: unknown) => {
+      if (typeof code === 'function' && code.name === 'wholeIn') {
+        calls.floors += 1;
+        return Promise.resolve(1);
+      }
       if (typeof code === 'string') {
-        if (code.includes('return wholeItems(')) {
-          calls.floors += 1;
-          return Promise.resolve(1);
-        }
         calls.probe += 1;
         return Promise.resolve({
           hScroll: false,
@@ -44,9 +44,6 @@ function counting() {
           clippedFits: [],
           fitScrolls: [],
           fixedOverlaps: [],
-          signOverlaps: [],
-          signJumps: [],
-          signWords: [],
           coveredParts: [],
           emptyPanels: [],
           twinRows: [],

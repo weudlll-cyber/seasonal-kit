@@ -20,7 +20,8 @@
  *                 message (./useViewTheme, since v0.47.0) and the address stays, so a listener
  *                 keeps the sound. ./ChatDock keeps the slot at one place in its tree, so a change
  *                 between the desktop and the phone layout does not remount it either.
- * Depends on:     react, ../callSlot, ../callView, ./CallFrame (the sandbox), ./useViewTheme
+ * Depends on:     react, ../callSlot, ../callView, ./CallFrame (the sandbox), ./CallSlotBox
+ *                 (`useSlotForm`, the form's state both slots have), ./useViewTheme
  * Source:         new in the kit (K77), built on ./CallSlotBox and ./CallFrame.
  * Spec:           Seasonal Entertainment docs/GAME-INTEGRATION.md §9 "The shared call" and
  *                 client/src/embed/EmbedSharedCallPage.jsx at f8f2cdf (merged 2026-11-27);
@@ -32,7 +33,7 @@ import { callSlot } from '../callSlot.js';
 import { connectSharedCall, sharedCallEmbedUrl, type ToCall } from '../callView.js';
 import type { FrameLink } from '../frameMessages.js';
 import { SANDBOX } from './CallFrame.js';
-import { useViewHeight } from './dockSight.js';
+import { useSlotForm } from './CallSlotBox.js';
 import { useViewTheme } from './useViewTheme.js';
 
 export interface SharedCallSlotProps {
@@ -80,13 +81,9 @@ function useSharedView(onCollapsed: (collapsed: boolean) => void, callPath: stri
 }
 
 export function SharedCallSlot(p: SharedCallSlotProps): ReactElement {
-  const windowHeight = useViewHeight();
-  const [collapsed, setCollapsed] = useState(p.phone);
+  const { collapsed, setCollapsed, windowHeight } = useSlotForm(p.phone);
   const { frame, live, src } = useSharedView(setCollapsed, p.callPath);
   const { onCall, phone } = p;
-  useEffect(() => {
-    setCollapsed(phone);
-  }, [phone]);
   useEffect(() => {
     onCall(live);
   }, [live, onCall]);
@@ -117,7 +114,7 @@ export interface BackToCallProps {
   readonly callId: number | null;
   readonly className?: string;
   // The link's words; "Back to the call" by default. A game that sends a member who is not yet in the
-  // call (Bingo: "Join the call", owner choice 2026-12-08) names its own.
+  // call ("Join the call", owner choice 2026-12-08) names its own.
   readonly callLabel?: string;
 }
 

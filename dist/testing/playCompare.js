@@ -80,7 +80,6 @@ const GROUPS = [
     ['text size', ['textSizes']],
     ['overlap', ['overlaps', 'fixedOverlaps', 'coveredParts']],
     ['cut', ['cut', 'clippedFits', 'outside']],
-    ['sign', ['signOverlaps', 'signJumps', 'signWords']],
 ];
 const groupOf = (kind) => GROUPS.find(([, kinds]) => kinds.includes(kind))?.[0] ?? 'other';
 // A table cell: a game's own backslash must not free the `|` after it.

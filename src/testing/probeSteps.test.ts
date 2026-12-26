@@ -18,8 +18,6 @@ import { CLIPPED } from './probeClipped.js';
 import { COVER } from './probeCover.js';
 import { FIXED } from './probeFixed.js';
 import { RULES } from './probeRules.js';
-import { WHOLE } from './probeWhole.js';
-import { SIGN } from './probeSign.js';
 import { TARGETS } from './probeTargets.js';
 import { TEXT } from './probeText.js';
 
@@ -32,10 +30,8 @@ it('answers in steps in every check that walks elements', () => {
     ...TARGETS,
     ...TEXT,
     ...FIXED,
-    ...SIGN,
     ...CLIPPED,
     ...COVER,
-    ...WHOLE,
   };
   const atOnce = Object.entries(checksOf(44, BASE, rules, {}))
     .filter(([, check]) => typeof (check() as { next?: unknown }).next !== 'function')

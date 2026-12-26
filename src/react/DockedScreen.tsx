@@ -9,8 +9,8 @@
  *                 so React keeps it mounted from the round to the result and back: its room and
  *                 what was typed survive. The layout, desktop or phone, is ./dockSight
  *                 `useDockView`. Content taller than its box scrolls there, above the dock, with
- *                 the kit's "More below" (../../css/scroll-box.css, since v0.64.0; up to v0.63.x a
- *                 phone's box scrolled unmarked and a desktop's let it run behind the strip). On a
+ *                 the kit's foot shadow (../../css/scroll-box.css; up to v0.63.x a phone's box scrolled
+ *                 unmarked and a desktop's let it run behind the strip). On a
  *                 phone the visible viewport's height is published as `--sk-visible-height` on <html>: the
  *                 game's root (the element a screen high) takes it, so the bar stays directly
  *                 above the on-screen keyboard. With `withoutChat` (since v0.12.0) there is no
@@ -24,6 +24,8 @@
  *                 from a hidden element (since v0.39.0): axe `region` counts an `aria-label` as
  *                 content of the box itself, outside every landmark, but looks inside a box named
  *                 this way and finds the game's own `main`.
+ *                 The room it reckons (edges, box model, height seen) is ../dockRoom's, as the
+ *                 sheet's least height (../sheetLeast) has it.
  * Source:         seasonal-mini-games apps/web/src/match/DockedMatch.tsx and docked.css at 866df03
  *                 (`useVisibleHeight` set the app's #root height; here a custom property the
  *                 game's root reads).
@@ -39,10 +41,10 @@ import {
 } from 'react';
 
 import { ChatDock, type ChatDockProps } from './ChatDock.js';
+import { edges, outside, seenHeight } from '../dockRoom.js';
+import { px } from '../px.js';
 import { useDockView } from './dockSight.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
-import { watchFold } from '../foldHeadings.js';
-import { watchMore } from '../scrollMore.js';
 
 const VISIBLE = '--sk-visible-height';
 
@@ -66,12 +68,6 @@ function useVisibleHeight(phone: boolean): void {
   }, [phone]);
 }
 
-const edges = (style: CSSStyleDeclaration): number =>
-  [style.paddingTop, style.paddingBottom, style.borderTopWidth, style.borderBottomWidth].reduce(
-    (sum, value) => sum + (parseFloat(value) || 0),
-    0,
-  );
-
 // What an open sheet in the flow (a short phone) can give back: all but its least height.
 function slackOf(dock: Element): number {
   const sheet = dock.querySelector('.sk-chat-dock-body');
@@ -79,11 +75,7 @@ function slackOf(dock: Element): number {
   const style = getComputedStyle(sheet);
   if (style.position !== 'static') return 0;
   // `min-height` is the content box's unless the sheet is border-box: its padding and border stay.
-  const own = style.boxSizing === 'border-box' ? 0 : edges(style);
-  return Math.max(
-    0,
-    sheet.getBoundingClientRect().height - (parseFloat(style.minHeight) || 0) - own,
-  );
+  return Math.max(0, sheet.getBoundingClientRect().height - px(style.minHeight) - outside(style));
 }
 
 // What the content's box never gives up: its least height (a scrolling box's floor), and its padding
@@ -91,14 +83,7 @@ function slackOf(dock: Element): number {
 function keptOf(main: Element | null): number {
   if (main === null) return 0;
   const style = getComputedStyle(main);
-  const outer = style.boxSizing === 'border-box' ? 0 : edges(style);
-  return Math.max((parseFloat(style.minHeight) || 0) + outer, edges(style));
-}
-
-// The height that is seen: what an on-screen keyboard leaves (`VISIBLE`), else the window's.
-function seenHeight(): number {
-  const published = parseFloat(document.documentElement.style.getPropertyValue(VISIBLE));
-  return published || (window.visualViewport?.height ?? window.innerHeight);
+  return Math.max(px(style.minHeight) + outside(style), edges(style));
 }
 
 // The dock's height with what it holds, less what its sheet gives back; and, as far as the visible
@@ -106,8 +91,9 @@ function seenHeight(): number {
 // `min-height` counts them. Past that height a taller screen would put the bar under the keyboard.
 function needOf(box: Element, dock: Element): number {
   const own = getComputedStyle(dock);
-  const margins = (parseFloat(own.marginTop) || 0) + (parseFloat(own.marginBottom) || 0);
+  const margins = px(own.marginTop) + px(own.marginBottom);
   const mine = getComputedStyle(box);
+  // The screen's own edges count only where its `min-height` includes them (border-box).
   const outer = mine.boxSizing === 'border-box' ? edges(mine) : 0;
   const high = Math.max(dock.getBoundingClientRect().height, dock.scrollHeight);
   const kept = keptOf(box.querySelector(':scope > .sk-docked-main'));
@@ -116,7 +102,7 @@ function needOf(box: Element, dock: Element): number {
 }
 
 // The room the dock needs, published on the screen as `--sk-dock-need` (since v0.64.2): the screen
-// may be given less than that by a page whose other parts take the rest (Mini Games' 37 px against the
+// may be given less than that by a page whose other parts take the rest (37 px against the
 // 108 px of a call strip and a chat bar at 320 x 568 and a 32 px font), and the dock would then stand
 // out of its box over what is below. With the need as the screen's least height the page scrolls instead.
 // The dock may be squeezed below what it holds, so its parts are watched too (since v0.65.1).
@@ -180,21 +166,9 @@ export function DockedScreen(p: DockedScreenProps): ReactElement {
   const view = useDockView();
   useVisibleHeight(view === 'phone');
   const name = useId();
-  // The content's box: a Tab stop only while it scrolls (BACKLOG 34 gave it a stop for keyboard
-  // access), and marked for "More below" while more lies under its edge (since v0.64.0).
+  // The content's box: a Tab stop only while it scrolls (BACKLOG 34 gave it a stop for keyboard access).
   const main = useRef<HTMLDivElement>(null);
   useScrollTabStop(main);
-  // The fold never cuts a part's heading (since v0.65.0, ../foldHeadings).
-  useLayoutEffect(() => {
-    const box = main.current;
-    if (box === null) return undefined;
-    const unsigned = watchMore(box, undefined, true);
-    const unfolded = watchFold(box);
-    return () => {
-      unsigned();
-      unfolded();
-    };
-  }, []);
   // Narrowed here: what is left is the dock's own props (and `withoutChat`, which it ignores).
   const screen = useRef<HTMLDivElement>(null);
   useDockNeed(screen, p.withoutChat !== true);

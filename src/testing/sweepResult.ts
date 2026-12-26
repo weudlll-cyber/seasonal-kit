@@ -24,8 +24,10 @@
  *                   and the three real rows fit the screen (or the docked part above the chat)
  *                   the first part must end inside it; where they do not, the result scrolls and
  *                   that is accepted, there and nowhere else. It is the same everywhere, from
- *                   what the page measures: no size list, no game's exception. With `measure` it
- *                   says only "fits" or "scrolls", for a report.
+ *                   what the page measures: no size list, no game's exception. In the phone's page
+ *                   (the docked main that scrolls, every row shown, K261) the part is as high as
+ *                   its content and there is nothing to find. With `measure` it says only "fits"
+ *                   or "scrolls", for a report.
  * Depends on:     @playwright/test (types)
  * Source:         new in the kit (owner decision 2026-12-03, amending K138).
  */
@@ -115,6 +117,9 @@ export interface PartFacts {
   // The room the part's scroller gives it from the part's top, and the part's top in it.
   readonly room: number;
   readonly top: number;
+  // The part stands in the phone's page, the docked main that scrolls with every row of its lists shown (K261): it is
+  // as high as its content there, and no part of it is meant to end inside the screen.
+  readonly page: boolean;
 }
 
 // What the first part is made of and where it lies; null for no kit result or a panel.
@@ -137,15 +142,19 @@ export function partFacts(): PartFacts | null {
     return pad + head.getBoundingClientRect().height + floor + gaps;
   };
   // The nearest box that scrolls the part, else the page: its room, and the part's top in it.
-  const place = (): { room: number; top: number } => {
+  const place = (): { room: number; top: number; page: boolean } => {
     let scroller: HTMLElement | null = first.parentElement;
     while (scroller !== null && !/auto|scroll/.test(getComputedStyle(scroller).overflowY)) {
       scroller = scroller.parentElement;
     }
     const top = first.getBoundingClientRect().top;
-    if (scroller === null) return { room: window.innerHeight, top: top + window.scrollY };
+    if (scroller === null)
+      return { room: window.innerHeight, top: top + window.scrollY, page: false };
     const inside = top - scroller.getBoundingClientRect().top + scroller.scrollTop;
-    return { room: scroller.clientHeight, top: inside };
+    const page =
+      document.documentElement.getAttribute('data-sk-view') === 'phone' &&
+      scroller.classList.contains('sk-docked-main');
+    return { room: scroller.clientHeight, top: inside, page };
   };
   // Side by side (the wide layout) is not this check's.
   const below =
@@ -177,11 +186,19 @@ export async function resultLines(page: Page, rows: string, measure = false): Pr
   const floor = await page.evaluate(rowsFloor, { rows });
   const facts = floor === null ? null : await page.evaluate(partFacts);
   if (floor === null || facts === null || !facts.stacked) return [];
+  return judge(facts, floor, measure);
+}
+
+// What the part's facts say, given the height of its three rows.
+function judge(facts: PartFacts, floor: number, measure: boolean): string[] {
   const needed = facts.others + floor;
   const available = facts.room - facts.top;
-  if (measure) return [needed > available + 1 ? 'scrolls' : 'fits'];
+  // The result scrolls where its floors need more than the screen has, and always in the phone's page, which shows every
+  // row: the part is as high as its content there (K261).
+  const scrolls = facts.page || needed > available + 1;
+  if (measure) return [scrolls ? 'scrolls' : 'fits'];
   const bottom = facts.top + facts.height;
-  if (needed > available + 1 || bottom <= facts.room + 1) return [];
+  if (scrolls || bottom <= facts.room + 1) return [];
   return [
     `the result's first part runs ${String(Math.round(bottom - facts.room))} px past the screen, though head, the reveal's floor and three rows need ${String(Math.round(needed))} of ${String(Math.round(available))} px (K138)`,
   ];

@@ -324,7 +324,7 @@ describe('sweep on a screen that does not open, or still moves', () => {
     const fading = (): boolean => Date.now() - fadeFrom < 150;
     Object.assign(document, {
       getAnimations: () =>
-        fading() ? [{ playState: 'running', pending: false, effect: null }] : [],
+        fading() ? [{ playState: 'running', pending: false, timeline: {}, effect: null }] : [],
     });
     const { evaluate } = w.page as unknown as { evaluate: (c: unknown, a?: unknown) => unknown };
     Object.assign(w.page, {
@@ -369,7 +369,7 @@ describe('sweep with declared motion', () => {
     bar.className = 'countdown';
     const moving = { target: bar, getComputedTiming: () => ({ endTime: 900 }) };
     Object.assign(document, {
-      getAnimations: () => [{ playState: 'running', pending: false, effect: moving }],
+      getAnimations: () => [{ playState: 'running', pending: false, timeline: {}, effect: moving }],
     });
     const declared = { ...screen, intendedMotion: [{ selector: '.countdown', decision: 'O161' }] };
     await sweep(walker().page, [declared], {

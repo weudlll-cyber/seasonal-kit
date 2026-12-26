@@ -103,9 +103,11 @@ export function partFacts() {
         }
         const top = first.getBoundingClientRect().top;
         if (scroller === null)
-            return { room: window.innerHeight, top: top + window.scrollY };
+            return { room: window.innerHeight, top: top + window.scrollY, page: false };
         const inside = top - scroller.getBoundingClientRect().top + scroller.scrollTop;
-        return { room: scroller.clientHeight, top: inside };
+        const page = document.documentElement.getAttribute('data-sk-view') === 'phone' &&
+            scroller.classList.contains('sk-docked-main');
+        return { room: scroller.clientHeight, top: inside, page };
     };
     // Side by side (the wide layout) is not this check's.
     const below = reveal === null ||
@@ -137,12 +139,19 @@ export async function resultLines(page, rows, measure = false) {
     const facts = floor === null ? null : await page.evaluate(partFacts);
     if (floor === null || facts === null || !facts.stacked)
         return [];
+    return judge(facts, floor, measure);
+}
+// What the part's facts say, given the height of its three rows.
+function judge(facts, floor, measure) {
     const needed = facts.others + floor;
     const available = facts.room - facts.top;
+    // The result scrolls where its floors need more than the screen has, and always in the phone's page, which shows every
+    // row: the part is as high as its content there (K261).
+    const scrolls = facts.page || needed > available + 1;
     if (measure)
-        return [needed > available + 1 ? 'scrolls' : 'fits'];
+        return [scrolls ? 'scrolls' : 'fits'];
     const bottom = facts.top + facts.height;
-    if (needed > available + 1 || bottom <= facts.room + 1)
+    if (scrolls || bottom <= facts.room + 1)
         return [];
     return [
         `the result's first part runs ${String(Math.round(bottom - facts.room))} px past the screen, though head, the reveal's floor and three rows need ${String(Math.round(needed))} of ${String(Math.round(available))} px (K138)`,

@@ -156,7 +156,7 @@ http {
     listen 127.0.0.1:8081;
     location = /api/games/demo/authorize {
       if ($http_x_original_method = "") { return 403; }
-      if ($http_x_smg_proxy_secret != "") { return 500; }
+      if ($http_x_demo_proxy_secret != "") { return 500; }
       if ($http_cookie ~ "se\.sid=banned") { return 403; }
       set $member "";
       set $guest "true";
@@ -172,7 +172,7 @@ http {
     listen 127.0.0.1:8082;
     location / {
       default_type text/plain;
-      return 200 "id=$http_x_acting_user_id guest=$http_x_acting_guest secret=$http_x_smg_proxy_secret cookie=$http_cookie
+      return 200 "id=$http_x_acting_user_id guest=$http_x_acting_guest secret=$http_x_demo_proxy_secret cookie=$http_cookie
 @ECHO@";
     }
   }

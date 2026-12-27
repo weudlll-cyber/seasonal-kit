@@ -1,6 +1,6 @@
 /**
  * @file   showcase/FootScreen.tsx
- * @brief  Scroll boxes with a row gap, the foot shadow and the viewer's own row at the box's edge (v0.68.0, K275 to K276).
+ * @brief  Scroll boxes with a row gap, the foot shadow and the viewer's own row at the box's edge (v0.68.0, K275 to K279).
  *
  * Responsibility: `?screen=foot` shows `#gap-fits`, a flex column with a 6 px row gap whose five rows fill it to the
  *                 pixel (it must not scroll, and the foot shadow is not there), `#gap-more`, the same box with more
@@ -8,11 +8,13 @@
  *                 `#own-first` are two-column boxes that do not scroll, the viewer's own row the last or the first, and
  *                 `#own-end` a box that scrolls with the own row last: ./ownRow.spec.ts reads them. `#shown-scroll` and
  *                 `#shown-whole` are an area that ends with a list in a screen that scrolls as a whole and in the
- *                 fit's whole reading: ./listShown.spec.ts reads them (K277). Never shipped.
+ *                 fit's whole reading: ./listShown.spec.ts reads them (K277). `#least-columns` and `#clipped-fit`
+ *                 (./FootFits) are the lists' least height and the fit's room (K278, K279): ./footFits.spec.ts. Never shipped.
  * Source:         new in the kit (v0.68.0).
  */
 import type { CSSProperties, ReactElement } from 'react';
 
+import { ClippedFit, LeastColumns } from './FootFits.js';
 import { StopBox } from './StopBox.js';
 
 // A flex column of rows with a row gap: the shape in which a sticky shadow added the gap to the box's scroll height.
@@ -78,7 +80,7 @@ function ShownRows(props: { id: string; mark: Record<string, string> }): ReactEl
 
 export function FootScreen(): ReactElement {
   return (
-    <div className="showcase-screen">
+    <div className="foot-screen">
       <StopBox id="gap-fits" style={gapBox}>
         {rows(5)}
       </StopBox>
@@ -91,6 +93,8 @@ export function FootScreen(): ReactElement {
       <StopBox id="own-first" style={twoColumns}>
         {cells(0)}
       </StopBox>
+      <LeastColumns />
+      <ClippedFit />
       <ShownRows id="shown-scroll" mark={{ 'data-sk-fit': 'scroll' }} />
       <ShownRows id="shown-whole" mark={{ 'data-sk-reading': 'whole' }} />
       {/* A box that scrolls, its own row the last: held 3 px inside the foot while it is out of sight, flush with it

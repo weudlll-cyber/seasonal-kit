@@ -12,13 +12,12 @@
  *                 not here: it was not run under 30 minutes (BACKLOG 142).
  * Source:         new in the kit.
  */
-import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 import { describe, expect, it } from 'vitest';
 
-const read = (path: string): string =>
-  readFileSync(new URL(`../${path}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+import { readText as read, triggersOf } from './workflowText.js';
+
 const load = createRequire(import.meta.url);
 
 interface Rule {
@@ -35,7 +34,7 @@ describe.each(['docs/templates/static.yml', '.github/workflows/static.yml'])(
     const text = read(file);
 
     it('starts only by hand or nightly and reads the repository only', () => {
-      const triggers = /\non:\n((?: .*\n|\n)+)/.exec(text)?.[1] ?? '';
+      const triggers = triggersOf(text);
       expect([...triggers.matchAll(/^ {2}(\w+):/gm)].map((m) => m[1])).toEqual([
         'workflow_dispatch',
         'schedule',
@@ -57,6 +56,14 @@ describe.each(['docs/templates/static.yml', '.github/workflows/static.yml'])(
       ]) {
         expect(text).toMatch(pinned);
       }
+    });
+
+    it('scans with the Trivy image of the scan workflow, by the same digest (03-15)', () => {
+      const image = /TRIVY_IMAGE: (ghcr\.io\/aquasecurity\/trivy:[\w.]+@sha256:[0-9a-f]{64})/.exec(
+        read('.github/workflows/scan.yml'),
+      )?.[1];
+      expect(image).toBeDefined();
+      expect(text).toContain(`TRIVY_IMAGE: ${image ?? ''}\n`);
     });
 
     it('turns the exit code for findings off in each tool that has one', () => {
@@ -119,7 +126,7 @@ describe('the mutation workflow', () => {
   const text = read('.github/workflows/mutation.yml');
 
   it('starts only by hand and reads the repository only', () => {
-    const triggers = /\non:\n((?: .*\n|\n)+)/.exec(text)?.[1] ?? '';
+    const triggers = triggersOf(text);
     expect([...triggers.matchAll(/^ {2}(\w+):/gm)].map((m) => m[1])).toEqual(['workflow_dispatch']);
     expect(text).toContain('permissions:\n  contents: read\n');
     expect(text).toContain('defaults:\n  run:\n    shell: bash\n');
@@ -129,7 +136,13 @@ describe('the mutation workflow', () => {
     const core = /@stryker-mutator\/core@(\d+\.\d+\.\d+)/.exec(text)?.[1];
     expect(core).toBeDefined();
     expect(text).toContain(`@stryker-mutator/vitest-runner@${core ?? ''}`);
-    expect(text.match(/run: pnpm (?:install|add) .*--ignore-scripts/g)?.length).toBe(2);
+    // The frozen install is the shared setup action's (no cache here: `cache: 'false'`), and it
+    // refuses install scripts; the Stryker packages added after it do too.
+    expect(text).toMatch(/uses: \.\/\.github\/actions\/setup\n\s+with:\n\s+cache: 'false'\n/);
+    expect(read('.github/actions/setup/action.yml')).toMatch(
+      /run: pnpm install --frozen-lockfile --ignore-scripts/,
+    );
+    expect(text.match(/run: pnpm (?:install|add) .*--ignore-scripts/g)?.length).toBe(1);
     expect(text).not.toMatch(/--thresholds|"break"/);
   });
 });

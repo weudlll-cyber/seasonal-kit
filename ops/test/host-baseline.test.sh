@@ -19,22 +19,10 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 export W=$work LOG=$work/calls
 
-failures=0
-ok() { printf '  ok   %s\n' "$1"; }
-bad() { printf '  FAIL %s\n' "$1"; failures=$((failures + 1)); }
-equals() { if [[ $2 == "$3" ]]; then ok "$1"; else bad "$1: got [$2]"; fi; }
-said() { if grep -qF -e "$2" "$work/out"; then ok "$1"; else bad "$1: $(tr '\n' '|' <"$work/out")"; fi; }
-called() { if grep -qF -e "$2" "$LOG"; then ok "$1"; else bad "$1: no call [$2]"; fi; }
-uncalled() { if grep -qF -e "$2" "$LOG"; then bad "$1: [$2] was called"; else ok "$1"; fi; }
+# shellcheck source=SCRIPTDIR/check.lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/check.lib.sh"
 
 mkdir "$work/bin"
-stub() {
-  {
-    printf '#!/usr/bin/env bash\n'
-    cat
-  } >"$work/bin/$1"
-  chmod 0755 "$work/bin/$1"
-}
 # sshd -T answers from $W/sshd; without the file it fails, as a broken or missing server does.
 stub sshd <<'EOF'
 printf 'sshd %s\n' "$*" >>"$LOG"
@@ -144,5 +132,4 @@ baseline standalone
 equals 'a failed install stops' "$status" 1
 uncalled 'before the firewall' 'ufw'
 
-[[ $failures -eq 0 ]] || { echo "$failures checks failed"; exit 1; }
-echo 'all checks passed'
+finish

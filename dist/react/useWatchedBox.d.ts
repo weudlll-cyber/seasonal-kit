@@ -1,0 +1,18 @@
+/**
+ * @file   src/react/useWatchedBox.ts
+ * @brief  An element's watched measure as React state: the one hook ./useDrawingBox and ./usePinFit are.
+ *
+ * Responsibility: `const { ref, value } = useWatchedBox(watch, same)`: `ref` goes on the element; `watch(el,
+ *                 onValue)` starts watching it and gives back the function that stops; `value` is null until the
+ *                 first answer. A new answer is rendered before the next paint, after the commit or the fitting
+ *                 that brought it, and not at all where `same(old, next)` says nothing changed. `watch` must keep
+ *                 its identity while what it reads is the same (`useCallback`): a new one starts the watch again.
+ * Depends on:     react, react-dom
+ * Used by:        ./useDrawingBox, ./usePinFit
+ * Source:         new in the kit (audit 2026-12-26, 08-3; the body was in both hooks).
+ */
+import { type RefCallback } from 'react';
+export declare function useWatchedBox<E extends HTMLElement, V>(watch: (el: E, onValue: (value: V) => void) => () => void, same: (old: V, next: V) => boolean): {
+    readonly ref: RefCallback<E>;
+    readonly value: V | null;
+};

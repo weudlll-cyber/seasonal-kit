@@ -13,8 +13,8 @@
  *                   second independent review: no other route of the site can be named); the
  *                   check is `isStepIcon` of ../stepShape, shared with the header since v0.19.0.
  *                 A header over 2 KB, or that is no base64url of a JSON array, gives no steps.
- *                 `mode` is the game's: `each` keeps the steps that hold, at most three (Mini
- *                 Games), `all` gives none when one fails or there are more than three (Bingo).
+ *                 `mode` is the game's: `each` keeps the steps that hold, at most three; `all`
+ *                 gives none when one fails or there are more than three.
  *                 `bad` says that the header was missing, or there but not a valid list, for a
  *                 log line: the contract requires it, `[]` for a member without steps.
  *                 Steps never grant rights; only the website's role headers do.

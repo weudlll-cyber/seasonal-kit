@@ -20,7 +20,8 @@
  *                 message (./useViewTheme, since v0.47.0) and the address stays, so a listener
  *                 keeps the sound. ./ChatDock keeps the slot at one place in its tree, so a change
  *                 between the desktop and the phone layout does not remount it either.
- * Depends on:     react, ../callSlot, ../callView, ./CallFrame (the sandbox), ./useViewTheme
+ * Depends on:     react, ../callView, ./CallViewFrame (the frame), ./CallBox (the slot's box and its form,
+ *                 which both slots have), ./useViewTheme
  * Source:         new in the kit (K77), built on ./CallSlotBox and ./CallFrame.
  * Spec:           Seasonal Entertainment docs/GAME-INTEGRATION.md §9 "The shared call" and
  *                 client/src/embed/EmbedSharedCallPage.jsx at f8f2cdf (merged 2026-11-27);
@@ -28,11 +29,10 @@
  */
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 
-import { callSlot } from '../callSlot.js';
 import { connectSharedCall, sharedCallEmbedUrl, type ToCall } from '../callView.js';
 import type { FrameLink } from '../frameMessages.js';
-import { SANDBOX } from './CallFrame.js';
-import { useViewHeight } from './dockSight.js';
+import { CallBox, useSlotForm } from './CallBox.js';
+import { CallViewFrame } from './CallViewFrame.js';
 import { useViewTheme } from './useViewTheme.js';
 
 export interface SharedCallSlotProps {
@@ -61,7 +61,11 @@ function useSharedView(onCollapsed: (collapsed: boolean) => void, callPath: stri
       frame: element,
       onMessage: (message) => {
         if (message.type === 'resize') onCollapsed(message.mode === 'collapsed');
-        if (message.type === 'ended') setLive(null);
+        // The view is told it is in sight only here, where the live call changes (`ready`, `ended`).
+        if (message.type === 'ended') {
+          setLive(null);
+          open.post({ type: 'visible', visible: false });
+        }
         if (message.type !== 'ready') return;
         setLive(message.status === 'live' ? message.call : null);
         open.post({ type: 'visible', visible: message.status === 'live' });
@@ -73,42 +77,26 @@ function useSharedView(onCollapsed: (collapsed: boolean) => void, callPath: stri
       link.current = null;
     };
   }, [onCollapsed, src]);
-  useEffect(() => {
-    link.current?.post({ type: 'visible', visible: live !== null });
-  }, [live]);
   return { frame, live, src };
 }
 
 export function SharedCallSlot(p: SharedCallSlotProps): ReactElement {
-  const windowHeight = useViewHeight();
-  const [collapsed, setCollapsed] = useState(p.phone);
+  const { collapsed, setCollapsed, windowHeight } = useSlotForm(p.phone);
   const { frame, live, src } = useSharedView(setCollapsed, p.callPath);
   const { onCall, phone } = p;
   useEffect(() => {
-    setCollapsed(phone);
-  }, [phone]);
-  useEffect(() => {
     onCall(live);
   }, [live, onCall]);
-  const slot = callSlot({ callId: live, phone, collapsed, windowHeight });
   return (
-    <div
-      className={slot?.className ?? 'sk-call-slot'}
-      hidden={slot === null}
-      data-sk-form={slot?.form}
-      data-testid="shared-call-slot"
+    <CallBox
+      callId={live}
+      phone={phone}
+      collapsed={collapsed}
+      windowHeight={windowHeight}
+      testId="shared-call-slot"
     >
-      <iframe
-        ref={frame}
-        className="sk-call-frame"
-        title="Call"
-        src={src}
-        sandbox={SANDBOX}
-        allow="autoplay; fullscreen"
-        referrerPolicy="strict-origin"
-        data-testid="shared-call-frame"
-      />
-    </div>
+      <CallViewFrame frame={frame} src={src} testId="shared-call-frame" />
+    </CallBox>
   );
 }
 
@@ -117,7 +105,7 @@ export interface BackToCallProps {
   readonly callId: number | null;
   readonly className?: string;
   // The link's words; "Back to the call" by default. A game that sends a member who is not yet in the
-  // call (Bingo: "Join the call", owner choice 2026-12-08) names its own.
+  // call ("Join the call", owner choice 2026-12-08) names its own.
   readonly callLabel?: string;
 }
 

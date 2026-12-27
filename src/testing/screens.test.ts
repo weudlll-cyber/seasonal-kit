@@ -98,11 +98,16 @@ describe('setTheme', () => {
     const start = Date.now();
     const running = (): boolean => Date.now() - start < 100;
     animations([
-      { playState: 'running', effect: { getComputedTiming: () => ({ endTime: Infinity }) } },
+      {
+        playState: 'running',
+        timeline: {},
+        effect: { getComputedTiming: () => ({ endTime: Infinity }) },
+      },
       {
         get playState() {
           return running() ? 'running' : 'finished';
         },
+        timeline: {},
         effect: null,
       },
     ]);
@@ -113,7 +118,7 @@ describe('setTheme', () => {
   it('throws where something never comes to rest', async () => {
     let clock = 0;
     vi.spyOn(Date, 'now').mockImplementation(() => (clock += 1000));
-    animations([{ playState: 'running', effect: null }]);
+    animations([{ playState: 'running', timeline: {}, effect: null }]);
     await expect(setTheme(fake({ visible: false }).page, 'light')).rejects.toThrow(
       'still moving after 5 s: an animation',
     );

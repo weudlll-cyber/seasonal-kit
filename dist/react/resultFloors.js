@@ -8,8 +8,7 @@
  *                 ./useResultBox), because `min-height: min-content` on that grid is the head alone in
  *                 Firefox, and the rows' floors in Chromium and WebKit. `revealWhole(part, room, goesOn)`
  *                 says whether the reveal is to show whole (css/frames.css, `data-sk-reveal-whole`)
- *                 instead of scrolling in a box of its own inside a page that scrolls, with a second
- *                 "More below": where the least heights alone are over `room`, the box the part was
+ *                 instead of scrolling in a box of its own inside a page that scrolls: where the least heights alone are over `room`, the box the part was
  *                 given, and, since v0.64.4, wherever the page goes on under the part (`goesOn`) and
  *                 the reveal is higher than the share that room gives it. It adds up figures that do
  *                 not depend on which of the two layouts the part is in (the head, the two floors, the
@@ -43,6 +42,9 @@ function figures(part) {
         rest: head.getBoundingClientRect().height + 2 * px(style.rowGap) + frame,
     };
 }
+// The reveal's share of the free height beside the placings: css/frames.css gives them 3fr and 2fr
+// (resultFloors.test.ts reads the two numbers there and keeps this equal to them).
+export const REVEAL_SHARE = 3 / 5;
 // The least height of the part, or null where it has no head and reveal to add up.
 export function floorsHeight(part) {
     const f = figures(part);
@@ -59,9 +61,9 @@ export function revealWhole(part, room, goesOn) {
     const place = f.rest + high + f.placesFloor > room + 1 ? 'after' : '';
     if (f.rest + f.revealFloor + f.placesFloor > room + 1)
         return place;
-    // The reveal's share of the room, as css/frames.css gives it: 3 to 2 with the placings, neither
-    // under its floor. Its content is higher than the box only where it scrolls in it or shows whole.
+    // The reveal's share of the room, neither under its floor. Its content is higher than the box only
+    // where it scrolls in it or shows whole.
     const free = room - f.rest;
-    const share = Math.max(f.revealFloor, Math.min(free * 0.6, free - f.placesFloor));
+    const share = Math.max(f.revealFloor, Math.min(free * REVEAL_SHARE, free - f.placesFloor));
     return goesOn && f.reveal.scrollHeight > share + 1 ? place : null;
 }

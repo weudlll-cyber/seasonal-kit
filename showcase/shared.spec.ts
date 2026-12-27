@@ -14,6 +14,7 @@
  */
 import type { Page } from '@playwright/test';
 
+import { CALL_SLOT } from '../src/callSlot.js';
 import { framePage } from '../src/testing/standInFrames.js';
 import { expect, test } from './csp.js';
 import { settled } from './screens.js';
@@ -59,8 +60,8 @@ const box = async (page: Page, selector: string) => {
 };
 
 const SIZES = [
-  { width: 1536, height: 864, slot: [338, 190] },
-  { width: 1280, height: 720, slot: [267, 100] },
+  { width: 1536, height: 864, slot: [CALL_SLOT.width, CALL_SLOT.height] },
+  { width: 1280, height: 720, slot: [CALL_SLOT.lowWidth, CALL_SLOT.lowHeight] },
   // A phone's strip takes the dock's width.
   { width: 390, height: 844, slot: [370, 48] },
 ] as const;
@@ -80,7 +81,7 @@ for (const { width, height, slot } of SIZES) {
     await expect.poll(async () => (await sight(page)).at(-1)).toBe(true);
     const drawn = await box(page, '[data-testid="shared-call-slot"]');
     expect([Math.round(drawn.width), Math.round(drawn.height)]).toEqual(slot);
-    if (height < 760 && width >= 900) {
+    if (height < CALL_SLOT.lowBelow && width >= 900) {
       // The low strip's frame is under two bars high: the view's one-row form (K126).
       const frame = await box(page, '[data-testid="shared-call-frame"]');
       expect(Math.round(frame.height)).toBe(94);

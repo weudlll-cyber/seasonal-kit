@@ -21,12 +21,10 @@ const none: Probe = {
   fitScrolls: [],
   fixedOverlaps: [],
   collapsedFits: [],
-  signOverlaps: [],
-  signJumps: [],
-  signWords: [],
   coveredParts: [],
   emptyPanels: [],
   twinRows: [],
+  shortBlocks: [],
   moving: [],
   textSizes: [],
 };

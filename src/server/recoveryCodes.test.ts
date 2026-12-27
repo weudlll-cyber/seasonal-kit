@@ -1,16 +1,18 @@
 /**
  * @file   src/server/recoveryCodes.test.ts
- * @brief  Recovery codes: drawn, hashed under the game's key, legacy hashes still matched.
+ * @brief  Recovery codes: drawn, hashed under the game's key, plain SHA-256 hashes refused.
  *
  * Responsibility:
  *                 - Both games' styles: ten, unique, in their form, hashed so that only the
  *                   right code matches, the hex style forgiving of case, spaces and dashes.
- *                 - The keyed hash is HMAC-SHA-256 under the key (D4); a legacy SHA-256 hash
- *                   still matches; both are compared in constant time; another key or a wrong
- *                   length matches nothing.
+ *                 - The keyed hash is HMAC-SHA-256 under the key (D4) and the only one that
+ *                   matches (a plain SHA-256 hash does not); it is compared in constant time;
+ *                   another key or a wrong length matches nothing.
  *                 - The key: bytes from any realm, 32 or more, not one byte repeated, checked
  *                   before anything else.
  *                 Moved out of ./guards.test.ts (audit 2026-11-22: its 400-line limit).
+ *                 The recovery key's checks and words and what is no recovery code follow (moved
+ *                 from ./edges.test.ts, audit 08-13).
  * Depends on:     vitest, node:crypto, node:vm
  * Source:         ./guards.test.ts at v0.9.0, moved.
  * Spec:           Seasonal Entertainment docs/AUTH.md "Two-factor authentication"; DECISIONS K20
@@ -24,7 +26,6 @@ import {
   looksLikeRecoveryCode,
   newRecoveryCodes,
   recoveryHash,
-  recoveryLookups,
   recoveryMatches,
 } from './recoveryCodes.js';
 
@@ -81,7 +82,7 @@ describe('recovery codes', () => {
 // The game's server key (DECISIONS K20): a test value, never a real one.
 const KEY = Buffer.from(Array.from({ length: 32 }, (_, i) => i));
 const OTHER_KEY = Buffer.from(Array.from({ length: 32 }, (_, i) => i + 1));
-// What v0.8.0 and the games stored: plain SHA-256 of the code's form.
+// What v0.8.0 and the games stored before: plain SHA-256 of the code's form.
 const legacy = (form: string): Buffer => crypto.createHash('sha256').update(form).digest();
 
 describe('recovery codes under a server key (D4)', () => {
@@ -92,13 +93,17 @@ describe('recovery codes under a server key (D4)', () => {
     expect(recoveryMatches('abcd-efgh', 'grouped', stored, KEY)).toBe(true);
   });
 
-  it('still verifies a legacy SHA-256 hash, in both styles', () => {
-    expect(recoveryMatches('abcd-efgh', 'grouped', legacy('abcd-efgh'), KEY)).toBe(true);
-    expect(recoveryMatches('AB12 cd-34ef', 'hex', legacy('ab12cd34ef'), KEY)).toBe(true);
-    expect(recoveryLookups('abcd-efgh', 'grouped', KEY)).toEqual([
-      recoveryHash('abcd-efgh', 'grouped', KEY),
-      legacy('abcd-efgh'),
-    ]);
+  it("matches a code typed in its style's form against the stored keyed hash", () => {
+    const hex = recoveryHash('ab12cd34ef', 'hex', KEY);
+    expect(recoveryMatches('AB12 cd-34ef', 'hex', hex, KEY)).toBe(true);
+    expect(
+      recoveryMatches('abcd-efgh', 'grouped', recoveryHash('abcd-efgh', 'grouped', KEY), KEY),
+    ).toBe(true);
+  });
+
+  it('no longer verifies a plain SHA-256 hash (owner decision of 2026-12-25)', () => {
+    expect(recoveryMatches('abcd-efgh', 'grouped', legacy('abcd-efgh'), KEY)).toBe(false);
+    expect(recoveryMatches('AB12 cd-34ef', 'hex', legacy('ab12cd34ef'), KEY)).toBe(false);
   });
 
   it('refuses a keyed hash under another key, a wrong code, and a hash of the wrong length', () => {
@@ -112,16 +117,12 @@ describe('recovery codes under a server key (D4)', () => {
     expect(recoveryMatches('abcd-efgh', 'grouped', wide, KEY)).toBe(false);
   });
 
-  it('compares both hashes in constant time, whichever matches', () => {
+  it('compares the stored hash in constant time, match or not', () => {
     const spy = vi.mocked(crypto.timingSafeEqual);
-    for (const stored of [
-      recoveryHash('abcd-efgh', 'grouped', KEY),
-      legacy('abcd-efgh'),
-      Buffer.alloc(32),
-    ]) {
+    for (const stored of [recoveryHash('abcd-efgh', 'grouped', KEY), Buffer.alloc(32)]) {
       spy.mockClear();
       recoveryMatches('abcd-efgh', 'grouped', stored, KEY);
-      expect(spy).toHaveBeenCalledTimes(2);
+      expect(spy).toHaveBeenCalledTimes(1);
     }
   });
 });
@@ -129,7 +130,6 @@ describe('recovery codes under a server key (D4)', () => {
 describe('the recovery key (D4, independent review of v0.9.0)', () => {
   it('refuses a key under 32 bytes, one byte repeated, or not bytes at all', () => {
     expect(() => recoveryHash('abcd-efgh', 'grouped', KEY.subarray(0, 31))).toThrow(RangeError);
-    expect(() => recoveryLookups('abcd-efgh', 'grouped', KEY.subarray(0, 16))).toThrow(RangeError);
     expect(() => recoveryHash('abcd-efgh', 'grouped', Buffer.alloc(32))).toThrow(RangeError);
     expect(() => recoveryHash('abcd-efgh', 'grouped', Buffer.alloc(64, 7))).toThrow(RangeError);
     // A JavaScript caller's text key of the right length.
@@ -161,5 +161,29 @@ describe('the recovery key (D4, independent review of v0.9.0)', () => {
     expect(looksLikeRecoveryCode(' 123456 ')).toBe(false);
     expect(looksLikeRecoveryCode('abcd-efgh')).toBe(true);
     expect(looksLikeRecoveryCode('0a1b2c3d4e')).toBe(true);
+  });
+});
+
+describe('the recovery key and code', () => {
+  it('says what is wrong with a key, and takes one of 32 bytes', () => {
+    const key = (n: number) => Uint8Array.from({ length: n }, (_, i) => i + 1);
+    expect(() => recoveryHash('abcd', 'hex', 'x'.repeat(32) as never)).toThrow(
+      'A recovery key is a byte array',
+    );
+    expect(() => recoveryHash('abcd', 'hex', key(31))).toThrow(
+      'A recovery key needs 32 bytes or more',
+    );
+    expect(() => recoveryHash('abcd', 'hex', new Uint8Array(32).fill(9))).toThrow(
+      'A recovery key cannot be one byte repeated',
+    );
+    expect(recoveryHash('abcd', 'hex', key(32))).toHaveLength(32);
+  });
+
+  it('takes anything but exactly six digits for a recovery code', () => {
+    expect(looksLikeRecoveryCode('123456')).toBe(false);
+    expect(looksLikeRecoveryCode(' 123456 ')).toBe(false);
+    for (const code of ['1234567', 'abc123456', '123456abc', '12345', 'abcd-efgh']) {
+      expect(looksLikeRecoveryCode(code)).toBe(true);
+    }
   });
 });

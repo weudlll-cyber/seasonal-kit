@@ -25,7 +25,7 @@ import { expect, test } from './csp.js';
 
 // The screens, one `sweep` call each: more of them than parts, so every part has some. The kit's
 // sweep workflow names the same list (tests/sweep-template.test.ts keeps them equal).
-const PARTED_SCREENS = ['header', 'bar', 'header&name=Bingo', 'list', 'header&name=Cases'];
+const PARTED_SCREENS = ['header', 'bar', 'header&name=Demo', 'list', 'header&name=DemoLong'];
 
 test('the sweep called once per screen walks each screen in exactly one part', async ({ page }) => {
   test.setTimeout(300_000);

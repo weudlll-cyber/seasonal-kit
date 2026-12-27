@@ -18,7 +18,7 @@ import type { Locator, Page } from '@playwright/test';
 
 import { SWEEP_SIZES } from '../src/testing/screens.js';
 import { expect, test } from './csp.js';
-import { settled } from './screens.js';
+import { settled, THEMES } from './screens.js';
 
 const BOXES = ['#long', '.sk-result-reveal', '.sk-result-places'] as const;
 const IDLE = 'rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)';
@@ -69,7 +69,7 @@ async function open(page: Page, screen: string, theme: string): Promise<void> {
   await away(page, BOXES);
 }
 
-for (const theme of ['light', 'dark']) {
+for (const theme of THEMES) {
   for (const size of SWEEP_SIZES) {
     test(`a ScrollBox shows its scrollbar only when needed: ${String(size.width)}x${String(size.height)}, ${theme}`, async ({
       page,

@@ -156,7 +156,7 @@ async function openAll(
   options: PlayOptions & { readonly config: GameConfig },
   contexts: BrowserContext[],
 ): Promise<Opened> {
-  // The badge names the repository's game; a script may name one of its matches (Mini Games).
+  // The badge names the repository's game; a script may name one of its matches.
   const under = { game: options.config.game, commit: headCommit() };
   const windows = options.windows ?? playWindows(env('SK_PLAY_SET') ?? 'day', env('SK_PLAY_PART'));
   const opened: Opened = { viewers: [], pages: {} };

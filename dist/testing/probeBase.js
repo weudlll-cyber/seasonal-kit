@@ -1,14 +1,23 @@
-// A short name for a report: the nearest test id, the tag, its first two classes, its text and, in
-// a list, the place of its row (since v0.64.0): a run is compared by the place, not by who stands there.
-function nameOf(el) {
+// The mark of a row's place in a name, the one place it is written (audit 10-4): ./playPlace reads
+// it back with a pattern made from this function, so the two cannot drift apart.
+function rowMark(place) {
+    return ` {row ${String(place)}}`;
+}
+// An element without its text and its place: the nearest test id, the tag and its first two classes.
+function plainName(el) {
     const classes = [...el.classList].slice(0, 2).map((c) => `.${c}`);
     const own = `${el.tagName.toLowerCase()}${classes.join('')}`;
     const id = el.closest('[data-testid]')?.getAttribute('data-testid');
+    return `${id === undefined || id === null ? '' : `[${id}] `}${own}`;
+}
+// A short name for a report: its plain name, its text and, in a list, the place of its row (since
+// v0.64.0): a run is compared by the place, not by who stands there.
+function nameOf(el) {
     const text = el.textContent.trim().slice(0, 30);
     const row = el.closest('li, tr, [role=row], [role=listitem]');
     const rows = [...(row?.parentElement?.children ?? [])].filter((c) => c.tagName === row?.tagName);
-    const place = row === null ? '' : ` {row ${String(rows.indexOf(row) + 1)}}`;
-    return `${id === undefined || id === null ? '' : `[${id}] `}${own}${text === '' ? '' : ` "${text}"`}${place}`;
+    const place = row === null ? '' : rowMark(rows.indexOf(row) + 1);
+    return `${plainName(el)}${text === '' ? '' : ` "${text}"`}${place}`;
 }
 function meet(a, b) {
     return {
@@ -19,7 +28,7 @@ function meet(a, b) {
     };
 }
 // Where a box that clips shows its content: inside its borders (its padding box), as a browser clips.
-// The heading fold's cut (../foldHeadings) is a bottom border, so a row under it is not seen (since v0.64.0).
+// A bottom border cuts the view of what lies under it (the heading fold's cut, removed in the prototype), so a row under it is not seen.
 function paddingBox(el) {
     const box = el.getBoundingClientRect();
     const style = getComputedStyle(el);
@@ -155,6 +164,8 @@ function drawnBox(el) {
 }
 // The helpers as one object, handed to the rules.
 export const BASE = {
+    rowMark,
+    plainName,
     nameOf,
     meet,
     crosses,

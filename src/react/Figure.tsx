@@ -21,7 +21,7 @@ import type { ReactElement } from 'react';
 import type { FigureExpression, FigureSpec } from '../figureCatalogue.js';
 import { parseFigure } from '../figureCode.js';
 import { randomFigure } from '../figureRandom.js';
-import { figureSvg, type FigurePose, type FigureView } from '../figureSvg.js';
+import { figureAspect, figureSvg, type FigurePose, type FigureView } from '../figureSvg.js';
 
 // The height: CSS px, or any CSS length as text.
 type Size = number | string;
@@ -69,7 +69,7 @@ export function Figure(p: FigureProps): ReactElement | null {
       style={{
         ...(p.size === undefined ? {} : { height: p.size }),
         width: 'auto',
-        aspectRatio: view === 'bust' ? '1 / 1' : '3 / 4',
+        aspectRatio: figureAspect(view),
       }}
       draggable={false}
       {...(p.decorative === true ? { alt: '', 'aria-hidden': true } : { alt: p.name })}

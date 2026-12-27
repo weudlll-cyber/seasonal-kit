@@ -1,5 +1,18 @@
+/**
+ * @file   src/testing/playPage.ts
+ * @brief  The report of a played match (K172): one self-contained picture page and a short summary.
+ *
+ * Responsibility: `playPage(game, record)` is one HTML document with every picture inside it: the
+ *                 findings first (time, role, window, what, picture): those seen at rest and, in a
+ *                 list of their own, those seen only while something moved; then the phase pictures grouped by phase, role
+ *                 and window with their frame sequences, all at full size. `playSummary(game,
+ *                 record)` is the Markdown of the findings per window and the probe's cost, for a
+ *                 run page. Every text from the game is escaped.
+ * Depends on:     ./playLoop
+ * Source:         new in the kit (owner decision of 2026-12-12).
+ */
+import { SLICE_BUDGET_MS } from './playLoop.js';
 import { MATCH } from './playPlace.js';
-const SLOW_MS = 50;
 const escape = (text) => text.replace(/[&<>"]/g, (c) => `&#${String(c.charCodeAt(0))};`);
 const image = (picture, alt) => `<img loading="lazy" alt="${escape(alt)}" src="data:image/jpeg;base64,${picture.toString('base64')}">`;
 export const matchTime = (ms) => {
@@ -15,11 +28,11 @@ export function costLine(costs) {
         return 'The probe made no pass.';
     const median = (list) => (list[Math.floor(list.length / 2)] ?? 0).toFixed(0);
     const whole = costs.map((c) => c.total).sort((a, b) => a - b);
-    const slow = sorted.filter((c) => c.ms > SLOW_MS).reverse();
+    const slow = sorted.filter((c) => c.ms > SLICE_BUDGET_MS).reverse();
     const where = [...new Set(slow.map((c) => `${c.window}: ${c.slowest}`))].slice(0, 5);
     return (`The probe: ${String(sorted.length)} passes. Longest unbroken slice of a pass: median ` +
         `${median(sorted.map((c) => c.ms))} ms, worst ${worst.ms.toFixed(0)} ms, ` +
-        `${String(slow.length)} over ${String(SLOW_MS)} ms` +
+        `${String(slow.length)} over ${String(SLICE_BUDGET_MS)} ms` +
         (slow.length === 0 ? '' : ` (slowest part: ${where.join('; ')})`) +
         `. A whole pass: median ${median(whole)} ms, worst ${(whole.at(-1) ?? 0).toFixed(0)} ms.`);
 }

@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- the sweep's walk (its looks, checks and findings) reads in order in one file; split, its steps would be found in three places */
 /**
  * @file   src/testing/sweep.ts
  * @brief  A game's screens at every size, at 100 % and 200 % root font, in light and, for
@@ -37,9 +38,18 @@
  */
 import type { Page } from '@playwright/test';
 
+import { ROOT_FONT_EVENT } from '../refit.js';
+
 import { probe, type IntendedOverlap, type ProbeDeclarations } from './probe.js';
 import { notVisible } from './probeBase.js';
-import { applyTheme, SWEEP_SIZES, type Size, type Theme } from './screens.js';
+import {
+  applyTheme,
+  DARK_WINDOWS,
+  SWEEP_SIZES,
+  sizeName,
+  type Size,
+  type Theme,
+} from './screens.js';
 import type { AxeFinder } from './sweepAxe.js';
 import { checksOf, type Check, type Checks } from './sweepChecks.js';
 import { floorLines, leftOut, uncheckedFloors, type VisibleFloor } from './sweepFloors.js';
@@ -113,8 +123,6 @@ interface Look {
   readonly theme: Theme;
 }
 
-const sizeName = (size: Size): string => `${String(size.width)}x${String(size.height)}`;
-
 // An error's first line: the rest is a call log or a stack.
 const firstLine = (error: unknown): string =>
   (error instanceof Error ? error.message : String(error)).split('\n')[0] ?? '';
@@ -166,13 +174,15 @@ async function findingsOf(
     return [`${where}: did not open: ${firstLine(error)}`];
   }
   // A page's own size logic hears that the root font changed: nothing else tells it so.
-  await page.evaluate((px) => {
-    document.documentElement.style.fontSize = `${String(px)}px`;
-    document.dispatchEvent(new CustomEvent('sk-root-font', { detail: { fontSize: px } }));
-  }, look.font);
+  await page.evaluate(
+    ([px, event]) => {
+      document.documentElement.style.fontSize = `${String(px)}px`;
+      document.dispatchEvent(new CustomEvent(event, { detail: { fontSize: px } }));
+    },
+    [look.font, ROOT_FONT_EVENT] as const,
+  );
   await applyTheme(page, look.theme);
-  // A pixel off the height and back: parts that measure on a resize (the fitted screens) measure
-  // again with the new font.
+  // A pixel off the height and back: parts that measure on a resize (fitted screens) measure again.
   await page.setViewportSize({ ...look.size, height: look.size.height - 1 });
   await page.setViewportSize(look.size);
   // The wait's quiet moment gives resize observers their frames to run and paint, too.
@@ -196,10 +206,7 @@ async function findingsOf(
 }
 
 // The default walk's looks in dark, for contrast: layout is the same in both themes (K128).
-const DARK_LOOKS: readonly Look[] = [
-  { width: 1280, height: 720 },
-  { width: 390, height: 844 },
-].map((size) => ({ size, font: 16, theme: 'dark' }));
+const DARK_LOOKS: readonly Look[] = DARK_WINDOWS.map((size) => ({ size, font: 16, theme: 'dark' }));
 
 function looksOf(options: SweepOptions): Look[] {
   // A game that names its sizes or themes gets every combination, as before K128.

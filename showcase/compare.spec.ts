@@ -21,7 +21,12 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { captureScreens, COMPARE_INSTANT, COMPARE_SIZES } from '../src/testing/compareCapture.js';
+import {
+  captureScreens,
+  COMPARE_INSTANT,
+  COMPARE_SIZES,
+  instantAfter,
+} from '../src/testing/compareCapture.js';
 import { compareCaptures } from '../src/testing/compareRun.js';
 import { decodePng } from '../src/testing/png.js';
 import type { SweepScreen } from '../src/testing/sweep.js';
@@ -222,7 +227,9 @@ test('a screen that advances on time reaches its end where the clock is moved on
     settleMs: 50,
   });
   expect(await text()).toBe('the end');
-  expect(await page.evaluate(() => new Date().toISOString())).toBe('2026-01-15T12:00:06.000Z');
+  expect(await page.evaluate(() => new Date().toISOString())).toBe(
+    instantAfter(6000).toISOString(),
+  );
   // The screen stands still after the move: the two pictures a moment apart are the same.
   expect(moved.every((e) => e.notComparable === undefined)).toBe(true);
 });

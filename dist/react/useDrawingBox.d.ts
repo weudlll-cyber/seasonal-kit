@@ -7,7 +7,7 @@
  *                 height and the height in sight. A new box is rendered before the next paint. A `least` function that reads
  *                 what the game shows is given a new identity when that changes (`useCallback`), and
  *                 the box is measured again.
- * Depends on:     react, react-dom, ../drawingBox
+ * Depends on:     react, ../drawingBox, ./useWatchedBox
  * Used by:        a game's own drawing
  * Source:         new in the kit.
  */

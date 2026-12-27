@@ -12,6 +12,7 @@
  * Depends on:     ./figureDraw
  * Source:         new in the kit (owner decisions of 2026-12-07, K153).
  */
+import { FIGURE_BEARDS, FIGURE_HEADWEAR, idOf } from './figureCatalogue.js';
 import { el, INK, inked, lined, nums, pick } from './figureDraw.js';
 // The head's centre, under the neck's pivot.
 export const CY = -20;
@@ -106,12 +107,14 @@ const STYLES = [
     }),
     (h, c) => ({ back: braids(h, c), cap: cap(h, c, 9) }),
 ];
-// Headwear ids: 1 cap, 2 beanie, 3 hat cover the top layer; 4 headscarf, 5 turban cover all.
+// Cap, beanie and hat cover the top layer; headscarf and turban (from this id on) cover all.
+const NO_HEADWEAR = idOf(FIGURE_HEADWEAR, 'none');
+const HEADSCARF = idOf(FIGURE_HEADWEAR, 'headscarf');
 export function hairLayers(hair, h, colour, headwear) {
-    const drawn = headwear >= 4 ? {} : pick(STYLES, hair)(h, colour);
+    const drawn = headwear >= HEADSCARF ? {} : pick(STYLES, hair)(h, colour);
     return {
         back: drawn.back ?? '',
-        top: headwear === 0 ? (drawn.top ?? '') : '',
+        top: headwear === NO_HEADWEAR ? (drawn.top ?? '') : '',
         cap: drawn.cap ?? '',
     };
 }
@@ -119,21 +122,25 @@ function moustache() {
     const path = nums `M -6 ${CY + 5} Q -3 ${CY + 2.6} 0 ${CY + 4.4} Q 3 ${CY + 2.6} 6 ${CY + 5} Q 3 ${CY + 6.6} 0 ${CY + 5.6} Q -3 ${CY + 6.6} -6 ${CY + 5} Z`;
     return path;
 }
+const STUBBLE = idOf(FIGURE_BEARDS, 'stubble');
+const MOUSTACHE = idOf(FIGURE_BEARDS, 'moustache');
+const GOATEE = idOf(FIGURE_BEARDS, 'goatee');
+const FULL_BEARD = idOf(FIGURE_BEARDS, 'full');
 // By beard id: none, stubble, moustache, goatee, full beard; in the hair colour.
 export function beard(id, h, colour) {
     const low = CY + h.hh;
     const tash = el('path', { d: moustache(), ...inked(colour, 0.9) });
-    if (id === 1) {
+    if (id === STUBBLE) {
         const path = nums `M ${-h.w + 2} ${CY + 3} Q ${-h.w + 3} ${low - 1} 0 ${low} Q ${h.w - 3} ${low - 1} ${h.w - 2} ${CY + 3} Q 0 ${CY + 12} ${-h.w + 2} ${CY + 3} Z`;
         return el('path', { d: path, fill: colour, opacity: 0.45 });
     }
-    if (id === 2)
+    if (id === MOUSTACHE)
         return tash;
-    if (id === 3) {
+    if (id === GOATEE) {
         const chin = nums `M -3.5 ${CY + 11.5} Q 0 ${CY + 10.5} 3.5 ${CY + 11.5} L 2.5 ${low + 1} Q 0 ${low + 3} -2.5 ${low + 1} Z`;
         return el('path', { d: chin, ...inked(colour, 0.9) }) + tash;
     }
-    if (id === 4) {
+    if (id === FULL_BEARD) {
         const path = nums `M ${-h.w} ${CY} Q ${-h.w} ${low + 4} 0 ${low + 5} Q ${h.w} ${low + 4} ${h.w} ${CY} ` +
             nums `L ${h.w - 3} ${CY + 2} Q ${h.w - 4} ${CY + 11} 0 ${CY + 11} Q ${-h.w + 4} ${CY + 11} ${-h.w + 3} ${CY + 2} Z`;
         return el('path', { d: path, ...inked(colour) }) + tash;

@@ -28,6 +28,7 @@ export { HelpButton } from './HelpButton.js';
 export { checkHelp, HELP_SECTIONS, } from './helpContent.js';
 export { HelpPanel } from './HelpPanel.js';
 export { Panel } from './Panel.js';
+export { Ranking, } from './Ranking.js';
 export { useLoad } from './useLoad.js';
 export { ConfirmButton, useConfirm, } from './Confirm.js';
 export { BackLink } from './BackLink.js';

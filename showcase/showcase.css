@@ -245,6 +245,12 @@ main {
   max-width: 28rem;
 }
 
+.showcase-wide-column {
+  flex: 1 1 36rem;
+  min-width: 0;
+  max-width: 44rem;
+}
+
 .showcase-narrow {
   flex: none;
   width: 16rem;

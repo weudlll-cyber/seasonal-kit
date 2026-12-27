@@ -14,6 +14,9 @@ function blockLeast(name) {
         // A panel: its head line (the 14 px text floor at 1.4: 19), its body's least (one line of text, 19; a list
         // keeps its least rows by its own box) and its padding; never under a hit target high.
         panel: { height: 44, width: 44, fills: '' },
+        // A ranking: one line of a load state it shows in the rows' place (19); a row is 24 high at the least, and
+        // the box keeps its least rows whole by its own `min-height` (../react/useLeastRows).
+        ranking: { height: 19, width: 44, fills: '' },
     };
     return table[name] ?? null;
 }

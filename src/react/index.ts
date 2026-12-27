@@ -45,6 +45,14 @@ export {
 } from './helpContent.js';
 export { HelpPanel, type HelpPanelProps } from './HelpPanel.js';
 export { Panel, type PanelProps } from './Panel.js';
+export {
+  Ranking,
+  type RankingGroup,
+  type RankingHead,
+  type RankingMarks,
+  type RankingProps,
+  type RankingRow,
+} from './Ranking.js';
 export type { HeadingLevel } from './headingTag.js';
 export { useLoad, type Load } from './useLoad.js';
 export {

@@ -1,0 +1,238 @@
+/**
+ * @file   css/ranking.css
+ * @brief  The ranking block's rows, table, marks and two columns (K274; taken in by ./blocks.css).
+ *
+ * Responsibility: classes for ../src/react/Ranking in the kit's tokens only. The root (`sk-ranking`) is a container of
+ *                 its own width and, by default, a `sk-scroll-box` (./scroll-box.css): the scroll, the foot shadow and
+ *                 the viewer's own row held at both edges are that sheet's, and nothing here scrolls, shadows or
+ *                 sticks. A row is a grid of the place, the body (`min-width: 0`, ellipsis: no letter counting) and an
+ *                 optional figure at its end, which in a narrow box stands under the body. The default look is
+ *                 Seasonal Bingo's rows: dense (`--sk-rank-row-height`, 1.5 rem), a tint on every other row
+ *                 (`--sk-rank-row-tint`), the own row on `--sk-rank-own` with an accent bar and bold, an out row dimmed,
+ *                 a medal disc before the place of the first three (`--sk-medal-1` to `-3`, ./tokens.css); a game that
+ *                 looks otherwise sets the tokens, never a rule. The moved mark is a triangle drawn by CSS (no text of
+ *                 its own: the words are the project's). The table form holds its head at the top, one head high
+ *                 (`--sk-rank-head-height`), and the own row below it (`--sk-own-top`). Two columns (`data-sk-columns`)
+ *                 fill down first where the root is wide enough, by a container query on its own width.
+ * Source:         new in the kit (K274); seasonal-bingo-royale apps/web/src/components/results.css at origin/master
+ *                 (the rows, the medal), seasonal-mini-games apps/web/src/round/closest.css (the two columns).
+ */
+
+:root {
+  /* A row's least height and the gap between rows; the head's height in the table form. */
+  --sk-rank-row-height: 1.5rem;
+  --sk-rank-row-gap: 0.25rem;
+  --sk-rank-head-height: 2rem;
+  /* The place column's width, the tint on every other row and on the viewer's own row. */
+  --sk-rank-place-width: 2.1rem;
+  --sk-rank-row-tint: var(--sk-color-surface-2);
+  --sk-rank-own: var(--sk-color-active-bg);
+}
+
+.sk-ranking {
+  container: sk-ranking / inline-size;
+}
+
+.sk-rank-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sk-rank-row-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sk-rank-row {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: var(--sk-rank-place-width) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.4rem;
+  min-height: var(--sk-rank-row-height);
+  padding: 0 0.4rem;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-rank-row:nth-child(odd of .sk-rank-row) {
+  background-color: var(--sk-rank-row-tint);
+}
+
+.sk-rank-place {
+  position: relative;
+  color: var(--sk-color-text-muted);
+}
+
+/* The name gives way: it is cut with an ellipsis where the row has no more room, never broken inside. */
+.sk-rank-body {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sk-rank-figure {
+  text-align: end;
+  white-space: nowrap;
+}
+
+/* The viewer's own row: the ground the kit's own-row rule paints (./scroll-box.css reads `--sk-own-ground`), an
+   accent bar and the strong weight. A game's own tint is `--sk-rank-own`; its own highlight on the row wins. */
+.sk-rank-row[data-sk-own],
+.sk-rank-table tr[data-sk-own] {
+  --sk-own-ground: var(--sk-rank-own);
+
+  font-weight: var(--sk-font-weight-strong);
+}
+
+.sk-rank-row[data-sk-own],
+.sk-rank-table tr[data-sk-own] > :first-child {
+  box-shadow: inset 3px 0 0 var(--sk-color-accent);
+}
+
+.sk-rank-row[data-sk-out],
+.sk-rank-table tr[data-sk-out] {
+  color: var(--sk-color-text-muted);
+}
+
+/* The moved mark: a small up triangle after the body, drawn by borders, so the block has no glyph or word of its
+   own. */
+.sk-rank-row[data-sk-moved] .sk-rank-body::after {
+  content: '';
+  display: inline-block;
+  margin-inline-start: 0.4rem;
+  border: 0.3rem solid transparent;
+  border-top-width: 0;
+  border-bottom: 0.5rem solid var(--sk-color-success);
+}
+
+/* A medal: a small glossy disc of the place's metal before the place's number. */
+.sk-rank-row[data-sk-medal] .sk-rank-place {
+  padding-inline-start: 1.25rem;
+}
+
+.sk-rank-row[data-sk-medal] .sk-rank-place::before {
+  --sk-metal: var(--sk-medal-1);
+
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 1rem;
+  height: 1rem;
+  margin-block: auto;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      ellipse 36% 26% at 32% 24%,
+      color-mix(in srgb, white 80%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      circle at 35% 30%,
+      color-mix(in srgb, var(--sk-metal), white 45%),
+      var(--sk-metal) 50%,
+      color-mix(in srgb, var(--sk-metal), black 35%)
+    );
+  box-shadow: 0 0.08em 0.2em color-mix(in srgb, black 30%, transparent);
+}
+
+.sk-rank-row[data-sk-medal='2'] .sk-rank-place::before {
+  --sk-metal: var(--sk-medal-2);
+}
+
+.sk-rank-row[data-sk-medal='3'] .sk-rank-place::before {
+  --sk-metal: var(--sk-medal-3);
+}
+
+/* The divider between groups: a thin line, the group's words small and muted above the rows after it. */
+.sk-rank-divider {
+  margin-top: var(--sk-space-1);
+  padding-top: var(--sk-space-1);
+  border-top: 1px solid var(--sk-color-border-strong);
+  color: var(--sk-color-text-muted);
+  font-size: var(--sk-font-size-small);
+  list-style: none;
+}
+
+.sk-rank-more {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--sk-space-1);
+}
+
+/* The table form: one row per place, the head held at the top of the box, the own row below it. */
+.sk-rank-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-rank-table th,
+.sk-rank-table td {
+  box-sizing: border-box;
+  height: var(--sk-rank-row-height);
+  padding: 0 0.4rem;
+  text-align: start;
+  white-space: nowrap;
+}
+
+/* The place cell is a row head: not the browser's bold, the list's muted number, one column of its own width. */
+.sk-rank-table tbody th {
+  font-weight: inherit;
+}
+
+.sk-rank-table .sk-rank-place {
+  width: var(--sk-rank-place-width);
+}
+
+.sk-rank-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: var(--sk-rank-head-height);
+  background: var(--sk-list-ground);
+  color: var(--sk-color-text-muted);
+  font-size: var(--sk-font-size-small);
+  font-weight: var(--sk-font-weight-strong);
+}
+
+.sk-rank-table tbody tr:nth-child(odd of :not(.sk-rank-divider)) {
+  background-color: var(--sk-rank-row-tint);
+}
+
+.sk-rank-table tr[data-sk-own] {
+  --sk-own-top: var(--sk-rank-head-height);
+}
+
+.sk-rank-table [data-sk-align='end'] {
+  text-align: end;
+}
+
+.sk-rank-table .sk-rank-divider td {
+  padding-top: var(--sk-space-1);
+  border-top: 1px solid var(--sk-color-border-strong);
+  color: var(--sk-color-text-muted);
+}
+
+/* Narrow: the figure stands under the body, at the row's end, and the row grows. */
+@container sk-ranking (max-width: 18rem) {
+  .sk-rank-row {
+    grid-template-columns: var(--sk-rank-place-width) minmax(0, 1fr);
+  }
+
+  .sk-rank-figure {
+    grid-column: 2;
+  }
+}
+
+/* Two columns, 1 to n/2 down the left one and the rest down the right one, where the root is wide enough for two. */
+@container sk-ranking (min-width: 30rem) {
+  .sk-rank-list[data-sk-columns='2'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--sk-rank-rows), auto);
+    grid-auto-flow: column;
+    column-gap: 1.75rem;
+  }
+}

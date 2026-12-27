@@ -30,6 +30,12 @@
   /* The LIVE badge: the same red in both themes, white text 6.6:1 */
   --sk-color-live: #b42318;
   --sk-color-on-live: #ffffff;
+  /* The metals of the first three places (the ranking block's medals, K274): gold and bronze are the autumn and
+     summer colours, silver the muted text on white. Each is made of tokens the dark theme replaces, so each has its
+     light and its dark value without a second line; a game with its own gold sets the token. */
+  --sk-medal-1: var(--sk-color-autumn);
+  --sk-medal-2: color-mix(in srgb, var(--sk-color-text-muted) 40%, var(--sk-color-on-live));
+  --sk-medal-3: var(--sk-color-summer);
 
   /* The page: the four season colours as soft glows over a warm white */
   --sk-color-background: #fbfaf6;
@@ -166,7 +172,7 @@
    that loads no fit.css (since v0.13.0, Bingo's wish, DECISIONS K41): every game's text and badge
    floor, written here once; ./fit.css sets the floors it adds (display, row, target) and no
    second copy of these (tests/fit-floors.test.ts). Zero specificity (`:where`), so a game's own
-   value on any element above wins by inheritance. Not one of the 49 shared tokens
+   value on any element above wins by inheritance. Not one of the 52 shared tokens
    (tests/tokens.test.ts): they are floors, not a look. */
 :where(:root) {
   --sk-floor-text: max(14px, 0.875rem);

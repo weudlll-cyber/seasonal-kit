@@ -23,7 +23,7 @@ const SIZES = [
   { name: '390x844', width: 390, height: 844, scale: 1 },
 ] as const;
 
-const BLOCKS = ['panel'] as const;
+const BLOCKS = ['panel', 'ranking'] as const;
 
 for (const size of SIZES) {
   test.describe(`at ${size.name}`, () => {

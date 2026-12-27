@@ -1,6 +1,6 @@
 /**
  * @file   tests/block-sheets-css.test.ts
- * @brief  The sheets of the blocks that have a shell of their own (css/panel.css; K274): built clean.
+ * @brief  The sheets of the blocks that have a shell of their own (css/panel.css, css/ranking.css; K274): built clean.
  *
  * Responsibility: in each sheet every selector starts at an `sk-` class (no bare element is styled; a zero-
  *                 specificity `:where(.sk-…)` default counts), no colour is written out (light and dark come from
@@ -17,7 +17,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const read = (path: string): string => readFileSync(new URL(path, import.meta.url), 'utf8');
-const SHEETS = ['panel.css'] as const;
+const SHEETS = ['panel.css', 'ranking.css'] as const;
 
 interface Rule {
   readonly selectors: string[];
@@ -40,7 +40,7 @@ describe.each(SHEETS)('css/%s', (sheet) => {
     const bare = rules
       .flatMap((r) => r.selectors)
       .map((s) => s.replace(/^:where\((\.sk-[\w-]+)\)$/, '$1'))
-      .filter((s) => !s.startsWith('.sk-') && !s.startsWith('@'));
+      .filter((s) => !s.startsWith('.sk-') && !s.startsWith('@') && s !== ':root');
     expect(bare).toEqual([]);
   });
 
@@ -71,7 +71,10 @@ describe.each(SHEETS)('css/%s', (sheet) => {
 describe('css/panel.css', () => {
   const { css, rules } = parse('panel.css');
   const body = (selector: string): string =>
-    rules.find((r) => r.selectors.includes(selector))?.body ?? '';
+    rules
+      .filter((r) => r.selectors.includes(selector))
+      .map((r) => r.body)
+      .join('');
 
   it('makes the root a container of its own width and a column that gives the body the rest', () => {
     expect(body('.sk-panel-block')).toMatch(/container:\s*sk-panel\s*\/\s*inline-size;/);
@@ -95,5 +98,74 @@ describe('css/panel.css', () => {
         `border-color: var(--sk-color-${season});`,
       );
     }
+  });
+});
+
+describe('css/ranking.css', () => {
+  const { css, rules } = parse('ranking.css');
+  const body = (selector: string): string =>
+    rules
+      .filter((r) => r.selectors.includes(selector))
+      .map((r) => r.body)
+      .join('');
+
+  it('scrolls, shadows and sticks nothing of its own: the scroll box and its own-row rule do', () => {
+    expect(css).not.toMatch(/overflow(-y)?:\s*(auto|scroll)/);
+    expect(css).not.toContain('animation');
+    expect(css).not.toContain('sk-foot');
+    expect(css).not.toContain('own-pin');
+  });
+
+  it('holds only the table head with a sticky rule, one head high, and the own row below it', () => {
+    expect([...css.matchAll(/position:\s*sticky/g)]).toHaveLength(1);
+    expect(body('.sk-rank-table thead th')).toMatch(/position:\s*sticky;[\s\S]*top:\s*0;/);
+    expect(body('.sk-rank-table thead th')).toContain('height: var(--sk-rank-head-height);');
+    expect(body('.sk-rank-table tr[data-sk-own]')).toContain(
+      '--sk-own-top: var(--sk-rank-head-height);',
+    );
+  });
+
+  it('gives the own row its ground by the kit’s own-row token, not a rule of its own', () => {
+    expect(css).toContain('--sk-own-ground: var(--sk-rank-own);');
+    expect(read('../css/scroll-box.css')).toMatch(/var\(--sk-own-ground, var\(--sk-color-card\)\)/);
+    // The game’s tint and the row’s tint are tokens with a default, never a literal.
+    expect(css).toMatch(/--sk-rank-own:\s*var\(--sk-color-active-bg\);/);
+    expect(css).toMatch(/--sk-rank-row-tint:\s*var\(--sk-color-surface-2\);/);
+  });
+
+  it('draws the three medals from the three tokens and the moved mark without a glyph', () => {
+    expect(body('.sk-rank-row[data-sk-medal] .sk-rank-place::before')).toContain(
+      '--sk-metal: var(--sk-medal-1);',
+    );
+    expect(body(".sk-rank-row[data-sk-medal='2'] .sk-rank-place::before")).toContain(
+      '--sk-metal: var(--sk-medal-2);',
+    );
+    expect(body(".sk-rank-row[data-sk-medal='3'] .sk-rank-place::before")).toContain(
+      '--sk-metal: var(--sk-medal-3);',
+    );
+    expect(body('.sk-rank-row[data-sk-moved] .sk-rank-body::after')).toContain("content: '';");
+    expect(css).not.toMatch(/content:\s*'[^']/);
+  });
+
+  it('cuts a long name with an ellipsis and counts no letters', () => {
+    expect(body('.sk-rank-body')).toMatch(/min-width:\s*0;[\s\S]*text-overflow:\s*ellipsis;/);
+    expect(css).not.toMatch(/floor|--name-|--note-|\bch\b/);
+  });
+
+  it('answers to the root’s own width: a narrow form and, from a width, two columns that fill down first', () => {
+    expect(body('.sk-ranking')).toMatch(/container:\s*sk-ranking\s*\/\s*inline-size;/);
+    expect(css).toMatch(/@container sk-ranking \(max-width: \d+rem\)/);
+    expect(css).toMatch(/@container sk-ranking \(min-width: \d+rem\)/);
+    expect(body(".sk-rank-list[data-sk-columns='2']")).toMatch(/grid-auto-flow:\s*column;/);
+  });
+});
+
+describe('css/tokens.css medals', () => {
+  const tokens = read('../css/tokens.css');
+
+  it('names three metals, each made of tokens the dark theme replaces', () => {
+    expect(tokens).toMatch(/--sk-medal-1:\s*var\(--sk-color-autumn\);/);
+    expect(tokens).toMatch(/--sk-medal-2:\s*color-mix\(in srgb, var\(--sk-color-text-muted\) 40%/);
+    expect(tokens).toMatch(/--sk-medal-3:\s*var\(--sk-color-summer\);/);
   });
 });

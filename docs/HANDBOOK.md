@@ -89,35 +89,36 @@ Every rule that lets a part shrink or grow (a fit, a floor, a strip, a dock, a c
 states the point where it stops: big enough to read as itself, or not shown. A rule without a
 stop point is a defect of the rule. A game states it for each of its own parts; the kit's rules:
 
-| Part                                                             | Shrinks or grows            | Stops at                                                                                                               |
-| ---------------------------------------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Screen fit (`--fit`, `src/fit.ts`)                               | down and up                 | 0.6 to 1.5; at 0.6 and still over, the screen scrolls as a whole (K168)                                                |
-| Scaled text (`--sk-fit-font-size-*`, `css/fit.css`)              | with the fit                | never under 14 px (display 24 px), never past the next larger size                                                     |
-| Rows, badges, targets (`css/fit.css`, badges `css/tokens.css`)   | floors                      | rows 22 px, badges 14 px, touch targets 44 px (24 px in a dense list)                                                  |
-| Game bar, phase strip, app header (`--sk-bar-scale`)             | up only                     | 1 to 1.5                                                                                                               |
-| App header's steps and items (`useHeaderFold`)                   | give way                    | step badges: all, the first, none (still read out), then the Menu; the brand never under its longest word              |
-| Phone game bar and back link (`css/bar.css`, `shell.css`)        | words give way              | the words are not shown (still read out); the buttons stay 44 px                                                       |
-| Phase strip's parts (`css/bar.css`)                              | wrap                        | a part never under its own words; a second row                                                                         |
-| Docked chat strip (`--sk-dock-strip-height`, K159)               | a game's choice             | 100 to 190 px                                                                                                          |
-| Call slot (`src/callSlot.ts`)                                    | fixed forms                 | 338 x 190, 267 x 100, a 48 px column or bar, 16:9 on a phone; hidden without a call                                    |
-| Phone's open chat on a short window (`css/dock.css`)             | shrinks                     | its head, a gap and one line of a message                                                                              |
-| "More below" (`css/scroll-box.css`, K170, overlay since v0.67.0) | drawn over the box's edge   | the words whole on their fade over the last 1.375rem, or not drawn (bottom edge out of view, or no anchor positioning) |
-| A list box (`src/leastRows.ts`, K213)                            | rows past the least rows    | the least rows (a result's three placings) always whole; below them whatever fits, a half row under the sign allowed   |
-| Result's placings and reveal (K138)                              | the reveal gives way first  | header and 3 rows whole; the reveal at least 4rem; then the result scrolls                                             |
-| Result headline (`css/frames.css`)                               | shrinks with the fit        | 14 px; always whole, as many lines as its words take                                                                   |
-| Start card (`css/frames-start.css`)                              | with the fit and the window | icon at least 2.5rem, title at least 16 px                                                                             |
-| A box that scrolls (`css/scroll-box.css`)                        | the game's layout           | one row and its "More below" strip (44 px), where the box has no `min-height` of its own (or 0)                        |
-| Glossy ball (`css/ball.css`)                                     | with the fit                | 1.5rem (24 px), the phone's small ball                                                                                 |
-| Phone's open chat on a tall window (`css/dock.css`)              | shrinks above a keyboard    | its head, a gap and one line of a message                                                                              |
-| Closed chat bar's newest line (`css/dock.css`)                   | ellipsis                    | 6em, or 60 % of the bar where that is less                                                                             |
-| Action button (`ActionButton`, K263)                             | with its label              | 44 px high, as wide as its label; its message under it wraps, never under 14 px                                        |
-| Confirmation (`ConfirmButton`, `useConfirm`, K263)               | the question wraps          | the question line and two 44 px buttons; on a phone the buttons under the question                                     |
-| Messages (`FieldMessage`, `ActionMessage`, K263)                 | wrap                        | one line of the small text (never under 14 px); a longer sentence takes more lines                                     |
-| Banner (`Banner`, K263)                                          | with its place              | the full width of its place and 44 px high; the sentence wraps before the buttons                                      |
-| Load state (`LoadState`, K263)                                   | wraps                       | one line; 44 px high with its retry button                                                                             |
-| Help button (`HelpButton`, K263)                                 | fixed                       | 44 x 44 px, in one place: the header's controls before the theme toggle, the game bar's last button                    |
-| Help panel (`HelpPanel`, K263)                                   | fills the overlay layer     | at least the docked screen's play area (the whole screen above the strip on a phone); its body scrolls inside          |
-| Panel (`Panel`, K274)                                            | its body gives way first    | head one line, foot 44 px, body one line of text or a list's least rows; never under 44 px high                        |
+| Part                                                             | Shrinks or grows            | Stops at                                                                                                                |
+| ---------------------------------------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Screen fit (`--fit`, `src/fit.ts`)                               | down and up                 | 0.6 to 1.5; at 0.6 and still over, the screen scrolls as a whole (K168)                                                 |
+| Scaled text (`--sk-fit-font-size-*`, `css/fit.css`)              | with the fit                | never under 14 px (display 24 px), never past the next larger size                                                      |
+| Rows, badges, targets (`css/fit.css`, badges `css/tokens.css`)   | floors                      | rows 22 px, badges 14 px, touch targets 44 px (24 px in a dense list)                                                   |
+| Game bar, phase strip, app header (`--sk-bar-scale`)             | up only                     | 1 to 1.5                                                                                                                |
+| App header's steps and items (`useHeaderFold`)                   | give way                    | step badges: all, the first, none (still read out), then the Menu; the brand never under its longest word               |
+| Phone game bar and back link (`css/bar.css`, `shell.css`)        | words give way              | the words are not shown (still read out); the buttons stay 44 px                                                        |
+| Phase strip's parts (`css/bar.css`)                              | wrap                        | a part never under its own words; a second row                                                                          |
+| Docked chat strip (`--sk-dock-strip-height`, K159)               | a game's choice             | 100 to 190 px                                                                                                           |
+| Call slot (`src/callSlot.ts`)                                    | fixed forms                 | 338 x 190, 267 x 100, a 48 px column or bar, 16:9 on a phone; hidden without a call                                     |
+| Phone's open chat on a short window (`css/dock.css`)             | shrinks                     | its head, a gap and one line of a message                                                                               |
+| "More below" (`css/scroll-box.css`, K170, overlay since v0.67.0) | drawn over the box's edge   | the words whole on their fade over the last 1.375rem, or not drawn (bottom edge out of view, or no anchor positioning)  |
+| A list box (`src/leastRows.ts`, K213)                            | rows past the least rows    | the least rows (a result's three placings) always whole; below them whatever fits, a half row under the sign allowed    |
+| Result's placings and reveal (K138)                              | the reveal gives way first  | header and 3 rows whole; the reveal at least 4rem; then the result scrolls                                              |
+| Result headline (`css/frames.css`)                               | shrinks with the fit        | 14 px; always whole, as many lines as its words take                                                                    |
+| Start card (`css/frames-start.css`)                              | with the fit and the window | icon at least 2.5rem, title at least 16 px                                                                              |
+| A box that scrolls (`css/scroll-box.css`)                        | the game's layout           | one row and its "More below" strip (44 px), where the box has no `min-height` of its own (or 0)                         |
+| Glossy ball (`css/ball.css`)                                     | with the fit                | 1.5rem (24 px), the phone's small ball                                                                                  |
+| Phone's open chat on a tall window (`css/dock.css`)              | shrinks above a keyboard    | its head, a gap and one line of a message                                                                               |
+| Closed chat bar's newest line (`css/dock.css`)                   | ellipsis                    | 6em, or 60 % of the bar where that is less                                                                              |
+| Action button (`ActionButton`, K263)                             | with its label              | 44 px high, as wide as its label; its message under it wraps, never under 14 px                                         |
+| Confirmation (`ConfirmButton`, `useConfirm`, K263)               | the question wraps          | the question line and two 44 px buttons; on a phone the buttons under the question                                      |
+| Messages (`FieldMessage`, `ActionMessage`, K263)                 | wrap                        | one line of the small text (never under 14 px); a longer sentence takes more lines                                      |
+| Banner (`Banner`, K263)                                          | with its place              | the full width of its place and 44 px high; the sentence wraps before the buttons                                       |
+| Load state (`LoadState`, K263)                                   | wraps                       | one line; 44 px high with its retry button                                                                              |
+| Help button (`HelpButton`, K263)                                 | fixed                       | 44 x 44 px, in one place: the header's controls before the theme toggle, the game bar's last button                     |
+| Help panel (`HelpPanel`, K263)                                   | fills the overlay layer     | at least the docked screen's play area (the whole screen above the strip on a phone); its body scrolls inside           |
+| Panel (`Panel`, K274)                                            | its body gives way first    | head one line, foot 44 px, body one line of text or a list's least rows; never under 44 px high                         |
+| Ranking (`Ranking`, K274)                                        | rows past the least rows    | `leastRows` (3) rows whole, 24 px each, and the viewer's own row held; one line where a state stands in the rows' place |
 
 The figure's size is the game's own number, so the game states its stop.
 
@@ -1060,6 +1061,39 @@ level={3} foot={<ActionButton …/>}>…</Panel>`. `title` is the heading's text
   the foot's buttons stand one over the other: the panel's own width decides, not the window's. The foot is held, never scrolled away.
 - **Minimum space:** the head one line, the foot 44 px, the body one line of text or a list's least rows; the
   sweep (`shortBlocks`) finds a panel under 44 px high.
+
+### Ranking: `Ranking` (K274)
+
+Owner decisions of 2026-12-27 (K274). Ranked rows with the viewer's own row marked and held in view.
+
+- **For:** standings, live placings, "closest to winning" and leaderboards. List form: `<Ranking rows label
+own="b" renderRow={(r) => r.name} figure={(r) => r.points} />`; table form: `form="table"` with `placeHead`,
+  `heads` (`{ id, head, align }`) and `cell(row, id)`. A row is `{ key, place, marks? }` plus whatever the project
+  needs: the order and the `place` are the server's, equal places show one number, `null` shows none, nothing
+  is sorted, ranked or renumbered. `marks` are booleans the project decides (`moved`, `out`, `medal` 1 to 3);
+  the block only draws them, with no slide and no word. `groups` put a divider with the project's label before each
+  group (rows in no group come first). `columns={2}` lays a list out in two columns, filled down first, where the
+  box is 30 rem wide or more and in one column under that (never with `groups`). `state` (a `LoadState`) stands in
+  the rows' place, the project's own test of empty; `more` is one button after the rows with the project's words.
+  `label` names the list (not shown).
+- **The project gives:** the rows, the names and figures, the heads, the group labels, the sentences, the
+  decision that a row `moved`, and the row's flash on a change (a game's keyframe on `[data-sk-row]`).
+- **The box:** by default the root is a `ScrollBox` that keeps `leastRows` (3) rows in sight, shows the foot
+  shadow, is a Tab stop named by `label` while it scrolls, and holds the viewer's own row at both edges by the kit's
+  sticky rule (`css/scroll-box.css`): there is one row, no pinned copy (`data-sk-own-pin` is gone). Inside a
+  `Panel` give `scroll={false}` and `leastRows` to the panel: its body is the box, never two nested. In the table
+  form the head is held at the top (`--sk-rank-head-height`) and the own row, held at the top, stands below it.
+- **The look:** Seasonal Bingo's rows: 24 px (`--sk-rank-row-height`), 4 px apart, a tint on every other row
+  (`--sk-rank-row-tint`), the own row on `--sk-rank-own` with an accent bar and bold, an out row dimmed, a glossy
+  disc of the metal before the place of the first three (`--sk-medal-1`, `-2`, `-3`, in `css/tokens.css`, gold,
+  silver, bronze, each made of tokens the dark theme replaces). A game that looks otherwise sets the tokens
+  (`--sk-rank-place-width` too), never a rule of its own; a game's own highlight on the row wins. The name is cut
+  with an ellipsis and never broken; the kit counts no letters.
+- **Watch for:** the root is a container of its own width (`container-type: inline-size`): give it a width. In a
+  root narrower than 18 rem the figure stands under the name. The block draws no word, so a moved or out mark
+  that a screen reader must hear is the project's text in `renderRow`.
+- **Minimum space:** `leastRows` rows whole (24 px each) and, where the viewer's row is held, that row; one line
+  where a state stands in the rows' place. The sweep (`shortBlocks`) finds a ranking under one line.
 
 ## The frameless look (since v0.55.0, K146 to K149)
 

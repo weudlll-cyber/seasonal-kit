@@ -180,8 +180,14 @@ html[data-sk-view='phone']
   --sk-own-gap: 0px;
 }
 
+/* The wash on the own row: the card's colour, or `--sk-own-ground` where the row sets it (the ranking block's own row
+   does, ./ranking.css), so the one default is one rule and a block gives its own colour by the token, not by a
+   second rule that fights this one over the order of the sheets. */
 :where(.sk-scroll-box [data-sk-own]) {
-  background-image: linear-gradient(var(--sk-color-card), var(--sk-color-card));
+  background-image: linear-gradient(
+    var(--sk-own-ground, var(--sk-color-card)),
+    var(--sk-own-ground, var(--sk-color-card))
+  );
 }
 
 /* The row lies over the rows that scroll under it: the foot shadow's gradient over their lower edge (the foot shadow

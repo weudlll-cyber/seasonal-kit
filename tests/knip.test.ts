@@ -75,24 +75,23 @@ describe('the games’ knip.json template', () => {
   });
 });
 
-describe.each(['docs/templates/knip.yml', '.github/workflows/knip.yml'])(
-  'the workflow %s',
-  (file) => {
-    const text = read(file);
+// The kit's own nightly knip.yml is gone (K272): knip is a gate of the pull request and counted in the nightly stock
+// (tests/quality-gates.test.ts). The games' template stays a nightly report until each game adopts the gates.
+describe('the template workflow docs/templates/knip.yml', () => {
+  const text = read('docs/templates/knip.yml');
 
-    it('starts only by hand or nightly, and reports without failing', () => {
-      const triggers = triggersOf(text);
-      expect([...triggers.matchAll(/^ {2}(\w+):/gm)].map((m) => m[1])).toEqual([
-        'workflow_dispatch',
-        'schedule',
-      ]);
-      const runs = [...text.matchAll(/pnpm exec knip[^\n]*/g)].map((m) => m[0]);
-      expect(runs.length).toBeGreaterThan(0);
-      for (const run of runs) expect(run).toContain('--no-exit-code');
-      expect(text).toContain('permissions:\n  contents: read\n');
-    });
-  },
-);
+  it('starts only by hand or nightly, and reports without failing', () => {
+    const triggers = triggersOf(text);
+    expect([...triggers.matchAll(/^ {2}(\w+):/gm)].map((m) => m[1])).toEqual([
+      'workflow_dispatch',
+      'schedule',
+    ]);
+    const runs = [...text.matchAll(/pnpm exec knip[^\n]*/g)].map((m) => m[0]);
+    expect(runs.length).toBeGreaterThan(0);
+    for (const run of runs) expect(run).toContain('--no-exit-code');
+    expect(text).toContain('permissions:\n  contents: read\n');
+  });
+});
 
 describe('knip itself', () => {
   it('is a development dependency, pinned exactly', () => {

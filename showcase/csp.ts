@@ -7,9 +7,10 @@
  *                 page or in one of its frames fails the test. A spec's own styles go in the way the
  *                 policy allows: its `<style>` blocks and `addStyleTag` as files of the page's origin,
  *                 its `style="…"` markup through the CSSOM. What the kit's own code writes is left as
- *                 it is, so a style attribute written by it fails. The console is counted at every moment
- *                 but while a picture is being taken: Playwright's own style sheet for it, which WebKit
- *                 refuses under the policy, is the harness's, not the page's.
+ *                 it is, so a style attribute written by it fails. The policy's refusals are counted at every
+ *                 moment; while a picture is being taken only the refusal of a style sheet or a style is
+ *                 left out: Playwright's own sheet for it, which WebKit refuses under the policy, is the
+ *                 harness's, not the page's.
  * Depends on:     @playwright/test, ./policy
  * Source:         new in the kit.
  */
@@ -24,12 +25,25 @@ const KEPT = 'data-spec-style';
 const APPLY = `<script>for (const el of document.querySelectorAll('[${KEPT}]')) {
   el.style.cssText = el.getAttribute('${KEPT}'); el.removeAttribute('${KEPT}'); }</script>`;
 
+// The refusal of a style sheet or a style: what Playwright's own sheet for a picture causes in WebKit
+// ("Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the
+// style-src directive"), as Chromium words it for an inline style and Firefox for `style-src`.
+const STYLE_REFUSAL = /^Refused to (apply|load) (a |the )?(stylesheet|inline style)|\(style-src/i;
+
+// Whether a console message is a violation of the website's policy that fails the test. The policy's
+// refusals are counted at every moment but one: the refusal of a style sheet or a style while a picture is
+// being taken is the harness's own sheet, not the page's; every other message, a refusal of anything else
+// among them, is counted in a picture as it is outside one.
+export function counted(text: string, shootingNow: boolean): boolean {
+  if (!/Content[- ]Security[- ]Policy/i.test(text)) return false;
+  return !(shootingNow && STYLE_REFUSAL.test(text));
+}
+
 // The browser names a refusal in the console, of the page and of its frames; a listener in the page
 // would be gone after `setContent`, which rewrites the document.
 function watch(page: Page, seen: string[]): void {
   page.on('console', (message) => {
-    if (!/Content[- ]Security[- ]Policy/i.test(message.text())) return;
-    if ((shooting.get(page) ?? 0) > 0) return;
+    if (!counted(message.text(), (shooting.get(page) ?? 0) > 0)) return;
     const at = message.location();
     seen.push(`${message.text().slice(0, 90)} at ${at.url}:${String(at.lineNumber)}`);
   });
@@ -39,9 +53,10 @@ function watch(page: Page, seen: string[]): void {
 // animations, whatever the picture asks for: `shouldToggleStyleSheetToSyncAnimations`), which WebKit
 // refuses under the policy: a refusal of the harness's, not of the page's (v0.66.5). No option of a
 // picture avoids it (v0.68.0: the audit's rebuild that asked for no sheet was wrong; the nightly
-// WebKit run found 47 specs refused), so what the console says while a picture is being taken is not
-// counted; every other moment is. The refusal reaches the console a little after the picture returns:
-// one round trip to the page orders it before the count is let go (no pause).
+// WebKit run found 47 specs refused), so while a picture is being taken the refusal of a style sheet or a
+// style is not counted (`counted`); everything else is, as at every other moment. The refusal reaches the
+// console a little after the picture returns: one round trip to the page orders it before the window
+// closes (no pause).
 const shooting = new WeakMap<Page, number>();
 async function taking<T>(page: Page, take: () => Promise<T>): Promise<T> {
   shooting.set(page, (shooting.get(page) ?? 0) + 1);

@@ -12,7 +12,8 @@
  *                 the height a docked strip leaves, has its stretch, height and flex turned off for the reading
  *                 (`naturalBottoms`), the style it was given put back at once. A drawing box (`data-sk-draw`) keeps
  *                 its own least height. The root's own padding and border after its last part count where the root
- *                 is not the box. A box with no height while content stands in it is `collapsed`: nothing fits in it.
+ *                 is not the box. A box with no room while content stands in it (no height of its own, or none left it by
+ *                 the box that clips it, K279) is `collapsed`: it is over, nothing fits in it.
  *                 The lists (`.sk-scroll-box`) are read as the fit asks (`reading`, ./fitScroll): with their least
  *                 rows, the least height a list asks in px is first renewed (`renewLeast`, ./leastRows).
  *                 Used by ./fitSettle `settle`. What the full measure of v0.67.6 did more (the margin under a part,
@@ -172,9 +173,10 @@ export function measure(root, box) {
         });
         const space = heightRoom(box);
         const used = high - top + tail;
-        const collapsed = layoutSize(box, 'height') <= TOLERANCE_PX &&
-            box.scrollHeight > TOLERANCE_PX &&
-            box.getClientRects().length > 0;
+        // No room while content stands in the box, whether its own height is 0 or the box that clips it leaves it none: it
+        // is over, not undecided (K279; the width alone decided, and a root with 556 px of content clipped into 32 px rose
+        // to the ceiling).
+        const collapsed = space <= TOLERANCE_PX && box.scrollHeight > TOLERANCE_PX && box.getClientRects().length > 0;
         const tall = collapsed
             ? { used: Math.max(used, box.scrollHeight), room: 0, collapsed: true }
             : { used, room: space };

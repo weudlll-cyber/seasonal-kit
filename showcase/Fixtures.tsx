@@ -26,11 +26,11 @@ const ROWS = Array.from({ length: 40 }, (_, i) => `Player ${String(i + 1)}`);
 
 export function Places(p: { readonly dense: boolean }): ReactElement {
   return (
-    <div className="showcase-screen" data-sk-game="bingo">
+    <div className="showcase-screen" data-sk-game="demo">
       <AppHeader {...PLAIN_HEADER} />
       <div className="showcase-fill">
         <DockedScreen
-          chat={<WebsiteChatFrame room="bingo" path="/embed/chat/" />}
+          chat={<WebsiteChatFrame room="demo" path="/embed/chat/" />}
           bar="line"
           callId={null}
         >
@@ -75,7 +75,7 @@ function OwnChat(): ReactElement {
 
 export function LowStrip(): ReactElement {
   return (
-    <div className="showcase-screen" data-sk-game="cases">
+    <div className="showcase-screen" data-sk-game="demo">
       <div className="showcase-fill">
         <DockedScreen chat={<OwnChat />} bar="line" callId={null}>
           <p>The round.</p>
@@ -87,7 +87,7 @@ export function LowStrip(): ReactElement {
 
 export function RoleHeader(p: { readonly role: string }): ReactElement {
   return (
-    <div data-sk-game="cases">
+    <div data-sk-game="demo">
       <AppHeader {...rankHeader(p.role)} />
     </div>
   );
@@ -95,7 +95,7 @@ export function RoleHeader(p: { readonly role: string }): ReactElement {
 
 export function FullHeader(): ReactElement {
   return (
-    <div data-sk-game="bingo">
+    <div data-sk-game="demo">
       <AppHeader {...FULL_HEADER} />
     </div>
   );

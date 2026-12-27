@@ -11,8 +11,8 @@
  *                 winning over these; nothing imports this alone.
  * Source:         the first half of ./frames.css, moved unchanged (the order of the rules is kept).
  */
-/* The game's bar and gaps above the result, which the game sets on its own root: Mini Games
-   computes it (`--result-top`), the default is its fallback. */
+/* The height of the game's bar and gaps above the result, which a game sets on its own root where it
+   computes it; 4.5rem where it does not. */
 :root {
   --sk-result-top: 4.5rem;
 }

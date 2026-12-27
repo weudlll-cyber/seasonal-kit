@@ -29,5 +29,15 @@ and from this repository's own imports; the games' own code was not read for thi
   choice), the colour scheme given to the browser (`emulateMedia`) and not only toggled on the page, both schemes
   and both ways of showing a game (alone and embedded) in one take, the map from source files to screens, the
   verdict file and the night-over-night comparison.
+- **Owner answers of 2026-12-27 (facts):**
+  - No further capture-map entries now: an unmapped file makes `capture` take every screen, which is the safe
+    default. The map holds the one entry that was proven (`css/plain.css` shows on `plain` only).
+  - The games and the website move to `capture` and `compare` with their adoption of the kit version after v0.68.0.
+    `src/testing/compareCapture.ts` is removed in the kit version after all of them have moved (BACKLOG 278).
+- **Why `scrollTo` stays:** the help panel opened by its button on the screen a person sees (the panel as high as
+  the window) opens at the top of its text with the page unmoved, at 1280x630 (1.5), 1920x1200 and 390x844, so
+  `HelpPanel` is not at fault; the showcase's blocks page is a long page whose panel lies far down it, and the
+  focus on Close brings that panel into the window at an offset that depends on the layout's progress, which
+  `scrollTo` fixes for the picture.
 - **Not changed:** the pixel rule (48 of 255 per channel, 16 pixels), the folders outside the repository, the
   `data-sk-volatile` mask, the two pictures a moment apart.

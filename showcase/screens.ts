@@ -39,6 +39,19 @@ export async function settled(page: Page): Promise<void> {
   });
 }
 
+// The text floor in px as the page resolves it (`--sk-floor-text`, which follows the reader's root
+// font), read through a probe element as the page's own text would be.
+export function floorPx(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const probe = document.createElement('span');
+    probe.style.fontSize = 'var(--sk-floor-text)';
+    document.body.append(probe);
+    const px = Number.parseFloat(getComputedStyle(probe).fontSize);
+    probe.remove();
+    return px;
+  });
+}
+
 // A showcase screen in a window of `size` ({ width, height } or [width, height]) with the root font
 // at `font` px, settled.
 export async function openAt(

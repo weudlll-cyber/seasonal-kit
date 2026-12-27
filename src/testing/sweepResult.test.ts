@@ -160,7 +160,7 @@ describe('rowsMeasure (the floor) and partFacts', () => {
   it('measure the third row, and the part’s head, padding, gaps and room', () => {
     result({ firstBottom: 700, floor: 200 });
     expect(floorOf()).toBe(200);
-    // 10 + 10 padding, 100 head, 4 rem reveal, 2 gaps of 8.
+    // 10 + 10 padding, 100 head, the reveal floor of 64 px, 2 gaps of 8.
     expect(partFacts()).toEqual({
       others: 20 + 100 + 64 + 16,
       stacked: true,

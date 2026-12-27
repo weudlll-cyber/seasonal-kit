@@ -20,7 +20,7 @@
  *                   three real rows of a kit panel result (`data-sk-variant` panel) that its own
  *                   boxes cut off: a panel keeps its content's height, so it must show them
  *                   wholly before it scrolls, at every size and font; `resultLines` reports them;
- *                 - `resultLines(page, rows, measure)` decides: where head, the reveal's 4 rem
+ *                 - `resultLines(page, rows, measure)` decides: where head, the reveal's floor
  *                   and the three real rows fit the screen (or the docked part above the chat)
  *                   the first part must end inside it; where they do not, the result scrolls and
  *                   that is accepted, there and nowhere else. It is the same everywhere, from

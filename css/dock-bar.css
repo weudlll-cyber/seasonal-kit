@@ -65,9 +65,9 @@
   flex: none;
   padding: 2px 9px;
   border-radius: var(--sk-radius-pill);
-  /* The accent blue with dark text (8.4:1). */
+  /* The accent blue with the kit's on-season text, 4.5:1 or more in both themes (tests/contrast.test.ts). */
   background: var(--sk-color-accent);
-  color: #0a1233;
+  color: var(--sk-color-on-season);
   font-size: max(var(--sk-floor-text), 0.875rem);
   font-weight: var(--sk-font-weight-strong);
 }

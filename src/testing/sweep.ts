@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- the sweep's walk (its looks, checks and findings) reads in order in one file; split, its steps would be found in three places */
 /**
  * @file   src/testing/sweep.ts
  * @brief  A game's screens at every size, at 100 % and 200 % root font, in light and, for
@@ -41,7 +42,14 @@ import { ROOT_FONT_EVENT } from '../refit.js';
 
 import { probe, type IntendedOverlap, type ProbeDeclarations } from './probe.js';
 import { notVisible } from './probeBase.js';
-import { applyTheme, SWEEP_SIZES, sizeName, type Size, type Theme } from './screens.js';
+import {
+  applyTheme,
+  DARK_WINDOWS,
+  SWEEP_SIZES,
+  sizeName,
+  type Size,
+  type Theme,
+} from './screens.js';
 import type { AxeFinder } from './sweepAxe.js';
 import { checksOf, type Check, type Checks } from './sweepChecks.js';
 import { floorLines, leftOut, uncheckedFloors, type VisibleFloor } from './sweepFloors.js';
@@ -198,10 +206,7 @@ async function findingsOf(
 }
 
 // The default walk's looks in dark, for contrast: layout is the same in both themes (K128).
-const DARK_LOOKS: readonly Look[] = [
-  { width: 1280, height: 720 },
-  { width: 390, height: 844 },
-].map((size) => ({ size, font: 16, theme: 'dark' }));
+const DARK_LOOKS: readonly Look[] = DARK_WINDOWS.map((size) => ({ size, font: 16, theme: 'dark' }));
 
 function looksOf(options: SweepOptions): Look[] {
   // A game that names its sizes or themes gets every combination, as before K128.

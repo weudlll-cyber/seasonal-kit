@@ -51,7 +51,7 @@ is the kit's own. Everything in this repository is English.
 
 - Every source file starts with a header: what it is, why it exists, where it came from (source repo,
   path and commit). Important blocks get inline comments.
-- File ≤ 300 lines (a `*.test.ts` file 400, as eslint.config.js has it), function ≤ 60, complexity ≤ 12.
+- File about 300 lines (a `*.test.ts` file 400, as eslint.config.js has it), a guide and no wall (owner decision of 2026-12-24): split by responsibility, but where a file is clearer longer it carries `/* eslint-disable max-lines -- <reason> */` as its first line with a real reason, and no name is shortened and no line merged only to get under it; function ≤ 60, complexity ≤ 12.
   Split by responsibility.
 - Before writing a helper, search for an existing one; name reused helpers in the report.
 - No dead code, no unused variables or exports, no `console.log` outside the CLI scripts.

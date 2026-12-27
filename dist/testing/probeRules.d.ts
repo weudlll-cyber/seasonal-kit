@@ -29,6 +29,7 @@ export interface Meant {
 }
 declare function kitEllipses(): string;
 declare function endsInEllipsis(el: Element): boolean;
+declare function slack(): number;
 declare function isCut(b: Base, el: Element, boxes: Rect[]): boolean;
 declare function cutBy(b: Base, el: Element, boxes: Rect[]): string;
 declare function cutText(b: Base): Steps<string[]>;
@@ -41,6 +42,7 @@ declare function overlapOf(b: Base, control: Element, meant: readonly Meant[]): 
 declare function overlaps(b: Base, meant: readonly Meant[]): Steps<string[]>;
 export declare const RULES: {
     kitEllipses: typeof kitEllipses;
+    slack: typeof slack;
     endsInEllipsis: typeof endsInEllipsis;
     isCut: typeof isCut;
     cutBy: typeof cutBy;

@@ -13,6 +13,7 @@
  * Depends on:     ./figureDraw, ./figureHair, ./figureHeadwear
  * Source:         new in the kit (owner decisions of 2026-12-07, K153).
  */
+import { FIGURE_HEADS, idOf } from './figureCatalogue.js';
 import { el, inked, lined, part, pick } from './figureDraw.js';
 import { beard, CY, hairLayers, HEADS } from './figureHair.js';
 import { glasses, headwear } from './figureHeadwear.js';
@@ -42,10 +43,11 @@ const FACES = [
     (line) => eyes(line) +
         el('path', { d: 'M -8 -3 L -3 -2.4 M 3 -2.4 L 8 -3 M -3 8 Q 1 9 4 7', ...lined(line, 1.5) }),
 ];
+const OVAL = idOf(FIGURE_HEADS, 'oval');
 export function head(look) {
     const h = pick(HEADS, look.head);
     const hair = hairLayers(look.hair, h, look.hairColour, look.headwear);
-    const skin = look.head === 1
+    const skin = look.head === OVAL
         ? el('ellipse', { cx: 0, cy: CY, rx: h.w, ry: h.hh, ...inked(look.skin) })
         : el('circle', { cx: 0, cy: CY, r: h.w, ...inked(look.skin) });
     const face = part('face', [0, CY], pick(FACES, look.expression)(look.line));

@@ -15,9 +15,9 @@
  */
 import { expect, test as base, type Locator, type Page } from '@playwright/test';
 
-import { CSP } from './policy.js';
+import { CSP, SHOWCASE_ORIGIN } from './policy.js';
 
-const ORIGIN = 'http://localhost:4317';
+const ORIGIN = SHOWCASE_ORIGIN;
 const KEPT = 'data-spec-style';
 
 // Runs while the written page is parsed, before its module scripts: the markup's styles.

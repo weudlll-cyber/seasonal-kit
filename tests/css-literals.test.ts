@@ -6,8 +6,8 @@
  *
  * Responsibility: every `#hex`, `rgb()`, `rgba()` and `hsl()` in css/*.css other than tokens.css
  *                 is a finding, unless its line is in ALLOWED with its reason: the glossy ball's white and black shading, the phone dock's
- *                 drop shadow (a black shadow, no palette colour) and the unread badge's dark
- *                 text on the accent (8.4:1, as css/dock-bar.css says; no test measures that ratio). The season's
+ *                 drop shadow (a black shadow, no palette colour); the unread badge's text on the
+ *                 accent is the kit's `--sk-color-on-season` since K266. The season's
  *                 colours in motion.css come from `--sk-color-autumn`. A game's own CSS is the
  *                 game's to check; this test is the kit's own.
  * Depends on:     vitest, node:fs
@@ -24,7 +24,6 @@ const LITERAL = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/;
 // A literal that stays, with its reason: file, then the declaration.
 const ALLOWED = new Map([
   ['dock.css', ['box-shadow: 0 -8px 24px rgb(0 0 0 / 18%);']],
-  ['dock-bar.css', ['color: #0a1233;']],
   // The glossy ball's shading is white light and black shade over the colour a game gives it
   // (v0.55.0, K146), no palette colour.
   [
@@ -55,5 +54,12 @@ describe('literal colours in the kit CSS', () => {
       const text = readFileSync(new URL(file, dir), 'utf8');
       for (const line of lines) expect(text).toContain(line);
     }
+  });
+
+  it('writes the unread badge’s text in the kit’s on-season colour, on the accent (K266)', () => {
+    const bar = readFileSync(new URL('dock-bar.css', dir), 'utf8');
+    const badge = /\.sk-chat-bar-badge \{[^}]*\}/.exec(bar)?.[0] ?? '';
+    expect(badge).toContain('background: var(--sk-color-accent);');
+    expect(badge).toContain('color: var(--sk-color-on-season);');
   });
 });

@@ -19,6 +19,9 @@
  * Source:         new in the kit (owner decision of 2026-12-12).
  */
 import { matchFinding, placeOf } from './playPlace.js';
+// What a slice of the probe may hold the page for, in ms: the page is answered at least this often, and a
+// check that holds it longer is listed as slow (./playPage).
+export const SLICE_BUDGET_MS = 50;
 export const TIMING = {
     probeMs: 5000,
     tickMs: 500,

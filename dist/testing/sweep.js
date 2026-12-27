@@ -1,7 +1,7 @@
 import { ROOT_FONT_EVENT } from '../refit.js';
 import { probe } from './probe.js';
 import { notVisible } from './probeBase.js';
-import { applyTheme, SWEEP_SIZES, sizeName } from './screens.js';
+import { applyTheme, DARK_WINDOWS, SWEEP_SIZES, sizeName, } from './screens.js';
 import { checksOf } from './sweepChecks.js';
 import { floorLines, leftOut, uncheckedFloors } from './sweepFloors.js';
 import { motionEnded, stillMoving } from './sweepMotion.js';
@@ -74,10 +74,7 @@ async function findingsOf(page, screen, look, run) {
         .map((line) => `${where}: ${line}`);
 }
 // The default walk's looks in dark, for contrast: layout is the same in both themes (K128).
-const DARK_LOOKS = [
-    { width: 1280, height: 720 },
-    { width: 390, height: 844 },
-].map((size) => ({ size, font: 16, theme: 'dark' }));
+const DARK_LOOKS = DARK_WINDOWS.map((size) => ({ size, font: 16, theme: 'dark' }));
 function looksOf(options) {
     // A game that names its sizes or themes gets every combination, as before K128.
     const own = options.sizes !== undefined || options.themes !== undefined;

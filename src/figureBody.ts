@@ -30,8 +30,16 @@ import {
   SHOE,
   still,
 } from './figureDraw.js';
+import { FIGURE_BOTTOMS, idOf } from './figureCatalogue.js';
 
 const MID = 60;
+
+// The bottoms the drawing treats on their own, named by the catalogue's keys (not by bare numbers).
+const LONG_TROUSERS = idOf(FIGURE_BOTTOMS, 'long-trousers');
+const SHORT_TROUSERS = idOf(FIGURE_BOTTOMS, 'short-trousers');
+const SHORT_SKIRT = idOf(FIGURE_BOTTOMS, 'short-skirt');
+const LONG_SKIRT = idOf(FIGURE_BOTTOMS, 'long-skirt');
+const DUNGAREES = idOf(FIGURE_BOTTOMS, 'dungarees');
 
 interface Build {
   readonly shoulder: number;
@@ -87,8 +95,8 @@ export function torso(body: number, fill: string): string {
 }
 
 const SKIRT_HEM: Readonly<Record<number, readonly [number, number]>> = {
-  2: [118, 6],
-  3: [146, 10],
+  [SHORT_SKIRT]: [118, 6],
+  [LONG_SKIRT]: [146, 10],
 };
 
 // Seated, a skirt ends on the lap (its cloth goes on with the legs, see seatedLeg).
@@ -104,7 +112,7 @@ export function bottomPart(body: number, bottom: number, cloth: string, seated: 
   }
   const waist = nums`M ${MID - w} 92 L ${MID + w} 92 L ${MID + w + 0.5} 106 L ${MID - w - 0.5} 106 Z`;
   let drawn = el('path', { d: waist, ...inked(cloth) });
-  if (bottom === 4) {
+  if (bottom === DUNGAREES) {
     // Dungarees: the bib, its straps over the shoulders and two buttons.
     for (const side of [-1, 1]) {
       const strap = nums`M ${MID + side * 6.5} 74 L ${MID + side * (s - 5)} 58`;
@@ -119,12 +127,12 @@ export function bottomPart(body: number, bottom: number, cloth: string, seated: 
 }
 
 // Which bottoms cover the whole leg, and which only its top (shorts).
-const FULL_LEG = new Set([0, 4]);
+const FULL_LEG = new Set([LONG_TROUSERS, DUNGAREES]);
 
 function standingLeg(side: number, bottom: number, skin: string, cloth: string): string {
   const leg = { x: -5, y: 0, width: 10, height: 50, rx: 3 };
   let body = el('rect', { ...leg, ...inked(FULL_LEG.has(bottom) ? cloth : skin) });
-  if (bottom === 1) body += el('rect', { ...leg, height: 20, ...inked(cloth) });
+  if (bottom === SHORT_TROUSERS) body += el('rect', { ...leg, height: 20, ...inked(cloth) });
   return body + el('ellipse', { cx: side * 1.5, cy: 51.5, rx: 7, ry: 4, ...inked(SHOE) });
 }
 
@@ -132,7 +140,7 @@ function standingLeg(side: number, bottom: number, skin: string, cloth: string):
 // the footrest, the shoe on it pointing forward. Both legs alike; the left one is behind. Every
 // bottom covers the thigh (a skirt lies on the lap); a long skirt covers the shin too.
 function seatedLeg(bottom: number, skin: string, cloth: string): string {
-  const shin = FULL_LEG.has(bottom) || bottom === 3 ? cloth : skin;
+  const shin = FULL_LEG.has(bottom) || bottom === LONG_SKIRT ? cloth : skin;
   return (
     el('rect', { x: 17, y: -1, width: 10, height: 30, rx: 3.5, ...inked(shin) }) +
     el('rect', { x: -4, y: -5, width: 28, height: 10, rx: 4.5, ...inked(cloth) }) +

@@ -40,6 +40,12 @@ export interface Size {
 export const DESKTOP: Size = { width: 1280, height: 800 };
 export const PHONE: Size = { width: 390, height: 844 };
 
+// The window size owner decisions name (K128): the default sweep's desktop, beside the phone.
+export const OWNER_WINDOW: Size = { width: 1280, height: 720 };
+
+// The sizes the default walk repeats in dark, for contrast: layout is the same in both themes (K128).
+export const DARK_WINDOWS: readonly Size[] = [OWNER_WINDOW, PHONE];
+
 // A size as the sweep and the compare tool name it: "1280x720".
 export const sizeName = (size: Size): string => `${String(size.width)}x${String(size.height)}`;
 
@@ -47,9 +53,9 @@ export const sizeName = (size: Size): string => `${String(size.width)}x${String(
 // tightest desktop corner, a common phone and the smallest phone.
 export const SWEEP_SIZES: readonly Size[] = [
   { width: 1920, height: 950 },
-  { width: 1280, height: 720 },
+  OWNER_WINDOW,
   { width: 1024, height: 600 },
-  { width: 390, height: 844 },
+  PHONE,
   { width: 320, height: 568 },
 ];
 

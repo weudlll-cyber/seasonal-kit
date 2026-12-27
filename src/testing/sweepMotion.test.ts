@@ -132,6 +132,63 @@ describe('declared motion', () => {
   });
 });
 
+describe('motionEnded and the fit (K281)', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+    vi.unstubAllGlobals();
+  });
+
+  it('waits while an element carries the mark of a fit on its way, with no quiet moment asked', async () => {
+    document.body.innerHTML = '<main data-sk-fit-pending></main>';
+    states(() => []);
+    const marked = document.querySelector('main') as HTMLElement;
+    setTimeout(() => {
+      marked.removeAttribute('data-sk-fit-pending');
+    }, 150);
+    const start = Date.now();
+    await expect(motionEnded(page, [], 5000, 0)).resolves.toBeNull();
+    expect(Date.now() - start).toBeGreaterThanOrEqual(140);
+  });
+
+  it('names the fit where it is still on its way at the limit', async () => {
+    document.body.innerHTML = '<main data-sk-fit-pending></main>';
+    states(() => []);
+    let clock = 0;
+    vi.spyOn(Date, 'now').mockImplementation(() => (clock += 1000));
+    await expect(motionEnded(page)).resolves.toBe('the fit');
+  });
+
+  it('looks only after the next rendering, where the fit has heard of a resize and marked itself', async () => {
+    document.body.innerHTML = '<main></main>';
+    states(() => []);
+    // The page's observers: the fit's (made first) marks the root when it is told, the look's own comes after it.
+    const told: Array<() => void> = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private readonly call: () => void) {}
+        observe(): void {
+          told.push(this.call);
+        }
+        disconnect(): void {}
+      },
+    );
+    const asked = motionEnded(page, [], 5000, 0);
+    // A turn later the page has not rendered: nothing was looked at, so a screen being laid out is not "still" yet.
+    await new Promise((done) => setTimeout(done, 20));
+    expect(told).toHaveLength(1);
+    // The rendering: the fit's observer marks the root first, then the look's own is delivered.
+    document.querySelector('main')?.setAttribute('data-sk-fit-pending', '');
+    setTimeout(() => {
+      document.querySelector('main')?.removeAttribute('data-sk-fit-pending');
+    }, 120);
+    told[0]?.();
+    const start = Date.now();
+    await expect(asked).resolves.toBeNull();
+    expect(Date.now() - start).toBeGreaterThanOrEqual(100);
+  });
+});
+
 // A page whose clock is held, as after `page.clock.pauseAt`: while the page's code runs, its time
 // stands still and its timers never fire.
 const held = {

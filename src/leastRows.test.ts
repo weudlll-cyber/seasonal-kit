@@ -240,6 +240,24 @@ describe('watchLeastRows after a change', () => {
     stop();
   });
 
+  it('marks the part while its measure is on its way, the signal that a fit has not settled (K281)', async () => {
+    const due: Array<() => void> = [];
+    vi.stubGlobal('requestAnimationFrame', (run: () => void) => due.push(run));
+    vi.stubGlobal('cancelAnimationFrame', () => undefined);
+    const { part, box } = panelOf([0, 34, 68]);
+    const stop = watchLeastRows(part, 2);
+    expect(part.hasAttribute('data-sk-fit-pending')).toBe(false);
+    box.querySelector('li')?.append('x');
+    await Promise.resolve();
+    expect(part.hasAttribute('data-sk-fit-pending')).toBe(true);
+    due[0]?.();
+    expect(part.hasAttribute('data-sk-fit-pending')).toBe(false);
+    box.querySelector('li')?.append('y');
+    await Promise.resolve();
+    stop();
+    expect(part.hasAttribute('data-sk-fit-pending')).toBe(false);
+  });
+
   it('puts the box where it was after a measure', () => {
     const { part, box } = panelOf([0, 34, 68]);
     let at = 50;

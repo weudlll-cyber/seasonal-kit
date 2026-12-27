@@ -8,6 +8,11 @@
  *                 first look, is waited for too). One that repeats for ever, or is paused, is
  *                 left alone, and so is what a game declares (`IntendedMotion`, since v0.40.0: a
  *                 selector and the owner's decision with its number; one without is refused).
+ *                 A fit that is still on its way counts as moving (K281): the fit marks the root, and a list that measures
+ *                 itself, with `data-sk-fit-pending` from the call for a fitting until the last one of the chain has run, and
+ *                 each look first waits for the next rendering, where a resize or a change of content reaches the
+ *                 fit's observers, so a look straight after `setViewportSize` does not catch a screen the fit is still
+ *                 laying out. No fixed time: the sweep, the capture, the probe and `settle` all wait on this.
  *                 After the limit it gives up and says what still moves
  *                 (`stillMoving` words it): ./sweep reports that, ./screens `settle` throws it.
  *                 One that starts after the quiet moment is not seen. The time is the test's own

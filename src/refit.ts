@@ -36,6 +36,13 @@ export const REFIT_EVENT = 'sk-refit';
 export const PAGE_FIT_EVENT = 'sk-fit-page';
 export const ROOT_FONT_EVENT = 'sk-root-font';
 
+// The one signal that a fit is not done (K281): a fitted root carries this mark from the moment a change of its box's
+// size, the page's content, the style sheets, the root font or the fonts has asked for a fitting until the last fitting
+// that comes of it has run (./fit); a list carries it from the moment its own measure is asked for until it has run
+// (./leastRows). `data-sk-fit-scale` is set at the first fitting and stays, so it says nothing of a refit. The testing
+// tools wait for no element in the page to have it (./testing/sweepMotion), never a fixed time.
+export const FIT_PENDING = 'data-sk-fit-pending';
+
 // Who hears of the fonts, and the font set the one listener is on (a DOM without one, a test's, has none).
 const waiting = new Set<() => void>();
 let listening: FontFaceSet | null = null;

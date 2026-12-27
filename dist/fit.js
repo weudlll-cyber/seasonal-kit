@@ -13,7 +13,9 @@
  *                 `watchFit` fits once before the first paint and again, in the next frame, when the box's size, the
  *                 page's content, the visual viewport, the style sheets, the root font size or the fonts change, and
  *                 on the document's `sk-refit` event. A size the fitting itself gave the box is no reason to fit
- *                 again: the box's size is noted as the fitting leaves it.
+ *                 again: the box's size is noted as the fitting leaves it. The root carries `data-sk-fit-pending`
+ *                 (./refit `FIT_PENDING`, K281) from the call for a fitting until the last fitting of the chain has
+ *                 run: the one signal that a fit has settled, which the testing tools wait for.
  *                 `FLOORS` holds the floors and the ceiling: one set for every game (K14).
  *                 tests/fit-floors.test.ts keeps ../css/fit.css equal to it.
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (O111: `nextScale`, `settle`, the
@@ -25,7 +27,7 @@ import { releaseGrid } from './fitGrow.js';
 import { retractFit } from './fitPage.js';
 import { clearFit, trackScroll } from './fitScroll.js';
 import { settle } from './fitSettle.js';
-import { DRAW_EVENT, REFIT_EVENT, refitted, whenFonts } from './refit.js';
+import { DRAW_EVENT, FIT_PENDING, REFIT_EVENT, refitted, whenFonts } from './refit.js';
 import { watchView } from './viewMarks.js';
 // The one set for every game (K14): the smallest scale 0.6, the ceiling 1.5 (K158), and the least CSS px at a 16 px
 // root font of each kind of size: 14 px text, 24 px display values, 22 px rows, 44 px touch targets on a phone
@@ -91,11 +93,16 @@ export function watchFit(root, self = false, options = {}) {
         // The scroll boxes and drawing boxes look again before anything is painted (./refit).
         refitted(root, box);
         last = sizeOf(box);
+        // Done where that look asked for no fitting of its own: the mark stays while one is on its way (K281).
+        if (frame === 0)
+            root.removeAttribute(FIT_PENDING);
     };
     let alive = true;
     const later = () => {
-        if (alive && frame === 0)
-            frame = requestAnimationFrame(run);
+        if (!alive || frame !== 0)
+            return;
+        frame = requestAnimationFrame(run);
+        root.setAttribute(FIT_PENDING, '');
     };
     // A drawing's new least height may answer every fit with another: only a few fits in a row come of it.
     let drawn = 0;
@@ -128,6 +135,7 @@ export function watchFit(root, self = false, options = {}) {
         alive = false;
         untrack();
         cancelAnimationFrame(frame);
+        root.removeAttribute(FIT_PENDING);
         stopView();
         hear();
         clearFit(root, box);

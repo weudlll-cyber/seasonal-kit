@@ -8,9 +8,9 @@
  *                 1024x600 to the smallest phone 320x568. `setTheme(page, theme)` puts the page in a theme the way a
  *                 person does, by the header's `theme-toggle`, and where that is hidden (a
  *                 round's focus mode) or absent sets `data-theme` on <html>, which is what the
- *                 tokens follow; it returns once nothing that ends is moving (`settle`, on
- *                 ./sweepMotion since v0.39.1, which also waits for a late start and gives up
- *                 after 5 s with an error), so a picture or a measurement never catches a fade;
+ *                 tokens follow; it returns once nothing that ends is moving and the fit is done
+ *                 (`settle`, on ./sweepMotion since v0.39.1, which also waits for a late start, and since v0.68.0
+ *                 for the fit's own mark `data-sk-fit-pending`, K281, and gives up after 5 s with an error), so a picture or a measurement never catches a fade;
  *                 both take the motion a game declares as meant. `captureLook(page, dir, name, show?)` saves
  *                 `<name>-desktop-light.jpg` … `<name>-phone-dark.jpg` (`show` is scrolled to the
  *                 middle first) and puts the window size and theme back. Types only come from

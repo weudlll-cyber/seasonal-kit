@@ -22,7 +22,7 @@
 import { READING, scrollOf, trackScroll } from './fitScroll.js';
 import { PLACING_ROWS } from './placingRows.js';
 import { px } from './px.js';
-import { afterFit, DRAW_EVENT } from './refit.js';
+import { afterFit, DRAW_EVENT, FIT_PENDING } from './refit.js';
 // The least height in px a part was last given, as a mark: the fit reads it to see whether a list's least grew.
 const LEAST = 'data-sk-least';
 // A growth of the least height below this is noise (a rounding), not a change the fit must hear of.
@@ -157,13 +157,17 @@ export function watchLeastRows(part, rows) {
     const take = () => renew([steps])[0] === true;
     const measure = () => {
         frame = 0;
-        // What the fit listens for (./fit): a least height is no size or content it would hear of.
+        // What the fit listens for (./fit): a least height is no size or content it would hear of. The fit marks itself
+        // pending by that call before this mark goes, so the signal has no gap (K281).
         if (take())
             part.dispatchEvent(new Event(DRAW_EVENT, { bubbles: true }));
+        part.removeAttribute(FIT_PENDING);
     };
     const later = () => {
-        if (frame === 0)
-            frame = requestAnimationFrame(measure);
+        if (frame !== 0)
+            return;
+        frame = requestAnimationFrame(measure);
+        part.setAttribute(FIT_PENDING, '');
     };
     watched.set(part, steps);
     const untrack = trackScroll(boxOf());
@@ -184,6 +188,7 @@ export function watchLeastRows(part, rows) {
     const unfit = afterFit(part, later);
     return () => {
         cancelAnimationFrame(frame);
+        part.removeAttribute(FIT_PENDING);
         untrack();
         watched.delete(part);
         size.disconnect();

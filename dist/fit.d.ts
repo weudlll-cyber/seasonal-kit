@@ -13,7 +13,9 @@
  *                 `watchFit` fits once before the first paint and again, in the next frame, when the box's size, the
  *                 page's content, the visual viewport, the style sheets, the root font size or the fonts change, and
  *                 on the document's `sk-refit` event. A size the fitting itself gave the box is no reason to fit
- *                 again: the box's size is noted as the fitting leaves it.
+ *                 again: the box's size is noted as the fitting leaves it. The root carries `data-sk-fit-pending`
+ *                 (./refit `FIT_PENDING`, K281) from the call for a fitting until the last fitting of the chain has
+ *                 run: the one signal that a fit has settled, which the testing tools wait for.
  *                 `FLOORS` holds the floors and the ceiling: one set for every game (K14).
  *                 tests/fit-floors.test.ts keeps ../css/fit.css equal to it.
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (O111: `nextScale`, `settle`, the

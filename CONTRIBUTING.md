@@ -39,26 +39,30 @@ with gitleaks. Typecheck and tests run in `pnpm verify` and CI.
 
 [.claude/settings.json](.claude/settings.json) holds the permissions of the kit's Claude Code
 session. Without them the owner would be asked to approve the same safe commands again and
-again. The file is a copy of the `seasonal-spirits` project's settings, with these changes:
+again. It is the standard file every project copies
+([docs/templates/claude/settings.json](docs/templates/claude/settings.json)) with the kit's own
+entries:
 
-- **Allowed:** reading, globbing and grepping `seasonal-spirits`, which is only read from here,
-  like the other source repositories. `gh api` on this repository only
+- **Allowed:** reading, globbing and grepping the source repositories, which are only read from
+  here (`seasonal-bingo-royale`, `seasonal-mini-games`, `seasonal-entertainment`,
+  `seasonal-spirits`; machine paths of the owner's computer). `gh api` on this repository only
   (`repos/weudlll-cyber/seasonal-kit/*`), to read check runs and to set and read master's branch
-  protection. `gh release`, for the release notes of a tag.
-- **Allowed since 2026-11-21:** `docker run --rm …`, a container that is removed when it ends.
-  The security pass runs gitleaks and osv-scanner that way, with the images CI pins
-  ([docs/security-pass.md](docs/security-pass.md)).
-- **No longer allowed:** other `docker` commands and the PowerShell commands that find, stop
-  and start processes. The kit runs no servers. The pre-commit hook's gitleaks container is
-  started by lefthook, not by a Claude command.
-- **Denied:** the blanket `gh api` deny is replaced by narrower ones. Denied are GraphQL
+  protection. `gh release`, for the release notes of a tag, except deleting one. `docker run
+--rm …`, a container that is removed when it ends: the security pass runs gitleaks and
+  osv-scanner that way, with the images CI pins ([docs/security-pass.md](docs/security-pass.md)).
+  No entry is there twice or under a wider entry of the same command.
+- **Not allowed:** other `docker` commands and the PowerShell commands that stop and start
+  processes. The kit runs no servers. The pre-commit hook's gitleaks container is started by
+  lefthook, not by a Claude command.
+- **Denied:** force-pushes, history rewrites, `git worktree`, deleting, renaming or archiving a
+  repository, deleting a release (`gh release delete`; merging stays allowed), GraphQL
   (`gh api graphql`), every `DELETE` (`-X DELETE`, `-XDELETE`, `--method DELETE`,
-  `--method=DELETE`) and any call that puts an option before the path (`gh api -…`). The path
-  always comes first, so the allow rule above decides which repository a call can reach.
+  `--method=DELETE`), any call that puts an option before the path (`gh api -…`; the path always
+  comes first, so the allow rule above decides which repository a call can reach), destructive
+  `rm`, the OneDrive folder and every `.env` file but `.env.example`.
 
-Every other rule, including the deny list for history rewrites, force pushes and `.env` files,
-is the same as in `seasonal-spirits`. The file changes only when a task names the change
-([CLAUDE.md](CLAUDE.md)). `.claude/settings.local.json` is never committed.
+The command guard ([CLAUDE.md](CLAUDE.md), "Command guard") works beside the lists. The file changes
+only when a task names the change. `.claude/settings.local.json` is never committed.
 
 ## Pull requests and review
 

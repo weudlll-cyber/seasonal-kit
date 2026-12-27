@@ -2,45 +2,44 @@
 /**
  * @file   .claude/hooks/command-guard.mjs
  * @brief  A PreToolUse hook that enforces the command rules in every Claude Code session of this
- *         repository: one command per call, no worktrees, no force-push or history rewrite.
+ *         repository: one command per call, no worktrees, no force-push or history rewrite, no
+ *         reading a .env file, no git option that runs a program.
  *
  * Responsibility: reads the hook's JSON from stdin and answers with the exit code: 0 lets the call
  *                 through, 2 blocks it with one line on stderr that tells the agent what to do
- *                 instead. It blocks, for the Bash and PowerShell tools, a command that has outside
- *                 single and double quotes any of `&&`, `||`, `;`, a pipe `|` or a second line (a
- *                 heredoc is one command only when it is the only command; ./shell-scan.mjs reads
- *                 the command) unless the chain is read-only (below); `git worktree` (any subcommand); `git push` with `--force`, `-f`
- *                 (also inside a cluster such as `-fu`), `--force-with-lease` or a `+refspec`; and
- *                 `git filter-branch`, `git filter-repo` and `git replace`. A shell started to run a
- *                 string (`bash -c`, `sh -c`, `pwsh -Command`, `cmd /c`) has that string judged by
- *                 the same rules. For the Agent and Task tools it blocks `isolation: "worktree"`. A
- *                 command that cannot be read reliably (an unbalanced quote, a heredoc that does
- *                 not end) is blocked, and so is hook input that is not JSON: it fails closed.
- *                 Since v0.53.0 the text of a command substitution, `$(...)` or a pair of backticks,
- *                 is judged as a command line of its own, the same rules (a chain, a worktree, a
- *                 force-push inside it is blocked); and the EnterWorktree tool is blocked.
- *                 Since v0.67.0 (owner decision 2026-12-22) a chain (`&&`, `||`, `;`, a pipe, a
- *                 second line, a background `&`) passes when EVERY command in it, and in a command
- *                 substitution inside it, is on the read-only list in ./readOnly.mjs and no
- *                 redirection writes a file (`2>&1` and `>/dev/null` are fine); the worktree,
- *                 force-push and rewrite blocks apply to every command of a chain, and a chain with
- *                 any other command is blocked with the order to run it alone. A single command
- *                 is judged as before. Since 2026-12-27 (owner decision, the one-time settings task)
- *                 the guard also blocks, for every command, a reading command given a .env file
- *                 (./envRead.mjs; cat, head, tail, less, type, Get-Content, grep, rg, sed, cp and the like; also
- *                 `< .env`, a glob that matches one, `git show HEAD:.env`; `.env.example` stays
- *                 readable), and a git option or setting that runs a program or that it cannot read
- *                 (`-c`, `--config-env`, `git config` of a key that is not harmless, `--exec` and
- *                 `--upload-pack` forms, `submodule foreach`, `bisect run`; ./readOnly.mjs). A
- *                 wrapper's own options (`env -i`, `sudo -u x`, `nice -n 5`) no longer hide the
- *                 command: every later word is judged as its start too; and a command string or
- *                 substitution nested more than three deep cannot be read and is blocked. Everything
- *                 else passes. No dependencies; Node only, the
- *                 same on Windows and Linux. `check` is exported for tests/command-guard.test.ts.
+ *                 instead. For the Bash and PowerShell tools it blocks:
+ *                 - a chain: a command that has outside single and double quotes any of `&&`, `||`,
+ *                   `;`, a pipe, a second line or a background `&` (./shell-scan.mjs reads the
+ *                   command; a heredoc is one command only when it is the only command), unless
+ *                   EVERY command in it, and in a command substitution inside it, is on the
+ *                   read-only list in ./readOnly.mjs and no redirection writes a file (`2>&1` and
+ *                   `>/dev/null` are fine); a chain with any other command is blocked with the
+ *                   order to run it alone;
+ *                 - `git worktree` (any subcommand), `git push` with `--force`, `-f` (also inside a
+ *                   cluster such as `-fu`), `--force-with-lease` or a `+refspec`, and
+ *                   `git filter-branch`, `git filter-repo` and `git replace`;
+ *                 - a reading command given a .env file (./envRead.mjs: cat, head, tail, less, type,
+ *                   Get-Content, grep, rg, sed, cp and the like; also `< .env`, a glob that matches
+ *                   one, `git show HEAD:.env`); `.env.example` stays readable;
+ *                 - a git option or setting that runs a program or that the guard cannot read
+ *                   (./readOnly.mjs `gitRunsProgram`: `-c` of a key that is not harmless,
+ *                   `--config-env`, a `git config` that writes such a key, `--exec` and
+ *                   `--upload-pack` forms, `submodule foreach`, `bisect run`).
+ *                 These blocks apply to every command of a chain, to the text of a command
+ *                 substitution (`$(...)` or a pair of backticks; for PowerShell `$(...)` only), to
+ *                 a string given to a shell (`bash -c`, `sh -c`, `pwsh -Command`, `cmd /c`), and
+ *                 behind a wrapper (`sudo`, `env`, `nice`, ...): a wrapper's own options hide
+ *                 nothing, every later word is judged as the start of the command too. For the
+ *                 Agent and Task tools it blocks `isolation: "worktree"`, and the EnterWorktree
+ *                 tool is blocked. A command that cannot be read reliably (an unbalanced quote, a
+ *                 heredoc that does not end, a string or substitution nested more than three deep)
+ *                 is blocked, and so is hook input that is not JSON: it fails closed. Everything
+ *                 else passes. No dependencies; Node only, the same on Windows and Linux. `check`
+ *                 is exported for the tests.
  * Copies:         copied unchanged from seasonal-kit (docs/templates/claude/); change it in the kit only.
  * Depends on:     ./shell-scan.mjs, ./readOnly.mjs, ./envRead.mjs, node:fs, node:url
  * Source:         new (owner decision 2026-12-03: the rules are enforced by a hook, not only by
- *                 instructions; read-only chains: 2026-12-22).
+ *                 instructions; read-only chains: 2026-12-22; K273: 2026-12-27).
  */
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -209,9 +208,9 @@ function startReason(words, at, depth) {
 function commandReason(command, powershell, depth, strict = false) {
   const scanned = scan(command, powershell);
   if (scanned.problem !== null) return UNREADABLE;
-  // A chain passes only when all of it is read-only (v0.67.0); so does what a chain runs inside.
+  // A chain passes only when all of it is read-only; so does what a chain runs inside.
   const chain = strict || scanned.separators.length > 0;
-  // What a `$(...)` or a pair of backticks runs is a command line too (since v0.53.0).
+  // What a `$(...)` or a pair of backticks runs is a command line too.
   if (depth >= 3 && scanned.substitutions.length > 0) return TOO_DEEP;
   for (const inner of scanned.substitutions) {
     const reason = commandReason(inner, powershell, depth + 1, chain);

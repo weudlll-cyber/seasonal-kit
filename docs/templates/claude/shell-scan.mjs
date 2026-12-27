@@ -12,12 +12,12 @@
  *                 the text cannot be read reliably (an unbalanced quote, a heredoc that does not
  *                 end). A heredoc (Bash only) has its body skipped and is one command when it is
  *                 the only one; a `#` at the start of a word is a comment to the end of the line.
- *                 Since v0.53.0 it also finds the command substitutions: the text of every `$(...)`
+ *                 It also finds the command substitutions: the text of every `$(...)`
  *                 (Bash and PowerShell, outside single quotes, also inside double quotes, where the shell
  *                 runs it) and of every pair of backticks (Bash only; for PowerShell the backtick is the
  *                 escape), nested ones inside their outer one, as `substitutions`, for the guard to
  *                 judge as command lines of their own. An unclosed one is a problem.
- *                 Since v0.67.0 it also splits the words into `segments` (one per command), puts the
+ *                 It also splits the words into `segments` (one per command), puts the
  *                 redirections into `redirects`, and a lone Bash `&` is a separator. A Bash `$'...'` or
  *                 `$"..."` outside quotes puts `$()` into its word, the mark of an expansion.
  * Copies:         copied unchanged from seasonal-kit (docs/templates/claude/); change it in the kit only.

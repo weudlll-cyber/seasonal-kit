@@ -1,6 +1,6 @@
 /**
  * @file   tests/command-guard-readonly.test.ts
- * @brief  The read-only chains of the command guard (.claude/hooks/readOnly.mjs, v0.67.0).
+ * @brief  The read-only chains of the command guard (.claude/hooks/readOnly.mjs).
  *
  * Responsibility: a chain (`&&`, `||`, `;`, a pipe, a second line, a background `&`) passes when
  *                 every command in it is on the read-only list and no redirection writes a file;

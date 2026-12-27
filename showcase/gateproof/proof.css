@@ -1,8 +1,0 @@
-/* SCRATCH for the red-then-green proof of the five gates on PR #232 (K272); reverted by the next commit. */
-.gateproof-box {
-  margin: 0;
-}
-
-.gateproof-box {
-  padding: 0;
-}

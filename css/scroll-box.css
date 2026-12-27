@@ -9,7 +9,9 @@
  *                 soft shadow shows over the rows at the foot; it goes over the last part of the way to the end, and is
  *                 not there where nothing scrolls. It is pure CSS: a sticky last child of the box (its `::after`) that a
  *                 scroll-driven animation fades, placed by the box's last row and not by the box's padding. There is no
- *                 text and no strip. Its height is `--sk-list-shadow-height` (22 px; 0 on a box that is no list) and its
+ *                 text and no strip. The class means a list of rows only (K271): a box of running text (the help
+ *                 panel's body) does not carry it, so it has no shadow. The shadow's height is
+ *                 `--sk-list-shadow-height` (22 px; 0 on a layout wrapper or a screen's own scroller that carries the class) and its
  *                 ink the contrast of `--sk-list-ground`, the flat colour the list stands on, which a game sets where
  *                 its ground is not flat.
  *                 The viewer's own row (`data-sk-own`) is `position: sticky` at both edges of the box on an opaque
@@ -58,8 +60,10 @@
    scrolled, gone over the last `--sk-list-shadow-height` of the way to the end, and never shown where nothing
    scrolls (the timeline is then inactive and the base `opacity: 0` stands). It takes the full width, so a grid or a
    wrapping row takes it as a line of its own, and a negative margin puts it over the last rows, not under them.
-   A box on no flat ground sets `--sk-list-ground` to a flat colour near it (the ink is the contrast of that), and a
-   box that is no list `--sk-list-shadow-height: 0px`. */
+   Only a list has it: `sk-scroll-box` is the class of a list of rows, and a box of running text (the help panel's
+   body, `.sk-help-body`) scrolls without the class, so no band lies over its headings (K271). A box on no flat ground
+   sets `--sk-list-ground` to a flat colour near it (the ink is the contrast of that), and a layout wrapper that
+   carries the class `--sk-list-shadow-height: 0px` (K258). */
 :where(.sk-scroll-box)::after {
   content: '';
   display: block;

@@ -994,7 +994,8 @@ Owner decision of 2026-12-25. Every game explains itself in one place, in one lo
   the folded menu), the game bar's last button. Pressed, it opens `HelpPanel`: a layer over the docked
   screen's play area, with the title, a Close button and the sections. The game keeps
   running underneath, the docked chat strip and the call stay in sight and usable, and the panel's body
-  scrolls inside it (with the kit's "More below"). It is not modal. The focus moves to Close when it opens;
+  scrolls inside it (a Tab stop while it scrolls, with no foot shadow: it is running text, and the shadow is a
+  list's, K271). It is not modal. The focus moves to Close when it opens;
   Close, the "?" button and Escape from inside it close it and give the focus back to the button. There is
   no route change, no new page and no data lost: nothing under it is unmounted. On a phone (the kit's phone
   view) the play area is the whole screen above the chat bar, and the panel fills it. A page with no docked

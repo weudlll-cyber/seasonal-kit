@@ -196,8 +196,11 @@
   font-size: var(--sk-font-size-lead);
 }
 
-/* What scrolls: the sections, inside the panel, never the panel's head. */
+/* What scrolls: the sections, inside the panel, never the panel's head. Running text, so it is no `sk-scroll-box` (the
+   class of a list, which draws a foot shadow over its last rows): it scrolls by its own rule, with the thin scrollbar of
+   ./scrollbars.css and no shadow (K271). */
 .sk-help-body {
+  box-sizing: border-box;
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;

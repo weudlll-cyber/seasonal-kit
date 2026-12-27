@@ -4,8 +4,9 @@
  *
  * Responsibility: in `.sk-scroll-box` (./react ScrollBox), the box a fit turns into the screen's scroller
  *                 (`data-sk-fit="scroll"`, ./fit.css), the result's reveal box
- *                 `.sk-result-reveal` and its placings box `.sk-result-places` (the latter two are
- *                 CSS boxes of ./react ResultFrame, not ScrollBoxes) the scrollbar is thin and its
+ *                 `.sk-result-reveal` and its placings box `.sk-result-places` (CSS boxes of ./react
+ *                 ResultFrame, not ScrollBoxes) and the help panel's text box `.sk-help-body` (running text,
+ *                 no list: it has no foot shadow, K271) the scrollbar is thin and its
  *                 colours are transparent until the pointer is over the box, the box has keyboard
  *                 focus (`:focus-within`) or it is being scrolled (`data-sk-scrolling="true"`, set for
  *                 700 ms after each scroll by ./react scrollingMark, from the scroll listener of
@@ -25,16 +26,19 @@
   .sk-scroll-box,
   [data-sk-fit='scroll'],
   .sk-result-reveal,
-  .sk-result-places {
+  .sk-result-places,
+  .sk-help-body {
     scrollbar-width: thin;
     scrollbar-color: transparent transparent;
   }
 
-  :is(.sk-scroll-box, [data-sk-fit='scroll'], .sk-result-reveal, .sk-result-places):is(
-    :hover,
-    :focus-within,
-    [data-sk-scrolling='true']
-  ) {
+  :is(
+    .sk-scroll-box,
+    [data-sk-fit='scroll'],
+    .sk-result-reveal,
+    .sk-result-places,
+    .sk-help-body
+  ):is(:hover, :focus-within, [data-sk-scrolling='true']) {
     scrollbar-color: var(--sk-color-text-muted) var(--sk-color-surface-2);
   }
 
@@ -43,7 +47,8 @@
       .sk-scroll-box,
       [data-sk-fit='scroll'],
       .sk-result-reveal,
-      .sk-result-places
+      .sk-result-places,
+      .sk-help-body
     )::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -53,31 +58,37 @@
       .sk-scroll-box,
       [data-sk-fit='scroll'],
       .sk-result-reveal,
-      .sk-result-places
+      .sk-result-places,
+      .sk-help-body
     )::-webkit-scrollbar-track,
     :is(
       .sk-scroll-box,
       [data-sk-fit='scroll'],
       .sk-result-reveal,
-      .sk-result-places
+      .sk-result-places,
+      .sk-help-body
     )::-webkit-scrollbar-thumb {
       background: transparent;
       border-radius: 4px;
     }
 
-    :is(.sk-scroll-box, [data-sk-fit='scroll'], .sk-result-reveal, .sk-result-places):is(
-        :hover,
-        :focus-within,
-        [data-sk-scrolling='true']
-      )::-webkit-scrollbar-track {
+    :is(
+        .sk-scroll-box,
+        [data-sk-fit='scroll'],
+        .sk-result-reveal,
+        .sk-result-places,
+        .sk-help-body
+      ):is(:hover, :focus-within, [data-sk-scrolling='true'])::-webkit-scrollbar-track {
       background: var(--sk-color-surface-2);
     }
 
-    :is(.sk-scroll-box, [data-sk-fit='scroll'], .sk-result-reveal, .sk-result-places):is(
-        :hover,
-        :focus-within,
-        [data-sk-scrolling='true']
-      )::-webkit-scrollbar-thumb {
+    :is(
+        .sk-scroll-box,
+        [data-sk-fit='scroll'],
+        .sk-result-reveal,
+        .sk-result-places,
+        .sk-help-body
+      ):is(:hover, :focus-within, [data-sk-scrolling='true'])::-webkit-scrollbar-thumb {
       background: var(--sk-color-text-muted);
     }
   }
@@ -87,7 +98,8 @@
   .sk-scroll-box,
   [data-sk-fit='scroll'],
   .sk-result-reveal,
-  .sk-result-places {
+  .sk-result-places,
+  .sk-help-body {
     scrollbar-color: auto;
   }
 }

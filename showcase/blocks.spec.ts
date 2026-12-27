@@ -8,8 +8,8 @@
  *                 block goes to showcase/screens/ (git-ignored) as JSON (the pictures are ./blocksPictures.spec.ts). On
  *                 `?screen=blocks&only=help` the open help panel is exactly the play area's box, the chat
  *                 strip stays outside it and a press on its Close button and then on Escape close it and
- *                 give the focus back. A probe that is fed a block under
- *                 its minimum proves the check is not blind.
+ *                 give the focus back; its text box has no foot shadow while a list's box has (K271). A probe that
+ *                 is fed a block under its minimum proves the check is not blind.
  * Depends on:     @playwright/test, @axe-core/playwright, ../src/testing, ./screens
  * Source:         new in the kit (K263).
  */
@@ -99,6 +99,26 @@ for (const size of SIZES) {
     await expect(page.getByRole('button', { name: 'Help' })).toBeFocused();
   });
 }
+
+// What the foot shadow is in the browser: a list's box has its `::after` (a band of the shadow's height), a box of
+// running text has none (K271).
+const footBand = (el: Element): { content: string; height: string } => {
+  const after = getComputedStyle(el, '::after');
+  return { content: after.content, height: after.height };
+};
+
+test('a scrolling text box shows no foot shadow, and a list still does (K271)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 630 });
+  await page.goto('/?screen=blocks&only=help&theme=light');
+  const body = page.locator('.sk-help-body');
+  await expect(body).toBeVisible();
+  expect(await body.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+  expect(await body.evaluate(footBand)).toEqual({ content: 'none', height: 'auto' });
+  await page.goto('/?screen=scroll-box');
+  expect(await page.locator('#long').evaluate(footBand)).toEqual({ content: '""', height: '22px' });
+});
 
 test('the check is not blind: a block under its minimum is a finding', async ({ page }) => {
   await page.goto('/?screen=blocks&theme=light');

@@ -31,7 +31,10 @@
  *                 `< .env`, a glob that matches one, `git show HEAD:.env`; `.env.example` stays
  *                 readable), and a git option or setting that runs a program or that it cannot read
  *                 (`-c`, `--config-env`, `git config` of a key that is not harmless, `--exec` and
- *                 `--upload-pack` forms, `submodule foreach`, `bisect run`; ./readOnly.mjs). Everything
+ *                 `--upload-pack` forms, `submodule foreach`, `bisect run`; ./readOnly.mjs). A
+ *                 wrapper's own options (`env -i`, `sudo -u x`, `nice -n 5`) no longer hide the
+ *                 command: every later word is judged as its start too; and a command string or
+ *                 substitution nested more than three deep cannot be read and is blocked. Everything
  *                 else passes. No dependencies; Node only, the
  *                 same on Windows and Linux. `check` is exported for tests/command-guard.test.ts.
  * Copies:         copied unchanged from seasonal-kit (docs/templates/claude/); change it in the kit only.
@@ -54,6 +57,8 @@ const chainBlocked = (/** @type {string} */ what) =>
   `Run one command per tool call: a chain passes only when every command in it is read-only (git status/log/diff/show, ls, cat, rg, wc, ...) and writes no file; run ${what} alone.`;
 const UNREADABLE =
   'Cannot read this command reliably (an unbalanced quote or a heredoc that does not end): send one plain command.';
+const TOO_DEEP =
+  'Cannot read this command reliably (command strings or substitutions nested more than three deep): send one plain command.';
 const NO_WORKTREE = 'No git worktree: work on a branch in this checkout.';
 const NO_FORCE =
   'No force-push (--force, -f, --force-with-lease, +refspec): push the branch normally and never rewrite published history.';
@@ -152,11 +157,12 @@ function commandAt(words) {
 function shellReason(words, at, depth) {
   const head = nameOf(words[at] ?? '');
   const options = SHELLS.get(head);
-  if (options === undefined || depth >= 3) return null;
+  if (options === undefined) return null;
   const flag = words.findIndex((w, i) => i > at && options.includes(w.toLowerCase()));
   const inner = flag === -1 ? undefined : words[flag + 1];
   const powershell = head === 'pwsh' || head === 'powershell';
-  return inner === undefined ? null : commandReason(inner, powershell, depth + 1);
+  if (inner === undefined) return null;
+  return depth >= 3 ? TOO_DEEP : commandReason(inner, powershell, depth + 1);
 }
 
 /**
@@ -167,6 +173,26 @@ function shellReason(words, at, depth) {
  */
 function wordsReason(words, depth) {
   const at = commandAt(words);
+  // A wrapper's own options (`env -i`, `sudo -u x`, `nice -n 5`, `exec -a x`) and their values stand
+  // before the command, and the guard does not know which word is which: every later word is judged
+  // as the start of the command too.
+  const hidden = at > 0 && (words[at] ?? '').startsWith('-');
+  const starts = hidden ? words.map((_, i) => i).filter((i) => i >= at) : [at];
+  for (const start of starts) {
+    const reason = startReason(words, start, depth);
+    if (reason !== null) return reason;
+  }
+  return null;
+}
+
+/**
+ * The reason for the command that starts at the word `at`, or null.
+ * @param {string[]} words
+ * @param {number} at
+ * @param {number} depth
+ * @returns {string | null}
+ */
+function startReason(words, at, depth) {
   const name = nameOf(words[at] ?? '');
   if (name === 'git') return gitReason(words.slice(at + 1));
   if (readsEnv(name, words.slice(at + 1))) return NO_ENV;
@@ -186,7 +212,8 @@ function commandReason(command, powershell, depth, strict = false) {
   // A chain passes only when all of it is read-only (v0.67.0); so does what a chain runs inside.
   const chain = strict || scanned.separators.length > 0;
   // What a `$(...)` or a pair of backticks runs is a command line too (since v0.53.0).
-  for (const inner of depth >= 3 ? [] : scanned.substitutions) {
+  if (depth >= 3 && scanned.substitutions.length > 0) return TOO_DEEP;
+  for (const inner of scanned.substitutions) {
     const reason = commandReason(inner, powershell, depth + 1, chain);
     if (reason !== null) return reason;
   }

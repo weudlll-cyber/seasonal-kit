@@ -283,3 +283,38 @@ describe('G4: abbreviated options, brace lists and $-quotes cannot hide an optio
     expect(isLong('--outx', '--output')).toBe(false);
   });
 });
+
+describe('G4: a wrapper with options, and a command nested too deep, cannot hide a command', () => {
+  it.each([
+    ['env -i git push --force', /^No force-push/],
+    ['sudo -u x git push -f', /^No force-push/],
+    ['nice -n 5 git worktree add x', /^No git worktree/],
+    ['exec -a x git filter-branch --all', /^No history rewrite/],
+    ['sudo -- git push origin +main', /^No force-push/],
+    ['env -i cat .env', NO_ENV],
+    ['sudo -u x git -c core.pager=x log', NO_PROGRAM],
+    ['FOO=1 env -i bash -c "git worktree add x"', /^No git worktree/],
+  ])('blocks %j', (command, reason) => {
+    expect(bash(command)).toMatch(reason);
+  });
+
+  it.each([
+    'env -i git status',
+    'nice -n 5 git log --oneline',
+    'sudo -u x ls',
+    'env -i cat README.md',
+  ])('lets %j through', (command) => {
+    expect(bash(command)).toBeNull();
+  });
+
+  it('judges three levels of shell strings and cannot read a fourth', () => {
+    const nest = (levels: number) => {
+      let command = 'git worktree add x';
+      for (let i = 0; i < levels; i += 1) command = `bash -c ${JSON.stringify(command)}`;
+      return command;
+    };
+    expect(bash(nest(3))).toMatch(/^No git worktree/);
+    expect(bash(nest(4))).toMatch(/^Cannot read this command reliably/);
+    expect(bash('echo $(echo $(echo $(echo $(ls))))')).toMatch(/^Cannot read/);
+  });
+});

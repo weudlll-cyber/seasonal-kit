@@ -230,8 +230,8 @@ describe('a command inside $(...) or backticks is a command line too (v0.53.0)',
     expect(ps('Write-Output "$(git worktree list)"')).toMatch(/^No git worktree/);
   });
 
-  it('stops looking three levels down, as it does for shell strings', () => {
-    expect(bash('echo $(echo $(echo $(echo $(git worktree add x))))')).toBeNull();
+  it('judges three levels down, and cannot read what nests deeper, as for shell strings', () => {
+    expect(bash('echo $(echo $(echo $(echo $(git worktree add x))))')).toMatch(/^Cannot read/);
     expect(bash('echo $(echo $(echo $(git worktree add x)))')).toMatch(/^No git worktree/);
   });
 });

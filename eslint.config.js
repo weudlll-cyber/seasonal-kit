@@ -10,7 +10,29 @@
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier';
 import { defineConfig } from 'eslint/config';
+import sonarjs from 'eslint-plugin-sonarjs';
 import tseslint from 'typescript-eslint';
+
+// The sonarjs gate (K272): complex and nested code. Its rules are a block of their own that is added only where
+// `SK_SONARJS=1` is set (tools/gate.mjs sets it), so `pnpm lint --max-warnings 0` runs exactly what it ran before.
+// The gate keeps only the `sonarjs/` findings and fails on those that are new against the base branch.
+const sonarjsGate =
+  process.env['SK_SONARJS'] === '1'
+    ? [
+        {
+          ...sonarjs.configs.recommended,
+          // Source the kit ships and its tools; tests repeat their setup and nest their `describe`s on purpose.
+          files: [
+            'src/**/*.{ts,tsx}',
+            'scripts/**/*.mjs',
+            'tools/**/*.mjs',
+            'showcase/**/*.{ts,tsx}',
+            'browser/**/*.js',
+          ],
+          ignores: ['**/*.test.*', '**/*.spec.ts', 'showcase/dist/**'],
+        },
+      ]
+    : [];
 
 // Default exports are banned so every import names what it uses.
 const NO_DEFAULT_EXPORT = [
@@ -28,6 +50,7 @@ export default defineConfig(
       'showcase/dist/',
       // A tool's own checkouts of this repository: not this tree's source.
       '.claude/worktrees/',
+      '.base-checkout/', // the base branch beside the change, in a gate's job (tools/gate.mjs)
       'test-results/',
       'playwright-report/',
       // dependency-cruiser's rule files (CommonJS, outside the TypeScript project): Prettier checks
@@ -73,14 +96,17 @@ export default defineConfig(
   },
   {
     // The CI scripts run in Node, which provides these globals (tsc checks them via checkJs).
-    files: ['scripts/**/*.mjs'],
-    languageOptions: { globals: { console: 'readonly', fetch: 'readonly' } },
+    files: ['scripts/**/*.mjs', 'tools/**/*.mjs'],
+    languageOptions: {
+      globals: { console: 'readonly', fetch: 'readonly', process: 'readonly' },
+    },
   },
   {
     // The command guard (a Claude Code hook) runs in Node: plain JavaScript, no install needed.
     files: ['.claude/hooks/**/*.mjs'],
     languageOptions: { globals: { process: 'readonly' } },
   },
+  ...sonarjsGate,
   {
     // Test files may run to 400 lines.
     files: ['**/*.test.ts'],
@@ -90,6 +116,11 @@ export default defineConfig(
     // Tool config files must default-export their configuration (Playwright's global setup too).
     files: ['*.config.js', '*.config.ts', 'showcase/*.config.ts', 'showcase/global-setup.ts'],
     rules: { 'no-restricted-syntax': 'off' },
+  },
+  {
+    // This file reads one environment variable (the sonarjs gate above).
+    files: ['eslint.config.js'],
+    languageOptions: { globals: { process: 'readonly' } },
   },
   prettier,
 );

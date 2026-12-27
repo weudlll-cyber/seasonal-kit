@@ -21,3 +21,8 @@ playwright-report/
 # Operating-system files.
 .DS_Store
 Thumbs.db
+# The gates' own output (tools/gate.mjs): jscpd's report and the nightly stock.
+.jscpd-report/
+gate-stock/
+# The base branch beside a change, in a gate's pull request job (tools/gate.mjs).
+.base-checkout/

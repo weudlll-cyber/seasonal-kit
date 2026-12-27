@@ -88,6 +88,8 @@
     "showcase:test": "playwright test",
     "sweep": "playwright test showcase/sweep-parts.spec.ts",
     "fit-proof": "playwright test showcase/fitGuarantee",
+    "gate": "node tools/gate.mjs",
+    "duplicates": "jscpd --config .jscpd.json",
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
   },
   "devDependencies": {
@@ -104,7 +106,9 @@
     "dependency-cruiser": "18.9.1",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-sonarjs": "4.2.3",
     "fast-check": "4.11.1",
+    "jscpd": "5.4.3",
     "jsdom": "31.3.0",
     "knip": "6.57.0",
     "lefthook": "2.3.3",
@@ -112,6 +116,8 @@
     "prettier": "3.10.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "stylelint": "18.3.0",
+    "stylelint-config-standard": "41.1.0",
     "typescript": "5.9.3",
     "typescript-eslint": "8.76.0",
     "vite": "8.4.4",

@@ -1,0 +1,10 @@
+{
+  "path": ["src", "scripts", "tools", "showcase", "browser"],
+  "minLines": 8,
+  "minTokens": 70,
+  "reporters": ["json"],
+  "output": ".jscpd-report",
+  "gitignore": true,
+  "absolute": true,
+  "ignore": ["**/*.test.*", "**/dist/**", "**/node_modules/**", "showcase/screens/**"]
+}

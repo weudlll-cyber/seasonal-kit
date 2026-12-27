@@ -28,7 +28,8 @@ const APPLY = `<script>for (const el of document.querySelectorAll('[${KEPT}]')) 
 // The refusal of a style sheet or a style: what Playwright's own sheet for a picture causes in WebKit
 // ("Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the
 // style-src directive"), as Chromium words it for an inline style and Firefox for `style-src`.
-const STYLE_REFUSAL = /^Refused to (apply|load) (a |the )?(stylesheet|inline style)|\(style-src/i;
+const STYLE_REFUSAL =
+  /(?:^Refused to (apply|load) (a |the )?(stylesheet|inline style))|(?:\(style-src)/i;
 
 // Whether a console message is a violation of the website's policy that fails the test. The policy's
 // refusals are counted at every moment but one: the refusal of a style sheet or a style while a picture is

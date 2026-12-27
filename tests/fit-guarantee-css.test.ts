@@ -52,14 +52,17 @@ describe('the last resort', () => {
 });
 
 describe('the list’s foot and the viewer’s own row (K261)', () => {
-  it('draws the foot shadow over the rows as a sticky last child that the scroll position fades', () => {
+  it('draws the foot shadow over the rows out of the box’s flow, anchored to its box, that the scroll position fades (K275)', () => {
     const box = css('scroll-box.css');
     // Its height is a registered property that does not inherit: a wrapper's 0 stays off the lists inside it.
     expect(box).toContain(
       "@property --sk-list-shadow-height { syntax: '<length>'; inherits: false; initial-value: 22px; }",
     );
     expect(box).toContain(':where(.sk-scroll-box)::after {');
-    expect(box).toContain('position: sticky; bottom: 0;');
+    // Out of the flow, so a flex or grid box's row gap is not added to its scroll height (K275).
+    expect(box).toContain(
+      'position: fixed; position-anchor: auto; inset: auto anchor(right) anchor(bottom) anchor(left);',
+    );
     // The fade follows the last child's view, so a box's bottom padding takes nothing from it.
     expect(box).toContain('animation-timeline: --sk-foot;');
     expect(box).toContain(
@@ -98,12 +101,17 @@ describe('the list’s foot and the viewer’s own row (K261)', () => {
   it('gives the own row an opaque ground that a translucent colour of a game cannot thin', () => {
     expect(css('scroll-box.css')).toContain('background-color: var(--sk-list-ground) !important;');
   });
+});
 
-  it('holds the own row a gap inside the box’s edge and paints its corners and that gap on the ground', () => {
+describe('the own row’s hold (K261, K276)', () => {
+  it('holds the own row a gap inside the box’s edge only while it is scrolled out, and paints its corners and that gap on the ground', () => {
     const sheet = css('scroll-box.css');
+    // The gap is scaled by how far the box is scrolled from the row's own place (K276): 0 at its place.
     expect(sheet).toContain(
-      'top: var(--sk-own-top, var(--sk-own-gap)); bottom: var(--sk-own-gap);',
+      'top: var(--sk-own-top, calc(var(--sk-own-gap) * var(--sk-own-held-top))); bottom: calc(var(--sk-own-gap) * var(--sk-own-held-foot));',
     );
+    expect(sheet).toContain('@keyframes sk-own-held-top { to { --sk-own-held-top: 1; } }');
+    expect(sheet).toContain('@keyframes sk-own-held-foot { from { --sk-own-held-foot: 1; } }');
     // Only the corners and the gap: a shadow of the row's own shape, cut to its box and the gap.
     expect(sheet).toContain(
       "::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 1rem var(--sk-list-ground); clip-path: inset(calc(-1 * var(--sk-own-gap) - 1px) 0);",

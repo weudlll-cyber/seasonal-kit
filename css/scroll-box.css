@@ -15,7 +15,8 @@
  *                 ink the contrast of `--sk-list-ground`, the flat colour the list stands on, which a game sets where
  *                 its ground is not flat.
  *                 The viewer's own row (`data-sk-own`) is `position: sticky` at both edges of the box on an opaque
- *                 ground, `--sk-own-gap` (3 px) inside the box's edges, its corners and that gap painted on the
+ *                 ground, `--sk-own-gap` (3 px) inside the box's edges while it is scrolled out of sight past one
+ *                 (at its own place it is not lifted by the gap and covers none, K276), its corners and that gap painted on the
  *                 ground too: rows scroll under it and never show through. A table whose own head is held at the
  *                 top sets `--sk-own-top` on its rows to the head's height, so the row held at the top stands below
  *                 the head and does not cover it. A game builds no copy of
@@ -34,6 +35,20 @@
   syntax: '<length>';
   inherits: false;
   initial-value: 22px;
+}
+
+/* How far the viewer's own row is held at an edge of its box, 0 (at its own place) to 1 (held, scrolled out of sight):
+   the box sets them by its scroll position (`sk-own-held-top` and `sk-own-held-foot` below), its rows read them. */
+@property --sk-own-held-top {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --sk-own-held-foot {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
 }
 
 :root {
@@ -136,13 +151,39 @@ html[data-sk-view='phone']
   display: none;
 }
 
-/* The viewer's own row: held at the box's edge, whichever side it has been scrolled out of. Its ground is opaque
+/* Where the box is scrolled to, as the two numbers the own row reads (K276): `--sk-own-held-top` rises from 0 to 1 over
+   the first `--sk-list-shadow-height` of the scroll, `--sk-own-held-foot` falls from 1 to 0 over the last. Where nothing
+   scrolls the timeline is inactive and both stay 0. The row is thus held at an edge only while content lies past that
+   edge: at its own place (the first row at the top, the last at the end) it is not lifted by the gap and covers none. */
+:where(.sk-scroll-box) {
+  animation:
+    sk-own-held-top linear both,
+    sk-own-held-foot linear both;
+  animation-timeline: scroll(self block), scroll(self block);
+  animation-range:
+    0 var(--sk-list-shadow-height),
+    calc(100% - var(--sk-list-shadow-height)) 100%;
+}
+
+@keyframes sk-own-held-top {
+  to {
+    --sk-own-held-top: 1;
+  }
+}
+
+@keyframes sk-own-held-foot {
+  from {
+    --sk-own-held-foot: 1;
+  }
+}
+
+/* The viewer's own row: held at the box's edge while it is scrolled out of sight past it. Its ground is opaque
    (`--sk-list-ground`, !important), so no row shows through it whatever a game gives it: a translucent colour (a tint) would let the rows lie under it. A game's highlight is an image (`background-image`, as a gold highlight is),
    which wins over the card's wash (zero specificity) and lies over the ground. */
 .sk-scroll-box [data-sk-own] {
   position: sticky !important;
-  top: var(--sk-own-top, var(--sk-own-gap));
-  bottom: var(--sk-own-gap);
+  top: var(--sk-own-top, calc(var(--sk-own-gap) * var(--sk-own-held-top)));
+  bottom: calc(var(--sk-own-gap) * var(--sk-own-held-foot));
   z-index: 2;
   background-color: var(--sk-list-ground) !important;
 }

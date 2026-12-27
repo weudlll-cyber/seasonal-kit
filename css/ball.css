@@ -66,7 +66,7 @@
     inset -0.08em -0.14em 0.28em rgb(0 0 0 / 28%);
   color: var(--sk-color-on-season);
   /* Never under the text floor; the label follows the ball above it. */
-  font-size: max(var(--sk-floor-text, 14px), calc(var(--sk-ball-size) * 0.3));
+  font-size: max(var(--sk-floor-text), calc(var(--sk-ball-size) * 0.3));
   font-weight: var(--sk-font-weight-strong);
   line-height: 1;
   text-align: center;

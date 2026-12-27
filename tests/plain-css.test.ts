@@ -87,7 +87,7 @@ describe('the caption (K147)', () => {
     expect(body).toContain('font-weight: var(--sk-font-weight-strong);');
     expect(plain).toContain('--sk-caption-color: var(--sk-color-text-muted);');
     expect(plain).toContain('--sk-caption-letter-spacing: 0.1em;');
-    expect(plain).toMatch(/--sk-caption-size: max\(var\(--sk-floor-text, 14px\)/);
+    expect(plain).toMatch(/--sk-caption-size: max\(var\(--sk-floor-text\),/);
   });
 
   it('has its muted text 4.5:1 or more on the page and the surface', () => {

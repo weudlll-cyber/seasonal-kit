@@ -47,11 +47,10 @@
 
 :root,
 [data-sk-game] {
-  --sk-floor-text: max(14px, 0.875rem);
+  /* The text and badge floors are ./tokens.css's (written once, K41). */
   --sk-floor-display: max(24px, 1.5rem);
   --sk-floor-row: max(22px, 1.375rem);
   --sk-floor-target: 44px;
-  --sk-floor-badge: max(14px, 0.875rem);
   /* Every pointer target in every game: 24 px at least (WCAG 2.5.8, DECISIONS K33). The 44 px
      touch-target floor above stays; this is the least anywhere. */
   --sk-min-target: 24px;

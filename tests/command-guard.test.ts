@@ -19,6 +19,7 @@
  *                 `$(...)` counts and the backtick stays its escape.
  *                 Since v0.67.0 a chain of read-only commands passes (its tests are in
  *                 tests/command-guard-readonly.test.ts); the chains here use commands that are not.
+ * Copies:         copied unchanged from seasonal-kit (docs/templates/claude/); change it in the kit only.
  * Depends on:     vitest, node:child_process, node:fs
  * Source:         new (owner decision 2026-12-03).
  */

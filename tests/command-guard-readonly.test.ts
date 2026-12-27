@@ -9,6 +9,7 @@
  *                 an allowed chain, a write inside a substitution of a chain, a process
  *                 substitution, an expansion where an option could hide. Single commands are not
  *                 judged by the list (tests/command-guard.test.ts).
+ * Copies:         copied unchanged from seasonal-kit (docs/templates/claude/); change it in the kit only.
  * Depends on:     vitest
  * Source:         new (owner decision 2026-12-22: read-only commands may be chained).
  */

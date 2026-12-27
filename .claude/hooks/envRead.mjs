@@ -12,6 +12,7 @@
  *                 (`.env*`, `.e?v`) or by a part the shell builds (`.e$x`; for a command that prints
  *                 whole files, any `$x`). `.env.example` is the one file that stays readable. The
  *                 first word that is not an option of a search command is its pattern, not a file.
+ * Copies:         copied unchanged from seasonal-kit (docs/templates/claude/); change it in the kit only.
  * Depends on:     nothing
  * Source:         new (owner decision 2026-12-27).
  */

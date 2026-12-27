@@ -20,6 +20,7 @@
  *                 Since v0.67.0 it also splits the words into `segments` (one per command), puts the
  *                 redirections into `redirects`, and a lone Bash `&` is a separator. A Bash `$'...'` or
  *                 `$"..."` outside quotes puts `$()` into its word, the mark of an expansion.
+ * Copies:         copied unchanged from seasonal-kit (docs/templates/claude/); change it in the kit only.
  * Depends on:     nothing
  * Source:         new (owner decision 2026-12-03; substitutions 12-05; segments 12-22).
  */

@@ -22,6 +22,7 @@
  *                 or names a program git would run (`-c`, `--config-env`, a `git config` of a key
  *                 that is not harmless, `--exec`, `--upload-pack`, `submodule foreach`,
  *                 `bisect run`); the guard blocks those for every git command, chained or alone.
+ * Copies:         copied unchanged from seasonal-kit (docs/templates/claude/); change it in the kit only.
  * Depends on:     nothing
  * Source:         new (owner decision 2026-12-22: read-only commands may be chained).
  */

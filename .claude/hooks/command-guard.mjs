@@ -34,6 +34,7 @@
  *                 `--upload-pack` forms, `submodule foreach`, `bisect run`; ./readOnly.mjs). Everything
  *                 else passes. No dependencies; Node only, the
  *                 same on Windows and Linux. `check` is exported for tests/command-guard.test.ts.
+ * Copies:         copied unchanged from seasonal-kit (docs/templates/claude/); change it in the kit only.
  * Depends on:     ./shell-scan.mjs, ./readOnly.mjs, ./envRead.mjs, node:fs, node:url
  * Source:         new (owner decision 2026-12-03: the rules are enforced by a hook, not only by
  *                 instructions; read-only chains: 2026-12-22).

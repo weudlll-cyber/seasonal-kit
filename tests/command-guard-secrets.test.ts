@@ -12,6 +12,7 @@
  *                 --compress-program`, `uniq` with an output file, the EnterWorktree matcher) each
  *                 stay blocked; G4 the gaps found here (abbreviated long options, a brace list that
  *                 makes an option, a `$'...'` word) are blocked and plain patterns still pass.
+ * Copies:         copied unchanged from seasonal-kit (docs/templates/claude/); change it in the kit only.
  * Depends on:     vitest
  * Source:         new (owner decision 2026-12-27: the guard blocks what it cannot read safely).
  */

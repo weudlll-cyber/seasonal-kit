@@ -44,7 +44,7 @@ export const PHONE: Size = { width: 390, height: 844 };
 export const OWNER_WINDOW: Size = { width: 1280, height: 720 };
 
 // The sizes the default walk repeats in dark, for contrast: layout is the same in both themes (K128).
-export const DARK_SIZES: readonly Size[] = [OWNER_WINDOW, PHONE];
+export const DARK_WINDOWS: readonly Size[] = [OWNER_WINDOW, PHONE];
 
 // A size as the sweep and the compare tool name it: "1280x720".
 export const sizeName = (size: Size): string => `${String(size.width)}x${String(size.height)}`;

@@ -39,11 +39,17 @@ export default defineConfig(
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   {
+    // A disable that no longer disables anything is an error, so a file that was cut back below the
+    // limit loses its `max-lines` line (owner decision of 2026-12-24).
+    linterOptions: { reportUnusedDisableDirectives: 'error' },
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
     rules: {
       'no-restricted-syntax': ['error', ...NO_DEFAULT_EXPORT],
+      // A guide, not a wall (owner decision of 2026-12-24): a file that is clearer longer carries
+      // `/* eslint-disable max-lines -- <reason> */` as its first line (tests/max-lines-reason.test.ts
+      // holds the form and the reason). Do not shorten names or merge lines to get under it.
       'max-lines': ['error', { max: 300 }],
       'max-lines-per-function': ['error', { max: 60 }],
       complexity: ['error', 12],

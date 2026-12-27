@@ -5,7 +5,8 @@
  *
  * Responsibility: name everything a game's browser code may import from the package root: the
  *                 theme, the website sign-in, the chat embed and its arrivals, the call-view slot
- *                 with its messages, `isLocalPath` (since this version), `clockText`, the `FrameLink` type and the
+ *                 with its messages, `isLocalPath` (since this version), `ROOT_FONT_EVENT` (the event a
+ *                 game sends after it sets the root font itself, K280), `clockText`, the `FrameLink` type and the
  *                 player figure (K153): its catalogue for pickers, its code and parser, the seeded
  *                 random figure and its SVG, pure so the website's server uses them too.
  *                 The CSS files and the early theme script are their own exports; the Vite
@@ -34,6 +35,8 @@ export {
 } from './apiClient.js';
 export { clockOffset, type ClockSample } from './serverClock.js';
 export { isLocalPath } from './localPath.js';
+// The event a game dispatches on `document` after it sets the page's root font itself (`detail.fontSize`, px).
+export { ROOT_FONT_EVENT } from './refit.js';
 export {
   signInAgain,
   signInAgainAfter,

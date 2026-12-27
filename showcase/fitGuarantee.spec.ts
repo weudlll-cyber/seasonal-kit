@@ -215,7 +215,9 @@ test.describe('a window under 1024x600', () => {
     const box = page.locator('.sweep-box');
     // The game's box says `overflow: hidden`; the kit's rule makes it scroll.
     await expect(box).toHaveCSS('overflow-y', 'auto');
-    await expect(box).toHaveClass(/sk-scroll-box/);
+    // It scrolls by its own mark, not as a list: `sk-scroll-box` is the class of a list (css/fit.css).
+    await expect(box).toHaveAttribute('data-sk-fit', 'scroll');
+    await expect(box).not.toHaveClass(/sk-scroll-box/);
     expect(seen.boxOver).toBeGreaterThan(0);
     // Reachable to the end: the last part is whole in the box once it is scrolled to.
     await box.evaluate((el) => {

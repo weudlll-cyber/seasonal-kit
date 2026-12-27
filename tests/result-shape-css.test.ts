@@ -101,20 +101,23 @@ describe('the middle card', () => {
 });
 
 describe('the first part at large text in a narrow place (BACKLOG 73)', () => {
-  const query =
-    /@container sk-result \(([^{]*)\)\s*\{\s*\.sk-result-first\s*\{\s*height:\s*auto;/.exec(css);
+  // The rules that let the first part grow: one for a narrow result at any text size, one for a
+  // result at large text (the mark of ../src/viewMarks.ts, no px minimum).
+  const narrow =
+    /@container sk-result \(max-width: [\d.]+rem\)\s*\{\s*\.sk-result-first\s*\{\s*height:\s*auto;/;
+  const large =
+    /@container sk-result \(max-width: [\d.]+rem\)\s*\{\s*:where\(html\[data-sk-large-text\]\) \.sk-result-first\s*\{\s*height:\s*auto;/;
 
-  it('asks the result, in rem with a px minimum so it never applies at 100 %', () => {
+  it('asks the result in rem, and the large-text one reads the mark, not a px minimum', () => {
     expect(css).toMatch(/\.sk-result\s*\{[^}]*container:\s*sk-result \/ inline-size;/);
-    const text = query?.[1] ?? '';
-    expect(text).toContain('max-width: 16rem');
-    expect(text).toMatch(/max-width: 21rem\) and \(min-width: 340px/);
-    expect(text).toMatch(/max-width: 50rem\) and \(min-width: 801px/);
+    expect(css).toMatch(narrow);
+    expect(css).toMatch(large);
+    expect(css).not.toMatch(/@container sk-result[^{]*px/);
   });
 
-  it('comes after the fixed height, so it wins at equal specificity', () => {
-    expect(css.indexOf('@container sk-result')).toBeGreaterThan(
-      css.indexOf('height: calc(100dvh - var(--sk-result-top))'),
-    );
+  it('come after the fixed height, so they win at equal specificity', () => {
+    const fixed = css.indexOf('height: calc(100dvh - var(--sk-result-top))');
+    expect(css.search(narrow)).toBeGreaterThan(fixed);
+    expect(css.search(large)).toBeGreaterThan(css.search(narrow));
   });
 });

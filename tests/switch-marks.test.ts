@@ -24,7 +24,7 @@ const sheets = readdirSync(dir)
   }));
 
 const all = sheets.map((s) => s.css).join('\n');
-const SWITCH = /\bdata-sk-(under-\d+|two-columns|signed-in-as|low-strip|low-sheet)\b/g;
+const SWITCH = /\bdata-sk-(under-\d+|two-columns|signed-in-as|low-strip|low-sheet|large-text)\b/g;
 
 describe('the kit’s switch points', () => {
   it('are no media query on a width, a height or the orientation', () => {

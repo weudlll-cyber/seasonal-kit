@@ -46,9 +46,9 @@ the kit gets only fixes and simplification (K210).
 - 191\. A column in the docked main follows the fit's scale but is not read by it (Mini Games' Mind Games host view):
   done when Mini Games puts the log column into the fitted root (owner answer of 2026-12-22; the kit's part is finished).
 - 274\. Kit audit of 2026-12-26, theme docs: 02-6, 02-7, 02-11, 02-14 and 02-15 are done in chain 4; 01-10 waits for the owner (the settings file), 08-6 for the other branches (BACKLOG 274).
-- 273\. Kit audit of 2026-12-26, theme tests: built in chain 4 apart from 08-13 (on `night/kit-copies`) and 12-4 (the proto audit's); the ops, Pester and showcase ones wait for the pull request's jobs (BACKLOG 273).
+- 273\. Kit audit of 2026-12-26, theme tests: built in chain 4, 12-4 with 01-29 on the release branch; the ops, Pester and showcase ones wait for the pull request's jobs (BACKLOG 273).
 - 272\. Kit audit of 2026-12-26, theme config, CI and ops: 01-6 and 11-11 wait for the owner's settings decision; 04-6 and 11-12 are done (BACKLOG 272).
-- 271\. Kit audit of 2026-12-26, theme magic numbers: 01-26 is done by the owner's decision of 2026-12-26 (K266); 01-29 waits for the proto audit; the probes' copies of the one-pixel slack (08-5) are in files of `proto/simple-fit` (BACKLOG 271).
+- 271\. Kit audit of 2026-12-26, theme magic numbers: 01-26 is done by the owner's decision of 2026-12-26 (K266); 01-29 is done (no px minimum in the result frame, K268); the probes' copies of the one-pixel slack (08-5) are in files of `proto/simple-fit` (BACKLOG 271).
 - 269\. Kit audit of 2026-12-26, theme patch on patch: 05-12 and 10-7 are rebuilt (the `showcase` job proves 05-12); 01-24 and 07-1 wait for the branches that change their files (BACKLOG 269).
 - 270\. Kit audit of 2026-12-26, theme special cases: 01-8 waits for the kit planner; 09-15 needs a game to change first; 04-14 is partly in `showcase/main.tsx` and 07-16 leaves one name in `docs/HANDBOOK.md` for after `feat/security-small` (BACKLOG 270).
 - 268\. Kit audit of 2026-12-26, theme dead: 01-3, 01-4 and 01-5 (command guards) wait for the owner's settings decision (BACKLOG 268); 05-1 is done.

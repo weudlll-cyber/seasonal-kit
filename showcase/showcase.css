@@ -235,3 +235,28 @@ main {
   margin: 0;
   font-size: var(--sk-font-size-lead);
 }
+
+/* The blocks with a shell of their own (./BlocksPanel, ./BlocksRanking, ./BlocksPodium): a column a block is given a
+   width in (a container takes none from its content), a narrow one, and a slot of a fit's height the block fills
+   and scrolls in. */
+.showcase-column {
+  flex: 1 1 18rem;
+  min-width: 0;
+  max-width: 28rem;
+}
+
+.showcase-narrow {
+  flex: none;
+  width: 16rem;
+}
+
+.showcase-slot {
+  display: flex;
+  flex-direction: column;
+  height: 20rem;
+}
+
+.showcase-slot > * {
+  flex: 1 1 auto;
+  min-height: 0;
+}

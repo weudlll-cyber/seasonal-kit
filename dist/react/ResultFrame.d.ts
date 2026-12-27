@@ -42,6 +42,7 @@
  * Spec:           Mini Games DECISIONS T145, O111; kit DECISIONS K14
  */
 import { type ReactElement, type ReactNode } from 'react';
+import { type HeadingLevel } from './headingTag.js';
 export interface ResultFrameProps {
     readonly headline: ReactNode;
     readonly lines?: ReactNode;
@@ -56,7 +57,7 @@ export interface ResultFrameProps {
     readonly fitted?: boolean;
     readonly signature: string;
     readonly panel?: {
-        readonly level: 2 | 3 | 4 | 5 | 6;
+        readonly level: HeadingLevel;
     };
     readonly dense?: boolean;
     readonly frameless?: boolean;

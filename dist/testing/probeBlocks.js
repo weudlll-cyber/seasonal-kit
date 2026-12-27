@@ -11,6 +11,9 @@ function blockLeast(name) {
         'load-state': { height: 19, width: 0, fills: '' },
         'help-button': { height: 44, width: 44, fills: '' },
         'help-panel': { height: 44, width: 44, fills: 'both' },
+        // A panel: its head line (the 14 px text floor at 1.4: 19), its body's least (one line of text, 19; a list
+        // keeps its least rows by its own box) and its padding; never under a hit target high.
+        panel: { height: 44, width: 44, fills: '' },
     };
     return table[name] ?? null;
 }

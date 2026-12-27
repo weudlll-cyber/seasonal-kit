@@ -7,6 +7,10 @@ applies it.
 
 ## [Unreleased]
 
+### Added
+
+- **`Panel`** (`@seasonal/kit/react`, `css/panel.css`, K274): a titled section of a screen: the title at the `level` the page gives (required), one `aside` slot, a body that scrolls inside the slot the fit gives it and a foot that is held. `look` is card, inset or plain (the surfaces of `.sk-panel`), `tone` a season's frame colour. A body of text scrolls with no foot shadow; with `leastRows` the body is a list in a `ScrollBox` (foot shadow, the own row held). The body is a named Tab stop only while it scrolls. Narrow by its own container width, not the window's. HANDBOOK "Building blocks", `probeBlocks` (`panel`), the showcase's `?screen=blocks`. `.sk-panel` on its own is unchanged.
+
 ## [0.68.0] - 2026-12-27
 
 Four lines of work in one minor version, each by an owner decision: the small security version of the audits of 2026-12-25 (`isLocalPath`, `storedAddress`, `rateLimitKey`, the keyed recovery hash alone: breaking for a game that still uses `recoveryLookups`); the building-block system (K263: the base blocks); the prototype "simple fit" (K250 to K262: the fit is one search, the "More below" sign and its machinery are gone); and the audit of 2026-12-26 (simpler, no behaviour change unless a bullet says visible). The games' changes are listed in docs/DELIVERY.md "v0.68.0 for the games".

@@ -44,12 +44,12 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  */
 import { useCallback } from 'react';
 import { useViewMarks } from './dockSight.js';
+import { HEADINGS } from './headingTag.js';
 import { useFitScale } from './useFitScale.js';
 import { useLongWords } from './useLongWords.js';
 import { usePlacingsFloor } from './useLeastRows.js';
 import { useResultBox } from './useResultBox.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
-const HEADINGS = { 2: 'h2', 3: 'h3', 4: 'h4', 5: 'h5', 6: 'h6' };
 // The reveal box scrolls where it is low (css/frames.css): then it is a Tab stop and a named
 // region, and is neither where its content fits (since v0.48.1, SC-N17).
 function RevealBox(p) {

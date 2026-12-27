@@ -44,6 +44,7 @@
 import { useCallback, type ReactElement, type ReactNode } from 'react';
 
 import { useViewMarks } from './dockSight.js';
+import { HEADINGS, type HeadingLevel } from './headingTag.js';
 import { useFitScale } from './useFitScale.js';
 import { useLongWords } from './useLongWords.js';
 import { usePlacingsFloor } from './useLeastRows.js';
@@ -79,7 +80,7 @@ export interface ResultFrameProps {
   readonly signature: string;
   // A panel inside a screen instead of a page of its own (since v0.11.0, Bingo R4): its
   // headline a heading of the game's level, its first part as high as its content.
-  readonly panel?: { readonly level: 2 | 3 | 4 | 5 | 6 };
+  readonly panel?: { readonly level: HeadingLevel };
   // One card with small padding, the headline on one row with its lines (since v0.33.0, Bingo):
   // more room for the placings where the screen is low.
   readonly dense?: boolean;
@@ -88,8 +89,6 @@ export interface ResultFrameProps {
   // frames. The heights, the first-rows floor and the box measure are as with the frame.
   readonly frameless?: boolean;
 }
-
-const HEADINGS = { 2: 'h2', 3: 'h3', 4: 'h4', 5: 'h5', 6: 'h6' } as const;
 
 // The reveal box scrolls where it is low (css/frames.css): then it is a Tab stop and a named
 // region, and is neither where its content fits (since v0.48.1, SC-N17).

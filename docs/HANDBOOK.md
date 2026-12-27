@@ -117,6 +117,7 @@ stop point is a defect of the rule. A game states it for each of its own parts; 
 | Load state (`LoadState`, K263)                                   | wraps                       | one line; 44 px high with its retry button                                                                             |
 | Help button (`HelpButton`, K263)                                 | fixed                       | 44 x 44 px, in one place: the header's controls before the theme toggle, the game bar's last button                    |
 | Help panel (`HelpPanel`, K263)                                   | fills the overlay layer     | at least the docked screen's play area (the whole screen above the strip on a phone); its body scrolls inside          |
+| Panel (`Panel`, K274)                                            | its body gives way first    | head one line, foot 44 px, body one line of text or a list's least rows; never under 44 px high                        |
 
 The figure's size is the game's own number, so the game states its stop.
 
@@ -1032,6 +1033,33 @@ Owner decision of 2026-12-25. Every game explains itself in one place, in one lo
   when it adopts (step 4).
 - **Minimum space:** the button 44 px; the panel at least the play area (the sweep finds a panel smaller
   than the area it stands over), on a phone the whole area above the strip.
+
+### Panel: `Panel` (K274)
+
+Owner decisions of 2026-12-27 (K274). A titled section of a screen: a head, a body that scrolls inside the slot the
+fit gives it, and a foot that stays.
+
+- **For:** the card a lobby, a side column, a recap or a settings screen is made of. `<Panel title="Players"
+level={3} foot={<ActionButton …/>}>…</Panel>`. `title` is the heading's text and the body's name while it scrolls;
+  `level` (2 to 6) is required and the page's outline picks it, the kit never does; `titleHidden` reads the title
+  out and does not show it. `aside` is one small thing at the heading's end (a count, a toggle), one slot. `look`
+  is `card` (the default), `inset` or `plain` (the three surfaces of `.sk-panel`, `--inset`, `--bare`); `tone` is a
+  season's frame colour (the game gives the season, never a colour). `.sk-panel` on its own keeps working for the
+  screens that have not taken the block.
+- **The project gives:** the title, the body, the foot's buttons and the aside. The panel has no text of its own,
+  lays out nothing between panels (the page's columns do) and is no dialog (a layer and its focus trap are the
+  Dialog block's).
+- **The body:** of running text, it scrolls by its own rule with the thin scrollbar and no foot shadow. When it is a
+  list, give `leastRows`: the body is then a `ScrollBox` that keeps that many rows in sight, shows the foot shadow
+  while more lies below and holds the viewer's own row at its edge (K271). A `Ranking` in a panel is the panel's
+  list: it takes `scroll={false}` there, so no two scroll boxes nest. A `LoadState` goes where the content stands,
+  not in a card of its own. The body is a Tab stop and a named region only while it scrolls.
+- **Watch for:** the root is a container of its own width (`container-type: inline-size`): give the panel a width
+  (a grid track, a flex basis, a column), as any card has, since a container does not take its width from its
+  content. Where its content box (inside the padding) is narrower than 18 rem the aside goes under the title and
+  the foot's buttons stand one over the other: the panel's own width decides, not the window's. The foot is held, never scrolled away.
+- **Minimum space:** the head one line, the foot 44 px, the body one line of text or a list's least rows; the
+  sweep (`shortBlocks`) finds a panel under 44 px high.
 
 ## The frameless look (since v0.55.0, K146 to K149)
 

@@ -17,6 +17,7 @@ the kit gets only fixes and simplification (K210).
 - 264\. Seasonal Target, 20x20 board: the main thread is busy 1.2 to 1.9 s after a round ends; the cause is in the game's result drawing (BACKLOG 264), to be looked at in the game.
 - 265\. The website uses no kit list part, so `--sk-list-ground` is not added there: to be revisited when the website gets its first list.
 - 279\. The five code-quality gates are in the kit (K272); done when each game and the website has taken them with its adoption (BACKLOG 279).
+- 280\. The blocks Panel, Ranking and Podium (K274): Panel is built in the kit; Ranking and Podium follow on the same branch; done when each project has adopted them and deleted its own builds (BACKLOG 280).
 - 276\. The base blocks (K263, K264): merged from `feat/base-blocks`, in release/v0.68.0; done when every project has adopted them and deleted its own build (BACKLOG 276).
 - 142\. Mutation testing: a manual GitHub workflow since v0.67.3 (K237), not a check; its first report is in BACKLOG 142.
 - 143\. Player figure (K153): released in v0.57.0; open until the website hands the code to the games

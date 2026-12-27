@@ -1,0 +1,93 @@
+/**
+ * @file   css/panel.css
+ * @brief  The panel block's shell: head, body, foot (K274; taken in by ./blocks.css).
+ *
+ * Responsibility: classes for ../src/react/Panel in the kit's tokens only. The root is the `.sk-panel` surface
+ *                 (./components.css: card, `--inset`, `--bare`) made a column of head, body and foot: the body takes
+ *                 what the head and the foot leave in the slot the fit gives the panel (`minmax(0, 1fr)`,
+ *                 `min-height: 0`) and scrolls inside it, the foot stays. The text body scrolls by its own rule and
+ *                 has no foot shadow (K271: the shadow is the class of a list, `sk-scroll-box`, which a list body
+ *                 also carries; ./scroll-box.css). Where the panel is narrow (a side column) its own width decides,
+ *                 by a container query on its root, never the window's: the head wraps and the foot's buttons stand
+ *                 in a column. A tone is a season's frame colour. No size is measured here and no custom property
+ *                 carries one.
+ * Source:         new in the kit (K274); the shell of the games' panels, in the kit's tokens.
+ */
+
+/* The body's track is `minmax(auto, 1fr)`: the body scrolls, so its automatic minimum is 0 (a text body shrinks to
+   the slot), and a list body's own `min-height` (its least rows, ../src/react/ScrollBox) is honoured, so a slot too
+   low for them lets the panel grow past it and never lays the rows over the foot. */
+.sk-panel-block {
+  display: grid;
+  grid-template-rows: auto minmax(auto, 1fr) auto;
+  max-height: 100%;
+  min-height: 0;
+  container: sk-panel / inline-size;
+}
+
+/* The heading is the panel's name. A zero-specificity default: the caption look (./plain.css `sk-caption`, a
+   frameless game) or a game's own rule wins without a fight. */
+:where(.sk-panel-title) {
+  margin: 0;
+  font-size: var(--sk-font-size-body);
+  font-weight: var(--sk-font-weight-strong);
+  line-height: 1.2;
+}
+
+.sk-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sk-space-1);
+  margin-bottom: var(--sk-space-1);
+}
+
+.sk-panel-aside {
+  flex: none;
+  color: var(--sk-color-text-muted);
+}
+
+/* What scrolls: the body, inside the panel, never the head or the foot. */
+.sk-panel-body {
+  box-sizing: border-box;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.sk-panel-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sk-space-1);
+  margin-top: var(--sk-space-2);
+}
+
+.sk-panel-block[data-sk-tone='spring'] {
+  border-color: var(--sk-color-spring);
+}
+
+.sk-panel-block[data-sk-tone='summer'] {
+  border-color: var(--sk-color-summer);
+}
+
+.sk-panel-block[data-sk-tone='autumn'] {
+  border-color: var(--sk-color-autumn);
+}
+
+.sk-panel-block[data-sk-tone='winter'] {
+  border-color: var(--sk-color-winter);
+}
+
+/* A narrow panel (a side column; the width asked is the content box's, inside the padding): the aside goes under the
+   title and the foot's buttons stand one over the other. */
+@container sk-panel (max-width: 18rem) {
+  .sk-panel-aside {
+    flex: 1 1 100%;
+  }
+
+  .sk-panel-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

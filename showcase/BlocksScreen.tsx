@@ -18,6 +18,7 @@ import { BlocksConfirm } from './BlocksConfirm.js';
 import { BlocksHelp } from './BlocksHelp.js';
 import { BlocksLoad } from './BlocksLoad.js';
 import { BlocksMessages } from './BlocksMessages.js';
+import { BlocksPanel } from './BlocksPanel.js';
 
 export function BlocksScreen(): ReactElement {
   // `?only=help`: the help alone, as high as the window (the pictures of the open panel).
@@ -43,6 +44,7 @@ export function BlocksScreen(): ReactElement {
         <BlocksConfirm />
         <BlocksMessages />
         <BlocksLoad />
+        <BlocksPanel />
         <BlocksHelp />
       </main>
     </div>

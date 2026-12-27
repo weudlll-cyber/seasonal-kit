@@ -44,6 +44,8 @@ export {
   type HelpSection,
 } from './helpContent.js';
 export { HelpPanel, type HelpPanelProps } from './HelpPanel.js';
+export { Panel, type PanelProps } from './Panel.js';
+export type { HeadingLevel } from './headingTag.js';
 export { useLoad, type Load } from './useLoad.js';
 export {
   ConfirmButton,

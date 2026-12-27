@@ -250,7 +250,7 @@ function subRuns(sub, rest) {
 }
 
 /** @type {Map<string, (args: string[]) => boolean>} */
-export const READ_ONLY = new Map([
+const READ_ONLY = new Map([
   ...[...FREE].map((n) => /** @type {[string, (a: string[]) => boolean]} */ ([n, ANY])),
   [
     'sort',

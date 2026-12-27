@@ -4,8 +4,9 @@
  *
  * Responsibility: name the test tools (`checkServerBuild` and `headCommit`, since v0.66.8: is the
  *                 server the game and commit under test; `playMatch`, sk-play, since v0.61.0, K172: a demo match
- *                 watched all the way through; `captureScreens`, since v0.51.0, K140: the screens as
- *                 images for the compare tool): the sizes, the theme switch, the screenshots of a look,
+ *                 watched all the way through; `capture` and `compareTakes`, since test tools step 2: the
+ *                 pictures of a set of screens, the same every time, and two or more takes set against each
+ *                 other; `captureScreens`, since v0.51.0, K140, is the old entry of `capture`): the sizes, the theme switch, the screenshots of a look,
  *                 the probe and the sweep, the load check's measuring helpers, the website's
  *                 stand-in and its local preview (`startPreview`, since v0.46.0), the container hardening check, the privacy data list's check, and the
  *                 static guards for colours, token contrast and text size. Test code only:
@@ -35,6 +36,23 @@ export {
   type Size,
   type Theme,
 } from './screens.js';
+export {
+  capture,
+  TAKE_SIZES,
+  type CaptureOptions as TakeOptions,
+  type CaptureScreen,
+} from './capture.js';
+export { RASTER_ARGS, type Fixtures } from './captureDeterminism.js';
+export { screensFor, type Choice, type MapEntry } from './captureMap.js';
+export type { TakeEntry } from './captureTake.js';
+export {
+  compareNights,
+  compareTakes,
+  readVerdict,
+  type Take,
+  type Verdict,
+} from './compareTakes.js';
+// The old entry of the compare capture, until the games adopt `capture` (./compareCapture's header).
 export {
   captureScreens,
   COMPARE_SIZES,

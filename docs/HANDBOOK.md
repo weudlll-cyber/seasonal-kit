@@ -13,7 +13,8 @@ change (K51, [RELEASING.md](RELEASING.md) step 1). Every rule names its check; w
 the row says why and that review checks it (K52).
 
 Tool manuals are not rules and live in [tools/](tools/): [sk-play](tools/sk-play.md) (the played match),
-[sk-compare](tools/sk-compare.md) (before/after images), [the sweep in parts](tools/sweep.md) and
+[sk-compare](tools/sk-compare.md) (before/after images of an adoption), [capture and compare](tools/capture-compare.md)
+(pictures that can be compared), [the sweep in parts](tools/sweep.md) and
 [a game with phases in real time](tools/phased-games.md).
 
 ## Working rules for every project (K269)
@@ -325,6 +326,31 @@ names, the viewer's own row last), the probe follows the whole match, every pict
 and only the last run's pictures are kept. Every run is compared with the previous run of the same game and
 branch; a NEW finding is traced to its commit and reworked (K175). The tool, its commands, windows and cost
 are in [tools/sk-play.md](tools/sk-play.md).
+
+### Pictures that can be compared: `capture` and `compare` (since test tools step 2, K270)
+
+A picture proof compares the screens that show the changed parts, and a difference that comes and goes between two
+takes of one state is a fault of the take, not of the change ("Working rules for every project"). A project takes
+its pictures with `capture` and sets them against each other with `compare`; the manual is
+[tools/capture-compare.md](tools/capture-compare.md).
+
+- **Declare once:** the project's screens in one list (`SweepScreen`, with `openEmbedded` where the game is also
+  shown in the website's frame), its sizes, a fixture for every outside datum (prices, member lists), and a map
+  from source files to the screens that show them, kept next to the list. A screen opens by address.
+- **One Playwright project takes the pictures**, launched with `RASTER_ARGS`, in one spec that calls `capture` into
+  a folder the run names. Both colour schemes, alone and embedded, the clock, the seed and the scheme are the tool's
+  defaults.
+- **On a branch:** take only the screens the map names for `git diff --name-only <base>` (a file in no entry takes
+  every screen and is printed so the map is completed), take `master` the same way, and
+  `sk-compare takes master=<folder> branch=<folder> --out <folder>`. The verdict lists every difference with its
+  screen, size, scheme and pixel count; the author opens each changed image at full size. A screen that is not
+  comparable is a fault of the take and is fixed there.
+- **At night:** `--night <the last verdict's folder>` says what is NEW, GONE and STAYED against the night before.
+- **The kit proves it** by taking its own showcase twice into two folders (identical, no difference) and by a
+  one-line CSS change that `compare` finds on the screens the map names and on no other.
+
+Minimum space: none; a take has no layout of its own. Checked by `src/testing/capture*.test.ts`,
+`compareTakes*.test.ts` and the browser specs `showcase/capture*.spec.ts`.
 
 ### Ports and folders of a game (since v0.63.1, K178)
 

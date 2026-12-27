@@ -7,6 +7,14 @@ applies it.
 
 ## [Unreleased]
 
+### Added
+
+- `capture` and `compare`, the kit's two picture tools (owner order of 2026-12-27, K270, "kit step 2, the test tools"; test code only, `@seasonal/kit/testing`). `capture(page, screens, { out })` takes a set of screens at a set of sizes in both colour schemes, alone and (where a screen has `openEmbedded`) embedded, the same every time: a fixed clock, a seeded `Math.random`, a `fixtures` hook for outside data, the colour scheme given to the browser, the raster flags `RASTER_ARGS` for the Playwright project, and `only` for just the screens `screensFor(map, changedFiles, names)` names (a map from source files to screens, kept next to the screens list; a file in no entry takes every screen). `compareTakes(takes, out, before?)` and `sk-compare takes master=<folder> branch=<folder> ... --out <folder> [--night <folder>]` set two or more takes against each other, open only what differs, and write `verdict.md` and `verdict.json` (every difference with its screen, size, scheme, mode, pixel count and area; a picture that cannot be compared never counts as changed); `--night` adds NEW, GONE and STAYED against the night before. Manual: `docs/tools/capture-compare.md`; the inventory of the old tools: `docs/concepts/test-tools.md`. The showcase takes its own picture set with them (`showcase/takes.spec.ts`, the `capture` project).
+
+### Changed
+
+- `captureScreens` is now a thin re-export of `capture` in light at the four old sizes, and `sk-compare` (the adoption's before/after images) compares through `compareTakes`: the take's list is `take.json` (was `captures.json`), the folder's list is `verdict.md` (was `index.md`) and the changed images are under `changed/new/`. Seasonal Mini Games, Bingo Royale, Cases and Party still import `captureScreens`; the adoption of this version removes it (`src/testing/compareCapture.ts` names them). Removed with their tests: `compareRun.ts`, `compareEntries.ts`; the showcase's `compare.spec.ts` is `capture.spec.ts` and `captureModes.spec.ts`.
+
 ## [0.68.0] - 2026-12-27
 
 Four lines of work in one minor version, each by an owner decision: the small security version of the audits of 2026-12-25 (`isLocalPath`, `storedAddress`, `rateLimitKey`, the keyed recovery hash alone: breaking for a game that still uses `recoveryLookups`); the building-block system (K263: the base blocks); the prototype "simple fit" (K250 to K262: the fit is one search, the "More below" sign and its machinery are gone); and the audit of 2026-12-26 (simpler, no behaviour change unless a bullet says visible). The games' changes are listed in docs/DELIVERY.md "v0.68.0 for the games".

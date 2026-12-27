@@ -42,7 +42,7 @@ export function FittedScreen(): ReactElement {
     <div className="sweep-docked">
       <AppHeader
         websiteMode
-        brand={{ href: '#/', emblem: <span />, name: 'Seasonal Cases' }}
+        brand={{ href: '#/', emblem: <span />, name: 'Demo' }}
         links={[{ href: '#/', label: 'Start', active: true }]}
         account={null}
         signIn={{ href: '#/sign-in' }}

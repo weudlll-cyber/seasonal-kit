@@ -7,15 +7,13 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  * Responsibility: the first part holds the headline (whole, however long), the game's lines
  *                 under it (the margin, the closest miss), its proof's disclosure beside them on
  *                 a desktop, the game's reveal taking the free height, and the game's placings
- *                 (Mini Games' table, Bingo's podium) beside the reveal on a desktop and under
+ *                 (a table, a podium) beside the reveal on a desktop and under
  *                 it on a phone. Without a reveal (null or left out, since v0.15.0) no reveal box
  *                 is rendered and the first part is one column. `middle` (since v0.15.0) is a card
  *                 of its own between the first part and `more`, fixed in the fitting like the
- *                 first part (Mini Games' "Closest to winning"). `more` follows at its own
- *                 height (standings, team result). Web fonts that load late fit it
- *                 again where the frame is `fitted` (always since v0.67.0; `game` and `fit` props are gone).
- *                 Both boxes say "More below" while more lies under their edge and show whole
- *                 list rows (since v0.64.0; ../scrollMore).
+ *                 first part (a "Closest to winning" card). `more` follows at its own
+ *                 height (standings, team result). The frame is always fitted (since v0.67.0; the `game`
+ *                 and `fit` props are gone), so web fonts that load late fit it again.
  *                 The reveal box scrolls where the screen is low; since v0.48.1 it is then a Tab
  *                 stop and a `role="region"` named by `revealLabel` (./useScrollTabStop). Where
  *                 the result is narrower than 42 rem on a desktop window (large text), head,
@@ -45,7 +43,6 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  * Spec:           Mini Games DECISIONS T145, O111; kit DECISIONS K14
  */
 import { useCallback } from 'react';
-import { watchMore } from '../scrollMore.js';
 import { useViewMarks } from './dockSight.js';
 import { useFitScale } from './useFitScale.js';
 import { useLongWords } from './useLongWords.js';
@@ -54,22 +51,10 @@ import { useResultBox } from './useResultBox.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
 const HEADINGS = { 2: 'h2', 3: 'h3', 4: 'h4', 5: 'h5', 6: 'h6' };
 // The reveal box scrolls where it is low (css/frames.css): then it is a Tab stop and a named
-// region, and is neither where its content fits (since v0.48.1, SC-N17). While more lies below
-// its edge it says "More below" (since v0.64.0), as the placings box does.
+// region, and is neither where its content fits (since v0.48.1, SC-N17).
 function RevealBox(p) {
     const stop = useScrollTabStop(undefined, p.label ?? 'The reveal');
-    const both = useCallback((box) => {
-        if (box === null)
-            return undefined;
-        const stops = stop(box);
-        // Deep: the game's one child keeps the box's height while what is in it grows.
-        const unsigned = watchMore(box, undefined, true);
-        return () => {
-            stops?.();
-            unsigned();
-        };
-    }, [stop]);
-    return (_jsx("div", { className: "sk-result-reveal sk-scroll-box", ref: both, children: p.children }));
+    return (_jsx("div", { className: "sk-result-reveal sk-scroll-box", ref: stop, children: p.children }));
 }
 // The placings box scrolls where the result is one column on a low screen (css/frames.css): then
 // it is a Tab stop and a named region too (since v0.49.2).
@@ -83,11 +68,9 @@ function PlacingsBox(p) {
             return undefined;
         const stops = stop(box);
         const floors = floor(box);
-        const unsigned = watchMore(box, undefined, true);
         return () => {
             stops?.();
             floors?.();
-            unsigned();
         };
     }, [stop, floor]);
     return (_jsx("div", { className: "sk-result-places sk-scroll-box", ref: both, children: p.children }));
@@ -104,7 +87,7 @@ function variants(p, hasReveal) {
 }
 export function ResultFrame(p) {
     useViewMarks();
-    // `self` stays false as before; only the game's options are added (T423, as StartCard).
+    // `self` stays false: the frame is not the fit's own box.
     const fit = useFitScale(p.signature, false);
     // The first part is as high as the box the result scrolls in (since v0.52.1, K138).
     const box = useResultBox();

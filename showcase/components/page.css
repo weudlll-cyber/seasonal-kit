@@ -1,0 +1,43 @@
+/**
+ * @file   showcase/components/page.css
+ * @brief  The base components page's own layout. Never shipped.
+ *
+ * Responsibility: the page, the grid, the column and the row of ./main.tsx; the controls are the
+ *                 kit's own (`css/components.css`).
+ * Source:         new in the kit (K78); the three games' copied rules that stood here are gone (K95,
+ *                 audit 05-1).
+ */
+.components-page {
+  padding: var(--sk-space-2) var(--sk-gutter);
+  font-family: var(--sk-font-family);
+}
+
+body {
+  margin: 0;
+  background: var(--sk-page-background);
+  color: var(--sk-color-text);
+}
+
+.components-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--sk-space-3);
+}
+
+.components-column {
+  display: grid;
+  align-content: start;
+  gap: var(--sk-space-2);
+}
+
+.components-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sk-space-1);
+}
+
+/* A game resets box-sizing for its whole page; the same here, for the column. */
+.components-column * {
+  box-sizing: border-box;
+}

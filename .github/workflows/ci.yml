@@ -14,8 +14,9 @@
 #                 (docs/HANDBOOK.md "Check tiers"): the job `changes` (./changes.yml) sees what the
 #                 change touches; a docs-only change runs only `docs` (links and the changed files'
 #                 format) and `gitleaks`, the others report as skipped; `image` builds and scans the
-#                 kit's test image (./scan.yml, report-only) only when a Dockerfile, a compose file
-#                 or the lockfile changed, and on the daily schedule. Unclear means every job.
+#                 kit's test image (./scan.yml, report-only) only when a Dockerfile, a compose file,
+#                 the lockfile, ./scan.yml or `.github/test-image/` changed, and on the daily
+#                 schedule. Unclear means every job.
 # Depends on:     .github/actions/setup, ./changes.yml, ./scan.yml, osv-scanner.toml,
 #                 scripts/season-check.mjs, playwright.config.ts, showcase/
 name: CI
@@ -56,6 +57,10 @@ jobs:
   changes:
     uses: ./.github/workflows/changes.yml
     with:
+      # The default (a Dockerfile, a compose file, a lockfile) and what the kit's own test image is
+      # made of: the scan workflow and `.github/test-image/`, so a change to either runs `image`
+      # (it was the job of the separate scan-test.yml until the audit of 2026-12-26, 01-16).
+      image: '(^|/)(Dockerfile[^/]*|[^/]*\.dockerfile|(docker-)?compose[^/]*\.ya?ml|pnpm-lock\.yaml|package-lock\.json)$|^\.github/(workflows/scan\.yml|test-image/)'
       not-docs: '^(docs/templates/.*|docs/ADOPTION\.md|docs/OPERATIONS\.md|docs/HANDBOOK\.md|docs/DELIVERY\.md)$'
 
   # Every job has a time limit (night audit 2026-11-25): a hung step would otherwise hold a runner
@@ -177,7 +182,7 @@ jobs:
           # The job token stays off the disk: no step pushes (audit 2026-11-22).
           persist-credentials: false
       - name: shellcheck
-        run: docker run --rm -v "$PWD:/mnt" -w /mnt "$SHELLCHECK_IMAGE" -x ops/backup.sh ops/lib/backup-core.sh ops/lib/backup-restore.sh ops/lib/website-route.sh ops/lib/operator.sh ops/lib/admin.sh ops/lib/admin-update.sh ops/lib/admin-uninstall.sh ops/lib/host-baseline.sh ops/lib/db-roles.sh ops/lib/image.sh ops/pull-backups.sh scripts/ops-bundle.sh ops/test/backup.test.sh ops/test/backup-url.test.sh ops/test/backup-units.test.sh ops/test/website-route.test.sh ops/test/operator.test.sh ops/test/admin.lib.sh ops/test/admin.test.sh ops/test/admin-update.test.sh ops/test/host-baseline.test.sh ops/test/image.test.sh ops/test/ops-bundle.test.sh
+        run: docker run --rm -v "$PWD:/mnt" -w /mnt "$SHELLCHECK_IMAGE" -x ops/backup.sh ops/lib/backup-core.sh ops/lib/backup-restore.sh ops/lib/website-route.sh ops/lib/operator.sh ops/lib/admin.sh ops/lib/admin-update.sh ops/lib/admin-uninstall.sh ops/lib/host-baseline.sh ops/lib/db-roles.sh ops/lib/image.sh ops/pull-backups.sh scripts/ops-bundle.sh ops/test/backup.test.sh ops/test/backup-url.test.sh ops/test/backup-units.test.sh ops/test/website-route.test.sh ops/test/operator.test.sh ops/test/check.lib.sh ops/test/admin.lib.sh ops/test/admin.test.sh ops/test/admin-update.test.sh ops/test/host-baseline.test.sh ops/test/image.test.sh ops/test/ops-bundle.test.sh
       - name: age
         run: sudo apt-get install -y -q age
       - name: A database URL's password stays off the command lines

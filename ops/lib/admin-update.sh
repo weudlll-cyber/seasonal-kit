@@ -47,11 +47,7 @@ sk_admin_database() {
     if [[ $2 == restore ]]; then
       restore_database "$3"
     else
-      split_db_url
-      mapfile -t target < <(pg_target)
-      umask 077
-      pg pg_dump -Fc "${target[@]}" >"$3.partial"
-      mv "$3.partial" "$3"
+      dump_database "$3"
     fi
   )
 }

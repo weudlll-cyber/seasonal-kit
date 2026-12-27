@@ -39,11 +39,12 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 
 import type { CDPSession, Page } from '@playwright/test';
 
+import { ROOT_FONT_EVENT } from '../refit.js';
 import { earlierEntries } from './compareEntries.js';
 import { compareImages } from './compareImages.js';
 import { watchNetwork } from './compareIdle.js';
 import { within } from './compareFolder.js';
-import { applyTheme, type Size } from './screens.js';
+import { applyTheme, sizeName, type Size } from './screens.js';
 import type { SweepScreen } from './sweep.js';
 import { motionEnded } from './sweepMotion.js';
 import { setupGroups, unitsOf } from './sweepShare.js';
@@ -122,7 +123,6 @@ export interface CaptureOptions {
   readonly idleMs?: number;
 }
 
-const sizeName = (size: Size): string => `${String(size.width)}x${String(size.height)}`;
 const fileOf = (screen: string, size: Size): string =>
   `${screen
     .toLowerCase()
@@ -158,10 +158,10 @@ async function settle(
   dataArrived: () => Promise<void>,
 ): Promise<void> {
   // As the sweep does: the page's own size logic hears that the root font is 16 px.
-  await page.evaluate(() => {
+  await page.evaluate((event) => {
     document.documentElement.style.fontSize = '16px';
-    document.dispatchEvent(new CustomEvent('sk-root-font', { detail: { fontSize: 16 } }));
-  });
+    document.dispatchEvent(new CustomEvent(event, { detail: { fontSize: 16 } }));
+  }, ROOT_FONT_EVENT);
   await applyTheme(page, 'light');
   // A pixel off the height and back: parts that measure on a resize measure again.
   await resize(page, size, size.height - 1);

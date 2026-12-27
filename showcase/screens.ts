@@ -11,7 +11,7 @@
  */
 import { fileURLToPath } from 'node:url';
 
-import { expect, type Page } from '@playwright/test';
+import { expect, type JSHandle, type Page } from '@playwright/test';
 
 export const SCREENS = fileURLToPath(new URL('screens/', import.meta.url));
 
@@ -50,6 +50,68 @@ export function floorPx(page: Page): Promise<number> {
     probe.remove();
     return px;
   });
+}
+
+// A showcase screen in a window of `size` ({ width, height } or [width, height]) with the root font
+// at `font` px, settled.
+export async function openAt(
+  page: Page,
+  screen: string,
+  size: { readonly width: number; readonly height: number } | readonly [number, number],
+  font: number,
+): Promise<void> {
+  const [width, height] = 'width' in size ? [size.width, size.height] : size;
+  await page.setViewportSize({ width, height });
+  await page.goto(`/?theme=light&screen=${screen}`);
+  await page.addStyleTag({ content: `html { font-size: ${String(font)}px; }` });
+  await settled(page);
+}
+
+// The fit, then the box's new size once the bars have grown, then the fit again.
+export async function settledFit(page: Page): Promise<void> {
+  await settled(page);
+  await settled(page);
+}
+
+// A fitted test screen of ./sweep (`?screen=<screen>`), its fit settled; with `font` the root font is
+// set as the sweep sets it: the style, and the event a page's own size logic hears.
+export async function openFitted(page: Page, screen = 'fitted', font?: number): Promise<void> {
+  await page.goto(`/sweep/?screen=${screen}`);
+  await page.getByTestId('fitted').waitFor();
+  if (font !== undefined) {
+    await page.evaluate((px) => {
+      document.documentElement.style.fontSize = `${String(px)}px`;
+      document.dispatchEvent(new CustomEvent('sk-root-font', { detail: { fontSize: px } }));
+    }, font);
+  }
+  await settledFit(page);
+}
+
+// The nearest ancestor of the first element `selector` names that scrolls (overflow-y auto or
+// scroll), as a handle; null where only the page does. A spec passes it on to `page.evaluate`.
+export function scrollerOf(page: Page, selector: string): Promise<JSHandle<HTMLElement | null>> {
+  return page.evaluateHandle((sel) => {
+    let box = document.querySelector<HTMLElement>(sel)?.parentElement ?? null;
+    while (
+      box !== null &&
+      box !== document.body &&
+      !/auto|scroll/.test(getComputedStyle(box).overflowY)
+    ) {
+      box = box.parentElement;
+    }
+    return box === document.body ? null : box;
+  }, selector);
+}
+
+// `SK_MEASURE=1`: the specs print what they measured, for a before and after (never in a normal
+// run). A spec that has to do work only for the print asks `measuring()` first.
+export const measuring = (): boolean => process.env['SK_MEASURE'] === '1';
+
+export function report(what: string, seen: unknown): void {
+  if (!measuring()) return;
+  process.stdout.write(
+    `MEASURE ${what} ${typeof seen === 'string' ? seen : JSON.stringify(seen)}\n`,
+  );
 }
 
 // A reading of the page once it holds still. A fitted screen can still change the bars' scale after

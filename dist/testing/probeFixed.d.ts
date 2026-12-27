@@ -7,7 +7,7 @@
  *                 (`[data-sk-fit-fixed]`, else its children) take their own room one after another; where
  *                 two of them lie over each other by more than 1 px on both axes, a layout squeezed one
  *                 (a grid row of `auto` beside a row of `1fr` under a height it is given shrinks below
- *                 its content: a head of 58 px in 15, Mini Games' result room at 1279x663) and the fit
+ *                 its content: a head of 58 px in 15, a result room at 1279x663) and the fit
  *                 counted the screen as fitting. A part that is out of the flow on purpose (positioned
  *                 `absolute`, `fixed` or `sticky`), one inside the other and one with no box (`display:
  *                 contents`, hidden, text only for screen readers) are no pair. It is a finding of the

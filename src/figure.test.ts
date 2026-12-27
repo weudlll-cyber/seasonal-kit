@@ -17,6 +17,7 @@ import { contrast, parseColour } from '../scripts/contrast.mjs';
 import {
   FIGURE_BEARDS,
   FIGURE_BOTTOMS,
+  FIGURE_EXPRESSIONS,
   FIGURE_FIELDS,
   FIGURE_GLASSES,
   FIGURE_HEADS,
@@ -24,6 +25,7 @@ import {
   FIGURE_ITEMS,
   FIGURE_SKINS,
   idOf,
+  type FigureExpression,
   type FigureSpec,
 } from './figureCatalogue.js';
 import { figureCode, parseFigure } from './figureCode.js';
@@ -49,6 +51,17 @@ describe('the catalogue', () => {
       expect(family.map((p) => p.id)).toEqual(family.map((_, i) => i));
     }
     expect(FIGURE_FIELDS.map(([field]) => field).sort()).toEqual(Object.keys(BASE).sort());
+  });
+
+  it('names the expression keys of the type the same as the rows', () => {
+    // A key added to one and not to the other fails here, or at the type of this record.
+    const named: Record<FigureExpression, true> = {
+      smile: true,
+      laugh: true,
+      wink: true,
+      cool: true,
+    };
+    expect(FIGURE_EXPRESSIONS.map((e) => e.key).sort()).toEqual(Object.keys(named).sort());
   });
 
   it('keeps the first ids where they are (append-only)', () => {

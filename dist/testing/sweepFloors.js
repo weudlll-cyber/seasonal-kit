@@ -1,6 +1,27 @@
 import { PLACING_ROWS } from '../placingRows.js';
-import { wholeCount } from './probe.js';
 import { restoreScroll, resultLines, scrollToRows } from './sweepResult.js';
+// How many of the items lie wholly inside the window and inside every box that scrolls them (the
+// first `leading` run only, with `leading`). A plain measurement: no rule of the kit's own is in it.
+function wholeIn(args) {
+    const fits = (el) => {
+        const r = el.getBoundingClientRect();
+        if (r.top < -0.5 || r.bottom > window.innerHeight + 0.5)
+            return false;
+        for (let up = el.parentElement; up !== null; up = up.parentElement) {
+            if (!/auto|scroll|hidden|clip/.test(getComputedStyle(up).overflowY))
+                continue;
+            const box = up.getBoundingClientRect();
+            if (r.top < box.top - 0.5 || r.bottom > box.bottom + 0.5)
+                return false;
+        }
+        return true;
+    };
+    const items = [...document.querySelectorAll(args.selector)];
+    if (!args.leading)
+        return items.filter(fits).length;
+    const first = items.findIndex((el) => !fits(el));
+    return first < 0 ? items.length : first;
+}
 const sameSize = (one, other) => one.width === other.width && one.height === other.height;
 const holds = (floor, at) => (floor.fonts ?? [16]).includes(at.font) &&
     (floor.sizes ?? [at.size]).some((s) => sameSize(s, at.size));
@@ -15,7 +36,10 @@ export async function floorLines(page, floors, at) {
         if (floor.first === true) {
             await page.evaluate(scrollToRows, { selector: floor.selector, least: floor.least });
         }
-        const seen = await wholeCount(page, floor.selector, floor.first);
+        const seen = await page.evaluate(wholeIn, {
+            selector: floor.selector,
+            leading: floor.first === true,
+        });
         if (floor.first === true)
             await page.evaluate(restoreScroll);
         if (seen < floor.least) {

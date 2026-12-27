@@ -85,7 +85,8 @@ export interface Deps {
   readonly say: (line: string) => void;
 }
 
-const OPTIONS = {
+// Also read by ./compareCli's signal handler, so the command line has one list of options.
+export const OPTIONS = {
   game: { type: 'string' },
   run: { type: 'string' },
   build: { type: 'string' },
@@ -98,7 +99,8 @@ const OPTIONS = {
   help: { type: 'boolean' },
 } as const;
 
-// The kit version a game's working tree has installed: what the adoption brings.
+// The kit version a game's working tree has installed: what the adoption brings. Exported as a test
+// seam: compareCommand.test.ts checks the three cases (installed, no package, no folder) on their own.
 export function kitVersionOf(repo: string): string {
   const file = join(repo, 'node_modules', '@seasonal', 'kit', 'package.json');
   if (!existsSync(file)) return 'unknown';

@@ -37,7 +37,12 @@ describe('createApiClient', () => {
     expect(await c.api('/session')).toEqual({ a: 1 });
     const [url, init] = sent(c.send);
     expect(url).toBe('/games/x/api/v1/session');
-    expect(init).toEqual({ method: 'GET', headers: {}, credentials: 'same-origin' });
+    expect(init).toEqual({
+      method: 'GET',
+      headers: {},
+      credentials: 'same-origin',
+      signal: expect.any(AbortSignal) as AbortSignal,
+    });
   });
 
   it('sends JSON and the CSRF token on a write, not on a read', async () => {

@@ -11,6 +11,9 @@
  *                 names the game as issuer. A new secret is 20 random bytes. Mini Games'
  *                 totp.test.ts (866df03) and Bingo's (a43209a), plus the replay with a null last
  *                 step and the constant work.
+ *                 The limits of TOTP follow (moved from ./edges.test.ts, audit 08-13): a secret of
+ *                 16 bytes, the first step, a step later than the last used, and the base32 vectors
+ *                 of RFC 4648.
  * Depends on:     vitest, node:crypto
  * Spec:           RFC 6238 appendix B; RFC 4648 §10
  */
@@ -150,5 +153,51 @@ describe('base32 (RFC 4648)', () => {
       '6',
       '30',
     ]);
+  });
+});
+
+describe('TOTP at its limits', () => {
+  const secret = (n: number) => new Uint8Array(n).fill(7);
+
+  it('works with a secret of 16 bytes and refuses 15, in words', () => {
+    expect(hotp(secret(16), 1)).toMatch(/^\d{6}$/);
+    expect(() => hotp(secret(15), 1)).toThrow('A TOTP secret needs 16 bytes or more');
+    const code = hotp(secret(16), 5);
+    expect(matchingStep(secret(16), code, 5 * 30_000, null)).toBe(5);
+    expect(matchingStep(secret(15), code, 5 * 30_000, null)).toBeNull();
+  });
+
+  it('knows the first step, and a step later than the last used', () => {
+    const key = secret(20);
+    expect(matchingStep(key, hotp(key, 1), 30_000, null)).toBe(1);
+    expect(stepAt(30_000)).toBe(1);
+    expect(matchingStep(key, hotp(key, 10), 10 * 30_000, 9)).toBe(10);
+    expect(matchingStep(key, hotp(key, 10), 10 * 30_000, 10)).toBeNull();
+    expect(matchingStep(key, hotp(key, 9), 10 * 30_000, 8)).toBe(9);
+    expect(matchingStep(key, hotp(key, 11), 10 * 30_000, 10)).toBe(11);
+  });
+
+  it('takes the step before the first as well: its code works at the first step', () => {
+    // At step 1 the candidates are 0, 1 and 2; a code of step 0 is the earlier one, never used.
+    const key = secret(20);
+    expect(matchingStep(key, hotp(key, 0), 30_000, null)).toBe(0);
+    expect(matchingStep(key, hotp(key, 0), 30_000, 0)).toBeNull();
+  });
+
+  it.each([
+    ['', ''],
+    ['f', 'MY'],
+    ['fo', 'MZXQ'],
+    ['foo', 'MZXW6'],
+    ['foob', 'MZXW6YQ'],
+    ['fooba', 'MZXW6YTB'],
+    ['foobar', 'MZXW6YTBOI'],
+  ])('base32 of "%s" is %s (RFC 4648), without padding', (plain, coded) => {
+    expect(base32Encode(Buffer.from(plain))).toBe(coded);
+  });
+
+  it('decodes 16 bytes and refuses 15', () => {
+    expect(base32Decode(base32Encode(secret(16)))).toEqual(secret(16));
+    expect(base32Decode(base32Encode(secret(15)))).toBeNull();
   });
 });

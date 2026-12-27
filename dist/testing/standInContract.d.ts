@@ -23,6 +23,8 @@ export interface AuthorizeAnswer {
     readonly headers: Readonly<Record<string, string>>;
 }
 export declare function authorize(request: AuthorizeRequest, member: StandInMember | null): AuthorizeAnswer;
+export declare const SESSION_COOKIE = "se.sid";
+export declare const sessionCookieHeader: (id: number | string) => string;
 export declare function sessionMemberId(cookie: string | undefined): string | undefined;
 export interface AccountFeedAnswer {
     readonly status: 200 | 400;

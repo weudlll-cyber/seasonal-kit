@@ -12,12 +12,9 @@
  *                 every knip run; knip is pinned exactly.
  * Source:         new in the kit.
  */
-import { readFileSync } from 'node:fs';
-
 import { describe, expect, it } from 'vitest';
 
-const read = (path: string): string =>
-  readFileSync(new URL(`../${path}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+import { readText as read, triggersOf } from './workflowText.js';
 
 interface Knip {
   entry?: string[];
@@ -84,7 +81,7 @@ describe.each(['docs/templates/knip.yml', '.github/workflows/knip.yml'])(
     const text = read(file);
 
     it('starts only by hand or nightly, and reports without failing', () => {
-      const triggers = /\non:\n((?: .*\n|\n)+)/.exec(text)?.[1] ?? '';
+      const triggers = triggersOf(text);
       expect([...triggers.matchAll(/^ {2}(\w+):/gm)].map((m) => m[1])).toEqual([
         'workflow_dispatch',
         'schedule',

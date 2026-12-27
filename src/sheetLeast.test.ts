@@ -112,10 +112,13 @@ function docked() {
   const content = document.createElement('div');
   const dock = document.createElement('section');
   const bar = document.createElement('button');
+  const wrap = document.createElement('div');
+  wrap.className = 'sk-docked-content';
   content.className = 'sk-docked-main';
+  wrap.append(content);
   dock.className = 'sk-chat-dock';
   dock.append(s.body, bar);
-  screen.append(content, dock);
+  screen.append(wrap, dock);
   around.append(screen);
   document.body.append(around);
   s.body.style.minHeight = '164px';

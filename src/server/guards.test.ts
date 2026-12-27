@@ -139,6 +139,10 @@ describe('the rate limiter (its rules and bounds)', () => {
     expect(() => new RateLimiter({ limit: 1.5, windowMs: 1_000 })).toThrow(RangeError);
     expect(() => new RateLimiter({ limit: 1, windowMs: Infinity })).toThrow(RangeError);
     expect(() => new RateLimiter({ limit: 1, windowMs: 1_000 }, Date.now, 0)).toThrow(RangeError);
+    // It says the key cap is wrong, not the rule (audit 08-2).
+    expect(() => new RateLimiter({ limit: 1, windowMs: 1_000 }, Date.now, 1.5)).toThrow(
+      /maxKeys, the key cap, is a whole number/,
+    );
     expect(new RateLimiter({ limit: 1, windowMs: 1_000 }).take('x').allowed).toBe(true);
   });
 
@@ -173,12 +177,15 @@ describe('the rate limiter under a flood (v0.8.0 pass, review 2)', () => {
     const limiter = new RateLimiter({ limit: 2, windowMs: 1_000 }, () => now, 2);
     limiter.take('a');
     limiter.take('b');
-    const prune = vi.spyOn(limiter as unknown as { prune: (t: number) => void }, 'prune');
+    // Full of active keys: the newcomer at 999 starts a scan, which finds nothing idle.
+    now = 999;
+    expect(limiter.take('new').allowed).toBe(false);
+    // At 1000 both keys have aged out, but the next scan is not due within 100 ms of the last ...
+    now = 1_000;
     for (let i = 0; i < 50; i += 1) expect(limiter.take(`new-${String(i)}`).allowed).toBe(false);
-    expect(prune).toHaveBeenCalledTimes(1);
-    now = 100;
-    limiter.take('late');
-    expect(prune).toHaveBeenCalledTimes(2);
+    // ... and at 1099 it is: the room it makes takes the newcomer in.
+    now = 1_099;
+    expect(limiter.take('late').allowed).toBe(true);
   });
 
   it('touches no bucket for a time that is not finite', () => {

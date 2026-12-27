@@ -1,12 +1,12 @@
 /**
  * @file   showcase/components.spec.ts
- * @brief  The base components' page: four looks side by side, readable in both themes (K78).
+ * @brief  The base components' page: the kit's controls, readable in both themes (K78, K95).
  *
- * Responsibility: the page shows the kit's and the three games' columns; the kit's buttons, inputs
- *                 and selects are at least 44 px high; axe finds nothing serious or critical in
- *                 the kit's column in light and dark; a picture of each theme is saved for the
- *                 owner (showcase/screens/, git-ignored); at 1280x720 and 390x844 the page does
- *                 not scroll sideways.
+ * Responsibility: the page shows the kit's column (the three games' columns of the closed look
+ *                 review are gone, audit 05-1); its buttons, inputs and selects are at least 44 px
+ *                 high; axe finds nothing serious or critical in it in light and dark; a picture of
+ *                 each theme is saved for the owner (showcase/screens/, git-ignored); at 1280x720
+ *                 and 390x844 the page does not scroll sideways.
  * Depends on:     @playwright/test, @axe-core/playwright, ./screens
  * Source:         new in the kit.
  */
@@ -16,10 +16,10 @@ import { expect, test } from './csp.js';
 import { SCREENS, THEMES } from './screens.js';
 
 for (const theme of THEMES) {
-  test(`the base components beside the games' looks, ${theme}`, async ({ page }) => {
+  test(`the base components, ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width: 1536, height: 768 });
     await page.goto(`/components/?theme=${theme}`);
-    await expect(page.getByRole('region')).toHaveCount(4);
+    await expect(page.getByRole('region')).toHaveCount(1);
     const controls = page.locator('.look-kit :is(button, input, select)');
     for (const control of await controls.all()) {
       expect((await control.boundingBox())?.height).toBeGreaterThanOrEqual(44);

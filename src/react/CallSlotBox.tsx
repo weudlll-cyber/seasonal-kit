@@ -16,9 +16,8 @@
  */
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
-import { callSlot } from '../callSlot.js';
+import { CallBox, useSlotForm } from './CallBox.js';
 import { CallFrame } from './CallFrame.js';
-import { useViewHeight } from './dockSight.js';
 
 export interface CallSlotBoxProps {
   readonly callId: number | null;
@@ -29,34 +28,26 @@ export interface CallSlotBoxProps {
 
 export function CallSlotBox(p: CallSlotBoxProps): ReactElement {
   // The collapsed form: a phone starts in it, a desktop in the picture; the view moves it.
-  const windowHeight = useViewHeight();
-  const [collapsed, setCollapsed] = useState(p.phone);
+  const { collapsed, setCollapsed, windowHeight } = useSlotForm(p.phone);
   const [ended, setEnded] = useState(false);
   // Stable, so the frame's link is made once per call, not on every render.
   const end = useCallback((): void => {
     setEnded(true);
   }, []);
   useEffect(() => {
-    setCollapsed(p.phone);
-  }, [p.phone]);
-  useEffect(() => {
     setEnded(false);
   }, [p.callId]);
-  const slot = callSlot({
-    callId: p.callId,
-    phone: p.phone,
-    collapsed,
-    windowHeight,
-  });
-  const shown = slot !== null && !ended;
   return (
-    <div
-      className={slot?.className ?? 'sk-call-slot'}
-      hidden={!shown}
-      data-sk-form={slot?.form}
-      data-testid="call-slot"
+    <CallBox
+      callId={p.callId}
+      phone={p.phone}
+      collapsed={collapsed}
+      windowHeight={windowHeight}
+      open={!ended}
+      lazy
+      testId="call-slot"
     >
-      {shown && p.callId !== null ? (
+      {p.callId !== null ? (
         <CallFrame
           callId={p.callId}
           {...(p.callPath === undefined ? {} : { path: p.callPath })}
@@ -64,6 +55,6 @@ export function CallSlotBox(p: CallSlotBoxProps): ReactElement {
           onEnded={end}
         />
       ) : null}
-    </div>
+    </CallBox>
   );
 }

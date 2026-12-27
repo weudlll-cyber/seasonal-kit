@@ -15,10 +15,10 @@ import { BackToCall, DockedScreen, WebsiteChatFrame } from '../src/react/index.j
 export function SharedScreen(p: { readonly website: boolean }): ReactElement {
   const [call, setCall] = useState<number | null>(null);
   return (
-    <div className="showcase-screen" data-sk-game="cases">
+    <div className="showcase-screen" data-sk-game="demo">
       <div className="showcase-fill">
         <DockedScreen
-          chat={<WebsiteChatFrame room="cases" path="/embed/chat/" />}
+          chat={<WebsiteChatFrame room="demo" path="/embed/chat/" />}
           bar="line"
           callId={null}
           onSharedCall={p.website ? setCall : undefined}

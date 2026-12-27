@@ -9,8 +9,8 @@
  *                   chat strip under it (v0.33.0);
  *                 - `?screen=full-header`: the back link, a long brand, three links, an account
  *                   with its role, "Sign out", the toggle and three step badges (v0.33.0);
- *                 - `?screen=cases-header&role=…`: Seasonal Cases' header for a player, an
- *                   organiser or an admin (v0.36.0);
+ *                 - `?screen=role-header&role=…`: a header with six links for a player (with a rank), an
+ *                   organiser or an admin (v0.36.0; named for a game until 2026-12-26);
  *                 - `?screen=strip`: a game's own chat in the docked strip, the messages beside
  *                   the field, as docs/ADOPTION.md asks for the 100 px strip (K126;
  *                   ./strip.spec.ts).
@@ -20,17 +20,17 @@
 import type { ReactElement } from 'react';
 
 import { AppHeader, DockedScreen, ResultFrame, WebsiteChatFrame } from '../src/react/index.js';
-import { casesHeader, FULL_HEADER, PLAIN_HEADER } from './Headers.js';
+import { FULL_HEADER, PLAIN_HEADER, rankHeader } from './Headers.js';
 
 const ROWS = Array.from({ length: 40 }, (_, i) => `Player ${String(i + 1)}`);
 
 export function Places(p: { readonly dense: boolean }): ReactElement {
   return (
-    <div className="showcase-screen" data-sk-game="bingo">
+    <div className="showcase-screen" data-sk-game="demo">
       <AppHeader {...PLAIN_HEADER} />
       <div className="showcase-fill">
         <DockedScreen
-          chat={<WebsiteChatFrame room="bingo" path="/embed/chat/" />}
+          chat={<WebsiteChatFrame room="demo" path="/embed/chat/" />}
           bar="line"
           callId={null}
         >
@@ -75,7 +75,7 @@ function OwnChat(): ReactElement {
 
 export function LowStrip(): ReactElement {
   return (
-    <div className="showcase-screen" data-sk-game="cases">
+    <div className="showcase-screen" data-sk-game="demo">
       <div className="showcase-fill">
         <DockedScreen chat={<OwnChat />} bar="line" callId={null}>
           <p>The round.</p>
@@ -85,17 +85,17 @@ export function LowStrip(): ReactElement {
   );
 }
 
-export function CasesRoleHeader(p: { readonly role: string }): ReactElement {
+export function RoleHeader(p: { readonly role: string }): ReactElement {
   return (
-    <div data-sk-game="cases">
-      <AppHeader {...casesHeader(p.role)} />
+    <div data-sk-game="demo">
+      <AppHeader {...rankHeader(p.role)} />
     </div>
   );
 }
 
 export function FullHeader(): ReactElement {
   return (
-    <div data-sk-game="bingo">
+    <div data-sk-game="demo">
       <AppHeader {...FULL_HEADER} />
     </div>
   );

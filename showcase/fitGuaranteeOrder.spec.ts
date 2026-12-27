@@ -15,7 +15,7 @@
 import type { Page } from '@playwright/test';
 
 import { expect, test } from './csp.js';
-import { settled } from './screens.js';
+import { openFitted, settledFit } from './screens.js';
 
 type Size = readonly [number, number];
 
@@ -43,8 +43,7 @@ const SCREENS = [
 
 async function resizeTo(page: Page, [width, height]: Size): Promise<void> {
   await page.setViewportSize({ width, height });
-  await settled(page);
-  await settled(page);
+  await settledFit(page);
 }
 
 // What the fit says of the screen now: its scale, its mark and whether it is at its floor.
@@ -60,10 +59,7 @@ const fitOf = (page: Page) =>
 
 async function fresh(page: Page, query: string, size: Size) {
   await page.setViewportSize({ width: size[0], height: size[1] });
-  await page.goto(`/sweep/?screen=fitted${query}`);
-  await page.getByTestId('fitted').waitFor();
-  await settled(page);
-  await settled(page);
+  await openFitted(page, `fitted${query}`);
   return fitOf(page);
 }
 

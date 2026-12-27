@@ -9,6 +9,9 @@
  *                 "timeout"; bytes that are no UTF-8 are named; reads that overlap share one
  *                 request; the options are whole milliseconds; a clock that gives no finite time
  *                 makes the answer stale.
+ *                 The reader's limits follow (moved from ./feedEdges.test.ts, audit 08-13): a body
+ *                 of exactly 64 KiB, in chunks, a declared length, a refusal without a body, a
+ *                 timeout and a stale age of 1 ms, the stale line, no timer left behind.
  * Depends on:     vitest
  * Spec:           docs/security-pass.md "2026-11-23 — before v0.11.0"
  */
@@ -112,5 +115,115 @@ describe('the reader’s options and clock', () => {
     expect((await r.refresh()).stale).toBe(false);
     clock = Number.NaN;
     expect(r.state().stale).toBe(true);
+  });
+});
+
+type Fetch = NonNullable<Parameters<typeof seasonFeedReader>[0]>['fetch'];
+const answer = (text: string, init?: ResponseInit) => Promise.resolve(new Response(text, init));
+// The good feed as JSON, padded with spaces to `bytes` bytes.
+const padded = (bytes: number): string => JSON.stringify(FEED).padEnd(bytes, ' ');
+const readerWith = (fetch: Fetch, extra: object = {}) =>
+  seasonFeedReader({ origin: ORIGIN, fetch, ...extra });
+
+describe('the reader at its limits', () => {
+  it('takes a body of exactly 64 KiB, and refuses one byte more', async () => {
+    const exact = await readerWith(() => answer(padded(65_536))).refresh();
+    expect(exact).toMatchObject({ lastError: null, feed: FEED });
+    const over = await readerWith(() => answer(padded(65_537))).refresh();
+    expect(over).toMatchObject({ feed: null, lastError: 'too large' });
+  });
+
+  it('reads a body that arrives in chunks, in order', async () => {
+    const bytes = new TextEncoder().encode(JSON.stringify(FEED));
+    const chunked = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(bytes.slice(0, 20));
+        controller.enqueue(bytes.slice(20));
+        controller.close();
+      },
+    });
+    const state = await readerWith(() => Promise.resolve(new Response(chunked))).refresh();
+    expect(state).toMatchObject({ lastError: null, feed: FEED });
+  });
+
+  it('judges a declared length the same way: 64 KiB passes, one more is refused unread', async () => {
+    const withLength = (n: number) => () =>
+      answer(JSON.stringify(FEED), { headers: { 'content-length': String(n) } });
+    expect(await readerWith(withLength(65_536)).refresh()).toMatchObject({ lastError: null });
+    expect(await readerWith(withLength(65_537)).refresh()).toMatchObject({
+      lastError: 'too large',
+    });
+  });
+
+  it('names an answer without a body by its status', async () => {
+    const state = await readerWith(() =>
+      Promise.resolve(new Response(null, { status: 500 })),
+    ).refresh();
+    expect(state.lastError).toBe('http 500');
+  });
+
+  it('takes a timeout and a stale age of 1 ms, and says what a lower one is', () => {
+    const ok = () =>
+      seasonFeedReader({
+        origin: ORIGIN,
+        fetch: () => answer('{}'),
+        timeoutMs: 1,
+        staleAfterMs: 1,
+      });
+    expect(ok).not.toThrow();
+    const make = (extra: object) => () =>
+      seasonFeedReader({ origin: ORIGIN, fetch: () => answer('{}'), ...extra });
+    expect(make({ timeoutMs: 0 })).toThrow("The season feed's timeout must be whole milliseconds");
+    expect(make({ staleAfterMs: 0 })).toThrow("The season feed's staleAfterMs must be whole");
+  });
+});
+
+describe('the reader and its clock', () => {
+  it("measures the age from when it was read, not from the clock's zero", async () => {
+    const at = { now: 500 };
+    const r = readerWith(() => answer(JSON.stringify(FEED)), {
+      now: () => at.now,
+      staleAfterMs: 1000,
+    });
+    expect((await r.refresh()).receivedAt).toBe(500);
+    at.now = 1500;
+    expect(r.state().stale).toBe(false);
+    at.now = 1501;
+    expect(r.state().stale).toBe(true);
+  });
+
+  it('is stale exactly when the answer is older than the stale age, and for a clock that is not finite', async () => {
+    const at = { now: 0 };
+    const r = readerWith(() => answer(JSON.stringify(FEED)), {
+      now: () => at.now,
+      staleAfterMs: 1000,
+    });
+    expect(r.state().stale).toBe(true);
+    await r.refresh();
+    at.now = 1000;
+    expect(r.state().stale).toBe(false);
+    at.now = 1001;
+    expect(r.state().stale).toBe(true);
+    at.now = Number.NaN;
+    expect(r.state().stale).toBe(true);
+  });
+
+  it('aborts a request that is late, and leaves no timer when it is not', async () => {
+    vi.useFakeTimers();
+    let signal: AbortSignal | undefined;
+    const late = readerWith(
+      (_url, init) => {
+        signal = init.signal ?? undefined;
+        return new Promise<Response>(() => undefined);
+      },
+      { timeoutMs: 1000 },
+    );
+    const pending = late.refresh();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect((await pending).lastError).toBe('timeout');
+    expect(signal?.aborted).toBe(true);
+    const quick = readerWith(() => answer(JSON.stringify(FEED)), { timeoutMs: 1000 });
+    await quick.refresh();
+    expect(vi.getTimerCount()).toBe(0);
   });
 });

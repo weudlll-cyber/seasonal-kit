@@ -5,29 +5,29 @@
  *
  * Responsibility: `scrollToRows` brings the third row's place into the window by scrolling what
  *                 scrolls the result, the box the rows are in staying at its top, and
- *                 `restoreScroll` puts every scroll position back; `rowsFloor` and `partFacts`
+ *                 `restoreScroll` puts every scroll position back; `rowsMeasure` and `partFacts`
  *                 measure the kit's result (rows, head, padding, gaps, the scroller's room), and
  *                 `resultLines` finds nothing for a page without it, for a wide layout, for a first
  *                 part that ends inside the screen and for one whose head, reveal floor and three
  *                 real rows need more than the screen has (the accepted scroll), and finds the
  *                 first part that runs past a screen it could have fitted, on the page and in a
- *                 docked scroller. jsdom lays nothing out: boxes are what their data attributes say.
+ *                 docked scroller, but none in the phone's page, where the part is as high as its
+ *                 content (K261). A panel result (v0.52.1) has its first three rows counted cut where
+ *                 the panel, or a box inside it that clips, ends above them; no panel, a page result
+ *                 and no rows give null. jsdom lays nothing out: boxes are what their data attributes say.
  * Depends on:     vitest, jsdom
  * Source:         new in the kit.
  */
 import type { Page } from '@playwright/test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  panelCut,
-  partFacts,
-  restoreScroll,
-  resultLines,
-  rowsFloor,
-  scrollToRows,
-} from './sweepResult.js';
+import { partFacts, restoreScroll, resultLines, rowsMeasure, scrollToRows } from './sweepResult.js';
 
 const num = (el: Element, name: string): number => Number(el.getAttribute(name) ?? 0);
+
+// The two measures of `rowsMeasure`: where the first three rows end, and how many of them a panel cuts.
+const floorOf = (): number | null => rowsMeasure({ rows: 'li', panel: false, count: 3 });
+const cutOf = (): number | null => rowsMeasure({ rows: 'li', panel: true, count: 3 });
 
 // A page whose `evaluate` runs the function here, in jsdom.
 const page = {
@@ -128,8 +128,11 @@ function result(o: {
   readonly floor?: number;
   readonly firstBottom: number;
   readonly docked?: boolean;
+  readonly phonePage?: boolean;
   readonly panel?: boolean;
   readonly reveal?: boolean;
+  // The reveal's floor in px as the page gives it (`--sk-reveal-floor`); 4 rem at 16 px by default.
+  readonly revealFloor?: number;
 }): void {
   const placesTop = o.stacked === false ? 120 : 220;
   const floor = o.floor ?? 0;
@@ -143,20 +146,20 @@ function result(o: {
     o.reveal === false
       ? ''
       : '<div class="sk-result-reveal" data-top="120" data-bottom="200"></div>';
-  const first = `<div class="sk-result-first" style="padding:10px 0;row-gap:8px" data-top="0" data-bottom="${String(o.firstBottom)}">
+  const first = `<div class="sk-result-first" style="padding:10px 0;row-gap:8px;--sk-reveal-floor:${String(o.revealFloor ?? 64)}px" data-top="0" data-bottom="${String(o.firstBottom)}">
     <div class="sk-result-head" data-top="10" data-bottom="110"></div>${reveal}
     <div class="sk-result-places" data-top="${String(placesTop)}" data-bottom="500">${rows}</div></div>`;
   const variant = o.panel === true ? 'panel' : 'page';
   document.body.innerHTML =
     o.docked === true
-      ? `<div class="sk-result" data-sk-variant="${variant}" style="overflow-y:auto" data-top="0" data-client-height="600">${first}</div>`
+      ? `<div class="sk-result${o.phonePage === true ? ' sk-docked-main' : ''}" data-sk-variant="${variant}" style="overflow-y:auto" data-top="0" data-client-height="600">${first}</div>`
       : `<section class="sk-result" data-sk-variant="${variant}">${first}</section>`;
 }
 
-describe('rowsFloor and partFacts', () => {
+describe('rowsMeasure (the floor) and partFacts', () => {
   it('measure the third row, and the part’s head, padding, gaps and room', () => {
     result({ firstBottom: 700, floor: 200 });
-    expect(rowsFloor({ rows: 'li' })).toBe(200);
+    expect(floorOf()).toBe(200);
     // 10 + 10 padding, 100 head, 4 rem reveal, 2 gaps of 8.
     expect(partFacts()).toEqual({
       others: 20 + 100 + 64 + 16,
@@ -164,7 +167,13 @@ describe('rowsFloor and partFacts', () => {
       height: 700,
       room: window.innerHeight,
       top: 0,
+      page: false,
     });
+  });
+
+  it('follow the reveal’s floor the page gives, a game’s own included', () => {
+    result({ firstBottom: 700, floor: 200, revealFloor: 100 });
+    expect(partFacts()?.others).toBe(20 + 100 + 100 + 16);
   });
 
   it('take the docked scroller’s room, and no reveal as no reveal floor', () => {
@@ -174,11 +183,11 @@ describe('rowsFloor and partFacts', () => {
 
   it('are none without the kit’s result, for a panel, and without rows', () => {
     document.body.innerHTML = '<p>no result</p>';
-    expect([rowsFloor({ rows: 'li' }), partFacts()]).toEqual([null, null]);
+    expect([floorOf(), partFacts()]).toEqual([null, null]);
     result({ firstBottom: 700, floor: 200, panel: true });
-    expect([rowsFloor({ rows: 'li' }), partFacts()]).toEqual([null, null]);
+    expect([floorOf(), partFacts()]).toEqual([null, null]);
     result({ firstBottom: 700 });
-    expect(rowsFloor({ rows: 'li' })).toBeNull();
+    expect(floorOf()).toBeNull();
   });
 
   it('count neither a hidden row nor one inside another', () => {
@@ -186,7 +195,7 @@ describe('rowsFloor and partFacts', () => {
     const rows = document.querySelectorAll('li');
     rows[0]?.setAttribute('data-hidden', '');
     rows[1]?.append(Object.assign(document.createElement('li'), { textContent: 'inside' }));
-    expect(rowsFloor({ rows: 'li' })).toBe(200);
+    expect(floorOf()).toBe(200);
   });
 
   it('say a wide layout is not stacked', () => {
@@ -229,6 +238,22 @@ describe('resultLines', () => {
     expect(await resultLines(page, 'li')).toEqual([]);
   });
 
+  it('finds nothing in the phone’s page, where the part is as high as its content (K261)', async () => {
+    document.documentElement.setAttribute('data-sk-view', 'phone');
+    try {
+      result({ firstBottom: 3000, floor: 200, docked: true, phonePage: true });
+      expect(partFacts()?.page).toBe(true);
+      expect(await resultLines(page, 'li')).toEqual([]);
+      expect(await resultLines(page, 'li', true)).toEqual(['scrolls']);
+      // The same docked main outside the phone view is a box of its own again.
+      document.documentElement.removeAttribute('data-sk-view');
+      result({ firstBottom: 3000, floor: 200, docked: true, phonePage: true });
+      expect(await resultLines(page, 'li')).toHaveLength(1);
+    } finally {
+      document.documentElement.removeAttribute('data-sk-view');
+    }
+  });
+
   it('only says fits or scrolls when asked to measure', async () => {
     result({ firstBottom: 900, floor: 200 });
     expect(await resultLines(page, 'li', true)).toEqual(['fits']);
@@ -243,10 +268,10 @@ describe('a panel result (v0.52.1, K138 covers panels too)', () => {
   it('has its first three rows counted cut where the panel ends above them', async () => {
     // Rows end at 287, 353 and 420 (floor 200 under the placings' top of 220).
     result({ firstBottom: 700, floor: 200, panel: true });
-    expect(panelCut({ rows: 'li' })).toBe(0);
+    expect(cutOf()).toBe(0);
     expect(await resultLines(page, 'li')).toEqual([]);
     result({ firstBottom: 300, floor: 200, panel: true });
-    expect(panelCut({ rows: 'li' })).toBe(2);
+    expect(cutOf()).toBe(2);
     expect(await resultLines(page, 'li')).toEqual([
       'the panel cuts 2 of its first three placings before it scrolls (K138)',
     ]);
@@ -256,22 +281,22 @@ describe('a panel result (v0.52.1, K138 covers panels too)', () => {
     result({ firstBottom: 700, floor: 200, panel: true });
     document.querySelector('.sk-result-places')?.setAttribute('style', 'overflow-y:auto');
     // The placings box ends at 500, below every row: nothing is cut.
-    expect(panelCut({ rows: 'li' })).toBe(0);
+    expect(cutOf()).toBe(0);
     document.querySelector('.sk-result-places')?.setAttribute('data-bottom', '400');
-    expect(panelCut({ rows: 'li' })).toBe(1);
+    expect(cutOf()).toBe(1);
     document
       .querySelector('.sk-result-places')
       ?.append(Object.assign(document.createElement('li'), { textContent: 'a fourth, past 400' }));
-    expect(panelCut({ rows: 'li' })).toBe(1);
+    expect(cutOf()).toBe(1);
   });
 
   it('is null for no panel, for a page result and without rows, and is not asked to measure', async () => {
     document.body.innerHTML = '<p>no result</p>';
-    expect(panelCut({ rows: 'li' })).toBeNull();
+    expect(cutOf()).toBeNull();
     result({ firstBottom: 700, floor: 200 });
-    expect(panelCut({ rows: 'li' })).toBeNull();
+    expect(cutOf()).toBeNull();
     result({ firstBottom: 300, panel: true });
-    expect(panelCut({ rows: 'li' })).toBeNull();
+    expect(cutOf()).toBeNull();
     result({ firstBottom: 300, floor: 200, panel: true });
     expect(await resultLines(page, 'li', true)).toEqual([]);
   });

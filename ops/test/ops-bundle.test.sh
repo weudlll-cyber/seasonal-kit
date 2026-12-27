@@ -21,10 +21,8 @@ work=$(mktemp -d)
 server=''
 trap '[[ -z $server ]] || kill "$server" 2>/dev/null || true; rm -rf "$work"' EXIT
 
-failures=0
-ok() { printf '  ok   %s\n' "$1"; }
-bad() { printf '  FAIL %s\n' "$1"; failures=$((failures + 1)); }
-equals() { if [[ $2 == "$3" ]]; then ok "$1"; else bad "$1: got [$2]"; fi; }
+# shellcheck source=SCRIPTDIR/check.lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/check.lib.sh"
 
 tag=v9.9.9
 mkdir "$work/serve" "$work/again" "$work/tmp"
@@ -135,8 +133,4 @@ empty=$(sha256sum </dev/null | cut -d' ' -f1)
 install "$tag" "$(printf '%s  /dev/null\nx' "$empty")" "$local_base"
 refused 'a pin that is not one checksum' 'ops bundle: the pinned checksum is not 64 hex digits.'
 
-if ((failures > 0)); then
-  printf '\n%d check(s) failed\n' "$failures"
-  exit 1
-fi
-printf '\nall checks passed\n'
+finish

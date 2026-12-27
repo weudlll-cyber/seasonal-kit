@@ -6,4 +6,5 @@ export interface FigureSvgOptions {
     readonly expression?: FigureExpression;
     readonly pose?: FigurePose;
 }
+export declare function figureAspect(view: FigureView): string;
 export declare function figureSvg(input: FigureSpec, options: FigureSvgOptions): string;

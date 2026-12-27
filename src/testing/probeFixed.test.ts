@@ -101,7 +101,7 @@ describe('fixedOverlaps', () => {
   });
 });
 
-// A fitted root laid out 0 px high with 463 px of content (Mini Games' scene object, 1280x720 at 32 px).
+// A fitted root laid out 0 px high with 463 px of content (a scene object, 1280x720 at 32 px).
 function collapsed(html: string, content = 463, client = 0): string[] {
   document.body.innerHTML = html;
   for (const el of document.body.querySelectorAll('*')) {

@@ -12,27 +12,14 @@
  * Source:         new in the kit.
  */
 import { AxeBuilder } from '@axe-core/playwright';
-import type { Page } from '@playwright/test';
 
 import { expect, test } from './csp.js';
-import { settled } from './screens.js';
-
-async function open(
-  page: Page,
-  screen: string,
-  [width, height]: readonly [number, number],
-  font: number,
-) {
-  await page.setViewportSize({ width, height });
-  await page.goto(`/?theme=light&screen=${screen}`);
-  await page.addStyleTag({ content: `html { font-size: ${String(font)}px; }` });
-  await settled(page);
-}
+import { openAt } from './screens.js';
 
 test('a scrolling reveal is a named region and a Tab stop, and axe is content', async ({
   page,
 }) => {
-  await open(page, 'tall-reveal', [1024, 600], 32);
+  await openAt(page, 'tall-reveal', [1024, 600], 32);
   const reveal = page.locator('.sk-result-reveal');
   const scrolls = await reveal.evaluate((el) => el.scrollHeight > el.clientHeight + 1);
   expect(scrolls).toBe(true);
@@ -52,7 +39,7 @@ test('a scrolling reveal is a named region and a Tab stop, and axe is content', 
 });
 
 test('a reveal that fits is no Tab stop and has no role or name', async ({ page }) => {
-  await open(page, 'short-result', [1280, 720], 16);
+  await openAt(page, 'short-result', [1280, 720], 16);
   const reveal = page.locator('.sk-result-reveal');
   await expect(reveal).toBeVisible();
   await expect(reveal).not.toHaveAttribute('tabindex', /.*/);

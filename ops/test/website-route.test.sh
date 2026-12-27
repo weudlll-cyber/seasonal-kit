@@ -15,11 +15,11 @@
 #                 v0.57.1, every one of the website's ten identity headers (its own list here, not
 #                 the route's) is cleared when the browser sends it on any path and comes from the
 #                 website's answer on the sign-in route, and a game's own list that leaves one out
-#                 is refused with its name. Also:
-#                 settings that could add a directive are refused, the comments name the trusted
-#                 range and why metrics are refused, and a file the proxy refuses is
-#                 taken back. Run: NGINX_IMAGE=… CADDY_IMAGE=… bash ops/test/website-route.test.sh
-#                 (CI job `ops`; needs Docker). Containers and files it made are removed.
+#                 is refused with its name. Also: settings that could add a directive are refused, the
+#                 comments name the trusted range and why metrics are refused, and a file the proxy
+#                 refuses is taken back. The probes wait for the proxy and for each answer, no sleep.
+#                 Run: NGINX_IMAGE=… CADDY_IMAGE=… bash ops/test/website-route.test.sh (CI job `ops`;
+#                 needs Docker). Containers and files it made are removed.
 set -euo pipefail
 
 : "${NGINX_IMAGE:?set NGINX_IMAGE to the pinned nginx image}"
@@ -83,12 +83,17 @@ export SK_ROUTE_APP=127.0.0.1:8082 SK_ROUTE_WEBSITE=127.0.0.1:8081
   printf '\n  req "$@"\n}\n'
 } >"$work/probe.sh"
 cat >>"$work/probe.sh" <<'EOF'
+n=0; until nc -z 127.0.0.1 8080 || [ $n -ge 100 ]; do n=$((n + 1)); sleep 0.1; done # listening, 10 s at most
 req() {
-  name=$1 path=$2
+  name=$1 path=$2 n=0
   shift 2
   printf '== %s\n' "$name"
-  { printf 'GET %s HTTP/1.0\r\nHost: localhost\r\n' "$path"; for h in "$@"; do printf '%s\r\n' "$h"; done; printf '\r\n'; sleep 1; } |
-    nc 127.0.0.1 8080 | tr -d '\r'
+  # Held open until the proxy closes (HTTP/1.0), 5 s at most: a client that closes at once is a gone one (499).
+  fifo=$(mktemp -u) && mkfifo "$fifo"
+  nc 127.0.0.1 8080 <"$fifo" >"$fifo.out" & pid=$!
+  { printf 'GET %s HTTP/1.0\r\nHost: localhost\r\n' "$path"; for h in "$@"; do printf '%s\r\n' "$h"; done; printf '\r\n'
+    while kill -0 "$pid" 2>/dev/null && [ $n -lt 100 ]; do n=$((n + 1)); sleep 0.05; done; } >"$fifo"
+  kill "$pid" 2>/dev/null || true; tr -d '\r' <"$fifo.out"; rm -f "$fifo" "$fifo.out"
   printf '\n'
 }
 b=/games/demo
@@ -130,8 +135,7 @@ run_checks() {
   done
 }
 
-# in_proxy <image> <command> <host file>:<container path>…: runs the proxy with the files, and
-# keeps what its probes answered.
+# in_proxy <image> <command> <host file>:<container path>…: runs the proxy with the files, keeps the answers.
 in_proxy() {
   local image=$1 command=$2 id pair
   shift 2
@@ -233,7 +237,7 @@ for h in $OTHERS; do
   echo+="hdr $(lower "$h")={header.$h} "
 done
 fill "$work/caddy/Caddyfile" "${site%$'\n'}" "$echo"
-in_proxy "$CADDY_IMAGE" 'caddy start --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 && sleep 1 && sh /probe.sh' \
+in_proxy "$CADDY_IMAGE" 'caddy start --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 && sh /probe.sh' \
   "$work/caddy/Caddyfile:/etc/caddy/Caddyfile" "$work/caddy/routes:/etc/caddy/routes" "$work/probe.sh:/probe.sh"
 run_checks
 

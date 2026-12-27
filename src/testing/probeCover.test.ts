@@ -14,6 +14,8 @@
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { installBoxes } from '../../tests/jsdomBoxes.js';
+
 import { placeOf } from './playPlace.js';
 import { BASE } from './probeBase.js';
 import { runProbe, type Probe } from './probe.js';
@@ -22,24 +24,8 @@ import { RULES } from './probeRules.js';
 
 // `data-box="left top width height"` is an element's layout; without it, a box with no size. Text takes
 // its element's box.
-const boxOf = (el: Element): DOMRect => {
-  const [x = 0, y = 0, w = 0, h = 0] = (el.getAttribute('data-box') ?? '')
-    .split(' ')
-    .filter(Boolean)
-    .map(Number);
-  return { left: x, top: y, right: x + w, bottom: y + h, width: w, height: h } as DOMRect;
-};
-
 beforeAll(() => {
-  Element.prototype.getBoundingClientRect = function box(this: Element) {
-    return boxOf(this);
-  };
-  Element.prototype.checkVisibility = () => true;
-  Range.prototype.getClientRects = function rects(this: Range) {
-    const node = this.startContainer;
-    const el = node.nodeType === Node.TEXT_NODE ? node.parentElement : (node as Element);
-    return (el?.hasAttribute('data-box') ? [boxOf(el)] : []) as unknown as DOMRectList;
-  };
+  installBoxes({ textFromBox: true });
   for (const [name, value] of [
     ['clientWidth', 1000],
     ['clientHeight', 800],
@@ -49,7 +35,7 @@ beforeAll(() => {
   // What is painted at a point: the last element in the page's order that holds it and takes a pointer.
   document.elementFromPoint = (x: number, y: number) =>
     [...document.body.querySelectorAll('*')].reverse().find((el) => {
-      const r = boxOf(el);
+      const r = el.getBoundingClientRect();
       const takes = getComputedStyle(el).pointerEvents !== 'none';
       return takes && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
     }) ?? null;

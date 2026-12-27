@@ -37,6 +37,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  Reflect.deleteProperty(document, 'fonts');
   window.localStorage.clear();
   document.documentElement.removeAttribute('data-theme');
   systemDark = false;
@@ -230,7 +231,6 @@ describe('the fit hook', () => {
     expect(fonts.addEventListener).toHaveBeenCalledTimes(1);
     unmount();
     expect(fonts.removeEventListener).toHaveBeenCalledTimes(1);
-    Reflect.deleteProperty(document, 'fonts');
   });
 
   it('does nothing without an element', () => {

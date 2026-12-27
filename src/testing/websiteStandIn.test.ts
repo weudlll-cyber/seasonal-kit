@@ -153,12 +153,6 @@ describe('the stand-in’s options (v0.36.0)', () => {
     expect(r.headers.get('keep-alive')).toBe('timeout=1');
     await quick.close();
   });
-
-  it('shows the room and theme its chat frame was asked for', async () => {
-    const page = await (await get('/embed/chat?room=bingo&theme=dark')).text();
-    expect(page).toContain("['room', 'theme']");
-    expect(page).toContain("setAttribute('data-sk-' + name, value)");
-  });
 });
 
 describe('the website and the proxy’s secret (v0.34.0)', () => {

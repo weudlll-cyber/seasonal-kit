@@ -9,8 +9,9 @@
  *                 when `removeEventListener` is called with the same type and function; a
  *                 `ResizeObserver` when it is disconnected; a timer when the fake clock holds
  *                 none of the parts' own (jsdom's frame timer is left out). Parts that add nothing pass trivially, so a part that later grows a
- *                 listener without removing it fails here. The parts are those of
- *                 `@seasonal/kit/react` that touch the browser: the components and the hooks.
+ *                 listener without removing it fails here. The parts are every export of
+ *                 `@seasonal/kit/react` (the table is tests/leakParts.tsx, and a test fails when an
+ *                 export is not in it): the components and the hooks.
  *                 Behaviour of each part is its own test file's.
  * Depends on:     vitest, jsdom, @testing-library/react
  * Source:         new in the kit (night audit 2026-11-25, piece 3).
@@ -19,29 +20,8 @@ import { cleanup, render, renderHook } from '@testing-library/react';
 import { useEffect, type ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  AppHeader,
-  BackLink,
-  DockedScreen,
-  GameBar,
-  OriginChatFrame,
-  PhaseStrip,
-  ResultFrame,
-  StartCard,
-  ThemeToggle,
-  WebsiteChatFrame,
-  useDisclosure,
-  useDockArrivals,
-  useDockSight,
-  useDockView,
-  useFocusMode,
-  useFullscreen,
-  usePanels,
-  useShownTheme,
-  useTheme,
-} from './index.js';
-import { useRef } from 'react';
-import { useFitScale } from './useFitScale.js';
+import { components, hooks } from '../../tests/leakParts.js';
+import * as kit from './index.js';
 
 // What is live right now, by a name that says where it was added.
 const live = new Set<string>();
@@ -136,104 +116,14 @@ afterEach(() => {
   Reflect.deleteProperty(document.documentElement, 'requestFullscreen');
 });
 
-const base = { signature: 'a' } as const;
-const header = {
-  websiteMode: true,
-  brand: { href: '#/', emblem: <span />, name: 'Game' },
-  links: [{ href: '#/', label: 'Play', active: true }],
-  account: { name: 'Ana', role: 'host', href: '#/a', onSignOut: () => undefined },
-  signIn: { href: '#/in' },
-  closeKey: 'k',
-} as const;
-
-function Bar(): ReactElement {
-  const panels = usePanels<'chat'>();
-  return (
-    <GameBar time={null} actions={[{ id: 'chat', icon: 'chat', label: 'Chat' }]} panels={panels} />
-  );
-}
-
-function Fitted(): ReactElement {
-  const ref = useFitScale<HTMLDivElement>('a', false);
-  return <div ref={ref} />;
-}
-
-function Fullscreener(): ReactElement {
-  const target = useRef<HTMLDivElement>(null);
-  useFullscreen(target);
-  return <div ref={target} />;
-}
-
-// A phone-wide window, and a browser that can go full screen: where those parts listen at all.
-function phone(): void {
-  vi.stubGlobal('innerWidth', 390);
-}
-function supportFullscreen(): void {
-  Object.defineProperty(document, 'fullscreenEnabled', { value: true, configurable: true });
-  Object.defineProperty(document.documentElement, 'requestFullscreen', {
-    value: () => Promise.resolve(),
-    configurable: true,
+// The table holds every part of @seasonal/kit/react, by the first word of its name there: an export
+// that is not in it (a new part or hook) fails here until it is added.
+describe('the list holds every part of @seasonal/kit/react', () => {
+  it('names each exported part, and nothing that is not exported', () => {
+    const mounted = [...components, ...hooks].map(([name]) => name.split(' ')[0]);
+    expect([...new Set(mounted)].sort()).toEqual(Object.keys(kit).sort());
   });
-}
-
-const components: [string, () => ReactElement][] = [
-  ['AppHeader (folding)', () => <AppHeader {...header} foldBelow={960} />],
-  ['AppHeader signed out', () => <AppHeader {...header} account={null} websiteMode={false} />],
-  ['BackLink', () => <BackLink websiteMode />],
-  ['ThemeToggle', () => <ThemeToggle />],
-  ['GameBar', () => <Bar />],
-  ['PhaseStrip', () => <PhaseStrip parts={[]} at={null} label="Phases" />],
-  [
-    'StartCard (refit after fonts)',
-    () => <StartCard {...base} season={null} title="T" opensIn={3} />,
-  ],
-  ['ResultFrame (fitted)', () => <ResultFrame {...base} headline="H" placings={<ol />} fitted />],
-  [
-    'DockedScreen with a chat',
-    () => {
-      phone();
-      return (
-        <DockedScreen chat={<p>chat</p>} bar="line" callId={null}>
-          <p>x</p>
-        </DockedScreen>
-      );
-    },
-  ],
-  [
-    'DockedScreen without a chat',
-    () => (
-      <DockedScreen withoutChat>
-        <p>x</p>
-      </DockedScreen>
-    ),
-  ],
-  ['WebsiteChatFrame', () => <WebsiteChatFrame room="mini-games" />],
-  ['OriginChatFrame', () => <OriginChatFrame origin="http://localhost:5380" room="mini-games" />],
-  ['useFitScale', () => <Fitted />],
-  [
-    'useFullscreen',
-    () => {
-      supportFullscreen();
-      return <Fullscreener />;
-    },
-  ],
-];
-
-const hooks: [string, () => unknown][] = [
-  ['useDisclosure', () => useDisclosure()],
-  ['useDockArrivals', () => useDockArrivals()],
-  ['useDockSight', () => useDockSight()],
-  ['useDockView', () => useDockView()],
-  [
-    'useFocusMode',
-    () => {
-      useFocusMode();
-    },
-  ],
-  ['usePanels', () => usePanels()],
-  ['useShownTheme', () => useShownTheme()],
-  ['useTheme', () => useTheme()],
-];
+});
 
 // The counting itself must see a leak, or a pass proves nothing.
 describe('the leak counting', () => {

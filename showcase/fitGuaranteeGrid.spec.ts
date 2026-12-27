@@ -21,7 +21,7 @@ import type { Page } from '@playwright/test';
 
 import { probe } from '../src/testing/index.js';
 import { expect, test } from './csp.js';
-import { openFitted } from './screens.js';
+import { openFitted, settled, steady } from './screens.js';
 
 // A box's edges in the window, by selector.
 const boxOf = (page: Page, selector: string) =>
@@ -31,8 +31,7 @@ const boxOf = (page: Page, selector: string) =>
       top: r.top,
       bottom: r.bottom,
       height: r.height,
-      cut: el.scrollHeight - el.clientHeight,
-      scrolls: el.scrollHeight - el.clientHeight,
+      over: el.scrollHeight - el.clientHeight,
     };
   });
 
@@ -52,10 +51,10 @@ for (const w of [
       const list = await boxOf(page, '.sweep-grid-list');
       const main = await boxOf(page, '.sk-docked-main');
       // The stage is as high as its content (it was 110 px of 613 and lay over the list).
-      expect(stage.cut).toBeLessThanOrEqual(1);
+      expect(stage.over).toBeLessThanOrEqual(1);
       expect(stage.bottom).toBeLessThanOrEqual(list.top + 1);
       // The grid is as high as its rows, so the docked area scrolls, and the strip stays below it.
-      expect(main.scrolls).toBeGreaterThan(0);
+      expect(main.over).toBeGreaterThan(0);
       const dock = await boxOf(page, '.sk-chat-dock');
       expect(dock.top).toBeGreaterThanOrEqual(main.bottom - 1);
       expect(await page.locator('.sweep-grid').getAttribute('data-sk-fit-grow')).toBe('');
@@ -110,7 +109,7 @@ test.describe('a root with a height of its own keeps its content inside itself',
       expect(seen.clippedFits).toEqual([]);
       const root = await boxOf(page, '[data-testid="fitted"]');
       // The content ends inside the root, not only inside its box.
-      expect(root.cut).toBeLessThanOrEqual(1);
+      expect(root.over).toBeLessThanOrEqual(1);
     });
   }
 });
@@ -156,7 +155,10 @@ test.describe('no ResizeObserver notice after load', () => {
         });
       });
       await page.goto(`/sweep/?screen=${screen}`);
-      await page.waitForTimeout(3000);
+      // Once the page holds still, as a fitted screen does after its second fitting: a notice that
+      // comes from a loop would have come by then.
+      await settled(page);
+      await steady(page, () => page.evaluate(() => document.documentElement.scrollHeight));
       expect(await page.evaluate(() => (window as unknown as { skLoops: number }).skLoops)).toBe(0);
     });
   }

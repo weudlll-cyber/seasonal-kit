@@ -49,6 +49,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   frames = [];
   document.body.innerHTML = '';
 });
@@ -156,11 +157,7 @@ describe('usePinFit', () => {
     const main = document.body.firstElementChild as HTMLElement;
     Object.defineProperty(main, 'clientHeight', { configurable: true, get: () => size.room });
     const root = createRoot(document.getElementById('root') as HTMLElement);
-    const original = HTMLElement.prototype;
-    Object.defineProperty(original, 'offsetHeight', {
-      configurable: true,
-      get: () => size.row,
-    });
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(() => size.row);
     await act(async () => {
       root.render(<Row />);
       await Promise.resolve();
@@ -169,7 +166,6 @@ describe('usePinFit', () => {
     act(() => {
       root.unmount();
     });
-    delete (original as { offsetHeight?: number }).offsetHeight;
     expect(document.querySelector('[data-sk-pin]')).toBeNull();
   });
 });
@@ -188,8 +184,7 @@ describe('usePinFit and an element that is gone', () => {
     document.body.innerHTML = '<div class="sk-docked-main"><div id="row"></div></div>';
     const main = document.body.firstElementChild as HTMLElement;
     Object.defineProperty(main, 'clientHeight', { configurable: true, get: () => size.room });
-    const original = HTMLElement.prototype;
-    Object.defineProperty(original, 'offsetHeight', { configurable: true, get: () => size.row });
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(() => size.row);
     const root = createRoot(document.createElement('div'));
     await act(async () => {
       root.render(<Probe />);
@@ -204,7 +199,6 @@ describe('usePinFit and an element that is gone', () => {
       await Promise.resolve();
     });
     expect(seen.every((pin) => pin === null)).toBe(true);
-    delete (original as { offsetHeight?: number }).offsetHeight;
     act(() => {
       root.unmount();
     });

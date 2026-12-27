@@ -14,20 +14,14 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 
+import { installBoxes } from '../../tests/jsdomBoxes.js';
+
 import { runProbe } from './probe.js';
 
 const numbers = (stated: string): number[] => stated.trim().split(' ').map(Number);
-const rect = (stated: string): DOMRect => {
-  const [x = 0, y = 0, w = 0, h = 0] = numbers(stated);
-  return { left: x, top: y, right: x + w, bottom: y + h, width: w, height: h } as DOMRect;
-};
 
 beforeAll(() => {
-  Element.prototype.getBoundingClientRect = function box(this: Element) {
-    return rect(this.getAttribute('data-box') ?? '0 0 100 100');
-  };
-  Element.prototype.checkVisibility = () => true;
-  Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+  installBoxes({ box: '0 0 100 100' });
   Object.defineProperty(SVGElement.prototype, 'getBBox', {
     configurable: true,
     value(this: Element) {

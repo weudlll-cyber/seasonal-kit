@@ -90,7 +90,7 @@ describe('the caption (K147)', () => {
     expect(plain).toMatch(/--sk-caption-size: max\(var\(--sk-floor-text, 14px\)/);
   });
 
-  it('has its muted text 4.5:1 or more on the page, the surface and the second surface', () => {
+  it('has its muted text 4.5:1 or more on the page and the surface', () => {
     for (const theme of ['light', 'dark'] as const) {
       for (const ground of ['--sk-color-background', '--sk-color-surface']) {
         const ratio = contrast(colour(theme, '--sk-color-text-muted'), colour(theme, ground));

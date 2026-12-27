@@ -7,9 +7,9 @@ applies it.
 
 ## [Unreleased]
 
-Small security version from the audits of 2026-12-25 (owner decisions of 2026-12-25). Version number left for the merge.
-Owner decision of 2026-12-25 (K263): the kit becomes a building-block system. Branch `feat/base-blocks`, not released.
-Prototype "simple fit" (merged from `proto/simple-fit`, owner decisions K250 to K262, not released).
+## [0.68.0] - 2026-12-27
+
+Four lines of work in one minor version, each by an owner decision: the small security version of the audits of 2026-12-25 (`isLocalPath`, `storedAddress`, `rateLimitKey`, the keyed recovery hash alone: breaking for a game that still uses `recoveryLookups`); the building-block system (K263: the base blocks); the prototype "simple fit" (K250 to K262: the fit is one search, the "More below" sign and its machinery are gone); and the audit of 2026-12-26 (simpler, no behaviour change unless a bullet says visible). The games' changes are listed in docs/DELIVERY.md "v0.68.0 for the games".
 
 ### Added
 
@@ -4720,7 +4720,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.67.6...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.68.0...HEAD
+[0.68.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.67.6...v0.68.0
 [0.67.6]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.67.5...v0.67.6
 [0.67.5]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.67.4...v0.67.5
 [0.67.4]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.67.3...v0.67.4

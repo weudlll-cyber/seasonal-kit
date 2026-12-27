@@ -92,6 +92,9 @@ Prototype "simple fit" (merged from `proto/simple-fit`, owner decisions K250 to 
 ### Removed
 
 - The "More below" sign, strip, blur and pixel masks, the heading fold, the whole-rows and band rules, the pinned copy and its room, the fit's memory, follow, give-way and clip: `useScrollHint`, `useOwnPin`, `useWholeItems`, `watchMore`, `stripShown`, `stripWhenScrolling`, `watchFold`, the probe's sign and whole-rows checks (`signOverlaps`, `signJumps`, `signWords`, `wholeCount`), and the marks and variables that served them.
+- The base components' page of the showcase draws the kit's column alone: the three games' columns of the closed look review (K78, closed by K95) and the games' CSS copied for them (`looks.css`, `looks-minigames.css`) are gone; its spec's checks (44 px controls, axe, no sideways scroll) stay (audit 05-1). Showcase only, never shipped.
+- Four exports that only tests used (audit 2026-12-26, theme dead, 09-14) are kept as named test seams, each with its reason in a comment: `MARKER` and `withRoot` of `compareFolder`, `QUIET_MS` of `compareIdle` and `kitVersionOf` of `compareCommand`. Nothing a game sees changes.
+- Dead code of the audit of 2026-12-26 (theme dead; nothing a game sees): the unused exports `AA` and `NON_TEXT` of `scripts/contrast.mjs`, the `console.log` in every name test of `showcase/names.spec.ts` (what it printed is `report`'s, silent unless `SK_MEASURE=1`), the never-read `before` column of `showcase/startTitle.spec.ts`, and the never-called `tables()` of `ops/test/backup.test.sh`.
 
 ## [0.67.6] - 2026-12-24
 

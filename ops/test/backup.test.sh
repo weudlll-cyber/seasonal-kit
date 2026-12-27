@@ -64,7 +64,6 @@ refused() { # refused <description> <message part> <command...>: it must fail, s
   fi
 }
 sql() { docker exec "$1" psql -U app -d app -tA -c "$2"; }
-tables() { sql "$1" "SELECT 'accounts=' || count(*) FROM app.accounts UNION ALL SELECT 'events=' || count(*) FROM app.events UNION ALL SELECT 'empty=' || count(*) FROM app.empty_one UNION ALL SELECT 'pub=' || count(*) FROM public.plain ORDER BY 1"; }
 
 echo "help and retention"
 check "help runs with no setting at all" bash -c "env -i PATH=\"$PATH\" bash '$script' help | grep -q 'restore <file>'"

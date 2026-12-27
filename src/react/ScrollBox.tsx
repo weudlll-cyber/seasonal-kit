@@ -12,13 +12,7 @@
  * Depends on:     react, ./useLeastRows, ../../css/scroll-box.css (a game imports it)
  * Source:         seasonal-bingo-royale apps/web/src/components/ScrollBox.tsx at 829864a, reduced.
  */
-import {
-  useCallback,
-  useRef,
-  type ComponentPropsWithoutRef,
-  type ReactElement,
-  type Ref,
-} from 'react';
+import { useCallback, type ComponentPropsWithoutRef, type ReactElement, type Ref } from 'react';
 
 import { useLeastRows } from './useLeastRows.js';
 
@@ -38,14 +32,21 @@ export function ScrollBox({
   ...props
 }: Props): ReactElement {
   const floor = useLeastRows<HTMLDivElement>(leastRows);
-  const unfloor = useRef<(() => void) | undefined>(undefined);
-  // Both the caller's ref and the hook's, one function between renders so neither re-attaches.
+  // Both the caller's ref and the hook's, one function between renders so neither re-attaches. React
+  // calls what it returns when the box goes (and then does not call it with null), so what each of
+  // the two gave back (`useScrollTabStop` gives its observers' release) is called there: dropped, it
+  // left a ResizeObserver and a MutationObserver watching a box that was gone.
   const attach = useCallback(
-    (el: HTMLDivElement | null): void => {
-      unfloor.current?.();
-      unfloor.current = floor(el) ?? undefined;
-      if (typeof boxRef === 'function') boxRef(el);
+    (el: HTMLDivElement | null): (() => void) | undefined => {
+      if (el === null) return undefined;
+      const releases: unknown[] = [floor(el)];
+      if (typeof boxRef === 'function') releases.push(boxRef(el));
       else if (boxRef !== null && boxRef !== undefined) boxRef.current = el;
+      return () => {
+        for (const release of releases)
+          if (typeof release === 'function') (release as () => void)();
+        if (typeof boxRef === 'object' && boxRef !== null) boxRef.current = null;
+      };
     },
     [boxRef, floor],
   );

@@ -13,19 +13,29 @@ import { jsx as _jsx } from "react/jsx-runtime";
  * Depends on:     react, ./useLeastRows, ../../css/scroll-box.css (a game imports it)
  * Source:         seasonal-bingo-royale apps/web/src/components/ScrollBox.tsx at 829864a, reduced.
  */
-import { useCallback, useRef, } from 'react';
+import { useCallback } from 'react';
 import { useLeastRows } from './useLeastRows.js';
 export function ScrollBox({ as: Tag = 'div', boxRef, leastRows, className, ...props }) {
     const floor = useLeastRows(leastRows);
-    const unfloor = useRef(undefined);
-    // Both the caller's ref and the hook's, one function between renders so neither re-attaches.
+    // Both the caller's ref and the hook's, one function between renders so neither re-attaches. React
+    // calls what it returns when the box goes (and then does not call it with null), so what each of
+    // the two gave back (`useScrollTabStop` gives its observers' release) is called there: dropped, it
+    // left a ResizeObserver and a MutationObserver watching a box that was gone.
     const attach = useCallback((el) => {
-        unfloor.current?.();
-        unfloor.current = floor(el) ?? undefined;
+        if (el === null)
+            return undefined;
+        const releases = [floor(el)];
         if (typeof boxRef === 'function')
-            boxRef(el);
+            releases.push(boxRef(el));
         else if (boxRef !== null && boxRef !== undefined)
             boxRef.current = el;
+        return () => {
+            for (const release of releases)
+                if (typeof release === 'function')
+                    release();
+            if (typeof boxRef === 'object' && boxRef !== null)
+                boxRef.current = null;
+        };
     }, [boxRef, floor]);
     // Typed as one element: the props and the ref are those every one of them takes.
     const Box = Tag;

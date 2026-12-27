@@ -73,6 +73,7 @@ Prototype "simple fit" (merged from `proto/simple-fit`, owner decisions K250 to 
 
 ### Fixed
 
+- **`ScrollBox` with a `boxRef` from `useScrollTabStop` leaked its observers** (found by the leak test when it came to hold every export, audit 07-11): `ScrollBox` took what the caller's ref callback gave back and dropped it, and React 19 does not call a ref callback with `null` once it has returned a release, so the ResizeObserver, the MutationObserver and the scroll listener of the tab stop stayed on a box that was gone (the help panel was the first part to show it). `ScrollBox` now returns one release that calls both the least-rows hook's and the caller's, and sets an object ref back to `null`. `tests/leakParts.tsx` holds a row for each of the base blocks, `HelpPanel` among them.
 - The release workflow builds with a pinned QEMU installer and a pinned BuildKit (tag and digest, in the job's `env`, read by Renovate like the other images) instead of `binfmt:latest` and a floating BuildKit (audit 01-14).
 - The two cosign checksums in `ops/lib/image.sh` are those of cosign 3.1.7 (the version bump had changed the version only, so the installer refused its download; found in the security pass for v0.67.0 to v0.67.6).
 - `testersOnlyWatcher.current()` made a call that came while the first read of the feed was still on its way wait for that read; it used to answer `false` (everyone admitted) from the empty state (audit 09-1).

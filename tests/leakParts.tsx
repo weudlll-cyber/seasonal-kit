@@ -16,13 +16,22 @@ import { useRef, type ReactElement, type RefCallback } from 'react';
 import { vi } from 'vitest';
 
 import {
+  ActionButton,
+  ActionMessage,
   AppHeader,
   BackLink,
   BackToCall,
   Ball,
+  Banner,
+  ConfirmButton,
   DockedScreen,
+  FieldMessage,
   Figure,
   GameBar,
+  HELP_SECTIONS,
+  HelpButton,
+  HelpPanel,
+  LoadState,
   OriginChatFrame,
   PhaseStrip,
   ResultFrame,
@@ -35,7 +44,11 @@ import {
   TestersOnlyNotice,
   ThemeToggle,
   WebsiteChatFrame,
+  checkHelp,
+  sentenceOf,
+  useAction,
   useApiGet,
+  useConfirm,
   useCountdown,
   useDisclosure,
   useDockArrivals,
@@ -45,6 +58,7 @@ import {
   useFocusMode,
   useFullscreen,
   useLeastRows,
+  useLoad,
   usePanels,
   usePinFit,
   useScrollTabStop,
@@ -54,6 +68,12 @@ import {
 import { useFitScale } from '../src/react/useFitScale.js';
 
 const base = { signature: 'a' } as const;
+const HELP = {
+  about: { paragraphs: ['A game.'] },
+  round: { paragraphs: ['A round.'] },
+  points: { paragraphs: ['Points.'] },
+  controls: { paragraphs: ['Click.'] },
+} as const;
 const header = {
   websiteMode: true,
   brand: { href: '#/', emblem: <span />, name: 'Game' },
@@ -143,6 +163,33 @@ export const components: [string, () => ReactElement][] = [
   ['useLeastRows', () => <Boxed use={() => useLeastRows(3)} />],
   ['useDrawingBox', () => <Drawn />],
   ['usePinFit', () => <Pinned />],
+  // The base blocks (K263): each mounted in a form that runs its effects.
+  ['ActionButton', () => <ActionButton action={() => Promise.resolve()}>Go</ActionButton>],
+  ['ActionMessage', () => <ActionMessage tone="info">Done</ActionMessage>],
+  ['FieldMessage', () => <FieldMessage id="m">Wrong</FieldMessage>],
+  ['Banner', () => <Banner tone="info">Hello</Banner>],
+  [
+    'ConfirmButton',
+    () => (
+      <ConfirmButton
+        label="Delete"
+        question="Delete it?"
+        confirmLabel="Delete"
+        action={() => Promise.resolve()}
+      />
+    ),
+  ],
+  ['LoadState', () => <LoadState status="loading" />],
+  ['HelpButton', () => <HelpButton content={HELP} />],
+  [
+    'HelpPanel',
+    () => {
+      // It moves focus to its Close button on opening; jsdom answers a focus with frame timers of
+      // its own, which are not the part's.
+      vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(() => undefined);
+      return <HelpPanel content={HELP} onClose={() => undefined} />;
+    },
+  ],
   // Parts that draw and listen to nothing: mounted all the same, so one that later does fails here.
   ['Ball', () => <Ball name="five" label="5" />],
   ['SeasonIcon', () => <SeasonIcon season="winter" size={16} />],
@@ -177,4 +224,22 @@ export const hooks: [string, () => unknown][] = [
   ['useTheme', () => useTheme()],
   ['useCountdown', () => useCountdown(Date.now() + 5_000, 0)],
   ['useApiGet', () => useApiGet(() => new Promise(() => undefined), '/x')],
+  ['useAction', () => useAction()],
+  ['useConfirm', () => useConfirm()],
+  ['useLoad', () => useLoad(() => new Promise(() => undefined))],
+  // Plain functions and data: nothing to mount, so they are called, and a part that later listens
+  // to something is no longer one of them.
+  [
+    'sentenceOf',
+    () => {
+      sentenceOf(new Error('x'));
+    },
+  ],
+  [
+    'checkHelp',
+    () => {
+      checkHelp(HELP);
+    },
+  ],
+  ['HELP_SECTIONS', () => HELP_SECTIONS.length],
 ];

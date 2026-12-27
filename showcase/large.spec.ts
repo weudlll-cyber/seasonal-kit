@@ -102,15 +102,19 @@ for (const [width, height] of SIZES) {
 
     test(`the start card hides nothing: ${at}`, async ({ page }) => {
       await openAt(page, 'card', [width, height], font);
-      // The box makes itself a Tab stop in a ResizeObserver callback (`useScrollTabStop`), which
-      // comes with a frame after the layout: `settled` (two frames), then measure (it failed once
-      // in CI when the measure came first).
-      await settled(page);
+      // The box makes itself a Tab stop in a ResizeObserver callback (`useScrollTabStop`), after the
+      // fit has settled its size: how many frames that takes is not fixed (it failed in CI twice
+      // with two frames), so the rule is waited for, not a count of frames: a box that scrolls is a
+      // Tab stop, one that does not adds none.
+      await expect
+        .poll(async () => {
+          const now = await card(page);
+          return now.tabStop === now.hidden > 1;
+        })
+        .toBe(true);
       const seen = await card(page);
       report(`card ${at}`, seen);
       expect([seen.above, seen.unreachable]).toEqual([0, 0]);
-      // A box that scrolls is a Tab stop; one that does not adds none.
-      expect(seen.tabStop).toBe(seen.hidden > 1);
       // The floor follows the reader's root font.
       const smallest = await page.evaluate(() =>
         Math.min(

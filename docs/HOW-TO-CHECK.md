@@ -493,7 +493,7 @@ One line per workflow and night; `gh run view <id> --json jobs` names the red jo
 its log (long: save it to `logs/` and `grep` it for `✘`, `Error` and `##[error]`). A red run is reproduced on
 the current `master` with `gh workflow run <file> --ref master` (the sweep and the browsers have
 `workflow_dispatch`), because the night may already have been fixed. The workflows that run nightly:
-`ci.yml` (05:17), `sweep.yml` (02:41), `browsers.yml` (03:29, Firefox and WebKit), `knip.yml` (03:53),
+`ci.yml` (05:17), `sweep.yml` (02:41), `browsers.yml` (03:29, Firefox and WebKit), `quality-stock.yml` (03:53),
 `static.yml` (04:17), `codeql.yml` (Monday 04:23). Verified 2026-12-16.
 
 **The showcase in Firefox or WebKit** (the nightly's browsers; `SK_BROWSERS=all` adds them to the config)
@@ -510,14 +510,17 @@ showcase server on `[::1]:4317`: find it with `netstat -ano -p tcpv6` and stop t
 `taskkill //PID <pid> //T //F` (two slashes in Git Bash). A skipped file still runs its `afterAll`: never write one that works on an empty variable (a skipped
 `play.spec.ts` once removed the folder above the repository in CI). Verified 2026-12-16.
 
-**knip** (K151, report only)
+**The code-quality gates** (knip K151, the other four and the rule "new against the base" K272;
+[tools/quality-gates.md](tools/quality-gates.md))
 
+    pnpm gate knip
     pnpm exec knip --reporter compact
 
-When: nightly (`.github/workflows/knip.yml`) and before a release; never as a check of a pull request. A
-finding is fixed in a change of its own, or `knip.json` learns why it is none. Time: under a minute. Output:
-the unused files, exports and dependencies; exit code 1 when there are any. Verified 2026-12-09 (three unused
-exports in `src/figureBody.ts` and `src/figureHead.ts`).
+When: every pull request (`ci.yml`, job `gate`: only findings new against the base fail), nightly as a stock report
+(`.github/workflows/quality-stock.yml`) and before a release. A finding is fixed in a change of its own, or the
+tool's config learns why it is none. Time: under a minute for knip. Output of `pnpm gate <gate>`: the count; with
+`--base <dir>` the new findings, exit code 1 when there are any. Verified 2026-12-09 for knip (three unused exports in
+`src/figureBody.ts` and `src/figureHead.ts`).
 
 A one-off script that drives Playwright by hand (a debugging page) must live inside the repository (`logs/` is git-ignored): from the scratchpad it cannot resolve `@playwright/test`. `bash scripts/ops-bundle.sh vX.Y.Z <folder>` needs the folder to exist already (`mkdir` it first). Verified 2026-12-10.
 

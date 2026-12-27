@@ -373,7 +373,7 @@ the website runs the same, `seasonal-entertainment` `e6792a1`).
    scan, knip (`docs/templates/knip.yml`, K151), the static checks (`docs/templates/static.yml`: zizmor,
    actionlint, jscpd, Semgrep, dependency-cruiser; report only, never on a pull request, K165) and the layout
    sweep. The kit's own nightly: CI's schedule (the season check and every job), the sweep and the fit's
-   guarantee, the static and knip checks, the Firefox and WebKit showcase (`browsers.yml`), CodeQL weekly. The
+   guarantee, the static checks and the stock of the five code-quality gates (`quality-stock.yml`, K272), the Firefox and WebKit showcase (`browsers.yml`), CodeQL weekly. The
    kit has no game, so no played match there. Each runs with the kit version `master` uses.
 4. **Before any production release:** everything, including the last night's sweep of the release commit, the
    before/after images ([tools/sk-compare.md](tools/sk-compare.md)) and ZAP (`scan.yml`).
@@ -682,27 +682,37 @@ The games also allow squash and rebase merges (the kit allows merge commits only
 | `docs/DECISIONS.md`: dated facts, numbered, never reversed without a task that says so. `docs/BACKLOG.md`: part one open, part two done; a closed item moves to part two and names what closed it. `docs/OPEN.md`: the questions only the owner can answer. `CHANGELOG.md`: every change, and for a release its "Migration, per game".                                           | review; [RELEASING.md](RELEASING.md)                                                 |
 | Docs, headers, CHANGELOG, BACKLOG and OPEN change in the same commit as the code. Links between the repository's own files stay valid.                                                                                                                                                                                                                                           | review; CI `docs` (lychee, offline)                                                  |
 
-### The code-quality gates every project gets (K269)
+### The code-quality gates every project gets (K269, K272)
 
-Owner order of 2026-12-27. Each project gets five tools, built per project later (this section describes
-them; none is built yet in the kit beyond knip and ESLint's `complexity`):
+Owner order of 2026-12-27. Each project gets five tools. They are built in the kit (K272, `tools/gate.mjs`, the
+manual is [tools/quality-gates.md](tools/quality-gates.md)); each game takes them with its own adoption.
 
-| Tool                                               | What it finds                                                 |
-| -------------------------------------------------- | ------------------------------------------------------------- |
-| knip                                               | unused files, exports, dependencies                           |
-| jscpd                                              | copied code                                                   |
-| dependency-cruiser                                 | imports that break the layers, cycles                         |
-| an ESLint complexity plugin (cognitive complexity) | functions too hard to read, beyond the cyclomatic limit of 12 |
-| stylelint                                          | CSS faults and values that should be a token                  |
+| Gate        | Tool                  | What it finds                                                    |
+| ----------- | --------------------- | ---------------------------------------------------------------- |
+| `knip`      | knip                  | unused files, exports, dependencies                              |
+| `jscpd`     | jscpd                 | copied code                                                      |
+| `depcruise` | dependency-cruiser    | imports that break the layers, import cycles                     |
+| `sonarjs`   | eslint-plugin-sonarjs | complex or deeply nested code, beyond the cyclomatic limit of 12 |
+| `stylelint` | stylelint             | duplicate selectors and properties, dead style rules             |
 
-- **In every pull request:** each tool is its own job in the project's checks on GitHub, parallel to the
-  other jobs, so it adds no time to the whole run.
-- **Fails only on what is new:** a job compares its findings with `master`'s and fails only on a finding that
-  is not there. The stock does not block a task; a task never makes it larger.
-- **Nightly:** one scheduled run reports the whole stock per tool, as a list in the run's summary, and goes on
-  "The nightly runs" fault list (K186).
+- **In every pull request** (`ci.yml`, job `gate`, one run for each gate, in parallel with the other jobs, so it
+  adds no time to the whole run): `node tools/gate.mjs <gate> --base .base-checkout`, with the base branch checked
+  out beside the change.
+- **Fails only on what is new.** A finding is new when its key is on the head and not (as often) on the base. The
+  key is the file, the rule and the finding's own text or fingerprint, never a line number, so a finding whose lines
+  moved is not new; the base is judged by the head's rules (its five config files are copied over it). The stock does
+  not block a task; a task never makes it larger. None of the tools has a baseline mode that does this, so none is used.
+- **Nightly** (`quality-stock.yml`): `node tools/gate.mjs stock` counts the whole stock of the five. The counts and
+  the whole list are the run's summary, and the artifact `gate-stock` holds `stock.md` and `stock.json`; the stock goes
+  on "The nightly runs" fault list (K186). Read it like any nightly: `gh run view <id>`, the summary first.
+- **By hand:** `pnpm gate <gate>` counts one gate's stock, `pnpm gate <gate> --base <a throw-away checkout of the
+base>` shows what is new, `pnpm gate stock --out <folder>` all five.
+- **Rules:** `knip.json`, `.jscpd.json`, `.dependency-cruiser.cjs`, `stylelint.config.js` and, for sonarjs, a block
+  of `eslint.config.js` that is added only under `SK_SONARJS=1`, so `pnpm lint --max-warnings 0` is unchanged. A rule that
+  fights a written convention is set in its config with the reason beside it. The per-file line limit stays a guide
+  (K267): no gate makes it a hard rule.
 
-Enforced by the project's `ci.yml` once built; until then by review.
+Enforced by the kit's `ci.yml` and `quality-stock.yml`; a game's until it has adopted them, by review.
 
 ## How a Seasonal game looks
 

@@ -14,16 +14,20 @@ releases up to v0.63.2 are in [archive/DELIVERY-archive.md](archive/DELIVERY-arc
 - `vX.Y.Z` is a tag, the newest in the [CHANGELOG](../CHANGELOG.md). The tag is the version. A game moves only when its own `package.json` names a new tag, with
   the owner's approval (docs/DECISIONS.md K1).
 - The repository is public, so no token is needed: not on the PC, not in CI.
-- What a game receives is **compiled JavaScript and `.d.ts` files in `dist/`**, plus the CSS
-  files, committed at each tag. Nothing is built and no script runs on install.
+- What a game receives is exactly the `"files"` list of `package.json` (pinned by tests/package.test.ts):
+  **compiled JavaScript and `.d.ts` files in `dist/`**, the CSS, `browser/`, `fonts/` and the ops scripts it
+  names, committed at each tag. A new folder a game needs goes into that list. Two pairs must ship
+  together: `css/fonts.css` points at `../fonts/`, and `dist/vite.js` reads `../browser/theme-init.js`.
+  Nothing is built and no script runs on install.
 
 ## The peer ranges (since v0.11.1, DECISIONS K37)
 
-The kit's two peers are optional: `react` (for `@seasonal/kit/react`) and `vite` (the types of
-`@seasonal/kit/vite`). A game brings its own; the kit never installs a copy.
+The kit's three peers are optional: `react` (for `@seasonal/kit/react`), `vite` (the types of
+`@seasonal/kit/vite`) and `@playwright/test` (the types of `@seasonal/kit/testing`). A game brings
+its own; the kit never installs a copy.
 
 - **A peer is a caret range** from the version the kit is tested with: `react` `^19.3.1`,
-  `vite` `^8.3.7` (since v0.66.3). A game may run any later minor or patch of the same major.
+  `vite` `^8.3.7` (since v0.66.3), `@playwright/test` `^1.64.1`. A game may run any later minor or patch of the same major.
 - **The kit tests with exact versions**: its devDependencies pin one version each, and that
   version must meet the range (tests/renovate.test.ts).
 - **Why:** up to v0.11.0 the peers were exact. npm treats a peer that does not match as an
@@ -50,116 +54,79 @@ Vite 8.3.4, Vitest 5.0.5 with jsdom 30.1.3, TypeScript 5.9.3.
 
 Install scripts, a `prepare` script or a build on install were **not needed**, so none exists.
 
-## v0.64.6 for the games (2026-12-17, K192)
+## v0.64.0 for the games (2026-12-15, K180 to K182)
 
-Adopt it in place of v0.64.5.
+The games adopt **v0.64.0 in place of v0.63.2**. `"seasonalKit"`, `buildStamp` and `--port` stay as below.
 
-- **The chat sheet on a phone** no longer leaves its measuring styles behind under `style-src 'self'`
-  (the website's chat was one line high). Nothing to change in a game.
-- **A kit button that holds elements** (`.sk-btn` with element children: an icon, spans) is laid out
-  as a wrapping row with centred items (`css/components.css`, since v0.64.4). A game's own button that
-  sets only `display: inline-flex` picks this up (Mini Games' Bomb wire buttons did). To keep its own
-  layout, the game names what it relies on (`flex-direction`, `flex-wrap`, `align-items`,
-  `align-content`) in a rule of two classes, e.g. `.sk-btn.wire { flex-direction: column; flex-wrap:
-nowrap; }`, which wins whatever order the files are imported in.
-- **A bar button that is also `.sk-btn`** keeps the bar's padding (none on a phone). A game's rule
-  that restored it can go.
-- **The played match** (`play.yml@v0.64.6`) takes `env`, one `name=value` a line: a game sets its
-  variables there, e.g. its image registry (`SBR_REGISTRY=mirror.gcr.io/` in Bingo, which puts the value
-  straight in front of an image name, so it needs the trailing slash; a game that writes the slash itself
-  sets `mirror.gcr.io`), and takes the setting out of its test server.
-- **sk-play's report** reads `report.css` beside `index.html`: copy both where a report is copied.
+**A game's first comparison shows new findings from new checks.** The probe now reports `coveredParts`,
+`emptyPanels` and `twinRows`, lists findings taken while something moved apart, and keys a list's finding by
+its row's place: the first run of sk-play or the sweep after adopting can show findings, NEW ones too, that
+come from the checks and not from the game's changes. Judge each by its picture; a meant overlap is declared.
 
-**Delivery proof** (before the merge, commit `f06a0f3`): a pnpm and an npm consumer installed the
-pushed commit (0.64.6), found the CSSOM restore, the bar button's padding rule and `report.css`, imported
-the testing entry and typechecked. `play.yml` with `env: SBR_REGISTRY=mirror.gcr.io` ran the variable's
-value into its command and refused `SK_PLAY_SET` (run 49932515482).
+What a game may remove: its own `sk-scroll-box`, `useScrollHint` or `overflow-y` on `.sk-docked-main`, and an
+`overflow-wrap` override of the result's names. `--sk-bar-scale` is defined on the kit's bars only.
 
-## v0.64.5 for the games (2026-12-16, K190)
+No match was played for this release (K182): each screen it touches was opened directly in Bingo (`fix/kit-0.57.1`
+2f08e47), Mini Games (`fix/scene-faults` e191f43f) and Cases (`kit/v0.44-adoption` 97ade9e), at 1280 x 630 and
+1279 x 663 @ 1.5 and 390 x 844, and its picture read.
 
-The games adopt **v0.64.5 in place of v0.64.4**. `"seasonalKit"`, `buildStamp` and `--port` stay as below. It can
-alter a phone's result screen and the scale a screen opens at; the changes for a game:
+## v0.64.0, with pnpm and npm (2026-12-15, the release's own branch)
 
-- **The fit after loading**: a screen that reached its floor while loading now grows again (a regression of
-  v0.64.4, seen on Bingo's spectator). Nothing to change.
-- **Docker Hub** (K191): the reusable scan and release image pull through `mirror.gcr.io` by themselves. A
-  game's own workflows and compose files name the mirror instead of Docker Hub
-  (`mirror.gcr.io/library/postgres:<tag>`, the same digest).
+Two scratch consumers outside every repository, one with pnpm 12.29.0 and one with npm 11.19.0, both with
+`ignore-scripts=true`, installed the branch's commit `f4d6dc8` (K171: before the merge) with react,
+`@playwright/test` and vite from their ranges (npm: no `ERESOLVE`). In both: a strict `tsc` typecheck of the
+three new probe lists (`Probe['coveredParts']`, `emptyPanels`, `twinRows`) and of `buildStamp` passed, and a
+script found version 0.64.0 and `buildStamp` marking a dirty working tree `-dirty`. Both passed (on Windows)
+and were deleted afterwards. In place of a played match (K182): the games' screens opened directly, above.
 
-- **Result frames on a phone**: where the whole reveal would push the first three placings out of the first
-  view, the placings stand before the reveal (`data-sk-reveal-whole="after"`). A game spec that expects the
-  reveal above the placings there is changed. A game that lays out `.sk-result-first` with its own
-  `grid-template-areas` follows that order where the mark says `after`.
-- **Mini Games** removes its rule `.match-docked > .sk-docked { min-height: 0 }` (K190): the docked screen
-  then grows for the dock.
+## v0.64.1 for the games (2026-12-15, K184)
 
-**The proof of the release** (2026-12-16, branch commit `7db8b28` of #187, before the merge): a pnpm and an npm
-consumer each installed `github:weudlll-cyber/seasonal-kit#7db8b28` with `ignore-scripts` (React 19.3.1,
-TypeScript 5.9.3 NodeNext, strict). Both typechecked a file that draws a `decorative` `Figure`; both installs
-say 0.64.5 and hold the `data-sk-reveal-whole='after'` rule and the floor that is not remembered.
+The games adopt **v0.64.1 in place of v0.64.0**. `"seasonalKit"`, `buildStamp` and `--port` stay as below. No
+screen looks different at rest: a fit takes the same scale as before, it only costs fewer layouts of the
+whole screen.
 
-In place of a played match (K182): from scratch clones in Chromium, the results of Mini Games' five games and of
-Cases were opened at 1280 x 630 and 1279 x 663 (150 %) and 390 x 844, and on a 390 x 844 phone the end of a
-Bingo royale match. On each phone result with a placing table the first three stand in view without scrolling.
-Only Cases draws the kit's result frame with a reveal. Bingo's website spectator of a running royale round (its
-branch at `556892d`) was loaded three times at 1280 x 630 and at 1279 x 663: 1.07 and 1.18 at every load (0.6
-with v0.64.4), the same as after a window change.
+**Starting an animation after the fit.** A screen's fit settles before its first paint (`useFitScale` runs
+in a layout effect) and the kit marks it with `data-sk-fit-scale` on the fitted root. An entrance, drum or
+ball animation that should not play while the fit still restyles the screen takes the class `sk-after-fit`:
 
-## v0.64.4 for the games (2026-12-16, K188, K189)
+```html
+<div class="my-entrance sk-after-fit">…</div>
+```
 
-The games adopt **v0.64.4 in place of v0.64.3**. `"seasonalKit"`, `buildStamp` and `--port` stay as below. It can
-alter screens; the changes for a game:
+It stays paused until the root or the element itself carries `data-sk-fit-scale`, then runs from its first
+frame. Without the class nothing changes. The mark is set once and never removed, so a later refit does not
+pause it again.
 
-- **Header at large fits**: the app header follows the screen's scale up to `--sk-bar-cap`; a rule that read
-  its inline `--sk-bar-scale` reads nothing now.
-- **Result frames**: `data-sk-floors-over` is `data-sk-reveal-whole`. A game rule or spec that names the old
-  attribute renames it.
-- **Whole rows**: a cut box is lower by its cut. `--sk-scroll-sign-lift` is gone; a game rule that set or read
-  it is removed. A list row is a `li` or `tr`; a block that is none and is more than half the box is never cut.
-- **Open phone chat sheet**: it takes the room its body needs; on a short phone without that room it lies over
-  the screen (`data-sk-sheet-over`); where a box around the screen would cut it off, it is fixed to the window
-  (`='fixed'`). A game spec that expects a fixed sheet height there is changed. A game rule that sets `min-height: 0` on `.sk-docked` keeps the screen from growing for the
-  dock (Mini Games, `.match-docked > .sk-docked`): the sheet then lies over sooner.
-- **Buttons**: a `.sk-btn` that holds elements is a flex row with its gap.
-- **`Figure`** takes `decorative` without `name` and `size`.
-- **Probe**: an open kit menu, popover or sheet is no finding; a game's own declaration for one is removed.
+**What is left of the cost** (Bingo `ef09ea0`, a scratch clone with this kit against v0.64.0, one demo match each,
+1280 x 630 at 1.5, host console and player; the machine's CPU load 74 % mean before and 29 % after, so compare
+the counts first):
 
-**The proof of the release** (2026-12-16, merge commit `fcc6415` of #185, after the merge): a pnpm and an npm
-consumer each installed `github:weudlll-cyber/seasonal-kit#fcc6415` with `ignore-scripts` (React 19.3.1,
-TypeScript 5.9.3 NodeNext, strict). Both typechecked a file that draws a `decorative` `Figure` without `name`
-and `size`; both installs say 0.64.4 and hold `dist/sheetLeast.js` and the `data-sk-sheet-over='fixed'` rule.
+| Longest task of a refit (ms)                         | v0.64.0 host / player | v0.64.1 host / player |
+| ---------------------------------------------------- | --------------------: | --------------------: |
+| Waiting room to the round, whole task                |           1491 / 1541 |             358 / 290 |
+| of it the game's mounting before the first write     |             273 / 280 |               63 / 72 |
+| of it the kit's fit                                  |           1218 / 1261 |             295 / 218 |
+| Other changes of screen (10+ writes), the fit's part |     117-315 / 193-851 |       76-99 / 179-203 |
+| An ordinary refit (3 writes), the fit's part         |       43-156 / 87-211 |         26-40 / 42-61 |
+| Long tasks over 50 ms in the match                   |             242 / 286 |               21 / 43 |
 
-In place of a played match (K182): the touched screens of Bingo, Mini Games and Cases were opened from scratch
-clones at 1280 x 630 and 1279 x 663 (150 %) and 390 x 844 in Chromium, and the faults seen only at another size
-or in another browser once at their own.
+A refit of three writes forced about 13 restyles and 12 layouts of the screen before and 7 and 6 now (a trace of
+both). **The goal of no task of the fit over 50 ms at a change of screen is not met**: a new screen needs at least
+two or three restyles and layouts of the whole screen (6-14 ms each under this load), and the fit's first try
+cannot start before the game has mounted. **For Bingo:** its mounting before the first `--fit` write is 25-72 ms at
+the change to the round, 25-60 ms at the other changes of screen, and up to 280 ms in the v0.64.0 run under 74 %
+load; that part is Bingo's. A game's drum or ball animation takes `sk-after-fit` (above) so it does not start while
+the fit still restyles. What would take the rest away is a change of how screens are sized, so that a try costs
+less than a layout of the whole screen: the owner's question (BACKLOG 158).
 
-## v0.64.3 for the games (2026-12-16, K186, K187)
+## v0.64.1, with pnpm and npm (2026-12-15, the release's own branch)
 
-The games adopt **v0.64.3 in place of v0.64.2**. `"seasonalKit"`, `buildStamp` and `--port` stay as below. It can
-alter screens in Firefox (the result's first part) and where a button's word is longer than its room; the
-changes for a game:
-
-- **The result's first part in Firefox** takes its least height from `--sk-first-min` (kit-set): a board result
-  at large text is no longer cut. Nothing to change.
-- **`.sk-btn` is a block** (`display: inline-block`, its text centred by `align-content: center`), not a flex
-  container: a word breaks only where it is longer than the button's room. `align-items`, `justify-content` and
-  `gap` stay on it for a rule that makes a button flex. A game rule that relied on `.sk-btn` being flex for an
-  icon beside its text (a `gap` between them) sets `display: inline-flex` itself; the games' kit buttons hold
-  text only.
-
-**The proof of the release** (2026-12-16, commit `921bc24` of #184, the last code commit): a pnpm and an npm
-consumer each installed `github:weudlll-cyber/seasonal-kit#921bc24` (React 19.3.1, TypeScript 5.9.3 NodeNext,
-strict). Both typechecked a file that imports `ResultFrame` from `@seasonal/kit/react`; the installed
-`package.json` says 0.64.3 and `css/components.css` holds `display: inline-block` and no `anywhere`.
-
-In place of a played match (K182): button-row screens of Mini Games, Cases and Bingo were opened from scratch
-clones with the kit's stylesheet, at 1280 x 630 and 1279 x 663 (150 %) and 390 x 844, in Chromium and Firefox.
-The first two takes of the button rule failed there (Cases' "Hand over" in Firefox, Bingo's folded "Menu") and
-were reworked. On the last rule, Cases' host bar and "Menu" and Bingo's "Menu" were opened again; Mini Games was
-opened on `ad507ff`, one commit earlier (the last one only restores `align-items`, `justify-content` and `gap`).
-Not opened: Mini Games' admin, any result Previous/Next row (none shows on these screens), and Bingo's Firefox
-host console, player round, match end and classic result on the last commit (its capture run stalled; they were
-opened on the commit before).
+Two scratch consumers outside every repository, one with pnpm 12.29.0 and one with npm 11.19.0, both with
+`ignore-scripts`, installed the branch's commit `8117746` (K171: before the merge) with react, `@playwright/test`
+and vite from their ranges (npm: no `ERESOLVE`). In both: a strict `tsc` typecheck of `FIT_FLOORS` passed, and a
+script found version 0.64.1, the floors of `FIT_FLOORS` and the class `.sk-after-fit` in `@seasonal/kit/fit.css`.
+Both passed (on Windows) and were deleted afterwards. The release changes no screen at rest (K184); the screens
+of Mini Games and Cases were opened at the three windows against v0.64.0 instead of a played match.
 
 ## v0.64.2 for the games (2026-12-15, K185)
 
@@ -207,79 +174,116 @@ file that imports `FIT_FLOORS` from `@seasonal/kit` and `DockedScreen` from `@se
 `package.json` says 0.64.2 and `css/frames.css` and `css/scroll-box.css` hold `--sk-reveal-floor` and
 `--sk-scroll-sign-lift`.
 
-## v0.64.1 for the games (2026-12-15, K184)
+## v0.64.3 for the games (2026-12-16, K186, K187)
 
-The games adopt **v0.64.1 in place of v0.64.0**. `"seasonalKit"`, `buildStamp` and `--port` stay as below. No
-screen looks different at rest: a fit takes the same scale as before, it only costs fewer layouts of the
-whole screen.
+The games adopt **v0.64.3 in place of v0.64.2**. `"seasonalKit"`, `buildStamp` and `--port` stay as below. It can
+alter screens in Firefox (the result's first part) and where a button's word is longer than its room; the
+changes for a game:
 
-**Starting an animation after the fit.** A screen's fit settles before its first paint (`useFitScale` runs
-in a layout effect) and the kit marks it with `data-sk-fit-scale` on the fitted root. An entrance, drum or
-ball animation that should not play while the fit still restyles the screen takes the class `sk-after-fit`:
+- **The result's first part in Firefox** takes its least height from `--sk-first-min` (kit-set): a board result
+  at large text is no longer cut. Nothing to change.
+- **`.sk-btn` is a block** (`display: inline-block`, its text centred by `align-content: center`), not a flex
+  container: a word breaks only where it is longer than the button's room. `align-items`, `justify-content` and
+  `gap` stay on it for a rule that makes a button flex. A game rule that relied on `.sk-btn` being flex for an
+  icon beside its text (a `gap` between them) sets `display: inline-flex` itself; the games' kit buttons hold
+  text only.
 
-```html
-<div class="my-entrance sk-after-fit">…</div>
-```
+**The proof of the release** (2026-12-16, commit `921bc24` of #184, the last code commit): a pnpm and an npm
+consumer each installed `github:weudlll-cyber/seasonal-kit#921bc24` (React 19.3.1, TypeScript 5.9.3 NodeNext,
+strict). Both typechecked a file that imports `ResultFrame` from `@seasonal/kit/react`; the installed
+`package.json` says 0.64.3 and `css/components.css` holds `display: inline-block` and no `anywhere`.
 
-It stays paused until the root or the element itself carries `data-sk-fit-scale`, then runs from its first
-frame. Without the class nothing changes. The mark is set once and never removed, so a later refit does not
-pause it again.
+In place of a played match (K182): button-row screens of Mini Games, Cases and Bingo were opened from scratch
+clones with the kit's stylesheet, at 1280 x 630 and 1279 x 663 (150 %) and 390 x 844, in Chromium and Firefox.
+The first two takes of the button rule failed there (Cases' "Hand over" in Firefox, Bingo's folded "Menu") and
+were reworked. On the last rule, Cases' host bar and "Menu" and Bingo's "Menu" were opened again; Mini Games was
+opened on `ad507ff`, one commit earlier (the last one only restores `align-items`, `justify-content` and `gap`).
+Not opened: Mini Games' admin, any result Previous/Next row (none shows on these screens), and Bingo's Firefox
+host console, player round, match end and classic result on the last commit (its capture run stalled; they were
+opened on the commit before).
 
-**What is left of the cost** (Bingo `ef09ea0`, a scratch clone with this kit against v0.64.0, one demo match each,
-1280 x 630 at 1.5, host console and player; the machine's CPU load 74 % mean before and 29 % after, so compare
-the counts first):
+## v0.64.4 for the games (2026-12-16, K188, K189)
 
-| Longest task of a refit (ms)                         | v0.64.0 host / player | v0.64.1 host / player |
-| ---------------------------------------------------- | --------------------: | --------------------: |
-| Waiting room to the round, whole task                |           1491 / 1541 |             358 / 290 |
-| of it the game's mounting before the first write     |             273 / 280 |               63 / 72 |
-| of it the kit's fit                                  |           1218 / 1261 |             295 / 218 |
-| Other changes of screen (10+ writes), the fit's part |     117-315 / 193-851 |       76-99 / 179-203 |
-| An ordinary refit (3 writes), the fit's part         |       43-156 / 87-211 |         26-40 / 42-61 |
-| Long tasks over 50 ms in the match                   |             242 / 286 |               21 / 43 |
+The games adopt **v0.64.4 in place of v0.64.3**. `"seasonalKit"`, `buildStamp` and `--port` stay as below. It can
+alter screens; the changes for a game:
 
-A refit of three writes forced about 13 restyles and 12 layouts of the screen before and 7 and 6 now (a trace of
-both). **The goal of no task of the fit over 50 ms at a change of screen is not met**: a new screen needs at least
-two or three restyles and layouts of the whole screen (6-14 ms each under this load), and the fit's first try
-cannot start before the game has mounted. **For Bingo:** its mounting before the first `--fit` write is 25-72 ms at
-the change to the round, 25-60 ms at the other changes of screen, and up to 280 ms in the v0.64.0 run under 74 %
-load; that part is Bingo's. A game's drum or ball animation takes `sk-after-fit` (above) so it does not start while
-the fit still restyles. What would take the rest away is a change of how screens are sized, so that a try costs
-less than a layout of the whole screen: the owner's question (BACKLOG 158).
+- **Header at large fits**: the app header follows the screen's scale up to `--sk-bar-cap`; a rule that read
+  its inline `--sk-bar-scale` reads nothing now.
+- **Result frames**: `data-sk-floors-over` is `data-sk-reveal-whole`. A game rule or spec that names the old
+  attribute renames it.
+- **Whole rows**: a cut box is lower by its cut. `--sk-scroll-sign-lift` is gone; a game rule that set or read
+  it is removed. A list row is a `li` or `tr`; a block that is none and is more than half the box is never cut.
+- **Open phone chat sheet**: it takes the room its body needs; on a short phone without that room it lies over
+  the screen (`data-sk-sheet-over`); where a box around the screen would cut it off, it is fixed to the window
+  (`='fixed'`). A game spec that expects a fixed sheet height there is changed. A game rule that sets `min-height: 0` on `.sk-docked` keeps the screen from growing for the
+  dock (Mini Games, `.match-docked > .sk-docked`): the sheet then lies over sooner.
+- **Buttons**: a `.sk-btn` that holds elements is a flex row with its gap.
+- **`Figure`** takes `decorative` without `name` and `size`.
+- **Probe**: an open kit menu, popover or sheet is no finding; a game's own declaration for one is removed.
 
-## v0.64.0 for the games (2026-12-15, K180 to K182)
+**The proof of the release** (2026-12-16, merge commit `fcc6415` of #185, after the merge): a pnpm and an npm
+consumer each installed `github:weudlll-cyber/seasonal-kit#fcc6415` with `ignore-scripts` (React 19.3.1,
+TypeScript 5.9.3 NodeNext, strict). Both typechecked a file that draws a `decorative` `Figure` without `name`
+and `size`; both installs say 0.64.4 and hold `dist/sheetLeast.js` and the `data-sk-sheet-over='fixed'` rule.
 
-The games adopt **v0.64.0 in place of v0.63.2**. `"seasonalKit"`, `buildStamp` and `--port` stay as below.
+In place of a played match (K182): the touched screens of Bingo, Mini Games and Cases were opened from scratch
+clones at 1280 x 630 and 1279 x 663 (150 %) and 390 x 844 in Chromium, and the faults seen only at another size
+or in another browser once at their own.
 
-**A game's first comparison shows new findings from new checks.** The probe now reports `coveredParts`,
-`emptyPanels` and `twinRows`, lists findings taken while something moved apart, and keys a list's finding by
-its row's place: the first run of sk-play or the sweep after adopting can show findings, NEW ones too, that
-come from the checks and not from the game's changes. Judge each by its picture; a meant overlap is declared.
+## v0.64.5 for the games (2026-12-16, K190)
 
-What a game may remove: its own `sk-scroll-box`, `useScrollHint` or `overflow-y` on `.sk-docked-main`, and an
-`overflow-wrap` override of the result's names. `--sk-bar-scale` is defined on the kit's bars only.
+The games adopt **v0.64.5 in place of v0.64.4**. `"seasonalKit"`, `buildStamp` and `--port` stay as below. It can
+alter a phone's result screen and the scale a screen opens at; the changes for a game:
 
-No match was played for this release (K182): each screen it touches was opened directly in Bingo (`fix/kit-0.57.1`
-2f08e47), Mini Games (`fix/scene-faults` e191f43f) and Cases (`kit/v0.44-adoption` 97ade9e), at 1280 x 630 and
-1279 x 663 @ 1.5 and 390 x 844, and its picture read.
+- **The fit after loading**: a screen that reached its floor while loading now grows again (a regression of
+  v0.64.4, seen on Bingo's spectator). Nothing to change.
+- **Docker Hub** (K191): the reusable scan and release image pull through `mirror.gcr.io` by themselves. A
+  game's own workflows and compose files name the mirror instead of Docker Hub
+  (`mirror.gcr.io/library/postgres:<tag>`, the same digest).
 
-## v0.64.1, with pnpm and npm (2026-12-15, the release's own branch)
+- **Result frames on a phone**: where the whole reveal would push the first three placings out of the first
+  view, the placings stand before the reveal (`data-sk-reveal-whole="after"`). A game spec that expects the
+  reveal above the placings there is changed. A game that lays out `.sk-result-first` with its own
+  `grid-template-areas` follows that order where the mark says `after`.
+- **Mini Games** removes its rule `.match-docked > .sk-docked { min-height: 0 }` (K190): the docked screen
+  then grows for the dock.
 
-Two scratch consumers outside every repository, one with pnpm 12.29.0 and one with npm 11.19.0, both with
-`ignore-scripts`, installed the branch's commit `8117746` (K171: before the merge) with react, `@playwright/test`
-and vite from their ranges (npm: no `ERESOLVE`). In both: a strict `tsc` typecheck of `FIT_FLOORS` passed, and a
-script found version 0.64.1, the floors of `FIT_FLOORS` and the class `.sk-after-fit` in `@seasonal/kit/fit.css`.
-Both passed (on Windows) and were deleted afterwards. The release changes no screen at rest (K184); the screens
-of Mini Games and Cases were opened at the three windows against v0.64.0 instead of a played match.
+**The proof of the release** (2026-12-16, branch commit `7db8b28` of #187, before the merge): a pnpm and an npm
+consumer each installed `github:weudlll-cyber/seasonal-kit#7db8b28` with `ignore-scripts` (React 19.3.1,
+TypeScript 5.9.3 NodeNext, strict). Both typechecked a file that draws a `decorative` `Figure`; both installs
+say 0.64.5 and hold the `data-sk-reveal-whole='after'` rule and the floor that is not remembered.
 
-## v0.64.0, with pnpm and npm (2026-12-15, the release's own branch)
+In place of a played match (K182): from scratch clones in Chromium, the results of Mini Games' five games and of
+Cases were opened at 1280 x 630 and 1279 x 663 (150 %) and 390 x 844, and on a 390 x 844 phone the end of a
+Bingo royale match. On each phone result with a placing table the first three stand in view without scrolling.
+Only Cases draws the kit's result frame with a reveal. Bingo's website spectator of a running royale round (its
+branch at `556892d`) was loaded three times at 1280 x 630 and at 1279 x 663: 1.07 and 1.18 at every load (0.6
+with v0.64.4), the same as after a window change.
 
-Two scratch consumers outside every repository, one with pnpm 12.29.0 and one with npm 11.19.0, both with
-`ignore-scripts=true`, installed the branch's commit `f4d6dc8` (K171: before the merge) with react,
-`@playwright/test` and vite from their ranges (npm: no `ERESOLVE`). In both: a strict `tsc` typecheck of the
-three new probe lists (`Probe['coveredParts']`, `emptyPanels`, `twinRows`) and of `buildStamp` passed, and a
-script found version 0.64.0 and `buildStamp` marking a dirty working tree `-dirty`. Both passed (on Windows)
-and were deleted afterwards. In place of a played match (K182): the games' screens opened directly, above.
+## v0.64.6 for the games (2026-12-17, K192)
+
+Adopt it in place of v0.64.5.
+
+- **The chat sheet on a phone** no longer leaves its measuring styles behind under `style-src 'self'`
+  (the website's chat was one line high). Nothing to change in a game.
+- **A kit button that holds elements** (`.sk-btn` with element children: an icon, spans) is laid out
+  as a wrapping row with centred items (`css/components.css`, since v0.64.4). A game's own button that
+  sets only `display: inline-flex` picks this up (Mini Games' Bomb wire buttons did). To keep its own
+  layout, the game names what it relies on (`flex-direction`, `flex-wrap`, `align-items`,
+  `align-content`) in a rule of two classes, e.g. `.sk-btn.wire { flex-direction: column; flex-wrap:
+nowrap; }`, which wins whatever order the files are imported in.
+- **A bar button that is also `.sk-btn`** keeps the bar's padding (none on a phone). A game's rule
+  that restored it can go.
+- **The played match** (`play.yml@v0.64.6`) takes `env`, one `name=value` a line: a game sets its
+  variables there, e.g. its image registry (`SBR_REGISTRY=mirror.gcr.io/` in Bingo, which puts the value
+  straight in front of an image name, so it needs the trailing slash; a game that writes the slash itself
+  sets `mirror.gcr.io`), and takes the setting out of its test server.
+- **sk-play's report** reads `report.css` beside `index.html`: copy both where a report is copied.
+
+**Delivery proof** (before the merge, commit `f06a0f3`): a pnpm and an npm consumer installed the
+pushed commit (0.64.6), found the CSSOM restore, the bar button's padding rule and `report.css`, imported
+the testing entry and typechecked. `play.yml` with `env: SBR_REGISTRY=mirror.gcr.io` ran the variable's
+value into its command and refused `SK_PLAY_SET` (run 49932515482).
 
 ## v0.65.0 for the games (2026-12-17, K193, K194)
 
@@ -383,8 +387,8 @@ renders no copy.
 ## v0.66.0 for the games (2026-12-17)
 
 **Nothing visible changes** for a game that does not take the new part. With it a game stops measuring the box its
-own drawing fills: `const { ref, box } = useDrawingBox({ least })` (docs/HANDBOOK.md "A game's own drawing takes
-its box from the kit").
+own drawing fills: `const { ref, box } = useDrawingBox({ least })` (the header of
+src/react/useDrawingBox.ts).
 
 - **Cases** (`apps/web/src/stage/`): `useArenaLayout.ts` drops its `ResizeObserver`, its `MutationObserver` on the
   screen's style and `onNextFrame`, and plans in a layout effect on `box`; its `scroller` ref and the hook's `ref`
@@ -482,7 +486,7 @@ no longer does. At display scale 1.5 no row shows under a pinned own row.
   games are beside the code a game installed. The delivery proof checks that the file is in the pnpm and the npm
   consumer.
 - **The `vite` peer range is `^8.3.7`**: 8.3.0 to 8.3.6 carry GHSA-p4f5-76q4-ffq7 (critical). Cases and Bingo are on
-  8.3.4 (HANDBOOK "The stack"): they update Vite with this release.
+  8.3.4: they update Vite with this release.
 - **Cases** adopts the version and reads the stage at the owner's three windows: at 390 x 844 the stage's scale was
   0.6 at every step (idle, select, open, back) and is 1; at 1280 x 630 and 1279 x 663 at 1.5 it is 1 as before.
   `box.inSight` (v0.66.1) is still the game's to adopt (its BACKLOG 112).
@@ -607,7 +611,7 @@ game's `--sk-own-pin-shadow` first, then the kit's cover; the copy still reaches
 game that sets nothing is unchanged (a zero, see-through shadow stands in front of the cover).
 
 **What a game does:** set the token on the row itself, next to the row's own `box-shadow`, with the same value (a valid
-`box-shadow` list; docs/HANDBOOK.md "The viewer's own row is pinned while out of sight"). A game with no shadow of its
+`box-shadow` list; the comment at `--sk-own-pin-shadow` in css/scroll-box.css). A game with no shadow of its
 own on the row does nothing.
 
 - **Bingo**: in `results.css`, `.rank-row.is-own { box-shadow: inset 3px 0 0 var(--sk-color-accent);

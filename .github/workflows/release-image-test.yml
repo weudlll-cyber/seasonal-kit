@@ -22,7 +22,8 @@ permissions:
   contents: read
 
 env:
-  # The unsigned image the helper must refuse: the pinned base of the test image.
+  # The unsigned image the helper must refuse: an nginx image by digest that no run here signed
+  # (it is not the test image's own base, which is the digest in .github/test-image/Dockerfile).
   UNSIGNED_REFERENCE: mirror.gcr.io/library/nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
 
 jobs:

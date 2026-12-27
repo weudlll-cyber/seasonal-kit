@@ -13,11 +13,11 @@
 #                 signs nor writes a tag or a release: a game tries its Dockerfile and build
 #                 arguments before it cuts a tag. A dry run builds linux/amd64 only for the SBOM,
 #                 and builds the other platforms too, to prove they build, without keeping them.
-#                 Its `reference` is empty. The caller grants the same permissions as for a release.
-#                 package's visibility is the registry package's own setting (public or private,
-#                 one setting, not set here). The job summary says how to verify. Signatures are
-#                 recorded in Sigstore's public transparency log, repository name included. The
-#                 caller grants `packages: write` and `id-token: write` (docs/OPERATIONS.md).
+#                 Its `reference` is empty. The image's visibility is the registry package's own
+#                 setting (public or private; not set here). The job summary says how to verify.
+#                 Signatures are recorded in Sigstore's public transparency log, repository name
+#                 included. The caller grants `packages: write` and `id-token: write`, for a dry
+#                 run too (docs/OPERATIONS.md).
 # Depends on:     the caller's Dockerfile
 # Source:         seasonal-bingo-royale .github/workflows/release.yml at d7d841e (the build, the
 #                 actions' pins, the SBOM; its signing, prepared and off at line 78, is on here).

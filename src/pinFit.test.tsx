@@ -7,7 +7,7 @@
  *                 frame after a new size of the element or of the screen, after a fitting and a resize, and
  *                 only where the answer changed; a part over its share is `free`; the room is never more
  *                 than the window shows; `usePinFit` renders the answer and stops with the element.
- *                 jsdom lays nothing out: heights are set by hand. A real browser: showcase/pinFit.spec.ts.
+ *                 jsdom lays nothing out: heights are set by hand. A real browser: showcase/ownPin.spec.ts and showcase/ownPinFits.spec.ts.
  * Depends on:     vitest, jsdom, react
  * Source:         new in the kit.
  */

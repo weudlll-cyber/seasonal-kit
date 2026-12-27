@@ -5,7 +5,7 @@ Claude Code are in [CLAUDE.md](CLAUDE.md); they apply to human contributors too.
 
 ## Setup
 
-Node 22 or newer (see `.nvmrc`), pnpm 12.14.0 (`corepack enable`), and Docker for the
+Node 22 or newer (see `.nvmrc`), the pnpm version of `package.json` (`corepack enable`), and Docker for the
 pre-commit secret scan.
 
 ```sh

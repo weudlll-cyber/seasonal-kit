@@ -26,7 +26,7 @@
  *                   shared between projects) is refused, never written.
  *                 The limit: the base must still build and serve the same screens as the adoption's
  *                 capture test opens; a screen the base cannot open is "not comparable".
- * Depends on:     node:fs, node:path
+ * Depends on:     ./compareScript, node:fs, node:path
  * Source:         new in the kit (K140, v0.52.1); Seasonal Bingo Royale and Seasonal Cases needed
  *                 scratch scripts for exactly this on their first compare.
  */

@@ -7,7 +7,7 @@
  *                 away: the faint fringe that anti-aliasing and font smoothing leave on a glyph's
  *                 edge is under it. The screen is changed where the sizes differ or at least
  *                 `MIN_PIXELS` (16) pixels differ: a stray pixel or two is not. Both numbers are
- *                 the tool's, documented here and in HANDBOOK; nothing the owner sets. For a
+ *                 the tool's, documented here and in docs/tools/sk-compare.md; nothing the owner sets. For a
  *                 changed screen it answers one image, the old on the left and the new on the
  *                 right, with the box around the changed pixels outlined in both
  *                 (`OUTLINE_PX` thick, magenta, `MARGIN` pixels of room). The box is one box for

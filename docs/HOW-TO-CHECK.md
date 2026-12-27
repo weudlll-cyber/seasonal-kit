@@ -132,11 +132,11 @@ nightly run it. Time: under a minute (23 windows, 7 workers). Output: read the l
 `Expected` and `Received`. Verified 2026-12-09. The name `showcase/fitGuarantee` is a filter that takes both files, `fitGuarantee.spec.ts` and `fitGuaranteeFill.spec.ts` (v0.60.2). A debugging spec that prints boxes in the page is the fastest way to
 see why a fit chose a scale: write one in `showcase/`, run it with `--reporter=line`, delete it.
 
-**Whole rows in list boxes** (`src/wholeItems.ts`, `src/placingRows.ts`, `css/scroll-box.css`; v0.62.0, K173): `pnpm exec vitest run
-src/wholeItems.test.ts src/leastRows.test.ts --reporter=dot` and the spec `showcase/scroll-box.spec.ts` (about
-half a minute). A test that moves rows needs a box that scrolls at its window (`data-sk-scrolls="true"`; at 1280 x
-630 `#even` does not) and an offset that is not one row high, or it passes without the helper doing anything.
-Verified 2026-12-13.
+**Least rows and whole items in list boxes** (`src/leastRows.ts`, `src/wholeItems.ts`, `src/placingRows.ts`,
+`css/scroll-box.css`): `pnpm exec vitest run src/wholeItems.test.ts src/leastRows.test.ts --reporter=dot` and
+the spec `showcase/scroll-box.spec.ts` (about half a minute). A test that moves rows needs a box that scrolls at its
+window (`data-sk-scrolls="true"`; at 1280 x 630 `#even` does not) and an offset that is not one row high, or it
+passes without the code doing anything. Verified 2026-12-13.
 
 **A played match of each game against the kit branch** (K172, a release that can alter a screen): clones and
 pointing as for the sweeps below, then one `playMatch` script per game in the clone's `e2e/`, never pushed. Bingo
@@ -192,24 +192,6 @@ branch; side A is that package unpacked, the `dist/` files of the screen change 
 build badge says `-dirty`; a game's own check that compares the exact commit needs `SK_BUILD_COMMIT`.
 Verified 2026-12-14.
 
-**What a refit costs** (BACKLOG 158): in a game's scratch clone, a spec of one's own that wraps
-`CSSStyleDeclaration.prototype.setProperty` to set a `performance.mark` at each `--fit` write and at the
-`sk-fit-page` event, and reads a Chrome trace (`browser.startTracing`, `devtools.timeline` and
-`blink.user_timing`): `UpdateLayoutTree` (with its element count), `Layout` and `RunTask` between the marks.
-The task holds the game's own update too. Say N and the machine's CPU load with every number. Verified
-2026-12-14.
-
-**What a refit costs in a whole match** (v0.64.1): the same wrap, in a spec that plays Bingo's demo match with
-the host console and a player (1280 x 630 at 1.5), takes a rolling 12-second trace and keeps only the chunks
-that held a long task (`PerformanceObserver` for `longtask`, a `requestAnimationFrame` gap loop). A refit is the
-`--fit` writes less than 300 ms apart; the long task that holds the first write is split into what comes before
-the write (the game's mounting) and what follows (the fit). In the trace the task event is
-`ThreadControllerImpl::RunTask`; to see which call forces a layout, add `disabled-by-default-devtools.timeline.stack`.
-Take the CPU load as samples during the run and give it with every number: two runs under different load are
-compared by their counts of restyles and layouts (a refit of three writes: about 13 restyles and 12 layouts
-before v0.64.1, 7 and 6 after), not by their times. One run takes 9 minutes; a Postgres and a mail container on
-ports of their own are needed (`sk-scratch-pg-*`, `sk-scratch-mail-*`).
-
 **Checking that a change leaves every screen as it was**: the installed kit's `dist/testing/sweep.js` in a scratch
 clone of Mini Games and of Cases, patched to walk the owner's three windows only, to take a picture of every
 look and to write each fitted root's `data-sk-fit-scale` to a file; run it on the old and the new kit and compare
@@ -226,7 +208,8 @@ owner's own tests run (`e2e/testStack.ts`, `e2e/*.ts`). Verified 2026-12-15.
 in a fresh scratch clone installed with `--ignore-scripts` (Bingo `review-pictures --kit <unpacked package dir>`,
 Cases `review:pictures --scratch --kit <tgz>`, Mini Games' and the website's the same way), once on the last kit
 before the change and once on the build, at ports of your own: Cases' default 3801 is the owner's own server
-(`--port 5601`), and Mini Games' review tool rewrites `pnpm-lock.yaml` (`git checkout --` it before another ref).
+(`--port 5601`), and Mini Games' review tool rewrites the kit override and the lockfile: in the scratch clone, run
+`git checkout -- pnpm-workspace.yaml package.json pnpm-lock.yaml` before every run, or pnpm stops on a duplicate key.
 A first Cases run can time out at 60 s on the server's start: run it again. Run two chains at most at once. Then
 compare the two folders with the kit's `compareImages` and look at every differing picture whose difference is
 not run-to-run data (clock, codes, order). A mask or a fade is judged on a pixel picture (the showcase spec
@@ -551,27 +534,11 @@ CodeQL on the merge commit. The delivery proof (DELIVERY.md) runs before the mer
 Output: one line per branch; besides `master` only Renovate's open branches (and, during an unattended
 night, its sheet branch). Verified 2026-12-09.
 
-**Notes from the v0.67.0 final check** (2026-12-23; what had to be searched or retried):
+**Three commands that bite** (found at the v0.67.0 final check; the rest of that check's notes are in
+[archive/HOW-TO-CHECK-notes.md](archive/HOW-TO-CHECK-notes.md)):
 
 - `gh pr checks <n> --watch` returns early while checks are still queued: sleep, then poll `gh pr checks <n>`.
-- A scratch game consumes the kit from the packed tarball (`pnpm pack`), not from `dist/`: its CSS is read from the
-  tarball, so repack after every source or CSS change and reinstall in the scratch clone.
 - Never put backticks inside a double-quoted shell string (`node -e "..."`): the shell runs them as command
   substitution. Text with backticks goes in through the Edit or Write tool.
 - A multi-step script goes into the scratchpad with the Write tool and runs as `node <path>` alone; the command
   guard blocks chained state-changing commands and heredocs that hide a second command.
-- The fit-memory timing run (K216) is a one-off script over 300 refits, with and without the memory: 627 ms against
-  8932 ms. Rerun it only if `src/fitMemory.ts` changes.
-- (Before v0.67.1) A dark panel on a light page needed `--sk-scroll-ground` set to its own ground, or the sign's pale band covered its
-  last row; look for it in the pictures of every game's dark panels.
-
-**Notes from the v0.67.1 final check** (2026-12-23):
-
-- Mini Games' `review:pictures` rewrites `pnpm-workspace.yaml` with the kit override: run `git checkout -- pnpm-workspace.yaml`
-  in the scratch clone before every run, or pnpm stops on a duplicate key. Bingo's takes `--kit` as an unpacked folder
-  (its own `tar` call reads `C:` as a host): unpack the tarball first.
-- Two pictures of one game differ in data (codes, times, the order of a live call): compare the two kits with the kit's
-  own `compareImages` (`dist/testing/compareImages.js`), view the side-by-side, and read a changed clock as no change.
-- The sign has no ground since v0.67.1 (K220): a row under it shows as a faint ghost behind the words. Look for it in
-  the pictures of every list with a half row.
-- The Mini Games fit of seasonal-target-result no longer flips with the standings' tie order: three runs, 0.60 and 0.74.

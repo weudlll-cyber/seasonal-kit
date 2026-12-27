@@ -12,7 +12,7 @@
  */
 export function exactOrigins(list, what) {
     for (const entry of list) {
-        // Throws on text that is no address at all, which the message below also covers.
+        // Text that is no address gives '' and fails the comparison below: the same message.
         const origin = URL.canParse(entry) ? new URL(entry).origin : '';
         if (origin !== entry || !/^https?:\/\/[^*]+$/.test(entry)) {
             throw new RangeError(`${what} are exact origins: a scheme, a host and a port`);

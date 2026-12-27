@@ -7,7 +7,7 @@
 #                 here also refuses every install script, pnpm-workspace.yaml). Input `cache`
 #                 ('true' by default): the pnpm store cache; the scheduled and manual workflows
 #                 pass 'false', so nothing a run restores or saves can reach another one.
-# Used by:        .github/workflows/ci.yml (jobs verify, showcase), browsers.yml, knip.yml,
+# Used by:        .github/workflows/ci.yml (jobs verify, docs, showcase), browsers.yml, knip.yml,
 #                 mutation.yml, play.yml and sweep.yml (with `cache: 'false'`)
 name: Setup
 description: Install pnpm and Node, restore the pnpm store cache and install dependencies.

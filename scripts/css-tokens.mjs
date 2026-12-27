@@ -2,8 +2,8 @@
  * @file   scripts/css-tokens.mjs
  * @brief  Reads the custom properties of a tokens stylesheet, per theme.
  *
- * Responsibility: one parser for the kit's own css/tokens.css (tests/tokens.test.ts,
- *                 scripts/contrast.mjs) and the website's tokens.css (scripts/season-check.mjs):
+ * Responsibility: one parser for the kit's own css/tokens.css (for tests and scripts)
+ *                 and the website's tokens.css (scripts/season-check.mjs):
  *                 the declarations of `:root { … }` (light) and `:root[data-theme='dark'] { … }`
  *                 (dark), comments removed, values with their whitespace collapsed. Plain
  *                 JavaScript, so CI runs the season check with Node alone, without an install.

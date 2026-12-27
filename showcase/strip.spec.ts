@@ -3,7 +3,7 @@
  * @brief  The docked chat strip of a low desktop window: 100 px, a field and two messages whole
  *         (K126).
  *
- * Responsibility: on `?screen=strip` at 1024x600 and 1278x629, with a 16 and a 32 px root font:
+ * Responsibility: on `?screen=strip` at 1024x600 and 1278x629, with a 16 px root font:
  *                 the strip is 100 px and in the window; the field is whole inside the chat's
  *                 card and a target at least 44 px high; at least two messages show whole; the
  *                 game's main area is 50 px higher than with the former 150 px strip; the page
@@ -20,8 +20,7 @@ const SIZES = [
   [1024, 600],
   [1278, 629],
 ] as const;
-// A 32 px root font is the phone layout in these windows since v0.59.0 (K167): no strip there.
-const FONTS = [16] as const;
+// At a 32 px root font these windows hold the phone layout since v0.59.0 (K167): no strip there, so only 16 px is tried.
 
 // The strip, the field, the messages shown whole and the game's area above, in CSS px.
 const measure = (page: Page) =>
@@ -80,28 +79,24 @@ for (const [set, strip] of [
 }
 
 for (const [width, height] of SIZES) {
-  for (const font of FONTS) {
-    test(`the 100 px strip at ${String(width)} x ${String(height)}, font ${String(font)}`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height });
-      await page.goto('/?theme=light&screen=strip');
-      await page.addStyleTag({ content: `html { font-size: ${String(font)}px; }` });
-      await settled(page);
-      const seen = await measure(page);
-      expect(seen).toMatchObject({
-        strip: 100,
-        inWindow: true,
-        fieldWhole: true,
-        listInCard: true,
-        scrolls: false,
-      });
-      expect(seen.fieldHeight).toBeGreaterThanOrEqual(44);
-      expect(seen.whole).toBeGreaterThanOrEqual(2);
-      // Against the former strip, set by hand on the same page.
-      await page.addStyleTag({ content: '.sk-docked { --sk-dock-height: 150px !important; }' });
-      await settled(page);
-      expect(seen.main - (await measure(page)).main).toBeCloseTo(50, 0);
+  test(`the 100 px strip at ${String(width)} x ${String(height)}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/?theme=light&screen=strip');
+    await page.addStyleTag({ content: 'html { font-size: 16px; }' });
+    await settled(page);
+    const seen = await measure(page);
+    expect(seen).toMatchObject({
+      strip: 100,
+      inWindow: true,
+      fieldWhole: true,
+      listInCard: true,
+      scrolls: false,
     });
-  }
+    expect(seen.fieldHeight).toBeGreaterThanOrEqual(44);
+    expect(seen.whole).toBeGreaterThanOrEqual(2);
+    // Against the former strip, set by hand on the same page.
+    await page.addStyleTag({ content: '.sk-docked { --sk-dock-height: 150px !important; }' });
+    await settled(page);
+    expect(seen.main - (await measure(page)).main).toBeCloseTo(50, 0);
+  });
 }

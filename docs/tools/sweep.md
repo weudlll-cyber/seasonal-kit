@@ -1,7 +1,7 @@
 # The sweep in parts
 
 The manual of the layout sweep's parts (K145), moved out of the HANDBOOK on 2026-12-22 (K208). What the sweep
-checks is in the sweep's own source (`src/testing/`) and `templates/sweep.yml`.
+checks is in the sweep's own source (`src/testing/`) and `docs/templates/sweep.yml`.
 
 ## The sweep in parts (since v0.54.0, K145)
 

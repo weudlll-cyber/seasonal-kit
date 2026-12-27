@@ -1,8 +1,9 @@
 # Decisions archive: K1 to K189
 
 The settled decisions of the kit, as dated facts, moved out of [DECISIONS.md](../DECISIONS.md) on 2026-12-22
-(K215). Their rules are stable and no longer under discussion; they bind as before. A change to one is a new
-dated entry in DECISIONS.md.
+(K215). Their rules are stable and no longer under discussion; they bind as before, unless a later entry says
+that it replaces one: that decision then carries "Superseded by K…" (only an explicit replacement is marked).
+A change to one is a new dated entry in DECISIONS.md.
 
 ## 2026-11-20
 
@@ -192,7 +193,7 @@ sandbox`, so that "Open the call page" opens `/calls/<id>` as an ordinary page o
   success is not counted. The rules and the keys (an account, an address range) stay in each
   game. Bingo moves its login limits onto it at its next kit adoption, and Cases replaces its own
   copy of the class with the kit's.
-- **K47 — There is no merged single-card `ResultFrame` option** (decided 2026-11-24, v0.15.0;
+- **K47 — There is no merged single-card `ResultFrame` option** _(Superseded by K93, 2026-11-26: the dense variant is the merged single card.)_ (decided 2026-11-24, v0.15.0;
   [concepts/result-frame.md](../concepts/result-frame.md) point 4). Bingo shows its result like the
   other games, the first part and "more" as the kit lays them out, and at its next kit adoption
   drops its own `results.css` overrides of the kit's result classes.
@@ -239,12 +240,12 @@ sandbox`, so that "Open the call page" opens `/calls/<id>` as an ordinary page o
   step, only for an address that passes the check; any other address is dropped. Empty or
   missing: the header is as before.
 - **K57 — The kit is held to the strictest standard of every Seasonal project** (decided
-  2026-11-24). A deep audit ran in the night of 2026-11-24/25 (AUDIT-2026-11-25.md,
-  NIGHT-2026-11-25.md): what changes nothing a game sees is fixed with a test that
+  2026-11-24). A deep audit ran in the night of 2026-11-24/25 (AUDIT-2026-11-25.md and
+  NIGHT-2026-11-25.md, both removed in v0.67.0, commit 5345ac3; CHANGELOG [0.19.1] holds the result): what changes nothing a game sees is fixed with a test that
   fails first; what would change behaviour, a public name or a default is recorded with a proposal
   for the owner (BACKLOG 26), never changed. The result is released as v0.19.1.
 - **K58 — The owner's answers on four proposals of the 2026-11-25 audit are built** (decided 2026-11-25,
-  v0.20.0; A-01, A-02, A-17, A-29 of AUDIT-2026-11-25.md). The copyright holder of
+  v0.20.0; A-01, A-02, A-17, A-29 of the audit of that day, see K57). The copyright holder of
   the font files, read from their own name table, is recorded in `fonts/README.md` (Fontastica, 2021).
   A `BarAction` may carry `controls`, written as the button's `aria-controls`. The call frame has
   `referrerPolicy="strict-origin"`, as the chat frame has. `package.json` has
@@ -570,20 +571,45 @@ extra })` gives 200 `{ status: 'ready' }` or 503 `{ status: 'unavailable', reaso
 - **K123 — A covered row is not a visible one** (decided 2026-11-27, Bingo Royale's report). An
   item counts towards a floor (K116) only where nothing is painted over it, a scrolling box's
   sticky sign included.
-- **K135 — The call view is kept, and the kit owns one "More below" sign** (decided 2026-11-27
-  for the call view, 2026-12-01 for the sign; both for every game, in v0.47.0). The listener
-  losing the sound on a theme or phone-breakpoint change is fixed before any game shows the shared
-  call: one frame, a theme sent as a message, the slot moved by style. The kit owns one shared
-  "More below" sign for scrolling boxes, which the probe and the floors know; Bingo's
-  (`apps/web/src/scrollHint.css`, `ScrollBox`, `useScrollHint`; its owner decision of 2026-11-24: it
-  covers no text or mark and takes no room) is the reference.
-- **K134 — The local preview signs in several test members** (decided 2026-12-01, the owner's
-  task of v0.46.0, from Cases and Mini Games, whose games need a host and a player, or two
-  players). `sk-preview` signs in a list of members, default a host and a player; a switch in the
-  preview's own frame, outside the game's, changes the member the game sees without a restart; each
-  browser window keeps its own member. A game that has not started shows a wait page instead of a
-  bare 502; the stand-in serves an empty, valid account-changes feed. In
-  [OPERATIONS.md](../OPERATIONS.md#the-local-website-mode-preview-since-v0400-k124).
+- **K124 — A local website-mode preview** (decided 2026-11-27). The kit builds one command,
+  `sk-preview`, that puts its stand-in website before a game's dev server with one test member, so
+  the owner can look at website-mode parts before a merge.
+- **K125 — Four rules on where a check looks and writes** (decided 2026-11-27). Server-only
+  changes go with the game's way to the server and are rehearsed there; tests never write the
+  owner's development database; journeys use fixed seeds and handle every outcome; website-mode
+  parts are looked at in the local preview before a merge. In
+  [HANDBOOK.md](../HANDBOOK.md#where-a-check-may-look-and-write-k125).
+- **K126 — The docked chat strip of a low window is 100 px** (decided 2026-11-28, for every game,
+  no game-specific exceptions). Under 760 px window height the strip may go down to 100 px (150 px
+  before). It stays visible, never folded; the field keeps its target size, and the field and the
+  last two or three messages show whole at both fonts. The shared-call slot has the same height.
+  A change to css/dock.css, css/call.css and `CALL_SLOT`.
+- **K127 — Screens meant to fit do not scroll at any desktop size** (decided 2026-11-28, for every
+  game, no game-specific exceptions). In
+  [HANDBOOK.md](../HANDBOOK.md#a-screen-meant-to-fit-k127).
+- **K128 — The sweep's sizes are windows, and 1024x600 is the tightest desktop corner** (decided
+  2026-11-28, for every game, no game-specific exceptions). `SWEEP_SIZES` is 1920x950, 1280x720,
+  1024x600, 390x844 and 320x568. The default walk looks at the layout in light and, for contrast,
+  in dark once at 1280x720 and 390x844 with the 16 px font; the walk through every theme stays an
+  option.
+- **K129 — One edge per layout switch, on the tighter side** (decided 2026-11-30, for every game;
+  amends K128). A game's `edges` have one size just below each width or height where its layout
+  switches, not the two either side: above the switch the layout has the room it asks for. Mini
+  Games measured the cost: 9 switches, 17 extra sizes before, 9 after.
+- **K130 — The one sweep runs in a workflow of its own** (decided 2026-11-30; Mini Games' decision
+  of that day, now for every game). Started by hand on a branch at the end of a big move and
+  nightly on `master`, never in a push's or a pull request's run. Every game copies
+  [templates/sweep.yml](../templates/sweep.yml). The kit's own browser specs stay on every pull request
+  (K113).
+- **K131 — A compact header brand on very narrow windows** (decided 2026-12-01, for every game).
+  On very narrow windows (below 360 px) the header brand shows the emblem and the game's name in at
+  most two lines, the name one size step smaller; never under the text floor, never cut.
+- **K132 — A local audit before the first push** (decided 2026-12-01, for every game and the
+  website; Seasonal Mini Games decided it for itself the same day). Before a task's first push, and
+  after every red security job, the package manager's audit for high and critical advisories runs
+  over all dependencies, development ones included, and what it reports is fixed in the same push.
+  It is not a hook; gitleaks, the licence check and the image scan stay on GitHub. In
+  [HANDBOOK.md](../HANDBOOK.md#how-we-check).
 - **K133 — Backups on the owner's PC follow one standard** (decided 2026-12-01, for every game and
   the website). One folder `C:\Users\<owner>\SeasonalBackups\` with one subfolder per product
   (`website\`, `bingo\`, later `mini-games\`, `cases\`, `party\`; a staging environment
@@ -601,45 +627,20 @@ extra })` gives 200 `{ status: 'ready' }` or 503 `{ status: 'unavailable', reaso
   guides still carry the full copyable commands, so the same setup can be repeated on a new PC. In
   [OPERATIONS.md](../OPERATIONS.md#backups-on-the-owners-pc-since-v0450-k133). The kit ships the
   script (`ops/pull-backups.ps1`, v0.45.0).
-- **K132 — A local audit before the first push** (decided 2026-12-01, for every game and the
-  website; Seasonal Mini Games decided it for itself the same day). Before a task's first push, and
-  after every red security job, the package manager's audit for high and critical advisories runs
-  over all dependencies, development ones included, and what it reports is fixed in the same push.
-  It is not a hook; gitleaks, the licence check and the image scan stay on GitHub. In
-  [HANDBOOK.md](../HANDBOOK.md#how-we-check).
-- **K131 — A compact header brand on very narrow windows** (decided 2026-12-01, for every game).
-  On very narrow windows (below 360 px) the header brand shows the emblem and the game's name in at
-  most two lines, the name one size step smaller; never under the text floor, never cut.
-- **K129 — One edge per layout switch, on the tighter side** (decided 2026-11-30, for every game;
-  amends K128). A game's `edges` have one size just below each width or height where its layout
-  switches, not the two either side: above the switch the layout has the room it asks for. Mini
-  Games measured the cost: 9 switches, 17 extra sizes before, 9 after.
-- **K130 — The one sweep runs in a workflow of its own** (decided 2026-11-30; Mini Games' decision
-  of that day, now for every game). Started by hand on a branch at the end of a big move and
-  nightly on `master`, never in a push's or a pull request's run. Every game copies
-  [templates/sweep.yml](../templates/sweep.yml). The kit's own browser specs stay on every pull request
-  (K113).
-- **K128 — The sweep's sizes are windows, and 1024x600 is the tightest desktop corner** (decided
-  2026-11-28, for every game, no game-specific exceptions). `SWEEP_SIZES` is 1920x950, 1280x720,
-  1024x600, 390x844 and 320x568. The default walk looks at the layout in light and, for contrast,
-  in dark once at 1280x720 and 390x844 with the 16 px font; the walk through every theme stays an
-  option.
-- **K127 — Screens meant to fit do not scroll at any desktop size** (decided 2026-11-28, for every
-  game, no game-specific exceptions). In
-  [HANDBOOK.md](../HANDBOOK.md#a-screen-meant-to-fit-k127).
-- **K126 — The docked chat strip of a low window is 100 px** (decided 2026-11-28, for every game,
-  no game-specific exceptions). Under 760 px window height the strip may go down to 100 px (150 px
-  before). It stays visible, never folded; the field keeps its target size, and the field and the
-  last two or three messages show whole at both fonts. The shared-call slot has the same height.
-  A change to css/dock.css, css/call.css and `CALL_SLOT`.
-- **K125 — Four rules on where a check looks and writes** (decided 2026-11-27). Server-only
-  changes go with the game's way to the server and are rehearsed there; tests never write the
-  owner's development database; journeys use fixed seeds and handle every outcome; website-mode
-  parts are looked at in the local preview before a merge. In
-  [HANDBOOK.md](../HANDBOOK.md#where-a-check-may-look-and-write-k125).
-- **K124 — A local website-mode preview** (decided 2026-11-27). The kit builds one command,
-  `sk-preview`, that puts its stand-in website before a game's dev server with one test member, so
-  the owner can look at website-mode parts before a merge.
+- **K134 — The local preview signs in several test members** (decided 2026-12-01, the owner's
+  task of v0.46.0, from Cases and Mini Games, whose games need a host and a player, or two
+  players). `sk-preview` signs in a list of members, default a host and a player; a switch in the
+  preview's own frame, outside the game's, changes the member the game sees without a restart; each
+  browser window keeps its own member. A game that has not started shows a wait page instead of a
+  bare 502; the stand-in serves an empty, valid account-changes feed. In
+  [OPERATIONS.md](../OPERATIONS.md#the-local-website-mode-preview-since-v0400-k124).
+- **K135 — The call view is kept, and the kit owns one "More below" sign** (decided 2026-11-27
+  for the call view, 2026-12-01 for the sign; both for every game, in v0.47.0). The listener
+  losing the sound on a theme or phone-breakpoint change is fixed before any game shows the shared
+  call: one frame, a theme sent as a message, the slot moved by style. The kit owns one shared
+  "More below" sign for scrolling boxes, which the probe and the floors know; Bingo's
+  (`apps/web/src/scrollHint.css`, `ScrollBox`, `useScrollHint`; its owner decision of 2026-11-24: it
+  covers no text or mark and takes no room) is the reference.
 
 - **K136 — A fitted screen's text uses the kit's scaled text tokens** (decided 2026-12-02, for every game, in v0.49.0; Seasonal Cases SC-N17). On a fitted screen text is set in `--sk-fit-font-size-small`, `-body`, `-lead` or `-title` (css/fit.css): the four text tokens times the screen's scale `--fit`, never under the text floor (the title: the display floor). The probe's `textSizes` rule accepts them inside a fitted root for every game, so no game keeps a list of its scaled text sizes. `intendedTextSizes` stays only for text whose size follows its component by an owner decision (Bingo's ball number, K18).
 
@@ -653,7 +654,7 @@ extra })` gives 200 `{ status: 'ready' }` or 503 `{ status: 'unavailable', reaso
 
 - **K141 — A scrollbar inside a kit scroll box shows only when it is needed** (decided 2026-12-05, for every game, in v0.53.0; a wish of Seasonal Bingo Royale). A scrollbar inside a kit scroll box is hidden until the pointer is over the box, the box has keyboard focus (`:focus-within`) or it is being scrolled; then it shows, thin. The kit scroll boxes are `.sk-scroll-box` (`ScrollBox`) and the result's reveal and placings boxes (`.sk-result-reveal`, `.sk-result-places`, CSS boxes of `ResultFrame`, not ScrollBoxes). On a touch device (no hover, a coarse pointer) nothing changes. "More below" (K135) stays the sign that a box goes on, and keyboard scrolling of a focused box is unchanged. The thumb is the muted text colour on the second surface, 3:1 or more in both themes (checked); nothing moves, so reduced motion needs no rule. css/scrollbars.css, [HANDBOOK.md](../HANDBOOK.md#a-screen-meant-to-fit-k127).
 
-- **K142 — A game may set the height of the docked chat strip in a short desktop window** (decided 2026-12-06, for every game, in v0.54.0; Seasonal Bingo Royale wants 150). In a desktop window under 760 px high the strip is 100 px (K126); a game may set its own height with the token `--sk-dock-low-height`, in px, from 100 to 190. A value outside is kept inside, unset is 100, today. The call slot is as high as the strip; the sweep and the result floor (K138) use the real height, so the first three places stay whole at any allowed height. [HANDBOOK.md](../HANDBOOK.md#the-kit-parts-every-game-uses), css/dock.css, src/dockStrip.ts.
+- **K142 — A game may set the height of the docked chat strip in a short desktop window** _(Superseded by K159, v0.58.0: the token is deprecated there, and gone since v0.67.0.)_ (decided 2026-12-06, for every game, in v0.54.0; Seasonal Bingo Royale wants 150). In a desktop window under 760 px high the strip is 100 px (K126); a game may set its own height with the token `--sk-dock-low-height`, in px, from 100 to 190. A value outside is kept inside, unset is 100, today. The call slot is as high as the strip; the sweep and the result floor (K138) use the real height, so the first three places stay whole at any allowed height. [HANDBOOK.md](../HANDBOOK.md#the-kit-parts-every-game-uses), css/dock.css, src/dockStrip.ts.
 
 - **K143 — "More below" is a soft fade, not a band** (decided 2026-12-06, for every game, in v0.54.0; Seasonal Bingo Royale: the band cut list rows). The sign K135 gives a scrolling box is a fade at the bottom edge with the words "↓ More below" in it: clear at the top, the page's colour from 45 % down, no band and no border. A box on a surface or a card sets `--sk-scroll-fade` to that colour. The words are 4.5:1 or more on the page, the surface and the card in both themes (checked). Trigger, screen-reader note and probe handling are as in K135. css/scroll-box.css, [HANDBOOK.md](../HANDBOOK.md#the-kit-parts-every-game-uses).
 
@@ -679,7 +680,7 @@ extra })` gives 200 `{ status: 'ready' }` or 503 `{ status: 'unavailable', reaso
 
 - **K154 — One source for the identity headers the route copies and clears** (decided 2026-12-08 after Bingo, Seasonal Cases SC-N41 and Mini Games found that a browser could send `X-Acting-User-Can-Test` past the route; a security fix, in v0.57.1). The website route's header list (`SK_WEBSITE_HEADERS`, `ops/lib/website-route.sh`) is exactly the header names `identityFrom` reads (`IDENTITY_HEADERS`, `src/server/identity.ts`), compared without case by `tests/route-headers.test.ts`: a header added to one and not the other fails the tests. Every one is copied from the website's authorize answer on the sign-in route and cleared from the browser's request on every path. A game's own `SK_ROUTE_IDENTITY_HEADERS` may add headers but never leave one of those out: the route refuses it, naming the missing ones, and writes no file. The route test forges all of them from a list of its own (not the route's), so a header the route leaves out turns it red. [ops/lib/website-route.sh](../../ops/lib/website-route.sh), [ADOPTION.md](../ADOPTION.md#the-identity-headers-in-the-route-every-game-since-v0571).
 
-- **K155 — No game-own rule for a window size or text size** (owner decision of 2026-12-08, for every game; docs only). A game scales with the window and the root font through the kit's fit, tokens and frames; it writes no media query, container query, window measure, breakpoint or fixed px of its own for a width, height or text size. What holds are the kit's shared switch points, the same for every game: the phone layout under 900 px wide or in portrait (`css/shell.css:88`, `css/bar.css:125` and `:228`, `src/react/dockSight.ts:47`) and its steps at 640 px (`css/shell.css:69`, `css/header.css:58` and `:233`), 600 px (`css/ball.css:33`), 400 px (`css/bar.css:155`) and 360 px (`css/header.css:93`); the low strip under 760 px high (`css/dock.css:88`, `css/call.css:31` and `:46`) and the phone's open chat under 640 px high (`css/dock.css:237`); "Signed in as" from 1600 px (`css/header-account.css:77`); the result's two columns from 900 px (`css/frames.css:169`) and the frames' own container steps in rem (`css/frames.css:129`, `:230`, `:245`, `:276`). A game has two choices: `foldBelow` (K40) and `--sk-dock-low-height`, any value from 100 to 190 px (K142). A new shared switch point is an owner decision made in the kit, never a rule in a game. The sweep's `edges` (K129) therefore name only the kit's switch points. [HANDBOOK.md](../HANDBOOK.md#a-screen-meant-to-fit-k127).
+- **K155 — No game-own rule for a window size or text size** _(Its list of switch points by file and line is superseded by K167, v0.59.0: the same points in root-font steps, decided in `src/viewMarks.ts`; the rule itself stands.)_ (owner decision of 2026-12-08, for every game; docs only). A game scales with the window and the root font through the kit's fit, tokens and frames; it writes no media query, container query, window measure, breakpoint or fixed px of its own for a width, height or text size. What holds are the kit's shared switch points, the same for every game: the phone layout under 900 px wide or in portrait (`css/shell.css:88`, `css/bar.css:125` and `:228`, `src/react/dockSight.ts:47`) and its steps at 640 px (`css/shell.css:69`, `css/header.css:58` and `:233`), 600 px (`css/ball.css:33`), 400 px (`css/bar.css:155`) and 360 px (`css/header.css:93`); the low strip under 760 px high (`css/dock.css:88`, `css/call.css:31` and `:46`) and the phone's open chat under 640 px high (`css/dock.css:237`); "Signed in as" from 1600 px (`css/header-account.css:77`); the result's two columns from 900 px (`css/frames.css:169`) and the frames' own container steps in rem (`css/frames.css:129`, `:230`, `:245`, `:276`). A game has two choices: `foldBelow` (K40) and `--sk-dock-low-height`, any value from 100 to 190 px (K142). A new shared switch point is an owner decision made in the kit, never a rule in a game. The sweep's `edges` (K129) therefore name only the kit's switch points. [HANDBOOK.md](../HANDBOOK.md#a-screen-meant-to-fit-k127).
 
 - **K156 — Every repository keeps `docs/HOW-TO-CHECK.md`** (owner decision of 2026-12-09, for every Seasonal game and the kit; docs only). A run spent much of its time working out again how to run its checks (preview, sign-in as host or player, test rounds, one spec, the sweep, `sk-compare`, screenshots, waiting for CI) and met doc references to files that did not exist. The sheet holds the exact, copyable command for every check and helper the repository uses, one per line, no chaining, each with when to use it, what it touches (database, port), its rough duration, where its output goes and how to read a failure. A session reads it before the first check of every task; whenever a check had to be searched, guessed or retried, the way that worked is written into it in the same commit; a run that searches for something the sheet already answers shows a defect of the sheet, and the sheet is fixed. Every doc reference in `CLAUDE.md` points to a file that exists, and `CLAUDE.md` links the sheet. The games build their sheets from the owner's note of 2026-12-09; the kit keeps its own. [HANDBOOK.md](../HANDBOOK.md#the-check-sheet-k156), [HOW-TO-CHECK.md](../HOW-TO-CHECK.md), [ADOPTION.md](../ADOPTION.md#the-check-sheet-every-game-k156).
 
@@ -709,7 +710,7 @@ extra })` gives 200 `{ status: 'ready' }` or 503 `{ status: 'unavailable', reaso
 
 - **K169 — Five working principles, for every repository and every topic** (owner decision of 2026-12-10, docs only). Reason: on 2026-12-08/09 each game solved the same need (fitting every window) on its own, every own solution broke at another size, and fixes were piled on symptoms; it cost days. The lesson is general: (1) one solution for everyone, in the kit (or the website for its own things), a missing piece is reported as a "Kit finding", not built; (2) the goal in numbers first, set by the owner, then built, everyone measuring against it; (3) compute and look (amended 2026-12-12, K171; before: "compute, do not look"): numbers say whether a rule holds, the kit proves a solution once with seeded samples and the hard cases and a project checks that it uses it, and a person looking at the full-size picture says whether it makes sense; (4) cause before fix: a finding is traced to its cause, the same symptom is not patched in several places; (5) done means frozen: when the target is met and the owner has seen it, new wishes are collected and only a defect the owner sees is fixed. First application: K155, K156 and K168. [HANDBOOK.md](../HANDBOOK.md#working-principles-k169), [CLAUDE.md](../../CLAUDE.md), [ADOPTION.md](../ADOPTION.md).
 
-- **K170 — "More below" is a border, its words are out of flow; the watcher keeps to what this release owns** (owner decision of 2026-12-11, v0.60.4; BACKLOG 153, a defect fixed now). Reason: v0.60.3 drew the sign as a sticky line inside the scroll box, so rows could pass under it, the box's height depended on whether the sign showed, and a line hold kept the sign after a window resize (Bingo's held match, 1024 x 600 to 1280 x 630 to 1279 x 663). Decided: (1) while a box scrolls, the strip is the box's own bottom border, `--sk-scroll-fade-height` high (the sign's line height); the kit sets `box-sizing: border-box` on `.sk-scroll-box`, so the outer height is the same with the strip and without it; "scrolls" is judged with the strip released; (2) the words "More below" are the box's `::after`, `position: fixed`, anchored to the box (`anchor()`, `position-visibility: anchors-visible`), out of flow, over the border; they need anchor positioning (Chrome 125, Firefox 147, Safari 26), without it the strip stays and the words are not drawn; (3) they show only while the box's bottom edge is visible: `watchMore` marks `data-sk-edge` (`cut` or `seen`) from one IntersectionObserver, no new size or threshold; (4) the old line hold and `--sk-scroll-fade` are gone; (5) a change seen in a ResizeObserver callback is written a frame later, and the fit starts the watcher in a frame, outside its own observer delivery. Gate (the probe, `src/testing/probeSign.ts`, run on all three games on the final kit): G1 `signOverlaps` 0, G2 `signJumps` 0, G6 `signWords` 0 (the words' box lies in the box's own strip and in its visible part), G3 narrowed to what this release owns: notices with the watcher on minus notices with it off at most 0 per game and size, and G4 Bingo's resize sequence ends like a fresh load where the kit's marks match the page's layout. Not this release's: notices that remain with the watcher off come from the games' own observers (findings per game in [DELIVERY.md](../DELIVERY.md)) and from the kit's fit observer (BACKLOG 154, no change to the fit in this release); Bingo's own-row pin (`Standings.tsx`) is Bingo's. [HANDBOOK.md](../HANDBOOK.md), src/scrollMore.ts, css/scroll-box.css, src/testing/probeSign.ts. Addendum (owner decision of 2026-12-12, v0.60.5, `docs/notes/strip-room.md`): the strip is as high as the words need, `calc(var(--sk-font-size-small) + var(--sk-space-1))`, 1.375rem (22 px at a 16 px root), instead of `--sk-space-3 * 1.5` (2.25rem): a size change inside this fix, the freeze otherwise stays. Options C, D, E and a pinned-row slot are not now (BACKLOG 156, 157); the fit's first pass starting at the ceiling is BACKLOG 155. Gate: the probe 0/0/0 on Mini Games and Bingo at four sizes. Addendum (order of 2026-12-12, v0.60.6): `--sk-scroll-fade-height` is defined once, on `:root` (the same formula and strip), so a game reads it anywhere and never copies the formula.
+- **K170 — "More below" is a border, its words are out of flow; the watcher keeps to what this release owns** _(Superseded by K218, v0.67.0: the border strip is gone, the sign is an overlay.)_ (owner decision of 2026-12-11, v0.60.4; BACKLOG 153, a defect fixed now). Reason: v0.60.3 drew the sign as a sticky line inside the scroll box, so rows could pass under it, the box's height depended on whether the sign showed, and a line hold kept the sign after a window resize (Bingo's held match, 1024 x 600 to 1280 x 630 to 1279 x 663). Decided: (1) while a box scrolls, the strip is the box's own bottom border, `--sk-scroll-fade-height` high (the sign's line height); the kit sets `box-sizing: border-box` on `.sk-scroll-box`, so the outer height is the same with the strip and without it; "scrolls" is judged with the strip released; (2) the words "More below" are the box's `::after`, `position: fixed`, anchored to the box (`anchor()`, `position-visibility: anchors-visible`), out of flow, over the border; they need anchor positioning (Chrome 125, Firefox 147, Safari 26), without it the strip stays and the words are not drawn; (3) they show only while the box's bottom edge is visible: `watchMore` marks `data-sk-edge` (`cut` or `seen`) from one IntersectionObserver, no new size or threshold; (4) the old line hold and `--sk-scroll-fade` are gone; (5) a change seen in a ResizeObserver callback is written a frame later, and the fit starts the watcher in a frame, outside its own observer delivery. Gate (the probe, `src/testing/probeSign.ts`, run on all three games on the final kit): G1 `signOverlaps` 0, G2 `signJumps` 0, G6 `signWords` 0 (the words' box lies in the box's own strip and in its visible part), G3 narrowed to what this release owns: notices with the watcher on minus notices with it off at most 0 per game and size, and G4 Bingo's resize sequence ends like a fresh load where the kit's marks match the page's layout. Not this release's: notices that remain with the watcher off come from the games' own observers (findings per game in [DELIVERY.md](../DELIVERY.md)) and from the kit's fit observer (BACKLOG 154, no change to the fit in this release); Bingo's own-row pin (`Standings.tsx`) is Bingo's. [HANDBOOK.md](../HANDBOOK.md), src/scrollMore.ts, css/scroll-box.css, src/testing/probeSign.ts. Addendum (owner decision of 2026-12-12, v0.60.5, `docs/notes/strip-room.md`): the strip is as high as the words need, `calc(var(--sk-font-size-small) + var(--sk-space-1))`, 1.375rem (22 px at a 16 px root), instead of `--sk-space-3 * 1.5` (2.25rem): a size change inside this fix, the freeze otherwise stays. Options C, D, E and a pinned-row slot are not now (BACKLOG 156, 157); the fit's first pass starting at the ceiling is BACKLOG 155. Gate: the probe 0/0/0 on Mini Games and Bingo at four sizes. Addendum (order of 2026-12-12, v0.60.6): `--sk-scroll-fade-height` is defined once, on `:root` (the same formula and strip), so a game reads it anywhere and never copies the formula.
 
 - **K171 — A change is proven by a played match that is watched and looked at** (owner decisions of 2026-12-12, for the kit and every game, relayed by the Mini Games, Cases and Bingo planners; docs, in v0.61.0). Reason: the probe, the sweeps and the owner-view checks were green for days while the owner found faults within minutes of real play. Mini Games: a live feed's last line cut without "More below", a pinned row over another row, a name past the room's edge (the checks open each screen at the start of a phase; these faults appear later in play). Cases: at 1280 x 630 at 150 % with 24 owned cases the stage canvas shrank to a thin bar while every check passed. Bingo: the drum stalled and the ball never visibly rolled out, the last number reached "Last numbers" late, season marks were unreadable dots, scrollbars and cut lines at 1280 x 630 at 150 % that the pictures missed; the owner-view helpers ran with reduced motion on. A fixed moment is a sample and can miss a fault that appears later. Decided: (1) K169's principle 3 is "compute and look": numbers say whether a rule holds, a person looking at the full-size picture says whether it makes sense, and a green measurement never replaces it; (2) every rule that lets a part shrink or grow states where it stops: big enough to read as itself, or not shown; (3) the proof of a change that can alter a screen is one played demo match, with animations on, from lobby to final result, in every role, at 1280 x 630 and 1279 x 663 at 150 % and 390 x 844, with the hard cases forced; the probe follows the whole match, and the pictures are looked at by the author and then the planner before the owner tests; (4) only the last run's pictures are kept, and the full sweep runs only at night; this replaces the rule of 2026-12-10 that the 150 % windows run only nightly; (5) a kit release that can alter a screen is proven that way in each game that uses the changed part before it is tagged, and the delivery proof is recorded in the release's own pull request. [HANDBOOK.md](../HANDBOOK.md#a-played-match-k171-amended-k212), [RELEASING.md](../RELEASING.md), [CLAUDE.md](../../CLAUDE.md).
 

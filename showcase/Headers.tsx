@@ -3,11 +3,11 @@
  * @brief  The showcase's app headers: signed out standalone, signed in in website mode, and
  *         signed in with the development tools.
  *
- * Responsibility: four `AppHeader`s with sample words, as Seasonal Bingo Royale passes them
- *                 (its emblem stays in the game: this page draws a placeholder). The third passes
- *                 the dev tools slot with the kit's `DevSignIn` and a Quick Test link; the fourth
- *                 is a website admin's long bar in website mode (Bingo R1); a member's header with
- *                 three step badges comes last (v0.19.0). Each folds into its
+ * Responsibility: the app header in every state a game passes it, with sample words as Seasonal Bingo
+ *                 Royale passes them (its emblem stays in the game: this page draws a placeholder):
+ *                 signed out, signed in in website mode, with the dev tools slot (the kit's
+ *                 `DevSignIn` and a Quick Test link), a website admin's long bar (Bingo R1), Cases'
+ *                 bars and a member's header with step badges (v0.19.0). Each folds into its
  *                 menu whenever its items do not fit one row; the Playwright run opens the first
  *                 one on phones (./showcase.spec.ts) and measures the rows (./layout.spec.ts).
  *                 Never shipped.

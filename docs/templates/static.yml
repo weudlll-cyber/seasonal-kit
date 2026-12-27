@@ -13,7 +13,7 @@
 # A game changes: the cron minute (its own), `src` in the jscpd and dependency-cruiser lines to
 #                 where its code is (`apps/server/src apps/web/src`), and the two rules of
 #                 .dependency-cruiser.cjs that name its folders; nothing else.
-# Source:         seasonal-kit docs/templates/static.yml (v0.58.0)
+# Source:         seasonal-kit docs/templates/static.yml (v0.67.2)
 name: static analysis
 
 on:

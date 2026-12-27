@@ -21,7 +21,7 @@
  *                 Since v0.53.0 the base clone is installed from its lockfile (`--install` replaces
  *                 that) and a `--run` script the base lacks runs there as the adoption's script body
  *                 (./compareScript); the capture files carry the Playwright config (./compareBase).
- * Depends on:     ./compareFolder, ./compareRun, ./compareBase, ./compareScript; node:child_process, node:fs, node:util
+ * Depends on:     ./compareFolder, ./compareRun, ./compareBase, ./compareScript, ./gameConfig; node:child_process, node:fs, node:util
  * Source:         new in the kit (K140); the folder pattern is the backup standard's (K133).
  */
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';

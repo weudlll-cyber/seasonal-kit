@@ -304,4 +304,20 @@ describe('the registration in .claude/settings.json', () => {
   it('keeps the permission rules that were there', () => {
     expect(settings.permissions?.deny).toContain('Bash(git worktree *)');
   });
+
+  it('denies deleting a release on GitHub and nothing else about releases (K273)', () => {
+    const rules = settings as { permissions: { allow: string[]; deny: string[] } };
+    expect(rules.permissions.deny.filter((r) => r.includes('gh release'))).toEqual([
+      'Bash(gh release delete*)',
+    ]);
+    expect(rules.permissions.allow).toContain('Bash(gh release *)');
+  });
+
+  it('lists no allow entry twice, and none that a wider one of the same command covers', () => {
+    const { allow } = (settings as { permissions: { allow: string[] } }).permissions;
+    expect(new Set(allow).size).toBe(allow.length);
+    const wide = allow.filter((r) => r.endsWith(' *)')).map((r) => r.slice(0, -2));
+    const covered = allow.filter((r) => wide.some((w) => r !== `${w} *)` && r.startsWith(`${w} `)));
+    expect(covered).toEqual([]);
+  });
 });

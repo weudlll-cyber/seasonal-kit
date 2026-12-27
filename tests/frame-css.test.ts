@@ -30,6 +30,16 @@ describe('the result as a panel', () => {
   });
 });
 
+describe('the result frame’s reveal', () => {
+  it('lets its content be as high as itself where the box has no height, in WebKit too', () => {
+    // `flex: 1` is a basis of 0%, which WebKit takes for 0 in a box with no height of its own: the nightly
+    // WebKit run found the content standing over the first part's end (wrapped-list at 32 px).
+    const css = sheet('frames-base.css');
+    expect(rule(css, '.sk-result-reveal > *')).toContain('flex: 1 1 auto;');
+    expect(rule(css, '.sk-result-reveal > *')).not.toMatch(/flex: 1;|0%/);
+  });
+});
+
 describe('the frameless result', () => {
   it('takes the card from every part and changes no height or grid', () => {
     const css = sheet('frames-frameless.css');

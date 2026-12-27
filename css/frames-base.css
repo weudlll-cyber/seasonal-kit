@@ -141,8 +141,11 @@
   overflow-y: auto;
 }
 
+/* The content takes the room the box has and is as high as itself where the box has none (`auto`, not the `0%` of
+   `flex: 1`: in a box with no height of its own, as the first part's is where it grows with its content, WebKit
+   takes a basis of 0% for 0 and the content stands over the box's end; Chromium takes it for the content). */
 .sk-result-reveal > * {
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
 }
 

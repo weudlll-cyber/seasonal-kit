@@ -16,6 +16,43 @@ Tool manuals are not rules and live in [tools/](tools/): [sk-play](tools/sk-play
 [sk-compare](tools/sk-compare.md) (before/after images), [the sweep in parts](tools/sweep.md) and
 [a game with phases in real time](tools/phased-games.md).
 
+## Working rules for every project (K269)
+
+Owner order of 2026-12-27, for the kit, every game and the website, and the start of every new project. Each
+project's own handbook and `CLAUDE.md` link to this section and do not copy it.
+
+- **One branch per task**, a night chain included. A branch lives as long as its task. **One commit per piece**,
+  pushed after each, and **one pull request** from the first push (a draft until the task is finished and
+  checked). **Nothing is merged at night.** A piece that turns out wrong is reverted as its own commit, so the
+  history shows the piece, the revert and the rework.
+- **No patch on patch.** A fault is fixed at its cause: the old mechanism is replaced and removed, not
+  kept beside a new one. Before a spot is changed, `git log -L` on it is read; a spot changed before is
+  rebuilt. The simplest clean solution wins, not the smallest diff.
+- **A game never works around the kit.** What a game needs from the kit and does not find, or finds wrong, goes
+  to the kit as a measurement (the state, the window, the number), and the kit fixes it for every game
+  ("Working principles", 1).
+- **The repository's docs state today's facts.** No "was", no "until v…" in a rule; history stays in git, the
+  changelog and `docs/archive/`.
+- **The task file and the check list.** Each task is written to `.work/TASK.md` and read again after every piece
+  and after any summary of the context. `.work/CHECK.md` has one line per piece and item, each built by a named
+  command, with final statuses only (done with its evidence, or left open with its reason). Before the report
+  the lines are counted and one fresh, read-only helper checks every line's evidence; the report is written
+  from the check list.
+- **Checks.** Between pieces only lint, typecheck and the unit tests of what changed. The expensive checks (the
+  showcase, the sweep, the browsers) run once at the end, on GitHub, and never twice for the same state
+  ("Check tiers").
+- **Picture proofs** compare only the screens that show the changed parts, and are deterministic: a fixed
+  clock, seeded randomness, fixtures for outside data (prices and the like) and the colour scheme set. A
+  difference that comes and goes between two takes of the same state is a fault of the take, found before
+  the picture is judged.
+- **Security and dependency updates are always taken along:** a Renovate or advisory update that is open when a
+  task starts is part of that task's branch or its own PR, never left for later.
+- **The per-file line limit is a guide** (K267): a file that is clearer longer carries
+  `/* eslint-disable max-lines -- <reason> */` as its first line, with a real reason.
+
+Checked by review and by the project's pull request; a test cannot say how a session was run. The line limit is
+checked by `tests/max-lines-reason.test.ts`.
+
 ## Working principles (K169)
 
 The principles that every game, the kit and the website follow, on every topic (owner decision of
@@ -644,6 +681,28 @@ The games also allow squash and rebase merges (the kit allows merge commits only
 | Test data and screenshots are cleaned up: each run starts empty and leaves nothing committed. Tests never wait on the clock: time is passed in. Database and seeds: "Where a check may look and write".                                                                                                                                                                          | the showcase's global setup; `.gitignore` (K16); review                              |
 | `docs/DECISIONS.md`: dated facts, numbered, never reversed without a task that says so. `docs/BACKLOG.md`: part one open, part two done; a closed item moves to part two and names what closed it. `docs/OPEN.md`: the questions only the owner can answer. `CHANGELOG.md`: every change, and for a release its "Migration, per game".                                           | review; [RELEASING.md](RELEASING.md)                                                 |
 | Docs, headers, CHANGELOG, BACKLOG and OPEN change in the same commit as the code. Links between the repository's own files stay valid.                                                                                                                                                                                                                                           | review; CI `docs` (lychee, offline)                                                  |
+
+### The code-quality gates every project gets (K269)
+
+Owner order of 2026-12-27. Each project gets five tools, built per project later (this section describes
+them; none is built yet in the kit beyond knip and ESLint's `complexity`):
+
+| Tool                                               | What it finds                                                 |
+| -------------------------------------------------- | ------------------------------------------------------------- |
+| knip                                               | unused files, exports, dependencies                           |
+| jscpd                                              | copied code                                                   |
+| dependency-cruiser                                 | imports that break the layers, cycles                         |
+| an ESLint complexity plugin (cognitive complexity) | functions too hard to read, beyond the cyclomatic limit of 12 |
+| stylelint                                          | CSS faults and values that should be a token                  |
+
+- **In every pull request:** each tool is its own job in the project's checks on GitHub, parallel to the
+  other jobs, so it adds no time to the whole run.
+- **Fails only on what is new:** a job compares its findings with `master`'s and fails only on a finding that
+  is not there. The stock does not block a task; a task never makes it larger.
+- **Nightly:** one scheduled run reports the whole stock per tool, as a list in the run's summary, and goes on
+  "The nightly runs" fault list (K186).
+
+Enforced by the project's `ci.yml` once built; until then by review.
 
 ## How a Seasonal game looks
 

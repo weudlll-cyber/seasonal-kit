@@ -139,6 +139,20 @@ describe('watchLeastRows, the viewer’s own row (K261, 2026-12-26)', () => {
     expect(part.style.minHeight).toBe('142px');
     stop();
   });
+});
+
+describe('watchLeastRows, where the own row stands (K278)', () => {
+  it('takes no room for an own row that stands on a line read, though it follows the last row read in the document (K278)', () => {
+    // Two columns filled downwards: the first column's rows are 0 to 3 (lines at 0, 34, 68, 102), the second column's
+    // are 4 and the own row 5, on the lines at 0 and 34. Three lines are read (rows 0 to 2); the own row follows them
+    // in the document, yet it stands on the second line, among those read.
+    const { part, box } = panelOf([0, 34, 68, 102, 0, 34]);
+    (box.querySelectorAll('li')[5] as HTMLElement).dataset['skOwn'] = '';
+    const stop = watchLeastRows(part, 3);
+    // 44 around the box, three lines to 98: no room for the own row.
+    expect(part.style.minHeight).toBe('142px');
+    stop();
+  });
 
   it('measures again where the own row moves', async () => {
     const due: Array<() => void> = [];

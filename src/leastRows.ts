@@ -59,15 +59,19 @@ function firstLines(box: Element, rows: number, selector: string): HTMLElement[]
 }
 
 // The room the viewer's own row takes where it is held at the box's edge: its height and the gap the rows keep. None
-// where the row stands among the lines read (its place is then in them) or is not shown.
-function ownRoom(box: Element, rects: readonly DOMRect[], lastRow: HTMLElement): number {
+// where the row stands among the lines read (its place is then in them) or is not shown. Whether it stands among them is
+// decided by where it is, not by its place in the document: a row that begins above where the last line read ends is on
+// one of the lines (K278; a grid filled by columns has the own row after the last row read in the document, on a line
+// above its end, and the room was counted twice).
+function ownRoom(box: Element, rects: readonly DOMRect[], end: number): number {
   const own = box.querySelector<HTMLElement>(OWN);
-  if (own === null || own.getBoundingClientRect().height <= 0) return 0;
-  if ((lastRow.compareDocumentPosition(own) & Node.DOCUMENT_POSITION_PRECEDING) !== 0) return 0;
+  if (own === null) return 0;
+  const at = own.getBoundingClientRect();
+  if (at.height <= 0 || at.top < end) return 0;
   const [first, second] = rects;
   const gap =
     first !== undefined && second !== undefined ? Math.max(0, second.top - first.bottom) : 0;
-  return own.getBoundingClientRect().height + gap;
+  return at.height + gap;
 }
 
 /**
@@ -79,12 +83,11 @@ function ownRoom(box: Element, rects: readonly DOMRect[], lastRow: HTMLElement):
  */
 export function shownEnd(box: HTMLElement, rows: number, selector = PLACING_ROWS): number | null {
   const found = firstLines(box, rows, selector);
-  const lastRow = found.at(-1);
-  if (lastRow === undefined) return null;
+  if (found.length === 0) return null;
   // The reading stops at the first row past the lines wanted, so every row found is in them.
   const rects = found.map((row) => row.getBoundingClientRect());
   const end = Math.max(...rects.map((rect) => rect.bottom));
-  return end - box.getBoundingClientRect().top + box.scrollTop + ownRoom(box, rects, lastRow);
+  return end - box.getBoundingClientRect().top + box.scrollTop + ownRoom(box, rects, end);
 }
 
 // The least height, in px; null without a row laid out.

@@ -119,6 +119,7 @@ stop point is a defect of the rule. A game states it for each of its own parts; 
 | Help panel (`HelpPanel`, K263)                                   | fills the overlay layer     | at least the docked screen's play area (the whole screen above the strip on a phone); its body scrolls inside           |
 | Panel (`Panel`, K274)                                            | its body gives way first    | head one line, foot 44 px, body one line of text or a list's least rows; never under 44 px high                         |
 | Ranking (`Ranking`, K274)                                        | rows past the least rows    | `leastRows` (3) rows whole, 24 px each, and the viewer's own row held; one line where a state stands in the rows' place |
+| Podium (`Podium`, K274)                                          | the name is cut first       | steps: three steps and one line of name (19 px at the 14 px floor); rows: three rows of 24 px; winners: first row whole |
 
 The figure's size is the game's own number, so the game states its stop.
 
@@ -1094,6 +1095,35 @@ own="b" renderRow={(r) => r.name} figure={(r) => r.points} />`; table form: `for
   that a screen reader must hear is the project's text in `renderRow`.
 - **Minimum space:** `leastRows` rows whole (24 px each) and, where the viewer's row is held, that row; one line
   where a state stands in the rows' place. The sweep (`shortBlocks`) finds a ranking under one line.
+
+### Podium: `Podium` (K274)
+
+Owner decisions of 2026-12-27 (K274). The part of a result that says who won: the placed on steps, the winners as a
+row of figures, the prizes and who holds them. It goes in a `ResultFrame`'s `placings` or `middle`; the frame stays
+the composition and there is no result-screen block.
+
+- **For:** steps: `<Podium label placed={[{ key, place, name }]} own="b" figure={(p) => <Figure … />} />`, at most
+  three, in the order the server gave, never padded (one placed is one step). The DOM is in place order; the steps form
+  shows second, first, third by CSS `order`. Equal places show one number and stand on the step of that number (a tie
+  for first: both at the first step's height; the next number is the server's). `form="rows"` stands them in a column,
+  place first; a root narrower than 18 rem takes it by its own width. Winners: `form="winners"` with `winners`
+  (`{ key, name }`) and `figure`: a wrapping row of figures, the name under each, in the kit's scroll box. Prizes:
+  `form="prizes"` with `prizes` (`{ key, label, state, holder? }`): a `sk-plain-list` of rows, `state` and `holder` (the
+  project's figure and name) at the project's words.
+- **The project gives:** the figure (the block draws none), every word (the headline, "You", "Nobody wins", a count such
+  as "+12 more": a count a game shows on purpose is the game's own text, there is no "+N" button or overlay), who placed
+  and who won, the reveal and any ceremony.
+- **The look:** Seasonal Mini Games' podium: steps of 2.5, 1.75 and 1.25 rem times `--fit` (`--sk-podium-h-1`, `-2`,
+  `-3`), figure slots 3.25 rem on the first and 2.75 rem on the others (`--sk-podium-figure-1`, `--sk-podium-figure`),
+  the name on a small plate (`--sk-podium-ground`, `--sk-podium-ink`), one line with an ellipsis and the full name as
+  its title. A game whose podium differs (Seasonal Bingo's 9, 7.5 and 6.5 rem steps, a phone's lower steps) sets the
+  tokens, never a rule. The viewer's place has `data-sk-mine` (an outline on the plate), not `data-sk-own`: a step is
+  no row for the scroll box's own-row rule. The figure's one jump (`sk-podium-cheer`, staggered in the winners row) is
+  played once and only under `prefers-reduced-motion: no-preference`.
+- **Watch for:** the root is a container of its own width: give it a width. Winners scroll in their own box (give it a
+  height from the slot); a game that hides the winners on a desktop does so itself.
+- **Minimum space:** steps, three steps and a line of name; rows, three rows of 24 px; winners, the first row of
+  figures whole. The sweep (`shortBlocks`) finds a podium under one line.
 
 ## The frameless look (since v0.55.0, K146 to K149)
 

@@ -8,7 +8,7 @@
  *                 control is `sk-btn` (./components.css, 44 px). Text is never under the floor
  *                 (`--sk-floor-text`, 14 px). Loaded through ./components.css, so a game that takes
  *                 the components has the blocks. A block with a shell of its own has its own sheet, taken in
- *                 here: ./panel.css, ./ranking.css.
+ *                 here: ./panel.css, ./ranking.css, ./podium.css.
  * Source:         new in the kit; the look of the website's `form-message` and `site-banner`
  *                 (seasonal-entertainment, client/src/components/FormField.jsx and
  *                 client/src/app/SiteBanner.css at origin/master) in the kit's tokens.
@@ -16,6 +16,7 @@
 
 @import './panel.css';
 @import './ranking.css';
+@import './podium.css';
 
 /* A button and the line under it that tells why it failed: as wide as the button, the line wraps. */
 .sk-action {

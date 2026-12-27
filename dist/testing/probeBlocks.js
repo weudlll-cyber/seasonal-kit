@@ -17,6 +17,9 @@ function blockLeast(name) {
         // A ranking: one line of a load state it shows in the rows' place (19); a row is 24 high at the least, and
         // the box keeps its least rows whole by its own `min-height` (../react/useLeastRows).
         ranking: { height: 19, width: 44, fills: '' },
+        // A podium: its least is a line of the 14 px floor; the steps form is higher by its own steps, and the winners'
+        // box keeps its first row whole by its own `min-height` (../react/useLeastRows).
+        podium: { height: 19, width: 44, fills: '' },
     };
     return table[name] ?? null;
 }

@@ -19,6 +19,7 @@ import { BlocksHelp } from './BlocksHelp.js';
 import { BlocksLoad } from './BlocksLoad.js';
 import { BlocksMessages } from './BlocksMessages.js';
 import { BlocksPanel } from './BlocksPanel.js';
+import { BlocksPodium } from './BlocksPodium.js';
 import { BlocksRanking } from './BlocksRanking.js';
 
 export function BlocksScreen(): ReactElement {
@@ -47,6 +48,7 @@ export function BlocksScreen(): ReactElement {
         <BlocksLoad />
         <BlocksPanel />
         <BlocksRanking />
+        <BlocksPodium />
         <BlocksHelp />
       </main>
     </div>

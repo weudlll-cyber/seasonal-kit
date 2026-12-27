@@ -46,6 +46,13 @@ export {
 export { HelpPanel, type HelpPanelProps } from './HelpPanel.js';
 export { Panel, type PanelProps } from './Panel.js';
 export {
+  Podium,
+  type PodiumPlaced,
+  type PodiumPrize,
+  type PodiumProps,
+  type PodiumWinner,
+} from './Podium.js';
+export {
   Ranking,
   type RankingGroup,
   type RankingHead,

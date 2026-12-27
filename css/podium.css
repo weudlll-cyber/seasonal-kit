@@ -1,0 +1,235 @@
+/**
+ * @file   css/podium.css
+ * @brief  The podium block's steps, rows, winners and prizes (K274; taken in by ./blocks.css).
+ *
+ * Responsibility: classes for ../src/react/Podium in the kit's tokens only. The steps form stands the placed side by
+ *                 side at the foot, each on a step whose height is a token (`--sk-podium-h-1`, `-2`, `-3`, the place
+ *                 number's step) times the result's scale (`--fit`), the first at the middle by `order` (the DOM is in
+ *                 place order). The default look is Seasonal Mini Games' podium: steps of 2.5, 1.75 and 1.25 rem,
+ *                 figures 3.25 rem on the first and 2.75 rem on the others, the name on a small plate under the figure;
+ *                 a game whose podium differs sets the tokens (never a rule). A tie shares the step: the height follows
+ *                 the place number the server gave. The rows form (forced by the project, or by the root's own width
+ *                 under 18 rem, a container query) stands the three in a column in place order. The winners form is a
+ *                 wrapping row of figures with the name under each inside the kit's scroll box (./scroll-box.css), no
+ *                 "+N" button. The prizes form is a `sk-plain-list` (./plain.css). The figure's laugh is one jump
+ *                 (`sk-podium-cheer`), played once and only where the viewer has not asked for less motion.
+ * Source:         new in the kit (K274); seasonal-mini-games packages/ui/src/scene/podium.css and figure.css at
+ *                 origin/master (the steps and the jump), seasonal-bingo-royale apps/web/src/components/podium.css (the
+ *                 rows form).
+ */
+
+:root {
+  /* The steps' heights and the figures' widths; the steps are multiplied by the result's scale. */
+  --sk-podium-h-1: 2.5rem;
+  --sk-podium-h-2: 1.75rem;
+  --sk-podium-h-3: 1.25rem;
+  --sk-podium-figure-1: 3.25rem;
+  --sk-podium-figure: 2.75rem;
+  /* A place's least width in the steps form, and the winners' (one width for all). */
+  --sk-podium-place-width: 5.5rem;
+  --sk-podium-winner-width: 5.5rem;
+  /* The step's ground and the ink on it. */
+  --sk-podium-ground: var(--sk-color-card);
+  --sk-podium-ink: var(--sk-color-text);
+}
+
+.sk-podium {
+  container: sk-podium / inline-size;
+}
+
+.sk-podium {
+  /* The form's own values: the steps form here, the rows form where `[data-sk-form='rows']` or a narrow root says so. */
+  --sk-podium-flow: row;
+  --sk-podium-place-columns: minmax(0, 1fr);
+  --sk-podium-base-order: 0;
+  --sk-podium-order-1: 2;
+  --sk-podium-order-2: 1;
+  --sk-podium-order-3: 3;
+
+  display: flex;
+  flex-direction: var(--sk-podium-flow);
+  justify-content: center;
+  align-items: flex-end;
+  gap: var(--sk-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sk-podium[data-sk-form='rows'] {
+  --sk-podium-flow: column;
+  --sk-podium-place-columns: 2.5rem auto minmax(0, 1fr);
+  --sk-podium-base-order: -1;
+  --sk-podium-order-1: 0;
+  --sk-podium-order-2: 0;
+  --sk-podium-order-3: 0;
+  --sk-podium-step-height: 1.5rem;
+
+  align-items: stretch;
+}
+
+@container sk-podium (max-width: 18rem) {
+  .sk-podium[data-sk-form='steps'] {
+    --sk-podium-flow: column;
+    --sk-podium-place-columns: 2.5rem auto minmax(0, 1fr);
+    --sk-podium-base-order: -1;
+    --sk-podium-order-1: 0;
+    --sk-podium-order-2: 0;
+    --sk-podium-order-3: 0;
+    --sk-podium-step-height: 1.5rem;
+
+    align-items: stretch;
+  }
+}
+
+.sk-podium-step {
+  /* As wide as its name where the row has room, down to the least width. */
+  flex: 0 1 auto;
+  min-width: calc(var(--sk-podium-place-width) * var(--fit, 1));
+  display: grid;
+  grid-template-columns: var(--sk-podium-place-columns);
+  justify-items: center;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.sk-podium-step:nth-child(1) {
+  order: var(--sk-podium-order-1);
+}
+
+.sk-podium-step:nth-child(2) {
+  order: var(--sk-podium-order-2);
+}
+
+.sk-podium-step:nth-child(3) {
+  order: var(--sk-podium-order-3);
+}
+
+.sk-podium[data-sk-form='rows'] .sk-podium-step {
+  min-width: 0;
+}
+
+.sk-podium-figure {
+  width: calc(var(--sk-podium-figure) * var(--fit, 1));
+}
+
+.sk-podium-step[data-sk-step='1'] .sk-podium-figure {
+  width: calc(var(--sk-podium-figure-1) * var(--fit, 1));
+}
+
+/* The name, on a plate of the step's ground, whole: it is cut with an ellipsis (the full name is its title) only where
+   the row has no more room, never broken inside. */
+.sk-podium-name {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0 0.4rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+  font-weight: var(--sk-font-weight-strong);
+  color: var(--sk-podium-ink);
+  background: var(--sk-podium-ground);
+  border-radius: var(--sk-radius-card);
+}
+
+/* The step: the place's number on the ground, as high as the place number's token. */
+.sk-podium-base {
+  order: var(--sk-podium-base-order);
+  box-sizing: border-box;
+  width: 100%;
+  /* The rows form's own height, else the step's by its place number. */
+  height: var(--sk-podium-step-height, var(--sk-podium-step-by-place));
+  display: flex;
+  justify-content: center;
+  padding-top: 0.2rem;
+  color: var(--sk-podium-ink);
+  background: var(--sk-podium-ground);
+  border-radius: 0.5rem 0.5rem 0 0;
+  box-shadow: inset 0 -0.25rem 0 color-mix(in srgb, var(--sk-color-text) 12%, transparent);
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
+  font-weight: var(--sk-font-weight-strong);
+  line-height: 1.1;
+}
+
+.sk-podium-step[data-sk-step='1'] {
+  --sk-podium-step-by-place: calc(var(--sk-podium-h-1) * var(--fit, 1));
+}
+
+.sk-podium-step[data-sk-step='2'] {
+  --sk-podium-step-by-place: calc(var(--sk-podium-h-2) * var(--fit, 1));
+}
+
+.sk-podium-step[data-sk-step='3'] {
+  --sk-podium-step-by-place: calc(var(--sk-podium-h-3) * var(--fit, 1));
+}
+
+/* The viewer's own place: the name's plate in the accent, the figure is the project's. */
+.sk-podium-step[data-sk-mine] .sk-podium-name {
+  outline: 2px solid var(--sk-color-accent);
+  outline-offset: -2px;
+}
+
+/* The winners: a wrapping row of figures, a name under each, scrolling in the kit's scroll box. */
+.sk-podium-winners {
+  padding: var(--sk-space-1);
+}
+
+.sk-podium-winners-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sk-podium-winner {
+  flex: none;
+  /* One width for every winner, however many are drawn. */
+  width: var(--sk-podium-winner-width);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sk-podium-winner .sk-podium-figure {
+  width: var(--sk-podium-figure);
+}
+
+.sk-podium-winner .sk-podium-name {
+  padding: 0;
+  background: none;
+  font-size: var(--sk-font-size-small);
+}
+
+.sk-podium-winner[data-sk-mine] .sk-podium-name {
+  text-decoration: underline;
+}
+
+/* The prizes: one row per prize in the kit's plain list, the winner at the row's end. */
+.sk-podium-prize-state {
+  color: var(--sk-color-text-muted);
+}
+
+.sk-podium-holder {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sk-space-1);
+}
+
+/* The figure's one jump, once, and only where the viewer has not asked for less motion. */
+@keyframes sk-podium-cheer {
+  40% {
+    transform: translateY(-0.9rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sk-podium-figure {
+    animation: sk-podium-cheer 0.6s ease-out var(--sk-podium-delay, 0ms) 1;
+  }
+}

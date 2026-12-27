@@ -17,7 +17,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const read = (path: string): string => readFileSync(new URL(path, import.meta.url), 'utf8');
-const SHEETS = ['panel.css', 'ranking.css'] as const;
+const SHEETS = ['panel.css', 'ranking.css', 'podium.css'] as const;
 
 interface Rule {
   readonly selectors: string[];
@@ -40,13 +40,16 @@ describe.each(SHEETS)('css/%s', (sheet) => {
     const bare = rules
       .flatMap((r) => r.selectors)
       .map((s) => s.replace(/^:where\((\.sk-[\w-]+)\)$/, '$1'))
-      .filter((s) => !s.startsWith('.sk-') && !s.startsWith('@') && s !== ':root');
+      .filter(
+        (s) => !s.startsWith('.sk-') && !s.startsWith('@') && s !== ':root' && !/^\d+%$/.test(s),
+      );
     expect(bare).toEqual([]);
   });
 
   it('writes no colour out and reads only kit properties', () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|\b(rgb|hsl)a?\(/i);
-    for (const used of css.matchAll(/var\((--[\w-]+)/g)) expect(used[1]).toMatch(/^--sk-/);
+    // `--fit` is the result's scale (./fit.css), the one property of the kit's that is not `sk-` prefixed.
+    for (const used of css.matchAll(/var\((--[\w-]+)/g)) expect(used[1]).toMatch(/^--(sk-|fit$)/);
   });
 
   it('forces nothing with !important', () => {
@@ -157,6 +160,66 @@ describe('css/ranking.css', () => {
     expect(css).toMatch(/@container sk-ranking \(max-width: \d+rem\)/);
     expect(css).toMatch(/@container sk-ranking \(min-width: \d+rem\)/);
     expect(body(".sk-rank-list[data-sk-columns='2']")).toMatch(/grid-auto-flow:\s*column;/);
+  });
+});
+
+describe('css/podium.css', () => {
+  const { css, rules } = parse('podium.css');
+  const body = (selector: string): string =>
+    rules
+      .filter((r) => r.selectors.includes(selector))
+      .map((r) => r.body)
+      .join('');
+
+  it('sets the three step heights and the figures as tokens whose defaults are Mini Games’ podium', () => {
+    expect(body(':root')).toContain('--sk-podium-h-1: 2.5rem;');
+    expect(body(':root')).toContain('--sk-podium-h-2: 1.75rem;');
+    expect(body(':root')).toContain('--sk-podium-h-3: 1.25rem;');
+    expect(body(':root')).toContain('--sk-podium-figure-1: 3.25rem;');
+    expect(body(':root')).toContain('--sk-podium-figure: 2.75rem;');
+  });
+
+  it('gives a step the height of its place number’s token times the result’s scale, so a tie shares it', () => {
+    for (const step of ['1', '2', '3']) {
+      expect(body(`.sk-podium-step[data-sk-step='${step}']`)).toContain(
+        `--sk-podium-step-by-place: calc(var(--sk-podium-h-${step}) * var(--fit, 1));`,
+      );
+    }
+    expect(css).not.toMatch(/data-sk-place/);
+  });
+
+  it('puts the first in the middle by order, in the steps form only', () => {
+    expect(body('.sk-podium')).toContain('--sk-podium-order-1: 2;');
+    expect(body('.sk-podium')).toContain('--sk-podium-order-2: 1;');
+    expect(body(".sk-podium[data-sk-form='rows']")).toContain('--sk-podium-order-1: 0;');
+    expect(body('.sk-podium-step:nth-child(1)')).toContain('order: var(--sk-podium-order-1);');
+  });
+
+  it('takes the rows form by the root’s own width (a container query), as it does when forced', () => {
+    expect(body('.sk-podium')).toMatch(/container:\s*sk-podium\s*\/\s*inline-size;/);
+    expect(css).toMatch(/@container sk-podium \(max-width: 18rem\)/);
+    expect(css).toMatch(
+      /@container sk-podium \(max-width: 18rem\) \{\s*\.sk-podium\[data-sk-form='steps'\]/,
+    );
+  });
+
+  it('cuts a name with an ellipsis on one line and counts no letters', () => {
+    expect(body('.sk-podium-name')).toMatch(/white-space:\s*nowrap;/);
+    expect(body('.sk-podium-name')).toContain('text-overflow: ellipsis;');
+  });
+
+  it('plays the jump once and only where the viewer has not asked for less motion', () => {
+    const motion = css.slice(css.indexOf('@media'));
+    expect(motion).toMatch(/@media \(prefers-reduced-motion: no-preference\)/);
+    expect(motion).toMatch(/animation:\s*sk-podium-cheer [^;]* 1;/);
+    expect(css.match(/animation:/g)).toHaveLength(1);
+    expect(css).toContain('@keyframes sk-podium-cheer');
+    expect(css).not.toContain('prefers-reduced-motion: reduce');
+  });
+
+  it('scrolls nothing of its own: the winners’ box is the kit’s scroll box', () => {
+    expect(css).not.toMatch(/overflow(-y)?:\s*(auto|scroll)/);
+    expect(css).not.toContain('position: sticky');
   });
 });
 

@@ -28,6 +28,7 @@ export { HelpButton, type HelpButtonProps } from './HelpButton.js';
 export { checkHelp, HELP_SECTIONS, type HelpContent, type HelpKey, type HelpSection, } from './helpContent.js';
 export { HelpPanel, type HelpPanelProps } from './HelpPanel.js';
 export { Panel, type PanelProps } from './Panel.js';
+export { Podium, type PodiumPlaced, type PodiumPrize, type PodiumProps, type PodiumWinner, } from './Podium.js';
 export { Ranking, type RankingGroup, type RankingHead, type RankingMarks, type RankingProps, type RankingRow, } from './Ranking.js';
 export type { HeadingLevel } from './headingTag.js';
 export { useLoad, type Load } from './useLoad.js';

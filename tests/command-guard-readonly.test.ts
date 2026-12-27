@@ -107,7 +107,6 @@ describe('a chain with a git, sed, find, sort, rg or date form that writes is bl
     ['git status && git config --unset user.name', '"git config"'],
     ['git status && git stash', '"git stash"'],
     ['git status && git stash pop', '"git stash"'],
-    ['git status && git -c core.pager=x log', '"git -c"'],
     ['git status && git log --output=f', '"git log"'],
     ['git status && git diff --output f', '"git diff"'],
     ['git status && git diff --ext-diff', '"git diff"'],
@@ -181,7 +180,7 @@ describe('a chain that writes or expands is blocked too', () => {
   });
 
   it('lets an expansion through for the commands that cannot be hurt by an option', () => {
-    expect(bash('ls $HOME && echo "$(pwd)" && cat $FILE')).toBeNull();
+    expect(bash('ls $HOME && echo "$(pwd)" && wc -l $FILE')).toBeNull();
   });
 
   it('judges what a chain runs inside a substitution as read-only too', () => {

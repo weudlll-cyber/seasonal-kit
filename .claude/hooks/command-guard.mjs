@@ -25,16 +25,24 @@
  *                 redirection writes a file (`2>&1` and `>/dev/null` are fine); the worktree,
  *                 force-push and rewrite blocks apply to every command of a chain, and a chain with
  *                 any other command is blocked with the order to run it alone. A single command
- *                 is judged as before. Everything else passes. No dependencies; Node only, the
+ *                 is judged as before. Since 2026-12-27 (owner decision, the one-time settings task)
+ *                 the guard also blocks, for every command, a reading command given a .env file
+ *                 (./envRead.mjs; cat, head, tail, less, type, Get-Content, grep, rg, sed, cp and the like; also
+ *                 `< .env`, a glob that matches one, `git show HEAD:.env`; `.env.example` stays
+ *                 readable), and a git option or setting that runs a program or that it cannot read
+ *                 (`-c`, `--config-env`, `git config` of a key that is not harmless, `--exec` and
+ *                 `--upload-pack` forms, `submodule foreach`, `bisect run`; ./readOnly.mjs). Everything
+ *                 else passes. No dependencies; Node only, the
  *                 same on Windows and Linux. `check` is exported for tests/command-guard.test.ts.
- * Depends on:     ./shell-scan.mjs, ./readOnly.mjs, node:fs, node:url
+ * Depends on:     ./shell-scan.mjs, ./readOnly.mjs, ./envRead.mjs, node:fs, node:url
  * Source:         new (owner decision 2026-12-03: the rules are enforced by a hook, not only by
  *                 instructions; read-only chains: 2026-12-22).
  */
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-import { notReadOnly, redirectOk } from './readOnly.mjs';
+import { gitReadsEnv, inputsEnv, readsEnv } from './envRead.mjs';
+import { gitRunsProgram, notReadOnly, redirectOk } from './readOnly.mjs';
 import { scan } from './shell-scan.mjs';
 
 export { scan };
@@ -54,6 +62,10 @@ const NO_ENTER_WORKTREE =
   'No EnterWorktree: work on a branch in this checkout (the same rule as git worktree).';
 const NO_ISOLATION =
   'No isolation "worktree" for agents: run the agent without isolation, or do the work yourself.';
+const NO_ENV =
+  'No reading a .env file (it holds secrets): read .env.example, or ask the owner for the names of the variables.';
+const NO_PROGRAM =
+  'No git option or setting that runs a program or that the guard cannot read (-c, --config-env, core.pager, core.sshCommand, alias, --upload-pack, --exec, submodule foreach, bisect run): run the plain git command, or ask the owner to change the setting.';
 
 // Words that only run what follows them.
 const WRAPPERS = new Set([
@@ -103,11 +115,20 @@ function gitReason(args) {
   while (at < args.length && (args[at] ?? '').startsWith('-')) {
     at += GIT_VALUED.has(args[at] ?? '') ? 2 : 1;
   }
-  const sub = args[at] ?? '';
-  const rest = args.slice(at + 1);
+  const found = subReason(args[at] ?? '', args.slice(at + 1));
+  return found ?? (gitRunsProgram(args) ? NO_PROGRAM : null);
+}
+
+/**
+ * @param {string} sub the git subcommand
+ * @param {string[]} rest what follows it
+ * @returns {string | null}
+ */
+function subReason(sub, rest) {
   if (sub === 'worktree') return NO_WORKTREE;
   if (['filter-branch', 'filter-repo', 'replace'].includes(sub)) return NO_REWRITE;
-  return sub === 'push' && forcesPush(rest) ? NO_FORCE : null;
+  if (sub === 'push' && forcesPush(rest)) return NO_FORCE;
+  return gitReadsEnv(sub, rest) ? NO_ENV : null;
 }
 
 // Where the command itself starts: past environment assignments and the words that only run it.
@@ -145,7 +166,9 @@ function shellReason(words, at, depth) {
  */
 function wordsReason(words, depth) {
   const at = commandAt(words);
-  if (nameOf(words[at] ?? '') === 'git') return gitReason(words.slice(at + 1));
+  const name = nameOf(words[at] ?? '');
+  if (name === 'git') return gitReason(words.slice(at + 1));
+  if (readsEnv(name, words.slice(at + 1))) return NO_ENV;
   return shellReason(words, at, depth);
 }
 
@@ -170,6 +193,7 @@ function commandReason(command, powershell, depth, strict = false) {
     const reason = wordsReason(words, depth);
     if (reason !== null) return reason;
   }
+  if (scanned.redirects.some(inputsEnv)) return NO_ENV;
   return chain ? chainReason(scanned) : null;
 }
 

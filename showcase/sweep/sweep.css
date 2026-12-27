@@ -175,11 +175,6 @@ body {
   padding: 0 0 0 var(--sk-space-3);
 }
 
-/* The head rows may shrink below their content (v0.60.3): a grid row of auto beside 1fr under a height. */
-.sweep-fitted-squeeze > :is(h1, .sweep-fit-lead) {
-  min-height: 0;
-}
-
 /* A root with a height of its own, below its box's (v0.60.3): its content must stay inside it. */
 .sweep-fitted-short {
   height: 220px;

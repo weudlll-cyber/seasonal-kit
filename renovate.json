@@ -73,6 +73,18 @@
       "depNameTemplate": "sigstore/cosign",
       "datasourceTemplate": "github-releases",
       "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "The Postgres image the integration test and the backup test start (`<image>:<tag>@sha256:<digest>`, one written value in each file), so its digest is updated as the workflows' images are (audit 04-6, 11-12; tests/renovate.test.ts).",
+      "managerFilePatterns": [
+        "/^tests/db-roles\\.integration\\.test\\.ts$/",
+        "/^ops/test/backup\\.test\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?<depName>\\w[\\w./-]*/postgres):(?<currentValue>[\\w.-]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker"
     }
   ],
   "osvVulnerabilityAlerts": true,

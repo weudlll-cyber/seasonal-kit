@@ -81,9 +81,13 @@ export function authorize(request, member) {
         },
     };
 }
-// The id in the website's session cookie (`se.sid`) of a request, or undefined (since v0.46.0).
+// The website's session cookie, written once for the site, the switch and the browser's own copy.
+export const SESSION_COOKIE = 'se.sid';
+// The `Set-Cookie` value that signs a member in at the stand-in.
+export const sessionCookieHeader = (id) => `${SESSION_COOKIE}=${String(id)}; Path=/; SameSite=Lax`;
+// The id in the website's session cookie of a request, or undefined (since v0.46.0).
 export function sessionMemberId(cookie) {
-    return /(?:^|;\s*)(?:__Host-)?se\.sid=(\d+)/.exec(cookie ?? '')?.[1];
+    return new RegExp(`(?:^|;\\s*)(?:__Host-)?${SESSION_COOKIE.replace('.', '\\.')}=(\\d+)`).exec(cookie ?? '')?.[1];
 }
 // `GET /api/games/<slug>/account-changes?since=<cursor>` with nothing to report (since v0.46.0):
 // the website's shape, `{ changes, next }`, where `next` is the cursor to ask with next time, here

@@ -21,7 +21,7 @@ owner's Windows PC under Git Bash) or "not yet verified".
     pnpm exec eslint <files> --max-warnings 0
 
 When: every change to `.ts`, `.tsx`, `.mjs` or `.js`. Touches: nothing. Time: a few seconds. Output: silent
-when clean; a failure names file:line and the rule (file ≤ 300 lines, function ≤ 60, complexity ≤ 12 are
+when clean; a failure names file:line and the rule (file about 300 lines (a guide: a longer file says why in its first line, HANDBOOK), function ≤ 60, complexity ≤ 12 are
 rules here too). Verified 2026-12-09.
 
 **Format check of the touched files**

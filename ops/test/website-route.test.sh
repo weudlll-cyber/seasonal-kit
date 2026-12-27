@@ -15,11 +15,11 @@
 #                 v0.57.1, every one of the website's ten identity headers (its own list here, not
 #                 the route's) is cleared when the browser sends it on any path and comes from the
 #                 website's answer on the sign-in route, and a game's own list that leaves one out
-#                 is refused with its name. Also:
-#                 settings that could add a directive are refused, the comments name the trusted
-#                 range and why metrics are refused, and a file the proxy refuses is
-#                 taken back. Run: NGINX_IMAGE=… CADDY_IMAGE=… bash ops/test/website-route.test.sh
-#                 (CI job `ops`; needs Docker). Containers and files it made are removed.
+#                 is refused with its name. Also: settings that could add a directive are refused, the
+#                 comments name the trusted range and why metrics are refused, and a file the proxy
+#                 refuses is taken back. The probes wait for the proxy and for each answer, no sleep.
+#                 Run: NGINX_IMAGE=… CADDY_IMAGE=… bash ops/test/website-route.test.sh (CI job `ops`;
+#                 needs Docker). Containers and files it made are removed.
 set -euo pipefail
 
 : "${NGINX_IMAGE:?set NGINX_IMAGE to the pinned nginx image}"
@@ -42,9 +42,8 @@ trap cleanup EXIT
 docker() { MSYS_NO_PATHCONV=1 command docker "$@"; }
 host_path() { if command -v cygpath >/dev/null; then cygpath -w "$1"; else printf '%s' "$1"; fi; }
 
-failures=0
-ok() { printf '  ok   %s\n' "$1"; }
-bad() { printf '  FAIL %s\n' "$1"; failures=$((failures + 1)); }
+# shellcheck source=SCRIPTDIR/check.lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/check.lib.sh"
 # check <what> <section> <pattern>: the section's answer holds the pattern (an extended regex).
 # grep reads a here-string, not a pipe: under pipefail an early `grep -q` could fail the pipe (SC2337).
 check() {
@@ -72,8 +71,8 @@ fill() {
   printf '%s\n' "${text//@ECHO@/$3}" >"$1"
 }
 
-export SK_ROUTE_GAME=mini-games SK_ROUTE_BASE=/games/mini-games
-export SK_ROUTE_SECRET_HEADER=X-Smg-Proxy-Secret SK_ROUTE_SECRET=test-only-proxy-secret
+export SK_ROUTE_GAME=demo SK_ROUTE_BASE=/games/demo
+export SK_ROUTE_SECRET_HEADER=X-Demo-Proxy-Secret SK_ROUTE_SECRET=test-only-proxy-secret
 export SK_ROUTE_APP=127.0.0.1:8082 SK_ROUTE_WEBSITE=127.0.0.1:8081
 
 # The requests, raw, so no client adds or hides a header; run inside the proxy's container.
@@ -84,18 +83,23 @@ export SK_ROUTE_APP=127.0.0.1:8082 SK_ROUTE_WEBSITE=127.0.0.1:8081
   printf '\n  req "$@"\n}\n'
 } >"$work/probe.sh"
 cat >>"$work/probe.sh" <<'EOF'
+n=0; until nc -z 127.0.0.1 8080 || [ $n -ge 100 ]; do n=$((n + 1)); sleep 0.1; done # listening, 10 s at most
 req() {
-  name=$1 path=$2
+  name=$1 path=$2 n=0
   shift 2
   printf '== %s\n' "$name"
-  { printf 'GET %s HTTP/1.0\r\nHost: localhost\r\n' "$path"; for h in "$@"; do printf '%s\r\n' "$h"; done; printf '\r\n'; sleep 1; } |
-    nc 127.0.0.1 8080 | tr -d '\r'
+  # Held open until the proxy closes (HTTP/1.0), 5 s at most: a client that closes at once is a gone one (499).
+  fifo=$(mktemp -u) && mkfifo "$fifo"
+  nc 127.0.0.1 8080 <"$fifo" >"$fifo.out" & pid=$!
+  { printf 'GET %s HTTP/1.0\r\nHost: localhost\r\n' "$path"; for h in "$@"; do printf '%s\r\n' "$h"; done; printf '\r\n'
+    while kill -0 "$pid" 2>/dev/null && [ $n -lt 100 ]; do n=$((n + 1)); sleep 0.05; done; } >"$fifo"
+  kill "$pid" 2>/dev/null || true; tr -d '\r' <"$fifo.out"; rm -f "$fifo" "$fifo.out"
   printf '\n'
 }
-b=/games/mini-games
-req guest $b/auth/website "X-Acting-User-Id: 999" "X-Smg-Proxy-Secret: forged" "Cookie: se.sid=none; own=keep"
+b=/games/demo
+req guest $b/auth/website "X-Acting-User-Id: 999" "X-Demo-Proxy-Secret: forged" "Cookie: se.sid=none; own=keep"
 req member $b/auth/website "Cookie: __Host-se.sid=member; own=1"
-req other $b/api "X-Acting-User-Id: 999" "X-Acting-Guest: true" "X-Smg-Proxy-Secret: forged" "Cookie: se.sid=member; own=2"
+req other $b/api "X-Acting-User-Id: 999" "X-Acting-Guest: true" "X-Demo-Proxy-Secret: forged" "Cookie: se.sid=member; own=2"
 req onlysession $b/api "Cookie: se.sid=member"
 req refused "$b/auth/website?next=%2Fx" "Cookie: se.sid=banned"
 req metrics $b/metrics
@@ -112,7 +116,7 @@ run_checks() {
   check "a member's identity comes from the website" member 'id=42 guest= secret=test-only-proxy-secret cookie=own=1'
   check 'every other path clears forged identity and secret' other 'id= guest= secret= cookie=own=2'
   check 'a cookie of the website alone is not sent' onlysession 'id= guest= secret= cookie=$'
-  check 'a refusal goes to the login route with the query' refused '^(Location|location): .*/games/mini-games/auth/website/login\?next=%2Fx$'
+  check 'a refusal goes to the login route with the query' refused '^(Location|location): .*/games/demo/auth/website/login\?next=%2Fx$'
   check 'metrics are 404' metrics '^HTTP/1\.[01] 404'
   check 'the bare base redirects' bare '^HTTP/1\.[01] 308'
   check "the website's own pages are untouched" site '^site$'
@@ -131,8 +135,7 @@ run_checks() {
   done
 }
 
-# in_proxy <image> <command> <host file>:<container path>…: runs the proxy with the files, and
-# keeps what its probes answered.
+# in_proxy <image> <command> <host file>:<container path>…: runs the proxy with the files, keeps the answers.
 in_proxy() {
   local image=$1 command=$2 id pair
   shift 2
@@ -144,7 +147,7 @@ in_proxy() {
 
 echo nginx
 mkdir -p "$work/seasonal/routes"
-sk_route_nginx >"$work/seasonal/routes/mini-games.conf"
+sk_route_nginx >"$work/seasonal/routes/demo.conf"
 # The stand-in website answers every other identity header for a member (@SITE@) and the app
 # echoes them all (@ECHO@); both are filled in after the quoted text.
 cat >"$work/nginx.conf" <<'EOF'
@@ -154,9 +157,9 @@ http {
   access_log off;
   server {
     listen 127.0.0.1:8081;
-    location = /api/games/mini-games/authorize {
+    location = /api/games/demo/authorize {
       if ($http_x_original_method = "") { return 403; }
-      if ($http_x_smg_proxy_secret != "") { return 500; }
+      if ($http_x_demo_proxy_secret != "") { return 500; }
       if ($http_cookie ~ "se\.sid=banned") { return 403; }
       set $member "";
       set $guest "true";
@@ -172,7 +175,7 @@ http {
     listen 127.0.0.1:8082;
     location / {
       default_type text/plain;
-      return 200 "id=$http_x_acting_user_id guest=$http_x_acting_guest secret=$http_x_smg_proxy_secret cookie=$http_cookie
+      return 200 "id=$http_x_acting_user_id guest=$http_x_acting_guest secret=$http_x_demo_proxy_secret cookie=$http_cookie
 @ECHO@";
     }
   }
@@ -195,7 +198,7 @@ run_checks
 
 echo caddy
 mkdir -p "$work/caddy/routes"
-sk_route_caddy >"$work/caddy/routes/mini-games.caddy"
+sk_route_caddy >"$work/caddy/routes/demo.caddy"
 cat >"$work/caddy/Caddyfile" <<'EOF'
 {
 	admin off
@@ -205,7 +208,7 @@ cat >"$work/caddy/Caddyfile" <<'EOF'
 	route {
 		@nomethod not header X-Original-Method *
 		respond @nomethod 403
-		@secret header X-Smg-Proxy-Secret *
+		@secret header X-Demo-Proxy-Secret *
 		respond @secret 500
 		@banned header_regexp Cookie se\.sid=banned
 		respond @banned 403
@@ -218,7 +221,7 @@ cat >"$work/caddy/Caddyfile" <<'EOF'
 	}
 }
 :8082 {
-	respond "id={header.X-Acting-User-Id} guest={header.X-Acting-Guest} secret={header.X-Smg-Proxy-Secret} cookie={header.Cookie}
+	respond "id={header.X-Acting-User-Id} guest={header.X-Acting-Guest} secret={header.X-Demo-Proxy-Secret} cookie={header.Cookie}
 @ECHO@" 200
 }
 :8080 {
@@ -234,7 +237,7 @@ for h in $OTHERS; do
   echo+="hdr $(lower "$h")={header.$h} "
 done
 fill "$work/caddy/Caddyfile" "${site%$'\n'}" "$echo"
-in_proxy "$CADDY_IMAGE" 'caddy start --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 && sleep 1 && sh /probe.sh' \
+in_proxy "$CADDY_IMAGE" 'caddy start --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 && sh /probe.sh' \
   "$work/caddy/Caddyfile:/etc/caddy/Caddyfile" "$work/caddy/routes:/etc/caddy/routes" "$work/probe.sh:/probe.sh"
 run_checks
 
@@ -276,12 +279,12 @@ for proxy in nginx caddy; do
 done
 
 echo install
-route="$work/routes/mini-games.conf"
+route="$work/routes/demo.conf"
 mkdir -p "$work/routes"
 export SK_ROUTE_MODE=nginx SK_ROUTE_FILE=$route SK_ROUTE_CHECK_CMD=true
 export SK_ROUTE_RELOAD_CMD="touch '$work/reloaded'"
 said=$(sk_route_install)
-if grep -q 'location = /games/mini-games/auth/website' "$route" && [[ -e $work/reloaded ]]; then ok 'written and reloaded'; else bad 'install'; fi
+if grep -q 'location = /games/demo/auth/website' "$route" && [[ -e $work/reloaded ]]; then ok 'written and reloaded'; else bad 'install'; fi
 if [[ $said != *"$SK_ROUTE_SECRET"* ]]; then ok 'the install never prints the secret'; else bad 'secret printed'; fi
 if [[ $(uname) != Linux || $(stat -c %a "$route") == 600 ]]; then ok 'the file is 0600'; else bad "mode $(stat -c %a "$route")"; fi
 echo 'the earlier file' >"$route"
@@ -292,5 +295,4 @@ rm "$route"
 SK_ROUTE_CHECK_CMD=false sk_route_install 2>/dev/null || true
 if [[ ! -e $route && -z $(ls "$work/routes") ]]; then ok 'a refused first file leaves nothing behind'; else bad "left: $(ls "$work/routes")"; fi
 
-[[ $failures -eq 0 ]] || { echo "$failures checks failed"; exit 1; }
-echo 'all checks passed'
+finish

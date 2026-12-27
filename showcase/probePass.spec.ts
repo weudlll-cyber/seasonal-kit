@@ -14,6 +14,9 @@ import { passSource } from '../src/testing/playProbe.js';
 
 import { expect, test } from './csp.js';
 
+// How long the page is watched for a scroll that must not come: an absence is seen only over time.
+const QUIET_MS = 200;
+
 // A played match is measured while it runs (since v0.63.0): the probe scrolls no box, and no slice of
 // a pass holds the page for 50 ms.
 test('a probe pass moves no list and holds the list page in short slices only', async ({
@@ -37,9 +40,16 @@ test('a probe pass moves no list and holds the list page in short slices only', 
       document.body.append(box);
       box.scrollTop = top;
     }
-    // The boxes' rows may still be in the fallback font: its swap changes their height.
+    // The boxes' rows may still be in the fallback font: its swap changes their height. Wait for the
+    // font, then for the render that follows it and its paint (two frames), not for a guess of time.
     await document.fonts.ready;
-    await new Promise((done) => setTimeout(done, 200));
+    await new Promise<void>((done) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          done();
+        });
+      });
+    });
     seen.scrolls = 0;
     document.addEventListener('scroll', () => (seen.scrolls += 1), true);
   });
@@ -47,7 +57,7 @@ test('a probe pass moves no list and holds the list page in short slices only', 
     page.evaluate(() => ['half', 'end'].map((id) => document.getElementById(id)?.scrollTop ?? -1));
   const before = await places();
   const pass: { ms: number } = await page.evaluate(passSource('{}'));
-  await page.waitForTimeout(200);
+  await page.waitForTimeout(QUIET_MS);
   expect(await places()).toEqual(before);
   expect(await page.evaluate(() => (window as unknown as { scrolls: number }).scrolls)).toBe(0);
   expect(pass.ms).toBeLessThan(50);

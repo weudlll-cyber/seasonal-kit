@@ -27,3 +27,28 @@ describe('realDeps', () => {
     );
   });
 });
+
+describe('the real shell and git', () => {
+  it('give exit codes, git output and git errors', { timeout: 60_000 }, async () => {
+    const real = realDeps(() => undefined);
+    const here = tmpdir();
+    expect(await real.exec('node -e "process.exit(3)"', here, {})).toBe(3);
+    expect(
+      await real.exec('node -e "process.exit(Number(process.env.SK_TEST_CODE))"', here, {
+        SK_TEST_CODE: '0',
+      }),
+    ).toBe(0);
+    expect(real.git(['--version'], here)).toContain('git version');
+    expect(() => real.git(['no-such-command'], here)).toThrow('git no-such-command failed');
+  });
+
+  // Starting and ending a real shell and node takes longer than 5 s on a loaded machine.
+  it('stop only what it started', { timeout: 60_000 }, async () => {
+    const real = realDeps(() => undefined);
+    // The process is started inside `exec` before it returns: stopping at once ends it, and nothing else.
+    const waiting = real.exec('node -e "setTimeout(() => {}, 60000)"', tmpdir(), {});
+    stopStarted();
+    expect(await waiting).not.toBe(0);
+    stopStarted();
+  });
+});

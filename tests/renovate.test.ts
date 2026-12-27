@@ -92,8 +92,8 @@ describe('Renovate and the scanner images', () => {
       const groups = match.exec(line)?.groups;
       expect(groups, line).toBeDefined();
       expect(groups?.['depName']).toMatch(/^[\w.-]+(\/[\w.-]+)+$/);
-      // `-alpine` is an image's variant: Renovate's Docker versioning keeps it on updates.
-      expect(groups?.['currentValue']).toMatch(/^v?\d+\.\d+\.\d+(-alpine)?$/);
+      // `-alpine` is an image's variant, `qemu-` the prefix of binfmt's tags: Renovate's Docker versioning keeps both on updates.
+      expect(groups?.['currentValue']).toMatch(/^(qemu-)?v?\d+\.\d+\.\d+(-alpine)?$/);
       expect(groups?.['currentDigest']).toMatch(/^sha256:[a-f0-9]{64}$/);
     }
   });
@@ -101,6 +101,29 @@ describe('Renovate and the scanner images', () => {
   it('refuses an image line without a digest', () => {
     const match = new RegExp(images?.matchStrings[0] ?? 'missing');
     expect(match.test('  X_IMAGE: ghcr.io/a/b:v1.0.0')).toBe(false);
+  });
+});
+
+describe('the Postgres image of the two tests (audit 04-6, 11-12)', () => {
+  const manager = config.customManagers.find((m) => m.matchStrings[0]?.includes('/postgres'));
+  const files = ['tests/db-roles.integration.test.ts', 'ops/test/backup.test.sh'];
+
+  it('has a regex manager on the docker datasource for exactly those two files', () => {
+    expect(manager?.customType).toBe('regex');
+    expect(manager?.datasourceTemplate).toBe('docker');
+    const patterns = (manager?.managerFilePatterns ?? []).map(filePattern);
+    for (const file of files) expect(patterns.some((p) => p.test(file))).toBe(true);
+    expect(patterns.some((p) => p.test('ops/test/image.test.sh'))).toBe(false);
+  });
+
+  it('matches the one written image of each file, and it is the same image in both', () => {
+    const match = new RegExp(manager?.matchStrings[0] ?? 'missing', 'g');
+    const found = files.map((file) => [...read(file).matchAll(match)]);
+    for (const matches of found) expect(matches).toHaveLength(1);
+    const [a, b] = found.map((matches) => matches[0]?.groups);
+    expect(a?.['depName']).toMatch(/^mirror\.gcr\.io\/library\/postgres$/);
+    expect(a?.['currentDigest']).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(b).toEqual(a);
   });
 });
 

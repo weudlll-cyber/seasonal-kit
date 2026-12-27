@@ -87,8 +87,8 @@ the transitions off.
 ## The base components' page (K95)
 
 `pnpm showcase`, then <http://localhost:5173/components/> (`?theme=light` or `?theme=dark`, or the
-toggle): the kit's `components.css` beside Bingo Royale's, Mini Games' and Seasonal Cases' rules
-as they were when the page was made (K95). [`showcase/components.spec.ts`](../showcase/components.spec.ts) checks the kit's
+toggle): the kit's `components.css` on one page. The review that drew three games' rules beside it
+was closed by K95 and its copies are gone (audit 05-1). [`showcase/components.spec.ts`](../showcase/components.spec.ts) checks the kit's
 column (44 px controls, axe) and saves one picture per theme to `showcase/screens/`; at 1280 x 720 and 390 x 844 the page must not
 scroll sideways.
 

@@ -11,6 +11,7 @@
 import type { Page } from '@playwright/test';
 
 import { expect, test } from './csp.js';
+import { steady } from './screens.js';
 
 // The box, the drawing in it, the least height in px and how far the screen is over the window.
 const readBox = (page: Page) =>
@@ -86,9 +87,9 @@ test('a window too low keeps the least height and scrolls, and the box stays sti
   await page.setViewportSize({ width: 500, height: 150 });
   await page.goto('/?screen=draw');
   await expect.poll(async () => (await readBox(page)).mode).toBe('scroll');
-  // The "More below" sign comes a frame after the scrolling and is room of its own.
-  await page.waitForTimeout(500);
-  const first = await readBox(page);
+  // The "More below" sign comes a frame after the scrolling and is room of its own: read the box once
+  // it holds still.
+  const first = await steady(page, () => readBox(page));
   expect(first.box[1]).toBeGreaterThanOrEqual(first.least);
   // Nothing moves by itself: the same box after a second, and the drawing is its size.
   await page.waitForTimeout(1000);

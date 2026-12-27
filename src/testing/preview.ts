@@ -30,6 +30,7 @@
  */
 import { parseArgs } from 'node:util';
 
+import { stepIconPath } from '../stepShape.js';
 import type { StandInMember } from './standInContract.js';
 import { startWebsiteStandIn } from './websiteStandIn.js';
 
@@ -182,7 +183,6 @@ export function previewSettings(
 // A test member for the stand-in: no e-mail address, and three steps so the header shows its
 // badges. Ids count up from 1001.
 function testMember(member: PreviewMember, index: number): StandInMember {
-  const icon = (n: number): string => `/media/step-icons/${String(n).padStart(32, '0')}.webp`;
   return {
     id: 1001 + index,
     name: member.name,
@@ -190,9 +190,9 @@ function testMember(member: PreviewMember, index: number): StandInMember {
     canHost: member.canHost,
     canTest: member.canTest === true,
     steps: [
-      { ladder: 'holder', name: 'Diamond holder', icon: icon(1) },
-      { ladder: 'farmer', name: 'Golden farmer', icon: icon(2) },
-      { ladder: 'investor', name: 'Early investor', icon: icon(3) },
+      { ladder: 'holder', name: 'Diamond holder', icon: stepIconPath(1) },
+      { ladder: 'farmer', name: 'Golden farmer', icon: stepIconPath(2) },
+      { ladder: 'investor', name: 'Early investor', icon: stepIconPath(3) },
     ],
   };
 }

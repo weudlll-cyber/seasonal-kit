@@ -52,7 +52,7 @@ function HeaderScreen(): ReactElement {
         brand={{
           href: '#/',
           emblem: name === null ? <span /> : <img src={EMBLEM} alt="" />,
-          name: name ?? 'Seasonal Cases',
+          name: name ?? 'Demo',
         }}
         links={[{ href: '#/', label: 'Start', active: true }]}
         account={null}

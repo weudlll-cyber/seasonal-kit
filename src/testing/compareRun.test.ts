@@ -19,6 +19,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { CaptureEntry } from './compareCapture.js';
 import { compareCaptures, indexText } from './compareRun.js';
 import { encodePng } from './png.js';
+import { shot } from '../../tests/compareKit.js';
 
 let base = '';
 beforeEach(() => {
@@ -27,15 +28,6 @@ beforeEach(() => {
 afterEach(() => {
   rmSync(base, { recursive: true, force: true });
 });
-
-// A white 100x60 picture with a dark box at `left`.
-const shot = (left: number): Buffer => {
-  const data = new Uint8Array(100 * 60 * 4).fill(255);
-  for (let y = 10; y < 30; y += 1) {
-    for (let x = left; x < left + 30; x += 1) data.set([10, 30, 50, 255], (y * 100 + x) * 4);
-  }
-  return encodePng({ width: 100, height: 60, data });
-};
 
 // A run's folder: the pictures by file name, and the entries.
 function run(name: string, pictures: Record<string, Buffer>, entries: CaptureEntry[]): string {

@@ -5,23 +5,19 @@
  *
  * Responsibility: each step shows an image named by the step, with the shared classes and the
  *                 place's own; an address that is not the website's file, a step without an icon
- *                 and a fourth step are left out; nothing at all renders without a drawable step;
- *                 and the header's CSS brings the shared stylesheet along.
+ *                 and a fourth step are left out; and nothing at all renders without a
+ *                 drawable step. The stylesheet is pinned in tests/frame-css.test.ts.
  * Depends on:     vitest, @testing-library/react
  * Source:         new in the kit (K68).
  */
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import type { Step } from '../stepShape.js';
+import { stepIconPath as icon, type Step } from '../stepShape.js';
 import { StepBadges } from './StepBadges.js';
 
 afterEach(cleanup);
 
-const icon = (n: string): string => `/media/step-icons/${n.padStart(32, '0')}.webp`;
 const step = (ladder: Step['ladder'], name: string, at: string | null): Step => ({
   ladder,
   name,
@@ -62,14 +58,5 @@ describe('StepBadges', () => {
   it.each([undefined, [], [step('holder', 'x', null)]])('renders nothing for %j', (steps) => {
     const { container } = render(<StepBadges steps={steps} />);
     expect(container.innerHTML).toBe('');
-  });
-
-  it('comes with the header’s stylesheet, so the chip keeps its look', () => {
-    // The package's root is the working directory of the test run (jsdom has no file URLs).
-    const css = (name: string): string => readFileSync(path.resolve('css', name), 'utf8');
-    const header = css('header.css');
-    expect(header).toContain("@import './steps.css';");
-    const steps = css('steps.css');
-    expect(steps).toMatch(/\.sk-step \{[^}]*var\(--sk-step-icon, 1\.25rem\)/);
   });
 });

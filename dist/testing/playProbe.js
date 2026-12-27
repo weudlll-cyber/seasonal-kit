@@ -1,5 +1,5 @@
 import { pictureOf } from './compareCapture.js';
-import { declaredText, inPage, } from './probe.js';
+import { declaredText, inPage, TARGET_PX, } from './probe.js';
 import { motionEnded } from './sweepMotion.js';
 // In the page: the scrollbars there are now, the page's and every box's.
 export function* scrollbars(b) {
@@ -16,8 +16,8 @@ export function* scrollbars(b) {
     }
     return found;
 }
-// How long the checks may run on before the page gets its turn: little beside the 50 ms a slice may
-// not pass, long enough that a small screen is measured in one go.
+// How long the checks may run on before the page gets its turn: little beside `SLICE_BUDGET_MS`
+// (./playLoop), which a slice may not pass, long enough that a small screen is measured in one go.
 const SLICE_MS = 10;
 // The expression the page runs: the probe's checks (./probe `checksOf`) and the scrollbars, one
 // after another, each timed; once they have held the page for `SLICE_MS` it paints and answers
@@ -26,7 +26,7 @@ const SLICE_MS = 10;
 // v0.62.1, BACKLOG 167).
 export function passSource(declared) {
     return inPage(`(async () => {
-const steps = { ...checksOf(44, base, rules, ${declared}), bars: () => (${scrollbars.toString()})(base) };
+const steps = { ...checksOf(${String(TARGET_PX)}, base, rules, ${declared}), bars: () => (${scrollbars.toString()})(base) };
 const found = {};
 const parts = {};
 // A task of its own, so the page paints and answers in between. By a message and no timer: a timer

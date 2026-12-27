@@ -23,10 +23,11 @@
  */
 import type { Page } from '@playwright/test';
 
+import { mulberry32 } from '../src/mulberry32.js';
 import { probe } from '../src/testing/index.js';
 import { SWEEP_SIZES } from '../src/testing/screens.js';
 import { expect, test } from './csp.js';
-import { settled } from './screens.js';
+import { openFitted, settledFit } from './screens.js';
 
 interface Window {
   readonly name: string;
@@ -35,20 +36,9 @@ interface Window {
   readonly scale?: number;
 }
 
-// A small seeded generator (mulberry32), so a failing window is the same every night.
-function seeded(seed: number): () => number {
-  let state = seed;
-  return () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let t = Math.imul(state ^ (state >>> 15), 1 | state);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 // Landscape desktop windows: a portrait one is the phone layout, where a screen may scroll.
 function randomWindows(count: number): Window[] {
-  const next = seeded(168);
+  const next = mulberry32(168);
   return Array.from({ length: count }, (_, i) => {
     const width = 1024 + Math.floor(next() * (2560 - 1024 + 1));
     const top = Math.min(1440, width - 1);
@@ -71,21 +61,12 @@ const DESKTOP_WINDOWS: Window[] = [
   { name: '1280x720 at browser zoom 125 %', width: 1024, height: 576, scale: 1.25 },
 ];
 
-async function open(page: Page): Promise<void> {
-  await page.goto('/sweep/?screen=fitted');
-  await page.getByTestId('fitted').waitFor();
-  // The fit, then the box's new size once the bars have grown, then the fit again.
-  await settled(page);
-  await settled(page);
-}
-
 async function setRoot(page: Page, px: number): Promise<void> {
   await page.evaluate((size) => {
     document.documentElement.style.fontSize = `${String(size)}px`;
     document.dispatchEvent(new CustomEvent('sk-root-font', { detail: { fontSize: size } }));
   }, px);
-  await settled(page);
-  await settled(page);
+  await settledFit(page);
 }
 
 interface Seen {
@@ -149,7 +130,7 @@ test.describe('a screen meant to fit fits, at the default font', () => {
       test.use({ viewport: { width: w.width, height: w.height }, deviceScaleFactor: w.scale ?? 1 });
 
       test('shows everything in one view', async ({ page }) => {
-        await open(page);
+        await openFitted(page);
         const seen = await measureIn(page);
         const phone = seen.view === 'phone';
         expect(seen.pageOver).toBeLessThanOrEqual(0);
@@ -183,7 +164,7 @@ test.describe('the app header and the game bar grow together', () => {
     test.use({ viewport: { width: 1920, height: 1080 } });
 
     test('are both scaled', async ({ page }) => {
-      await open(page);
+      await openFitted(page);
       const seen = await fonts(page);
       expect(seen.header).toBeGreaterThan(16.5);
       expect(seen.bar).toBeGreaterThan(14.5);
@@ -194,7 +175,7 @@ test.describe('the app header and the game bar grow together', () => {
     test.use({ viewport: { width: 800, height: 500 } });
 
     test('keep their sizes', async ({ page }) => {
-      await open(page);
+      await openFitted(page);
       const seen = await fonts(page);
       expect(seen.header).toBe(16);
       expect(seen.bar).toBe(14);
@@ -207,7 +188,7 @@ test.describe('1280x720 at a larger root font', () => {
 
   for (const font of [24, 32]) {
     test(`is the phone layout at ${String(font)} px and nothing is cut`, async ({ page }) => {
-      await open(page);
+      await openFitted(page);
       await setRoot(page, font);
       const seen = await measureIn(page);
       expect(seen.view).toBe('phone');
@@ -227,7 +208,7 @@ test.describe('a window under 1024x600', () => {
   test('scrolls as a whole, whatever overflow the game gave its box, and nothing is cut', async ({
     page,
   }) => {
-    await open(page);
+    await openFitted(page);
     const seen = await measureIn(page);
     expect(seen.mark).toBe('scroll');
     expect(seen.pageOver).toBeLessThanOrEqual(0);

@@ -21,21 +21,7 @@ import type { Page } from '@playwright/test';
 
 import { probe } from '../src/testing/index.js';
 import { expect, test } from './csp.js';
-import { settled } from './screens.js';
-
-async function open(page: Page, query: string, font?: number): Promise<void> {
-  await page.goto(`/sweep/?screen=${query}`);
-  await page.getByTestId('fitted').waitFor();
-  if (font !== undefined) {
-    // As the sweep sets it: the root font, and the event a page's own size logic hears.
-    await page.evaluate((px) => {
-      document.documentElement.style.fontSize = `${String(px)}px`;
-      document.dispatchEvent(new CustomEvent('sk-root-font', { detail: { fontSize: px } }));
-    }, font);
-  }
-  await settled(page);
-  await settled(page);
-}
+import { openFitted, settled, steady } from './screens.js';
 
 // A box's edges in the window, by selector.
 const boxOf = (page: Page, selector: string) =>
@@ -45,8 +31,7 @@ const boxOf = (page: Page, selector: string) =>
       top: r.top,
       bottom: r.bottom,
       height: r.height,
-      cut: el.scrollHeight - el.clientHeight,
-      scrolls: el.scrollHeight - el.clientHeight,
+      over: el.scrollHeight - el.clientHeight,
     };
   });
 
@@ -60,16 +45,16 @@ for (const w of [
     test('keeps its content’s height: nothing lies over the rows below, nothing is cut, the page scrolls', async ({
       page,
     }) => {
-      await open(page, 'fitted-grid', w.font);
+      await openFitted(page, 'fitted-grid', w.font);
       expect(await page.evaluate(() => document.documentElement.dataset['skView'])).toBe('phone');
       const stage = await boxOf(page, '.sweep-grid-stage');
       const list = await boxOf(page, '.sweep-grid-list');
       const main = await boxOf(page, '.sk-docked-main');
       // The stage is as high as its content (it was 110 px of 613 and lay over the list).
-      expect(stage.cut).toBeLessThanOrEqual(1);
+      expect(stage.over).toBeLessThanOrEqual(1);
       expect(stage.bottom).toBeLessThanOrEqual(list.top + 1);
       // The grid is as high as its rows, so the docked area scrolls, and the strip stays below it.
-      expect(main.scrolls).toBeGreaterThan(0);
+      expect(main.over).toBeGreaterThan(0);
       const dock = await boxOf(page, '.sk-chat-dock');
       expect(dock.top).toBeGreaterThanOrEqual(main.bottom - 1);
       expect(await page.locator('.sweep-grid').getAttribute('data-sk-fit-grow')).toBe('');
@@ -87,7 +72,7 @@ test.describe('a root whose head rows a grid squeezes is counted whole', () => {
       page,
     }) => {
       await page.setViewportSize(size);
-      await open(page, 'fitted&squeeze');
+      await openFitted(page, 'fitted&squeeze');
       const parts = await page.evaluate(() => {
         const root = document.querySelector('[data-testid="fitted"]') as Element;
         const [head, lead, cards] = [...root.children] as HTMLElement[];
@@ -119,12 +104,12 @@ test.describe('a root with a height of its own keeps its content inside itself',
       page,
     }) => {
       await page.setViewportSize(size);
-      await open(page, 'fitted&short');
+      await openFitted(page, 'fitted&short');
       const seen = await probe(page);
       expect(seen.clippedFits).toEqual([]);
       const root = await boxOf(page, '[data-testid="fitted"]');
       // The content ends inside the root, not only inside its box.
-      expect(root.cut).toBeLessThanOrEqual(1);
+      expect(root.over).toBeLessThanOrEqual(1);
     });
   }
 });
@@ -170,7 +155,10 @@ test.describe('no ResizeObserver notice after load', () => {
         });
       });
       await page.goto(`/sweep/?screen=${screen}`);
-      await page.waitForTimeout(3000);
+      // Once the page holds still, as a fitted screen does after its second fitting: a notice that
+      // comes from a loop would have come by then.
+      await settled(page);
+      await steady(page, () => page.evaluate(() => document.documentElement.scrollHeight));
       expect(await page.evaluate(() => (window as unknown as { skLoops: number }).skLoops)).toBe(0);
     });
   }

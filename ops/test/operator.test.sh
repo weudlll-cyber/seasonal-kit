@@ -15,10 +15,8 @@ trap 'rm -rf "$work"' EXIT
 export SK_OPERATOR_DIR="$work/etc"
 file="$SK_OPERATOR_DIR/operator.env"
 
-failures=0
-ok() { printf '  ok   %s\n' "$1"; }
-bad() { printf '  FAIL %s\n' "$1"; failures=$((failures + 1)); }
-equals() { if [[ $2 == "$3" ]]; then ok "$1"; else bad "$1: got [$2]"; fi; }
+# shellcheck source=SCRIPTDIR/check.lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/check.lib.sh"
 
 # One call without a terminal: its output in $out, what it says in $said, its status in $status.
 # The single quotes are meant: the code inside them is expanded by that shell.
@@ -77,10 +75,18 @@ equals 'a file with another form is refused' "$status" 1
 if [[ ! -e $work/ran ]]; then ok 'and the file is never run'; else bad 'the file was run'; fi
 
 rm -f "$file"
-# The one question, at a terminal of its own: <answer> is typed at it.
+# The one question, at a terminal of its own: <answer> is typed at it once the question is shown (up
+# to 10 s), not after a guess of how long the prompt takes.
 ask="source '$root/ops/lib/operator.sh'; sk_operator_email >'$work/answer'"
 at_terminal() {
-  (sleep 1; printf '%s\n' "$1") | script -qec "bash -c \"$ask\"" /dev/null >"$work/terminal" 2>&1 || true
+  : >"$work/terminal"
+  # The waiting half reads the file the terminal's output is written to: that is the point of it.
+  # shellcheck disable=SC2094
+  (
+    n=0
+    until grep -q 'Operator e-mail' "$work/terminal" || [ $n -ge 100 ]; do n=$((n + 1)); sleep 0.1; done
+    printf '%s\n' "$1"
+  ) | script -qec "bash -c \"$ask\"" /dev/null >"$work/terminal" 2>&1 || true
 }
 at_terminal 'not-an-address'
 if [[ ! -e $file ]]; then ok 'a typed answer of a wrong form is not written'; else bad 'it was written'; fi
@@ -89,5 +95,4 @@ equals 'at a terminal it asks and answers' "$(cat "$work/answer" 2>/dev/null)" '
 equals 'and writes the answer' "$(cat "$file" 2>/dev/null)" 'SK_OPERATOR_EMAIL=asked@example.org'
 equals 'asking once' "$(grep -o 'Operator e-mail' "$work/terminal" | wc -l)" 1
 
-[[ $failures -eq 0 ]] || { echo "$failures checks failed"; exit 1; }
-echo 'all checks passed'
+finish

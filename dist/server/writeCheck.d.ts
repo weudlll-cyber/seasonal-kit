@@ -14,11 +14,12 @@ export interface WriteCheckOptions {
     readonly trustedProxies?: readonly string[];
     readonly crossOrigin?: readonly CrossOriginWrite[];
 }
+type Reason = 'cross-site' | 'origin-mismatch' | 'no-origin' | 'bad-header';
 export type WriteDecision = {
     readonly ok: true;
 } | {
     readonly ok: false;
-    readonly reason: 'cross-site' | 'origin-mismatch' | 'no-origin' | 'bad-header';
+    readonly reason: Reason;
 };
 export declare function writeCheck(options?: WriteCheckOptions): (request: WriteRequest) => WriteDecision;
 export {};

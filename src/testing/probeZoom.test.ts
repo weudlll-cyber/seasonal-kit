@@ -15,19 +15,14 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 
+import { installBoxes } from '../../tests/jsdomBoxes.js';
+
 import { runProbe } from './probe.js';
 
-const rect = (stated: string): DOMRect => {
-  const [x = 0, y = 0, w = 0, h = 0] = stated.trim().split(' ').map(Number);
-  return { left: x, top: y, right: x + w, bottom: y + h, width: w, height: h } as DOMRect;
-};
 const TOKENS: Record<string, number> = { small: 14, body: 16, lead: 20, title: 42 };
 
 beforeAll(() => {
-  Element.prototype.getBoundingClientRect = function box(this: Element) {
-    return rect(this.getAttribute('data-box') ?? '0 0 100 100');
-  };
-  Element.prototype.checkVisibility = () => true;
+  installBoxes({ box: '0 0 100 100', text: '0 0 50 20' });
   // The layout width, in page px: stated, 0 where it is not.
   Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
     configurable: true,
@@ -35,11 +30,6 @@ beforeAll(() => {
       return Number(this.getAttribute('data-layout') ?? 0);
     },
   });
-  Range.prototype.getClientRects = function rects(this: Range) {
-    const node = this.startContainer;
-    const el = node.nodeType === Node.TEXT_NODE ? node.parentElement : (node as Element);
-    return [rect(el?.getAttribute('data-text') ?? '0 0 50 20')] as unknown as DOMRectList;
-  };
   const real = window.getComputedStyle.bind(window);
   window.getComputedStyle = (el: Element) => {
     // A measuring box asks for a token; the zoom is its ancestor's `data-zoom`, as a browser's.

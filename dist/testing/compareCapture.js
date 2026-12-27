@@ -36,14 +36,17 @@
  *                 root-font handling.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { ROOT_FONT_EVENT } from '../refit.js';
 import { earlierEntries } from './compareEntries.js';
 import { compareImages } from './compareImages.js';
 import { watchNetwork } from './compareIdle.js';
 import { within } from './compareFolder.js';
-import { applyTheme } from './screens.js';
+import { applyTheme, sizeName } from './screens.js';
 import { motionEnded } from './sweepMotion.js';
 import { setupGroups, unitsOf } from './sweepShare.js';
 import { checkServerBuild, headCommit } from './serverBuild.js';
+// The wait between a screen's two pictures when `settleMs` is not given, in ms.
+const SETTLE_MS = 1100;
 // The instant the page's clock stands at in every picture (since v0.52.1), the same in both runs.
 export const COMPARE_INSTANT = '2026-01-15T12:00:00.000Z';
 // The instant the page's clock is moved to after a screen opened, `advanceMs` later than
@@ -84,7 +87,6 @@ async function resize(page, size, height = size.height) {
 // The one screenshot of the testing entry's tools (the compare pictures and, since v0.61.0, the played
 // match's): the caret hidden, everything else as the caller says.
 export const pictureOf = (page, options = {}) => page.screenshot({ caret: 'hide', ...options });
-const sizeName = (size) => `${String(size.width)}x${String(size.height)}`;
 const fileOf = (screen, size) => `${screen
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
@@ -108,10 +110,10 @@ async function look(page, screen, size, idleMs) {
 }
 async function settle(page, screen, size, dataArrived) {
     // As the sweep does: the page's own size logic hears that the root font is 16 px.
-    await page.evaluate(() => {
+    await page.evaluate((event) => {
         document.documentElement.style.fontSize = '16px';
-        document.dispatchEvent(new CustomEvent('sk-root-font', { detail: { fontSize: 16 } }));
-    });
+        document.dispatchEvent(new CustomEvent(event, { detail: { fontSize: 16 } }));
+    }, ROOT_FONT_EVENT);
     await applyTheme(page, 'light');
     // A pixel off the height and back: parts that measure on a resize measure again.
     await resize(page, size, size.height - 1);
@@ -151,7 +153,7 @@ async function takeOne(page, screen, size, { options, served }) {
         maskColor: MASK_COLOUR,
     });
     const first = await shot();
-    await page.waitForTimeout(options.settleMs ?? 1100);
+    await page.waitForTimeout(options.settleMs ?? SETTLE_MS);
     if (compareImages(first, await shot()).changed) {
         const why = 'it changes by itself between two pictures a moment apart (a clock, a timer or a random value the stand-in does not pin)';
         return { ...entry, notComparable: why };

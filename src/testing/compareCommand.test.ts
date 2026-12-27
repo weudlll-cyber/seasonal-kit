@@ -27,9 +27,8 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { compareUsage, kitVersionOf, runCompare, type Deps } from './compareCommand.js';
-import { realDeps, stopStarted } from './compareReal.js';
 import type { Places } from './compareFolder.js';
-import { encodePng } from './png.js';
+import { gameConfigFor, shot } from '../../tests/compareKit.js';
 
 // A deletion that fails for a folder called `stuck`.
 vi.mock('node:fs', async (original) => {
@@ -48,14 +47,6 @@ let places: Places;
 let repo = '';
 let said: string[] = [];
 let calls: string[] = [];
-
-const shot = (left: number): Buffer => {
-  const data = new Uint8Array(100 * 60 * 4).fill(255);
-  for (let y = 10; y < 30; y += 1) {
-    for (let x = left; x < left + 30; x += 1) data.set([10, 30, 50, 255], (y * 100 + x) * 4);
-  }
-  return encodePng({ width: 100, height: 60, data });
-};
 
 // The fakes: git that makes the clone's folder, and a capture that writes two pictures, one of which
 // moves between the sides.
@@ -110,7 +101,7 @@ beforeEach(() => {
   places = { root: join(base, 'SeasonalCompare'), cloneRoot: join(base, 'Clone') };
   repo = join(base, 'game');
   mkdirSync(repo);
-  const own = { game: 'cases', port: 5480, folder: join(base, 'cases') };
+  const own = gameConfigFor(base);
   writeFileSync(join(repo, 'package.json'), JSON.stringify({ seasonalKit: own }));
   baseKit(repo);
   kit('0.51.0');
@@ -243,7 +234,7 @@ describe('a first adoption', () => {
 
 describe('the base clone of a first adoption', () => {
   it('installs the base from its lockfile, and runs the adoption’s script where the base has none', async () => {
-    const own = { game: 'cases', port: 5480, folder: join(base, 'cases') };
+    const own = gameConfigFor(base);
     writeFileSync(
       join(repo, 'package.json'),
       JSON.stringify({ scripts: { compare: 'capture ok from the script' }, seasonalKit: own }),
@@ -371,30 +362,5 @@ describe('arguments', () => {
     writeFileSync(join(repo, 'node_modules', '@seasonal', 'kit', 'package.json'), '{}');
     expect(kitVersionOf(repo)).toBe('unknown');
     expect(kitVersionOf(base)).toBe('unknown');
-  });
-});
-
-describe('the real shell and git', () => {
-  it('give exit codes, git output and git errors', { timeout: 60_000 }, async () => {
-    const real = realDeps(() => undefined);
-    expect(await real.exec('node -e "process.exit(3)"', base, {})).toBe(3);
-    expect(
-      await real.exec('node -e "process.exit(Number(process.env.SK_TEST_CODE))"', base, {
-        SK_TEST_CODE: '0',
-      }),
-    ).toBe(0);
-    expect(real.git(['--version'], base)).toContain('git version');
-    expect(() => real.git(['no-such-command'], base)).toThrow('git no-such-command failed');
-  });
-
-  // Starting and ending a real shell and node takes longer than 5 s on a loaded machine.
-  it('stop only what it started', { timeout: 60_000 }, async () => {
-    const real = realDeps(() => undefined);
-    const waiting = real.exec('node -e "setTimeout(() => {}, 60000)"', base, {});
-    // Give the process a moment to exist, then stop it: it ends, and nothing else does.
-    await new Promise((done) => setTimeout(done, 300));
-    stopStarted();
-    expect(await waiting).not.toBe(0);
-    stopStarted();
   });
 });

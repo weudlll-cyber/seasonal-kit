@@ -16,19 +16,13 @@
 import type { Page } from '@playwright/test';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { installBoxes } from '../../tests/jsdomBoxes.js';
+
 import { probe, runProbe } from './probe.js';
 
 // `data-box="left top width height"` is an element's layout; without it, a box with no size.
 beforeAll(() => {
-  Element.prototype.getBoundingClientRect = function box(this: Element) {
-    const [x = 0, y = 0, w = 0, h = 0] = (this.getAttribute('data-box') ?? '')
-      .split(' ')
-      .filter(Boolean)
-      .map(Number);
-    return { left: x, top: y, right: x + w, bottom: y + h, width: w, height: h } as DOMRect;
-  };
-  Element.prototype.checkVisibility = () => true;
-  Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+  installBoxes();
 });
 
 afterEach(() => {
@@ -101,7 +95,7 @@ describe('fixedOverlaps', () => {
   });
 });
 
-// A fitted root laid out 0 px high with 463 px of content (Mini Games' scene object, 1280x720 at 32 px).
+// A fitted root laid out 0 px high with 463 px of content (a scene object, 1280x720 at 32 px).
 function collapsed(html: string, content = 463, client = 0): string[] {
   document.body.innerHTML = html;
   for (const el of document.body.querySelectorAll('*')) {

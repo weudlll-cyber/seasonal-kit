@@ -56,7 +56,7 @@ Describe 'pull-backups.ps1' {
     BeforeEach {
         $script:Work = Join-Path ([IO.Path]::GetTempPath()) "sk-pull-work-$([guid]::NewGuid().ToString('N'))"
         $script:Remote = Join-Path $script:Work 'server'
-        $script:Local = Join-Path $script:Work 'pc' 'bingo'
+        $script:Local = Join-Path $script:Work 'pc' 'demo'
         New-Item -ItemType Directory -Path $script:Remote | Out-Null
         $env:SK_FAKE_REMOTE = $script:Remote
         $env:SK_FAKE_CALLS = Join-Path $script:Work 'calls.txt'
@@ -179,8 +179,14 @@ Describe 'pull-backups.ps1' {
         Test-Path (Join-Path $other (Backup-Name 1)) | Should -BeTrue
     }
 
-    It 'refuses a prefix or a remote folder that is not plain' {
-        { & $script:Pull -Server 'backup-pull@example.org' -RemoteDir '/var/x' -Prefix 'a b' -LocalDir $script:Local } | Should -Throw
-        { & $script:Pull -Server 'backup-pull@example.org' -RemoteDir '/var/x;rm' -Prefix 'sbr' -LocalDir $script:Local } | Should -Throw
+    It 'refuses a prefix or a remote folder that is not plain, before any server call' {
+        # With the fake server told to run, as the other tests do: were a check deleted, the script
+        # would go on and call it, and fail with another message (or none), not these words.
+        $plain = @{ Server = 'backup-pull@example.org'; LocalDir = $script:Local
+            SshCommand = (Join-Path $script:Tools 'ssh.ps1'); ScpCommand = (Join-Path $script:Tools 'scp.ps1') }
+        { & $script:Pull @plain -RemoteDir '/var/x' -Prefix 'a b' } | Should -Throw -ExpectedMessage '*prefix is letters, digits*'
+        { & $script:Pull @plain -RemoteDir '/var/x;rm' -Prefix 'sbr' } | Should -Throw -ExpectedMessage '*absolute path of plain characters*'
+        # Neither reached the server: the fake notes every call it gets.
+        Test-Path $env:SK_FAKE_CALLS | Should -BeFalse
     }
 }

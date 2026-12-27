@@ -12,27 +12,31 @@
  * Depends on:     ./figureDraw, ./figureHair
  * Source:         new in the kit (owner decisions of 2026-12-07, K153).
  */
+import { FIGURE_GLASSES, idOf } from './figureCatalogue.js';
 import { el, INK, inked, lined, nums, pick } from './figureDraw.js';
 import { CY } from './figureHair.js';
 const EYE_Y = CY - 1;
 const LENS = { fill: '#ffffff', 'fill-opacity': 0.25, stroke: INK, 'stroke-width': 1.2 };
+const NO_GLASSES = idOf(FIGURE_GLASSES, 'none');
+const ROUND = idOf(FIGURE_GLASSES, 'round');
+const SUNGLASSES = idOf(FIGURE_GLASSES, 'sunglasses');
 // By glasses id: none, round, square, sunglasses.
 export function glasses(id, h) {
-    if (id === 0)
+    if (id === NO_GLASSES)
         return '';
     let lenses = '';
     for (const side of [-1, 1]) {
         const cx = side * 5.5;
-        if (id === 1)
+        if (id === ROUND)
             lenses += el('circle', { cx, cy: EYE_Y, r: 4.2, ...LENS });
         else {
-            const dark = id === 3 ? { fill: '#1d1f26', 'fill-opacity': 1 } : {};
+            const dark = id === SUNGLASSES ? { fill: '#1d1f26', 'fill-opacity': 1 } : {};
             lenses += el('rect', {
                 x: cx - 4.4,
                 y: EYE_Y - 3.5,
                 width: 8.8,
                 height: 7,
-                rx: id === 3 ? 2.5 : 1.2,
+                rx: id === SUNGLASSES ? 2.5 : 1.2,
                 ...LENS,
                 ...dark,
             });

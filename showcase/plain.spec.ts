@@ -7,7 +7,7 @@
  *                 small one 24 px on a phone, do not move, and carry the dark ink; the caption is
  *                 uppercase, muted and at the text floor; the dense list's rows are 24 px high with
  *                 2 px between them, the normal one's 36 px with 4 px, a name moves down as a
- *                 whole; a list in a ScrollBox still shows "More below"; a bare panel has no
+ *                 whole; a list in a ScrollBox scrolls in its box; a bare panel has no
  *                 border, ground, radius or shadow, a framed one still has them; lists in prose
  *                 keep disc, circle and decimal markers in the text's colour, with room, under a
  *                 game's reset of every list, while the plain list has none (v0.56.0).
@@ -17,7 +17,7 @@
 import type { Page } from '@playwright/test';
 
 import { expect, test } from './csp.js';
-import { settled } from './screens.js';
+import { settled, THEMES } from './screens.js';
 
 const SIZE = { desktop: { width: 1280, height: 720 }, phone: { width: 390, height: 844 } };
 
@@ -27,7 +27,7 @@ async function open(page: Page, size: keyof typeof SIZE, theme: string): Promise
   await settled(page);
 }
 
-for (const theme of ['light', 'dark']) {
+for (const theme of THEMES) {
   test(`balls: 100, 52 and 36 px, still, in the dark ink, ${theme}`, async ({ page }) => {
     await open(page, 'desktop', theme);
     const sizes = await page.evaluate(() =>
@@ -151,9 +151,13 @@ for (const theme of ['light', 'dark']) {
     expect(rows.map((r) => r.lines)).toEqual([1, 1, 1, 2, 1]);
   });
 
-  test(`lists: inside a ScrollBox the fade still shows, ${theme}`, async ({ page }) => {
+  test(`lists: a list in a ScrollBox scrolls in its box, ${theme}`, async ({ page }) => {
     await open(page, 'desktop', theme);
-    await expect(page.locator('#boxed')).toHaveAttribute('data-sk-more', 'true');
+    const box = await page.locator('#boxed').evaluate((el) => ({
+      overflow: getComputedStyle(el).overflowY,
+      scrolls: el.scrollHeight > el.clientHeight + 1,
+    }));
+    expect(box).toEqual({ overflow: 'auto', scrolls: true });
   });
 
   test(`prose lists keep their markers under a game's reset, ${theme} (v0.56.0)`, async ({

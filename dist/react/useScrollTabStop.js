@@ -29,11 +29,12 @@
  *                 as a hook; the style and the class are watched too.
  */
 import { useCallback, useEffect, useRef } from 'react';
+import { runsOver } from '../px.js';
 import { clearScrolling, markScrolling } from './scrollingMark.js';
 // What follows was ./ancestorStop until v0.67.1.
 // A box that stops scrolling stops being a Tab stop, and an ancestor that still scrolls may then hold nothing
-// focusable at all, which axe flags (`scrollable-region-focusable`; Seasonal Bingo Royale's spectator card column
-// at 1920x950, 32 px; PR #90, 2026-12-04, v0.52.1). `settleAncestors(box)` looks at every ancestor of the box up
+// focusable at all, which axe flags (`scrollable-region-focusable`; v0.52.1, BACKLOG and DECISIONS name the
+// screen that showed it). `settleAncestors(box)` looks at every ancestor of the box up
 // to the page: one that scrolls with no focusable element in it is given `tabindex="0"` and the mark
 // `data-sk-ancestor-stop`; one the kit marked before that no longer needs it (it stopped scrolling, or something
 // focusable is in it again, the watched box among them) is released. The kit sets no name: the box is the game's,
@@ -55,8 +56,8 @@ const FOCUSABLE = [
 // (since v0.49.3): sideways only, a wide table in a narrow box, is a stop too.
 const scrolls = (el) => {
     const style = getComputedStyle(el);
-    return ((el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(style.overflowY)) ||
-        (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(style.overflowX)));
+    return ((runsOver(el.scrollHeight, el.clientHeight) && /auto|scroll/.test(style.overflowY)) ||
+        (runsOver(el.scrollWidth, el.clientWidth) && /auto|scroll/.test(style.overflowX)));
 };
 const hasFocusable = (el) => [...el.querySelectorAll(FOCUSABLE)].some((inner) => inner.getClientRects().length > 0);
 function ancestorsOf(box) {

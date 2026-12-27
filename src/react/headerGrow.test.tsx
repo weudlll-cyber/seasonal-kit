@@ -16,6 +16,8 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { stubMatchMedia } from '../../tests/dom.js';
+import { PAGE_FIT_EVENT } from '../refit.js';
 import { AppHeader, type AppHeaderProps } from './AppHeader.js';
 
 // Above this scale the stubbed layout needs a second row; `secondRow` forces one at any scale.
@@ -26,11 +28,7 @@ beforeEach(() => {
   wrapsAbove = Infinity;
   secondRow = false;
   document.documentElement.style.setProperty('--sk-fit-ceiling', '1.5');
-  vi.stubGlobal('matchMedia', () => ({
-    matches: false,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
+  stubMatchMedia();
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
     const scale = parseFloat(
       this.closest<HTMLElement>('.sk-header')?.style.getPropertyValue('--sk-bar-scale') || '1',
@@ -104,7 +102,7 @@ describe('the header grows with the page fit, and the fold does not', () => {
     wrapsAbove = Infinity;
     document.documentElement.dataset['skFitPage'] = '1.3';
     act(() => {
-      document.dispatchEvent(new Event('sk-fit-page'));
+      document.dispatchEvent(new Event(PAGE_FIT_EVENT));
     });
     delete document.documentElement.dataset['skFitPage'];
     expect(own()).toEqual(['', '']);

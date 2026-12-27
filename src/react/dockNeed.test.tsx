@@ -155,10 +155,11 @@ describe('--sk-dock-need: letting go, and what else it counts', () => {
     const dock = document.querySelector('.sk-chat-dock') as HTMLElement;
     Object.defineProperty(dock, 'scrollHeight', { value: 130, configurable: true });
     dock.querySelector('.sk-chat-dock-row')?.append(document.createElement('p'));
-    await new Promise((done) => setTimeout(done, 50));
+    await new Promise((done) => requestAnimationFrame(done));
     watch.fire();
-    await new Promise((done) => setTimeout(done, 50));
-    expect(need()).toBe('228px');
+    await vi.waitFor(() => {
+      expect(need()).toBe('228px');
+    });
   });
 
   it('never makes the screen higher than what is seen for the content kept above the dock', () => {

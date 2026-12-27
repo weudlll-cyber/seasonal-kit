@@ -17,7 +17,7 @@
  */
 import type { Page } from '@playwright/test';
 
-import type { Size } from './screens.js';
+import { sizeName, type Size } from './screens.js';
 
 export interface SharedSetup {
   readonly run: (page: Page) => Promise<void>;
@@ -68,7 +68,7 @@ export function setupGroups<L extends { readonly size: Size }>(
   if (!perSize) return [looks];
   const bySize = new Map<string, L[]>();
   for (const look of looks) {
-    const key = `${String(look.size.width)}x${String(look.size.height)}`;
+    const key = sizeName(look.size);
     bySize.set(key, [...(bySize.get(key) ?? []), look]);
   }
   return [...bySize.values()];

@@ -15,6 +15,15 @@
  */
 const parts = (rows) => rows.map(([id, key, name]) => ({ id, key, name }));
 const colours = (rows) => rows.map(([id, key, name, hex]) => ({ id, key, name, hex }));
+// The id of the part with this key, for the drawing code that treats one part on its own (a skirt's hem,
+// a goatee): the code names the part, the catalogue keeps its number. A key that is not in the list throws,
+// when the module loads, so a renamed part cannot leave the drawing without one.
+export function idOf(list, key) {
+    const found = list.find((part) => part.key === key);
+    if (found === undefined)
+        throw new RangeError(`No figure part "${key}"`);
+    return found.id;
+}
 export const FIGURE_BODIES = parts([
     [0, 'slim', 'Slim'],
     [1, 'broad', 'Broad'],

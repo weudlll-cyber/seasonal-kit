@@ -15,6 +15,8 @@
  */
 import { defineConfig, devices } from '@playwright/test';
 
+import { SHOWCASE_ORIGIN } from './showcase/policy.js';
+
 export default defineConfig({
   testDir: './showcase',
   testMatch: '*.spec.ts',
@@ -23,7 +25,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: process.env['CI'] !== undefined,
   reporter: [['list']],
-  use: { baseURL: 'http://localhost:4317' },
+  use: { baseURL: SHOWCASE_ORIGIN },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     // Firefox and WebKit only where `SK_BROWSERS=all` (the nightly `browsers.yml`): a pull request runs
@@ -37,7 +39,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'pnpm showcase:build && pnpm exec vite preview --config showcase/vite.config.ts',
-    url: 'http://localhost:4317',
+    url: SHOWCASE_ORIGIN,
     reuseExistingServer: false,
     timeout: 120_000,
   },

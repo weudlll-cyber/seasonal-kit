@@ -18,12 +18,12 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
+import { mostly, RUNS } from '../../tests/fc.js';
 import { isStepIcon } from '../stepShape.js';
 import { IDENTITY_HEADERS, identityFrom, type RequestHeaders } from './identity.js';
 import { stepsFrom } from './steps.js';
 
 // A fixed seed, so CI runs the same cases every time; FC_SEED tries others.
-const RUNS = { numRuns: 400, seed: Number(process.env['FC_SEED'] ?? 20261125) };
 const LADDERS = ['holder', 'farmer', 'investor'];
 const encode = (value: unknown): string => Buffer.from(JSON.stringify(value)).toString('base64url');
 
@@ -48,10 +48,6 @@ const icon = fc.oneof(
   fc.string(),
   fc.integer(),
 );
-// Mostly right, so the accepting branch is reached; a few fields spoiled or extra, so the
-// refusing ones are too: unknown ladders, wrong types, other keys.
-const mostly = <T>(good: fc.Arbitrary<T>, bad: fc.Arbitrary<unknown>): fc.Arbitrary<unknown> =>
-  fc.oneof({ weight: 6, arbitrary: good }, { weight: 1, arbitrary: bad });
 const step = fc.record(
   {
     ladder: mostly(fc.constantFrom(...LADDERS), fc.oneof(fc.string(), fc.integer())),

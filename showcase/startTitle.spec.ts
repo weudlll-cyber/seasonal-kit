@@ -15,12 +15,12 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './csp.js';
 import { settled } from './screens.js';
 
-// Window, the title before this change (px), and now.
+// Window, and the title it has (px).
 const SIZES = [
-  { width: 1920, height: 950, before: 88, now: 76 },
-  { width: 1366, height: 768, before: 88, now: 61.44 },
-  { width: 1280, height: 720, before: 88, now: 57.6 },
-  { width: 390, height: 844, before: 55.4, now: 55.4 },
+  { width: 1920, height: 950, now: 76 },
+  { width: 1366, height: 768, now: 61.44 },
+  { width: 1280, height: 720, now: 57.6 },
+  { width: 390, height: 844, now: 55.4 },
 ] as const;
 
 // The title's size in px at the heading itself.

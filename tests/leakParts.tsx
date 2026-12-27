@@ -45,14 +45,11 @@ import {
   useFocusMode,
   useFullscreen,
   useLeastRows,
-  useOwnPin,
   usePanels,
   usePinFit,
-  useScrollHint,
   useScrollTabStop,
   useShownTheme,
   useTheme,
-  useWholeItems,
 } from '../src/react/index.js';
 import { useFitScale } from '../src/react/useFitScale.js';
 
@@ -93,11 +90,6 @@ function Drawn(): ReactElement {
 }
 function Pinned(): ReactElement {
   return <div ref={usePinFit().ref} />;
-}
-function Hinted(): ReactElement {
-  const box = useRef<HTMLDivElement>(null);
-  useScrollHint(box);
-  return <div ref={box} />;
 }
 
 // A phone-wide window, and a browser that can go full screen: where those parts listen at all.
@@ -149,11 +141,8 @@ export const components: [string, () => ReactElement][] = [
   ['ScrollBox (least rows)', () => <ScrollBox leastRows={3}>x</ScrollBox>],
   ['useScrollTabStop', () => <Boxed use={() => useScrollTabStop()} />],
   ['useLeastRows', () => <Boxed use={() => useLeastRows(3)} />],
-  ['useWholeItems', () => <Boxed use={() => useWholeItems()} />],
-  ['useOwnPin', () => <Boxed use={() => useOwnPin()} />],
   ['useDrawingBox', () => <Drawn />],
   ['usePinFit', () => <Pinned />],
-  ['useScrollHint', () => <Hinted />],
   // Parts that draw and listen to nothing: mounted all the same, so one that later does fails here.
   ['Ball', () => <Ball name="five" label="5" />],
   ['SeasonIcon', () => <SeasonIcon season="winter" size={16} />],

@@ -11,8 +11,8 @@
  *                 winning over these; nothing imports this alone.
  * Source:         the first half of ./frames.css, moved unchanged (the order of the rules is kept).
  */
-/* The game's bar and gaps above the result, which the game sets on its own root: Mini Games
-   computes it (`--result-top`), the default is its fallback. */
+/* The height of the game's bar and gaps above the result, which a game sets on its own root where it
+   computes it; 4.5rem where it does not. */
 :root {
   --sk-result-top: 4.5rem;
 }
@@ -151,7 +151,13 @@
   min-width: 0;
   display: grid;
   align-content: start;
-  gap: var(--sk-space-1);
+}
+
+/* The space between the header and the rows is a margin, not a `gap`: the foot shadow (./scroll-box.css, the box's
+   `::after`) is the last item of this grid, and a gap put 8 px between the last row and a shadow that takes no room, so
+   the box stood 8 px higher than its rows (found in the picture pairs of 2026-12-26, master against prototype). */
+.sk-result-places > * + * {
+  margin-top: var(--sk-space-1);
 }
 
 .sk-result-middle,

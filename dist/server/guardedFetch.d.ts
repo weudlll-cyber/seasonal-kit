@@ -16,6 +16,9 @@
  *                   socket the check never saw;
  *                 - the whole exchange, body included, ends within `timeoutMs` (5 s), and an
  *                   answer larger than `maxBytes` (64 KiB) is cut off and refused as it arrives;
+ *                 - a request body is text or bytes (a `Uint8Array`, so a `Buffer` too, since
+ *                   this version; before it a binary body was dropped and the request hung until
+ *                   its timeout); any other kind of body is refused, not dropped;
  *                 - the answer is a `Response` with the status and headers, so `response.ok`
  *                   and `response.json()` work; the caller's `init.signal` also aborts it.
  *                 `localOrigins` (since v0.27.0) names exact origins from the game's server
@@ -25,7 +28,7 @@
  *                 other address is judged as without the option. `allowLocal` (development and
  *                 tests only) allows plain http and private addresses for all. Nothing here logs; a refusal is a `FetchRefused` whose message
  *                 names the rule, never the address or a header.
- * Depends on:     node:http, node:https, node:dns, node:net, ./guardedAddress, ./exactOrigins
+ * Depends on:     node:http, node:https, node:dns, node:net, node:util, ./guardedAddress, ./exactOrigins
  * Source:         seasonal-mini-games apps/server/src/seasons/safeFetch.ts (`readLimited`, the
  *                 https and redirect rules, 5 s and 64 KiB) and
  *                 apps/server/src/integration/safePost.ts (the checked lookup) at 9e3c6f3.

@@ -1,11 +1,7 @@
 # @file   .prettierignore
-# @brief  Files Prettier leaves untouched: the lockfile, the licence text, the compiled dist/
-#         (tsc writes it; CI checks it matches the source instead) and the showcase's local
-#         build, screens and Playwright output.
+# @brief  Files Prettier leaves untouched that .gitignore does not already hold (Prettier reads
+#         .gitignore too): the lockfile, the licence text and the compiled dist/ (tsc writes it; CI
+#         checks it matches the source instead).
 pnpm-lock.yaml
 LICENSE
 dist/
-showcase/dist/
-showcase/screens/
-test-results/
-playwright-report/

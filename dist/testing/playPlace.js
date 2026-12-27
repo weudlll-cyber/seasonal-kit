@@ -1,5 +1,9 @@
-// The place of a list's row, as ./probeBase `nameOf` writes it.
-const ROW = / \{row (\d+)\}/g;
+import { BASE } from './probeBase.js';
+// The place of a list's row, as ./probeBase `nameOf` writes it: a pattern made from its `rowMark`, its
+// characters escaped as a pattern's (the backslash too), its number the one group.
+const ROW = new RegExp(BASE.rowMark(0)
+    .replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')
+    .replace('0', '(\\d+)'), 'g');
 // Where a finding is, its names and numbers taken out: the same fault at the same place is one. In a
 // list the row's place stays (since v0.64.0) and the item a test id carries goes: `[standing-Anna]` in
 // row 3 is `[standing-*] ... {row 3}`, whoever stands there.

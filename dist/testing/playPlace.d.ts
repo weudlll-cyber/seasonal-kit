@@ -4,7 +4,7 @@
  *
  * Responsibility: `placeOf(what)` is a finding's words without its names and numbers, so a part that
  *                 moved by some px stays one finding; in a list it keeps the row's place (./probeBase
- *                 `nameOf`) and drops the item a test id carries (since v0.64.0, BACKLOG 174).
+ *                 `rowMark`) and drops the item a test id carries (since v0.64.0, BACKLOG 174).
  * Source:         moved out of ./playLoop.
  */
 import type { Finding } from './playLoop.js';

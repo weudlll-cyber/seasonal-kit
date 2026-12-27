@@ -158,9 +158,11 @@ body {
 
 /* A fitted root that is a grid row of its screen (./FittedGrid.tsx, v0.60.3). */
 .sweep-grid {
+  /* The list row's least height: the grid's row and the list's own floor are this one number. */
+  --sweep-list-floor: 14.25rem;
   display: grid;
   height: 100%;
-  grid-template-rows: auto minmax(0, max-content) minmax(14.25rem, 1fr);
+  grid-template-rows: auto minmax(0, max-content) minmax(var(--sweep-list-floor), 1fr);
 }
 
 .sweep-grid-line {
@@ -168,7 +170,7 @@ body {
 }
 
 .sweep-grid-list {
-  min-height: 14.25rem;
+  min-height: var(--sweep-list-floor);
   margin: 0;
   padding: 0 0 0 var(--sk-space-3);
 }

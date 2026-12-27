@@ -38,10 +38,10 @@ import { TEST_ROUND_SCREENS } from './TestRoundScreens.js';
 
 function Docked(p: { readonly children: ReactNode; readonly call?: number }): ReactElement {
   return (
-    <div className="showcase-screen" data-sk-game="cases">
+    <div className="showcase-screen" data-sk-game="demo">
       <div className="showcase-fill">
         <DockedScreen
-          chat={<WebsiteChatFrame room="cases" path="/embed/chat/" />}
+          chat={<WebsiteChatFrame room="demo" path="/embed/chat/" />}
           bar="line"
           callId={p.call ?? null}
         >
@@ -55,7 +55,7 @@ function Docked(p: { readonly children: ReactNode; readonly call?: number }): Re
 function BarScreen(): ReactElement {
   const panels = usePanels<'players' | 'host' | 'chat'>();
   return (
-    <div data-sk-game="cases">
+    <div data-sk-game="demo">
       <GameBar
         lead={<span className="showcase-pill">Cases</span>}
         facts={[{ text: '24 cases left' }, { text: '3 prizes left' }]}
@@ -116,7 +116,7 @@ function Round(): ReactElement {
 
 function PanelScreen(): ReactElement {
   return (
-    <main className="showcase-panel" data-sk-game="cases">
+    <main className="showcase-panel" data-sk-game="demo">
       <div className="sk-panel">
         <div className="showcase-panel-row">
           <button type="button" className="sk-btn sk-btn--primary">
@@ -151,7 +151,7 @@ function BoardResult(): ReactElement {
     'Tom',
   ];
   return (
-    <main className="showcase-panel" data-sk-game="cases">
+    <main className="showcase-panel" data-sk-game="demo">
       <ResultFrame
         layout="board"
         headline="Maximilian found the main prize first, after nine opened cases"
@@ -240,7 +240,7 @@ function DockedCallMain(p: { readonly children: ReactNode }): ReactElement {
 // The result's own page without the chat: the showcase's panel, as every other screen here.
 function Plain(p: { readonly children: ReactNode }): ReactElement {
   return (
-    <main className="showcase-panel" data-sk-game="cases">
+    <main className="showcase-panel" data-sk-game="demo">
       {p.children}
     </main>
   );

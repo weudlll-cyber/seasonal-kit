@@ -56,7 +56,7 @@ Describe 'pull-backups.ps1' {
     BeforeEach {
         $script:Work = Join-Path ([IO.Path]::GetTempPath()) "sk-pull-work-$([guid]::NewGuid().ToString('N'))"
         $script:Remote = Join-Path $script:Work 'server'
-        $script:Local = Join-Path $script:Work 'pc' 'bingo'
+        $script:Local = Join-Path $script:Work 'pc' 'demo'
         New-Item -ItemType Directory -Path $script:Remote | Out-Null
         $env:SK_FAKE_REMOTE = $script:Remote
         $env:SK_FAKE_CALLS = Join-Path $script:Work 'calls.txt'

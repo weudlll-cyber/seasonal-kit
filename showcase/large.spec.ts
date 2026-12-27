@@ -24,24 +24,10 @@ import type { Page } from '@playwright/test';
 
 import { SWEEP_SIZES } from '../src/testing/screens.js';
 import { expect, test } from './csp.js';
-import { settled } from './screens.js';
+import { floorPx, openAt, report, settled } from './screens.js';
 
 const SIZES = SWEEP_SIZES.map(({ width, height }) => [width, height] as const);
 const FONTS = [16, 32] as const;
-type Size = (typeof SIZES)[number];
-
-async function open(page: Page, screen: string, [width, height]: Size, font: number) {
-  await page.setViewportSize({ width, height });
-  await page.goto(`/?theme=light&screen=${screen}`);
-  await page.addStyleTag({ content: `html { font-size: ${String(font)}px; }` });
-  await settled(page);
-}
-
-const report = (what: string, seen: unknown): void => {
-  if (process.env['SK_MEASURE'] === '1') {
-    process.stdout.write(`MEASURE ${what} ${JSON.stringify(seen)}\n`);
-  }
-};
 
 // The game bar: parts outside the bar or the window, facts cut short, the bar's height.
 const bar = (page: Page) =>
@@ -108,32 +94,27 @@ for (const [width, height] of SIZES) {
     const at = `${String(width)}x${String(height)} ${String(font)}px`;
 
     test(`the game bar holds its parts: ${at}`, async ({ page }) => {
-      await open(page, 'bar', [width, height], font);
+      await openAt(page, 'bar', [width, height], font);
       const seen = await bar(page);
       report(`bar ${at}`, seen);
       expect([seen.out, seen.cut, seen.over, seen.sideways]).toEqual([0, 0, 0, false]);
     });
 
     test(`the start card hides nothing: ${at}`, async ({ page }) => {
-      await open(page, 'card', [width, height], font);
-      // The box makes itself a Tab stop in a ResizeObserver callback (`useScrollTabStop`), which
-      // comes with a frame after the layout: two frames, then measure (it failed once in CI when
-      // the measure came first).
-      await page.evaluate(
-        () =>
-          new Promise<void>((done) => {
-            requestAnimationFrame(() => {
-              requestAnimationFrame(() => {
-                done();
-              });
-            });
-          }),
-      );
+      await openAt(page, 'card', [width, height], font);
+      // The box makes itself a Tab stop in a ResizeObserver callback (`useScrollTabStop`), after the
+      // fit has settled its size: how many frames that takes is not fixed (it failed in CI twice
+      // with two frames), so the rule is waited for, not a count of frames: a box that scrolls is a
+      // Tab stop, one that does not adds none.
+      await expect
+        .poll(async () => {
+          const now = await card(page);
+          return now.tabStop === now.hidden > 1;
+        })
+        .toBe(true);
       const seen = await card(page);
       report(`card ${at}`, seen);
       expect([seen.above, seen.unreachable]).toEqual([0, 0]);
-      // A box that scrolls is a Tab stop; one that does not adds none.
-      expect(seen.tabStop).toBe(seen.hidden > 1);
       // The floor follows the reader's root font.
       const smallest = await page.evaluate(() =>
         Math.min(
@@ -142,11 +123,11 @@ for (const [width, height] of SIZES) {
             .map((el) => Number.parseFloat(getComputedStyle(el).fontSize)),
         ),
       );
-      expect(smallest).toBeGreaterThanOrEqual((14 * font) / 16 - 0.5);
+      expect(smallest).toBeGreaterThanOrEqual((await floorPx(page)) - 0.5);
     });
 
     test(`the panel and the headline keep their words: ${at}`, async ({ page }) => {
-      await open(page, 'panel', [width, height], font);
+      await openAt(page, 'panel', [width, height], font);
       const seen = await page.evaluate(() => {
         const panel = document.querySelector('.sk-panel')?.getBoundingClientRect();
         const buttons = [...document.querySelectorAll<HTMLElement>('.sk-panel .sk-btn')];
@@ -192,7 +173,7 @@ for (const [width, height] of SIZES) {
   test(`a board result's first part keeps one screen at 100 %: ${String(width)}x${String(height)}`, async ({
     page,
   }) => {
-    await open(page, 'board-result', [width, height], 16);
+    await openAt(page, 'board-result', [width, height], 16);
     const seen = await firstPart(page);
     report(`board16 ${String(width)}x${String(height)}`, seen);
     // Nothing changed where the text is not large: the part is the window less the bar (`--sk-result-top`).
@@ -202,7 +183,7 @@ for (const [width, height] of SIZES) {
   test(`a board result's first part grows with its content at 200 %: ${String(width)}x${String(height)}`, async ({
     page,
   }) => {
-    await open(page, 'board-result', [width, height], 32);
+    await openAt(page, 'board-result', [width, height], 32);
     const seen = await firstPart(page);
     report(`board32 ${String(width)}x${String(height)}`, seen);
     // Where the window is wide even for 200 % text (1920 px), the part keeps its screen as before.
@@ -215,7 +196,7 @@ for (const [width, height] of SIZES.filter(([w]) => w < 600)) {
     const at = `${String(width)}x${String(height)} ${String(font)}px`;
 
     test(`no control lies partly under the open sheet: ${at}`, async ({ page }) => {
-      await open(page, 'round', [width, height], font);
+      await openAt(page, 'round', [width, height], font);
       await page.getByTestId('chat-bar').click();
       await settled(page);
       const seen = await sheet(page);
@@ -225,7 +206,7 @@ for (const [width, height] of SIZES.filter(([w]) => w < 600)) {
     });
 
     test(`the last row ends above the chat bar: ${at}`, async ({ page }) => {
-      await open(page, 'round', [width, height], font);
+      await openAt(page, 'round', [width, height], font);
       const seen = await page.evaluate(() => {
         const main = document.querySelector('.sk-docked-main');
         const dock = document.querySelector('.sk-chat-dock')?.getBoundingClientRect();
@@ -248,7 +229,7 @@ for (const [width, height] of SIZES) {
     const at = `${String(width)}x${String(height)} ${String(font)}px`;
 
     test(`the TEST badge and the switch are whole and clean: ${at}`, async ({ page }) => {
-      await open(page, 'test-round', [width, height], font);
+      await openAt(page, 'test-round', [width, height], font);
       const badge = page.getByTestId('test-badge');
       await expect(badge).toBeVisible();
       const seen = await badge.evaluate((el) => {
@@ -260,7 +241,7 @@ for (const [width, height] of SIZES) {
         };
       });
       expect([seen.inside, seen.whole]).toEqual([true, true]);
-      expect(seen.size).toBeGreaterThanOrEqual((14 * font) / 16 - 0.5);
+      expect(seen.size).toBeGreaterThanOrEqual((await floorPx(page)) - 0.5);
       // The switch is a switch and flips; its target is the kit's 44 px.
       const toggle = page.getByRole('switch');
       await expect(toggle).toHaveAttribute('aria-checked', 'false');
@@ -272,7 +253,7 @@ for (const [width, height] of SIZES) {
     });
 
     test(`the "Coming soon" notice is whole and clean: ${at}`, async ({ page }) => {
-      await open(page, 'testers-only', [width, height], font);
+      await openAt(page, 'testers-only', [width, height], font);
       const notice = page.getByRole('region', { name: 'Coming soon' });
       await expect(notice).toBeVisible();
       const box = await notice.boundingBox();

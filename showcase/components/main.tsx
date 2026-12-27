@@ -1,11 +1,11 @@
 /**
  * @file   showcase/components/main.tsx
- * @brief  The base components beside the three games' current looks.
+ * @brief  The kit's base components on one page, for a look in both themes.
  *
- * Responsibility: the same set of controls four times: the kit's (`css/components.css`), Bingo
- *                 Royale's, Mini Games' and Seasonal Cases' (their rules copied into ./looks.css).
- *                 `?theme=light|dark` as the showcase's other pages; the header's toggle switches.
- *                 Never shipped.
+ * Responsibility: one set of controls, the kit's (`css/components.css`). `?theme=light|dark` as
+ *                 the showcase's other pages; the header's toggle switches. The look review that
+ *                 once drew three games' rules beside it is closed (K95); no game's copy is kept
+ *                 here (audit 05-1). Never shipped.
  * Source:         new in the kit (K78).
  */
 import '../../css/tokens.css';
@@ -13,7 +13,7 @@ import '../../css/fonts.css';
 import '../../css/shell.css';
 import '../../css/fit.css';
 import '../../css/components.css';
-import './looks.css';
+import './page.css';
 
 import type { ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -21,92 +21,62 @@ import { createRoot } from 'react-dom/client';
 import { ThemeToggle } from '../../src/react/index.js';
 import { storeTheme } from '../../src/theme.js';
 
-interface Classes {
-  readonly look: string;
-  readonly title: string;
-  readonly button: (kind?: 'primary' | 'danger' | 'big') => string;
-  readonly panel: string;
-  readonly inset: string;
-  readonly field: string;
-  readonly input: string;
-  readonly select: string;
-  readonly chip: string;
-  readonly live: string;
-}
+// The kit's own classes; the page is the review of `css/components.css` alone (K78, closed by K95).
+const kit = {
+  button: (kind?: 'primary' | 'danger' | 'big'): string =>
+    `sk-btn${kind === undefined ? '' : ` sk-btn--${kind}`}`,
+  panel: 'sk-panel',
+  inset: 'sk-panel sk-panel--inset',
+  field: 'sk-field',
+  input: 'sk-input',
+  select: 'sk-select',
+  chip: 'sk-chip',
+  live: 'sk-badge-live',
+};
 
-const prefixed = (p: string): Omit<Classes, 'look' | 'title'> => ({
-  button: (kind) => `${p}-btn${kind === undefined ? '' : ` ${p}-btn--${kind}`}`,
-  panel: `${p}-panel`,
-  inset: `${p}-panel ${p}-panel--inset`,
-  field: `${p}-field`,
-  input: `${p}-input`,
-  select: `${p}-select`,
-  chip: `${p}-chip`,
-  live: `${p}-badge-live`,
-});
-
-const LOOKS: readonly Classes[] = [
-  { look: 'look-kit', title: 'Kit (proposed)', ...prefixed('sk') },
-  { look: 'look-bingo', title: 'Bingo Royale today', ...prefixed('sbr') },
-  { look: 'look-mini', title: 'Mini Games today', ...prefixed('smg') },
-  {
-    look: 'look-cases',
-    title: 'Seasonal Cases today',
-    // Cases styles bare inputs, one card class and a solid button; it has no chip or badge.
-    button: (kind) => `button${kind === 'primary' ? ' button-solid' : ''}`,
-    panel: 'card',
-    inset: 'card',
-    field: 'cases-field',
-    input: '',
-    select: '',
-    chip: '',
-    live: '',
-  },
-];
-
-function Set(c: Classes): ReactElement {
+function Controls(): ReactElement {
   return (
-    <section className={`components-column ${c.look}`} aria-label={c.title}>
-      <h2>{c.title}</h2>
+    <section className="components-column look-kit" aria-label="Kit components">
+      <h2>Kit components</h2>
       <div className="components-row">
-        <button type="button" className={c.button('primary')}>
+        <button type="button" className={kit.button('primary')}>
           Primary
         </button>
-        <button type="button" className={c.button()}>
+        <button type="button" className={kit.button()}>
           Second
         </button>
-        <button type="button" className={c.button('danger')}>
+        <button type="button" className={kit.button('danger')}>
           Leave
         </button>
-        <button type="button" className={c.button('primary')} disabled>
+        <button type="button" className={kit.button('primary')} disabled>
           Disabled
         </button>
       </div>
-      <button type="button" className={c.button('big')}>
+      <button type="button" className={kit.button('big')}>
         Start the round
       </button>
-      <div className={c.panel}>
+      <div className={kit.panel}>
         <p>A panel on the page.</p>
-        <div className={c.inset}>An inner panel.</div>
+        <div className={kit.inset}>An inner panel.</div>
       </div>
-      <label className={c.field}>
+      <label className={kit.field}>
         <span>Display name</span>
-        <input className={c.input} placeholder="e.g. Ana" />
+        <input className={kit.input} placeholder="e.g. Ana" />
       </label>
-      <label className={c.field}>
+      <label className={kit.field}>
         <span>Season</span>
-        <select className={c.select} defaultValue="winter">
+        <select className={kit.select} defaultValue="winter">
           <option value="winter">Winter</option>
           <option value="spring">Spring</option>
         </select>
       </label>
-      <label className={c.field}>
+      <label className={kit.field}>
         <span>Locked now</span>
-        <input className={c.input} defaultValue="30 s" disabled />
+        <input className={kit.input} defaultValue="30 s" disabled />
       </label>
       <p className="components-row">
-        <span className={c.chip}>12 players</span>
-        <span className={c.live}>LIVE</span>
+        <span className={kit.chip}>12 players</span>
+        <span className={kit.live}>LIVE</span>
       </p>
     </section>
   );
@@ -124,9 +94,7 @@ if (root !== null) {
         <ThemeToggle />
       </header>
       <div className="components-grid">
-        {LOOKS.map((c) => (
-          <Set key={c.look} {...c} />
-        ))}
+        <Controls />
       </div>
     </main>,
   );

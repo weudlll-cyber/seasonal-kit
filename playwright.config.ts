@@ -13,7 +13,7 @@
  *                 entry proved on the kit's own screens, v0.23.0) and showcase/standin.spec.ts (the website's
  *                 stand-in in a browser, v0.26.0), showcase/looks.spec.ts (the dense result, the
  *                 badges that give way and the chat bar's text, v0.33.0) and
- *                 showcase/components.spec.ts (the base components' review page, K78) and
+ *                 showcase/components.spec.ts (the base components' page, K78) and
  *                 showcase/large.spec.ts (200 % text on the kit's parts, v0.36.0) and
  *                 showcase/shared.spec.ts (the shared call's slot in the dock, v0.37.0).
  *                 showcase/fitGuarantee.spec.ts (the fit's guarantee in 23 windows, v0.60.0, K168) is
@@ -28,6 +28,8 @@
  */
 import { defineConfig, devices } from '@playwright/test';
 
+import { SHOWCASE_ORIGIN } from './showcase/policy.js';
+
 export default defineConfig({
   testDir: './showcase',
   testMatch: '*.spec.ts',
@@ -36,7 +38,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: process.env['CI'] !== undefined,
   reporter: [['list']],
-  use: { baseURL: 'http://localhost:4317' },
+  use: { baseURL: SHOWCASE_ORIGIN },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     // Firefox and WebKit only where `SK_BROWSERS=all` (the nightly `browsers.yml`): a pull request runs
@@ -50,7 +52,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'pnpm showcase:build && pnpm exec vite preview --config showcase/vite.config.ts',
-    url: 'http://localhost:4317',
+    url: SHOWCASE_ORIGIN,
     reuseExistingServer: false,
     timeout: 120_000,
   },

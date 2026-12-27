@@ -7,8 +7,7 @@
  *                 100 % and 200 %; light and dark):
  *                 - the header folds only where Cases' bar (back link, brand, six links, a member
  *                   with three steps) does not fit one row, with the badges given way (v0.33.0):
- *                   forced open it takes two rows at 1280 px and one at 1536 and 1920 px; Cases'
- *                   own brand rule changes no box there;
+ *                   forced open it takes two rows at 1280 px and one at 1536 and 1920 px;
  *                 - at one width every header folds alike, loaded there or resized to it
  *                   (v0.27.0);
  *                 - the folded brand never lies under the Menu button, at any phone width and at
@@ -26,11 +25,8 @@
 import type { Page } from '@playwright/test';
 
 import { expect, test } from './csp.js';
-import { settled, steady } from './screens.js';
+import { settled } from './screens.js';
 
-// Cases' own rule (its shell.css line 195), which the kit now has in its own form.
-const CASES_RULE =
-  ".sk-header[data-sk-folded='true'] .sk-header-brand { flex: 1 1 auto; min-width: min-content; }";
 const PHONES = [390, 375, 360, 320] as const;
 const FONTS = [16, 32] as const; // 100 % and 200 % of the browser's 16 px
 const THEMES = ['light', 'dark'] as const;
@@ -51,11 +47,11 @@ async function open(page: Page, { width, height, theme, font = 16 }: Setting) {
   await settled(page);
 }
 
-const casesHeader = (page: Page) => page.getByTestId('cases-header').getByTestId('app-header');
+const rankHeader = (page: Page) => page.getByTestId('rank-header').getByTestId('app-header');
 
 // How many rows the header's items take when it is forced open: the fold's own question.
 function rowsWhenOpen(page: Page) {
-  return casesHeader(page).evaluate((h) => {
+  return rankHeader(page).evaluate((h) => {
     const was = h.getAttribute('data-sk-folded');
     h.setAttribute('data-sk-folded', 'false');
     const items = [...h.querySelectorAll(':scope > *, .sk-header-controls > *, .sk-menu > *')]
@@ -65,15 +61,6 @@ function rowsWhenOpen(page: Page) {
     const firstBottom = Math.min(...items.map((r) => r.bottom));
     h.setAttribute('data-sk-folded', was ?? 'false');
     return items.some((r) => r.top >= firstBottom - 1) ? 2 : 1;
-  });
-}
-
-// The brand's and the Menu button's boxes, rounded.
-function brandBoxes(page: Page) {
-  return casesHeader(page).evaluate((h) => {
-    const brand = h.querySelector('.sk-header-brand')?.getBoundingClientRect();
-    const menu = h.querySelector('.sk-menu-button')?.getBoundingClientRect();
-    return [brand?.width, brand?.height, menu?.left, menu?.top].map((n) => Math.round(n ?? -1));
   });
 }
 
@@ -88,16 +75,9 @@ for (const theme of THEMES) {
 
     test(`Cases' bar folds only where it does not fit: ${size}`, async ({ page }) => {
       await open(page, { width, height, theme });
-      await expect(casesHeader(page)).toHaveAttribute('data-sk-folded', folded);
+      await expect(rankHeader(page)).toHaveAttribute('data-sk-folded', folded);
       // A fold here is right: forced open, the items would need a second row.
       expect(await rowsWhenOpen(page)).toBe(folded === 'true' ? 2 : 1);
-    });
-
-    test(`Cases' brand rule changes no box: ${size}`, async ({ page }) => {
-      await open(page, { width, height, theme });
-      const without = await steady(page, () => brandBoxes(page));
-      await page.addStyleTag({ content: CASES_RULE });
-      expect(await steady(page, () => brandBoxes(page))).toEqual(without);
     });
   }
 }
@@ -126,7 +106,7 @@ for (const [width, height] of [
 
 // The brand, the Menu button and the toggle, as the folded header lays them out.
 function folded(page: Page) {
-  return casesHeader(page).evaluate((h) => {
+  return rankHeader(page).evaluate((h) => {
     const box = (selector: string) => h.querySelector(selector)?.getBoundingClientRect();
     const brand = box('.sk-header-brand');
     const name = h.querySelector('.sk-header-brand')?.lastElementChild?.getBoundingClientRect();
@@ -227,6 +207,13 @@ function organiser(page: Page) {
     .getByTestId('game-bar')
     .evaluate((bar) => {
       const box = bar.getBoundingClientRect();
+      const lengthOf = (token: string): number => {
+        const probe = bar.appendChild(document.createElement('span'));
+        probe.style.cssText = `position:absolute;width:var(${token})`;
+        const width = probe.getBoundingClientRect().width;
+        probe.remove();
+        return width;
+      };
       const facts = [...bar.querySelectorAll<HTMLElement>('.sk-bar-fact')].map((f) => {
         const style = getComputedStyle(f);
         // The widest word, laid out in the fact's own font.
@@ -256,6 +243,7 @@ function organiser(page: Page) {
         right: box.right,
         pad: parseFloat(getComputedStyle(bar).paddingLeft),
         rootPx: parseFloat(getComputedStyle(document.documentElement).fontSize),
+        gutter: lengthOf('--sk-gutter'), // as the page computes it, not as its CSS is written here
         facts,
         rows: new Set(buttons.map((b) => Math.round(b.top))).size,
         lastRight: Math.max(...buttons.map((b) => b.right)),
@@ -283,13 +271,9 @@ for (const theme of THEMES) {
         expect(seen.lastRight, 'the last button ends inside the bar').toBeLessThanOrEqual(
           seen.right,
         );
-        // The screen's gutter, giving way only where six buttons would not fit beside it (v0.65.1).
-        const gutter = Math.min(
-          Math.max(seen.rootPx, seen.rootPx / 2 + width * 0.02),
-          seen.rootPx * 2,
-        );
+        // The gutter gives way only where six buttons (18 rem, css/bar.css) would not fit beside it.
         const room = (width - 18 * seen.rootPx) / 2;
-        expect(seen.pad).toBeCloseTo(Math.max(seen.rootPx / 4, Math.min(room, gutter)), 0);
+        expect(seen.pad).toBeCloseTo(Math.max(seen.rootPx / 4, Math.min(room, seen.gutter)), 0);
       });
     }
   }

@@ -64,7 +64,6 @@ refused() { # refused <description> <message part> <command...>: it must fail, s
   fi
 }
 sql() { docker exec "$1" psql -U app -d app -tA -c "$2"; }
-tables() { sql "$1" "SELECT 'accounts=' || count(*) FROM app.accounts UNION ALL SELECT 'events=' || count(*) FROM app.events UNION ALL SELECT 'empty=' || count(*) FROM app.empty_one UNION ALL SELECT 'pub=' || count(*) FROM public.plain ORDER BY 1"; }
 
 echo "help and retention"
 check "help runs with no setting at all" bash -c "env -i PATH=\"$PATH\" bash '$script' help | grep -q 'restore <file>'"
@@ -185,6 +184,12 @@ mkdir -p "$evil"
 (cd "$evil" && printf 'x' >db.dump && printf 'format=1\nprefix=sk\nenv=prod\n' >manifest.txt && printf 'x' >evil.sh && tar -cf - db.dump manifest.txt evil.sh | age -r "$recipient" >"$tmp/backups/sk-prod-20260102T000000Z.tar.age")
 refused "an archive with a member the script does not know is not unpacked" "holds a member this script does not know" \
   bash "$script" restore "$tmp/backups/sk-prod-20260102T000000Z.tar.age" --identity "$tmp/key.txt" --yes
+
+link="$tmp/link"
+mkdir -p "$link"
+(cd "$link" && printf 'x' >manifest.txt && ln -s /etc/hostname db.dump && tar -cf - db.dump manifest.txt | age -r "$recipient" >"$tmp/backups/sk-prod-20260103T000000Z.tar.age")
+refused "a link under a known name is not unpacked either" "holds a member this script does not know" \
+  bash "$script" restore "$tmp/backups/sk-prod-20260103T000000Z.tar.age" --identity "$tmp/key.txt" --yes
 
 echo "units"
 check "print-units writes a service, a failure unit and a 03:30 timer" bash -c "SK_BACKUP_PREFIX=sk SK_BACKUP_ENV_FILE=/etc/sk/backup.env bash '$script' print-units | grep -q 'OnCalendar=\*-\*-\* 03:30:00'"

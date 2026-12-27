@@ -27,8 +27,19 @@ is the kit's own. Everything in this repository is English.
 
 ## What goes into the kit
 
-- Only what a game uses: no exported item that no game uses, no file copied "for later". No new kit
-  parts after v0.66.11, only fixes and simplification (K210).
+- Only what a game uses: no exported item that no game uses, no file copied "for later". The one
+  exception is a block on the block list (K263): it is allowed before a game uses it, and proven on the
+  kit's own showcase screen. Other new kit parts: none after v0.66.11, only fixes and simplification (K210).
+- Every block goes through four steps (K263, docs/HANDBOOK.md "Building blocks"):
+  1. A removal list before building: per project, file by file, which own build the block replaces and
+     what the project still supplies (content only, no layout).
+  2. Built clean: one cause per rule, no special case for one game, no game name in code, no forced
+     override (`!important`) unless the kit states why, no value that is right at one window size only;
+     the git history is checked first, and where a spot was patched before it is rebuilt at its cause.
+  3. Proven: usage note and minimum space in the HANDBOOK, kit unit tests, a showcase screen, and the
+     sweep checks the minimum space.
+  4. Adoption: each project switches and deletes its own build in the same change; nothing old stays
+     beside it.
 - Shared CSS classes and keyframes are `sk-` prefixed, and so is every data attribute the kit sets or
   reads, as `data-sk-…` (tests/prefix.test.ts; only `data-testid` and `data-theme` stay as they are,
   K31). Game-specific parts (arena tokens, a game's own animations) stay in the game.
@@ -40,7 +51,7 @@ is the kit's own. Everything in this repository is English.
 
 - Every source file starts with a header: what it is, why it exists, where it came from (source repo,
   path and commit). Important blocks get inline comments.
-- File ≤ 300 lines (a `*.test.ts` file 400, as eslint.config.js has it), function ≤ 60, complexity ≤ 12.
+- File about 300 lines (a `*.test.ts` file 400, as eslint.config.js has it), a guide and no wall (owner decision of 2026-12-24): split by responsibility, but where a file is clearer longer it carries `/* eslint-disable max-lines -- <reason> */` as its first line with a real reason, and no name is shortened and no line merged only to get under it; function ≤ 60, complexity ≤ 12.
   Split by responsibility.
 - Before writing a helper, search for an existing one; name reused helpers in the report.
 - No dead code, no unused variables or exports, no `console.log` outside the CLI scripts.

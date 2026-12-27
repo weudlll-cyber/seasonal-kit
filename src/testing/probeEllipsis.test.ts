@@ -6,7 +6,7 @@
  *
  * Responsibility: K177 shows a name's first 10 characters and ends it with `text-overflow: ellipsis`
  *                 on a box with `overflow: hidden`; the text's boxes run past that box and past the
- *                 root, and the probe must not report it (found by the Bingo sweep, v0.67.6).
+ *                 root, and the probe must not report it (found by a game's sweep, v0.67.6).
  *                 jsdom lays nothing out: boxes are stated by attributes.
  * Depends on:     vitest, jsdom
  * Source:         new in the kit.

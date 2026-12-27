@@ -87,7 +87,9 @@ It runs on the game's stand-in and its test database like its other browser test
 - **A control at a scroll edge is judged where it is whole** (v0.44.0). One only partly seen, at the
   edge of its scrolling box or of the window, is left out of the size rule in that look. One of
   which nothing is seen is judged as before. axe's own `target-size` is unchanged.
-- **"More below" is the kit's** (v0.47.0, K135): a box of a game that scrolls and should say so is a
+- **"More below" is the kit's** _(v0.47.0 to v0.67.6; on `proto/simple-fit`, not released, there is no sign, no
+  strip and no words: a box that goes on shows a soft shadow at its foot, K252, K255, K261, and the probe's sign
+  checks are gone)_ (v0.47.0, K135): a box of a game that scrolls and should say so is a
   `ScrollBox` with `@seasonal/kit/scroll-box.css`. The probe and the floors know that sign and do
   not count it as a cover; a game's own sticky `::before` or `::after` still is one. **Since v0.60.4 (K170) the sign
   has its own space**: while a box scrolls, its bottom border is the strip (as high as the words need, in the root
@@ -123,7 +125,8 @@ It runs on the game's stand-in and its test database like its other browser test
   the least, and scrolls with "More below". A game measures nothing for it.
 - **A table is never wider than its list box** (since v0.66.2): the fit takes a smaller scale where it is, and at
   the floor the screen scrolls. A game gives a table's names their least width (K177) and lets the fit answer.
-- **As many items as fit whole, and the rest counted** (since v0.65.0, `src/wholeItems.ts`): for a box of
+- **As many items as fit whole, and the rest counted** _(v0.65.0 to v0.67.6; `useWholeItems` is not on
+  `proto/simple-fit`, K255)_ (since v0.65.0, `src/wholeItems.ts`): for a box of
   fixed height that must never cut an item, `ref={useWholeItems({ lines: 2 })}` from `@seasonal/kit/react`, the
   items as its children and one child `<li data-sk-more-line="and {n} more" />`, rendered empty (or an `li` that
   holds a button of the game's carrying the attribute, since v0.66.2). The limit is the
@@ -158,7 +161,8 @@ It runs on the game's stand-in and its test database like its other browser test
   change). A rule changed by a script in another way, or a class a game's code toggles, is not seen: the game
   says `document.dispatchEvent(new Event('sk-refit'))` once, which costs
   one refit and nothing in normal play.
-- **The fold stands below a part's whole foot** (since v0.66.4, `src/foldHeadings.ts`): the strip "More below" marks
+- **The fold stands below a part's whole foot** _(v0.66.4 to v0.67.6; `foldHeadings` is not on
+  `proto/simple-fit`, K255)_ (since v0.66.4, `src/foldHeadings.ts`): the strip "More below" marks
   where a docked screen's box ends. A panel that ends at the fold and draws its own foot (a border, a background,
   a shadow) shows that foot whole: the kit takes up to three quarters of the page's and the panel's own top
   padding to lift it (outermost first), and puts it back when the strip goes. A foot with more under it than the
@@ -168,21 +172,13 @@ It runs on the game's stand-in and its test database like its other browser test
   its own: the box is the visible height, the header keeps its own, the docked screen takes the rest however
   deep it lies, and the screen's content keeps its height while its area scrolls. The docked screen's least
   height stays the kit's (no `min-height` on `.sk-docked`). A game's own rules win over these.
-- **The viewer's own row is pinned while out of sight** (since v0.65.0, `src/ownPin.ts`, BACKLOG 157): the row
-  takes `data-sk-own`, and the game renders a copy of it in the box, `data-sk-own-pin="top"` above the rows or
-  `"bottom"` below them, at any depth (a table's copy is a `tr`; since v0.66.2, and it stands below a pinned head) (a list that scrolls is the box itself: `<ScrollBox as="ol">`, since v0.65.2).
-  The kit holds the copy's `position`, `top`, `bottom`, `z-index`
-  and `background-color` (the page's, opaque, so no row reads through; the card's wash and a game's own
-  tint go on as a `background-image`). A `ScrollBox` does the rest; a game's own box takes `ref={useOwnPin()}`
-  and the class `sk-scroll-box`. The copy shows only while the row would not show whole, never both, and
-  the least rows count it as a pin. A game writes no rule of its own for it, with one exception: **a shadow of its own
-  on the viewer's row** (Bingo's accent bar, `inset 3px 0 0 var(--sk-color-accent)`). The kit's `box-shadow` on the
-  copy is `!important`, as it holds the copy's edge cover, so the game's `box-shadow` does not reach the copy. Its
-  place is the custom property `--sk-own-pin-shadow` (since v0.66.6, K202), a valid `box-shadow` list set on the row
-  itself next to its own `box-shadow`: `.rank-row.is-own { box-shadow: inset 3px 0 0 var(--sk-color-accent);
---sk-own-pin-shadow: inset 3px 0 0 var(--sk-color-accent); }`. The copy then shows the game's shadows in front of
-  the kit's cover. Not set, the copy has the cover alone.
-- **The fold never cuts a heading** (since v0.65.0, `src/foldHeadings.ts`; the rule of v0.67.0, owner decision of
+- **The viewer's own row is held at the box's edge** (prototype "simple fit"; replaces the pinned copy of v0.65.0 to
+  v0.67.6): the row takes `data-sk-own` and is the one row; the kit holds it `position: sticky` at both edges of its scroll box
+  (`css/scroll-box.css`) on an opaque ground (`--sk-list-ground`, set by a game whose list stands on no flat colour), its
+  corners and its gap to the edge painted on that ground, a soft band over the rows above it. A game builds no copy of the
+  row and writes no rule for it; its highlight is a `background-image` (it lies over the ground). A table row is held too.
+- **The fold never cuts a heading** _(v0.65.0 to v0.67.6; `foldHeadings` is not on `proto/simple-fit`, K255: half
+  rows at a list's edge are normal there)_ (since v0.65.0, `src/foldHeadings.ts`; the rule of v0.67.0, owner decision of
   2026-12-22): on the docked screen, where the screen's foot would cut a part's heading, the part goes below the
   fold with its first row (`li`, `tbody tr`, `[role=row]`, `[data-sk-row]`, else the element after the heading) and
   a narrow empty band stays above "More below": smaller than the row it hides and no more than half of the screen,
@@ -192,7 +188,9 @@ It runs on the game's stand-in and its test database like its other browser test
 - **A frame in the open phone chat sheet** keeps one message line and a field, 4.25rem (since v0.65.1): the
   kit cannot see into the website's chat. A part more than half the screen high is scrolled through. A game
   marks nothing; a part is what a heading opens.
-- **A list box shows its least rows whole, and below them whatever fits** (v0.67.0, owner decision of 2026-12-22;
+- **A list box shows its least rows whole, and below them whatever fits** _(v0.67.0 to v0.67.6; on
+  `proto/simple-fit` the least rows are the same question (`shownEnd`, `src/leastRows.ts`, K262), with no strip
+  and no scroll anchoring helper)_ (v0.67.0, owner decision of 2026-12-22;
   the whole-rows cut of v0.62.0 to v0.66.11, `wholeRows` and `useWholeRows`, is gone): a game sets `leastRows` (above)
   and nothing else. Past the least rows a row may stand half under "More below", also when a screen is newly
   shown; no row is moved, shrunk, stretched or hidden to make the view end on a whole one, and a user's scroll is
@@ -206,11 +204,12 @@ It runs on the game's stand-in and its test database like its other browser test
   box (`.sk-result-reveal`) and its placings box (`.sk-result-places`; these two are CSS boxes of
   `ResultFrame`, not ScrollBoxes) the scrollbar is thin and transparent until the pointer is over the
   box, it has keyboard focus inside or it is being scrolled (`data-sk-scrolling`, set for 700 ms
-  after each scroll by the scroll listeners of `useScrollHint` and `useScrollTabStop`); on a touch
+  after each scroll by the scroll listener of `useScrollTabStop`, `markScrolling` in `src/react/scrollingMark.ts`); on a touch
   device nothing changes. It comes with `@seasonal/kit/scroll-box.css` and `frames.css`, no new
   import. A game's own scrolling box that wants it gives the same two properties on its own
   selector (`scrollbar-color` in both states) and takes `useScrollTabStop` for the mark.
-  "More below" stays the sign that a box goes on.
+  The thin scrollbar is what shows that a box goes on, with the soft shadow at its foot on `proto/simple-fit`
+  (K252); in v0.67.6 and before "More below" was that sign.
 - **An owner's floor of visible items is declared to the sweep** (`floors` on the screen: the
   selector, the least number, the sizes and the decision's number; `first: true` where the
   decision means the list's first items). A walk without it does not see a list that shrank. A part

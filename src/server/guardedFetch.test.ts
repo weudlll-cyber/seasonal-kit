@@ -3,7 +3,7 @@
  * @brief  The guarded fetch refuses what it must, before and while it connects (v0.21.0).
  *
  * Responsibility: against a real local server (`allowLocal`, plain http) the exchange itself:
- *                 the answer's status, headers and body, a POST body, a redirect refused and
+ *                 the answer's status, headers and body, a POST body (text or bytes; another kind refused), a redirect refused and
  *                 never followed, an oversize body cut off, a slow body timed out, the caller's
  *                 abort. With `allowLocal` off and a stub resolver: a name that resolves to a
  *                 private address, or to one private among public ones, is refused by the
@@ -70,6 +70,23 @@ describe('the exchange', () => {
     expect(r.status).toBe(201);
     expect(r.headers.get('x-seen')).toBe('yes');
     expect(await r.text()).toBe('hello');
+  });
+
+  it('sends a binary body whole, and the exchange ends (a Buffer, as web-push sends)', async () => {
+    const bytes = Buffer.from(Array.from({ length: 256 }, (_, i) => i));
+    const r = await local(`${base}/echo`, { method: 'POST', body: bytes });
+    expect(r.status).toBe(201);
+    expect(Buffer.from(await r.arrayBuffer()).equals(bytes)).toBe(true);
+    const plain = new Uint8Array([0, 255, 128, 7]);
+    const again = await local(`${base}/echo`, { method: 'POST', body: plain });
+    expect(new Uint8Array(await again.arrayBuffer())).toEqual(plain);
+  });
+
+  it('refuses a body of another kind instead of dropping it', async () => {
+    const body = new URLSearchParams({ a: '1' });
+    await expect(local(`${base}/echo`, { method: 'POST', body })).rejects.toThrow(FetchRefused);
+    const none = await local(`${base}/echo`, { method: 'POST', body: null });
+    expect(await none.text()).toBe('');
   });
 
   it('opens a connection of its own for every call', async () => {

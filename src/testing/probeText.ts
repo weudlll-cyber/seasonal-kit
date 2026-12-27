@@ -49,12 +49,16 @@ function resolved(asks: readonly (readonly [Element, string])[]): number[] {
   return sizes;
 }
 
+// The four size tokens, smallest first, as custom-property names; the one list `hasTokens` and
+// `inParents` both read (in the page, with the others of `TEXT`).
+function tokenNames(): string[] {
+  return ['small', 'body', 'lead', 'title'].map((name) => `--sk-font-size-${name}`);
+}
+
 // True where the page sets all four tokens inside `parent`.
 function hasTokens(parent: Element): boolean {
   const style = getComputedStyle(parent);
-  return ['small', 'body', 'lead', 'title'].every(
-    (name) => style.getPropertyValue(`--sk-font-size-${name}`).trim() !== '',
-  );
+  return tokenNames().every((name) => style.getPropertyValue(name).trim() !== '');
 }
 
 // What decides how a `var()` size resolves inside an element: the variables' own text, the font and
@@ -105,7 +109,7 @@ function* inParents(
   b: Base,
   parents: readonly Element[],
 ): Steps<Map<Element, { tokens: number[]; bar: number }>> {
-  const names = ['small', 'body', 'lead', 'title'].map((name) => `--sk-font-size-${name}`);
+  const names = tokenNames();
   const sizes = [...names.map((name) => `var(${name})`), 'calc(var(--sk-bar-scale, 1) * 1000px)'];
   const px = yield* resolvedAlike(b, parents, [...names, '--sk-bar-scale'], sizes);
   return new Map(
@@ -177,8 +181,6 @@ function* offScaleText(b: Base, meant: readonly string[] = []): Steps<string[]> 
   const byParent = yield* inParents(b, parents);
   // Whether an element's size is one it may have, with these floors.
   const fits = (el: Element, size: number, floors: readonly number[]): boolean => {
-    // Gone in a pause (a list drawn anew): there is no size to judge.
-    if (!el.isConnected) return true;
     const seen = byParent.get(parentOf(el)) ?? { tokens: [], bar: 1 };
     const may = allowedSizes(el, seen.tokens, seen.bar, floors);
     return may.some((allowed) => Math.abs(allowed - size) <= 0.5);
@@ -195,15 +197,15 @@ function* offScaleText(b: Base, meant: readonly string[] = []): Steps<string[]> 
   const names = ['--sk-floor-text', '--sk-floor-display'];
   const sizes = names.map((name) => `var(${name})`);
   const floors = yield* resolvedAlike(b, odd, names, sizes);
+  // The judgment is one read with no pause in it: a text that left the page, or whose size or
+  // whose parent's sizes changed since they were read, is judged in the next pass (a finding rests
+  // on one moment), and what is judged is judged against the page as it is now.
+  const unchanged = (el: Element, size: number): boolean =>
+    el.isConnected && stamps.get(parentOf(el)) === stamp(parentOf(el)) && size === sizeOf.get(el);
   const found: string[] = [];
   for (const el of odd) {
-    yield;
-    const size = sizeOf.get(el) ?? 0;
-    // What changed during the check is judged in the next one: a finding rests on one moment.
-    const same = (): boolean =>
-      stamps.get(parentOf(el)) === stamp(parentOf(el)) &&
-      Number.parseFloat(getComputedStyle(el).fontSize) === size;
-    if (fits(el, size, floors.get(el) ?? []) || !same()) continue;
+    const size = Number.parseFloat(getComputedStyle(el).fontSize);
+    if (!unchanged(el, size) || fits(el, size, floors.get(el) ?? [])) continue;
     found.push(b.marked(el, `${b.nameOf(el)} ${String(Math.round(size * 10) / 10)}px`));
   }
   return found;
@@ -212,6 +214,7 @@ function* offScaleText(b: Base, meant: readonly string[] = []): Steps<string[]> 
 // The rule as one object, in the order the page defines its parts.
 export const TEXT = {
   kitSizes,
+  tokenNames,
   resolved,
   hasTokens,
   sizeKey,

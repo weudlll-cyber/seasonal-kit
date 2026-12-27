@@ -132,9 +132,6 @@ function* offScaleText(b, meant = []) {
     const byParent = yield* inParents(b, parents);
     // Whether an element's size is one it may have, with these floors.
     const fits = (el, size, floors) => {
-        // Gone in a pause (a list drawn anew): there is no size to judge.
-        if (!el.isConnected)
-            return true;
         const seen = byParent.get(parentOf(el)) ?? { tokens: [], bar: 1 };
         const may = allowedSizes(el, seen.tokens, seen.bar, floors);
         return may.some((allowed) => Math.abs(allowed - size) <= 0.5);
@@ -152,14 +149,14 @@ function* offScaleText(b, meant = []) {
     const names = ['--sk-floor-text', '--sk-floor-display'];
     const sizes = names.map((name) => `var(${name})`);
     const floors = yield* resolvedAlike(b, odd, names, sizes);
+    // The judgment is one read with no pause in it: a text that left the page, or whose size or
+    // whose parent's sizes changed since they were read, is judged in the next pass (a finding rests
+    // on one moment), and what is judged is judged against the page as it is now.
+    const unchanged = (el, size) => el.isConnected && stamps.get(parentOf(el)) === stamp(parentOf(el)) && size === sizeOf.get(el);
     const found = [];
     for (const el of odd) {
-        yield;
-        const size = sizeOf.get(el) ?? 0;
-        // What changed during the check is judged in the next one: a finding rests on one moment.
-        const same = () => stamps.get(parentOf(el)) === stamp(parentOf(el)) &&
-            Number.parseFloat(getComputedStyle(el).fontSize) === size;
-        if (fits(el, size, floors.get(el) ?? []) || !same())
+        const size = Number.parseFloat(getComputedStyle(el).fontSize);
+        if (!unchanged(el, size) || fits(el, size, floors.get(el) ?? []))
             continue;
         found.push(b.marked(el, `${b.nameOf(el)} ${String(Math.round(size * 10) / 10)}px`));
     }

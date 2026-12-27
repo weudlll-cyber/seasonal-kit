@@ -6,7 +6,9 @@
  *                 pixel (it must not scroll, and the foot shadow is not there), `#gap-more`, the same box with more
  *                 rows than it holds (it scrolls and shows the shadow). ./footShadow.spec.ts reads them. `#own-last` and
  *                 `#own-first` are two-column boxes that do not scroll, the viewer's own row the last or the first, and
- *                 `#own-end` a box that scrolls with the own row last: ./ownRow.spec.ts reads them. Never shipped.
+ *                 `#own-end` a box that scrolls with the own row last: ./ownRow.spec.ts reads them. `#shown-scroll` and
+ *                 `#shown-whole` are an area that ends with a list in a screen that scrolls as a whole and in the
+ *                 fit's whole reading: ./listShown.spec.ts reads them (K277). Never shipped.
  * Source:         new in the kit (v0.68.0).
  */
 import type { CSSProperties, ReactElement } from 'react';
@@ -52,6 +54,28 @@ const cells = (own: number): ReactElement[] =>
     </p>
   ));
 
+// An area that ends with a list (`sk-list-area`, `sk-list-rest`: the list is size-contained and takes what is left) in
+// a screen that scrolls as a whole, or that the fit reads whole: the list shows every row, and what follows it stands
+// below the rows, not over them (K277).
+function ShownRows(props: { id: string; mark: Record<string, string> }): ReactElement {
+  return (
+    <div id={props.id} {...props.mark} style={{ height: 240, width: 300, overflowY: 'auto' }}>
+      <div className="sk-list-area">
+        <StopBox className="sk-list-rest" id={`${props.id}-list`}>
+          {Array.from({ length: 4 }, (_, i) => (
+            <p key={i} style={{ margin: 0, height: 24 }}>
+              row {i + 1}
+            </p>
+          ))}
+        </StopBox>
+      </div>
+      <p id={`${props.id}-after`} style={{ margin: 0, height: 24 }}>
+        after the list
+      </p>
+    </div>
+  );
+}
+
 export function FootScreen(): ReactElement {
   return (
     <div className="showcase-screen">
@@ -67,6 +91,8 @@ export function FootScreen(): ReactElement {
       <StopBox id="own-first" style={twoColumns}>
         {cells(0)}
       </StopBox>
+      <ShownRows id="shown-scroll" mark={{ 'data-sk-fit': 'scroll' }} />
+      <ShownRows id="shown-whole" mark={{ 'data-sk-reading': 'whole' }} />
       {/* A box that scrolls, its own row the last: held 3 px inside the foot while it is out of sight, flush with it
           at its place, where the list ends. */}
       <StopBox id="own-end" style={{ height: 120, width: 300, overflowY: 'auto' }}>

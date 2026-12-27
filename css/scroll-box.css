@@ -128,13 +128,21 @@
    (`data-sk-fit-scale`: a screen of the fit keeps its lists scrolling in their boxes, in a card of its own height) is
    part of the page: it shows every row and scrolls with the page, so the viewer's own row is held at the page's edge,
    above the dock, and no list is a scroller that is cut off from it (K261). The class means a list only: the box the fit
-   turns into the screen's own scroller has its own mark (`data-sk-fit="scroll"`, ./fit.css), not this class. */
+   turns into the screen's own scroller has its own mark (`data-sk-fit="scroll"`, ./fit.css), not this class.
+   The same rule, "a list shows every row" (K277), is the list of a screen that scrolls as a whole (`data-sk-fit="scroll"`)
+   and of the fit's `whole` reading (`data-sk-reading`, src/fitScroll.ts): no list scrolls inside a page scroll, and the
+   fit reads the screen with every list as high as its rows. It is one rule for the three, and it also undoes the size
+   containment of `.sk-list-area > .sk-list-rest` below: a contained list with no height of its own measures 0 px, so its
+   rows stood over what follows it. */
+[data-sk-fit='scroll'] .sk-scroll-box,
+[data-sk-reading='whole'] .sk-scroll-box,
 html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale] *) {
-  overflow: visible;
-  flex: none;
-  height: auto;
-  max-height: none;
-  min-height: 0;
+  overflow: visible !important;
+  flex: none !important;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  contain: none !important;
 }
 
 /* The docked main column and the lists of a screen that scrolls as a whole have no shadow at their foot: no list scrolls

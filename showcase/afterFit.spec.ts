@@ -3,15 +3,13 @@
  * @brief  An animation of a fitted screen can start from the moment the screen is fitted: `sk-after-fit`
  *         holds it paused until the root has settled (`data-sk-fit-scale`), then it runs (v0.64.1, K184).
  *
- * Depends on: @playwright/test, node:fs, ./shipped.js
+ * Depends on: @playwright/test, ./shipped.js
  * Source:     new in the kit.
  */
-import { readFileSync } from 'node:fs';
-
 import { expect, test } from './csp.js';
-import { fitScript } from './shipped.js';
+import { fitScript, shipped } from './shipped.js';
 
-const FIT_CSS = readFileSync(new URL('../css/fit.css', import.meta.url), 'utf8');
+const FIT_CSS = shipped('css/fit.css');
 
 const PAGE =
   `<style>${FIT_CSS}

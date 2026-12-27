@@ -7,47 +7,30 @@
  *                 height and the height in sight. A new box is rendered before the next paint. A `least` function that reads
  *                 what the game shows is given a new identity when that changes (`useCallback`), and
  *                 the box is measured again.
- * Depends on:     react, react-dom, ../drawingBox
+ * Depends on:     react, ../drawingBox, ./useWatchedBox
  * Used by:        a game's own drawing
  * Source:         new in the kit.
  */
-import { useCallback, useState, type RefCallback } from 'react';
-import { flushSync } from 'react-dom';
+import { useCallback, type RefCallback } from 'react';
 
 import { watchDrawingBox, type DrawingBox, type DrawingBoxOptions } from '../drawingBox.js';
+import { useWatchedBox } from './useWatchedBox.js';
 
-const same = (a: DrawingBox | null, b: DrawingBox): boolean =>
-  a !== null &&
-  a.width === b.width &&
-  a.height === b.height &&
-  a.fit === b.fit &&
-  a.least === b.least &&
-  a.inSight === b.inSight;
+const same = (old: DrawingBox, next: DrawingBox): boolean =>
+  old.width === next.width &&
+  old.height === next.height &&
+  old.fit === next.fit &&
+  old.least === next.least &&
+  old.inSight === next.inSight;
 
 export function useDrawingBox<E extends HTMLElement = HTMLDivElement>(
   options: DrawingBoxOptions = {},
 ): { readonly ref: RefCallback<E>; readonly box: DrawingBox | null } {
   const { least } = options;
-  const [box, setBox] = useState<DrawingBox | null>(null);
-  const ref = useCallback(
-    (el: E | null) => {
-      if (el === null) return undefined;
-      let live = true;
-      const stop = watchDrawingBox(el, { least }, (next) => {
-        // After the commit or the fitting that brought it, and before the paint.
-        queueMicrotask(() => {
-          if (live)
-            flushSync(() => {
-              setBox((old) => (same(old, next) ? old : next));
-            });
-        });
-      });
-      return () => {
-        live = false;
-        stop();
-      };
-    },
+  const watch = useCallback(
+    (el: E, onBox: (box: DrawingBox) => void) => watchDrawingBox(el, { least }, onBox),
     [least],
   );
-  return { ref, box };
+  const { ref, value } = useWatchedBox(watch, same);
+  return { ref, box: value };
 }

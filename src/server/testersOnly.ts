@@ -54,11 +54,17 @@ export function testersOnlyWatcher(options: TestersOnlyWatcherOptions): TestersO
   // When the feed was last asked for, good answer or not: a failing website is not asked for
   // again within the window either.
   let askedAt: number | null = null;
+  // The read that is on its way: a call that comes while it is not done waits for it, instead of
+  // taking the (still empty) state, which would admit everyone at start-up and on a slow read.
+  let pending: Promise<unknown> | null = null;
   const current = async (): Promise<TestersOnlyValue> => {
-    if (askedAt === null || !(now() - askedAt < maxAge)) {
+    if (pending === null && (askedAt === null || !(now() - askedAt < maxAge))) {
       askedAt = now();
-      await reader.refresh();
+      pending = reader.refresh().finally(() => {
+        pending = null;
+      });
     }
+    await pending;
     const { feed, receivedAt } = reader.state();
     return { testersOnly: testersOnlyFromSeason(feed, slug), at: receivedAt };
   };

@@ -21,11 +21,8 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 export W=$work LOG=$work/calls
 
-failures=0
-ok() { printf '  ok   %s\n' "$1"; }
-bad() { printf '  FAIL %s\n' "$1"; failures=$((failures + 1)); }
-equals() { if [[ $2 == "$3" ]]; then ok "$1"; else bad "$1: got [$2]"; fi; }
-called() { if grep -qF -e "$2" "$LOG"; then ok "$1"; else bad "$1: no call [$2]"; fi; }
+# shellcheck source=SCRIPTDIR/check.lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/check.lib.sh"
 
 mkdir "$work/bin" "$work/bare"
 digest="sha256:$(printf 'a%.0s' {1..64})"
@@ -137,7 +134,7 @@ equals 'and installs nothing' "$(ls -A "$work/into")" ''
 install_cosign "$sum"
 equals 'the pinned checksum installs' "$status" 0
 equals 'the file as downloaded, to run' "$("$work/into/cosign")" cosign-test
-called 'the pinned version over https' 'https://github.com/sigstore/cosign/releases/download/v3.'
+called 'the pinned version over https' "https://github.com/sigstore/cosign/releases/download/v$(sed -n 's/^SK_COSIGN_VERSION=//p' "$kit/ops/lib/image.sh")/cosign-linux-"
 install_cosign "$sum"
 equals 'installed already: nothing fetched' "$(grep -c '^curl' "$LOG" || true)" 0
 rm "$work/into/cosign" "$work/download"
@@ -145,8 +142,4 @@ install_cosign "$sum"
 equals 'a failed download: stops' "$status" 1
 equals 'in one sentence' "$said" 'image: cosign could not be downloaded.'
 
-if ((failures > 0)); then
-  printf '\n%d check(s) failed\n' "$failures"
-  exit 1
-fi
-printf '\nall checks passed\n'
+finish

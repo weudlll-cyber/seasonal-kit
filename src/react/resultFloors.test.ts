@@ -10,12 +10,26 @@
  * Source:         new in the kit (Seasonal Cases, phone result, 2026-12-15).
  * Depends on:     vitest, jsdom
  */
+import { readFileSync } from 'node:fs';
+
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { floorsHeight, revealWhole } from './resultFloors.js';
+import { floorsHeight, REVEAL_SHARE, revealWhole } from './resultFloors.js';
 
 afterEach(() => {
   document.body.replaceChildren();
+});
+
+describe('REVEAL_SHARE', () => {
+  it('is the share the two fr values of css/frames.css give the reveal', () => {
+    const css = readFileSync('css/frames.css', 'utf8');
+    const rows =
+      /minmax\(var\(--sk-reveal-floor\), (\d+)fr\) minmax\(var\(--sk-places-floor\), (\d+)fr\)/.exec(
+        css,
+      );
+    const [reveal, places] = [Number(rows?.[1]), Number(rows?.[2])];
+    expect(reveal / (reveal + places)).toBe(REVEAL_SHARE);
+  });
 });
 
 // A part with a head 100 px high, a reveal floor of 64 px, places of 80 px, gaps of 8 px and a frame of 12 px.

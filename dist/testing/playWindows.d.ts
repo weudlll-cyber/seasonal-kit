@@ -1,4 +1,4 @@
-import type { Size } from './screens.js';
+import { type Size } from './screens.js';
 export interface PlayWindow extends Size {
     readonly font?: number;
 }

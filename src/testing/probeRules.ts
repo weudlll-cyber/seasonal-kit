@@ -80,7 +80,7 @@ function cutBy(b: Base, el: Element, boxes: Rect[]): string {
       );
     });
     if (text === undefined) continue;
-    const name = b.nameOf(a).replace(/ (".*|\{row \d+\})$/, '');
+    const name = b.plainName(a);
     return `, cut by ${name} (box ${px(inside)}, overflow ${style.overflowX}/${style.overflowY}, contain ${style.contain || 'none'}), text ${px(text)}, fit ${fit}`;
   }
   return `, fit ${fit}`;

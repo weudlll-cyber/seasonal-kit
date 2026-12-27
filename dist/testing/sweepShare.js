@@ -1,3 +1,4 @@
+import { sizeName } from './screens.js';
 export function sharedSetup(run, options = {}) {
     return { run, perSize: options.perSize === true };
 }
@@ -28,7 +29,7 @@ export function setupGroups(perSize, looks) {
         return [looks];
     const bySize = new Map();
     for (const look of looks) {
-        const key = `${String(look.size.width)}x${String(look.size.height)}`;
+        const key = sizeName(look.size);
         bySize.set(key, [...(bySize.get(key) ?? []), look]);
     }
     return [...bySize.values()];

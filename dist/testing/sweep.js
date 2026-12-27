@@ -1,13 +1,13 @@
+import { ROOT_FONT_EVENT } from '../refit.js';
 import { probe } from './probe.js';
 import { notVisible } from './probeBase.js';
-import { applyTheme, SWEEP_SIZES } from './screens.js';
+import { applyTheme, SWEEP_SIZES, sizeName } from './screens.js';
 import { checksOf } from './sweepChecks.js';
 import { floorLines, leftOut, uncheckedFloors } from './sweepFloors.js';
 import { motionEnded, stillMoving } from './sweepMotion.js';
 import { linesOf } from './sweepLines.js';
 import { shardUnits } from './sweepShard.js';
 import { setupGroups, unitsOf } from './sweepShare.js';
-const sizeName = (size) => `${String(size.width)}x${String(size.height)}`;
 // An error's first line: the rest is a call log or a stack.
 const firstLine = (error) => (error instanceof Error ? error.message : String(error)).split('\n')[0] ?? '';
 function allows(known, line) {
@@ -48,13 +48,12 @@ async function findingsOf(page, screen, look, run) {
         return [`${where}: did not open: ${firstLine(error)}`];
     }
     // A page's own size logic hears that the root font changed: nothing else tells it so.
-    await page.evaluate((px) => {
+    await page.evaluate(([px, event]) => {
         document.documentElement.style.fontSize = `${String(px)}px`;
-        document.dispatchEvent(new CustomEvent('sk-root-font', { detail: { fontSize: px } }));
-    }, look.font);
+        document.dispatchEvent(new CustomEvent(event, { detail: { fontSize: px } }));
+    }, [look.font, ROOT_FONT_EVENT]);
     await applyTheme(page, look.theme);
-    // A pixel off the height and back: parts that measure on a resize (the fitted screens) measure
-    // again with the new font.
+    // A pixel off the height and back: parts that measure on a resize (fitted screens) measure again.
     await page.setViewportSize({ ...look.size, height: look.size.height - 1 });
     await page.setViewportSize(look.size);
     // The wait's quiet moment gives resize observers their frames to run and paint, too.

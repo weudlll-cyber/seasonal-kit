@@ -9,8 +9,8 @@
  *                   chat strip under it (v0.33.0);
  *                 - `?screen=full-header`: the back link, a long brand, three links, an account
  *                   with its role, "Sign out", the toggle and three step badges (v0.33.0);
- *                 - `?screen=cases-header&role=…`: a header with a 24-character name and six links for a player, an
- *                   organiser or an admin (v0.36.0);
+ *                 - `?screen=role-header&role=…`: a header with six links for a player (with a rank), an
+ *                   organiser or an admin (v0.36.0; named for a game until 2026-12-26);
  *                 - `?screen=strip`: a game's own chat in the docked strip, the messages beside
  *                   the field, as docs/ADOPTION.md asks for the 100 px strip (K126;
  *                   ./strip.spec.ts).
@@ -20,7 +20,7 @@
 import type { ReactElement } from 'react';
 
 import { AppHeader, DockedScreen, ResultFrame, WebsiteChatFrame } from '../src/react/index.js';
-import { casesHeader, FULL_HEADER, PLAIN_HEADER } from './Headers.js';
+import { FULL_HEADER, PLAIN_HEADER, rankHeader } from './Headers.js';
 
 const ROWS = Array.from({ length: 40 }, (_, i) => `Player ${String(i + 1)}`);
 
@@ -85,10 +85,10 @@ export function LowStrip(): ReactElement {
   );
 }
 
-export function CasesRoleHeader(p: { readonly role: string }): ReactElement {
+export function RoleHeader(p: { readonly role: string }): ReactElement {
   return (
     <div data-sk-game="demo">
-      <AppHeader {...casesHeader(p.role)} />
+      <AppHeader {...rankHeader(p.role)} />
     </div>
   );
 }

@@ -47,11 +47,11 @@ async function open(page: Page, { width, height, theme, font = 16 }: Setting) {
   await settled(page);
 }
 
-const casesHeader = (page: Page) => page.getByTestId('cases-header').getByTestId('app-header');
+const rankHeader = (page: Page) => page.getByTestId('rank-header').getByTestId('app-header');
 
 // How many rows the header's items take when it is forced open: the fold's own question.
 function rowsWhenOpen(page: Page) {
-  return casesHeader(page).evaluate((h) => {
+  return rankHeader(page).evaluate((h) => {
     const was = h.getAttribute('data-sk-folded');
     h.setAttribute('data-sk-folded', 'false');
     const items = [...h.querySelectorAll(':scope > *, .sk-header-controls > *, .sk-menu > *')]
@@ -75,7 +75,7 @@ for (const theme of THEMES) {
 
     test(`Cases' bar folds only where it does not fit: ${size}`, async ({ page }) => {
       await open(page, { width, height, theme });
-      await expect(casesHeader(page)).toHaveAttribute('data-sk-folded', folded);
+      await expect(rankHeader(page)).toHaveAttribute('data-sk-folded', folded);
       // A fold here is right: forced open, the items would need a second row.
       expect(await rowsWhenOpen(page)).toBe(folded === 'true' ? 2 : 1);
     });
@@ -106,7 +106,7 @@ for (const [width, height] of [
 
 // The brand, the Menu button and the toggle, as the folded header lays them out.
 function folded(page: Page) {
-  return casesHeader(page).evaluate((h) => {
+  return rankHeader(page).evaluate((h) => {
     const box = (selector: string) => h.querySelector(selector)?.getBoundingClientRect();
     const brand = box('.sk-header-brand');
     const name = h.querySelector('.sk-header-brand')?.lastElementChild?.getBoundingClientRect();
@@ -207,6 +207,13 @@ function organiser(page: Page) {
     .getByTestId('game-bar')
     .evaluate((bar) => {
       const box = bar.getBoundingClientRect();
+      const lengthOf = (token: string): number => {
+        const probe = bar.appendChild(document.createElement('span'));
+        probe.style.cssText = `position:absolute;width:var(${token})`;
+        const width = probe.getBoundingClientRect().width;
+        probe.remove();
+        return width;
+      };
       const facts = [...bar.querySelectorAll<HTMLElement>('.sk-bar-fact')].map((f) => {
         const style = getComputedStyle(f);
         // The widest word, laid out in the fact's own font.
@@ -236,6 +243,7 @@ function organiser(page: Page) {
         right: box.right,
         pad: parseFloat(getComputedStyle(bar).paddingLeft),
         rootPx: parseFloat(getComputedStyle(document.documentElement).fontSize),
+        gutter: lengthOf('--sk-gutter'), // as the page computes it, not as its CSS is written here
         facts,
         rows: new Set(buttons.map((b) => Math.round(b.top))).size,
         lastRight: Math.max(...buttons.map((b) => b.right)),
@@ -263,13 +271,9 @@ for (const theme of THEMES) {
         expect(seen.lastRight, 'the last button ends inside the bar').toBeLessThanOrEqual(
           seen.right,
         );
-        // The screen's gutter, giving way only where six buttons would not fit beside it (v0.65.1).
-        const gutter = Math.min(
-          Math.max(seen.rootPx, seen.rootPx / 2 + width * 0.02),
-          seen.rootPx * 2,
-        );
+        // The gutter gives way only where six buttons (18 rem, css/bar.css) would not fit beside it.
         const room = (width - 18 * seen.rootPx) / 2;
-        expect(seen.pad).toBeCloseTo(Math.max(seen.rootPx / 4, Math.min(room, gutter)), 0);
+        expect(seen.pad).toBeCloseTo(Math.max(seen.rootPx / 4, Math.min(room, seen.gutter)), 0);
       });
     }
   }

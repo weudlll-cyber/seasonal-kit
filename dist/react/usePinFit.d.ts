@@ -6,7 +6,7 @@
  *                 the screen's content, `pin` is null until it is measured and then `{ pinned, height,
  *                 room }`. A new answer is rendered before the next paint. The part is marked
  *                 `data-sk-pin="pinned"` or `"free"`.
- * Depends on:     react, react-dom, ../pinFit
+ * Depends on:     react, ../pinFit, ./useWatchedBox
  * Used by:        a game's pinned row (Seasonal Cases' prize row)
  * Source:         new in the kit (v0.66.4), after ./useDrawingBox.
  */

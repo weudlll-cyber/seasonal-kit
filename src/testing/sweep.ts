@@ -37,9 +37,11 @@
  */
 import type { Page } from '@playwright/test';
 
+import { ROOT_FONT_EVENT } from '../refit.js';
+
 import { probe, type IntendedOverlap, type ProbeDeclarations } from './probe.js';
 import { notVisible } from './probeBase.js';
-import { applyTheme, SWEEP_SIZES, type Size, type Theme } from './screens.js';
+import { applyTheme, SWEEP_SIZES, sizeName, type Size, type Theme } from './screens.js';
 import type { AxeFinder } from './sweepAxe.js';
 import { checksOf, type Check, type Checks } from './sweepChecks.js';
 import { floorLines, leftOut, uncheckedFloors, type VisibleFloor } from './sweepFloors.js';
@@ -113,8 +115,6 @@ interface Look {
   readonly theme: Theme;
 }
 
-const sizeName = (size: Size): string => `${String(size.width)}x${String(size.height)}`;
-
 // An error's first line: the rest is a call log or a stack.
 const firstLine = (error: unknown): string =>
   (error instanceof Error ? error.message : String(error)).split('\n')[0] ?? '';
@@ -166,13 +166,15 @@ async function findingsOf(
     return [`${where}: did not open: ${firstLine(error)}`];
   }
   // A page's own size logic hears that the root font changed: nothing else tells it so.
-  await page.evaluate((px) => {
-    document.documentElement.style.fontSize = `${String(px)}px`;
-    document.dispatchEvent(new CustomEvent('sk-root-font', { detail: { fontSize: px } }));
-  }, look.font);
+  await page.evaluate(
+    ([px, event]) => {
+      document.documentElement.style.fontSize = `${String(px)}px`;
+      document.dispatchEvent(new CustomEvent(event, { detail: { fontSize: px } }));
+    },
+    [look.font, ROOT_FONT_EVENT] as const,
+  );
   await applyTheme(page, look.theme);
-  // A pixel off the height and back: parts that measure on a resize (the fitted screens) measure
-  // again with the new font.
+  // A pixel off the height and back: parts that measure on a resize (fitted screens) measure again.
   await page.setViewportSize({ ...look.size, height: look.size.height - 1 });
   await page.setViewportSize(look.size);
   // The wait's quiet moment gives resize observers their frames to run and paint, too.

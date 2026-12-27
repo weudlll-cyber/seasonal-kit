@@ -59,7 +59,8 @@ export const compareUsage = `usage: sk-compare --game <game> --run "<capture com
            it deleted and ends non-zero naming what is left. A new run deletes only what the tool
            made: version folders with a .sk-compare marker
 The images exist until the adoption is merged; run --clean after the merge.`;
-const OPTIONS = {
+// Also read by ./compareCli's signal handler, so the command line has one list of options.
+export const OPTIONS = {
     game: { type: 'string' },
     run: { type: 'string' },
     build: { type: 'string' },
@@ -71,7 +72,8 @@ const OPTIONS = {
     root: { type: 'string' },
     help: { type: 'boolean' },
 };
-// The kit version a game's working tree has installed: what the adoption brings.
+// The kit version a game's working tree has installed: what the adoption brings. Exported as a test
+// seam: compareCommand.test.ts checks the three cases (installed, no package, no folder) on their own.
 export function kitVersionOf(repo) {
     const file = join(repo, 'node_modules', '@seasonal', 'kit', 'package.json');
     if (!existsSync(file))

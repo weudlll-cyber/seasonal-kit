@@ -49,12 +49,16 @@ function resolved(asks: readonly (readonly [Element, string])[]): number[] {
   return sizes;
 }
 
+// The four size tokens, smallest first, as custom-property names; the one list `hasTokens` and
+// `inParents` both read (in the page, with the others of `TEXT`).
+function tokenNames(): string[] {
+  return ['small', 'body', 'lead', 'title'].map((name) => `--sk-font-size-${name}`);
+}
+
 // True where the page sets all four tokens inside `parent`.
 function hasTokens(parent: Element): boolean {
   const style = getComputedStyle(parent);
-  return ['small', 'body', 'lead', 'title'].every(
-    (name) => style.getPropertyValue(`--sk-font-size-${name}`).trim() !== '',
-  );
+  return tokenNames().every((name) => style.getPropertyValue(name).trim() !== '');
 }
 
 // What decides how a `var()` size resolves inside an element: the variables' own text, the font and
@@ -105,7 +109,7 @@ function* inParents(
   b: Base,
   parents: readonly Element[],
 ): Steps<Map<Element, { tokens: number[]; bar: number }>> {
-  const names = ['small', 'body', 'lead', 'title'].map((name) => `--sk-font-size-${name}`);
+  const names = tokenNames();
   const sizes = [...names.map((name) => `var(${name})`), 'calc(var(--sk-bar-scale, 1) * 1000px)'];
   const px = yield* resolvedAlike(b, parents, [...names, '--sk-bar-scale'], sizes);
   return new Map(
@@ -212,6 +216,7 @@ function* offScaleText(b: Base, meant: readonly string[] = []): Steps<string[]> 
 // The rule as one object, in the order the page defines its parts.
 export const TEXT = {
   kitSizes,
+  tokenNames,
   resolved,
   hasTokens,
   sizeKey,

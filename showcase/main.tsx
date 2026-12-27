@@ -11,7 +11,8 @@
  *                 (`figures`, the player figure, K153), ./DrawScreen (`draw`, K197) and the plain
  *                 ones of ./ScrollScreen (`scroll-box`), ./PlainScreen (`plain`), ./NamesScreen
  *                 (`names`), ./ContentBoxScreen (`content-box`), ./PaddedScreen (`scroll-box-padded`),
- *                 ./PageFit (`page-fit`) and ./BlocksScreen (`blocks`, the base blocks, K263).
+ *                 ./PageFit (`page-fit`), ./BlocksScreen (`blocks`, the base blocks, K263) and ./FootScreen
+ *                 (`foot`, the boxes of the v0.68.0 foot and own-row faults, K275).
  * Source:         new in the kit.
  */
 import '../css/tokens.css';
@@ -38,6 +39,7 @@ import { createRoot } from 'react-dom/client';
 import { applyTheme, resolveTheme, storeTheme } from '../src/theme.js';
 import { BlocksScreen } from './BlocksScreen.js';
 import { FigureScreen } from './FigureScreen.js';
+import { FootScreen } from './FootScreen.js';
 import { FullHeader, LowStrip, Places, RoleHeader } from './Fixtures.js';
 import { DrawScreen } from './DrawScreen.js';
 import { LARGE_SCREENS } from './LargeText.js';
@@ -65,6 +67,7 @@ const SCREENS: Readonly<Record<string, () => ReactElement>> = {
   'page-fit': PageFit,
   draw: DrawScreen,
   blocks: BlocksScreen,
+  foot: FootScreen,
   'full-header': FullHeader,
   strip: LowStrip,
   places: () => <Places dense={params.get('dense') === '1'} />,

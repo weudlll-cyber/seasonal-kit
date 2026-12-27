@@ -7,9 +7,9 @@
  *                 vertically inside the slot the fit gives it (`overflow-y: auto`, `min-height: 0`). The thin scrollbar
  *                 that shows only when needed is ./scrollbars.css. While content lies below the box's bottom edge a
  *                 soft shadow shows over the rows at the foot; it goes over the last part of the way to the end, and is
- *                 not there where nothing scrolls. It is pure CSS: a sticky last child of the box (its `::after`) that a
- *                 scroll-driven animation fades, placed by the box's last row and not by the box's padding. There is no
- *                 text and no strip. The class means a list of rows only (K271): a box of running text (the help
+ *                 not there where nothing scrolls. It is pure CSS: the box's `::after`, out of the box's flow (fixed and anchored
+ *                 to the box's foot, so it takes no room and no row gap), that a scroll-driven animation fades by the
+ *                 box's last row and not by the box's padding. There is no text and no strip. The class means a list of rows only (K271): a box of running text (the help
  *                 panel's body) does not carry it, so it has no shadow. The shadow's height is
  *                 `--sk-list-shadow-height` (22 px; 0 on a layout wrapper or a screen's own scroller that carries the class) and its
  *                 ink the contrast of `--sk-list-ground`, the flat colour the list stands on, which a game sets where
@@ -55,26 +55,25 @@
   );
 }
 
-/* The foot shadow, drawn over the rows (a box's background lies under them, and a card has its own). A last child of the
-   box that is held at its foot (`position: sticky`) and fades with the scroll position: shown while the box is
-   scrolled, gone over the last `--sk-list-shadow-height` of the way to the end, and never shown where nothing
-   scrolls (the timeline is then inactive and the base `opacity: 0` stands). It takes the full width, so a grid or a
-   wrapping row takes it as a line of its own, and a negative margin puts it over the last rows, not under them.
-   Only a list has it: `sk-scroll-box` is the class of a list of rows, and a box of running text (the help panel's
+/* The foot shadow, drawn over the rows (a box's background lies under them, and a card has its own). The box's
+   `::after`, out of the box's flow altogether: it is `position: fixed` and anchored to its own box (the implicit anchor of
+   a pseudo-element), at the box's foot and across its width, so it is no flex or grid item and takes no room, no row gap
+   included: a box whose content fits never scrolls because of it (K275; a sticky last child, before, added the box's
+   row gap to its scroll height, and a negative margin cancelled only its own height). It fades with the scroll
+   position: shown while the box is scrolled, gone over the last `--sk-list-shadow-height` of the way to the end, and
+   never shown where nothing scrolls (the timeline is then inactive and the base `opacity: 0` stands). It has the
+   box's corners (`border-radius: inherit`), which a fixed element is not cut to. Only a list has it: `sk-scroll-box` is the class of a list of rows, and a box of running text (the help panel's
    body, `.sk-help-body`) scrolls without the class, so no band lies over its headings (K271). A box on no flat ground
    sets `--sk-list-ground` to a flat colour near it (the ink is the contrast of that), and a layout wrapper that
    carries the class `--sk-list-shadow-height: 0px` (K258). */
 :where(.sk-scroll-box)::after {
   content: '';
-  display: block;
-  position: sticky;
-  bottom: 0;
+  position: fixed;
+  position-anchor: auto;
+  inset: auto anchor(right) anchor(bottom) anchor(left);
   z-index: 1;
-  grid-column: 1 / -1;
-  flex: none;
-  width: 100%;
   height: var(--sk-list-shadow-height);
-  margin-top: calc(-1 * var(--sk-list-shadow-height));
+  border-radius: inherit;
   background: linear-gradient(to top, var(--sk-list-shadow-ink), transparent);
   opacity: 0;
   pointer-events: none;

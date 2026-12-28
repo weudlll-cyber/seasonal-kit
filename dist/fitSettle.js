@@ -15,14 +15,16 @@
  *                 Where the content is still over at the floor, the screen scrolls as a whole
  *                 (`data-sk-fit="scroll"`) and its lists show every row. Marks the root `data-sk-fit` and `data-sk-fit-floor`, sets
  *                 `data-sk-fit-scale` (before the first reading: the fitted text sizes follow it) and publishes
- *                 its scale for the bars beside it (./fitPage).
+ *                 its scale for the bars beside it (./fitPage). The whole fitting runs with the root marked
+ *                 `data-sk-fitting`, inside which no transition runs (../css/fit.css, K286): each reading is the screen at
+ *                 that scale, not on its way to it.
  * Used by:        ./fit `watchFit`
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (O111), reduced to its search.
  */
 import { limitOf, measure } from './fitMeasure.js';
 import { announceFit, publishFit } from './fitPage.js';
 import { growGrid } from './fitGrow.js';
-import { clearFit, markFit, markFloor, reading } from './fitScroll.js';
+import { clearFit, fitting, markFit, markFloor, reading } from './fitScroll.js';
 // Scales are kept to a hundredth: a few pixels at most.
 const GRID = 0.01;
 const rounded = (scale) => Math.round(scale / GRID) * GRID;
@@ -121,6 +123,17 @@ const settled = new WeakMap();
 // One fitting: the largest scale between the floor and the ceiling at which the content fits. A floor and a
 // ceiling of 1 mean a screen that never changes: nothing is measured for it.
 export function settle(root, box, floor, ceiling = 1) {
+    // The whole fitting runs with the transitions inside the root off: each reading is the screen at that scale, not on its
+    // way to it (a game's `transition: padding .3s` made every reading the size of the one before, K286).
+    fitting(root, true);
+    try {
+        return fit(root, box, floor, ceiling);
+    }
+    finally {
+        fitting(root, false);
+    }
+}
+function fit(root, box, floor, ceiling) {
     // A new fitting starts clean: no mark of the last one, no scrollbar in the box's size.
     clearFit(root, box);
     growGrid(root, box);

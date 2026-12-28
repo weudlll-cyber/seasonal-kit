@@ -20,6 +20,7 @@
 export declare const READING = "data-sk-reading";
 export declare function trackScroll(box: HTMLElement): () => void;
 export declare const scrollOf: (box: HTMLElement) => number;
+export declare function fitting(root: HTMLElement, on: boolean): void;
 export declare function markFloor(root: HTMLElement, atFloor: boolean): void;
 export declare function reading(root: HTMLElement, how: 'whole' | 'least' | null): void;
 export declare function clearFit(root: HTMLElement, box: HTMLElement): void;

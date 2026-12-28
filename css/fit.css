@@ -110,6 +110,19 @@
   max-height: none !important;
 }
 
+/* While a fitting runs (src/fitScroll.ts `fitting`, K286) nothing inside the root is on its way to a size: the fit reads
+   the screen at one scale after another in one task, and a transition on a size that follows `--fit` (padding, gap, a
+   font size, a width) would show it at the size of the scale before, at every reading; the screen then settled on a
+   scale at which, once the transition had run, its content was over its box (Seasonal Cases' start card, 7 px). The
+   `!important` is needed because a game's own `transition` has any specificity and any order. The mark is off again
+   before the screen is painted, after the sizes have reached their values. */
+[data-sk-fitting],
+[data-sk-fitting] *,
+[data-sk-fitting] *::before,
+[data-sk-fitting] *::after {
+  transition: none !important;
+}
+
 /* The grid a fitted root is a row of, in the phone view (since v0.60.3, K168; src/fitGrow.ts marks it):
    a row of `minmax(0, max-content)` beside a floor that takes the page's height is 0 px high in a grid
    of the page's height, and the root's content lies over the rows below it. The grid is as high as its

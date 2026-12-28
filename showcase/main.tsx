@@ -40,6 +40,7 @@ import { applyTheme, resolveTheme, storeTheme } from '../src/theme.js';
 import { BlocksScreen } from './BlocksScreen.js';
 import { FigureScreen } from './FigureScreen.js';
 import { FootScreen } from './FootScreen.js';
+import { GrowthScreen } from './GrowthScreen.js';
 import { FullHeader, LowStrip, Places, RoleHeader } from './Fixtures.js';
 import { DrawScreen } from './DrawScreen.js';
 import { LARGE_SCREENS } from './LargeText.js';
@@ -68,6 +69,7 @@ const SCREENS: Readonly<Record<string, () => ReactElement>> = {
   draw: DrawScreen,
   blocks: BlocksScreen,
   foot: FootScreen,
+  growth: GrowthScreen,
   'full-header': FullHeader,
   strip: LowStrip,
   places: () => <Places dense={params.get('dense') === '1'} />,

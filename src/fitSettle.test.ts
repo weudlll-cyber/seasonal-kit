@@ -16,12 +16,23 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Fitting } from './fitMeasure.js';
 
 // `cliff`: above this scale a part wraps and the content jumps by 1000 (a line of text breaking).
-const model = { fixed: 0, parts: 0, whole: 0, least: 0, room: 100, reads: 0, cliff: Infinity };
+// `marked`: whether the root carried the fitting's mark at every reading (no transition runs then, K286).
+const model = {
+  fixed: 0,
+  parts: 0,
+  whole: 0,
+  least: 0,
+  room: 100,
+  reads: 0,
+  cliff: Infinity,
+  marked: true,
+};
 
 vi.mock('./fitMeasure.js', async (original) => ({
   ...(await original<typeof import('./fitMeasure.js')>()),
   measure: (root: HTMLElement): Fitting => {
     model.reads += 1;
+    model.marked = model.marked && root.hasAttribute('data-sk-fitting');
     const scale = Number(root.dataset['skFitScale']);
     const list = root.dataset['skReading'] === 'whole' ? model.whole : model.least;
     const wrapped = scale > model.cliff ? 1000 : 0;
@@ -46,7 +57,7 @@ function screen(): { root: HTMLElement; box: HTMLElement } {
 // The model's content; it starts the count of reads again and has no fixed part (`model.fixed` is
 // what does not follow the scale).
 const content = (parts: number, whole = 0, least = 0, room = 100): void =>
-  void Object.assign(model, { fixed: 0, parts, whole, least, room, reads: 0 });
+  void Object.assign(model, { fixed: 0, parts, whole, least, room, reads: 0, marked: true });
 
 describe('settle', () => {
   it('stays at 1 where the content fits and the ceiling is 1', () => {
@@ -187,6 +198,17 @@ describe('settle, who scrolls', () => {
     content(40);
     settle(root, box, 0.6, 1);
     expect(box.dataset['skFit']).toBeUndefined();
+  });
+});
+
+describe('settle, transitions', () => {
+  it('reads every scale with the root marked as fitting, and takes the mark off after the last', () => {
+    const { root, box } = screen();
+    content(300, 0, 0);
+    settle(root, box, 0.6, 1.5);
+    expect(model.reads).toBeGreaterThan(1);
+    expect(model.marked).toBe(true);
+    expect(root.hasAttribute('data-sk-fitting')).toBe(false);
   });
 });
 

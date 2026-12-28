@@ -43,6 +43,21 @@ export function trackScroll(box: HTMLElement): () => void {
 // Where a box is scrolled: the noted place of a box under watch, else read.
 export const scrollOf = (box: HTMLElement): number => scrolled.get(box)?.at ?? box.scrollTop;
 
+// The root's mark while a fitting runs: no transition runs inside the root then (../css/fit.css, K286).
+const FITTING = 'data-sk-fitting';
+
+// Puts a fitting's mark on the root, or takes it off. Off, the style is read once first, so every size that follows the
+// scale has reached its value while no transition was allowed: a transition that starts only when the mark goes would
+// carry the screen from the old size to the new one after the fitting judged it.
+export function fitting(root: HTMLElement, on: boolean): void {
+  if (on) {
+    root.setAttribute(FITTING, '');
+    return;
+  }
+  void root.getBoundingClientRect();
+  root.removeAttribute(FITTING);
+}
+
 // The root's mark while the screen is fitted down to its floor.
 const AT_FLOOR = 'data-sk-fit-floor';
 

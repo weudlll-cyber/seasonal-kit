@@ -16,7 +16,8 @@
  *                 BACKLOG 154): an observation added inside the observer's own delivery is the browser's
  *                 "ResizeObserver loop" notice.
  *                 Without a ResizeObserver (a test's DOM) it does nothing. The box names itself
- *                 and draws its focus ring.
+ *                 and, since v0.68.0 (K291), carries `data-sk-scroll-stop` while it is a stop, which the kit's focus
+ *                 ring is drawn by (a stop of an ancestor has `data-sk-ancestor-stop`).
  *                 Exported for games since v0.39.0. A second argument, a name (since v0.48.1,
  *                 ResultFrame's reveal), makes the box a `role="region"` with that
  *                 `aria-label` while it scrolls and neither otherwise. Since v0.52.1 a box that stops

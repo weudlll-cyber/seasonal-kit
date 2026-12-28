@@ -16,6 +16,7 @@ the kit gets only fixes and simplification (K210).
 - 263\. Cases' phone start card: at its ceiling the page scrolls past "All shows": to be solved with the screen templates, not in the game.
 - 264\. Seasonal Target, 20x20 board: the main thread is busy 1.2 to 1.9 s after a round ends; the cause is in the game's result drawing (BACKLOG 264), to be looked at in the game.
 - 265\. The website uses no kit list part, so `--sk-list-ground` is not added there: to be revisited when the website gets its first list.
+- 289\. KF-17 (2026-12-28, Bingo): the kit draws the focus ring of its scroll boxes since K291 (BACKLOG 289); done when each game has removed its own ring for kit scroll boxes.
 - 288\. KF-16 (2026-12-28, Bingo): the held own row's plate overlaps the row since K290 (BACKLOG 288); done when Bingo has re-taken its final result at 1279 x 663 and 1920 x 950 at DPR 1.5 and 2.5 and sees no line under the held row.
 - 287\. KF-15 (2026-12-28): a margin under a fitted part is no longer counted by the fit (K259), now said in the CHANGELOG and the adoption list; done when each game has checked its fitted roots for a `margin-bottom` and moved the air into the root's `padding-bottom` (BACKLOG 287).
 - 279\. The five code-quality gates are in the kit (K272); done when each game and the website has taken them with its adoption (BACKLOG 279).

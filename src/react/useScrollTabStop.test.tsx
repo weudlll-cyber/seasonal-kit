@@ -115,6 +115,15 @@ describe('useScrollTabStop with a name', () => {
     expect(attrs()).toEqual([null, null]);
   });
 
+  it('marks the box a scroll stop while it is one, which the kit draws its focus ring by (K291)', () => {
+    const mark = (): boolean => screen.getByTestId('box').hasAttribute('data-sk-scroll-stop');
+    const view = render(<Named content={300} />);
+    expect(mark()).toBe(true);
+    view.unmount();
+    render(<Named content={100} />);
+    expect(mark()).toBe(false);
+  });
+
   it('sets no role and no name without one', () => {
     render(<Named content={300} />);
     expect([stop(), ...attrs()]).toEqual(['0', null, null]);

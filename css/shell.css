@@ -45,6 +45,16 @@
   outline-offset: 2px;
 }
 
+/* The ring of a box the kit made a Tab stop because it scrolls (`useScrollTabStop`: `data-sk-scroll-stop` on the box,
+   `data-sk-ancestor-stop` on a scrolling ancestor that had nothing to focus; K291, owner decision of 2026-12-06): on
+   keyboard focus only (`:focus-visible`: a click gives none), a thin line inside the box's own edge (a box is often as
+   large as its screen part, and a ring outside it would be cut by what clips it or lie over what stands beside it,
+   never a frame-like outline). The same colour as every kit ring. */
+:where([data-sk-scroll-stop], [data-sk-ancestor-stop]):focus-visible {
+  outline: 1px solid var(--sk-focus-ring);
+  outline-offset: -1px;
+}
+
 /* A 44 px target like every kit control (DECISIONS K29), its words still small and muted. In
    a flex box the space after the arrow is the start of the text's own box and collapses, so
    the gap is the space between them (since v0.11.0; Bingo R2, Seasonal Party). */

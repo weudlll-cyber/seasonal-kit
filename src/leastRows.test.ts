@@ -154,6 +154,24 @@ describe('watchLeastRows, where the own row stands (K278)', () => {
     stop();
   });
 
+  it('reads the own row where it lies in the flow, and puts its position back (K278)', () => {
+    const { part, box } = panelOf([0, 34, 68, 102, 0, 34]);
+    const own = box.querySelectorAll('li')[5] as HTMLElement;
+    own.dataset['skOwn'] = '';
+    own.style.position = 'sticky';
+    const seen: string[] = [];
+    const rect = own.getBoundingClientRect.bind(own);
+    own.getBoundingClientRect = () => {
+      seen.push(own.style.position);
+      return rect();
+    };
+    const stop = watchLeastRows(part, 3);
+    // Held at an edge a sticky row is drawn inside the box, which says nothing of its line: it is read as static.
+    expect(seen).toEqual(['static']);
+    expect(own.style.position).toBe('sticky');
+    stop();
+  });
+
   it('measures again where the own row moves', async () => {
     const due: Array<() => void> = [];
     vi.stubGlobal('requestAnimationFrame', (run: () => void) => due.push(run));

@@ -1,4 +1,4 @@
-Final head for the v0.68.0 adoption: the commit that adds this file.
+Final head for the v0.68.0 adoption (round 2): the commit that changes this line.
 
 # Adoption list for kit v0.68.0
 

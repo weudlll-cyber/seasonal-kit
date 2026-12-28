@@ -6,7 +6,7 @@
  *                 pixel (it must not scroll, and the foot shadow is not there), `#gap-more`, the same box with more
  *                 rows than it holds (it scrolls and shows the shadow). ./footShadow.spec.ts reads them. `#own-last` and
  *                 `#own-first` are two-column boxes that do not scroll, the viewer's own row the last or the first, and
- *                 `#own-end` a box that scrolls with the own row last: ./ownRow.spec.ts reads them. `#under-box` is a box
+ *                 `#own-end` a box that scrolls with the own row last: ./ownRow.spec.ts reads them. `#phone-split` is a phone's docked column with a stage above a list area (./listShown.spec.ts, K289). `#under-box` is a box
  *                 with a later sibling over its foot: ./footShadow.spec.ts (K285). `#shown-scroll` and
  *                 `#shown-whole` are an area that ends with a list in a screen that scrolls as a whole and in the
  *                 fit's whole reading: ./listShown.spec.ts reads them (K277). `#least-columns` and `#clipped-fit`
@@ -82,6 +82,31 @@ function ShownRows(props: {
   );
 }
 
+// A phone's docked column: a stage above a list area whose rest grows. The stage keeps its height and the rest scrolls in
+// its box (K289). The spec marks the page as the phone view.
+function PhoneSplit(): ReactElement {
+  return (
+    <div
+      id="phone-split"
+      className="sk-docked-main"
+      style={{ display: 'flex', flexDirection: 'column', height: 300, width: 300 }}
+    >
+      <div id="phone-stage" style={{ flex: '0 1 auto', minHeight: 0, height: 150 }}>
+        stage
+      </div>
+      <div className="sk-list-area">
+        <StopBox className="sk-list-rest" id="phone-rest">
+          {Array.from({ length: 20 }, (_, i) => (
+            <p key={i} style={{ margin: 0, height: 24 }}>
+              log {i + 1}
+            </p>
+          ))}
+        </StopBox>
+      </div>
+    </div>
+  );
+}
+
 export function FootScreen(): ReactElement {
   return (
     <div className="foot-screen">
@@ -113,6 +138,7 @@ export function FootScreen(): ReactElement {
           }}
         />
       </div>
+      <PhoneSplit />
       <LeastColumns />
       <ClippedFit />
       <ShownRows id="shown-scroll" mark={{ 'data-sk-fit': 'scroll' }} />

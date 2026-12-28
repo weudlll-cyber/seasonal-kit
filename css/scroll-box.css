@@ -151,10 +151,19 @@
    and of the fit's `whole` reading (`data-sk-reading`, src/fitScroll.ts): no list scrolls inside a page scroll, and the
    fit reads the screen with every list as high as its rows. It is one rule for the three, and it also undoes the size
    containment of `.sk-list-area > .sk-list-rest` below: a contained list with no height of its own measures 0 px, so its
-   rows stood over what follows it. */
+   rows stood over what follows it.
+   A list that the phone's page takes along is one that stands in the page's own flow. The rest of a list area
+   (`.sk-list-rest`, below) is not: it is, by its definition, the list that takes what is left of an area and scrolls in
+   its box, its rows never adding to what stands above it, and its area has a height of its own on a phone as on a PC (a
+   split of a stage above a log). So the phone's page never makes it show every row (K289; the group undid its containment
+   and a log of 200 rows took the room of the stage above it, Mini Games, KF-14). Where the screen scrolls as a whole, or
+   is read whole, no area has a height to give and its rest shows every row, as above: the rest is part of the page only
+   there. */
 [data-sk-fit='scroll'] .sk-scroll-box,
 [data-sk-reading='whole'] .sk-scroll-box,
-html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale] *) {
+html[data-sk-view='phone']
+  .sk-docked-main
+  .sk-scroll-box:not(.sk-list-rest, [data-sk-fit-scale] *) {
   overflow: visible !important;
   flex: none !important;
   height: auto !important;
@@ -169,10 +178,12 @@ html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale
 .sk-docked-main::after,
 [data-sk-fit='scroll'] .sk-scroll-box::after,
 [data-sk-fit='scroll'].sk-scroll-box::after,
-html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale] *)::after,
 html[data-sk-view='phone']
   .sk-docked-main
-  .sk-scroll-box:not([data-sk-fit-scale] *)
+  .sk-scroll-box:not(.sk-list-rest, [data-sk-fit-scale] *)::after,
+html[data-sk-view='phone']
+  .sk-docked-main
+  .sk-scroll-box:not(.sk-list-rest, [data-sk-fit-scale] *)
   [data-sk-own]::before {
   display: none;
 }

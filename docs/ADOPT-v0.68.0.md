@@ -43,7 +43,7 @@ Kit changes no consumer uses today: see "Kit changes nobody uses" below.
 
 Order that is safe for a game: raise the pin, then A1/A2/A3 removals (the build fails or a mark silently stops matching), then C1 with its data question, then D1 (an e2e that expects the theme in the chat frame's address), then the picture-checked items on the demo match.
 
-## Changes after 03d0805 (KF-1 to KF-9, owner decisions K275 to K284)
+## Changes after 03d0805 (KF-1 to KF-14, owner decisions K275 to K289)
 
 What the faults found after the first draft of this list (the last commits on `release/v0.68.0`, the plate and the probe among them)
 change for a game. Every game re-takes `dist/` and the CSS with the new pin; the only code a game changes is the constant of KF-6:
@@ -65,6 +65,7 @@ a game takes `ROOT_FONT_EVENT` from `@seasonal/kit` (or `@seasonal/kit/testing`)
 | KF-11 (K286) | The fitting runs with the transitions inside the fitted root off (`data-sk-fitting` on the root while it runs): a game's `transition` on a size that follows `--fit` no longer makes the fit read the size of the scale before. Nothing for a game to do; a game that animates a size on purpose gets the change without the animation during a fitting only.                                                                                                                                                           |
 | KF-12 (K287) | One notion of "moving" for the probe, the sweep and the played match: a part that, or whose ancestor, runs an animation or transition that ends, carries `data-sk-motion`, or whose box moved between the pass's two readings (whatever drives it, a script included) is not judged for cut or cover. A part that stays over another at rest still is. Nothing for a game to do; a game's list of `intendedMotion` stays for what it declares.                                                                          |
 | KF-13 (K288) | `settle` (and `setTheme`) take `{ heldClock: true }` as their last argument: a game that holds the page's clock (`page.clock.pauseAt`, Cases' `e2e/screens.spec.ts`) passes it, and the wait advances the held clock one frame at a time until the fit's mark clears, within the 5 s limit. A game that does not hold the clock changes nothing. See `docs/tools/sk-compare.md` "A held clock".                                                                                                                         |
+| KF-14 (K289) | A list area's rest (`.sk-list-area > .sk-list-rest`) keeps scrolling inside its box on a phone, its rows never taking room from what stands above it (the phone's page made it show every row since KF-3). A list that is not a rest still shows every row on a phone's page, and a rest does where the screen scrolls or is read whole. Nothing for a game to do.                                                                                                                                                      |
 
 Not for games to do: no game file is deleted by these, and no new kit part is added (K210).
 

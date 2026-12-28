@@ -22,7 +22,7 @@ export interface Held {
 }
 
 // The row's own place in the list, and which row stands just before and after it.
-export const OWN = 5;
+const OWN = 5;
 
 // The scroll positions, in steps of a quarter px, at which the own row is held at `edge` while the neighbour on the
 // other side of the gap lies at least partly inside the gap (the neighbour is what would show through).

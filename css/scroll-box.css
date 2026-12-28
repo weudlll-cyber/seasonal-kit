@@ -227,9 +227,6 @@ html[data-sk-view='phone']
    showed at scales 1.25 to 2.625. A table row has none. */
 .sk-scroll-box [data-sk-own]:not(tr) {
   container-type: scroll-state;
-}
-
-.sk-scroll-box [data-sk-own]:not(tr) {
   --sk-own-plate: 0 0 0 0 transparent;
   box-shadow: var(--sk-own-plate), var(--sk-own-shadow, 0 0 0 0 transparent);
 }

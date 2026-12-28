@@ -90,21 +90,28 @@ test.describe("the own row's plate (K282)", () => {
         (browserName === 'webkit' && process.platform === 'linux'),
       'no scroll-state queries in this browser',
     );
-    const plate = (id: string, part: '::before' | '::after'): Promise<number> =>
+    // The band is the row's `::before` (its opacity), the plate the first of the row's box-shadows (K292): a ring of the
+    // gap and 1 px while the row is held, none (0 spread) at its own place.
+    const band = (id: string): Promise<number> =>
       page
         .locator(`#${id} [data-sk-own]`)
-        .evaluate((el, p) => Number(getComputedStyle(el, p).opacity), part);
+        .evaluate((el) => Number(getComputedStyle(el, '::before').opacity));
+    const plate = (id: string): Promise<number> =>
+      page.locator(`#${id} [data-sk-own]`).evaluate((el) => {
+        const first = /\)\s+(?:-?[\d.]+px\s+){3}(-?[\d.]+)px/.exec(getComputedStyle(el).boxShadow);
+        return Number(first?.[1] ?? Number.NaN);
+      });
     // At its own place, among the rows, the box not scrolled: no band over the row above, no plate.
-    expect(await plate('least-columns', '::before')).toBeCloseTo(0, 3);
-    expect(await plate('least-columns', '::after')).toBeCloseTo(0, 3);
-    // Held at the foot while it lies below: both are shown.
-    await expect.poll(() => plate('own-end', '::before')).toBeCloseTo(1, 2);
-    expect(await plate('own-end', '::after')).toBeCloseTo(1, 2);
+    expect(await band('least-columns')).toBeCloseTo(0, 3);
+    expect(await plate('least-columns')).toBeCloseTo(0, 3);
+    // Held at the foot while it lies below: both are shown (the plate by the kit's mark, once the box has scrolled).
+    await expect.poll(() => band('own-end')).toBeCloseTo(1, 2);
+    await expect.poll(() => plate('own-end')).toBeCloseTo(4, 1);
     // At the end of the list the row stands at its own place again.
     await page.locator('#own-end').evaluate((el) => {
       el.scrollTop = el.scrollHeight;
     });
-    await expect.poll(() => plate('own-end', '::before')).toBeCloseTo(0, 3);
-    await expect.poll(() => plate('own-end', '::after')).toBeCloseTo(0, 3);
+    await expect.poll(() => band('own-end')).toBeCloseTo(0, 3);
+    await expect.poll(() => plate('own-end')).toBeCloseTo(0, 3);
   });
 });

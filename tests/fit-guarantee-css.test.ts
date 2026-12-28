@@ -122,7 +122,7 @@ describe('the own row’s hold (K261, K276)', () => {
     // The plate is the row's own box-shadow, a ring of the gap and 1 px (K292), only while the kit has marked
     // the row held, composed with the shadow a game gives the row; no pseudo-element paints it.
     expect(sheet).toContain(
-      '.sk-scroll-box [data-sk-own]:not(tr) { --sk-own-plate: 0 0 0 0 transparent; box-shadow: var(--sk-own-plate), var(--sk-own-shadow, 0 0 0 0 transparent); }',
+      '.sk-scroll-box [data-sk-own]:not(tr) { container-type: scroll-state; --sk-own-plate: 0 0 0 0 transparent; box-shadow: var(--sk-own-plate), var(--sk-own-shadow, 0 0 0 0 transparent); }',
     );
     expect(sheet).toContain(
       '.sk-scroll-box [data-sk-own][data-sk-own-held]:not(tr) { --sk-own-plate: 0 0 0 calc((var(--sk-own-gap) + 1px) * min(1, calc(var(--sk-own-held-top) + var(--sk-own-held-foot)))) var(--sk-list-ground); }',

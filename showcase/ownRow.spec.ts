@@ -50,18 +50,14 @@ test.describe('the own row at its own place (K276)', () => {
 
   test('a scrolling box holds the last row inside its foot while it lies below, flush where the list ends', async ({
     page,
+    browserName,
   }) => {
-    // The hold follows the box's scroll by a scroll-driven animation (css/scroll-box.css): a browser without them never
-    // lifts the row, which the first two tests cover.
-    // (WebKit on Linux answers yes to `CSS.supports` and runs none: what is asked is whether an animation has a
-    // scroll timeline.)
+    // The hold follows the box's scroll by a scroll-driven animation (css/scroll-box.css): where none runs the row is
+    // never lifted, which the first two tests cover. WebKit on Linux runs none, though it answers yes to
+    // `CSS.supports` and to `getAnimations` (Browsers run 52200552149); the same build on Windows holds the row.
     test.skip(
-      !(await page.evaluate(() =>
-        document
-          .getAnimations()
-          .some((a) => a.timeline !== null && Reflect.has(a.timeline, 'source')),
-      )),
-      'no animation on a scroll timeline in this browser',
+      browserName === 'webkit' && process.platform === 'linux',
+      'WebKit on Linux runs no scroll-driven animation',
     );
     const box = await rect(page, 'own-end');
     const held = await rect(page, 'end-11');

@@ -32,7 +32,15 @@ test.describe('the foot shadow takes no room (K275)', () => {
 
   test('the same box with more rows scrolls, and the shadow shows at its foot', async ({
     page,
+    browserName,
   }) => {
+    // The fade follows the box's last child by a named view timeline (`timeline-scope`, css/scroll-box.css). WebKit on
+    // Linux answers yes to `CSS.supports` and to `getAnimations` and applies none of it (Browsers run 52200552149); the
+    // same build of WebKit on Windows shows the shadow. The fault of K275, the box's own room, is judged above in all.
+    test.skip(
+      browserName === 'webkit' && process.platform === 'linux',
+      'WebKit on Linux runs no scroll-driven animation',
+    );
     const box = page.locator('#gap-more');
     const seen = await box.evaluate((el) => ({
       scroll: el.scrollHeight,
@@ -41,18 +49,6 @@ test.describe('the foot shadow takes no room (K275)', () => {
       height: getComputedStyle(el, '::after').height,
     }));
     expect(seen.scroll).toBeGreaterThan(seen.client);
-    // The fade follows the box's last child by a named view timeline (`timeline-scope`, css/scroll-box.css): a browser
-    // without scroll-driven animations or without the scope shows no shadow at all.
-    // (WebKit on Linux answers yes to `CSS.supports` and runs none: what is asked is whether an animation has a
-    // scroll timeline.)
-    test.skip(
-      !(await page.evaluate(() =>
-        document
-          .getAnimations()
-          .some((a) => a.timeline !== null && Reflect.has(a.timeline, 'source')),
-      )),
-      'no animation on a scroll timeline in this browser',
-    );
     expect(seen.opacity).toBeGreaterThan(0.9);
     expect(seen.height).toBe('22px');
     // Where the content ends the shadow is gone.

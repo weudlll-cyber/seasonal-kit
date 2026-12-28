@@ -6,7 +6,8 @@
  *                 pixel (it must not scroll, and the foot shadow is not there), `#gap-more`, the same box with more
  *                 rows than it holds (it scrolls and shows the shadow). ./footShadow.spec.ts reads them. `#own-last` and
  *                 `#own-first` are two-column boxes that do not scroll, the viewer's own row the last or the first, and
- *                 `#own-end` a box that scrolls with the own row last: ./ownRow.spec.ts reads them. `#shown-scroll` and
+ *                 `#own-end` a box that scrolls with the own row last: ./ownRow.spec.ts reads them. `#under-box` is a box
+ *                 with a later sibling over its foot: ./footShadow.spec.ts (K285). `#shown-scroll` and
  *                 `#shown-whole` are an area that ends with a list in a screen that scrolls as a whole and in the
  *                 fit's whole reading: ./listShown.spec.ts reads them (K277). `#least-columns` and `#clipped-fit`
  *                 (./FootFits) are the lists' least height and the fit's room (K278, K279): ./footFits.spec.ts. Never shipped.
@@ -96,6 +97,22 @@ export function FootScreen(): ReactElement {
       <StopBox id="own-first" style={twoColumns}>
         {cells(0)}
       </StopBox>
+      {/* A box that scrolls with a later sibling over its foot (a dock that overlaps it): the foot shadow lies under
+          the sibling, as the rows do (K285). */}
+      <div id="under-sibling" style={{ position: 'relative', width: 300, height: 131 }}>
+        <StopBox id="under-box" style={{ ...gapBox, height: 131 }}>
+          {rows(9)}
+        </StopBox>
+        <div
+          id="under-cover"
+          style={{
+            position: 'absolute',
+            inset: 'auto 0 -40px',
+            height: 80,
+            background: 'rgb(255 255 255)',
+          }}
+        />
+      </div>
       <LeastColumns />
       <ClippedFit />
       <ShownRows id="shown-scroll" mark={{ 'data-sk-fit': 'scroll' }} />

@@ -60,3 +60,31 @@ test.describe('the foot shadow takes no room (K275)', () => {
       .toBeCloseTo(0, 5);
   });
 });
+
+test.describe('the foot shadow lies in its box’s layer (K285)', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 630 });
+    await page.goto('/?screen=foot&theme=light');
+  });
+
+  test('the shadow does not reach a sibling that lies over the box’s foot', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(
+      browserName === 'webkit' && process.platform === 'linux',
+      'WebKit on Linux runs no scroll-driven animation',
+    );
+    const box = page.locator('#under-box');
+    const cover = page.locator('#under-cover');
+    // The shadow is there (the box scrolls) ...
+    await expect
+      .poll(() => box.evaluate((el) => Number(getComputedStyle(el, '::after').opacity)))
+      .toBeGreaterThan(0.9);
+    // ... and the covered part of the picture is the same with the shadow taken away: nothing of it shows over the sibling.
+    const withShadow = await cover.screenshot();
+    await page.addStyleTag({ content: '#under-box::after { display: none; }' });
+    const without = await cover.screenshot();
+    expect(withShadow.equals(without)).toBe(true);
+  });
+});

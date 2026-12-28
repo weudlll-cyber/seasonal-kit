@@ -133,7 +133,10 @@ export function viewerOf(
   return {
     ...at,
     async look(): Promise<Look> {
-      const running = await motionEnded(page, declared.intendedMotion ?? [], 0, 0);
+      const running = await motionEnded(page, declared.intendedMotion ?? [], {
+        limit: 0,
+        quiet: 0,
+      });
       const before = (await moves(page)) || typeof running === 'string';
       // The boxes are read here and judged in the pass after the picture (a frame or more later): a part whose box
       // has moved by then is in motion whatever drives it, and is not judged (K287, ./probeBase `inMotion`).

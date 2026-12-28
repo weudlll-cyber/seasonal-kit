@@ -10,6 +10,8 @@ export const MOTION_QUIET_MS = 450;
 export const stillMoving = (moving, limit = MOTION_LIMIT_MS) => `still moving after ${String(limit / 1000)} s: ${moving}`;
 // So long between two looks at the page.
 const STEP_MS = 50;
+// One frame of a held page clock, in ms of the page's time.
+const FRAME_MS = 16;
 // So long the page may take to render before a look goes on without it: a page that renders nothing (a hidden one)
 // never answers. Not a wait the look needs: it goes on at once when the rendering has run.
 const RENDER_GUARD_MS = 2000;
@@ -30,10 +32,17 @@ function afterRendering() {
 }
 // In the page: whether a fit is on its way, an element carrying the mark `FIT_PENDING` (../refit).
 const fitOnItsWay = (mark) => document.querySelector(`[${mark}]`) !== null;
+// One look at the page after its next rendering: whether a fit is on its way and what still runs (null where the page
+// cannot list its animations).
+async function lookAt(page, excused) {
+    await rendered(page);
+    const fitting = await page.evaluate(fitOnItsWay, FIT_PENDING);
+    return { fitting, moving: await page.evaluate(stillRunning, excused) };
+}
 // Null when the screen is still; else what was moving when the limit was reached. The limit, the
-// quiet moment (since v0.60.3 both can be given: the probe waits for no quiet moment and at most 2 s)
-// and the steps are measured here, in the test's process.
-export async function motionEnded(page, meant = [], limit = MOTION_LIMIT_MS, quiet = MOTION_QUIET_MS) {
+// quiet moment and the steps are measured here, in the test's process.
+export async function motionEnded(page, meant = [], wait = {}) {
+    const { limit, quiet, heldClock } = withDefaults(wait);
     for (const m of meant) {
         needsNumber(`the intended motion of "${m.selector}"`, m.decision);
     }
@@ -41,9 +50,7 @@ export async function motionEnded(page, meant = [], limit = MOTION_LIMIT_MS, qui
     const start = Date.now();
     let calmSince = start;
     for (;;) {
-        await rendered(page);
-        const fitting = await page.evaluate(fitOnItsWay, FIT_PENDING);
-        const moving = await page.evaluate(stillRunning, excused);
+        const { fitting, moving } = await lookAt(page, excused);
         if (moving === null)
             return null;
         const now = Date.now();
@@ -53,15 +60,29 @@ export async function motionEnded(page, meant = [], limit = MOTION_LIMIT_MS, qui
         else if (now - calmSince >= quiet)
             return null;
         if (now - start >= limit)
-            return whatWasMoving(moving, fitting);
-        await new Promise((done) => setTimeout(done, STEP_MS));
+            return whatWasMoving(moving, fitting, heldClock);
+        await pause(page, heldClock && fitting);
     }
 }
-// What the limit's finding names: what moved, else the fit on its way, else the starts that never stopped.
-function whatWasMoving(moving, fitting) {
+const withDefaults = ({ limit = MOTION_LIMIT_MS, quiet = MOTION_QUIET_MS, heldClock = false, }) => ({ limit, quiet, heldClock });
+// The step between two looks. A held clock gives the page no frame, and the fit runs in one: while it is on its way the
+// caller's clock is advanced by one frame, as a person's display would (K288), and only then (`advance`): a held clock
+// stays held otherwise.
+async function pause(page, advance) {
+    if (advance)
+        await page.clock.runFor(FRAME_MS);
+    await new Promise((done) => setTimeout(done, STEP_MS));
+}
+// What the limit's finding names: what moved, else the fit on its way, else the starts that never stopped. A fit that
+// does not end names the held clock as a possible cause (K288): the fit runs in an animation frame.
+function whatWasMoving(moving, fitting, heldClock) {
     if (moving.length > 0)
         return moving.join(', ');
-    return fitting ? 'the fit' : 'animations kept starting';
+    if (!fitting)
+        return 'animations kept starting';
+    return heldClock
+        ? 'the fit (the held clock was advanced frame by frame and the fit did not end)'
+        : 'the fit (if the page clock is held, `page.clock.pauseAt`, no frame comes: pass `{ heldClock: true }` so the wait advances it)';
 }
 // The page has rendered once, or the guard has passed (a page that renders nothing).
 async function rendered(page) {

@@ -31,4 +31,9 @@ export interface IntendedMotion {
     readonly selector: string;
     readonly decision: string;
 }
-export declare function motionEnded(page: Page, meant?: readonly IntendedMotion[], limit?: number, quiet?: number): Promise<string | null>;
+export interface Wait {
+    readonly limit?: number;
+    readonly quiet?: number;
+    readonly heldClock?: boolean;
+}
+export declare function motionEnded(page: Page, meant?: readonly IntendedMotion[], wait?: Wait): Promise<string | null>;

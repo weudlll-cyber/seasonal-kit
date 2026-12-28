@@ -36,7 +36,7 @@ new MutationObserver((list) => {
     page.locator('#root').getAttribute('data-sk-fit-scale');
   await expect.poll(scale).toBe('1');
   await page.setViewportSize({ width: 1280, height: 400 });
-  expect(await motionEnded(page, [], 5000, 0)).toBeNull();
+  expect(await motionEnded(page, [], { limit: 5000, quiet: 0 })).toBeNull();
   // 400 px of room for 500 px of content: the fit has run, at 0.8, and its mark is gone.
   expect(await scale()).toBe('0.8');
   // The fit marked its root at least once for the resize (it was heard, and a fitting was asked for).

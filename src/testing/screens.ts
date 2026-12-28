@@ -11,7 +11,8 @@
  *                 tokens follow; it returns once nothing that ends is moving and the fit is done
  *                 (`settle`, on ./sweepMotion since v0.39.1, which also waits for a late start, and since v0.68.0
  *                 for the fit's own mark `data-sk-fit-pending`, K281, and gives up after 5 s with an error), so a picture or a measurement never catches a fade;
- *                 both take the motion a game declares as meant. `captureLook(page, dir, name, show?)` saves
+ *                 both take the motion a game declares as meant, and `{ heldClock: true }` where the game holds the page's clock
+ *                 (`page.clock.pauseAt`): the wait then advances it a frame at a time while the fit is on its way (K288). `captureLook(page, dir, name, show?)` saves
  *                 `<name>-desktop-light.jpg` … `<name>-phone-dark.jpg` (`show` is scrolled to the
  *                 middle first) and puts the window size and theme back. Types only come from
  *                 Playwright: nothing of it is imported when this runs.
@@ -64,9 +65,20 @@ const themeNow = (page: Page): Promise<string | null> =>
 
 // Waits until no animation or transition that ends is moving (./sweepMotion); throws where that
 // does not come within its limit.
-export async function settle(page: Page, meant: readonly IntendedMotion[] = []): Promise<void> {
-  const moving = await motionEnded(page, meant);
+export async function settle(
+  page: Page,
+  meant: readonly IntendedMotion[] = [],
+  options: SettleOptions = {},
+): Promise<void> {
+  const moving = await motionEnded(page, meant, { heldClock: options.heldClock === true });
   if (typeof moving === 'string') throw new Error(stillMoving(moving));
+}
+
+// `heldClock`: the caller holds the page's clock (`page.clock.pauseAt`), so no frame comes by itself and the fit, which
+// runs in one, would never end: the wait advances the held clock one frame at a time while the fit is on its way, within
+// its limit (K288). Without it the wait is as before.
+export interface SettleOptions {
+  readonly heldClock?: boolean;
 }
 
 // The theme alone, without a wait: ./sweep waits once, after it has set up the whole look.
@@ -87,9 +99,10 @@ export async function setTheme(
   page: Page,
   theme: Theme,
   meant: readonly IntendedMotion[] = [],
+  options: SettleOptions = {},
 ): Promise<void> {
   await applyTheme(page, theme);
-  await settle(page, meant);
+  await settle(page, meant, options);
 }
 
 export async function captureLook(

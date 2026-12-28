@@ -49,17 +49,17 @@ describe('motionEnded', () => {
     const driven = animation(() => true);
     Object.assign(driven, { timeline: { source: document.body } });
     states(() => [driven]);
-    await expect(motionEnded(page, [], 200, 0)).resolves.toBeNull();
+    await expect(motionEnded(page, [], { limit: 200, quiet: 0 })).resolves.toBeNull();
     // The document's timeline has no source: an animation on it is time's.
     states(() => [animation(() => true)]);
-    await expect(motionEnded(page, [], 200, 0)).resolves.toContain('div.card');
+    await expect(motionEnded(page, [], { limit: 200, quiet: 0 })).resolves.toContain('div.card');
   });
 
   it('does not wait for an animation with no timeline: the foot shadow of a box with no child to time it by', async () => {
     const lost = animation(() => true);
     Object.assign(lost, { timeline: null });
     states(() => [lost]);
-    await expect(motionEnded(page, [], 200, 0)).resolves.toBeNull();
+    await expect(motionEnded(page, [], { limit: 200, quiet: 0 })).resolves.toBeNull();
   });
 
   it('waits for an animation that starts after the first look', async () => {
@@ -146,7 +146,7 @@ describe('motionEnded and the fit (K281)', () => {
       marked.removeAttribute('data-sk-fit-pending');
     }, 150);
     const start = Date.now();
-    await expect(motionEnded(page, [], 5000, 0)).resolves.toBeNull();
+    await expect(motionEnded(page, [], { limit: 5000, quiet: 0 })).resolves.toBeNull();
     expect(Date.now() - start).toBeGreaterThanOrEqual(140);
   });
 
@@ -155,7 +155,74 @@ describe('motionEnded and the fit (K281)', () => {
     states(() => []);
     let clock = 0;
     vi.spyOn(Date, 'now').mockImplementation(() => (clock += 1000));
-    await expect(motionEnded(page)).resolves.toBe('the fit');
+    const said = await motionEnded(page);
+    expect(said).toContain('the fit');
+    // It names the held clock as a possible cause, and the option that answers it (K288).
+    expect(said).toContain('heldClock: true');
+  });
+});
+
+describe('motionEnded and a clock the caller holds (K288)', () => {
+  it('advances a held clock one frame at a time while the fit is on its way, when the caller says it holds it', async () => {
+    document.body.innerHTML = '<main data-sk-fit-pending></main>';
+    states(() => []);
+    const frames: number[] = [];
+    // The fit runs in a frame: the page's clock moving is what clears its mark.
+    const holder = {
+      ...page,
+      clock: {
+        runFor: (ms: number) => {
+          frames.push(ms);
+          if (frames.length === 3)
+            document.querySelector('main')?.removeAttribute('data-sk-fit-pending');
+          return Promise.resolve();
+        },
+      },
+    } as unknown as Page;
+    await expect(
+      motionEnded(holder, [], { limit: 5000, quiet: 0, heldClock: true }),
+    ).resolves.toBeNull();
+    expect(frames).toEqual([16, 16, 16]);
+  });
+
+  it('leaves a held clock alone without the option, and where no fit is on its way', async () => {
+    const frames: number[] = [];
+    const holder = {
+      ...page,
+      clock: {
+        runFor: (ms: number) => {
+          frames.push(ms);
+          return Promise.resolve();
+        },
+      },
+    } as unknown as Page;
+    states(() => []);
+    document.body.innerHTML = '<main data-sk-fit-pending></main>';
+    setTimeout(() => {
+      document.querySelector('main')?.removeAttribute('data-sk-fit-pending');
+    }, 120);
+    await motionEnded(holder, [], { limit: 5000, quiet: 0 });
+    document.body.innerHTML = '<main></main>';
+    await motionEnded(holder, [], { limit: 5000, quiet: 0, heldClock: true });
+    expect(frames).toEqual([]);
+  });
+
+  it('says so at the limit when the held clock was advanced and the fit still did not end', async () => {
+    document.body.innerHTML = '<main data-sk-fit-pending></main>';
+    states(() => []);
+    let clock = 0;
+    vi.spyOn(Date, 'now').mockImplementation(() => (clock += 1000));
+    const holder = { ...page, clock: { runFor: () => Promise.resolve() } } as unknown as Page;
+    await expect(
+      motionEnded(holder, [], { limit: 5000, quiet: 0, heldClock: true }),
+    ).resolves.toContain('advanced frame by frame');
+  });
+});
+
+describe('motionEnded and the next rendering (K281)', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+    vi.unstubAllGlobals();
   });
 
   it('looks only after the next rendering, where the fit has heard of a resize and marked itself', async () => {
@@ -173,7 +240,7 @@ describe('motionEnded and the fit (K281)', () => {
         disconnect(): void {}
       },
     );
-    const asked = motionEnded(page, [], 5000, 0);
+    const asked = motionEnded(page, [], { limit: 5000, quiet: 0 });
     // A turn later the page has not rendered: nothing was looked at, so a screen being laid out is not "still" yet.
     await new Promise((done) => setTimeout(done, 20));
     expect(told).toHaveLength(1);

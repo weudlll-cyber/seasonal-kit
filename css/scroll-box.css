@@ -202,9 +202,16 @@ html[data-sk-view='phone']
    at a fractional scale the box's last device pixel row is part gap and a row's colour showed there; a plate that ends
    exactly at the gap left up to 75 % of a row's colour in a device row at 1.25 to 2.5 times scale, one px more up to 25 %.
    The px lies past the box's edge, which clips it: it paints nothing on the rows, and no form of the plate with no allowance
-   was found, since only the side to the box's edge may reach past, and CSS cannot know which side the row is held at), so only the four corners and the gap are painted, never the row. It is shown while the row is held
-   (the same scroll fade as the foot shadow), so at its own place it covers none of the rows beside it. A table row has
-   none (the pseudo-element would be a cell of it). */
+   was found, since only the side to the box's edge may reach past, and CSS cannot know which side the row is held at), so only the four corners and the gap are painted, never the row. It is shown only while the row is held at an edge,
+   by the held numbers of the box (`--sk-own-held-top` and `--sk-own-held-foot`, K276: content lies past that edge), so at
+   its own place it covers none of the rows beside it. Where the browser has scroll-state queries (the row is a
+   `scroll-state` container, `stuck`), a row that stands at its own place in the middle of a scrolling list, where content
+   lies past the edge and the numbers say held, is not held either: it is shown only while the row is stuck at an edge
+   (K282). A table row has none (the pseudo-element would be a cell of it). */
+.sk-scroll-box [data-sk-own]:not(tr) {
+  container-type: scroll-state;
+}
+
 .sk-scroll-box [data-sk-own]:not(tr)::after {
   content: '';
   position: absolute;
@@ -212,11 +219,14 @@ html[data-sk-view='phone']
   border-radius: inherit;
   box-shadow: 0 0 0 1rem var(--sk-list-ground);
   clip-path: inset(calc(-1 * var(--sk-own-gap) - 1px) 0);
-  opacity: 0;
+  opacity: min(1, calc(var(--sk-own-held-top) + var(--sk-own-held-foot)));
   pointer-events: none;
-  animation: sk-foot-shadow linear both;
-  animation-timeline: scroll(nearest block);
-  animation-range: calc(100% - var(--sk-list-shadow-height)) 100%;
+}
+
+@container not (scroll-state(stuck: top) or scroll-state(stuck: bottom)) {
+  .sk-scroll-box [data-sk-own]:not(tr)::after {
+    opacity: 0;
+  }
 }
 
 /* A table row has no plate (the pseudo-element would be a cell of it), so nothing paints its gap to the box's edge and the
@@ -232,23 +242,28 @@ html[data-sk-view='phone']
 }
 
 /* The row lies over the rows that scroll under it: the foot shadow's gradient over their lower edge (the foot shadow
-   itself is under the row), so the rows that go on above the row show it. It fades out by the same scroll position as
-   the foot shadow: at the end of the list the row lies at its place and covers nothing. A table row has none (the
-   pseudo-element would be a cell of it, or lie over the table head). One rule for where the band is seen: only where
-   the held row covers list content above it inside the same scroll box. The band is cut at the box's edge (the box
-   clips), so a row held at the top edge shows none over what stands above the box; and a list that is part of the
-   phone's page is no scroll box (it does not clip), so it has none (the group below). */
+   itself is under the row), so the rows that go on above the row show it. It is shown only while the row is held at the
+   foot, by the same held number as the row's gap (`--sk-own-held-foot`, K276) and, where the browser has scroll-state
+   queries, only while the row is stuck at the foot (K282): at its own place, at the end of the list or in the middle of
+   it, the row covers nothing. A table row has none (the pseudo-element would be a cell of it, or lie over the table
+   head). One rule for where the band is seen: only where the held row covers list content above it inside the same
+   scroll box. The band is cut at the box's edge (the box clips), so a row held at the top edge shows none over what
+   stands above the box; and a list that is part of the phone's page is no scroll box (it does not clip), so it has none
+   (the group below). */
 .sk-scroll-box [data-sk-own]:not(tr)::before {
   content: '';
   position: absolute;
   inset: auto 0 100%;
   height: var(--sk-list-shadow-height);
   background: linear-gradient(to top, var(--sk-list-shadow-ink), transparent);
-  opacity: 0;
+  opacity: var(--sk-own-held-foot);
   pointer-events: none;
-  animation: sk-foot-shadow linear both;
-  animation-timeline: scroll(nearest block);
-  animation-range: calc(100% - var(--sk-list-shadow-height)) 100%;
+}
+
+@container not scroll-state(stuck: bottom) {
+  .sk-scroll-box [data-sk-own]:not(tr)::before {
+    opacity: 0;
+  }
 }
 
 /* An area that ends with a scrolling list (since v0.66.2): the area is as high as what stands in it, and its list

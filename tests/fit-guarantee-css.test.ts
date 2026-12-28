@@ -60,9 +60,11 @@ describe('the list’s foot and the viewer’s own row (K261)', () => {
     );
     expect(box).toContain(':where(.sk-scroll-box)::after {');
     // Out of the flow, so a flex or grid box's row gap is not added to its scroll height (K275).
+    // Absolute, never fixed (K294): a scrolling ancestor clips it, so it never lies over the dock or the bar.
     expect(box).toContain(
-      'position: fixed; position-anchor: auto; inset: auto anchor(right) anchor(bottom) anchor(left);',
+      'position: absolute; position-anchor: auto; inset: auto anchor(right) anchor(bottom) anchor(left);',
     );
+    expect(box).not.toContain('position: fixed');
     // It takes the height set on its own box, which a registered property that does not inherit hides from it (KF-21).
     expect(box).toContain('--sk-list-shadow-height: inherit;');
     // The fade follows the last child's view, so a box's bottom padding takes nothing from it.

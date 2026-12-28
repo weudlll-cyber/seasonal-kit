@@ -172,22 +172,6 @@ html[data-sk-view='phone']
   contain: none !important;
 }
 
-/* The docked main column and the lists of a screen that scrolls as a whole have no shadow at their foot: no list scrolls
-   inside a page scroll. The same goes for the own row's band in a list that is part of the phone's page: it does not
-   clip, so the band would lie over what stands above the list (its caption). */
-.sk-docked-main::after,
-[data-sk-fit='scroll'] .sk-scroll-box::after,
-[data-sk-fit='scroll'].sk-scroll-box::after,
-html[data-sk-view='phone']
-  .sk-docked-main
-  .sk-scroll-box:not(.sk-list-rest, [data-sk-fit-scale] *)::after,
-html[data-sk-view='phone']
-  .sk-docked-main
-  .sk-scroll-box:not(.sk-list-rest, [data-sk-fit-scale] *)
-  [data-sk-own]::before {
-  display: none;
-}
-
 /* The two numbers the box sets by its scroll position (the box's `animation`, above). */
 @keyframes sk-own-held-top {
   to {
@@ -281,6 +265,23 @@ html[data-sk-view='phone']
   .sk-scroll-box [data-sk-own]:not(tr)::before {
     opacity: 0;
   }
+}
+
+/* The docked main column and the lists of a screen that scrolls as a whole have no shadow at their foot: no list scrolls
+   inside a page scroll. The same goes for the own row's band in a list that is part of the phone's page: it does not
+   clip, so the band would lie over what stands above the list (its caption). It stands after the band's own rule above,
+   which is the less specific, so the order is the order of specificity. */
+.sk-docked-main::after,
+[data-sk-fit='scroll'] .sk-scroll-box::after,
+[data-sk-fit='scroll'].sk-scroll-box::after,
+html[data-sk-view='phone']
+  .sk-docked-main
+  .sk-scroll-box:not(.sk-list-rest, [data-sk-fit-scale] *)::after,
+html[data-sk-view='phone']
+  .sk-docked-main
+  .sk-scroll-box:not(.sk-list-rest, [data-sk-fit-scale] *)
+  [data-sk-own]::before {
+  display: none;
 }
 
 /* An area that ends with a scrolling list (since v0.66.2): the area is as high as what stands in it, and its list

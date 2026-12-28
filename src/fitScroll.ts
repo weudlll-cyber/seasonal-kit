@@ -54,7 +54,7 @@ export function fitting(root: HTMLElement, on: boolean): void {
     root.setAttribute(FITTING, '');
     return;
   }
-  void root.getBoundingClientRect();
+  root.getBoundingClientRect();
   root.removeAttribute(FITTING);
 }
 

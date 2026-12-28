@@ -81,13 +81,14 @@ describe('the list’s foot and the viewer’s own row (K261)', () => {
   it('shows every row of the lists of the phone page, a scrolling screen and the whole reading in one rule, size containment undone (K277)', () => {
     const box = css('scroll-box.css');
     // One rule for the three, and it also undoes `contain: size` of the list area's list: the list was measured 0 px.
+    // The phone's page leaves a list area's rest out (K289): it scrolls in its box and takes no room from the stage above.
     expect(box).toContain(
-      "[data-sk-fit='scroll'] .sk-scroll-box, [data-sk-reading='whole'] .sk-scroll-box, html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale] *) { overflow: visible !important; flex: none !important; height: auto !important; max-height: none !important; min-height: 0 !important; contain: none !important; }",
+      "[data-sk-fit='scroll'] .sk-scroll-box, [data-sk-reading='whole'] .sk-scroll-box, html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not(.sk-list-rest, [data-sk-fit-scale] *) { overflow: visible !important; flex: none !important; height: auto !important; max-height: none !important; min-height: 0 !important; contain: none !important; }",
     );
     // The rule selects lists only: a fitted screen's own scroller has its own mark, not this class, so no exception names it.
     expect(css('fit.css')).not.toContain("[data-sk-reading='whole'] .sk-scroll-box");
     expect(box).toContain(
-      "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale] *)::after,",
+      "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not(.sk-list-rest, [data-sk-fit-scale] *)::after,",
     );
     expect(box).not.toContain('[data-sk-fit-scale], [data-sk-fit-scale] *');
   });
@@ -147,7 +148,7 @@ describe('the own row’s shadow band (K261)', () => {
 
   it('draws no band in a list that is part of the phone’s page, which does not clip', () => {
     expect(css('scroll-box.css')).toContain(
-      "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale] *) [data-sk-own]::before { display: none; }",
+      "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not(.sk-list-rest, [data-sk-fit-scale] *) [data-sk-own]::before { display: none; }",
     );
   });
 });

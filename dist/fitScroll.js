@@ -49,7 +49,7 @@ export function fitting(root, on) {
         root.setAttribute(FITTING, '');
         return;
     }
-    void root.getBoundingClientRect();
+    root.getBoundingClientRect();
     root.removeAttribute(FITTING);
 }
 // The root's mark while the screen is fitted down to its floor.

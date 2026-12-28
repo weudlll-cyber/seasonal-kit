@@ -156,7 +156,13 @@ describe('the own row’s shadow band (K261)', () => {
 
   it('holds a table row flush with the box’s edge: it has no plate to paint a gap, so a gap would show cut rows', () => {
     expect(css('scroll-box.css')).toContain(
-      '.sk-scroll-box tr[data-sk-own] { --sk-own-gap: 0px; }',
+      '.sk-scroll-box tr[data-sk-own] { --sk-own-gap: 0px; box-shadow:',
+    );
+  });
+
+  it('fills a table row as one box, the wash over the ground, under the game’s own shadow: a `background` of a row is drawn cell by cell and leaves a hairline at a column edge that lies at a fraction of a device pixel', () => {
+    expect(css('scroll-box.css')).toContain(
+      'box-shadow: var(--sk-own-shadow, 0 0 0 0 transparent), inset 0 0 0 100vmax var(--sk-color-card), inset 0 0 0 100vmax var(--sk-list-ground); }',
     );
   });
 

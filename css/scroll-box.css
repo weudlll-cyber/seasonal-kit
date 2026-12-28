@@ -240,9 +240,20 @@ html[data-sk-view='phone']
 /* A table row has no plate (the pseudo-element would be a cell of it), so nothing paints its gap to the box's edge and the
    rows that scroll under it showed through there as a sliver of cut text. It is held flush with the edge: no gap.
    A table whose head is held at the top edge too (the game's own `position: sticky`) sets `--sk-own-top` on its rows to
-   the head's height, so the row held at the top stands below the head and does not cover it. */
+   the head's height, so the row held at the top stands below the head and does not cover it.
+   A table row's fill is painted cell by cell (a `background` on a `tr` is drawn by each cell, to the cell's own edges), and
+   a column's edge lies at a fraction of a device pixel: the two cells that meet in that pixel cover it anti-aliased, 24 %
+   and 76 %, which together cover 82 %, not all of it, so 18 % of what lies under the row (the rows that scroll under it, the
+   page) showed there as a hairline at the cell's edge, at every scale where an edge is not whole. The row's `box-shadow` is
+   one box for the whole row: the wash and the ground as two inset shadows of it (the wash over the ground, as the
+   backgrounds above are) fill it without a seam. A game's own look of the row is given as `--sk-own-shadow`, on top
+   (as for any own row, above), not as a `background-image` of the row: that would lie under the fill. */
 .sk-scroll-box tr[data-sk-own] {
   --sk-own-gap: 0px;
+  box-shadow:
+    var(--sk-own-shadow, 0 0 0 0 transparent),
+    inset 0 0 0 100vmax var(--sk-color-card),
+    inset 0 0 0 100vmax var(--sk-list-ground);
 }
 
 :where(.sk-scroll-box [data-sk-own]) {

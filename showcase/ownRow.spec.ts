@@ -53,9 +53,15 @@ test.describe('the own row at its own place (K276)', () => {
   }) => {
     // The hold follows the box's scroll by a scroll-driven animation (css/scroll-box.css): a browser without them never
     // lifts the row, which the first two tests cover.
+    // (WebKit on Linux answers yes to `CSS.supports` and runs none: what is asked is whether an animation has a
+    // scroll timeline.)
     test.skip(
-      !(await page.evaluate(() => CSS.supports('animation-timeline', 'scroll()'))),
-      'no scroll-driven animations in this browser',
+      !(await page.evaluate(() =>
+        document
+          .getAnimations()
+          .some((a) => a.timeline !== null && Reflect.has(a.timeline, 'source')),
+      )),
+      'no animation on a scroll timeline in this browser',
     );
     const box = await rect(page, 'own-end');
     const held = await rect(page, 'end-11');

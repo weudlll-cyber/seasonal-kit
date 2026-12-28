@@ -11,14 +11,17 @@
  *                 `git filter-branch`, `filter-repo` and `replace`, an unbalanced quote or a heredoc
  *                 that does not end, and the Agent and Task tools with `isolation: "worktree"`.
  *                 The hook is run as Claude Code runs it, on stdin, and answers with its exit code
- *                 and one line on stderr; and settings.json registers it for its five tools. Since
- *                 v0.53.0: the EnterWorktree tool is blocked, and the text of a `$(...)` or a pair
- *                 of backticks (also inside double quotes, not inside single ones) is judged as a
- *                 command line of its own: a chain, a worktree, a force-push in it is blocked, nesting
- *                 is followed three levels down, an unclosed one cannot be read, and in PowerShell
- *                 `$(...)` counts and the backtick stays its escape.
- *                 Since v0.67.0 a chain of read-only commands passes (its tests are in
- *                 tests/command-guard-readonly.test.ts); the chains here use commands that are not.
+ *                 and one line on stderr; and settings.json registers it for its five tools. The
+ *                 EnterWorktree tool is blocked, and the text of a `$(...)` or a pair of backticks
+ *                 (also inside double quotes, not inside single ones) is judged as a command line of
+ *                 its own: a chain, a worktree, a force-push in it is blocked, nesting is judged three
+ *                 levels down and a deeper one cannot be read, an unclosed one cannot be read, and in
+ *                 PowerShell `$(...)` counts and the backtick stays its escape. The settings keep
+ *                 their rules: no allow entry twice, and `gh release delete` denied. A chain of
+ *                 read-only commands passes (its tests are in tests/command-guard-readonly.test.ts);
+ *                 the chains here use commands that are not; .env and git programs are in
+ *                 tests/command-guard-secrets.test.ts.
+ * Copies:         copied unchanged from seasonal-kit (docs/templates/claude/); change it in the kit only.
  * Depends on:     vitest, node:child_process, node:fs
  * Source:         new (owner decision 2026-12-03).
  */
@@ -173,7 +176,7 @@ describe('no worktrees, no force-push, no history rewrite', () => {
   });
 });
 
-describe('the EnterWorktree tool (v0.53.0)', () => {
+describe('the EnterWorktree tool', () => {
   it('is blocked, with the reason, and the hook exits 2 on it', () => {
     expect(check({ tool_name: 'EnterWorktree', tool_input: {} })).toMatch(/^No EnterWorktree/);
     expect(check({ tool_name: 'EnterWorktree' })).toMatch(/^No EnterWorktree/);
@@ -185,7 +188,7 @@ describe('the EnterWorktree tool (v0.53.0)', () => {
   });
 });
 
-describe('a command inside $(...) or backticks is a command line too (v0.53.0)', () => {
+describe('a command inside $(...) or backticks is a command line too', () => {
   it.each([
     'echo $(git status)',
     'echo "$(git status)"',
@@ -229,8 +232,8 @@ describe('a command inside $(...) or backticks is a command line too (v0.53.0)',
     expect(ps('Write-Output "$(git worktree list)"')).toMatch(/^No git worktree/);
   });
 
-  it('stops looking three levels down, as it does for shell strings', () => {
-    expect(bash('echo $(echo $(echo $(echo $(git worktree add x))))')).toBeNull();
+  it('judges three levels down, and cannot read what nests deeper, as for shell strings', () => {
+    expect(bash('echo $(echo $(echo $(echo $(git worktree add x))))')).toMatch(/^Cannot read/);
     expect(bash('echo $(echo $(echo $(git worktree add x)))')).toMatch(/^No git worktree/);
   });
 });
@@ -303,5 +306,21 @@ describe('the registration in .claude/settings.json', () => {
 
   it('keeps the permission rules that were there', () => {
     expect(settings.permissions?.deny).toContain('Bash(git worktree *)');
+  });
+
+  it('denies deleting a release on GitHub and nothing else about releases (K273)', () => {
+    const rules = settings as { permissions: { allow: string[]; deny: string[] } };
+    expect(rules.permissions.deny.filter((r) => r.includes('gh release'))).toEqual([
+      'Bash(gh release delete*)',
+    ]);
+    expect(rules.permissions.allow).toContain('Bash(gh release *)');
+  });
+
+  it('lists no allow entry twice, and none that a wider one of the same command covers', () => {
+    const { allow } = (settings as { permissions: { allow: string[] } }).permissions;
+    expect(new Set(allow).size).toBe(allow.length);
+    const wide = allow.filter((r) => r.endsWith(' *)')).map((r) => r.slice(0, -2));
+    const covered = allow.filter((r) => wide.some((w) => r !== `${w} *)` && r.startsWith(`${w} `)));
+    expect(covered).toEqual([]);
   });
 });

@@ -57,6 +57,9 @@ export default defineConfig(
       // them and tests/static-nightly.test.ts loads them (K165).
       '.dependency-cruiser.cjs',
       'docs/templates/*.cjs',
+      // Byte-for-byte copies of the guard files and their tests (the originals are linted): they
+      // import their neighbours by the project's layout, not this folder's (K273).
+      'docs/templates/claude/',
     ],
   },
   js.configs.recommended,

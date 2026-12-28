@@ -77,10 +77,11 @@ is the kit's own. Everything in this repository is English.
 
 ## Command guard
 
-A Claude Code PreToolUse hook, `.claude/hooks/command-guard.mjs` (registered in `.claude/settings.json`),
-enforces the command rules for every session in this repository (tests: `tests/command-guard.test.ts`). It
-runs before the Bash, PowerShell, Agent, Task and EnterWorktree tools and blocks, with one line telling the
-agent what to do instead:
+A Claude Code PreToolUse hook, `.claude/hooks/command-guard.mjs` with `shell-scan.mjs`, `readOnly.mjs` and
+`envRead.mjs` (registered in `.claude/settings.json`), enforces the command rules for every session in this
+repository (tests: `tests/command-guard.test.ts`, `tests/command-guard-readonly.test.ts` and
+`tests/command-guard-secrets.test.ts`). It runs before the Bash, PowerShell, Agent, Task and EnterWorktree
+tools and blocks, with one line telling the agent what to do instead:
 
 - a command that changes state and is chained (`&&`, `||`, `;`, a pipe or a second line outside quotes); read-only
   commands may be chained;
@@ -88,7 +89,17 @@ agent what to do instead:
   `EnterWorktree`;
 - `git push` with `--force`, `-f`, `--force-with-lease` or a `+refspec`, and `git filter-branch`,
   `git filter-repo` and `git replace`;
-- the same things inside a command substitution, and a command it cannot read reliably (it fails closed).
+- a reading command (cat, head, tail, less, type, Get-Content, grep, rg, sed, cp and the like) given a `.env`
+  file, also in a pipe, a substitution or as `< .env`; `.env.example` stays readable;
+- a git option or setting that runs a program or that it cannot read: `-c` of a key that is not harmless,
+  `--config-env`, a `git config` that writes such a key, `--exec`, `--upload-pack`, `submodule foreach`,
+  `bisect run`;
+- the same things inside a command substitution or behind a wrapper with options (`env -i`, `sudo -u x`),
+  and a command it cannot read reliably, nested more than three deep included (it fails closed).
+
+The guard files and their three tests are copied unchanged to every project from `docs/templates/claude/`
+(with the standard `settings.json` and the notes on what a project may change); they are changed in the kit
+only.
 
 **A session loads the hook when it starts: restart the Claude Code chat once after it changes.**
 

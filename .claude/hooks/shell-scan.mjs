@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- the scan is one pass whose steps share one state and read best in order */
 /**
  * @file   .claude/hooks/shell-scan.mjs
  * @brief  Splits one shell command into its words and finds what is outside quotes that makes it
@@ -11,13 +12,15 @@
  *                 the text cannot be read reliably (an unbalanced quote, a heredoc that does not
  *                 end). A heredoc (Bash only) has its body skipped and is one command when it is
  *                 the only one; a `#` at the start of a word is a comment to the end of the line.
- *                 Since v0.53.0 it also finds the command substitutions: the text of every `$(...)`
+ *                 It also finds the command substitutions: the text of every `$(...)`
  *                 (Bash and PowerShell, outside single quotes, also inside double quotes, where the shell
  *                 runs it) and of every pair of backticks (Bash only; for PowerShell the backtick is the
  *                 escape), nested ones inside their outer one, as `substitutions`, for the guard to
  *                 judge as command lines of their own. An unclosed one is a problem.
- *                 Since v0.67.0 it also splits the words into `segments` (one per command), puts the
- *                 redirections into `redirects`, and a lone Bash `&` is a separator.
+ *                 It also splits the words into `segments` (one per command), puts the
+ *                 redirections into `redirects`, and a lone Bash `&` is a separator. A Bash `$'...'` or
+ *                 `$"..."` outside quotes puts `$()` into its word, the mark of an expansion.
+ * Copies:         copied unchanged from seasonal-kit (docs/templates/claude/); change it in the kit only.
  * Depends on:     nothing
  * Source:         new (owner decision 2026-12-03; substitutions 12-05; segments 12-22).
  */
@@ -146,6 +149,21 @@ function substitution(s) {
   return true;
 }
 
+// `$'...'` and `$"..."` (Bash, outside quotes): the shell turns the escapes inside into other
+// characters (`$'\x2do'` is `-o`), so the word is not the text that is written. It is marked as an
+// expansion (`$()`) for the read-only list, which refuses it where an option could hide.
+/**
+ * @param {State} s
+ * @returns {boolean}
+ */
+function ansiQuote(s) {
+  const next = s.text[s.i + 1];
+  if (s.powershell || s.text[s.i] !== '$' || (next !== "'" && next !== '"')) return false;
+  append(s, '$()');
+  s.i += 1;
+  return true;
+}
+
 // Inside quotes: single quotes hold everything, double quotes everything but their escape; the
 // shell still runs a command substitution inside double quotes.
 /** @param {State} s */
@@ -253,7 +271,8 @@ function comment(s) {
 /** @param {State} s */
 function outside(s) {
   const c = s.text[s.i] ?? '';
-  if (substitution(s) || quoteOrEscape(s) || comment(s) || heredoc(s) || operator(s)) return;
+  if (substitution(s) || ansiQuote(s) || quoteOrEscape(s) || comment(s) || heredoc(s)) return;
+  if (operator(s)) return;
   if (redirect(s)) return;
   if (c === NEWLINE) {
     newline(s);

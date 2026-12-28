@@ -2,39 +2,50 @@
 /**
  * @file   .claude/hooks/command-guard.mjs
  * @brief  A PreToolUse hook that enforces the command rules in every Claude Code session of this
- *         repository: one command per call, no worktrees, no force-push or history rewrite.
+ *         repository: one command per call, no worktrees, no force-push or history rewrite, no
+ *         reading a .env file, no git option that runs a program.
  *
  * Responsibility: reads the hook's JSON from stdin and answers with the exit code: 0 lets the call
  *                 through, 2 blocks it with one line on stderr that tells the agent what to do
- *                 instead. It blocks, for the Bash and PowerShell tools, a command that has outside
- *                 single and double quotes any of `&&`, `||`, `;`, a pipe `|` or a second line (a
- *                 heredoc is one command only when it is the only command; ./shell-scan.mjs reads
- *                 the command) unless the chain is read-only (below); `git worktree` (any subcommand); `git push` with `--force`, `-f`
- *                 (also inside a cluster such as `-fu`), `--force-with-lease` or a `+refspec`; and
- *                 `git filter-branch`, `git filter-repo` and `git replace`. A shell started to run a
- *                 string (`bash -c`, `sh -c`, `pwsh -Command`, `cmd /c`) has that string judged by
- *                 the same rules. For the Agent and Task tools it blocks `isolation: "worktree"`. A
- *                 command that cannot be read reliably (an unbalanced quote, a heredoc that does
- *                 not end) is blocked, and so is hook input that is not JSON: it fails closed.
- *                 Since v0.53.0 the text of a command substitution, `$(...)` or a pair of backticks,
- *                 is judged as a command line of its own, the same rules (a chain, a worktree, a
- *                 force-push inside it is blocked); and the EnterWorktree tool is blocked.
- *                 Since v0.67.0 (owner decision 2026-12-22) a chain (`&&`, `||`, `;`, a pipe, a
- *                 second line, a background `&`) passes when EVERY command in it, and in a command
- *                 substitution inside it, is on the read-only list in ./readOnly.mjs and no
- *                 redirection writes a file (`2>&1` and `>/dev/null` are fine); the worktree,
- *                 force-push and rewrite blocks apply to every command of a chain, and a chain with
- *                 any other command is blocked with the order to run it alone. A single command
- *                 is judged as before. Everything else passes. No dependencies; Node only, the
- *                 same on Windows and Linux. `check` is exported for tests/command-guard.test.ts.
- * Depends on:     ./shell-scan.mjs, ./readOnly.mjs, node:fs, node:url
+ *                 instead. For the Bash and PowerShell tools it blocks:
+ *                 - a chain: a command that has outside single and double quotes any of `&&`, `||`,
+ *                   `;`, a pipe, a second line or a background `&` (./shell-scan.mjs reads the
+ *                   command; a heredoc is one command only when it is the only command), unless
+ *                   EVERY command in it, and in a command substitution inside it, is on the
+ *                   read-only list in ./readOnly.mjs and no redirection writes a file (`2>&1` and
+ *                   `>/dev/null` are fine); a chain with any other command is blocked with the
+ *                   order to run it alone;
+ *                 - `git worktree` (any subcommand), `git push` with `--force`, `-f` (also inside a
+ *                   cluster such as `-fu`), `--force-with-lease` or a `+refspec`, and
+ *                   `git filter-branch`, `git filter-repo` and `git replace`;
+ *                 - a reading command given a .env file (./envRead.mjs: cat, head, tail, less, type,
+ *                   Get-Content, grep, rg, sed, cp and the like; also `< .env`, a glob that matches
+ *                   one, `git show HEAD:.env`); `.env.example` stays readable;
+ *                 - a git option or setting that runs a program or that the guard cannot read
+ *                   (./readOnly.mjs `gitRunsProgram`: `-c` of a key that is not harmless,
+ *                   `--config-env`, a `git config` that writes such a key, `--exec` and
+ *                   `--upload-pack` forms, `submodule foreach`, `bisect run`).
+ *                 These blocks apply to every command of a chain, to the text of a command
+ *                 substitution (`$(...)` or a pair of backticks; for PowerShell `$(...)` only), to
+ *                 a string given to a shell (`bash -c`, `sh -c`, `pwsh -Command`, `cmd /c`), and
+ *                 behind a wrapper (`sudo`, `env`, `nice`, ...): a wrapper's own options hide
+ *                 nothing, every later word is judged as the start of the command too. For the
+ *                 Agent and Task tools it blocks `isolation: "worktree"`, and the EnterWorktree
+ *                 tool is blocked. A command that cannot be read reliably (an unbalanced quote, a
+ *                 heredoc that does not end, a string or substitution nested more than three deep)
+ *                 is blocked, and so is hook input that is not JSON: it fails closed. Everything
+ *                 else passes. No dependencies; Node only, the same on Windows and Linux. `check`
+ *                 is exported for the tests.
+ * Copies:         copied unchanged from seasonal-kit (docs/templates/claude/); change it in the kit only.
+ * Depends on:     ./shell-scan.mjs, ./readOnly.mjs, ./envRead.mjs, node:fs, node:url
  * Source:         new (owner decision 2026-12-03: the rules are enforced by a hook, not only by
- *                 instructions; read-only chains: 2026-12-22).
+ *                 instructions; read-only chains: 2026-12-22; K273: 2026-12-27).
  */
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-import { notReadOnly, redirectOk } from './readOnly.mjs';
+import { gitReadsEnv, inputsEnv, readsEnv } from './envRead.mjs';
+import { gitRunsProgram, notReadOnly, redirectOk } from './readOnly.mjs';
 import { scan } from './shell-scan.mjs';
 
 export { scan };
@@ -45,6 +56,8 @@ const chainBlocked = (/** @type {string} */ what) =>
   `Run one command per tool call: a chain passes only when every command in it is read-only (git status/log/diff/show, ls, cat, rg, wc, ...) and writes no file; run ${what} alone.`;
 const UNREADABLE =
   'Cannot read this command reliably (an unbalanced quote or a heredoc that does not end): send one plain command.';
+const TOO_DEEP =
+  'Cannot read this command reliably (command strings or substitutions nested more than three deep): send one plain command.';
 const NO_WORKTREE = 'No git worktree: work on a branch in this checkout.';
 const NO_FORCE =
   'No force-push (--force, -f, --force-with-lease, +refspec): push the branch normally and never rewrite published history.';
@@ -54,6 +67,10 @@ const NO_ENTER_WORKTREE =
   'No EnterWorktree: work on a branch in this checkout (the same rule as git worktree).';
 const NO_ISOLATION =
   'No isolation "worktree" for agents: run the agent without isolation, or do the work yourself.';
+const NO_ENV =
+  'No reading a .env file (it holds secrets): read .env.example, or ask the owner for the names of the variables.';
+const NO_PROGRAM =
+  'No git option or setting that runs a program or that the guard cannot read (-c, --config-env, core.pager, core.sshCommand, alias, --upload-pack, --exec, submodule foreach, bisect run): run the plain git command, or ask the owner to change the setting.';
 
 // Words that only run what follows them.
 const WRAPPERS = new Set([
@@ -103,11 +120,20 @@ function gitReason(args) {
   while (at < args.length && (args[at] ?? '').startsWith('-')) {
     at += GIT_VALUED.has(args[at] ?? '') ? 2 : 1;
   }
-  const sub = args[at] ?? '';
-  const rest = args.slice(at + 1);
+  const found = subReason(args[at] ?? '', args.slice(at + 1));
+  return found ?? (gitRunsProgram(args) ? NO_PROGRAM : null);
+}
+
+/**
+ * @param {string} sub the git subcommand
+ * @param {string[]} rest what follows it
+ * @returns {string | null}
+ */
+function subReason(sub, rest) {
   if (sub === 'worktree') return NO_WORKTREE;
   if (['filter-branch', 'filter-repo', 'replace'].includes(sub)) return NO_REWRITE;
-  return sub === 'push' && forcesPush(rest) ? NO_FORCE : null;
+  if (sub === 'push' && forcesPush(rest)) return NO_FORCE;
+  return gitReadsEnv(sub, rest) ? NO_ENV : null;
 }
 
 // Where the command itself starts: past environment assignments and the words that only run it.
@@ -130,11 +156,12 @@ function commandAt(words) {
 function shellReason(words, at, depth) {
   const head = nameOf(words[at] ?? '');
   const options = SHELLS.get(head);
-  if (options === undefined || depth >= 3) return null;
+  if (options === undefined) return null;
   const flag = words.findIndex((w, i) => i > at && options.includes(w.toLowerCase()));
   const inner = flag === -1 ? undefined : words[flag + 1];
   const powershell = head === 'pwsh' || head === 'powershell';
-  return inner === undefined ? null : commandReason(inner, powershell, depth + 1);
+  if (inner === undefined) return null;
+  return depth >= 3 ? TOO_DEEP : commandReason(inner, powershell, depth + 1);
 }
 
 /**
@@ -145,7 +172,29 @@ function shellReason(words, at, depth) {
  */
 function wordsReason(words, depth) {
   const at = commandAt(words);
-  if (nameOf(words[at] ?? '') === 'git') return gitReason(words.slice(at + 1));
+  // A wrapper's own options (`env -i`, `sudo -u x`, `nice -n 5`, `exec -a x`) and their values stand
+  // before the command, and the guard does not know which word is which: every later word is judged
+  // as the start of the command too.
+  const hidden = at > 0 && (words[at] ?? '').startsWith('-');
+  const starts = hidden ? words.map((_, i) => i).filter((i) => i >= at) : [at];
+  for (const start of starts) {
+    const reason = startReason(words, start, depth);
+    if (reason !== null) return reason;
+  }
+  return null;
+}
+
+/**
+ * The reason for the command that starts at the word `at`, or null.
+ * @param {string[]} words
+ * @param {number} at
+ * @param {number} depth
+ * @returns {string | null}
+ */
+function startReason(words, at, depth) {
+  const name = nameOf(words[at] ?? '');
+  if (name === 'git') return gitReason(words.slice(at + 1));
+  if (readsEnv(name, words.slice(at + 1))) return NO_ENV;
   return shellReason(words, at, depth);
 }
 
@@ -159,10 +208,11 @@ function wordsReason(words, depth) {
 function commandReason(command, powershell, depth, strict = false) {
   const scanned = scan(command, powershell);
   if (scanned.problem !== null) return UNREADABLE;
-  // A chain passes only when all of it is read-only (v0.67.0); so does what a chain runs inside.
+  // A chain passes only when all of it is read-only; so does what a chain runs inside.
   const chain = strict || scanned.separators.length > 0;
-  // What a `$(...)` or a pair of backticks runs is a command line too (since v0.53.0).
-  for (const inner of depth >= 3 ? [] : scanned.substitutions) {
+  // What a `$(...)` or a pair of backticks runs is a command line too.
+  if (depth >= 3 && scanned.substitutions.length > 0) return TOO_DEEP;
+  for (const inner of scanned.substitutions) {
     const reason = commandReason(inner, powershell, depth + 1, chain);
     if (reason !== null) return reason;
   }
@@ -170,6 +220,7 @@ function commandReason(command, powershell, depth, strict = false) {
     const reason = wordsReason(words, depth);
     if (reason !== null) return reason;
   }
+  if (scanned.redirects.some(inputsEnv)) return NO_ENV;
   return chain ? chainReason(scanned) : null;
 }
 

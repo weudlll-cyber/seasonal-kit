@@ -1,6 +1,6 @@
 /**
  * @file   tests/command-guard-readonly.test.ts
- * @brief  The read-only chains of the command guard (.claude/hooks/readOnly.mjs, v0.67.0).
+ * @brief  The read-only chains of the command guard (.claude/hooks/readOnly.mjs).
  *
  * Responsibility: a chain (`&&`, `||`, `;`, a pipe, a second line, a background `&`) passes when
  *                 every command in it is on the read-only list and no redirection writes a file;
@@ -9,6 +9,7 @@
  *                 an allowed chain, a write inside a substitution of a chain, a process
  *                 substitution, an expansion where an option could hide. Single commands are not
  *                 judged by the list (tests/command-guard.test.ts).
+ * Copies:         copied unchanged from seasonal-kit (docs/templates/claude/); change it in the kit only.
  * Depends on:     vitest
  * Source:         new (owner decision 2026-12-22: read-only commands may be chained).
  */
@@ -107,7 +108,6 @@ describe('a chain with a git, sed, find, sort, rg or date form that writes is bl
     ['git status && git config --unset user.name', '"git config"'],
     ['git status && git stash', '"git stash"'],
     ['git status && git stash pop', '"git stash"'],
-    ['git status && git -c core.pager=x log', '"git -c"'],
     ['git status && git log --output=f', '"git log"'],
     ['git status && git diff --output f', '"git diff"'],
     ['git status && git diff --ext-diff', '"git diff"'],
@@ -181,7 +181,7 @@ describe('a chain that writes or expands is blocked too', () => {
   });
 
   it('lets an expansion through for the commands that cannot be hurt by an option', () => {
-    expect(bash('ls $HOME && echo "$(pwd)" && cat $FILE')).toBeNull();
+    expect(bash('ls $HOME && echo "$(pwd)" && wc -l $FILE')).toBeNull();
   });
 
   it('judges what a chain runs inside a substitution as read-only too', () => {

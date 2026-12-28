@@ -619,10 +619,12 @@ The kit's CSS has no media query on a width, height or orientation: it switches 
 
 ## Project settings (K224, K225)
 
-**Claude Code.** Every project's `.claude/settings.json` follows [templates/claude-settings.json](../templates/claude-settings.json)
+**Claude Code.** Every project's `.claude/settings.json` follows [docs/templates/claude/settings.json](templates/claude/settings.json)
 (`<repo>` is the project's own repository name), plus only its truly own entries (for example `docker *` where a
-project needs its dev containers). The kit's guard `.claude/hooks/command-guard.mjs` comes with it: read-only
-commands may be chained, nothing that changes state, no worktrees.
+project needs its dev containers). The kit's guard comes with it, copied unchanged from
+[docs/templates/claude/](templates/claude/command-guard-NOTES.md): `.claude/hooks/command-guard.mjs` with
+`shell-scan.mjs`, `readOnly.mjs` and `envRead.mjs`, and its three tests. Read-only commands may be chained,
+nothing that changes state, no worktrees, no reading a `.env` file, no git option that runs a program.
 
 - A session never widens its own permissions. Auto mode refuses that, and that is intended. A settings change is
   made once by the owner's approval: the owner switches the session to "Ask before edits", the session makes the

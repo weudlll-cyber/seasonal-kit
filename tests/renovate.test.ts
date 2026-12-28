@@ -221,9 +221,9 @@ describe('the kit’s own workflow pins (owner rule of 2026-12-15)', () => {
     ...readdirSync(new URL('../.github/workflows/', import.meta.url)).map(
       (f) => `.github/workflows/${f}`,
     ),
-    ...readdirSync(new URL('../docs/templates/', import.meta.url)).map(
-      (f) => `docs/templates/${f}`,
-    ),
+    ...readdirSync(new URL('../docs/templates/', import.meta.url), { withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => `docs/templates/${entry.name}`),
     'docs/HANDBOOK.md',
     'docs/OPERATIONS.md',
     'docs/ADOPTION.md',

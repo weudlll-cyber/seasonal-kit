@@ -17,6 +17,9 @@
  *                 the rules (./probeRules, ./probeTargets) get them as the object `BASE`, since a
  *                 test's or Playwright's own build renames imported names inside a function's
  *                 source.
+ *                 `stillRunning` (K283, moved here from ./sweepMotion) lists the animations and transitions that run and end, of the
+ *                 page or of one element and its ancestors: `shown` is no for a part that is still entering, and the wait for rest reads
+ *                 the same list.
  * Source:         ./probe.ts, moved here unchanged (v0.36.0); from seasonal-bingo-royale
  *                 e2e/acceptance/fitProbe.ts at 8d20904.
  */
@@ -39,6 +42,7 @@ declare function clipsOf(el: Element): {
     scrolls: boolean;
 };
 declare function unit(el: Element): number;
+export declare function stillRunning(excused: readonly string[], within?: Element | null): string[] | null;
 declare function shown(el: Element): boolean;
 declare function textBoxes(el: Element): Rect[];
 declare function inText(el: Element): boolean;
@@ -59,6 +63,7 @@ export declare const BASE: {
     paddingBox: typeof paddingBox;
     clipsOf: typeof clipsOf;
     unit: typeof unit;
+    stillRunning: typeof stillRunning;
     shown: typeof shown;
     textBoxes: typeof textBoxes;
     inText: typeof inText;

@@ -74,9 +74,46 @@ function unit(el) {
     }
     return 1;
 }
+// The kit's one knowledge of which motion is "still moving" (K283), in the page: the wait for rest (./sweepMotion)
+// runs it there as it is, and `shown` below asks it about one element. It stays in this file, since an imported name
+// is renamed inside a function's source, and it uses nothing imported. With `within` an element, only the motion of
+// that element and its ancestors is listed.
+// In the page: what still moves, by name, those declared apart; null where the page cannot list
+// its animations.
+export function stillRunning(excused, within) {
+    if (typeof document.getAnimations !== 'function')
+        return null;
+    const partOf = (a) => a.effect?.target ?? null;
+    const named = (a) => {
+        const part = partOf(a);
+        if (part === null)
+            return 'an animation';
+        return [part.tagName.toLowerCase(), ...[...part.classList].slice(0, 1)].join('.');
+    };
+    // One that a scroll drives (the foot shadow of a list, v0.67.4) moves with the scroll, never by
+    // itself: it is no motion to wait for. Its timeline (a `ScrollTimeline` or a `ViewTimeline`, which the types here do not
+    // have) has a `source`; the document's has none. One with no timeline at all (the foot shadow of a box with no
+    // child to time it by, or whose last child is not shown: the name finds nothing) stays pending and never moves.
+    const byScroll = (a) => a.timeline === null || Reflect.has(a.timeline, 'source');
+    // With `within`: the animation's part is that element or one of its ancestors.
+    const moves = (a) => !within || (partOf(a)?.contains(within) ?? false);
+    return document
+        .getAnimations()
+        .filter((a) => (a.playState === 'running' || a.pending) &&
+        !byScroll(a) &&
+        a.effect?.getComputedTiming().endTime !== Infinity &&
+        moves(a) &&
+        !excused.some((selector) => partOf(a)?.closest(selector)))
+        .map(named);
+}
 // Seen by the reader: visible and not a 1 px box for screen readers only (1 page px, whatever the
 // zoom, since v0.58.0).
 function shown(el) {
+    // A part that is still entering (it, or one of its ancestors, runs an animation or transition that ends) is
+    // half-transparent and outside its place for a moment: it is not judged then, K283. One that stays so for
+    // good has no such animation and is judged.
+    if ((stillRunning([], el) ?? []).length > 0)
+        return false;
     if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
         return false;
     const box = el.getBoundingClientRect();
@@ -172,6 +209,7 @@ export const BASE = {
     paddingBox,
     clipsOf,
     unit,
+    stillRunning,
     shown,
     textBoxes,
     inText,

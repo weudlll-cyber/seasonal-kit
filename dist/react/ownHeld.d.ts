@@ -3,8 +3,8 @@
  * @brief  "Held": the mark the kit sets on the viewer's own row while it is held at the head or the foot of its box
  *         (v0.68.0, K292, KF-18).
  *
- * Responsibility: `watchOwnHeld(box)` sets `data-sk-own-held` on every own row (`[data-sk-own]`) of the scroll box while
- *                 that row is stuck at the box's top or bottom edge (the row's `position: sticky` holds it there
+ * Responsibility: `watchOwnHeld(box)` sets `data-sk-own-held` (`top` or `foot`, the edge) on every own row
+ *                 (`[data-sk-own]`) of the scroll box while that row is stuck at the box's top or bottom edge (the row's `position: sticky` holds it there
  *                 because its own place lies past the edge), and takes it off when the row is at its own place.
  *                 ../../css/scroll-box.css draws the row's plate, the ground around it, as the row's own `box-shadow`
  *                 under that mark and only then: a row at its own place in the middle of a scrolling list covers

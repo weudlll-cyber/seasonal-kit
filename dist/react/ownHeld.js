@@ -3,8 +3,8 @@
  * @brief  "Held": the mark the kit sets on the viewer's own row while it is held at the head or the foot of its box
  *         (v0.68.0, K292, KF-18).
  *
- * Responsibility: `watchOwnHeld(box)` sets `data-sk-own-held` on every own row (`[data-sk-own]`) of the scroll box while
- *                 that row is stuck at the box's top or bottom edge (the row's `position: sticky` holds it there
+ * Responsibility: `watchOwnHeld(box)` sets `data-sk-own-held` (`top` or `foot`, the edge) on every own row
+ *                 (`[data-sk-own]`) of the scroll box while that row is stuck at the box's top or bottom edge (the row's `position: sticky` holds it there
  *                 because its own place lies past the edge), and takes it off when the row is at its own place.
  *                 ../../css/scroll-box.css draws the row's plate, the ground around it, as the row's own `box-shadow`
  *                 under that mark and only then: a row at its own place in the middle of a scrolling list covers
@@ -26,23 +26,37 @@ const px = (text) => {
     const value = Number.parseFloat(text);
     return Number.isFinite(value) ? value : 0;
 };
-// Marks or releases every own row of `box` (the rows of a box nested in it belong to that box).
+// The edge a row is held at, 'top' or 'foot', or null: its rectangle against the box's inner edge plus the reach.
+function edgeOf(rect, at) {
+    if (rect.height <= 0)
+        return null;
+    if (at.below && rect.top <= at.top + at.reach)
+        return 'top';
+    return at.above && rect.bottom >= at.bottom - at.reach ? 'foot' : null;
+}
+// Marks or releases every own row of `box` (the rows of a box nested in it belong to that box). The mark's value says
+// which edge the row is held at, so the band over the rows above (held at the foot only) needs no scroll-state query
+// (Firefox has none).
 export function markOwnHeld(box) {
     const frame = box.getBoundingClientRect();
     // The viewport pixels of a css px (a scaled screen), so a gap in css px reads against a rectangle.
     const scale = box.offsetHeight === 0 ? 1 : frame.height / box.offsetHeight;
-    const innerTop = frame.top + box.clientTop * scale;
-    const innerBottom = innerTop + box.clientHeight * scale;
-    const below = box.scrollTop > SLACK;
-    const above = box.scrollTop + box.clientHeight < box.scrollHeight - SLACK;
+    const top = frame.top + box.clientTop * scale;
+    const place = {
+        top,
+        bottom: top + box.clientHeight * scale,
+        below: box.scrollTop > SLACK,
+        above: box.scrollTop + box.clientHeight < box.scrollHeight - SLACK,
+    };
     for (const row of box.querySelectorAll('[data-sk-own]')) {
         if (row.closest('.sk-scroll-box') !== box)
             continue;
-        const rect = row.getBoundingClientRect();
         const reach = (px(getComputedStyle(row).getPropertyValue('--sk-own-gap')) + SLACK) * scale;
-        const held = rect.height > 0 &&
-            ((below && rect.top <= innerTop + reach) || (above && rect.bottom >= innerBottom - reach));
-        row.toggleAttribute(MARK, held);
+        const edge = edgeOf(row.getBoundingClientRect(), { ...place, reach });
+        if (edge === null)
+            row.removeAttribute(MARK);
+        else if (row.getAttribute(MARK) !== edge)
+            row.setAttribute(MARK, edge);
     }
 }
 const watchers = new WeakMap();

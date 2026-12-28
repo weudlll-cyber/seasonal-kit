@@ -274,6 +274,13 @@ html[data-sk-view='phone']
   }
 }
 
+/* Held at the head the row covers no row above it inside the box, whatever the held numbers say (a browser with no
+   scroll-state queries, Firefox, would show the band in the gap to the box's edge, over the plate: the kit's mark says
+   which edge, K292). */
+.sk-scroll-box [data-sk-own][data-sk-own-held='top']:not(tr)::before {
+  opacity: 0;
+}
+
 /* The docked main column and the lists of a screen that scrolls as a whole have no shadow at their foot: no list scrolls
    inside a page scroll. The same goes for the own row's band in a list that is part of the phone's page: it does not
    clip, so the band would lie over what stands above the list (its caption). It stands after the band's own rule above,

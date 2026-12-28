@@ -127,6 +127,10 @@ describe('the own row’s hold (K261, K276)', () => {
     expect(sheet).toContain(
       '.sk-scroll-box [data-sk-own][data-sk-own-held]:not(tr) { --sk-own-plate: 0 0 0 calc((var(--sk-own-gap) + 1px) * min(1, calc(var(--sk-own-held-top) + var(--sk-own-held-foot)))) var(--sk-list-ground); }',
     );
+    // Held at the head, the band over the rows above is off by the kit's mark (Firefox has no scroll-state query).
+    expect(sheet).toContain(
+      ".sk-scroll-box [data-sk-own][data-sk-own-held='top']:not(tr)::before { opacity: 0; }",
+    );
     expect(sheet).not.toContain('--sk-own-lap');
     expect(sheet).not.toContain('[data-sk-own]:not(tr)::after');
   });

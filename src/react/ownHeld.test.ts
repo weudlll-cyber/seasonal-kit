@@ -49,12 +49,14 @@ describe('markOwnHeld', () => {
     const { box, row } = build(50, 3);
     markOwnHeld(box);
     expect(held(row)).toBe(true);
+    expect(row.getAttribute('data-sk-own-held'), 'and the mark says which edge').toBe('top');
   });
 
   it('marks a row stuck at the foot: content lies below and the row ends at the foot minus the gap', () => {
     const { box, row } = build(0, 177);
     markOwnHeld(box);
     expect(held(row)).toBe(true);
+    expect(row.getAttribute('data-sk-own-held'), 'and the mark says which edge').toBe('foot');
   });
 
   it('leaves a row at its own place in the middle of the list alone, and takes a mark off it', () => {

@@ -117,7 +117,7 @@ describe('the own row’s hold (K261, K276)', () => {
     expect(sheet).toContain('@keyframes sk-own-held-foot { from { --sk-own-held-foot: 1; } }');
     // Only the corners and the gap: a shadow of the row's own shape, cut to its box and the gap.
     expect(sheet).toContain(
-      "::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 1rem var(--sk-list-ground); clip-path: inset(calc(-1 * var(--sk-own-gap) - 1px) 0);",
+      "::after { content: ''; position: absolute; inset: var(--sk-own-lap) 0; border-radius: inherit; box-shadow: 0 0 0 1rem var(--sk-list-ground); clip-path: inset(calc(-1 * (var(--sk-own-gap) + 1px + var(--sk-own-lap))) 0);",
     );
   });
 });

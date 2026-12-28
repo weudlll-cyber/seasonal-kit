@@ -9,7 +9,7 @@
  *                 rows stood over the line after it.
  * Source:         new in the kit (v0.68.0).
  */
-import { expect, test } from '@playwright/test';
+import { expect, test } from './csp.js';
 
 for (const id of ['shown-scroll', 'shown-whole']) {
   test(`${id}: the list is as high as its four rows and the line after it stands below`, async ({

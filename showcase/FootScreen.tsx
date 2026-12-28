@@ -59,7 +59,10 @@ const cells = (own: number): ReactElement[] =>
 // An area that ends with a list (`sk-list-area`, `sk-list-rest`: the list is size-contained and takes what is left) in
 // a screen that scrolls as a whole, or that the fit reads whole: the list shows every row, and what follows it stands
 // below the rows, not over them (K277).
-function ShownRows(props: { id: string; mark: Record<string, string> }): ReactElement {
+function ShownRows(props: {
+  readonly id: string;
+  readonly mark: Readonly<Record<string, string>>;
+}): ReactElement {
   return (
     <div id={props.id} {...props.mark} style={{ height: 240, width: 300, overflowY: 'auto' }}>
       <div className="sk-list-area">

@@ -19,6 +19,7 @@ import { join } from 'node:path';
 import type { Browser, Page } from '@playwright/test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { FIT_PENDING } from '../refit.js';
 import { playFolder, playMatch, type PlayScript } from './play.js';
 import type { PlayRecord } from './playLoop.js';
 import { costLine, playPage, playSummary } from './playPage.js';
@@ -187,7 +188,8 @@ function fakeBrowser(log: string[], cut = 'p', served = badge): Browser {
         return Promise.resolve({ found: { cut: [cut] }, bars: [], parts: {}, ms: 1 });
       }
       if (arg === 'sk-build') return Promise.resolve(served);
-      return Promise.resolve(arg === undefined ? false : []);
+      // The fit's mark (K281) is asked for by its name: no fit is on its way.
+      return Promise.resolve(arg === undefined || arg === FIT_PENDING ? false : []);
     },
     screenshot: () => Promise.resolve(picture),
   } as unknown as Page;

@@ -9,7 +9,7 @@
  *                 high and 1.5.
  * Source:         new in the kit (v0.68.0).
  */
-import { expect, test } from '@playwright/test';
+import { expect, test } from './csp.js';
 
 test.describe('the fit’s readings (K278, K279)', () => {
   test.beforeEach(async ({ page }) => {

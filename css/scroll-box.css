@@ -68,6 +68,18 @@
   --sk-list-shadow-ink: oklch(
     from var(--sk-list-ground) clamp(0, calc((0.6 - l) * 100), 1) 0 0 / 45%
   );
+  /* Where the box is scrolled to, as the two numbers the own row reads (K276, `sk-own-held-top` and `sk-own-held-foot`
+     below): the first rises from 0 to 1 over the first `--sk-list-shadow-height` of the scroll, the second falls from 1 to
+     0 over the last. Where nothing scrolls the timeline is inactive and both stay 0. The row is thus held at an edge only
+     while content lies past that edge: at its own place (the first row at the top, the last at the end) it is not
+     lifted by the gap and covers none. */
+  animation:
+    sk-own-held-top linear both,
+    sk-own-held-foot linear both;
+  animation-timeline: scroll(self block), scroll(self block);
+  animation-range:
+    0 var(--sk-list-shadow-height),
+    calc(100% - var(--sk-list-shadow-height)) 100%;
 }
 
 /* The foot shadow, drawn over the rows (a box's background lies under them, and a card has its own). The box's
@@ -159,20 +171,7 @@ html[data-sk-view='phone']
   display: none;
 }
 
-/* Where the box is scrolled to, as the two numbers the own row reads (K276): `--sk-own-held-top` rises from 0 to 1 over
-   the first `--sk-list-shadow-height` of the scroll, `--sk-own-held-foot` falls from 1 to 0 over the last. Where nothing
-   scrolls the timeline is inactive and both stay 0. The row is thus held at an edge only while content lies past that
-   edge: at its own place (the first row at the top, the last at the end) it is not lifted by the gap and covers none. */
-:where(.sk-scroll-box) {
-  animation:
-    sk-own-held-top linear both,
-    sk-own-held-foot linear both;
-  animation-timeline: scroll(self block), scroll(self block);
-  animation-range:
-    0 var(--sk-list-shadow-height),
-    calc(100% - var(--sk-list-shadow-height)) 100%;
-}
-
+/* The two numbers the box sets by its scroll position (the box's `animation`, above). */
 @keyframes sk-own-held-top {
   to {
     --sk-own-held-top: 1;

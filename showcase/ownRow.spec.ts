@@ -8,7 +8,9 @@
  *                 sticky `bottom: var(--sk-own-gap)` the row had at every scroll position.
  * Source:         new in the kit (v0.68.0).
  */
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+import { expect, test } from './csp.js';
 
 const rect = (page: Page, id: string): Promise<{ top: number; bottom: number }> =>
   page.locator(`#${id}`).evaluate((el) => {
@@ -49,6 +51,12 @@ test.describe('the own row at its own place (K276)', () => {
   test('a scrolling box holds the last row inside its foot while it lies below, flush where the list ends', async ({
     page,
   }) => {
+    // The hold follows the box's scroll by a scroll-driven animation (css/scroll-box.css): a browser without them never
+    // lifts the row, which the first two tests cover.
+    test.skip(
+      !(await page.evaluate(() => CSS.supports('animation-timeline', 'scroll()'))),
+      'no scroll-driven animations in this browser',
+    );
     const box = await rect(page, 'own-end');
     const held = await rect(page, 'end-11');
     expect(box.bottom - held.bottom).toBeCloseTo(3, 1);

@@ -8,7 +8,7 @@
  *                 the shadow was before (its scroll height was one row gap over the box's height).
  * Source:         new in the kit (v0.68.0).
  */
-import { expect, test } from '@playwright/test';
+import { expect, test } from './csp.js';
 
 test.describe('the foot shadow takes no room (K275)', () => {
   test.beforeEach(async ({ page }) => {
@@ -26,7 +26,8 @@ test.describe('the foot shadow takes no room (K275)', () => {
       opacity: getComputedStyle(el, '::after').opacity,
     }));
     expect(seen.scroll).toBe(seen.client);
-    expect(seen.opacity).toBe('0');
+    // Firefox reports a held-back animation as 4.5e-8, not 0.
+    expect(Number(seen.opacity)).toBeCloseTo(0, 5);
   });
 
   test('the same box with more rows scrolls, and the shadow shows at its foot', async ({
@@ -40,6 +41,11 @@ test.describe('the foot shadow takes no room (K275)', () => {
       height: getComputedStyle(el, '::after').height,
     }));
     expect(seen.scroll).toBeGreaterThan(seen.client);
+    // The fade follows the box's scroll by a scroll-driven animation: a browser without them shows no shadow at all.
+    test.skip(
+      !(await page.evaluate(() => CSS.supports('animation-timeline', 'scroll()'))),
+      'no scroll-driven animations in this browser',
+    );
     expect(seen.opacity).toBeGreaterThan(0.9);
     expect(seen.height).toBe('22px');
     // Where the content ends the shadow is gone.
@@ -48,6 +54,6 @@ test.describe('the foot shadow takes no room (K275)', () => {
     });
     await expect
       .poll(() => box.evaluate((el) => Number(getComputedStyle(el, '::after').opacity)))
-      .toBe(0);
+      .toBeCloseTo(0, 5);
   });
 });

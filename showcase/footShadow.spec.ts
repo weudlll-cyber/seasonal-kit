@@ -41,10 +41,14 @@ test.describe('the foot shadow takes no room (K275)', () => {
       height: getComputedStyle(el, '::after').height,
     }));
     expect(seen.scroll).toBeGreaterThan(seen.client);
-    // The fade follows the box's scroll by a scroll-driven animation: a browser without them shows no shadow at all.
+    // The fade follows the box's last child by a named view timeline (`timeline-scope`, css/scroll-box.css): a browser
+    // without scroll-driven animations or without the scope shows no shadow at all.
     test.skip(
-      !(await page.evaluate(() => CSS.supports('animation-timeline', 'scroll()'))),
-      'no scroll-driven animations in this browser',
+      !(await page.evaluate(
+        () =>
+          CSS.supports('animation-timeline', 'scroll()') && CSS.supports('timeline-scope', '--a'),
+      )),
+      'no named scroll timelines in this browser',
     );
     expect(seen.opacity).toBeGreaterThan(0.9);
     expect(seen.height).toBe('22px');

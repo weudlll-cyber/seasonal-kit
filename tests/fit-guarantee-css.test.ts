@@ -63,6 +63,8 @@ describe('the list’s foot and the viewer’s own row (K261)', () => {
     expect(box).toContain(
       'position: fixed; position-anchor: auto; inset: auto anchor(right) anchor(bottom) anchor(left);',
     );
+    // It takes the height set on its own box, which a registered property that does not inherit hides from it (KF-21).
+    expect(box).toContain('--sk-list-shadow-height: inherit;');
     // The fade follows the last child's view, so a box's bottom padding takes nothing from it.
     expect(box).toContain('animation-timeline: --sk-foot;');
     expect(box).toContain(

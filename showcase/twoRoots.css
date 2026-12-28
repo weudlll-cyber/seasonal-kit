@@ -1,0 +1,230 @@
+/**
+ * @file   showcase/twoRoots.css
+ * @brief  The layout of `?screen=two-roots`: a start page with a card, a board and a lobby, as Seasonal Cases lays it out (K293).
+ *
+ * Responsibility: the grid, the card's `contain: size` and the board's `contain: size`, which are what make the two fitted
+ *                 roots of the page depend on one grid (./TwoRootsScreen). Rules of a game, never shipped.
+ * Source:         seasonal-cases apps/web/src/shell/shell.css (the start page), board/board.css and screens/screens.css,
+ *                 reduced to what sizes the boxes (read from the repository, not changed).
+ */
+.tworoots .start-page {
+  box-sizing: border-box;
+  display: grid;
+  grid-template:
+    'top board' minmax(min-content, 2fr)
+    'lobby board' 1fr / minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--sk-space-2);
+  height: 100%;
+  padding: var(--sk-space-2) var(--sk-space-4);
+}
+
+.tworoots .start-top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sk-space-2);
+  grid-area: top;
+}
+
+/* The card takes what the page leaves it, and never sets the row's least height (until its floor). */
+.tworoots .start-top > .sk-start-card:not([data-sk-fit-floor]) {
+  flex: 1 1 auto;
+  min-height: 0;
+  contain: size;
+}
+
+.tworoots .start-top > .sk-start-card[data-sk-fit-floor] {
+  flex: 1 0 auto;
+  min-height: min-content;
+}
+
+.tworoots .start-page > .lobby {
+  grid-area: lobby;
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  max-height: 100%;
+}
+
+.tworoots .start-page > .board-screen {
+  grid-area: board;
+  contain: size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sk-space-1);
+}
+
+.tworoots .board-scroll {
+  flex: 1;
+  overflow: auto;
+}
+
+.tworoots .board-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(9.5rem, calc(var(--fit, 1) * 11rem)), 1fr));
+  gap: var(--sk-space-1);
+  margin: 0;
+  padding: 2px;
+  list-style: none;
+}
+
+.tworoots .board-case-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: var(--sk-floor-target);
+  padding: var(--sk-space-1);
+  border: 1px solid var(--sk-color-border);
+  border-radius: var(--sk-radius);
+  background: var(--sk-color-surface);
+  color: var(--sk-color-text);
+  font: inherit;
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
+  text-align: start;
+}
+
+.tworoots .board-number {
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
+  line-height: 1;
+}
+
+.tworoots .board-holder {
+  min-width: 0;
+  max-width: 100%;
+  font-weight: var(--sk-font-weight-strong);
+}
+
+.tworoots .board-holder-line {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tworoots .board-rank {
+  display: block;
+  color: var(--sk-color-text-muted);
+  font-weight: var(--sk-font-weight-body);
+}
+
+.tworoots .board-free {
+  color: var(--sk-color-text-muted);
+}
+
+.tworoots .board-hint {
+  margin-top: 2px;
+  font-weight: var(--sk-font-weight-strong);
+}
+
+.tworoots .player-name {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  white-space: pre;
+  vertical-align: bottom;
+}
+
+.tworoots .player-name-head {
+  flex: 0 0 auto;
+}
+
+.tworoots .player-name-tail {
+  min-width: 1.2em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tworoots .lobby-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tworoots .lobby-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sk-space-1) var(--sk-space-2);
+  padding-bottom: var(--sk-space-1);
+  border-bottom: 1px solid var(--sk-color-border);
+}
+
+.tworoots .start-page .sk-start-icon svg {
+  width: 72%;
+  height: auto;
+}
+
+.tworoots .start-badge {
+  padding: 2px 12px;
+  border-radius: var(--sk-radius-pill);
+  background: var(--sk-color-solid);
+  color: var(--sk-color-on-solid);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+}
+
+.tworoots .start-links {
+  display: flex;
+  gap: var(--sk-space-2);
+  margin: 0;
+}
+
+.tworoots .artifact-table {
+  flex: none;
+  padding: var(--sk-space-1) var(--sk-space-2);
+  border: 1px solid var(--sk-color-border);
+  border-radius: var(--sk-radius);
+  background: var(--sk-color-card);
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
+}
+
+.tworoots .artifact-table ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--sk-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tworoots .artifact-table li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sk-space-1);
+}
+
+.tworoots .artifact-emblem {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--sk-color-solid);
+}
+
+/* The page under the app header, filled by the docked screen (Cases' shell). */
+.tworoots {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.tworoots-header {
+  flex: none;
+  height: 64px;
+}
+
+.tworoots-fill {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.tworoots-chat {
+  min-height: 100px;
+}
+
+.tworoots-fill > .sk-docked {
+  flex: 1;
+  min-width: 0;
+}

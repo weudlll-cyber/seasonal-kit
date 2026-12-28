@@ -40,6 +40,14 @@ vi.mock('./fitMeasure.js', async (original) => ({
   },
 }));
 
+// The scale on the root each time the lists' least heights were renewed (./leastRows): they stand at that scale.
+const renewedAt: string[] = [];
+vi.mock('./leastRows.js', () => ({
+  renewLeast: (root: HTMLElement): void => {
+    renewedAt.push(root.style.getPropertyValue('--fit'));
+  },
+}));
+
 const { settle } = await import('./fitSettle.js');
 
 afterEach(() => {
@@ -112,6 +120,39 @@ describe('settle', () => {
     expect(settle(root, box, 0.6, 1.5)).toBe(1);
     content(40, 20, 30);
     expect(settle(root, box, 0.6, 1.5)).toBeGreaterThan(1.5 - 0.01);
+  });
+});
+
+describe('settle, the lists at the scale it settled at (K293, KF-19, KF-22)', () => {
+  // The search reads the step above the fit last where that is over, so the scale of its last reading is not the answer;
+  // the lists' least heights (a part's `min-height`) must stand at the answer, or their watchers write it a frame later:
+  // a new size for a root that is its own box, and for a fitted root in a grid with another, which fits again without end.
+  it('renews the least heights at the scale it settled at, after the last reading at another', () => {
+    const { root, box } = screen();
+    content(125);
+    renewedAt.length = 0;
+    const scale = settle(root, box, 0.6, 1);
+    expect(scale).toBeLessThan(1);
+    expect(renewedAt.at(-1), 'the last renewal is at the settled scale').toBe(String(scale));
+    expect(model.reads, 'and it is no reading').toBeGreaterThan(1);
+  });
+
+  it('renews nothing more where the last reading was at the settled scale', () => {
+    const { root, box } = screen();
+    content(50);
+    renewedAt.length = 0;
+    // The first reading fits at the ceiling: the search ends there.
+    expect(settle(root, box, 0.6, 1.5)).toBe(1.5);
+    expect(renewedAt).toEqual([]);
+  });
+
+  it('measures nothing and renews nothing for a screen that never changes', () => {
+    const { root, box } = screen();
+    content(80);
+    renewedAt.length = 0;
+    expect(settle(root, box, 1, 1)).toBe(1);
+    expect(renewedAt).toEqual([]);
+    expect(model.reads).toBe(0);
   });
 });
 

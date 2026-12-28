@@ -59,13 +59,6 @@
   --sk-list-ground: var(--sk-color-background);
   /* The gap between the viewer's own row, held at an edge of its box, and that edge. */
   --sk-own-gap: 3px;
-  /* How far the own row's plate reaches into the row at its upper and lower edge (K290). The row and the plate are two
-     shapes that meet at the row's edge, and a held row stands at a fraction of a device pixel (the box's scroll and the
-     sticky offset are not whole device pixels), so at that edge each shape covers a part of the pixel and what lies
-     under both (the foot shadow, the next row's top) shows through the rest: a line. Shapes that must leave no gap
-     overlap, they never meet. The plate is drawn as the ground around a hole inside the row, so the one shadow crosses
-     the row's edge: no seam, in the gap or in the corners. More than a device pixel at any scale from 50 %. */
-  --sk-own-lap: 2px;
 }
 
 :where(.sk-scroll-box) {
@@ -216,42 +209,35 @@ html[data-sk-view='phone']
 }
 
 /* The row's corners and its gap to the box's edge are on the list's ground too: a rounded row has transparent corners,
-   and the rows that scroll under it would show through them and through the gap. A pseudo-element of the row's own
-   shape (`border-radius: inherit`) casts a shadow in the ground colour that is cut to the row's box and its gap
-   (`clip-path`, one px more than the gap: the box clips at a whole device pixel and the plate's edge is anti-aliased, so
-   at a fractional scale the box's last device pixel row is part gap and a row's colour showed there; a plate that ends
-   exactly at the gap left up to 75 % of a row's colour in a device row at 1.25 to 2.5 times scale, one px more up to 25 %.
-   The px lies past the box's edge, which clips it: it paints nothing on the rows, and no form of the plate with no allowance
-   was found, since only the side to the box's edge may reach past, and CSS cannot know which side the row is held at).
-   The row and the plate must not meet at the row's edge (K290): a held row stands at a fraction of a device pixel, and
-   two shapes that meet there each cover a part of that pixel, so the foot shadow or the next row's top showed through
-   as a line. The plate is the ground around a hole `--sk-own-lap` inside the row's box (`inset`), so one shadow lies
-   across the row's edge, the row's corners and the gap with it: only the corners, the gap and a thin lap on the row's
-   edge are painted, never the row's face. It is shown only while the row is held at an edge,
-   by the held numbers of the box (`--sk-own-held-top` and `--sk-own-held-foot`, K276: content lies past that edge), so at
-   its own place it covers none of the rows beside it. Where the browser has scroll-state queries (the row is a
-   `scroll-state` container, `stuck`), a row that stands at its own place in the middle of a scrolling list, where content
-   lies past the edge and the numbers say held, is not held either: it is shown only while the row is stuck at an edge
-   (K282). A table row has none (the pseudo-element would be a cell of it). */
+   and the rows that scroll under it would show through them and through the gap. The plate is the row's own
+   `box-shadow` in the ground colour, spread by the gap and one px (K292, KF-18): one shadow of the row's own shape (it
+   follows the row's corners) across its edge, its corners and the gap, painting nothing inside the row, so the row's own
+   look (a fill, a bar) is untouched to its first and last device row. The one px past the gap is the box's clipping at a
+   whole device pixel: at a fractional scale the box's last device row is part gap, and a row's colour showed there; it
+   lies past the box's edge, which clips it. The plate is shown only while the kit marks the row `data-sk-own-held`
+   (src/react/ownHeld.ts: the row is stuck at an edge, which CSS cannot tell for the row itself, a container query styles
+   descendants only), and then by the held numbers of the box (`--sk-own-held-top` and `--sk-own-held-foot`, K276:
+   content lies past that edge): at its own place the row covers none of the rows beside it, at the end of the list or in
+   the middle of it (K282). Earlier plates (K276 to K290) were a pseudo-element of the row: laid over the row it painted
+   the row's first and last 2 px in the ground, met at the row's edge it left a line at a fraction of a device pixel.
+   A box-shadow list has one value, so the plate and the game's own shadow of the row are composed in it: the game gives
+   its shadow as `--sk-own-shadow` (Bingo's and Mini Games' inset bar), which stays whether the row is held or not, and a
+   `box-shadow` of the game on the own row is replaced by the composition. An `outline` as the plate would leave the
+   game's own shadow alone, but its edge is not drawn where the row's snapped edge is: 10 to 15 % of the next row
+   showed at scales 1.25 to 2.625. A table row has none. */
 .sk-scroll-box [data-sk-own]:not(tr) {
   container-type: scroll-state;
 }
 
-.sk-scroll-box [data-sk-own]:not(tr)::after {
-  content: '';
-  position: absolute;
-  inset: var(--sk-own-lap) 0;
-  border-radius: inherit;
-  box-shadow: 0 0 0 1rem var(--sk-list-ground);
-  clip-path: inset(calc(-1 * (var(--sk-own-gap) + 1px + var(--sk-own-lap))) 0);
-  opacity: min(1, calc(var(--sk-own-held-top) + var(--sk-own-held-foot)));
-  pointer-events: none;
+.sk-scroll-box [data-sk-own]:not(tr) {
+  --sk-own-plate: 0 0 0 0 transparent;
+  box-shadow: var(--sk-own-plate), var(--sk-own-shadow, 0 0 0 0 transparent);
 }
 
-@container not (scroll-state(stuck: top) or scroll-state(stuck: bottom)) {
-  .sk-scroll-box [data-sk-own]:not(tr)::after {
-    opacity: 0;
-  }
+.sk-scroll-box [data-sk-own][data-sk-own-held]:not(tr) {
+  --sk-own-plate: 0 0 0
+    calc((var(--sk-own-gap) + 1px) * min(1, calc(var(--sk-own-held-top) + var(--sk-own-held-foot))))
+    var(--sk-list-ground);
 }
 
 /* A table row has no plate (the pseudo-element would be a cell of it), so nothing paints its gap to the box's edge and the

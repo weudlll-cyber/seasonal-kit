@@ -25,8 +25,9 @@
  *                 to focus: that ancestor becomes a Tab stop, unnamed (`settleAncestors` below; its name is the
  *                 game's). Since v0.53.0 the box is marked `data-sk-scrolling` for a moment after each
  *                 scroll (./scrollingMark), so the thin scrollbar of the result's boxes shows while they
- *                 move (K141).
- * Source:         seasonal-mini-games apps/web/src/components/scrollTabStop.ts (feat/kit-0.22),
+ *                 move (K141). Since v0.68.0 (K292) it also marks the box's own row `data-sk-own-held` while it is
+ *                 held at an edge (./ownHeld).
+ * Source:        seasonal-mini-games apps/web/src/components/scrollTabStop.ts (feat/kit-0.22),
  *                 as a hook; the style and the class are watched too.
  */
 import { type RefCallback, type RefObject } from 'react';

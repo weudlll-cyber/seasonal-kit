@@ -25,12 +25,14 @@
  *                 to focus: that ancestor becomes a Tab stop, unnamed (`settleAncestors` below; its name is the
  *                 game's). Since v0.53.0 the box is marked `data-sk-scrolling` for a moment after each
  *                 scroll (./scrollingMark), so the thin scrollbar of the result's boxes shows while they
- *                 move (K141).
- * Source:         seasonal-mini-games apps/web/src/components/scrollTabStop.ts (feat/kit-0.22),
+ *                 move (K141). Since v0.68.0 (K292) it also marks the box's own row `data-sk-own-held` while it is
+ *                 held at an edge (./ownHeld).
+ * Source:        seasonal-mini-games apps/web/src/components/scrollTabStop.ts (feat/kit-0.22),
  *                 as a hook; the style and the class are watched too.
  */
 import { useCallback, useEffect, useRef } from 'react';
 import { runsOver } from '../px.js';
+import { watchOwnHeld } from './ownHeld.js';
 import { clearScrolling, markScrolling } from './scrollingMark.js';
 // What follows was ./ancestorStop until v0.67.1.
 // A box that stops scrolling stops being a Tab stop, and an ancestor that still scrolls may then hold nothing
@@ -153,9 +155,12 @@ function watch(el, name) {
         markScrolling(el);
     };
     el.addEventListener('scroll', scrolled, { passive: true });
+    // The own row held at an edge is marked while the box is watched (../../css/scroll-box.css, K292).
+    const stopHeld = watchOwnHeld(el);
     update();
     return () => {
         live = false;
+        stopHeld();
         el.removeEventListener('scroll', scrolled);
         clearScrolling(el);
         sizes.disconnect();

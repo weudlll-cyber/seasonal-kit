@@ -16,13 +16,21 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { useRef, type CSSProperties, type ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { watchOwnHeld } from './ownHeld.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
+
+// The own row's mark (K292) has its own size observer and its own test (ownHeld.test.ts): here it is
+// a stand-in that counts its watches, so the observers counted below are the tab stop's alone.
+const released = vi.fn();
+vi.mock('./ownHeld.js', () => ({ watchOwnHeld: vi.fn(() => released) }));
 
 const observers = { made: 0, dropped: 0 };
 
 // The box is 100 px high; `data-content` says how high its content is.
 beforeEach(() => {
   Object.assign(observers, { made: 0, dropped: 0 });
+  released.mockClear();
+  vi.mocked(watchOwnHeld).mockClear();
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -81,6 +89,14 @@ describe('useScrollTabStop as a ref callback', () => {
     const view = render(<Late shown={false} content={300} />);
     view.rerender(<Late shown content={300} />);
     expect(stop()).toBe('0');
+  });
+
+  it('marks the held own row of a box it watches, and lets that go with the box (K292)', () => {
+    const view = render(<Late shown content={300} />);
+    expect(vi.mocked(watchOwnHeld)).toHaveBeenCalledWith(screen.getByTestId('box'));
+    expect(released).not.toHaveBeenCalled();
+    view.unmount();
+    expect(released).toHaveBeenCalledTimes(1);
   });
 
   it('stops watching when the box goes, and watches the next one', () => {

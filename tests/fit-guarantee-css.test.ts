@@ -119,10 +119,16 @@ describe('the own row’s hold (K261, K276)', () => {
     );
     expect(sheet).toContain('@keyframes sk-own-held-top { to { --sk-own-held-top: 1; } }');
     expect(sheet).toContain('@keyframes sk-own-held-foot { from { --sk-own-held-foot: 1; } }');
-    // Only the corners and the gap: a shadow of the row's own shape, cut to its box and the gap.
+    // The plate is the row's own box-shadow, a ring of the gap and 1 px (K292), only while the kit has marked
+    // the row held, composed with the shadow a game gives the row; no pseudo-element paints it.
     expect(sheet).toContain(
-      "::after { content: ''; position: absolute; inset: var(--sk-own-lap) 0; border-radius: inherit; box-shadow: 0 0 0 1rem var(--sk-list-ground); clip-path: inset(calc(-1 * (var(--sk-own-gap) + 1px + var(--sk-own-lap))) 0);",
+      '.sk-scroll-box [data-sk-own]:not(tr) { --sk-own-plate: 0 0 0 0 transparent; box-shadow: var(--sk-own-plate), var(--sk-own-shadow, 0 0 0 0 transparent); }',
     );
+    expect(sheet).toContain(
+      '.sk-scroll-box [data-sk-own][data-sk-own-held]:not(tr) { --sk-own-plate: 0 0 0 calc((var(--sk-own-gap) + 1px) * min(1, calc(var(--sk-own-held-top) + var(--sk-own-held-foot)))) var(--sk-list-ground); }',
+    );
+    expect(sheet).not.toContain('--sk-own-lap');
+    expect(sheet).not.toContain('[data-sk-own]:not(tr)::after');
   });
 });
 

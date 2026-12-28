@@ -8,12 +8,13 @@
  *                 strip, no script of its own. The box is not a Tab stop by itself: a box that scrolls takes
  *                 `useScrollTabStop` and a name from its caller (WCAG 2.1.1, axe `scrollable-region-focusable`),
  *                 as `.sk-docked-main` does. With `leastRows` it is at least as high as that many lines of rows
- *                 (./useLeastRows).
- * Depends on:     react, ./useLeastRows, ../../css/scroll-box.css (a game imports it)
+ *                 (./useLeastRows). The box marks the own row that is held at its edge (./ownHeld, since v0.68.0).
+ * Depends on:     react, ./useLeastRows, ./ownHeld, ../../css/scroll-box.css (a game imports it)
  * Source:         seasonal-bingo-royale apps/web/src/components/ScrollBox.tsx at 829864a, reduced.
  */
 import { useCallback, type ComponentPropsWithoutRef, type ReactElement, type Ref } from 'react';
 
+import { watchOwnHeld } from './ownHeld.js';
 import { useLeastRows } from './useLeastRows.js';
 
 type Props = ComponentPropsWithoutRef<'div'> & {
@@ -39,7 +40,7 @@ export function ScrollBox({
   const attach = useCallback(
     (el: HTMLDivElement | null): (() => void) | undefined => {
       if (el === null) return undefined;
-      const releases: unknown[] = [floor(el)];
+      const releases: unknown[] = [floor(el), watchOwnHeld(el)];
       if (typeof boxRef === 'function') releases.push(boxRef(el));
       else if (boxRef !== null && boxRef !== undefined) boxRef.current = el;
       return () => {

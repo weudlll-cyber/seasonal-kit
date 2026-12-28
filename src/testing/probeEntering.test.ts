@@ -23,17 +23,21 @@ beforeEach(() => {
   plaque = document.createElement('span');
   card.append(plaque);
   document.body.append(card);
-  // jsdom has no layout and no `checkVisibility`: the plaque is a visible 40 x 20 box.
+  // jsdom has no layout and no `checkVisibility`: the plaque is a visible 40 x 20 box, `place.left` where it stands.
+  place.left = 0;
   Object.assign(plaque, {
     checkVisibility: () => true,
-    getBoundingClientRect: () => ({ width: 40, height: 20 }),
+    getBoundingClientRect: () => ({ left: place.left, top: 0, width: 40, height: 20 }),
   });
 });
 
 afterEach(() => {
   Reflect.deleteProperty(document, 'getAnimations');
+  BASE.forgetBoxes();
   document.body.replaceChildren();
 });
+
+const place = { left: 0 };
 
 // An animation of `target` with its state and end time; the document's own timeline unless given one.
 function motion(
@@ -81,6 +85,42 @@ describe('shown, while a part is entering (K283)', () => {
   });
 
   it('is judged as before where the page cannot list its animations', () => {
+    expect(BASE.shown(plaque)).toBe(true);
+  });
+});
+
+describe('shown, while a part is in motion by any other means (K287)', () => {
+  it('is no for a part that, or whose ancestor, the game marks data-sk-motion', () => {
+    expect(BASE.shown(plaque)).toBe(true);
+    card.setAttribute('data-sk-motion', '');
+    expect(BASE.shown(plaque)).toBe(false);
+    card.removeAttribute('data-sk-motion');
+    plaque.setAttribute('data-sk-motion', '');
+    expect(BASE.shown(plaque)).toBe(false);
+  });
+
+  it('is no for a part whose box is not where it was noted, whatever moved it', () => {
+    BASE.noteBoxes();
+    expect(BASE.shown(plaque)).toBe(true);
+    place.left = 3;
+    expect(BASE.inMotion(plaque)).toBe(true);
+    expect(BASE.shown(plaque)).toBe(false);
+  });
+
+  it('is yes for a part that stands where it was noted, to half a px, and for one never noted', () => {
+    BASE.noteBoxes();
+    place.left = 0.4;
+    expect(BASE.shown(plaque)).toBe(true);
+    const late = document.createElement('p');
+    document.body.append(late);
+    expect(BASE.inMotion(late)).toBe(false);
+  });
+
+  it('judges a part at rest again once the boxes are forgotten', () => {
+    BASE.noteBoxes();
+    place.left = 9;
+    expect(BASE.shown(plaque)).toBe(false);
+    BASE.forgetBoxes();
     expect(BASE.shown(plaque)).toBe(true);
   });
 });

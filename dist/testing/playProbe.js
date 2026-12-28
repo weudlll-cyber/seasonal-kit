@@ -67,6 +67,7 @@ for (const [name, step] of Object.entries(steps)) {
   parts[name] = own + performance.now() - at;
 }
 longest = Math.max(longest, performance.now() - began);
+base.forgetBoxes();
 const { bars, ...rest } = found;
 return { found: rest, bars, parts, ms: longest };
 })()`);
@@ -87,6 +88,9 @@ export function viewerOf(page, at, declared = {}) {
         async look() {
             const running = await motionEnded(page, declared.intendedMotion ?? [], 0, 0);
             const before = (await moves(page)) || typeof running === 'string';
+            // The boxes are read here and judged in the pass after the picture (a frame or more later): a part whose box
+            // has moved by then is in motion whatever drives it, and is not judged (K287, ./probeBase `inMotion`).
+            await page.evaluate(inPage('base.noteBoxes()'));
             // Taken before the measurement, so the picture of a finding shows the page as it moved.
             const picture = before ? await shoot() : undefined;
             const pass = await page.evaluate(source);
@@ -103,5 +107,5 @@ export function viewerOf(page, at, declared = {}) {
         moves: () => moves(page),
     };
 }
-// True while the game marks a part as moving.
+// True while the game marks a part as moving: the page-level answer of the same mark `inMotion` reads per part (K287).
 const moves = (page) => page.evaluate(() => document.querySelector('[data-sk-motion]') !== null);

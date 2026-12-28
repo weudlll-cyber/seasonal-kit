@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- the in-page helpers call each other by name and are shipped to the page as source text, where an imported name is renamed and fails (K283): they stay in one file, so `shown` and the motion it asks (`inMotion`, `stillRunning`) are found together */
 /**
  * @file   src/testing/probeBase.ts
  * @brief  The probe's shared in-page helpers: names, controls, boxes, what is clipped and seen.
@@ -18,8 +19,10 @@
  *                 test's or Playwright's own build renames imported names inside a function's
  *                 source.
  *                 `stillRunning` (K283, moved here from ./sweepMotion) lists the animations and transitions that run and end, of the
- *                 page or of one element and its ancestors: `shown` is no for a part that is still entering, and the wait for rest reads
- *                 the same list.
+ *                 page or of one element and its ancestors, and the wait for rest reads that list. `inMotion` (K287) is the one
+ *                 notion of "moving" for a part: such an animation or transition on it or an ancestor, the game's
+ *                 `data-sk-motion` on it or an ancestor, or a box that is not where `noteBoxes` read it (`forgetBoxes` drops
+ *                 them); `shown` is no for a part in motion, so no rule (cut, cover, overlap, target) judges it.
  * Source:         ./probe.ts, moved here unchanged (v0.36.0); from seasonal-bingo-royale
  *                 e2e/acceptance/fitProbe.ts at 8d20904.
  */
@@ -151,13 +154,44 @@ export function stillRunning(excused: readonly string[], within?: Element | null
     .map(named);
 }
 
+// The page's boxes as they were at one moment, kept by `noteBoxes` for `inMotion`; none where nothing was noted.
+// In the page, by name like the other helpers: the played match notes them just before a pass and the pass clears them.
+function noteBoxes(): void {
+  const seen = new WeakMap<Element, number[]>();
+  for (const el of document.body.querySelectorAll('*')) {
+    const r = el.getBoundingClientRect();
+    seen.set(el, [r.left, r.top, r.width, r.height]);
+  }
+  Reflect.set(globalThis, '__skBoxes', seen);
+}
+
+function forgetBoxes(): void {
+  Reflect.deleteProperty(globalThis, '__skBoxes');
+}
+
+// The kit's one notion of "moving" for a part (K287), the probe's, the sweep's and the played match's: the part, or one
+// of its ancestors, runs an animation or transition that ends (`stillRunning`: it is entering or leaving), the game marks
+// it or an ancestor `data-sk-motion` (a ball rolling, a drum turning), or its box is not where `noteBoxes` read it a
+// moment ago, whatever drives it (a script, a timer, a spring). A part in motion is not judged: it is in no place yet.
+// One that stays over another at rest is none of these and is judged.
+function inMotion(el: Element): boolean {
+  if ((stillRunning([], el) ?? []).length > 0 || el.closest('[data-sk-motion]') !== null) {
+    return true;
+  }
+  const noted = Reflect.get(globalThis, '__skBoxes') as WeakMap<Element, number[]> | undefined;
+  const before = noted?.get(el);
+  if (before === undefined) return false;
+  const r = el.getBoundingClientRect();
+  return [r.left, r.top, r.width, r.height].some((v, i) => Math.abs(v - (before[i] ?? v)) > 0.5);
+}
+
 // Seen by the reader: visible and not a 1 px box for screen readers only (1 page px, whatever the
 // zoom, since v0.58.0).
 function shown(el: Element): boolean {
-  // A part that is still entering (it, or one of its ancestors, runs an animation or transition that ends) is
-  // half-transparent and outside its place for a moment: it is not judged then, K283. One that stays so for
-  // good has no such animation and is judged.
-  if ((stillRunning([], el) ?? []).length > 0) return false;
+  // A part in motion (it, or one of its ancestors, enters, is marked as moving or has moved since the boxes were noted)
+  // is outside its place for a moment: it is not judged then, K283 and K287. One that stays so for good (half
+  // transparent, outside) has no motion and is judged.
+  if (inMotion(el)) return false;
   if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
   const box = el.getBoundingClientRect();
   const page = unit(el);
@@ -263,6 +297,9 @@ export const BASE = {
   clipsOf,
   unit,
   stillRunning,
+  noteBoxes,
+  forgetBoxes,
+  inMotion,
   shown,
   textBoxes,
   inText,

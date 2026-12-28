@@ -18,8 +18,10 @@
  *                 test's or Playwright's own build renames imported names inside a function's
  *                 source.
  *                 `stillRunning` (K283, moved here from ./sweepMotion) lists the animations and transitions that run and end, of the
- *                 page or of one element and its ancestors: `shown` is no for a part that is still entering, and the wait for rest reads
- *                 the same list.
+ *                 page or of one element and its ancestors, and the wait for rest reads that list. `inMotion` (K287) is the one
+ *                 notion of "moving" for a part: such an animation or transition on it or an ancestor, the game's
+ *                 `data-sk-motion` on it or an ancestor, or a box that is not where `noteBoxes` read it (`forgetBoxes` drops
+ *                 them); `shown` is no for a part in motion, so no rule (cut, cover, overlap, target) judges it.
  * Source:         ./probe.ts, moved here unchanged (v0.36.0); from seasonal-bingo-royale
  *                 e2e/acceptance/fitProbe.ts at 8d20904.
  */
@@ -43,6 +45,9 @@ declare function clipsOf(el: Element): {
 };
 declare function unit(el: Element): number;
 export declare function stillRunning(excused: readonly string[], within?: Element | null): string[] | null;
+declare function noteBoxes(): void;
+declare function forgetBoxes(): void;
+declare function inMotion(el: Element): boolean;
 declare function shown(el: Element): boolean;
 declare function textBoxes(el: Element): Rect[];
 declare function inText(el: Element): boolean;
@@ -64,6 +69,9 @@ export declare const BASE: {
     clipsOf: typeof clipsOf;
     unit: typeof unit;
     stillRunning: typeof stillRunning;
+    noteBoxes: typeof noteBoxes;
+    forgetBoxes: typeof forgetBoxes;
+    inMotion: typeof inMotion;
     shown: typeof shown;
     textBoxes: typeof textBoxes;
     inText: typeof inText;

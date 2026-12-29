@@ -32,6 +32,8 @@ import {
   HelpButton,
   HelpPanel,
   LoadState,
+  CrashBoundary,
+  CrashScreen,
   OriginChatFrame,
   PhaseStrip,
   ResultFrame,
@@ -180,6 +182,15 @@ export const components: [string, () => ReactElement][] = [
     ),
   ],
   ['LoadState', () => <LoadState status="loading" />],
+  ['CrashScreen', () => <CrashScreen foot="build 1" />],
+  [
+    'CrashBoundary',
+    () => (
+      <CrashBoundary>
+        <p>page</p>
+      </CrashBoundary>
+    ),
+  ],
   ['HelpButton', () => <HelpButton content={HELP} />],
   [
     'HelpPanel',

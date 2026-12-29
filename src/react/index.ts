@@ -35,6 +35,12 @@ export {
 } from './Messages.js';
 export { sentenceOf, useAction, type Action } from './useAction.js';
 export { LoadState, type LoadStateProps } from './LoadState.js';
+export {
+  CrashBoundary,
+  CrashScreen,
+  type CrashBoundaryProps,
+  type CrashScreenProps,
+} from './CrashScreen.js';
 export { HelpButton, type HelpButtonProps } from './HelpButton.js';
 export {
   checkHelp,

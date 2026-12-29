@@ -24,6 +24,7 @@ export { Banner } from './Banner.js';
 export { ActionMessage, FieldMessage, } from './Messages.js';
 export { sentenceOf, useAction } from './useAction.js';
 export { LoadState } from './LoadState.js';
+export { CrashBoundary, CrashScreen, } from './CrashScreen.js';
 export { HelpButton } from './HelpButton.js';
 export { checkHelp, HELP_SECTIONS, } from './helpContent.js';
 export { HelpPanel } from './HelpPanel.js';

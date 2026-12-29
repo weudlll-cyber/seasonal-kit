@@ -31,6 +31,7 @@ function blockLeast(name: string): { height: number; width: number; fills: strin
     'load-state': { height: 19, width: 0, fills: '' },
     'help-button': { height: 44, width: 44, fills: '' },
     'help-panel': { height: 44, width: 44, fills: 'both' },
+    'crash-screen': { height: 44, width: 44, fills: 'both' },
   };
   return table[name] ?? null;
 }

@@ -156,6 +156,46 @@
   background: var(--sk-color-surface-2);
 }
 
+/* The crash screen (./CrashScreen): the page's whole window, one heading, one sentence, one button, centred. Its
+   ground is the page's own (the body's), so it has none of its own. It is at least the window high (100dvh, the
+   visible one on a phone) and grows past it where a large font needs the room: the page then scrolls and the button
+   stays reachable. */
+.sk-crash {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sk-space-2);
+  padding: var(--sk-space-3);
+  text-align: center;
+  color: var(--sk-color-text);
+}
+
+.sk-crash-title {
+  margin: 0;
+  font-size: var(--sk-font-size-title);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.sk-crash-message {
+  max-width: 40rem;
+  margin: 0;
+  font-size: var(--sk-font-size-lead);
+  color: var(--sk-color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* What the project puts under the button (a build badge). */
+.sk-crash-foot {
+  max-width: 100%;
+  font-size: var(--sk-font-size-small);
+  color: var(--sk-color-text-muted);
+  overflow-wrap: anywhere;
+}
+
 /* The help (./HelpButton, ./HelpPanel). The button is a child of the bar's row and has no box of its own. */
 .sk-help {
   display: contents;

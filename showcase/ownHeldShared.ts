@@ -96,7 +96,8 @@ export async function pixels(
       const c = document.createElement('canvas');
       c.width = img.width;
       c.height = img.height;
-      const ctx = c.getContext('2d') as CanvasRenderingContext2D;
+      // Many single-pixel reads: a canvas kept in memory, not on the GPU (Firefox needed minutes per picture otherwise).
+      const ctx = c.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
       ctx.drawImage(img, 0, 0);
       return at.map(([x, y]) => [...ctx.getImageData(x, y, 1, 1).data].slice(0, 3));
     },

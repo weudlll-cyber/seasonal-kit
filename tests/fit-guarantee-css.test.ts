@@ -127,12 +127,16 @@ describe('the own row’s hold (K261, K276)', () => {
     expect(sheet).toContain(
       '.sk-scroll-box [data-sk-own][data-sk-own-held] { --sk-own-reach: calc( (var(--sk-own-gap) + 1px) * min(1, calc(var(--sk-own-held-top) + var(--sk-own-held-foot))) );',
     );
-    // The ring is the row's shape grown by the reach; two shadows of it moved sideways by the row's corner (which the
-    // kit reads, src/react/ownHeld.ts) put the corners of the row-plus-gap rectangle on a straight edge (K303, KF-27).
-    // None is moved up or down: that hides a strip of the row above or below.
+    // The ring is the row's shape grown by the reach, and the corners of the row-plus-gap rectangle are covered by shadows
+    // with a spread of minus the row's corner (which the kit reads, src/react/ownHeld.ts): square corners, the row's
+    // rectangle drawn in by it, moved by the corner plus the reach so that each lies inside the rectangle, three at each
+    // corner (K303, KF-27; K305, KF-29: sideways copies of the ring reached the corner past each side of the row).
     expect(sheet).toContain(
-      '--sk-own-plate: 0 0 0 var(--sk-own-reach) var(--sk-list-ground), calc(-1 * var(--sk-own-corner, 0px)) 0 0 var(--sk-own-reach) var(--sk-list-ground), var(--sk-own-corner, 0px) 0 0 var(--sk-own-reach) var(--sk-list-ground); }',
+      '--sk-own-far: calc(var(--sk-own-corner, 0px) + var(--sk-own-reach)); --sk-own-in: calc(-1 * var(--sk-own-corner, 0px)); --sk-own-plate: 0 0 0 var(--sk-own-reach) var(--sk-list-ground), calc(-1 * var(--sk-own-far)) calc(-1 * var(--sk-own-far)) 0 var(--sk-own-in) var(--sk-list-ground),',
     );
+    // One ring, twelve squares: no shadow of the plate but the ring has the reach as its spread.
+    expect(sheet.split('0 var(--sk-own-reach) var(--sk-list-ground)')).toHaveLength(2);
+    expect(sheet.split('0 var(--sk-own-in) var(--sk-list-ground)')).toHaveLength(13);
     // Held at the head, the band over the rows above is off by the kit's mark (Firefox has no scroll-state query).
     expect(sheet).toContain(
       ".sk-scroll-box [data-sk-own][data-sk-own-held='top']:not(tr)::before { opacity: 0; }",

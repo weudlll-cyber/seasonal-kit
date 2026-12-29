@@ -233,23 +233,49 @@ html[data-sk-view='phone']
 
 /* A rounded row's ring leaves the corners of its rectangle plus the gap bare (K303, KF-27): the ring is the row's own
    shape grown by `--sk-own-reach`, so its outer corner has the row's radius plus the reach, and the square corner of
-   the row-plus-gap rectangle lies beyond it (about 4 x 2 css px at a radius of 10 px, more at 16). Two more shadows of
-   the same shape and reach cover it, one moved to the left and one to the right by the row's corner (`--sk-own-corner`,
-   which the kit reads from the row's computed rounding, src/react/ownHeld.ts: CSS cannot read a radius): the flat top
-   and foot of a moved copy then begin at the row's own edge, so each corner of the rectangle lies on a straight edge,
-   not on an arc. The three overlap along their whole length, so no edge of one lies where another only part covers a
-   device pixel. They lie outside the row, as the ring does, so its own look is untouched. Sideways the plate lies over
-   the box's padding by the row's corner, in the ground colour. Copies moved up and down were built first and refused:
-   they cover the corners as well, but lie over the row above or below by the corner and hide a strip of it past the
-   gap (showcase/ownOpened.spec.ts, expectReachKept). A square row (corner 0) gets two copies of its ring. */
+   the row-plus-gap rectangle lies beyond it (about 4 x 2 css px at a radius of 10 px, more at 16). More shadows, all
+   inside that rectangle, cover it (K303, K305). The shadow of a row with a spread of minus its corner
+   (`--sk-own-corner`, the largest rounding of the row, which the kit reads from its computed style,
+   src/react/ownHeld.ts: CSS cannot read a radius) has square corners and is the row's rectangle drawn in by the corner
+   on each side. Moved by the corner plus the reach (`--sk-own-far`) up or down and left or right, it lies with its outer
+   corner in the corner of the rectangle and covers a rectangle as wide as the row less twice the corner and as high as
+   the row less twice the corner. Its height may be less than the arc's reach, so each corner has three, moved down
+   (or up) by a third of the far distance each: together they cover the first `--sk-own-far` from the corner, where the
+   arc leaves it bare. None lies outside the rectangle (K305, KF-29: the first form, the ring moved sideways by the
+   corner, reached the corner past each side of the row and showed 2 css px of the ground in a game's dark frame
+   beside its list), so the plate reaches the gap plus 1 px past the row, up, down and sideways, and hides nothing of a
+   neighbour row past the gap (showcase/ownOpened.spec.ts: expectReachKept, expectSidesKept). They lie outside the row
+   as the ring does, so its own look is untouched.
+   The limit: a row covers its corners fully while its height is at least a third of seven times its corner plus a third
+   of the reach, and its width at least three times its corner plus the reach (a row of 40 px with a corner of 16 px, a
+   row of 40 px with 14 px, Bingo's and Mini Games' rows are inside it). A row nearer to a pill, whose height is close
+   to twice its corner, leaves a sliver of the corner bare; a pill has none of its corners covered by the copies (they
+   have no height). A square row (corner 0) gets copies of its own rectangle moved by the reach. */
 .sk-scroll-box [data-sk-own][data-sk-own-held] {
   --sk-own-reach: calc(
     (var(--sk-own-gap) + 1px) * min(1, calc(var(--sk-own-held-top) + var(--sk-own-held-foot)))
   );
+  --sk-own-far: calc(var(--sk-own-corner, 0px) + var(--sk-own-reach));
+  --sk-own-in: calc(-1 * var(--sk-own-corner, 0px));
   --sk-own-plate:
     0 0 0 var(--sk-own-reach) var(--sk-list-ground),
-    calc(-1 * var(--sk-own-corner, 0px)) 0 0 var(--sk-own-reach) var(--sk-list-ground),
-    var(--sk-own-corner, 0px) 0 0 var(--sk-own-reach) var(--sk-list-ground);
+    calc(-1 * var(--sk-own-far)) calc(-1 * var(--sk-own-far)) 0 var(--sk-own-in)
+      var(--sk-list-ground),
+    var(--sk-own-far) calc(-1 * var(--sk-own-far)) 0 var(--sk-own-in) var(--sk-list-ground),
+    calc(-1 * var(--sk-own-far)) var(--sk-own-far) 0 var(--sk-own-in) var(--sk-list-ground),
+    var(--sk-own-far) var(--sk-own-far) 0 var(--sk-own-in) var(--sk-list-ground),
+    calc(-1 * var(--sk-own-far)) calc(-2 * var(--sk-own-far) / 3) 0 var(--sk-own-in)
+      var(--sk-list-ground),
+    var(--sk-own-far) calc(-2 * var(--sk-own-far) / 3) 0 var(--sk-own-in) var(--sk-list-ground),
+    calc(-1 * var(--sk-own-far)) calc(2 * var(--sk-own-far) / 3) 0 var(--sk-own-in)
+      var(--sk-list-ground),
+    var(--sk-own-far) calc(2 * var(--sk-own-far) / 3) 0 var(--sk-own-in) var(--sk-list-ground),
+    calc(-1 * var(--sk-own-far)) calc(-1 * var(--sk-own-far) / 3) 0 var(--sk-own-in)
+      var(--sk-list-ground),
+    var(--sk-own-far) calc(-1 * var(--sk-own-far) / 3) 0 var(--sk-own-in) var(--sk-list-ground),
+    calc(-1 * var(--sk-own-far)) calc(var(--sk-own-far) / 3) 0 var(--sk-own-in)
+      var(--sk-list-ground),
+    var(--sk-own-far) calc(var(--sk-own-far) / 3) 0 var(--sk-own-in) var(--sk-list-ground);
 }
 
 /* A table row is held flush with the box's edge: no gap of its own (`--sk-own-gap: 0px`). Its plate is the same one as any

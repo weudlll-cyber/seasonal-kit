@@ -125,13 +125,20 @@
   },
   "bin": {
     "sk-preview": "./dist/testing/previewCli.js",
-    "sk-compare": "./dist/testing/compareCli.js"
+    "sk-compare": "./dist/testing/compareCli.js",
+    "sk-gate": "./tools/gate.mjs"
   },
   "files": [
     "browser",
     "css",
     "dist",
     "docs/DELIVERY.md",
+    "docs/templates/dependency-cruiser.cjs",
+    "docs/templates/eslint-sonarjs.config.js",
+    "docs/templates/jscpd.json",
+    "docs/templates/knip.json",
+    "docs/templates/sk-gate.json",
+    "docs/templates/stylelint.config.js",
     "fonts",
     "ops/backup.sh",
     "ops/lib/admin.sh",
@@ -148,6 +155,10 @@
     "ops/pull-backups.sh",
     "ops/pull-backups.ps1",
     "scripts/ops-bundle.sh",
-    "seasons"
+    "seasons",
+    "tools/gate.mjs",
+    "tools/gateKeys.mjs",
+    "tools/gateSettings.mjs",
+    "tools/newFindings.mjs"
   ]
 }

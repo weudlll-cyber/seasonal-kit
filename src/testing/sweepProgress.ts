@@ -12,7 +12,7 @@
  */
 
 /** One minute: the longest silence of a walk. */
-export const PROGRESS_EVERY_MS = 60_000;
+const PROGRESS_EVERY_MS = 60_000;
 
 export interface Progress {
   /** The look the walk is in now, named as its findings are. */

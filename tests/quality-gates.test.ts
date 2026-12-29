@@ -107,7 +107,7 @@ describe('what the gates run', () => {
       read('.github/workflows/changes.yml'),
     )?.[1];
     const pattern = new RegExp(docs ?? '$^');
-    for (const file of [...CONFIGS, 'tools/gate.mjs', 'tools/gateKeys.mjs']) {
+    for (const file of [...CONFIGS, 'tools/gate.mjs', 'tools/gateKeys.mjs', 'sk-gate.json']) {
       expect(pattern.test(file), file).toBe(false);
     }
   });
@@ -161,7 +161,7 @@ describe('tools/gate.mjs', () => {
   it('says how it is called, and fails with 2, when it gets nothing', () => {
     const write = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
     expect(main([])).toBe(2);
-    expect(String(write.mock.calls[0]?.[0])).toContain('usage: node tools/gate.mjs');
+    expect(String(write.mock.calls[0]?.[0])).toContain('usage: sk-gate <');
     write.mockRestore();
   });
 

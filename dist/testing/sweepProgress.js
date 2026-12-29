@@ -11,7 +11,7 @@
  * Source:         new in the kit (night chain of 2026-12-29, piece 3).
  */
 /** One minute: the longest silence of a walk. */
-export const PROGRESS_EVERY_MS = 60_000;
+const PROGRESS_EVERY_MS = 60_000;
 /**
  * @param part     the part the process walks (`i/n`), or `all`
  * @param say      where a line goes

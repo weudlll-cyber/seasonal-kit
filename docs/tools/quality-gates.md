@@ -1,6 +1,6 @@
 # The five code-quality gates
 
-The manual of `tools/gate.mjs` (owner decision of 2026-12-27, K269 and K272). Five tools look for faults a test does
+The manual of `tools/gate.mjs`, the package's `sk-gate` command (owner decision of 2026-12-27, K269 and K272; shipped, K300). Five tools look for faults a test does
 not: dead code, copies, import cycles, complex or nested code, duplicate and dead style rules. Each is a **gate** of
 the pull request and a line of the nightly **stock** report. The HANDBOOK's section "The code-quality gates every
 project gets" says why; this page says how they run in the kit.
@@ -30,7 +30,7 @@ files and a hash of its text without white space; a cycle by the sorted names of
 new. `tools/newFindings.mjs` takes the findings of the head that the base has fewer of; the job fails (exit 1) and lists
 them. A finding the change removed is not reported, and the stock a gate already has never fails a pull request.
 
-The base is judged by **this tree's rules**: the five config files (`CONFIGS` in `tools/gate.mjs`) are copied over the
+The base is judged by **this tree's rules**: the five config files (`configs` of `sk-gate.json`) are copied over the
 base checkout and its `node_modules` is this tree's. So a rule added in the change does not flag the whole stock as new,
 and a pull request that only changes a rule is judged by it on both sides. None of the tools has a baseline mode that
 does this (a key that survives moved lines, against a second checkout), so none is used.
@@ -87,5 +87,40 @@ exactly what it ran before; only `sonarjs/` findings count.
 **knip** and **depcruise** keep the rules they had as nightly reports (`knip.json`, `.dependency-cruiser.cjs`; its rules
 are `warn`, and the gate reads the violations, not the exit code).
 
-The games' templates (`docs/templates/knip.yml`, `static.yml`, `dependency-cruiser.cjs`) are unchanged: each game takes
-the gates with its own adoption.
+## What a game takes (since v0.69.0, K300)
+
+A game does not copy the runner. The package ships it: the command **`sk-gate`** (`tools/gate.mjs`, with
+`gateKeys.mjs`, `gateSettings.mjs` and `newFindings.mjs`), and the five rule files and the settings file a game starts
+from, in `docs/templates/` of the installed package (`node_modules/@seasonal/kit/docs/templates/`). The kit's own jobs run
+the same file (`node tools/gate.mjs`, as a package cannot link its own command), and the kit is a project of its own
+`sk-gate.json` like any game.
+
+| What a game does                                                                                                                                                | Where                                                                  |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Adds the tools as devDependencies, pinned exactly: knip, jscpd, dependency-cruiser, eslint, eslint-plugin-sonarjs, stylelint, stylelint-config-standard         | the game's `package.json`; `sk-gate` starts them from its node_modules |
+| Copies the five rule files, changes what is its own (folders, ignores, the layer rules), and `sk-gate.json`                                                     | `docs/templates/`: see below                                           |
+| Calls `pnpm exec sk-gate <gate> --base .base-checkout` in each pull-request job and `pnpm exec sk-gate stock --out gate-stock` in the nightly one               | the game's workflows, as the kit's `ci.yml` and `quality-stock.yml`    |
+| Deletes its own copies of `gate.mjs`, `gateKeys.mjs`, `newFindings.mjs` (Bingo's `tools/kit/`) and the old nightly `knip.yml` and `static.yml` of its templates | in the same change                                                     |
+
+| Template                                  | Becomes                    | A game changes                                                                                  |
+| ----------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------- |
+| `docs/templates/knip.json`                | `knip.json`                | the workspaces and entry points nothing imports                                                 |
+| `docs/templates/jscpd.json`               | `.jscpd.json`              | `path` to its source folders; the ignores stay (and are named, with reasons, in its own manual) |
+| `docs/templates/dependency-cruiser.cjs`   | `.dependency-cruiser.cjs`  | the folder patterns of its layer rules                                                          |
+| `docs/templates/eslint-sonarjs.config.js` | `eslint-sonarjs.config.js` | `files`; its `eslint.config.js` spreads `sonarjsGate` at the end                                |
+| `docs/templates/stylelint.config.js`      | `stylelint.config.js`      | `ignoreFiles` and the rules of the standard config its CSS conventions do not follow            |
+| `docs/templates/sk-gate.json`             | `sk-gate.json`             | the settings below                                                                              |
+
+The settings (`tools/gateSettings.mjs`; a key that is not one of these, or a value of the wrong shape, is refused
+with the key's name) are what the runner cannot know:
+
+| Key         | Default                                                                                          | Is                                                                                                       |
+| ----------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `configs`   | `knip.json`, `.jscpd.json`, `.dependency-cruiser.cjs`, `eslint.config.js`, `stylelint.config.js` | where each of the five rule files is, by gate name (`knip`, `jscpd`, `depcruise`, `eslint`, `stylelint`) |
+| `depcruise` | `["src"]`                                                                                        | the folders dependency-cruiser walks                                                                     |
+| `stylelint` | `["**/*.css"]`                                                                                   | the globs stylelint reads                                                                                |
+
+The command takes `--root <dir>` (the project; default the folder it is called from) and `--config <file>` (the
+settings file; default `sk-gate.json` in the root, if there is one) besides `--base` and `--out`. Run from the
+project's root it needs no option at all. The games' older templates `docs/templates/knip.yml` and `static.yml` stay
+until each game has adopted the gates (BACKLOG 279).

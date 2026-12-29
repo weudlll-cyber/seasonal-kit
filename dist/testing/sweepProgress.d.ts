@@ -10,8 +10,6 @@
  * Used by:        ./sweep
  * Source:         new in the kit (night chain of 2026-12-29, piece 3).
  */
-/** One minute: the longest silence of a walk. */
-export declare const PROGRESS_EVERY_MS = 60000;
 export interface Progress {
     /** The look the walk is in now, named as its findings are. */
     readonly at: (where: string) => void;

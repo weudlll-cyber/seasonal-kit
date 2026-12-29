@@ -715,6 +715,11 @@ base>` shows what is new, `pnpm gate stock --out <folder>` all five.
   fights a written convention is set in its config with the reason beside it. The per-file line limit stays a guide
   (K267): no gate makes it a hard rule.
 
+- **A game takes them through the package** (since v0.69.0, K300): the command `sk-gate` and the templates of the rule
+  files and of `sk-gate.json` are in `@seasonal/kit`; a game copies no runner, calls `pnpm exec sk-gate <gate> --base
+.base-checkout` and `pnpm exec sk-gate stock`, and keeps only its own rule files and settings
+  ([docs/tools/quality-gates.md](tools/quality-gates.md), "What a game takes").
+
 Enforced by the kit's `ci.yml` and `quality-stock.yml`; a game's until it has adopted them, by review.
 
 ## How a Seasonal game looks

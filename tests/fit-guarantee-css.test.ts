@@ -125,7 +125,13 @@ describe('the own row’s hold (K261, K276)', () => {
       '.sk-scroll-box [data-sk-own]:not(tr) { container-type: scroll-state; --sk-own-plate: 0 0 0 0 transparent; box-shadow: var(--sk-own-plate), var(--sk-own-shadow, 0 0 0 0 transparent); }',
     );
     expect(sheet).toContain(
-      '.sk-scroll-box [data-sk-own][data-sk-own-held] { --sk-own-plate: 0 0 0 calc((var(--sk-own-gap) + 1px) * min(1, calc(var(--sk-own-held-top) + var(--sk-own-held-foot)))) var(--sk-list-ground); }',
+      '.sk-scroll-box [data-sk-own][data-sk-own-held] { --sk-own-reach: calc( (var(--sk-own-gap) + 1px) * min(1, calc(var(--sk-own-held-top) + var(--sk-own-held-foot))) );',
+    );
+    // The ring is the row's shape grown by the reach; two shadows of it moved sideways by the row's corner (which the
+    // kit reads, src/react/ownHeld.ts) put the corners of the row-plus-gap rectangle on a straight edge (K303, KF-27).
+    // None is moved up or down: that hides a strip of the row above or below.
+    expect(sheet).toContain(
+      '--sk-own-plate: 0 0 0 var(--sk-own-reach) var(--sk-list-ground), calc(-1 * var(--sk-own-corner, 0px)) 0 0 var(--sk-own-reach) var(--sk-list-ground), var(--sk-own-corner, 0px) 0 0 var(--sk-own-reach) var(--sk-list-ground); }',
     );
     // Held at the head, the band over the rows above is off by the kit's mark (Firefox has no scroll-state query).
     expect(sheet).toContain(

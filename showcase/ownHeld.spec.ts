@@ -39,7 +39,13 @@ for (const radius of RADII)
               browserName === 'webkit' && process.platform === 'linux',
               'WebKit on Linux runs no scroll-driven animation',
             );
-            await prepare(page, { borderRadius: `${String(radius)}px`, height: '40px' }, 0, theme);
+            // The row's text stands clear of its rounded corners, as a game's row has padding: text is not clipped by them.
+            await prepare(
+              page,
+              { borderRadius: `${String(radius)}px`, height: '40px', padding: '0 24px' },
+              0,
+              theme,
+            );
             const found = await heldAt(page, edge);
             expect(
               found.length,

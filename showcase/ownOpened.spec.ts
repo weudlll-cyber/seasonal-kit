@@ -42,6 +42,9 @@ interface Held {
   readonly edgeTop: number;
   readonly edgeBottom: number;
   readonly ground: readonly number[];
+  // The rows before and after the own row (opened-4, opened-6).
+  readonly above: { readonly top: number; readonly bottom: number };
+  readonly below: { readonly top: number; readonly bottom: number };
 }
 
 async function holdAt(page: Page, scroll: number): Promise<Held> {
@@ -62,7 +65,15 @@ async function holdAt(page: Page, scroll: number): Promise<Held> {
     probe.remove();
     const r = row.getBoundingClientRect();
     const b = scroller.getBoundingClientRect();
+    const near = (i: number): { top: number; bottom: number } => {
+      const n = (
+        document.getElementById(`opened-${String(i)}`) as HTMLElement
+      ).getBoundingClientRect();
+      return { top: n.top, bottom: n.bottom };
+    };
     return {
+      above: near(4),
+      below: near(6),
       mark: row.getAttribute('data-sk-own-held'),
       left: r.left,
       width: r.width,
@@ -106,6 +117,54 @@ async function expectPlated(
       `pixel ${(points[i] as number[]).join(',')} at scroll ${String(at.scroll)}: ${px.join(',')} against the ground ${ref.join(',')}`,
     ).toBe(true);
   });
+}
+
+// How far the plate reaches (K303): up or down no further than the gap plus 1 px beyond the row, so the neighbour row
+// on that side, where it lies past that, is still red there; sideways no further than that plus the row's corner (the
+// two copies of the ring that cover the corners are moved sideways by it), so the box's padding (24 px) shows the same
+// colour just past that as 23 px from the row. Copies moved up and down covered the corners too but hid a strip of the
+// neighbour (they failed the first check below at 1.5 and 2.625 with a radius of 10 and 16 px).
+async function expectReachKept(
+  page: Page,
+  held: Held,
+  at: { edge: 'top' | 'bottom'; scale: number; scroll: number; radius: number },
+): Promise<void> {
+  const reach = 4;
+  const side = reach + at.radius + 1.5;
+  const [x, y] = [held.left + held.width - 20, (held.top + held.bottom) / 2];
+  const dev = (v: number): number => Math.round(v * at.scale);
+  const points: [number, number][] = [
+    [dev(held.left - side), dev(y)],
+    [dev(held.left - 23), dev(y)],
+    [dev(held.left + held.width + side), dev(y)],
+    [dev(held.left + held.width + 23), dev(y)],
+  ];
+  const [nearLeft, farLeft, nearRight, farRight] = (await pixels(page, points)) as [
+    number[],
+    number[],
+    number[],
+    number[],
+  ];
+  const same = (a: number[], b: number[]): boolean =>
+    a.every((v, k) => Math.abs(v - (b[k] ?? 0)) <= GROUND_LEVELS);
+  expect(
+    same(nearLeft, farLeft),
+    `left of the row at scroll ${String(at.scroll)}: ${nearLeft.join(',')} against ${farLeft.join(',')}`,
+  ).toBe(true);
+  expect(
+    same(nearRight, farRight),
+    `right of the row at scroll ${String(at.scroll)}: ${nearRight.join(',')} against ${farRight.join(',')}`,
+  ).toBe(true);
+  // Up or down: the neighbour on the far side of the gap, where it reaches past the plate's reach, shows red there.
+  const near = at.edge === 'bottom' ? held.above : held.below;
+  const probe = at.edge === 'bottom' ? held.top - reach - 1.5 : held.bottom + reach + 1.5;
+  if (near.top < probe - 1 && near.bottom > probe + 1) {
+    const [px] = (await pixels(page, [[dev(x), dev(probe)]])) as [number[]];
+    expect(
+      px[0] !== undefined && px[0] > 200 && (px[1] ?? 255) < 80,
+      `${at.edge === 'bottom' ? 'above' : 'below'} the plate's reach at scroll ${String(at.scroll)}: ${px.join(',')}, the neighbour row's red`,
+    ).toBe(true);
+  }
 }
 
 for (const radius of RADII)
@@ -157,6 +216,7 @@ for (const radius of RADII)
                 scroll: s,
                 ground: held.ground,
               });
+              await expectReachKept(page, held, { edge, scale, scroll: s, radius });
             }
           });
         }

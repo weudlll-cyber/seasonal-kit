@@ -106,7 +106,13 @@ export async function expectCornersClean(
     edge === 'bottom' ? Math.round(rows.bottom * scale) + 2 : Math.round(rows.top * scale) - 3;
   const data = await read(page, [...list, { x: mid, y: gapY, w: 1, h: 1 }], at.keep);
   const ground = at.ground ?? (data[4] as number[]).slice(0, 3);
-  const [y0, y1] = edge === 'bottom' ? [rows.top, rows.edgeBottom] : [rows.edgeTop, rows.bottom];
+  // The rectangle's side at the row starts a device pixel and a half in: the row's own edge pixel is the row's, and the
+  // own row's band over the rows above (held at the foot) ends on it at a fraction of a pixel (1.25: 27.5 device px).
+  const edgePixel = 1.5 / scale;
+  const [y0, y1] =
+    edge === 'bottom'
+      ? [rows.top + edgePixel, rows.edgeBottom]
+      : [rows.edgeTop, rows.bottom - edgePixel];
   const x1 = rows.left + rows.width;
   const names = ['top left', 'top right', 'bottom left', 'bottom right'];
   list.forEach((a, n) => {
@@ -129,7 +135,7 @@ export async function expectCornersClean(
       }
     expect(
       bad,
-      `the ${names[n] ?? ''} corner of the row plus its gap, at scroll ${String(at.scroll)}, against the ground ${ground.join(',')}: ${String(bad.length)} pixels off it (the first: ${bad.slice(0, 3).join(' | ')})`,
+      `the ${names[n] ?? ''} corner of the row plus its gap, at scroll ${String(at.scroll)}, against the ground ${ground.join(',')}: ${String(bad.length)} pixels off it (the first: ${bad.slice(0, 3).join(' | ')}); the row at ${[rows.left, rows.top, rows.width, rows.bottom - rows.top].join(' ')}`,
     ).toHaveLength(0);
   });
 }

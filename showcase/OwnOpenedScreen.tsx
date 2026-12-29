@@ -24,7 +24,10 @@ function Rows(): ReactElement {
   return (
     <>
       <p style={{ margin: 0, height: 200, flex: 'none' }}>the stage above the ranking</p>
-      <StopBox id="own-opened" style={{ width: 300, flex: 'none' }}>
+      <StopBox
+        id="own-opened"
+        style={{ width: 300, flex: 'none', padding: '0 24px', boxSizing: 'border-box' }}
+      >
         {Array.from({ length: ROWS }, (_, i) => (
           <p
             key={i}
@@ -33,7 +36,8 @@ function Rows(): ReactElement {
             style={{
               margin: 0,
               height: i === 5 ? OWN_HEIGHT : 24,
-              ...(i === 5 ? { borderRadius: asked } : {}),
+              // The own row's text stands clear of its rounded corners, as a game's row has padding.
+              ...(i === 5 ? { borderRadius: asked, padding: '0 24px' } : {}),
             }}
           >
             row {i + 1}

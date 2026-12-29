@@ -26,7 +26,8 @@
  *                 unfolded header then grows with the fit (`--sk-bar-scale`, since v0.60.1, K168) as far as
  *                 it keeps one row: the header carries only that limit (`--sk-bar-cap`, since v0.64.4), so
  *                 it follows every scale the fit tries, and the fit measures the room it really leaves. It
- *                 measures again when the page's fit is settled (`sk-fit-page`, ../fitPage).
+ *                 measures again, whatever its size, every time the page's fit is settled
+ *                 (`sk-fit-page`, ../fitPage; since v0.69.0, K297).
  *                 A game may also pass `foldBelow` (since v0.13.0, Bingo's wish, K40): under that
  *                 window width the header is always folded, on top of the measure; from it up
  *                 the measure decides. Without it nothing changes.

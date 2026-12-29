@@ -10,13 +10,17 @@
  *                 column down the gap's middle and the row's corners one css px inside its box, and so never the gap's
  *                 outer corners, where a plate that is a ring of a rounded row's own shape leaves a small area uncovered
  *                 (about 4 x 2 css px at a radius of 10 px): this reads that area.
+ *                 `expectSidesKept` reads, at both sides of the row, the device pixel just past the plate's reach (the gap plus
+ *                 1 px, `--sk-own-reach`) at three heights of the row: it is what the box's padding shows 20 px out, not
+ *                 the list's ground (K305, KF-29: the plate's sideways copies, moved by the row's corner, painted the ground
+ *                 up to the radius further out, into the game's frame beside the list).
  *                 Used by ./ownOpened.spec and ./ownHeld.spec.
  * Source:         new in the kit (v0.68.0).
  */
 import type { Page } from '@playwright/test';
 
 import { expect } from './csp.js';
-import { type Area, readAreas } from './ownHeldShared.js';
+import { type Area, pixels, readAreas } from './ownHeldShared.js';
 
 export interface Rows {
   readonly left: number;
@@ -112,5 +116,48 @@ export async function expectCornersClean(
       bad,
       `the ${names[n] ?? ''} corner of the row plus its gap, at scroll ${String(at.scroll)}, against the ground ${ground.join(',')}: ${String(bad.length)} pixels off it (the first: ${bad.slice(0, 3).join(' | ')}); the row at ${[rows.left, rows.top, rows.width, rows.bottom - rows.top].join(' ')}`,
     ).toHaveLength(0);
+  });
+}
+
+// How far (levels per channel) two pixels of the box's padding may lie from each other: the page's gradient shows through
+// the padding (WebKit: up to 4 levels). The list's ground, which a plate reaching that far would paint, lies 12 or more off.
+const PADDING_LEVELS = 8;
+
+// The plate reaches at most `reach` css px (the gap plus 1 px) past the row at each side, at the row's top, middle and foot
+// (the corners are where the plate's copies lie): the first device pixel wholly past that reach, left and right, shows what the
+// box's padding shows 20 px out. The box has padding of at least 24 px at each side.
+export async function expectSidesKept(
+  page: Page,
+  rows: Rows,
+  at: { readonly scale: number; readonly scroll: number; readonly reach: number },
+): Promise<void> {
+  const { scale, reach } = at;
+  const x1 = rows.left + rows.width;
+  const outLeft = Math.floor((rows.left - reach) * scale) - 1;
+  const outRight = Math.ceil((x1 + reach) * scale);
+  const farLeft = Math.round((rows.left - 20) * scale);
+  const farRight = Math.round((x1 + 20) * scale);
+  const ys = [rows.top + 1.5, (rows.top + rows.bottom) / 2, rows.bottom - 1.5].map((y) =>
+    Math.floor(y * scale),
+  );
+  const points = ys.flatMap((y): [number, number][] => [
+    [outLeft, y],
+    [farLeft, y],
+    [outRight, y],
+    [farRight, y],
+  ]);
+  const got = await pixels(page, points);
+  ys.forEach((y, n) => {
+    const [l, fl, r, fr] = got.slice(n * 4, n * 4 + 4) as [number[], number[], number[], number[]];
+    const same = (a: number[], b: number[]): boolean =>
+      a.every((v, k) => Math.abs(v - (b[k] ?? 0)) <= PADDING_LEVELS);
+    expect(
+      same(l, fl),
+      `left of the row at device row ${String(y)}, scroll ${String(at.scroll)}: the pixel at ${String(outLeft)} is ${l.join(',')}, 20 css px out ${fl.join(',')}: the plate reaches past ${String(reach)} px`,
+    ).toBe(true);
+    expect(
+      same(r, fr),
+      `right of the row at device row ${String(y)}, scroll ${String(at.scroll)}: the pixel at ${String(outRight)} is ${r.join(',')}, 20 css px out ${fr.join(',')}: the plate reaches past ${String(reach)} px`,
+    ).toBe(true);
   });
 }

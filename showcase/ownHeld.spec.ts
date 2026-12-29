@@ -15,12 +15,42 @@
  *                 off the row's own shape (./ownCorners.ts), not four pixels one css px inside the row's box.
  * Source:         new in the kit (v0.68.0).
  */
+import type { Page } from '@playwright/test';
+
 import { expect, test } from './csp.js';
-import { expectCornersClean } from './ownCorners.js';
+import { expectCornersClean, expectSidesKept } from './ownCorners.js';
 import { expectGapClean, heldAt, measure, prepare, SCALES } from './ownHeldShared.js';
 
-// The own row's roundings: square, Mini Games' 10 px and a 16 px one (the row is 40 px high, so 16 is a corner) (K303, KF-27).
-const RADII = [0, 10, 16];
+// What one scroll position of the held row is read for: the gap, the sides and the four corners.
+async function readHeld(
+  page: Page,
+  at: {
+    edge: 'top' | 'bottom';
+    scale: number;
+    radius: number;
+    theme: string;
+    scroll: number;
+  },
+): Promise<void> {
+  const { edge, scale, radius, theme, scroll } = at;
+  const held = await measure(page, scroll);
+  const x = Math.round((held.left + held.width / 2) * scale);
+  await expectGapClean(page, held, { edge, scale, columns: [x] });
+  const rows = { ...held, edgeTop: held.boxTop, edgeBottom: held.boxBottom };
+  // The plate reaches no further than the gap plus 1 px past the row at each side (K305, KF-29).
+  await expectSidesKept(page, rows, { scale, scroll, reach: 4 });
+  // The four corner areas of the row plus its gap, off the row's own shape, are the ground the gap is (K303, KF-27; round 4
+  // read four pixels one css px inside the row's box, which are the row itself where it is square, and the gap's outer
+  // corners not at all). SK_CORNER_SHOTS=<folder> keeps the picture the pixels are read from, for a look at it.
+  const shots = process.env['SK_CORNER_SHOTS'];
+  const keep = shots
+    ? `${shots}/box-r${String(radius)}-${theme}-${String(scale)}-${edge}-scroll-${String(scroll)}.png`
+    : undefined;
+  await expectCornersClean(page, rows, { edge, scale, radius, scroll, ...(keep ? { keep } : {}) });
+}
+
+// The own row's roundings: square, Mini Games' 10 px and 14 px and a 16 px one (the row is 40 px high, so 16 is a corner) (K303, KF-27, K305, KF-29).
+const RADII = [0, 10, 14, 16];
 
 for (const radius of RADII)
   for (const scale of SCALES) {
@@ -46,6 +76,10 @@ for (const radius of RADII)
               0,
               theme,
             );
+            // Side padding of 24 px, as a game's list has: what the plate paints beside the row shows there (K305, KF-29).
+            await page.evaluate(() => {
+              (document.getElementById('own-end') as HTMLElement).style.padding = '0 24px';
+            });
             const found = await heldAt(page, edge);
             expect(
               found.length,
@@ -58,29 +92,7 @@ for (const radius of RADII)
               found[found.length - 1],
             ] as number[];
             for (const s of picks) {
-              const held = await measure(page, s);
-              const x = Math.round((held.left + held.width / 2) * scale);
-              await expectGapClean(page, held, { edge, scale, columns: [x] });
-              // The four corner areas of the row plus its gap, off the row's own shape, are the ground the gap is, down the
-              // row's middle (K303, KF-27; round 4 read four pixels one css px inside the row's box, which are the row
-              // itself where it is square, and the gap's outer corners not at all).
-              // SK_CORNER_SHOTS=<folder> keeps the picture the pixels are read from, for a look at it.
-              const shots = process.env['SK_CORNER_SHOTS'];
-              await expectCornersClean(
-                page,
-                { ...held, edgeTop: held.boxTop, edgeBottom: held.boxBottom },
-                {
-                  edge,
-                  scale,
-                  radius,
-                  scroll: s,
-                  ...(shots
-                    ? {
-                        keep: `${shots}/box-r${String(radius)}-${theme}-${String(scale)}-${edge}-scroll-${String(s)}.png`,
-                      }
-                    : {}),
-                },
-              );
+              await readHeld(page, { edge, scale, radius, theme, scroll: s });
             }
           });
         }

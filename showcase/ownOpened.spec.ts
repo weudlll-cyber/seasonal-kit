@@ -15,7 +15,7 @@
 import type { Page } from '@playwright/test';
 
 import { expect, test } from './csp.js';
-import { expectCornersClean } from './ownCorners.js';
+import { expectCornersClean, expectSidesKept } from './ownCorners.js';
 import { pixels, SCALES } from './ownHeldShared.js';
 
 // How far (levels per channel) a pixel of the gap or a corner may lie from the ground: the rows beside it are red and blue.
@@ -34,8 +34,8 @@ const AT = {
   top: [317.5, 318.25, 325.5, 335.75],
 };
 
-// The own row's roundings: square, Mini Games' 10 px and a 16 px one (K303, KF-27).
-const RADII = [0, 10, 16];
+// The own row's roundings: square, Mini Games' 10 px and 14 px (its phone ranking) and a 16 px one (K303, KF-27, K305, KF-29).
+const RADII = [0, 10, 14, 16];
 
 interface Held {
   readonly mark: string | null;
@@ -221,6 +221,8 @@ for (const radius of RADII)
                 ground: held.ground,
               });
               await expectReachKept(page, held, { edge, scale, scroll: s, radius });
+              // Sideways the plate reaches the gap plus 1 px past the row and no further (K305, KF-29).
+              await expectSidesKept(page, held, { scale, scroll: s, reach: 4 });
             }
           });
         }

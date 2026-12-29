@@ -16,7 +16,9 @@
  *                 makes (./sweepShare): one screen, or all the screens of one shared setup, so a
  *                 shared setup still runs once and its screens stay together. Unset or empty, all
  *                 units (today's behaviour), and such a call is not counted. A text that is not
- *                 `i/n` is refused, loudly.
+ *                 `i/n` is refused, loudly. Since v0.69.0 a caller may weigh its units (the seconds they took
+ *                 last time, ./sweepTimes): each unit then goes to the part that has the least so far, so the
+ *                 parts are about equally long, not equally many; equal weights give every n-th unit as before.
  * Source:         new in the kit (Seasonal Cases' request of 2026-12-06: its full sweep takes about
  *                 one hour on one runner); the count across calls from Seasonal Cases' finding
  *                 SC-N35 of 2026-12-07.
@@ -38,11 +40,29 @@ export function partOf(units, text, first = 0) {
     }
     return units.filter((_unit, index) => (first + index) % parts === part - 1);
 }
-// The units of part `text`, in the order of the walk, counted over every call of the process.
-export function shardUnits(units, text) {
-    const found = partOf(units, text, counted);
-    // A walk that is not parted is not counted.
-    if (text !== undefined && text !== '')
-        counted += units.length;
-    return found;
+// What the units handed in so far weigh in each part (the seconds they took, or are counted at): the next unit goes to
+// the lightest part.
+let loads = [];
+// The units of part `text`, in the order of the walk, counted over every call of the process. Without `weigh`, every
+// n-th unit. With it (since v0.69.0), each unit goes to the part that has the least so far, by the seconds `weigh`
+// gives it, so the parts end about equally long; ties go to the lower part, so with equal weights it is every n-th
+// unit again. Every part makes the same calls in the same order with the same weights, so they agree.
+export function shardUnits(units, text, weigh) {
+    if (text === undefined || text === '' || weigh === undefined) {
+        const found = partOf(units, text, counted);
+        // A walk that is not parted is not counted.
+        if (text !== undefined && text !== '')
+            counted += units.length;
+        return found;
+    }
+    // The same check of the text, for its part and count.
+    partOf([], text);
+    const [part = 0, parts = 0] = text.split('/').map(Number);
+    if (loads.length !== parts)
+        loads = Array.from({ length: parts }, () => 0);
+    return units.filter((unit) => {
+        const lightest = loads.indexOf(Math.min(...loads));
+        loads[lightest] = (loads[lightest] ?? 0) + weigh(unit);
+        return lightest === part - 1;
+    });
 }

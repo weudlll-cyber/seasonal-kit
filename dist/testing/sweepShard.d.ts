@@ -16,10 +16,12 @@
  *                 makes (./sweepShare): one screen, or all the screens of one shared setup, so a
  *                 shared setup still runs once and its screens stay together. Unset or empty, all
  *                 units (today's behaviour), and such a call is not counted. A text that is not
- *                 `i/n` is refused, loudly.
+ *                 `i/n` is refused, loudly. Since v0.69.0 a caller may weigh its units (the seconds they took
+ *                 last time, ./sweepTimes): each unit then goes to the part that has the least so far, so the
+ *                 parts are about equally long, not equally many; equal weights give every n-th unit as before.
  * Source:         new in the kit (Seasonal Cases' request of 2026-12-06: its full sweep takes about
  *                 one hour on one runner); the count across calls from Seasonal Cases' finding
  *                 SC-N35 of 2026-12-07.
  */
 export declare function partOf<U>(units: readonly U[], text: string | undefined, first?: number): readonly U[];
-export declare function shardUnits<U>(units: readonly U[], text: string | undefined): readonly U[];
+export declare function shardUnits<U>(units: readonly U[], text: string | undefined, weigh?: (unit: U) => number): readonly U[];

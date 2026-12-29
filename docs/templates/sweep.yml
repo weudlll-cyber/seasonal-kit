@@ -99,6 +99,11 @@ jobs:
         env:
           SK_SWEEP_CHECKS: ${{ inputs.checks }}
           SK_SWEEP_SHARD: ${{ matrix.shard }}
+          # The seconds each unit took last time split the parts (the file the summary's artifact
+          # `sweep-times` gives, committed by the game; none yet: by count); this run writes what it
+          # measured, which the summary merges (since v0.69.0).
+          SK_SWEEP_BALANCE: sweep-times.json
+          SK_SWEEP_TIMES: times/part-${{ strategy.job-index }}.json
           # One blob name per part: the summary downloads them all into one folder.
           PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ strategy.job-index }}.zip
         run: |
@@ -106,7 +111,15 @@ jobs:
             echo 'checks is a comma list of probe, floors, axe, contrast.' >&2
             exit 1
           fi
+          mkdir -p times
           pnpm sweep --reporter=list,blob
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: sweep-times-${{ strategy.job-index }}
+          path: times/
+          retention-days: 1
+          if-no-files-found: ignore
       # Kept also where the part failed: its findings are in the blob. A blob holds only what the
       # test environment showed, and one day is enough for the summary.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -150,6 +163,26 @@ jobs:
         run: |
           echo 'A part of the sweep failed or did not run: see its job.' >&2
           exit 1
+      # What each part measured, in one file a game commits as the balance of its parts.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: ${{ !cancelled() }}
+        with:
+          pattern: sweep-times-*
+          path: times
+          merge-multiple: true
+      - name: The measured seconds, merged
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p times
+          node -e "const fs=require('fs');const all={};for(const f of fs.readdirSync('times'))Object.assign(all,JSON.parse(fs.readFileSync('times/'+f,'utf8')));fs.writeFileSync('sweep-times.json',JSON.stringify(all,null,2)+'\n')"
+          cat sweep-times.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: sweep-times
+          path: sweep-times.json
+          retention-days: 14
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:

@@ -280,6 +280,11 @@ async function unitFindings(
   return findings;
 }
 
+// Where a note goes when the caller gave none: the run's own error stream.
+function toStderr(line: string): void {
+  process.stderr.write(`${line}\n`);
+}
+
 // A floor that no look checks would pass for ever, like a sweep with nothing to see. A walk with
 // sizes of its own is narrowed on purpose: there a floor of other sizes is left out, and said.
 function refuseUnchecked(
@@ -287,7 +292,7 @@ function refuseUnchecked(
   looks: readonly Look[],
   options: SweepOptions,
 ): void {
-  const note = options.note ?? ((line: string) => void process.stderr.write(`${line}\n`));
+  const note = options.note ?? toStderr;
   for (const screen of screens) {
     for (const floor of uncheckedFloors(screen.floors ?? [], looks)) {
       const what = `${screen.name}’s floor "${floor.selector}" (${floor.decision})`;
@@ -339,7 +344,7 @@ export async function sweep(
   const walked = units.flat();
   // A floor no look checks would pass for ever; a run that leaves the floors out checks none.
   if (checks.floors) refuseUnchecked(walked, looks, options);
-  const say = options.note ?? ((line: string) => void process.stderr.write(`${line}\n`));
+  const say = options.note ?? toStderr;
   const progress = startProgress(part || 'all', say, options.progressEveryMs);
   const timesFile = options.times ?? process.env['SK_SWEEP_TIMES'];
   const findings = await walkUnits(page, units, looks, { options, checks, progress, timesFile });

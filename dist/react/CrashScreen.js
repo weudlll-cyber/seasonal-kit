@@ -38,8 +38,6 @@ export class CrashBoundary extends Component {
     }
     render() {
         const { children, message, onReload, foot } = this.props;
-        if (!this.state.failed)
-            return children;
-        return _jsx(CrashScreen, { message: message, onReload: onReload, foot: foot });
+        return this.state.failed ? (_jsx(CrashScreen, { message: message, onReload: onReload, foot: foot })) : (children);
     }
 }

@@ -72,7 +72,10 @@ export class CrashBoundary extends Component<CrashBoundaryProps, { failed: boole
 
   override render(): ReactNode {
     const { children, message, onReload, foot } = this.props;
-    if (!this.state.failed) return children;
-    return <CrashScreen message={message} onReload={onReload} foot={foot} />;
+    return this.state.failed ? (
+      <CrashScreen message={message} onReload={onReload} foot={foot} />
+    ) : (
+      children
+    );
   }
 }

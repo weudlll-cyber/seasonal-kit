@@ -63,8 +63,49 @@ fails if it breaks:
 
 ## Passes
 
-The pass below covers every change from `v0.66.7` to `v0.67.6` (75 commits, the tags v0.66.8 to v0.66.11 and
-v0.67.0 to v0.67.6); no earlier entry exists for them. A pass for a later tag starts at `v0.67.6`.
+The first pass below covers every change from `v0.67.6` to the branch `release/v0.68.0` (137 commits); the second
+every change from `v0.66.7` to `v0.67.6` (75 commits, the tags v0.66.8 to v0.66.11 and v0.67.0 to v0.67.6); no earlier
+entry exists for them. A pass for a later tag starts at `v0.68.0`.
+
+### 2026-12-27 — v0.67.6 to v0.68.0 (branch `release/v0.68.0`)
+
+| Scan                         | Tool and command                                                                                      | Result                                                                                |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Secrets in the whole history | gitleaks 8.30.1 (the CI image, by digest), `gitleaks git /repo --log-opts="--all" --redact`           | 774 commits scanned, no leaks.                                                        |
+| Dependencies                 | osv-scanner 2.7.0 (the CI image, by digest), `scan source --config=osv-scanner.toml --lockfile=…`     | 371 packages, no issues. `pnpm audit --audit-level high`: no known vulnerabilities.   |
+| Code                         | CodeQL (javascript-typescript)                                                                        | Read on the pull requests before each merge (all green) and on the release's own PR.  |
+| The changes                  | review of the diff `v0.67.6..HEAD` by the author: `src` (295 files), `.github`, `ops`, `package.json` | No finding in this range; the cosign finding of the last pass is fixed in it (below). |
+
+**Read:**
+
+- **Runtime source.** The new parts (`ActionButton`, `Banner`, `Confirm`, `HelpButton`, `HelpPanel`, `LoadState`,
+  `Messages`, the hooks `useAction` and `useLoad`, `helpContent`) hold no `innerHTML`, `insertAdjacent*`, `eval`,
+  `new Function`, `postMessage`, cookie, storage, `window.open` or dynamic `import`: a text a game gives is rendered
+  by React as text. The help panel is portalled into the docked layer and takes the game's strings only.
+- **Server entry.** `addressForm` (`storedAddress`, `rateLimitKey`) decides what is an address with `node:net`'s `isIP`
+  and writes the canonical form through the URL parser; text that is no address gives `null` and nothing is stored.
+  `recoveryCodes` now compares the keyed hash alone (`timingSafeEqual`); the plain SHA-256 lookup is removed, so a code
+  stored under it no longer signs in (decided, K27 ends). `guardedFetch` sends a `Uint8Array` body whole and refuses
+  other kinds (a `FetchRefused`). `keyMap` bounds the key map of the limiter and the brake (cap, idle forgetting).
+  `localPath.ts` is `isLocalPath`, the check that was internal, now exported; its tests are new.
+- **Client entry.** `createApiClient` has a timeout (`AbortSignal.timeout`, 10 s by default), so a call without an
+  answer ends as `ApiError`. The chat frame takes a theme change as a message (`useViewTheme`), posted only to the
+  frame's own window and origin as before; both call frames take one `sandbox` string (`frameSandbox.ts`), unchanged.
+- **Dependencies.** No dependency was added or changed; the two minimatch overrides of `pnpm-workspace.yaml` are
+  gone and the lockfile holds minimatch 11.0.19 alone. No runtime dependency, no install script.
+- **Workflows.** Every `uses:` is a full SHA or the local setup action (now with an input `cache`, `false` for the
+  scheduled and manual runs, so no cache one run saves reaches another). `scan-test.yml` is removed; the release
+  workflow pins QEMU and BuildKit by tag and digest (audit 01-14). No `pull_request_target`, no new secret.
+- **Delivery.** `ops/lib/image.sh` keeps the cosign 3.1.7 checksums fixed in the last pass (read back from the
+  release's `cosign_checksums.txt`: amd64 `51c91de4…`, arm64 `c84ae4e7…`). `admin restore` asks once; the backup
+  restore refuses a link or a folder under a name it knows (audit 03-1); the "Coming soon" switch answers 403
+  unless the Host is the machine's own name (audit 11-7).
+- **A defect found by a test, not a security finding:** `ScrollBox` dropped the release of a caller's ref callback, so
+  the observers of `useScrollTabStop` stayed on a box that was gone (fixed in this range, CHANGELOG "Fixed").
+
+Left, not a finding of this range: the command guard lets `env -i git push --force` and similar wrapper forms pass,
+and `.claude/settings.json` has no `gh pr merge` entry (audit 01-1, 01-2, 01-7, BACKLOG 275 (a)); they are the
+owner's, with the settings.
 
 ### 2026-12-26 — v0.66.7 to v0.67.6 (branch `night/kit-docs`)
 

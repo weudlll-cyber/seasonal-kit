@@ -101,7 +101,7 @@ export async function probe(page, targetPx = TARGET_PX, meant = [], declared = {
     const { intendedMotion = [] } = declared;
     // What glides or fades is measured where it stops, not on its way (rows of a ranked list gliding
     // to new places read as overlapping controls). No quiet moment is waited for: at once where nothing moves.
-    const moving = await motionEnded(page, intendedMotion, WAIT_MS, 0);
+    const moving = await motionEnded(page, intendedMotion, { limit: WAIT_MS, quiet: 0 });
     const seen = await page.evaluate(inPage(`runProbe(${String(targetPx)}, base, rules, ${all})`));
     return { ...seen, moving: typeof moving === 'string' ? [stillMoving(moving, WAIT_MS)] : [] };
 }

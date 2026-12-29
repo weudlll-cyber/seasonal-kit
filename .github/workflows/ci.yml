@@ -61,7 +61,7 @@ jobs:
       # made of: the scan workflow and `.github/test-image/`, so a change to either runs `image`
       # (it was the job of the separate scan-test.yml until the audit of 2026-12-26, 01-16).
       image: '(^|/)(Dockerfile[^/]*|[^/]*\.dockerfile|(docker-)?compose[^/]*\.ya?ml|pnpm-lock\.yaml|package-lock\.json)$|^\.github/(workflows/scan\.yml|test-image/)'
-      not-docs: '^(docs/templates/.*|docs/ADOPTION\.md|docs/OPERATIONS\.md|docs/HANDBOOK\.md|docs/DELIVERY\.md)$'
+      not-docs: '^(docs/templates/.*|docs/ADOPTION\.md|docs/OPERATIONS\.md|docs/HANDBOOK\.md|docs/DELIVERY\.md|docs/tools/quality-gates\.md)$'
 
   # Every job has a time limit (night audit 2026-11-25): a hung step would otherwise hold a runner
   # for six hours. The limits are several times what each job takes (verify ~1 min).
@@ -207,6 +207,38 @@ jobs:
         run: bash ops/test/backup.test.sh
       - name: The route file in the real nginx and Caddy
         run: bash ops/test/website-route.test.sh
+
+  # The five code-quality gates (K272, docs/HANDBOOK.md "The code-quality gates"): knip (dead code), jscpd (copies),
+  # depcruise (import cycles and layers), sonarjs (complex or nested code) and stylelint (duplicate and dead style
+  # rules), each its own job, in parallel with the others. A gate fails only on findings that are new against the
+  # pull request's base branch (tools/gate.mjs: the base is checked out beside the change and judged by this tree's
+  # rules); the stock it already has never fails a pull request. Not required checks. Nightly the same tools count the
+  # whole stock (quality-stock.yml). Only on a pull request: a push to master has no base to be new against.
+  gate:
+    name: gate ${{ matrix.gate }}
+    needs: changes
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.docs_only != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        gate: [knip, jscpd, depcruise, sonarjs, stylelint]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The base branch's tree, beside this one: the gate runs the tool on both.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .base-checkout
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: ${{ matrix.gate }}, new findings against the base
+        env:
+          GATE: ${{ matrix.gate }}
+        run: node tools/gate.mjs "$GATE" --base .base-checkout
 
   showcase:
     needs: changes

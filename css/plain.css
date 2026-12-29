@@ -29,7 +29,7 @@
 
 :root {
   /* The caption: never under the text floor, and it follows the fit where there is one. */
-  --sk-caption-size: max(var(--sk-floor-text, 14px), var(--sk-fit-font-size-small, 0.875rem));
+  --sk-caption-size: max(var(--sk-floor-text), var(--sk-fit-font-size-small, 0.875rem));
   --sk-caption-letter-spacing: 0.1em;
   --sk-caption-color: var(--sk-color-text-muted);
   --sk-caption-space-above: var(--sk-space-2);

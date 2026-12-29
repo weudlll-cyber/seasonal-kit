@@ -1215,3 +1215,79 @@ The viewer's pinned copy works like the sign (K249): a row partly under it stays
 The probe's `clippedFits` accepts a part cut by its own ellipsis box (K248), so a name cut after its first 10 characters (K177) is no clipped fitted root.
 
 **Checks that came with it:** `showcase/scroll-box-fade.spec.ts` (pixel pictures: clear above the strip, gone at the foot, a tall item's top clear, the cells of a row alike, an outside marker drawn, the pinned copy and a cut-edge box unmasked), `src/testing/probeEllipsis.test.ts`. The owner's decision of 2026-12-24 (A to E, K247).
+
+## v0.68.0 for the games (2026-12-27, K250 to K268)
+
+A breaking minor version (before 1.0.0, CHANGELOG names each break): four lines of work in one release, each by an owner
+decision. No match was played for this release yet (docs/RELEASING.md step 4 is the game windows' next step); the tag
+waits for it.
+
+**Visible first** (each is a decision; anything else in a picture is a fault):
+
+- The prototype "simple fit" (K250 to K262): the fit is one search; "More below" (sign, strip, blur, pixel masks), the
+  heading fold, the whole-rows and band rules, the pinned copy and its room, the fit's memory, follow, give-way and clip
+  are gone. A list that goes on shows a soft foot shadow and the viewer's own row (`data-sk-own`) is held sticky at its
+  edge; a page that scrolls shows every row of its lists; a list counts toward the fit with its least rows only. The
+  placings' least height no longer counts the own row among its three rows (K262: one row of room more where the floor
+  binds, on a phone).
+- The base blocks (K263, K264): `ActionButton`, `ConfirmButton`, `useConfirm`, `FieldMessage`, `ActionMessage`,
+  `Banner`, `LoadState`, `useLoad`, `useAction`, `HelpButton`, `HelpPanel` and the `help` prop of `AppHeader` and
+  `GameBar`; `DockedScreen` renders an overlay layer beside its content box.
+- The chat bar's unread badge text is `#14171c` (the kit's `--sk-color-on-season`), not `#0a1233` (K266). The chat
+  frame takes a change of theme as a message and keeps what it holds (K265).
+- The result's first part at large text (K268): the large-text rule has no px minimum; at 100 % nothing changes, at
+  large text it also holds for a result 21 rem to 801 px wide.
+
+**What each game changes** (names; read from `origin/master` of each repository on 2026-12-27, no repository touched):
+
+- Everywhere, a game that sets `--sk-floor-text` itself or reads `data-sk-large-text`: nothing needed. `fit.css` no longer
+  writes the text and badge floors; `tokens.css` holds them (a game that loads both sees the same values).
+- **Removed exports** (a game that uses one must change before it adopts): `useScrollHint`, `useOwnPin`,
+  `useWholeItems` (`@seasonal/kit/react`), `recoveryLookups` (`@seasonal/kit/server`: use `recoveryHash` and
+  `code_hash = $2`; recovery codes stored under the old plain hash stop working, as decided), and the probe's findings
+  `signOverlaps`, `signJumps`, `signWords` and `wholeCount` (`@seasonal/kit/testing`).
+- **Bingo** (`seasonal-bingo-royale` `486b821`): `useScrollHint` in `Playback.tsx` and `PlayerPills.tsx`; `useWholeItems` in
+  `game/InterludeCards.tsx` (and `data-sk-more-rest`, `data-sk-more-line`); `recoveryLookups` in
+  `apps/server/src/auth/twoFactor.ts`; its `data-sk-own-pin` copies (`FinalPlacement.tsx`, `Standings.tsx`, `results.css`,
+  `wideBase.css`, e2e selectors) and the e2e probe's `data-sk-more` are the kit's pinned copy, which is gone. Uses
+  `ScrollBox`, `useLeastRows`, `useFitScale`, `ResultFrame`, `DockedScreen`, `WebsiteChatFrame`, `createApiClient`
+  (now with a 10 s timeout), `guardedFetch` (now sends a binary body): the fit, the result and the lists change as
+  above.
+- **Mini Games** (`seasonal-mini-games` `dbf1c6c`): `useScrollHint` in `useScrollingBox.ts`, `round/FocusShell.tsx`,
+  `games/guess-the-number/web/JustIn.tsx` and `packages/ui/src/scene/SceneFrame.tsx`; `useWholeItems` in
+  `round/OthersLine.tsx`, `round/RoundSide.tsx` and `FallenNumbers.tsx`; `useOwnPin` in `games/mind-games/web/Standings.tsx`;
+  `recoveryLookups` in `apps/server/src/auth/twoFactor.ts`; `data-sk-own-pin` copies in `MatchStandings.tsx`,
+  `ResultParts.tsx`, `RoundStandings.tsx`, `SceneRanking.tsx` and its tests. Uses `ScrollBox`, `useLeastRows`,
+  `useScrollTabStop`, `useFitScale`, `useDrawingBox`, `ResultFrame`, `DockedScreen`, `GameBar`, `connectChat`: the
+  fit, lists, the result and the chat frame change as above.
+- **Cases** (`seasonal-cases` `3726359`): `recoveryLookups` in `apps/server/src/auth/twoFactor.ts`; `e2e/signProbe.spec.ts`
+  reads the removed `signOverlaps`, `signJumps` and `signWords`. Uses `ScrollBox`, `useLeastRows`, `usePinFit`,
+  `useDrawingBox`, `useFitScale`, `ResultFrame`, `StartCard`, `DockedScreen`, `GameBar`, `WebsiteChatFrame`, `failureBrake`
+  (one bounded key map now, same behaviour): the fit, the start card, the result and the lists change as above.
+- **Seasonal Party** (`seasonal-spirits` `a09f803`): none of the changed or removed names is used on master.
+- **Website** (`seasonal-entertainment` `d44dafd`): `useWholeItems` in `chat/LowMessageList.jsx`, `pages/CommunityCard.jsx`
+  and `pages/homeCards.jsx`; `Figure` and `isPublicAddress` (reads the mapped IPv6 form through the new shared code)
+  and `useScrollTabStop` are unchanged in use. It may use `isLocalPath` in place of its own copy, when it adopts.
+
+**Delivery proof of v0.68.0** (2026-12-27, K171: before the merge): two scratch consumers outside every repository, one
+with pnpm 12.14.0 and one with npm 11.19.0, both with `ignore-scripts=true`, installed `github:weudlll-cyber/seasonal-kit#239b18b`
+(the branch's last code commit; its `package.json` still read 0.67.6, the version commit follows it), with react 19.3.1,
+vite 8.4.4 (npm: the latest, 8.4.6, and the latest react 19.3.1; no `ERESOLVE`), typescript 5.9.3 and `@types/node`.
+In both: a strict `tsc` typecheck (`skipLibCheck: false`, `NodeNext`) of a file that imports what the version added
+(`isLocalPath`, `storedAddress`, `rateLimitKey`, `recoveryHash`, `recoveryMatches`, `useAction`, `useLoad`, `sentenceOf`,
+`ActionButton`, `Banner`, `ConfirmButton`, `FieldMessage`, `HelpButton`, `LoadState`) passed, and a script ran the
+server functions (`isLocalPath('//x')` is false, `storedAddress('203.0.113.9')` is `203.0.113.0/24`, an IPv4-mapped IPv6
+address gives the IPv4 key, a keyed recovery hash matches its code and no other). Both were deleted afterwards. On
+Windows. In place of a played match: the game windows' demo matches, which docs/RELEASING.md step 4 asks for.
+
+**Delivery proof of v0.68.0 again, on the last code commit** (2026-12-29, K171: before the merge, after rounds 3 to 6;
+the games proved round 6 on `d1d590c` with held-row checks: Bingo `87f1729`, Cases `5c2a636`, Mini Games `65f725f`):
+two scratch consumers outside every repository, one with pnpm 12.14.0 (the kit's `packageManager`) and one with npm 11.19.0,
+both with `ignore-scripts=true`, installed `github:weudlll-cyber/seasonal-kit#cb8a999` (the full hash; pnpm refuses a short
+one) with react 19.3.1, typescript 5.9.3 and `@types/node` 22 (pnpm: vite 8.4.4; npm: the latest vite, no `ERESOLVE`).
+`d1d590c` differs from `cb8a999` by one docs line. In both: a strict `tsc` typecheck (`skipLibCheck: false`, `NodeNext`) of
+a file that imports what the version added (`isLocalPath` from the root, `storedAddress`, `rateLimitKey`, `recoveryHash`,
+`recoveryMatches` from `/server`, `useAction`, `useLoad`, `sentenceOf`, `ActionButton`, `Banner`, `ConfirmButton`,
+`FieldMessage`, `HelpButton`, `LoadState` from `/react`) passed, and a script ran the server functions (`isLocalPath('//x')`
+is false, `storedAddress('203.0.113.9')` and its IPv4-mapped IPv6 form are both `203.0.113.0/24`, `rateLimitKey` gives a
+string). `pnpm audit --audit-level high`: no known vulnerabilities. Both consumers were deleted afterwards. On Windows.

@@ -33,7 +33,11 @@
  *                 - `data-sk-signed-in-as`: from 100 rem wide ("Signed in as", css/header-account.css);
  *                 - `data-sk-low-strip`: under 47.5 rem high (the low strip and the call slot with it,
  *                   css/dock.css, css/call.css);
- *                 - `data-sk-low-sheet`: at most 40 rem high (the phone's open chat, css/dock.css).
+ *                 - `data-sk-low-sheet`: at most 40 rem high (the phone's open chat, css/dock.css);
+ *                 - `data-sk-large-text`: the root font is over 16 px, the reader's setting or a root
+ *                   font set on the page (the result's first part grows with its content in a place
+ *                   narrower than 50 rem, css/frames.css; it stands for what were two px minimums, 340
+ *                   and 801 px, that kept that rule from applying at 100 %).
  *                 Since v0.60.0 a change of the root font size by the browser's setting, which fires
  *                 neither, is heard too, through a 1 rem gauge box a ResizeObserver watches (K168), so
  *                 the fit (./fit `watchFit`) fits again without a resize.
@@ -56,10 +60,12 @@ export const SWITCH_REM = {
     lowStrip: 47.5,
     lowSheet: 40,
 };
+// The browser's own root font size in px, what every rem step above is counted from.
+const NORMAL_ROOT_PX = 16;
 // The root font's size in px, 16 where it cannot be read (a test DOM, a font set to nothing).
 export function rootFontPx() {
     const px = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    return Number.isFinite(px) && px > 0 ? px : 16;
+    return Number.isFinite(px) && px > 0 ? px : NORMAL_ROOT_PX;
 }
 // The decision, from a window size and the root font size, all in px.
 export function readView(width, height, rootPx) {
@@ -78,6 +84,7 @@ export function readView(width, height, rootPx) {
             'data-sk-signed-in-as': w >= SWITCH_REM.signedInAs,
             'data-sk-low-strip': h < SWITCH_REM.lowStrip,
             'data-sk-low-sheet': h <= SWITCH_REM.lowSheet,
+            'data-sk-large-text': rootPx > NORMAL_ROOT_PX,
         },
     };
 }

@@ -79,6 +79,14 @@ describe('the help button and panel', () => {
     expect(helpButton().getAttribute('aria-controls')).toBe(panel.id);
   });
 
+  it('scrolls its running text in a box that is no list: no `sk-scroll-box`, so no foot shadow (K271)', () => {
+    render(<Page />);
+    fireEvent.click(helpButton());
+    const body = document.querySelector('.sk-help-body');
+    expect(body).not.toBeNull();
+    expect(body?.classList.contains('sk-scroll-box')).toBe(false);
+  });
+
   it('shows markup as the text it is, and the title "Help" where none is given', () => {
     const odd = { ...HELP, about: { paragraphs: ['Press <Enter> now'] } } as HelpContent;
     const { title: _title, ...untitled } = odd;

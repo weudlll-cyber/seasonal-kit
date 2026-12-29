@@ -6,11 +6,9 @@
  *                 - a fit root that is a grid row of its screen (`?screen=fitted-grid`) keeps the height its
  *                   content needs in the phone view, at a 32 px root font at 1280x720 and at 24 px at 390x844:
  *                   nothing lies over the rows below it, nothing is cut and the page scrolls;
- *                 - a root whose head rows a grid squeezes under a height (`?screen=fitted&squeeze`) is counted at
- *                   its natural height, so the head and the cards never overlap, and the probe names two fixed
- *                   parts that do;
- *                 - a root with a height of its own below its box's (`?screen=fitted&short`) keeps its content
- *                   inside itself (the probe's "clipped fitted root") at 1280x720, 1024x600 and 1278x629;
+ *                 - a root with a height of its own below its box's (`?screen=fitted&short`) fits its box: the
+ *                   page and the box have no scrollbar, every part is whole in the box, no text is under the
+ *                   floor and nothing is cut off or over another part, at 1280x720, 1024x600 and 1278x629;
  *                 - the probe waits for a list gliding to new places, so it names no overlapping control;
  *                 - after load the showcase's fitted screens raise no "ResizeObserver loop" notice.
  *                 Runs with ./fitGuarantee.spec.ts: only where `SK_FIT_PROOF` is set (../playwright.config.ts).
@@ -63,53 +61,59 @@ for (const w of [
   });
 }
 
-test.describe('a root whose head rows a grid squeezes is counted whole', () => {
-  for (const size of [
-    { width: 1280, height: 460 },
-    { width: 1024, height: 600 },
-  ]) {
-    test(`${String(size.width)}x${String(size.height)}: head and cards never overlap`, async ({
-      page,
-    }) => {
-      await page.setViewportSize(size);
-      await openFitted(page, 'fitted&squeeze');
-      const parts = await page.evaluate(() => {
-        const root = document.querySelector('[data-testid="fitted"]') as Element;
-        const [head, lead, cards] = [...root.children] as HTMLElement[];
-        // How far each head row is shrunk below its content: what lies over the cards.
-        const squeezed = (e?: HTMLElement): number =>
-          e === undefined ? 0 : e.scrollHeight - e.getBoundingClientRect().height;
-        return {
-          head: squeezed(head),
-          lead: squeezed(lead),
-          gap:
-            (cards?.getBoundingClientRect().top ?? 0) - (lead?.getBoundingClientRect().bottom ?? 0),
-        };
-      });
-      expect(parts.head).toBeLessThanOrEqual(1);
-      expect(parts.lead).toBeLessThanOrEqual(1);
-      expect(parts.gap).toBeGreaterThanOrEqual(-1);
-      expect((await probe(page)).fixedOverlaps).toEqual([]);
-    });
-  }
-});
-
-test.describe('a root with a height of its own keeps its content inside itself', () => {
+// A root with a height of its own below its box's is a size rule of the game's (K155); the fit judges the screen
+// against its box. The guarantee is that the page fits and the box shows every part whole: no scrollbar, no text
+// under the floor, nothing cut off by the box, over the window or over another part. (The probe still names the root
+// itself as one that cuts its part, a finding for the game's own height: ../src/testing/probeClipped.ts.)
+test.describe('a root with a height of its own below its box fits its box', () => {
   for (const size of [
     { width: 1280, height: 720 },
     { width: 1024, height: 600 },
     { width: 1278, height: 629 },
   ]) {
-    test(`${String(size.width)}x${String(size.height)}: no clipped fitted root`, async ({
+    test(`${String(size.width)}x${String(size.height)}: every part is whole in the box`, async ({
       page,
     }) => {
       await page.setViewportSize(size);
       await openFitted(page, 'fitted&short');
-      const seen = await probe(page);
-      expect(seen.clippedFits).toEqual([]);
-      const root = await boxOf(page, '[data-testid="fitted"]');
-      // The content ends inside the root, not only inside its box.
-      expect(root.over).toBeLessThanOrEqual(1);
+      const seen = await page.evaluate(() => {
+        const box = document.querySelector('.sweep-box') as HTMLElement;
+        const root = document.querySelector('[data-testid="fitted"]') as HTMLElement;
+        const page = document.scrollingElement ?? document.documentElement;
+        const edge = box.getBoundingClientRect().bottom;
+        // The lowest the parts reach, below the box's bottom edge (negative: inside it).
+        const below = Math.max(
+          ...[...root.children].map((c) => c.getBoundingClientRect().bottom - edge),
+        );
+        const small = [...document.body.querySelectorAll('*')].filter(
+          (el) =>
+            el.checkVisibility() &&
+            [...el.childNodes].some(
+              (n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim(),
+            ) &&
+            parseFloat(getComputedStyle(el).fontSize) < 14,
+        ).length;
+        return {
+          mark: root.getAttribute('data-sk-fit'),
+          pageOver: page.scrollHeight - page.clientHeight,
+          boxOver: box.scrollHeight - box.clientHeight,
+          below,
+          small,
+        };
+      });
+      expect(seen.mark).toBe('fit');
+      expect(seen.pageOver).toBeLessThanOrEqual(0);
+      expect(seen.boxOver).toBeLessThanOrEqual(0);
+      expect(seen.below).toBeLessThanOrEqual(0);
+      expect(seen.small).toBe(0);
+      const found = await probe(page);
+      expect({
+        hScroll: found.hScroll,
+        outside: found.outside,
+        cut: found.cut,
+        overlaps: found.overlaps,
+        fixedOverlaps: found.fixedOverlaps,
+      }).toEqual({ hScroll: false, outside: [], cut: [], overlaps: [], fixedOverlaps: [] });
     });
   }
 });

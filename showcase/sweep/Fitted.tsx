@@ -10,10 +10,9 @@
  *                 the fit's scale times the kit's spacing), so the screen shrinks, grows and, as the
  *                 last resort, scrolls as a game's does. `&fill` makes the root fill its box (a grid whose
  *                 cards row takes the height that is left, as a game's does under the docked strip, K127):
- *                 a layout that stretches to its box must fit when its content does (v0.60.2). `&squeeze` is that
- *                 grid with head rows (`auto`) that may shrink below their content, which then lies over the cards
- *                 row: the fit must count them whole (v0.60.3). `&short` is a root with a height of its own, below
- *                 its box's: its content must stay inside the root, not only inside the box (v0.60.3). Never shipped.
+ *                 a layout that stretches to its box must fit when its content does (v0.60.2). `&short` is a root with a
+ *                 height of its own, below its box's: the box shows every part whole (../fitGuaranteeGrid.spec.ts).
+ *                 Never shipped.
  * Source:         new in the kit (K168).
  */
 import type { ReactElement } from 'react';
@@ -21,14 +20,12 @@ import type { ReactElement } from 'react';
 import { AppHeader, DockedScreen, GameBar, usePanels, useFitScale } from '../../src/react/index.js';
 import { FitContent } from './FitContent.js';
 
-// The root's classes by what the address asks: a plain root, a filling one, one whose head rows may shrink,
-// one with a height of its own (v0.60.2 and v0.60.3).
+// The root's classes by what the address asks: a plain root, a filling one, one with a height of its own
+// (v0.60.2 and v0.60.3).
 function rootClass(asked: URLSearchParams): string {
-  const squeeze = asked.has('squeeze');
   return [
     'sweep-fitted',
-    asked.has('fill') || squeeze ? 'sweep-fitted-fill' : '',
-    squeeze ? 'sweep-fitted-squeeze' : '',
+    asked.has('fill') ? 'sweep-fitted-fill' : '',
     asked.has('short') ? 'sweep-fitted-short' : '',
   ]
     .filter(Boolean)

@@ -61,6 +61,16 @@ describe('the kit’s focus ring', () => {
   });
 });
 
+describe('the ring of a kit scroll box (K291)', () => {
+  it('rings every box the kit made a Tab stop, and the ancestor it made one, inside their edge on keyboard focus', () => {
+    const ring = new RegExp(
+      ':where\\(\\[data-sk-scroll-stop\\],\\s*\\[data-sk-ancestor-stop\\]\\):focus-visible\\s*\\{([^}]*)\\}',
+    ).exec(sheet('shell.css'));
+    expect(ring?.[1]).toMatch(/outline:\s*1px solid var\(--sk-focus-ring\)/);
+    expect(ring?.[1]).toMatch(/outline-offset:\s*-1px/);
+  });
+});
+
 describe('the targets', () => {
   it('makes the bar’s buttons 44 px wide and high on every screen', () => {
     const button = rule(sheet('bar.css'), '.sk-bar-button');

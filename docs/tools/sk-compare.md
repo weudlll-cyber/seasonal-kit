@@ -67,7 +67,10 @@ It runs on the game's stand-in and its test database like its other browser test
   animations and transitions run on and the kit's wait still waits them out (v0.40.0). Two more
   things it stops (v0.46.0): **a fit re-fits in an animation frame** (`watchFit`, `src/fit.ts`),
   which a held clock never gives, so a screen resized while the clock is held keeps its old fit:
-  resume the clock before a resize, as Seasonal Cases does; and **an axe run under `pauseAt` may
+  resume the clock before a resize, as Seasonal Cases does, or (since v0.68.0, K288) tell the wait that the clock is
+  held: `settle(page, meant, { heldClock: true })` (and `setTheme`'s last argument) advances the held clock one
+  frame (16 ms) at a time while the fit is on its way, within the usual 5 s, and leaves it held otherwise; without
+  the option the wait behaves as before and its error names the held clock; and **an axe run under `pauseAt` may
   never return**, because axe uses timers of its own: release the clock for axe.
 - **Motion that is meant is declared** (`intendedMotion` on the screen, or `settle`'s and
   `setTheme`'s last argument, with the decision's number; K122).

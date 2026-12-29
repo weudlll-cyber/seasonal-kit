@@ -139,6 +139,38 @@ describe('watchLeastRows, the viewer’s own row (K261, 2026-12-26)', () => {
     expect(part.style.minHeight).toBe('142px');
     stop();
   });
+});
+
+describe('watchLeastRows, where the own row stands (K278)', () => {
+  it('takes no room for an own row that stands on a line read, though it follows the last row read in the document (K278)', () => {
+    // Two columns filled downwards: the first column's rows are 0 to 3 (lines at 0, 34, 68, 102), the second column's
+    // are 4 and the own row 5, on the lines at 0 and 34. Three lines are read (rows 0 to 2); the own row follows them
+    // in the document, yet it stands on the second line, among those read.
+    const { part, box } = panelOf([0, 34, 68, 102, 0, 34]);
+    (box.querySelectorAll('li')[5] as HTMLElement).dataset['skOwn'] = '';
+    const stop = watchLeastRows(part, 3);
+    // 44 around the box, three lines to 98: no room for the own row.
+    expect(part.style.minHeight).toBe('142px');
+    stop();
+  });
+
+  it('reads the own row where it lies in the flow, and puts its position back (K278)', () => {
+    const { part, box } = panelOf([0, 34, 68, 102, 0, 34]);
+    const own = box.querySelectorAll('li')[5] as HTMLElement;
+    own.dataset['skOwn'] = '';
+    own.style.position = 'sticky';
+    const seen: string[] = [];
+    const rect = own.getBoundingClientRect.bind(own);
+    own.getBoundingClientRect = () => {
+      seen.push(own.style.position);
+      return rect();
+    };
+    const stop = watchLeastRows(part, 3);
+    // Held at an edge a sticky row is drawn inside the box, which says nothing of its line: it is read as static.
+    expect(seen).toEqual(['static']);
+    expect(own.style.position).toBe('sticky');
+    stop();
+  });
 
   it('measures again where the own row moves', async () => {
     const due: Array<() => void> = [];
@@ -224,6 +256,24 @@ describe('watchLeastRows after a change', () => {
     // The rows left lie at 34 and 68: the second line ends at 98.
     expect(part.style.minHeight).toBe('142px');
     stop();
+  });
+
+  it('marks the part while its measure is on its way, the signal that a fit has not settled (K281)', async () => {
+    const due: Array<() => void> = [];
+    vi.stubGlobal('requestAnimationFrame', (run: () => void) => due.push(run));
+    vi.stubGlobal('cancelAnimationFrame', () => undefined);
+    const { part, box } = panelOf([0, 34, 68]);
+    const stop = watchLeastRows(part, 2);
+    expect(part.hasAttribute('data-sk-fit-pending')).toBe(false);
+    box.querySelector('li')?.append('x');
+    await Promise.resolve();
+    expect(part.hasAttribute('data-sk-fit-pending')).toBe(true);
+    due[0]?.();
+    expect(part.hasAttribute('data-sk-fit-pending')).toBe(false);
+    box.querySelector('li')?.append('y');
+    await Promise.resolve();
+    stop();
+    expect(part.hasAttribute('data-sk-fit-pending')).toBe(false);
   });
 
   it('puts the box where it was after a measure', () => {

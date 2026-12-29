@@ -57,7 +57,11 @@ test('the demo match', async ({ browser, baseURL }) => {
 
 4. **`data-sk-motion`** on a part while it moves (a ball rolling, a drum turning, a reveal): sk-play
    takes a short frame sequence when it appears. A motion under half a second may be missed, and on
-   a busy machine one of a few seconds.
+   a busy machine one of a few seconds. A part in motion is not judged at all (since v0.68.0, K287): the kit has one
+   notion of "moving" for the probe, the sweep and the played match, a part that, or whose ancestor, runs an
+   animation or transition that ends, carries `data-sk-motion`, or whose box is not where the pass noted it a
+   moment before, whatever drives it (a script, a timer). No cut or cover is reported on it; a part that stays over
+   another at rest is.
 5. **The nightly call**, a workflow of its own:
 
 ```yaml
@@ -70,7 +74,7 @@ permissions:
   contents: read
 jobs:
   play:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.67.6
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.68.0
     # with:
     #   start: docker compose up -d db
     #   env: |

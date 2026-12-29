@@ -49,11 +49,9 @@ const measure = async (page: Page) =>
       // The large-text rule of css/frames.css lets the first part grow with its content (an accepted
       // scroll), under the widths of `GROWS` (tests/result-queries.test.ts holds them to the CSS). Since the phone
       // layout follows the root font (K167) a 32 px root font in a 1280 px window is a phone with it.
-      const { narrow, mid, midOver, wide: top, wideOver } = queries.grows;
+      const { narrow, large } = queries.grows;
       const grows = (wide: number): boolean =>
-        wide <= narrow * rem ||
-        (wide <= mid * rem && wide > midOver) ||
-        (wide <= top * rem && wide > wideOver);
+        wide <= narrow * rem || (rem > 16 && wide <= large * rem);
       const was = first.style.height;
       first.style.setProperty('height', '0', 'important');
       const floors = first.getBoundingClientRect().height;

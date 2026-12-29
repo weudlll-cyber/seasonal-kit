@@ -52,14 +52,21 @@ describe('the last resort', () => {
 });
 
 describe('the list’s foot and the viewer’s own row (K261)', () => {
-  it('draws the foot shadow over the rows as a sticky last child that the scroll position fades', () => {
+  it('draws the foot shadow over the rows out of the box’s flow, anchored to its box, that the scroll position fades (K275)', () => {
     const box = css('scroll-box.css');
     // Its height is a registered property that does not inherit: a wrapper's 0 stays off the lists inside it.
     expect(box).toContain(
       "@property --sk-list-shadow-height { syntax: '<length>'; inherits: false; initial-value: 22px; }",
     );
     expect(box).toContain(':where(.sk-scroll-box)::after {');
-    expect(box).toContain('position: sticky; bottom: 0;');
+    // Out of the flow, so a flex or grid box's row gap is not added to its scroll height (K275).
+    // Absolute, never fixed (K294): a scrolling ancestor clips it, so it never lies over the dock or the bar.
+    expect(box).toContain(
+      'position: absolute; position-anchor: auto; inset: auto anchor(right) anchor(bottom) anchor(left);',
+    );
+    expect(box).not.toContain('position: fixed');
+    // It takes the height set on its own box, which a registered property that does not inherit hides from it (KF-21).
+    expect(box).toContain('--sk-list-shadow-height: inherit;');
     // The fade follows the last child's view, so a box's bottom padding takes nothing from it.
     expect(box).toContain('animation-timeline: --sk-foot;');
     expect(box).toContain(
@@ -75,14 +82,17 @@ describe('the list’s foot and the viewer’s own row (K261)', () => {
     expect(box).toContain('.sk-docked-main::after,');
   });
 
-  it('shows every row of the lists of the phone page, and leaves the lists of a fitted screen scrolling', () => {
+  it('shows every row of the lists of the phone page, a scrolling screen and the whole reading in one rule, size containment undone (K277)', () => {
     const box = css('scroll-box.css');
-    // The rule selects lists only: a fitted screen's own scroller has its own mark, not this class, so no exception names it.
+    // One rule for the three, and it also undoes `contain: size` of the list area's list: the list was measured 0 px.
+    // The phone's page leaves a list area's rest out (K289): it scrolls in its box and takes no room from the stage above.
     expect(box).toContain(
-      "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale] *) { overflow: visible;",
+      "[data-sk-fit='scroll'] .sk-scroll-box, [data-sk-reading='whole'] .sk-scroll-box, html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not(.sk-list-rest, [data-sk-fit-scale] *) { overflow: visible !important; flex: none !important; height: auto !important; max-height: none !important; min-height: 0 !important; contain: none !important; }",
     );
+    // The rule selects lists only: a fitted screen's own scroller has its own mark, not this class, so no exception names it.
+    expect(css('fit.css')).not.toContain("[data-sk-reading='whole'] .sk-scroll-box");
     expect(box).toContain(
-      "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale] *)::after,",
+      "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not(.sk-list-rest, [data-sk-fit-scale] *)::after,",
     );
     expect(box).not.toContain('[data-sk-fit-scale], [data-sk-fit-scale] *');
   });
@@ -98,16 +108,41 @@ describe('the list’s foot and the viewer’s own row (K261)', () => {
   it('gives the own row an opaque ground that a translucent colour of a game cannot thin', () => {
     expect(css('scroll-box.css')).toContain('background-color: var(--sk-list-ground) !important;');
   });
+});
 
-  it('holds the own row a gap inside the box’s edge and paints its corners and that gap on the ground', () => {
+describe('the own row’s hold (K261, K276)', () => {
+  it('holds the own row a gap inside the box’s edge only while it is scrolled out, and paints its corners and that gap on the ground', () => {
     const sheet = css('scroll-box.css');
+    // The gap is scaled by how far the box is scrolled from the row's own place (K276): 0 at its place.
     expect(sheet).toContain(
-      'top: var(--sk-own-top, var(--sk-own-gap)); bottom: var(--sk-own-gap);',
+      'top: var(--sk-own-top, calc(var(--sk-own-gap) * var(--sk-own-held-top))); bottom: calc(var(--sk-own-gap) * var(--sk-own-held-foot));',
     );
-    // Only the corners and the gap: a shadow of the row's own shape, cut to its box and the gap.
+    expect(sheet).toContain('@keyframes sk-own-held-top { to { --sk-own-held-top: 1; } }');
+    expect(sheet).toContain('@keyframes sk-own-held-foot { from { --sk-own-held-foot: 1; } }');
+    // The plate is the row's own box-shadow, a ring of the gap and 1 px (K292), only while the kit has marked
+    // the row held, composed with the shadow a game gives the row; no pseudo-element paints it.
     expect(sheet).toContain(
-      "::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 1rem var(--sk-list-ground); clip-path: inset(calc(-1 * var(--sk-own-gap) - 1px) 0);",
+      '.sk-scroll-box [data-sk-own]:not(tr) { container-type: scroll-state; --sk-own-plate: 0 0 0 0 transparent; box-shadow: var(--sk-own-plate), var(--sk-own-shadow, 0 0 0 0 transparent); }',
     );
+    expect(sheet).toContain(
+      '.sk-scroll-box [data-sk-own][data-sk-own-held] { --sk-own-reach: calc( (var(--sk-own-gap) + 1px) * min(1, calc(var(--sk-own-held-top) + var(--sk-own-held-foot))) );',
+    );
+    // The ring is the row's shape grown by the reach, and the corners of the row-plus-gap rectangle are covered by shadows
+    // with a spread of minus the row's corner (which the kit reads, src/react/ownHeld.ts): square corners, the row's
+    // rectangle drawn in by it, moved by the corner plus the reach so that each lies inside the rectangle, three at each
+    // corner (K303, KF-27; K305, KF-29: sideways copies of the ring reached the corner past each side of the row).
+    expect(sheet).toContain(
+      '--sk-own-far: calc(var(--sk-own-corner, 0px) + var(--sk-own-reach)); --sk-own-in: calc(-1 * var(--sk-own-corner, 0px)); --sk-own-plate: 0 0 0 var(--sk-own-reach) var(--sk-list-ground), calc(-1 * var(--sk-own-far)) calc(-1 * var(--sk-own-far)) 0 var(--sk-own-in) var(--sk-list-ground),',
+    );
+    // One ring, twelve squares: no shadow of the plate but the ring has the reach as its spread.
+    expect(sheet.split('0 var(--sk-own-reach) var(--sk-list-ground)')).toHaveLength(2);
+    expect(sheet.split('0 var(--sk-own-in) var(--sk-list-ground)')).toHaveLength(13);
+    // Held at the head, the band over the rows above is off by the kit's mark (Firefox has no scroll-state query).
+    expect(sheet).toContain(
+      ".sk-scroll-box [data-sk-own][data-sk-own-held='top']:not(tr)::before { opacity: 0; }",
+    );
+    expect(sheet).not.toContain('--sk-own-lap');
+    expect(sheet).not.toContain('[data-sk-own]:not(tr)::after');
   });
 });
 
@@ -129,15 +164,24 @@ describe('the own row’s shadow band (K261)', () => {
     expect(sheet).not.toContain('data-sk-own-pin');
   });
 
-  it('holds a table row flush with the box’s edge: it has no plate to paint a gap, so a gap would show cut rows', () => {
+  it('holds a table row flush with the box’s edge, and plates it as any held own row (K301, KF-25): the box clips at a whole device pixel, so a gap of a fraction of one lies under the row’s lower edge', () => {
+    const sheet = css('scroll-box.css');
+    expect(sheet).toContain(
+      '.sk-scroll-box tr[data-sk-own] { --sk-own-gap: 0px; --sk-own-plate: 0 0 0 0 transparent; box-shadow: var(--sk-own-plate),',
+    );
+    // The plate's rule is the one of every own row: it does not leave a table row out.
+    expect(sheet).not.toContain('[data-sk-own-held]:not(tr)');
+  });
+
+  it('fills a table row as one box, the wash over the ground, under the game’s own shadow: a `background` of a row is drawn cell by cell and leaves a hairline at a column edge that lies at a fraction of a device pixel', () => {
     expect(css('scroll-box.css')).toContain(
-      '.sk-scroll-box tr[data-sk-own] { --sk-own-gap: 0px; }',
+      'var(--sk-own-shadow, 0 0 0 0 transparent), inset 0 0 0 100vmax var(--sk-color-card), inset 0 0 0 100vmax var(--sk-list-ground); }',
     );
   });
 
   it('draws no band in a list that is part of the phone’s page, which does not clip', () => {
     expect(css('scroll-box.css')).toContain(
-      "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale] *) [data-sk-own]::before { display: none; }",
+      "html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not(.sk-list-rest, [data-sk-fit-scale] *) [data-sk-own]::before { display: none; }",
     );
   });
 });

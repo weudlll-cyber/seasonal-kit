@@ -16,7 +16,8 @@
  *                 BACKLOG 154): an observation added inside the observer's own delivery is the browser's
  *                 "ResizeObserver loop" notice.
  *                 Without a ResizeObserver (a test's DOM) it does nothing. The box names itself
- *                 and draws its focus ring.
+ *                 and, since v0.68.0 (K291), carries `data-sk-scroll-stop` while it is a stop, which the kit's focus
+ *                 ring is drawn by (a stop of an ancestor has `data-sk-ancestor-stop`).
  *                 Exported for games since v0.39.0. A second argument, a name (since v0.48.1,
  *                 ResultFrame's reveal), makes the box a `role="region"` with that
  *                 `aria-label` while it scrolls and neither otherwise. Since v0.52.1 a box that stops
@@ -24,13 +25,15 @@
  *                 to focus: that ancestor becomes a Tab stop, unnamed (`settleAncestors` below; its name is the
  *                 game's). Since v0.53.0 the box is marked `data-sk-scrolling` for a moment after each
  *                 scroll (./scrollingMark), so the thin scrollbar of the result's boxes shows while they
- *                 move (K141).
- * Source:         seasonal-mini-games apps/web/src/components/scrollTabStop.ts (feat/kit-0.22),
+ *                 move (K141). Since v0.68.0 (K292) it also marks the box's own row `data-sk-own-held` while it is
+ *                 held at an edge (./ownHeld).
+ * Source:        seasonal-mini-games apps/web/src/components/scrollTabStop.ts (feat/kit-0.22),
  *                 as a hook; the style and the class are watched too.
  */
 import { useCallback, useEffect, useRef, type RefCallback, type RefObject } from 'react';
 
 import { runsOver } from '../px.js';
+import { watchOwnHeld } from './ownHeld.js';
 import { clearScrolling, markScrolling } from './scrollingMark.js';
 
 // What follows was ./ancestorStop until v0.67.1.
@@ -43,6 +46,9 @@ import { clearScrolling, markScrolling } from './scrollingMark.js';
 // and a name is the game's too (`aria-label` on it, and a role if it wants one; ADOPTION says so).
 // `releaseAncestors(box)` takes back every stop it set when the box goes.
 const MARK = 'data-sk-ancestor-stop';
+
+// On a watched box while it is a Tab stop; an ancestor's stop carries `MARK` instead.
+const STOP_MARK = 'data-sk-scroll-stop';
 
 // What a keyboard can reach (a stop made in an ancestor counts: it is one).
 const FOCUSABLE = [
@@ -111,6 +117,8 @@ function watch(el: HTMLElement, name: () => string | undefined): (() => void) | 
     const scrolling = scrolls(el);
     if (scrolling) el.tabIndex = 0;
     else el.removeAttribute('tabindex');
+    // The mark the kit's focus ring is drawn by (../../css/shell.css, K291): a box it made a Tab stop has the ring.
+    el.toggleAttribute(STOP_MARK, scrolling);
     // An ancestor that still scrolls must not be left with nothing to focus (since v0.52.1).
     for (const ancestor of settleAncestors(el)) {
       if (watchedAncestors.has(ancestor)) continue;
@@ -149,9 +157,12 @@ function watch(el: HTMLElement, name: () => string | undefined): (() => void) | 
     markScrolling(el);
   };
   el.addEventListener('scroll', scrolled, { passive: true });
+  // The own row held at an edge is marked while the box is watched (../../css/scroll-box.css, K292).
+  const stopHeld = watchOwnHeld(el);
   update();
   return () => {
     live = false;
+    stopHeld();
     el.removeEventListener('scroll', scrolled);
     clearScrolling(el);
     sizes.disconnect();

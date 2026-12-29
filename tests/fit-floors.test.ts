@@ -36,14 +36,27 @@ const OWNER = {
 const MIN_POINTER_TARGET = 24;
 const KINDS = ['text', 'display', 'row', 'target', 'badge'] as const;
 const dir = new URL('../css/', import.meta.url);
-const css = readFileSync(new URL('fit.css', dir), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const bare = (file: string): string =>
+  readFileSync(new URL(file, dir), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const css = bare('fit.css');
+// The floors are written in two files, each once: the text and badge floors in tokens.css (K41,
+// where a game with no fit.css has them too) and the others in fit.css.
+const floorSheets = css + bare('tokens.css');
 
-// The floor custom properties of the file, each as often as the file sets it: its px, and its
-// rem where it follows the root font.
+// The floor custom properties of the two files, each as often as they set it: its px, and its
+// rem where it follows the root font, in the order of KINDS.
 const floorsInCss = (): [string, number, number | undefined][] =>
-  [...css.matchAll(/--sk-floor-(\w+):\s*(?:max\(([\d.]+)px,\s*([\d.]+)rem\)|([\d.]+)px)\s*;/g)].map(
-    (m) => [m[1] ?? '', Number(m[2] ?? m[4]), m[3] === undefined ? undefined : Number(m[3])],
-  );
+  [
+    ...floorSheets.matchAll(
+      /--sk-floor-(\w+):\s*(?:max\(([\d.]+)px,\s*([\d.]+)rem\)|([\d.]+)px)\s*;/g,
+    ),
+  ]
+    .map((m): [string, number, number | undefined] => [
+      m[1] ?? '',
+      Number(m[2] ?? m[4]),
+      m[3] === undefined ? undefined : Number(m[3]),
+    ])
+    .sort((a, b) => KINDS.indexOf(a[0] as never) - KINDS.indexOf(b[0] as never));
 
 // What such a floor is, in px, at a root font.
 const floorAt = (kind: string, root: number): number => {
@@ -56,12 +69,13 @@ describe('the floor guard', () => {
     expect(FLOORS).toEqual(OWNER);
   });
 
-  it('writes that set into fit.css once, for the page and each named game', () => {
+  it('writes that set once: text and badge in tokens.css, the rest in fit.css', () => {
     expect(floorsInCss()).toEqual(
       KINDS.map((kind) => [kind, OWNER[kind], kind === 'target' ? undefined : OWNER[kind] / 16]),
     );
-    // No floor is written any other way.
-    expect([...css.matchAll(/--sk-floor-\w+:/g)]).toHaveLength(KINDS.length);
+    // No floor is written any other way, and fit.css writes none of the two tokens.css has.
+    expect([...floorSheets.matchAll(/--sk-floor-\w+:/g)]).toHaveLength(KINDS.length);
+    expect(css).not.toMatch(/--sk-floor-(text|badge):/);
     expect(css).toMatch(/:root,\s*\[data-sk-game\]\s*\{/);
   });
 

@@ -69,7 +69,13 @@ describe('readView at a larger root font', () => {
       'data-sk-under-640',
       'data-sk-low-strip',
       'data-sk-low-sheet',
+      'data-sk-large-text',
     ]);
+  });
+
+  it('marks large text from a root font over 16 px, not at 16 or under', () => {
+    const large = (root: number): boolean => on(1280, 720, root).includes('data-sk-large-text');
+    expect([large(15), large(16), large(16.5), large(32)]).toEqual([false, false, true, true]);
   });
 
   it('each point flips at its rem value, at any root font', () => {

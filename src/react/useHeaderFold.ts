@@ -26,7 +26,8 @@
  *                 unfolded header then grows with the fit (`--sk-bar-scale`, since v0.60.1, K168) as far as
  *                 it keeps one row: the header carries only that limit (`--sk-bar-cap`, since v0.64.4), so
  *                 it follows every scale the fit tries, and the fit measures the room it really leaves. It
- *                 measures again when the page's fit is settled (`sk-fit-page`, ../fitPage).
+ *                 measures again, whatever its size, every time the page's fit is settled
+ *                 (`sk-fit-page`, ../fitPage; since v0.69.0, K297).
  *                 A game may also pass `foldBelow` (since v0.13.0, Bingo's wish, K40): under that
  *                 window width the header is always folded, on top of the measure; from it up
  *                 the measure decides. Without it nothing changes.
@@ -143,8 +144,11 @@ function useRetry(seen: RefObject<Seen>): void {
     };
     // A resize, `sk-root-font` and the root font set in the browser (../viewMarks).
     const unwatch = watchView(resized);
-    // The page's fit grows the header's own items (since v0.60.1, ../fitPage).
-    document.addEventListener(PAGE_FIT_EVENT, resized);
+    // The page's fit grows the header's own items (since v0.60.1, ../fitPage). Its announcement is a
+    // reason of its own and not a size to compare: a folded header's box is the same whatever the
+    // unfolded one would have taken, so a fold made while the fit was still on its way (a slow
+    // WebKit run on CI, KF-24) has no changed size to be found out by (K297).
+    document.addEventListener(PAGE_FIT_EVENT, retry);
     const box = seen.current.header;
     // Browsers only; a test's DOM may have no ResizeObserver, and no font set.
     const observer =
@@ -158,7 +162,7 @@ function useRetry(seen: RefObject<Seen>): void {
     return () => {
       live = false;
       unwatch();
-      document.removeEventListener(PAGE_FIT_EVENT, resized);
+      document.removeEventListener(PAGE_FIT_EVENT, retry);
       observer?.disconnect();
       fonts?.removeEventListener('loadingdone', retry);
     };

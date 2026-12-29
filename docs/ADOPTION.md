@@ -1149,8 +1149,9 @@ The rule is HANDBOOK "The view's marks on the page's root" (K167). What a game c
   follows the root font, as the kit does.
 - **A game that counts the window itself for a kit switch point** (`window.innerWidth` against 900 or 760):
   use `useDockView`, or read the marks. `foldBelow` is read at a 16 px root font and needs no change.
-- **A game's own root font** set on the page (as the sweep sets it): dispatch `sk-root-font` after setting it,
-  as the sweep and sk-compare do; the kit's marks follow it.
+- **A game's own root font** set on the page (as the sweep sets it): dispatch `ROOT_FONT_EVENT` (exported from
+  `@seasonal/kit` and from `@seasonal/kit/testing`, K280; its value is `sk-root-font`, no game copies the string) after
+  setting it, as the sweep and sk-compare do; the kit's marks follow it.
 
 ## The fit's guarantee (every game, since v0.60.0)
 

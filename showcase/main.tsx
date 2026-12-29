@@ -11,7 +11,9 @@
  *                 (`figures`, the player figure, K153), ./DrawScreen (`draw`, K197) and the plain
  *                 ones of ./ScrollScreen (`scroll-box`), ./PlainScreen (`plain`), ./NamesScreen
  *                 (`names`), ./ContentBoxScreen (`content-box`), ./PaddedScreen (`scroll-box-padded`),
- *                 ./PageFit (`page-fit`) and ./BlocksScreen (`blocks`, the base blocks, K263).
+ *                 ./PageFit (`page-fit`), ./BlocksScreen (`blocks`, the base blocks, K263) and ./FootScreen
+ *                 (`foot`, the boxes of the v0.68.0 foot and own-row faults, K275) and ./TwoRootsScreen (`two-roots`, two
+ *                 fitted roots on one page, K293) and ./DockFootScreen (`dock-foot`, a list reaching below the docked column, K294) and ./TableOwnScreen (`table-own`, a held own table row).
  * Source:         new in the kit.
  */
 import '../css/tokens.css';
@@ -38,6 +40,8 @@ import { createRoot } from 'react-dom/client';
 import { applyTheme, resolveTheme, storeTheme } from '../src/theme.js';
 import { BlocksScreen } from './BlocksScreen.js';
 import { FigureScreen } from './FigureScreen.js';
+import { FootScreen } from './FootScreen.js';
+import { GrowthScreen } from './GrowthScreen.js';
 import { FullHeader, LowStrip, Places, RoleHeader } from './Fixtures.js';
 import { DrawScreen } from './DrawScreen.js';
 import { LARGE_SCREENS } from './LargeText.js';
@@ -49,6 +53,10 @@ import { Showcase } from './Showcase.js';
 import { ContentBoxScreen } from './ContentBoxScreen.js';
 import { PaddedScreen } from './PaddedScreen.js';
 import { PageFit } from './PageFit.js';
+import { DockFootScreen } from './DockFootScreen.js';
+import { TwoRootsScreen } from './TwoRootsScreen.js';
+import { TableOwnScreen } from './TableOwnScreen.js';
+import { OwnOpenedScreen } from './OwnOpenedScreen.js';
 
 const params = new URLSearchParams(window.location.search);
 const theme = params.get('theme');
@@ -65,6 +73,12 @@ const SCREENS: Readonly<Record<string, () => ReactElement>> = {
   'page-fit': PageFit,
   draw: DrawScreen,
   blocks: BlocksScreen,
+  foot: FootScreen,
+  growth: GrowthScreen,
+  'dock-foot': DockFootScreen,
+  'two-roots': TwoRootsScreen,
+  'table-own': TableOwnScreen,
+  'own-opened': OwnOpenedScreen,
   'full-header': FullHeader,
   strip: LowStrip,
   places: () => <Places dense={params.get('dense') === '1'} />,

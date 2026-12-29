@@ -146,6 +146,30 @@ describe('watchFit', () => {
   });
 });
 
+describe('watchFit, the mark of a fitting on its way', () => {
+  it('marks the root while a fitting is on its way, to the last one of a chain, and not after the stop (K281)', async () => {
+    const root = document.getElementById('root') as HTMLElement;
+    const stop = watchFit(root);
+    expect(root.hasAttribute('data-sk-fit-pending')).toBe(false);
+    document.dispatchEvent(new Event(REFIT_EVENT));
+    await observed();
+    expect(root.hasAttribute('data-sk-fit-pending')).toBe(true);
+    // That fitting asks for another one (a drawing's new least height): the mark stays until the last has run.
+    settled.mockImplementationOnce(() => {
+      root.dispatchEvent(new Event(DRAW_EVENT, { bubbles: true }));
+      return 1;
+    });
+    flush();
+    expect(root.hasAttribute('data-sk-fit-pending')).toBe(true);
+    flush();
+    expect(root.hasAttribute('data-sk-fit-pending')).toBe(false);
+    document.dispatchEvent(new Event(REFIT_EVENT));
+    await observed();
+    stop();
+    expect(root.hasAttribute('data-sk-fit-pending')).toBe(false);
+  });
+});
+
 describe('watchFit, the window', () => {
   it('fits again for a change of the view or of a mark, not for a resize that changes neither', () => {
     const root = document.getElementById('root') as HTMLElement;

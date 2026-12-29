@@ -2,7 +2,8 @@
  * @file   src/testing/index.ts
  * @brief  The `@seasonal/kit/testing` entry: what a game's own Vitest and Playwright suites use.
  *
- * Responsibility: name the test tools (`checkServerBuild` and `headCommit`, since v0.66.8: is the
+ * Responsibility: name the test tools (`ROOT_FONT_EVENT`, since v0.68.0, K280: the event that tells the page its
+ *                 root font was set, which the sweep and the capture send; `checkServerBuild` and `headCommit`, since v0.66.8: is the
  *                 server the game and commit under test; `playMatch`, sk-play, since v0.61.0, K172: a demo match
  *                 watched all the way through; `captureScreens`, since v0.51.0, K140: the screens as
  *                 images for the compare tool): the sizes, the theme switch, the screenshots of a look,
@@ -14,6 +15,7 @@
  *                 modules (Playwright is a type here, and an optional peer for that).
  * Source:         new in the kit (K66); see each module's header.
  */
+export { ROOT_FONT_EVENT } from '../refit.js';
 export { findWeakContainers, type ContainerRole, type HardeningOptions } from './containers.js';
 export { findLowContrast, type ContrastInput, type ContrastPair } from './contrast.js';
 export { inBatches, latencies, watchServer, type Latencies, type ServerLoad, type WatchOptions, } from './load.js';

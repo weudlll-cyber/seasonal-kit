@@ -22,7 +22,8 @@
 import { READING, scrollOf, trackScroll } from './fitScroll.js';
 import { PLACING_ROWS } from './placingRows.js';
 import { px } from './px.js';
-import { afterFit, DRAW_EVENT } from './refit.js';
+import { styleOver } from './styleOver.js';
+import { afterFit, DRAW_EVENT, FIT_PENDING } from './refit.js';
 
 // The least height in px a part was last given, as a mark: the fit reads it to see whether a list's least grew.
 const LEAST = 'data-sk-least';
@@ -59,15 +60,24 @@ function firstLines(box: Element, rows: number, selector: string): HTMLElement[]
 }
 
 // The room the viewer's own row takes where it is held at the box's edge: its height and the gap the rows keep. None
-// where the row stands among the lines read (its place is then in them) or is not shown.
-function ownRoom(box: Element, rects: readonly DOMRect[], lastRow: HTMLElement): number {
+// where the row stands among the lines read (its place is then in them) or is not shown. It stands among them where it
+// comes before the last row read in the document, or where it is on the very line of a row read (K278; a grid filled by
+// columns has the own row after the last row read in the document, on a line of the lines read, and the room was
+// counted twice). Where it stands on the page is no sign by itself: a sticky row held at the box's edge is drawn at the
+// edge, inside the box's height, whatever its place in the flow.
+function ownRoom(box: Element, found: readonly HTMLElement[], rects: readonly DOMRect[]): number {
   const own = box.querySelector<HTMLElement>(OWN);
-  if (own === null || own.getBoundingClientRect().height <= 0) return 0;
-  if ((lastRow.compareDocumentPosition(own) & Node.DOCUMENT_POSITION_PRECEDING) !== 0) return 0;
+  const last = found.at(-1);
+  if (own === null || last === undefined) return 0;
+  const at = own.getBoundingClientRect();
+  if (at.height <= 0) return 0;
+  const before = (last.compareDocumentPosition(own) & Node.DOCUMENT_POSITION_PRECEDING) !== 0;
+  const online = rects.some((rect) => Math.round(rect.top) === Math.round(at.top));
+  if (before || online) return 0;
   const [first, second] = rects;
   const gap =
     first !== undefined && second !== undefined ? Math.max(0, second.top - first.bottom) : 0;
-  return own.getBoundingClientRect().height + gap;
+  return at.height + gap;
 }
 
 /**
@@ -79,12 +89,11 @@ function ownRoom(box: Element, rects: readonly DOMRect[], lastRow: HTMLElement):
  */
 export function shownEnd(box: HTMLElement, rows: number, selector = PLACING_ROWS): number | null {
   const found = firstLines(box, rows, selector);
-  const lastRow = found.at(-1);
-  if (lastRow === undefined) return null;
+  if (found.length === 0) return null;
   // The reading stops at the first row past the lines wanted, so every row found is in them.
   const rects = found.map((row) => row.getBoundingClientRect());
   const end = Math.max(...rects.map((rect) => rect.bottom));
-  return end - box.getBoundingClientRect().top + box.scrollTop + ownRoom(box, rects, lastRow);
+  return end - box.getBoundingClientRect().top + box.scrollTop + ownRoom(box, found, rects);
 }
 
 // The least height, in px; null without a row laid out.
@@ -129,6 +138,7 @@ export function renewLeast(root: Element): void {
 function stepsOf(part: HTMLElement, rows: number, boxOf: () => HTMLElement, before: string): Steps {
   let at = 0;
   let reading: [Element, string] | null = null;
+  let flow: (() => void) | null = null;
   return {
     save: () => {
       at = scrollOf(boxOf());
@@ -138,9 +148,15 @@ function stepsOf(part: HTMLElement, rows: number, boxOf: () => HTMLElement, befo
     reset: () => {
       reading?.[0].removeAttribute(READING);
       part.style.minHeight = before;
+      // The viewer's own row is read where it lies in the flow: held at an edge (sticky) it is drawn inside the box, and
+      // where it is drawn says nothing of the line it belongs to (K278).
+      const own = boxOf().querySelector<HTMLElement>(OWN);
+      flow = own === null ? null : styleOver(own, [['position', 'static']]);
     },
     read: () => leastOf(part, boxOf(), rows),
     apply: (least) => {
+      flow?.();
+      flow = null;
       if (reading !== null) reading[0].setAttribute(READING, reading[1]);
       if (least === null) return false;
       const grew = least > px(part.getAttribute(LEAST) ?? '0') + NOISE_PX;
@@ -168,11 +184,15 @@ export function watchLeastRows(part: HTMLElement, rows: number): () => void {
   const take = (): boolean => renew([steps])[0] === true;
   const measure = (): void => {
     frame = 0;
-    // What the fit listens for (./fit): a least height is no size or content it would hear of.
+    // What the fit listens for (./fit): a least height is no size or content it would hear of. The fit marks itself
+    // pending by that call before this mark goes, so the signal has no gap (K281).
     if (take()) part.dispatchEvent(new Event(DRAW_EVENT, { bubbles: true }));
+    part.removeAttribute(FIT_PENDING);
   };
   const later = (): void => {
-    if (frame === 0) frame = requestAnimationFrame(measure);
+    if (frame !== 0) return;
+    frame = requestAnimationFrame(measure);
+    part.setAttribute(FIT_PENDING, '');
   };
   watched.set(part, steps);
   const untrack = trackScroll(boxOf());
@@ -193,6 +213,7 @@ export function watchLeastRows(part: HTMLElement, rows: number): () => void {
   const unfit = afterFit(part, later);
   return () => {
     cancelAnimationFrame(frame);
+    part.removeAttribute(FIT_PENDING);
     untrack();
     watched.delete(part);
     size.disconnect();

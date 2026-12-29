@@ -123,6 +123,19 @@ describe('measure, the room of a box', () => {
     expect(measure(root, box).room).toBe(400);
   });
 
+  it('counts a box over where the box that clips it leaves it no room, as one with no height of its own (K279)', () => {
+    const { root, box } = screen('<p id="a"></p>', [0, 0, 400, 900]);
+    lay(document.getElementById('a') as HTMLElement, [0, 520, 100, 380]);
+    const clip = document.createElement('div');
+    clip.style.overflowY = 'auto';
+    document.body.append(clip);
+    clip.append(box);
+    lay(clip, [0, 0, 400, 500]);
+    // The box is 900 px high and stands 520 px down in a box that shows 500: nothing of it shows, and content stands in it.
+    box.getBoundingClientRect = () => new DOMRect(0, 520, 400, 900);
+    expect(measure(root, box)).toMatchObject({ room: 0, collapsed: true });
+  });
+
   it('skips an ancestor that has no box of its own (display: contents): its height of 0 is no room', () => {
     const { root, box } = screen('<p id="a"></p>', [0, 0, 400, 300]);
     lay(document.getElementById('a') as HTMLElement, [0, 0, 100, 500]);

@@ -15,14 +15,19 @@
  *                 Where the content is still over at the floor, the screen scrolls as a whole
  *                 (`data-sk-fit="scroll"`) and its lists show every row. Marks the root `data-sk-fit` and `data-sk-fit-floor`, sets
  *                 `data-sk-fit-scale` (before the first reading: the fitted text sizes follow it) and publishes
- *                 its scale for the bars beside it (./fitPage).
+ *                 its scale for the bars beside it (./fitPage). The whole fitting runs with the root marked
+ *                 `data-sk-fitting`, inside which no transition runs (../css/fit.css, K286): each reading is the screen at
+ *                 that scale, not on its way to it. The lists' least heights (`min-height` of their parts, ./leastRows) are
+ *                 renewed at the scale it settled at where its last reading was at another (K293): the state it leaves is
+ *                 the state the lists' own watchers would write a frame later, so no later write is a new size.
  * Used by:        ./fit `watchFit`
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (O111), reduced to its search.
  */
 import { limitOf, measure } from './fitMeasure.js';
 import { announceFit, publishFit } from './fitPage.js';
 import { growGrid } from './fitGrow.js';
-import { clearFit, markFit, markFloor, reading } from './fitScroll.js';
+import { clearFit, fitting, markFit, markFloor, reading } from './fitScroll.js';
+import { renewLeast } from './leastRows.js';
 // Scales are kept to a hundredth: a few pixels at most.
 const GRID = 0.01;
 const rounded = (scale) => Math.round(scale / GRID) * GRID;
@@ -121,11 +126,25 @@ const settled = new WeakMap();
 // One fitting: the largest scale between the floor and the ceiling at which the content fits. A floor and a
 // ceiling of 1 mean a screen that never changes: nothing is measured for it.
 export function settle(root, box, floor, ceiling = 1) {
+    // The whole fitting runs with the transitions inside the root off: each reading is the screen at that scale, not on its
+    // way to it (a game's `transition: padding .3s` made every reading the size of the one before, K286).
+    fitting(root, true);
+    try {
+        return fit(root, box, floor, ceiling);
+    }
+    finally {
+        fitting(root, false);
+    }
+}
+function fit(root, box, floor, ceiling) {
     // A new fitting starts clean: no mark of the last one, no scrollbar in the box's size.
     clearFit(root, box);
     growGrid(root, box);
     const changes = floor < 1 || ceiling > 1;
+    // The scale the last reading was taken at: the lists' least heights stand at that one.
+    let probed = Number.NaN;
     const probe = (scale) => {
+        probed = scale;
         setScale(root, box, scale);
         // Shrinking counts the least rows of the lists, growing needs all of their rows.
         reading(root, scale > 1 ? 'whole' : 'least');
@@ -134,6 +153,13 @@ export function settle(root, box, floor, ceiling = 1) {
     const scale = changes ? search(probe, floor, ceiling, settled.get(root) ?? 1) : 1;
     settled.set(root, scale);
     setScale(root, box, scale);
+    // The search ends where it began to look, not always at the last scale it read (it reads the step above the fit last
+    // when that is over): a list's least height (`min-height` of a part, ./leastRows) stands at the scale of the last reading
+    // and the lists' watchers would write the settled scale's a frame later, a new size for a screen whose box is its own
+    // root or that stands in a grid with another fitted root, so each fitting would be answered by another without end
+    // (Seasonal Cases' start page, KF-19 and KF-22, K293). The least heights are renewed at the scale the screen settled at.
+    if (changes && probed !== scale)
+        renewLeast(root);
     const atFloor = changes && scale <= floor;
     markFloor(root, atFloor);
     // At the floor with the least rows still over the box, the screen scrolls as a whole (lists show every row).

@@ -44,19 +44,29 @@ describe.each(['docs/templates/static.yml', '.github/workflows/static.yml'])(
       expect(text).toContain('defaults:\n  run:\n    shell: bash\n');
     });
 
-    it('runs the six tools, each pinned to an exact version', () => {
+    it('runs its tools, each pinned to an exact version', () => {
       for (const pinned of [
         // The image is the job's `env`, in the form Renovate reads, and the command uses it.
         /TRIVY_IMAGE: ghcr\.io\/aquasecurity\/trivy:\d+\.\d+\.\d+@sha256:[0-9a-f]{64}\n/,
         /"\$TRIVY_IMAGE" fs /,
         /zizmor==\d+\.\d+\.\d+ zizmor/,
         /actionlint@v\d+\.\d+\.\d+/,
-        /jscpd@\d+\.\d+\.\d+/,
         /semgrep==\d+\.\d+\.\d+ semgrep scan --config p\/default/,
-        /--package=dependency-cruiser@\d+\.\d+\.\d+ --package=typescript@\d+\.\d+\.\d+ depcruise/,
       ]) {
         expect(text).toMatch(pinned);
       }
+    });
+
+    // jscpd and dependency-cruiser are two of the kit's gates since K272 (a devDependency, ci.yml job `gate`):
+    // the kit's copy does not run them a second time, the games' template still does.
+    it.each([
+      [/jscpd@\d+\.\d+\.\d+/, 'jscpd'],
+      [
+        /--package=dependency-cruiser@\d+\.\d+\.\d+ --package=typescript@\d+\.\d+\.\d+ depcruise/,
+        'dependency-cruiser',
+      ],
+    ])('%s: %s runs here only in the template', (pattern) => {
+      expect(pattern.test(text)).toBe(file.startsWith('docs/templates/'));
     });
 
     it('scans with the Trivy image of the scan workflow, by the same digest (03-15)', () => {

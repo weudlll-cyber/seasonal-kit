@@ -24,6 +24,7 @@ export declare const DRAW_EVENT = "sk-draw";
 export declare const REFIT_EVENT = "sk-refit";
 export declare const PAGE_FIT_EVENT = "sk-fit-page";
 export declare const ROOT_FONT_EVENT = "sk-root-font";
+export declare const FIT_PENDING = "data-sk-fit-pending";
 export declare function whenFonts(redo: () => void): () => void;
 export declare function afterFit(box: Element, redo: () => void): () => void;
 export declare function refitted(root: Element, box: Element): void;

@@ -1,16 +1,18 @@
 # @file   .github/workflows/static.yml
-# @brief  The kit's own copy of docs/templates/static.yml: six static-analysis tools, nightly and by
-#         hand, report only (K165, v0.58.0; Trivy fs since v0.67.2, K229).
+# @brief  The kit's own copy of docs/templates/static.yml less two tools: four static-analysis tools,
+#         nightly and by hand, report only (K165, v0.58.0; Trivy fs since v0.67.2, K229).
 #
-# Responsibility: zizmor and actionlint over the workflows, jscpd for copied code, Semgrep with its
-#                 default rules, Trivy over the repository's files, dependency-cruiser with .dependency-cruiser.cjs. Each tool is its
-#                 own job, pinned to an exact version and installed for that run (no devDependency,
-#                 no change to the lockfile). A finding never fails a run (each tool's exit code
-#                 for findings is turned off, its report goes to the run's summary); a job is red
-#                 only where its tool cannot run. No push and no pull request trigger, no required
-#                 check (docs/HANDBOOK.md "Check tiers", tier 3).
-# Depends on:     .dependency-cruiser.cjs, .nvmrc, pnpm-lock.yaml (for the install only)
-# Source:         seasonal-kit docs/templates/static.yml (v0.67.2)
+# Responsibility: zizmor and actionlint over the workflows, Semgrep with its default rules and Trivy
+#                 over the repository's files. Each tool is its own job, pinned to an exact version and
+#                 installed for that run (no devDependency, no change to the lockfile). A finding never
+#                 fails a run (each tool's exit code for findings is turned off, its report goes to the
+#                 run's summary); a job is red only where its tool cannot run. No push and no pull
+#                 request trigger, no required check (docs/HANDBOOK.md "Check tiers", tier 3).
+#                 jscpd and dependency-cruiser, which the template still runs here, are gates in the
+#                 kit since K272 (ci.yml job `gate`, quality-stock.yml): one place for each tool.
+# Depends on:     .nvmrc
+# Source:         seasonal-kit docs/templates/static.yml (v0.67.2) without its `duplicates` and
+#                 `dependencies` jobs (K272)
 name: static analysis
 
 on:
@@ -48,25 +50,6 @@ jobs:
           { echo '## actionlint'; echo '```'; head -c 60000 "$RUNNER_TEMP/actionlint.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           [ "$status" -le 1 ]
 
-  duplicates:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          package-manager-cache: false
-      # No threshold: jscpd then exits 0 whatever it finds. Tests are left out; the games' own
-      # tests repeat their setup on purpose.
-      - name: jscpd (report only)
-        run: |
-          pnpm dlx jscpd@5.4.3 --reporters console --min-lines 8 --ignore '**/*.test.*,**/dist/**' src | tee "$RUNNER_TEMP/jscpd.txt"
-          { echo '## jscpd'; echo '```'; head -c 60000 "$RUNNER_TEMP/jscpd.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-
   semgrep:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -97,22 +80,3 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/src:ro" "$TRIVY_IMAGE" fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --skip-dirs node_modules --no-progress /src | tee "$RUNNER_TEMP/trivy.txt"
           { echo '## Trivy fs'; echo '```'; head -c 60000 "$RUNNER_TEMP/trivy.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-
-  dependencies:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          package-manager-cache: false
-      # TypeScript beside it: dependency-cruiser reads the sources through it (and supports 5 and
-      # 6, and 7.1 or later, not 7.0). Rules `warn`, so the exit code stays 0.
-      - name: dependency-cruiser (report only)
-        run: |
-          pnpm dlx --package=dependency-cruiser@18.9.1 --package=typescript@5.9.3 depcruise --config .dependency-cruiser.cjs --output-type err-long src | tee "$RUNNER_TEMP/depcruise.txt"
-          { echo '## dependency-cruiser'; echo '```'; head -c 60000 "$RUNNER_TEMP/depcruise.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

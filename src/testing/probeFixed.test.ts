@@ -139,8 +139,11 @@ describe('collapsedFits', () => {
 function pageOf(moving: () => string[]): { page: Page; looks: () => number } {
   let looks = 0;
   const page = {
-    evaluate: (code: unknown) => {
+    evaluate: (code: unknown, arg?: unknown) => {
       if (typeof code !== 'function') return Promise.resolve(runProbe(44));
+      // The next rendering and the fit's mark (K281) are looks of the wait itself: nothing renders late, no fit is on its
+      // way. Only the list of what moves (given the excused selectors) is counted.
+      if (!Array.isArray(arg)) return Promise.resolve(false);
       looks += 1;
       return Promise.resolve(moving());
     },

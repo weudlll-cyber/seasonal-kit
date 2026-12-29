@@ -47,11 +47,10 @@
 
 :root,
 [data-sk-game] {
-  --sk-floor-text: max(14px, 0.875rem);
+  /* The text and badge floors are ./tokens.css's (written once, K41). */
   --sk-floor-display: max(24px, 1.5rem);
   --sk-floor-row: max(22px, 1.375rem);
   --sk-floor-target: 44px;
-  --sk-floor-badge: max(14px, 0.875rem);
   /* Every pointer target in every game: 24 px at least (WCAG 2.5.8, DECISIONS K33). The 44 px
      touch-target floor above stays; this is the least anywhere. */
   --sk-min-target: 24px;
@@ -99,24 +98,29 @@
   min-height: 0;
 }
 
-/* A screen that scrolls as a whole shows every row of its lists: no list scrolls inside a page scroll. The same
-   is how the fit reads a screen's lists (prototype "simple fit", src/fitScroll.ts `reading`): `whole`, every list as
-   high as its rows, so the scale is the one at which the screen's content fits; `least`, below, every list as low as
-   its least rows (its own or its part's `min-height`), so what is over then is what must scroll as a whole. Only
-   while a measure runs: the screen is never painted so. */
-[data-sk-fit='scroll'] .sk-scroll-box,
-[data-sk-reading='whole'] .sk-scroll-box {
-  overflow: visible !important;
-  flex: none !important;
-  height: auto !important;
-  max-height: none !important;
-  min-height: 0 !important;
-}
-
+/* A screen that scrolls as a whole shows every row of its lists (one rule, "a list shows every row", in
+   ./scroll-box.css, K277): no list scrolls inside a page scroll. The same is how the fit reads a screen's lists
+   (prototype "simple fit", src/fitScroll.ts `reading`): `whole`, every list as high as its rows, so the scale is the
+   one at which the screen's content fits; `least`, here, every list as low as its least rows (its own or its part's
+   `min-height`), so what is over then is what must scroll as a whole. Only while a measure runs: the screen is
+   never painted so. */
 [data-sk-reading='least'] .sk-scroll-box {
   flex: none !important;
   height: 0 !important;
   max-height: none !important;
+}
+
+/* While a fitting runs (src/fitScroll.ts `fitting`, K286) nothing inside the root is on its way to a size: the fit reads
+   the screen at one scale after another in one task, and a transition on a size that follows `--fit` (padding, gap, a
+   font size, a width) would show it at the size of the scale before, at every reading; the screen then settled on a
+   scale at which, once the transition had run, its content was over its box (Seasonal Cases' start card, 7 px). The
+   `!important` is needed because a game's own `transition` has any specificity and any order. The mark is off again
+   before the screen is painted, after the sizes have reached their values. */
+[data-sk-fitting],
+[data-sk-fitting] *,
+[data-sk-fitting] *::before,
+[data-sk-fitting] *::after {
+  transition: none !important;
 }
 
 /* The grid a fitted root is a row of, in the phone view (since v0.60.3, K168; src/fitGrow.ts marks it):

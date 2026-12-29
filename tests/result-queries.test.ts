@@ -22,10 +22,12 @@ const css = readFileSync(new URL('../css/frames.css', import.meta.url), 'utf8').
 
 describe('the result frame’s container queries', () => {
   it('let the first part grow under the widths GROWS names', () => {
-    const { narrow, mid, midOver, wide, wideOver } = GROWS;
+    const { narrow, large } = GROWS;
     expect(css).toContain(
-      `@container sk-result (max-width: ${String(narrow)}rem) or ((max-width: ${String(mid)}rem) and ` +
-        `(min-width: ${String(midOver)}px)) or\n  ((max-width: ${String(wide)}rem) and (min-width: ${String(wideOver)}px)) {\n  .sk-result-first {`,
+      `@container sk-result (max-width: ${String(narrow)}rem) {\n  .sk-result-first {`,
+    );
+    expect(css).toContain(
+      `@container sk-result (max-width: ${String(large)}rem) {\n  :where(html[data-sk-large-text]) .sk-result-first {`,
     );
   });
 

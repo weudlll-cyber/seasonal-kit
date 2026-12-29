@@ -6,7 +6,7 @@ single game: security, hygiene, docs and tests (docs/DECISIONS.md, 2026-11-20).
 ## The shared rules
 
 The rules that apply to every Seasonal project are in one place, [docs/HANDBOOK.md](docs/HANDBOOK.md)
-(owner decision of 2026-12-22, K208). Read these sections before a task: "Working principles", "How we
+(owner decision of 2026-12-22, K208). Read these sections before a task: "Working rules for every project", "Working principles", "How we
 work", "The working routine for faults", "How we check", "Check tiers", "A screen meant to fit". Then read the
 check sheet [docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md) before the first check. This file holds only what
 is the kit's own. Everything in this repository is English.

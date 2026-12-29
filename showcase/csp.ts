@@ -7,9 +7,10 @@
  *                 page or in one of its frames fails the test. A spec's own styles go in the way the
  *                 policy allows: its `<style>` blocks and `addStyleTag` as files of the page's origin,
  *                 its `style="…"` markup through the CSSOM. What the kit's own code writes is left as
- *                 it is, so a style attribute written by it fails. A picture asks Playwright for no
- *                 style sheet of its own (which WebKit refuses under the policy), so the console
- *                 is counted at every moment.
+ *                 it is, so a style attribute written by it fails. The policy's refusals are counted at every
+ *                 moment; while a picture is being taken only the refusal of a style sheet or a style is
+ *                 left out: Playwright's own sheet for it, which WebKit refuses under the policy, is the
+ *                 harness's, not the page's.
  * Depends on:     @playwright/test, ./policy
  * Source:         new in the kit.
  */
@@ -24,35 +25,64 @@ const KEPT = 'data-spec-style';
 const APPLY = `<script>for (const el of document.querySelectorAll('[${KEPT}]')) {
   el.style.cssText = el.getAttribute('${KEPT}'); el.removeAttribute('${KEPT}'); }</script>`;
 
+// The refusal of a style sheet or a style: what Playwright's own sheet for a picture causes in WebKit
+// ("Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the
+// style-src directive"), as Chromium words it for an inline style and Firefox for `style-src`.
+const STYLE_REFUSAL =
+  /(?:^Refused to (apply|load) (a |the )?(stylesheet|inline style))|(?:\(style-src)/i;
+
+// Whether a console message is a violation of the website's policy that fails the test. The policy's
+// refusals are counted at every moment but one: the refusal of a style sheet or a style while a picture is
+// being taken is the harness's own sheet, not the page's; every other message, a refusal of anything else
+// among them, is counted in a picture as it is outside one.
+export function counted(text: string, shootingNow: boolean): boolean {
+  if (!/Content[- ]Security[- ]Policy/i.test(text)) return false;
+  return !(shootingNow && STYLE_REFUSAL.test(text));
+}
+
 // The browser names a refusal in the console, of the page and of its frames; a listener in the page
 // would be gone after `setContent`, which rewrites the document.
 function watch(page: Page, seen: string[]): void {
   page.on('console', (message) => {
-    if (!/Content[- ]Security[- ]Policy/i.test(message.text())) return;
+    if (!counted(message.text(), (shooting.get(page) ?? 0) > 0)) return;
     const at = message.location();
     seen.push(`${message.text().slice(0, 90)} at ${at.url}:${String(at.lineNumber)}`);
   });
 }
 
-// Playwright's picture-taking writes a style sheet into the page (it hides the text caret, and
-// freezes animations when asked to), which WebKit refuses under the policy: a refusal of the
-// harness's, not of the page's (v0.66.5). That sheet is the cause, so no picture asks for it: the
-// caret stays as the page has it and animations are left to the page. Every picture of a page and of a
-// locator goes through here (the locators' class is patched once), so a spec writes `screenshot()` as
-// it always did and nothing the console says during a picture needs to be left uncounted.
-const NO_SHEET = { caret: 'initial', animations: 'allow' } as const;
-let locatorsPatched = false;
-function takePicturesWithoutSheet(page: Page): void {
+// Playwright writes a style sheet into the page for every picture in WebKit (it toggles one to sync
+// animations, whatever the picture asks for: `shouldToggleStyleSheetToSyncAnimations`), which WebKit
+// refuses under the policy: a refusal of the harness's, not of the page's (v0.66.5). No option of a
+// picture avoids it (v0.68.0: the audit's rebuild that asked for no sheet was wrong; the nightly
+// WebKit run found 47 specs refused), so while a picture is being taken the refusal of a style sheet or a
+// style is not counted (`counted`); everything else is, as at every other moment. The refusal reaches the
+// console a little after the picture returns: one round trip to the page orders it before the window
+// closes (no pause).
+const shooting = new WeakMap<Page, number>();
+async function taking<T>(page: Page, take: () => Promise<T>): Promise<T> {
+  shooting.set(page, (shooting.get(page) ?? 0) + 1);
+  try {
+    return await take();
+  } finally {
+    await page.evaluate(() => undefined).catch(() => undefined);
+    shooting.set(page, (shooting.get(page) ?? 1) - 1);
+  }
+}
+
+// Every picture of a page and of a locator (the locators' class is patched once) goes through `taking`,
+// so a spec writes `screenshot()` as it always did.
+let locatorsGuarded = false;
+function guardPictures(page: Page): void {
   const screenshot = page.screenshot.bind(page);
-  page.screenshot = (options) => screenshot({ ...options, ...NO_SHEET });
-  if (locatorsPatched) return;
-  locatorsPatched = true;
+  page.screenshot = (options) => taking(page, () => screenshot(options));
+  if (locatorsGuarded) return;
+  locatorsGuarded = true;
   const locator = Object.getPrototypeOf(page.locator('html')) as {
     screenshot: (this: Locator, options?: Parameters<Locator['screenshot']>[0]) => Promise<Buffer>;
   };
   const picture = locator.screenshot;
   locator.screenshot = function (this: Locator, options) {
-    return picture.call(this, { ...options, ...NO_SHEET });
+    return taking(this.page(), () => picture.call(this, options));
   };
 }
 
@@ -87,7 +117,7 @@ async function allow(page: Page): Promise<void> {
       await page.goto(serve('text/html; charset=utf-8', '<!doctype html>'));
     await setContent(`${doc}${APPLY}`, options);
   };
-  takePicturesWithoutSheet(page);
+  guardPictures(page);
   const addStyleTag = page.addStyleTag.bind(page);
   page.addStyleTag = (options) =>
     options?.content === undefined

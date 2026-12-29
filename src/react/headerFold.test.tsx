@@ -18,6 +18,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { stubMatchMedia } from '../../tests/dom.js';
+import { PAGE_FIT_EVENT } from '../refit.js';
 import { AppHeader, type AppHeaderProps } from './AppHeader.js';
 
 // Whether the stubbed layout puts the theme toggle on a second row.
@@ -227,6 +228,20 @@ describe('a folded header measured again (v0.27.0, K79)', () => {
     await act(() => {
       loaded();
       return Promise.resolve();
+    });
+    expect(folded()).toBe('false');
+  });
+});
+
+describe('a folded header and the page fit (K297, KF-24)', () => {
+  it('is measured again whenever the page announces its settled fit, its size the same', () => {
+    secondRow = true;
+    render(<AppHeader {...admin} />);
+    expect(folded()).toBe('true');
+    // The fold was made while the fit was on its way; the box a folded header has did not change.
+    secondRow = false;
+    act(() => {
+      document.dispatchEvent(new Event(PAGE_FIT_EVENT));
     });
     expect(folded()).toBe('false');
   });

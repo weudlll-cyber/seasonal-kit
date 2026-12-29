@@ -21,6 +21,10 @@ import { pixels, SCALES } from './ownHeldShared.js';
 // How far (levels per channel) a pixel of the gap or a corner may lie from the ground: the rows beside it are red and blue.
 const GROUND_LEVELS = 3;
 
+// How far two pixels of the box's padding, 17 css px apart, may lie from each other: the page's gradient shows through the
+// padding (WebKit: up to 4 levels). The list's ground, which a plate reaching that far would paint, lies 12 or more off it.
+const PADDING_LEVELS = 8;
+
 // Scroll positions, a quarter px apart in kind: the row's own place is 320 down, 40 high, in a scroller 150 high. Held at
 // the foot while its place lies past it (s up to 213), with the row above under its top corners (from 190) and the row
 // below inside the gap (from 210); held at the head from 317, the row above inside the gap until 320 and the row
@@ -146,7 +150,7 @@ async function expectReachKept(
     number[],
   ];
   const same = (a: number[], b: number[]): boolean =>
-    a.every((v, k) => Math.abs(v - (b[k] ?? 0)) <= GROUND_LEVELS);
+    a.every((v, k) => Math.abs(v - (b[k] ?? 0)) <= PADDING_LEVELS);
   expect(
     same(nearLeft, farLeft),
     `left of the row at scroll ${String(at.scroll)}: ${nearLeft.join(',')} against ${farLeft.join(',')}`,

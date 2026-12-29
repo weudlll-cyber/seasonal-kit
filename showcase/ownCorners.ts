@@ -16,6 +16,7 @@
 import type { Page } from '@playwright/test';
 
 import { expect } from './csp.js';
+import { type Area, readAreas } from './ownHeldShared.js';
 
 export interface Rows {
   readonly left: number;
@@ -42,15 +43,8 @@ function distance(rect: Rows, radius: number, x: number, y: number): number {
   return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - radius;
 }
 
-interface Area {
-  readonly x: number;
-  readonly y: number;
-  readonly w: number;
-  readonly h: number;
-}
-
 // The four corner areas of the row plus its gap, in device px: squares of the radius plus REACH at its corners.
-function areas(rows: Rows, edge: 'top' | 'bottom', scale: number, radius: number): Area[] {
+function cornerAreas(rows: Rows, edge: 'top' | 'bottom', scale: number, radius: number): Area[] {
   const side = radius + REACH;
   const [y0, y1] = edge === 'bottom' ? [rows.top, rows.edgeBottom] : [rows.edgeTop, rows.bottom];
   const x1 = rows.left + rows.width;
@@ -64,25 +58,6 @@ function areas(rows: Rows, edge: 'top' | 'bottom', scale: number, radius: number
     { x: l, y: b, w: size, h: size },
     { x: r, y: b, w: size, h: size },
   ];
-}
-
-// The picture's pixels (red, green, blue) of each area, row after row.
-async function read(page: Page, list: readonly Area[], keep?: string): Promise<number[][]> {
-  const shot = await page.screenshot(keep ? { path: keep } : {});
-  return page.evaluate(
-    async ({ b64, at }) => {
-      const img = new Image();
-      img.src = `data:image/png;base64,${b64}`;
-      await img.decode();
-      const c = document.createElement('canvas');
-      c.width = img.width;
-      c.height = img.height;
-      const ctx = c.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
-      ctx.drawImage(img, 0, 0);
-      return at.map((a) => [...ctx.getImageData(a.x, a.y, a.w, a.h).data]);
-    },
-    { b64: shot.toString('base64'), at: list },
-  );
 }
 
 // Every device pixel of the four corner areas that lies off the row by more than two device pixels is the list's ground.
@@ -100,11 +75,11 @@ export async function expectCornersClean(
   },
 ): Promise<void> {
   const { edge, scale, radius } = at;
-  const list = areas(rows, edge, scale, radius);
+  const list = cornerAreas(rows, edge, scale, radius);
   const mid = Math.round((rows.left + rows.width / 2) * scale);
   const gapY =
     edge === 'bottom' ? Math.round(rows.bottom * scale) + 2 : Math.round(rows.top * scale) - 3;
-  const data = await read(page, [...list, { x: mid, y: gapY, w: 1, h: 1 }], at.keep);
+  const data = await readAreas(page, [...list, { x: mid, y: gapY, w: 1, h: 1 }], at.keep);
   const ground = at.ground ?? (data[4] as number[]).slice(0, 3);
   // The rectangle's side at the row starts a device pixel and a half in: the row's own edge pixel is the row's, and the
   // own row's band over the rows above (held at the foot) ends on it at a fraction of a pixel (1.25: 27.5 device px).

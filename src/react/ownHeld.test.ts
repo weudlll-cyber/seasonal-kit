@@ -26,6 +26,7 @@ function setNumber(el: HTMLElement, name: string, value: number): void {
 function build(scrollTop: number, rowTop: number): { box: HTMLElement; row: HTMLElement } {
   const box = document.createElement('div');
   box.className = 'sk-scroll-box';
+  box.style.overflowY = 'auto';
   box.style.setProperty('--sk-own-gap', '3px');
   const row = document.createElement('p');
   row.setAttribute('data-sk-own', '');
@@ -94,6 +95,90 @@ describe('markOwnHeld', () => {
     row.style.setProperty('--sk-own-gap', 'wide');
     markOwnHeld(box);
     expect(held(row)).toBe(true);
+  });
+});
+
+// A box the phone's every-row rule opens (`overflow: visible`, 400 high, never scrolls) inside a scroller 200 high at y 0
+// (a game's own container, KF-26), scrolled to `scrollTop` of 400 high content; one own row at `rowTop`.
+function buildOpened(
+  scrollTop: number,
+  rowTop: number,
+): { outer: HTMLElement; box: HTMLElement; row: HTMLElement } {
+  const outer = document.createElement('div');
+  outer.style.overflowY = 'auto';
+  const { box, row } = build(0, rowTop);
+  box.style.overflowY = 'visible';
+  setNumber(box, 'scrollHeight', 400);
+  setNumber(box, 'clientHeight', 400);
+  setNumber(box, 'offsetHeight', 400);
+  box.getBoundingClientRect = () => rect(-scrollTop, 400);
+  outer.append(box);
+  document.body.append(outer);
+  outer.getBoundingClientRect = () => rect(0, 200);
+  setNumber(outer, 'clientHeight', 200);
+  setNumber(outer, 'clientTop', 0);
+  setNumber(outer, 'scrollHeight', 400);
+  setNumber(outer, 'scrollTop', scrollTop);
+  return { outer, box, row };
+}
+
+const numbers = (row: HTMLElement): string[] => [
+  row.style.getPropertyValue('--sk-own-held-top'),
+  row.style.getPropertyValue('--sk-own-held-foot'),
+];
+
+describe('markOwnHeld where the box does not scroll but a scroller around it does (KF-26)', () => {
+  it('marks a row held at the foot of that scroller, and gives the row the held numbers the box cannot', () => {
+    const { box, row } = buildOpened(0, 177);
+    markOwnHeld(box);
+    expect(row.getAttribute('data-sk-own-held')).toBe('foot');
+    expect(numbers(row)).toEqual(['0', '1']);
+  });
+
+  it('marks a row held at the head of that scroller', () => {
+    const { box, row } = buildOpened(50, 3);
+    markOwnHeld(box);
+    expect(row.getAttribute('data-sk-own-held')).toBe('top');
+    expect(numbers(row)).toEqual(['1', '0']);
+  });
+
+  it('takes the mark and the numbers off a row at its own place', () => {
+    const { box, row } = buildOpened(50, 3);
+    markOwnHeld(box);
+    row.getBoundingClientRect = () => rect(90, 20);
+    markOwnHeld(box);
+    expect(held(row)).toBe(false);
+    expect(numbers(row)).toEqual(['', '']);
+  });
+
+  it('reads the page where no ancestor scrolls', () => {
+    const { box, row } = build(0, 177);
+    box.style.overflowY = 'visible';
+    setNumber(document.documentElement, 'clientHeight', 200);
+    setNumber(document.documentElement, 'scrollHeight', 400);
+    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+    markOwnHeld(box);
+    expect(row.getAttribute('data-sk-own-held')).toBe('foot');
+    Object.defineProperty(window, 'scrollY', { value: 50, configurable: true });
+    row.getBoundingClientRect = () => rect(3, 20);
+    markOwnHeld(box);
+    expect(row.getAttribute('data-sk-own-held')).toBe('top');
+  });
+
+  it('hears that scroller scroll, and no other, and clears the numbers when the watch ends', () => {
+    const { outer, box, row } = buildOpened(0, 90);
+    const stop = watchOwnHeld(box);
+    expect(held(row)).toBe(false);
+    row.getBoundingClientRect = () => rect(177, 20);
+    const elsewhere = document.createElement('div');
+    document.body.append(elsewhere);
+    elsewhere.dispatchEvent(new Event('scroll'));
+    expect(held(row), 'a scroll elsewhere says nothing').toBe(false);
+    outer.dispatchEvent(new Event('scroll'));
+    expect(row.getAttribute('data-sk-own-held')).toBe('foot');
+    stop();
+    expect(held(row)).toBe(false);
+    expect(numbers(row)).toEqual(['', '']);
   });
 });
 

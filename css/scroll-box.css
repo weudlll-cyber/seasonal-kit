@@ -224,21 +224,24 @@ html[data-sk-view='phone']
    its shadow as `--sk-own-shadow` (Bingo's and Mini Games' inset bar), which stays whether the row is held or not, and a
    `box-shadow` of the game on the own row is replaced by the composition. An `outline` as the plate would leave the
    game's own shadow alone, but its edge is not drawn where the row's snapped edge is: 10 to 15 % of the next row
-   showed at scales 1.25 to 2.625. A table row has none. */
+   showed at scales 1.25 to 2.625. A table row has the same plate, below (K301). */
 .sk-scroll-box [data-sk-own]:not(tr) {
   container-type: scroll-state;
   --sk-own-plate: 0 0 0 0 transparent;
   box-shadow: var(--sk-own-plate), var(--sk-own-shadow, 0 0 0 0 transparent);
 }
 
-.sk-scroll-box [data-sk-own][data-sk-own-held]:not(tr) {
+.sk-scroll-box [data-sk-own][data-sk-own-held] {
   --sk-own-plate: 0 0 0
     calc((var(--sk-own-gap) + 1px) * min(1, calc(var(--sk-own-held-top) + var(--sk-own-held-foot))))
     var(--sk-list-ground);
 }
 
-/* A table row has no plate (the pseudo-element would be a cell of it), so nothing paints its gap to the box's edge and the
-   rows that scroll under it showed through there as a sliver of cut text. It is held flush with the edge: no gap.
+/* A table row is held flush with the box's edge: no gap of its own (`--sk-own-gap: 0px`). Its plate is the same one as any
+   own row's (above, `data-sk-own-held`), one px of the ground around the row's box: at a fraction of a device pixel the
+   box clips at a whole one, so its last device row is part gap, and the next row showed there as a strip under the row's
+   lower edge (K301, KF-25; the pseudo-element plate of before would have been a cell of the row, and the box-shadow
+   plate's rule left the table row out).
    A table whose head is held at the top edge too (the game's own `position: sticky`) sets `--sk-own-top` on its rows to
    the head's height, so the row held at the top stands below the head and does not cover it.
    A table row's fill is painted cell by cell (a `background` on a `tr` is drawn by each cell, to the cell's own edges), and
@@ -250,7 +253,9 @@ html[data-sk-view='phone']
    (as for any own row, above), not as a `background-image` of the row: that would lie under the fill. */
 .sk-scroll-box tr[data-sk-own] {
   --sk-own-gap: 0px;
+  --sk-own-plate: 0 0 0 0 transparent;
   box-shadow:
+    var(--sk-own-plate),
     var(--sk-own-shadow, 0 0 0 0 transparent),
     inset 0 0 0 100vmax var(--sk-color-card),
     inset 0 0 0 100vmax var(--sk-list-ground);

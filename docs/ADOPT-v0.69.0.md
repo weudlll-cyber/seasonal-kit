@@ -22,3 +22,11 @@ The package ships the runner of the five code-quality gates as the command `sk-g
 | Cases, Mini Games, the website          | Add the tools as devDependencies, pinned exactly; copy the templates and change what is their own; add `sk-gate.json`; add the five pull-request jobs and the nightly stock as the kit's `ci.yml` and `quality-stock.yml` have them; delete their own `knip.yml` and `static.yml` templates' runs in the same change.                                   |
 
 `sk-gate` starts every tool from the game's own `node_modules`, so the game pins them (the kit's `package.json` has the versions the rules were written for). Without an `sk-gate.json` the defaults are the five file names at the root, `src` for depcruise and `**/*.css` for stylelint. A game that calls the runner from another folder passes `--root <dir>`.
+
+## A list's foot shadow stays inside its box (K304, KF-28)
+
+The foot shadow of a list is cut to its own rectangle (`clip-path: inset(0)` on `.sk-scroll-box::after`). It no longer shows one or two device pixels below the box at a box edge on a fraction of a device pixel, under a held own row's plate. A game changes nothing.
+
+| Game  | What it does                                                                                                                                                                         |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Bingo | Re-takes the final result as player at 1280 x 630 at 1.5, own row held at the foot, and sees no dark line under the held row's plate (it was device row 671, the box's edge 670.22). |

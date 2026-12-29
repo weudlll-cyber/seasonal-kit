@@ -379,6 +379,15 @@ the website runs the same, `seasonal-entertainment` `e6792a1`).
 4. **Before any production release:** everything, including the last night's sweep of the release commit, the
    before/after images ([tools/sk-compare.md](tools/sk-compare.md)) and ZAP (`scan.yml`).
 
+**The CI jobs and their time limits** (owner decision of 2026-12-30, K306). A job's `timeout-minutes` is a guard
+against a hung job, about twice the job's measured time. **A job that comes near its limit is split, not re-run and not
+given a higher limit:** a re-run only hides a job that has grown past its guard, and a higher limit makes the guard
+useless. The browser suite is split with Playwright's `--shard=n/3` in a matrix (with `fullyParallel`, the tests are dealt
+out one by one, so the shards weigh the same); one more job named as the branch protection's required check
+(`showcase` in the kit) needs the shards and fails unless all passed (`always()`, so a failed or cancelled shard turns it
+red and a docs-only change still skips it), so the protection sees one name and a rename of a shard breaks nothing. A game
+copies the pattern with its own job name. A job above two thirds of its limit is named in the report with its numbers.
+
 **Sabotage proofs** (break the behaviour once, see the test go red, restore) only for tests of sign-in and
 sessions, 2FA and recovery, roles and rights, encryption, CSRF/Origin/proxy trust, and deletion and personal
 data. Coverage stays at 95 % of lines, branches and functions. Mutation testing is a manual GitHub workflow of the kit

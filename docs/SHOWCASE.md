@@ -92,4 +92,4 @@ was closed by K95 and its copies are gone (audit 05-1). [`showcase/components.sp
 column (44 px controls, axe) and saves one picture per theme to `showcase/screens/`; at 1280 x 720 and 390 x 844 the page must not
 scroll sideways.
 
-CI runs it on every pull request and on master (job `showcase`, `.github/workflows/ci.yml`).
+CI runs it on every pull request and on master (jobs `showcase-shard` ×3 and the required check `showcase`, `.github/workflows/ci.yml`).

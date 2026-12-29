@@ -240,7 +240,12 @@ jobs:
           GATE: ${{ matrix.gate }}
         run: node tools/gate.mjs "$GATE" --base .base-checkout
 
-  showcase:
+  # The showcase's Playwright run in three parallel shards (`--shard=n/3`, `fullyParallel`: the tests are dealt out one
+  # by one, so the shards weigh the same). One job of the whole suite had grown to 17 to 20 minutes against its limit of
+  # 20 (runs 52600128876, 52559805621 and 52628644314); a job near its limit is split, not re-run and not given a higher
+  # limit (docs/HANDBOOK.md "The CI jobs", K306). Each shard's limit is a guard against a hung job: twice its measured time.
+  showcase-shard:
+    name: showcase shard ${{ matrix.shard }}/3
     needs: changes
     # A docs-only change skips it (reported as skipped, which satisfies the required check);
     # !cancelled(): where the change detection itself fails, it still runs.
@@ -249,7 +254,11 @@ jobs:
     # (docs/SHOWCASE.md). The screenshots stay on the runner; nothing is uploaded or committed
     # (DECISIONS K16).
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -258,4 +267,21 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Playwright browser (Chromium)
         run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm showcase:test
+      - name: The showcase, shard ${{ matrix.shard }} of 3
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: pnpm showcase:test --shard="$SHARD/3"
+
+  # The required check named `showcase` (branch protection, DECISIONS K19): it sums the three shards up, so the
+  # protection still sees one name. A docs-only change skips the shards and so this job, which satisfies the check;
+  # always(): a shard that failed or was cancelled must turn this job red, not skip it.
+  showcase:
+    needs: [changes, showcase-shard]
+    if: ${{ always() && needs.changes.outputs.docs_only != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All three shards passed
+        env:
+          SHARDS: ${{ needs.showcase-shard.result }}
+        run: test "$SHARDS" = success

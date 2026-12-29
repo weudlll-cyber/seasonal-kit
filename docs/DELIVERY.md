@@ -1279,3 +1279,15 @@ In both: a strict `tsc` typecheck (`skipLibCheck: false`, `NodeNext`) of a file 
 server functions (`isLocalPath('//x')` is false, `storedAddress('203.0.113.9')` is `203.0.113.0/24`, an IPv4-mapped IPv6
 address gives the IPv4 key, a keyed recovery hash matches its code and no other). Both were deleted afterwards. On
 Windows. In place of a played match: the game windows' demo matches, which docs/RELEASING.md step 4 asks for.
+
+**Delivery proof of v0.68.0 again, on the last code commit** (2026-12-29, K171: before the merge, after rounds 3 to 6;
+the games proved round 6 on `d1d590c` with held-row checks: Bingo `87f1729`, Cases `5c2a636`, Mini Games `65f725f`):
+two scratch consumers outside every repository, one with pnpm 12.14.0 (the kit's `packageManager`) and one with npm 11.19.0,
+both with `ignore-scripts=true`, installed `github:weudlll-cyber/seasonal-kit#cb8a999` (the full hash; pnpm refuses a short
+one) with react 19.3.1, typescript 5.9.3 and `@types/node` 22 (pnpm: vite 8.4.4; npm: the latest vite, no `ERESOLVE`).
+`d1d590c` differs from `cb8a999` by one docs line. In both: a strict `tsc` typecheck (`skipLibCheck: false`, `NodeNext`) of
+a file that imports what the version added (`isLocalPath` from the root, `storedAddress`, `rateLimitKey`, `recoveryHash`,
+`recoveryMatches` from `/server`, `useAction`, `useLoad`, `sentenceOf`, `ActionButton`, `Banner`, `ConfirmButton`,
+`FieldMessage`, `HelpButton`, `LoadState` from `/react`) passed, and a script ran the server functions (`isLocalPath('//x')`
+is false, `storedAddress('203.0.113.9')` and its IPv4-mapped IPv6 form are both `203.0.113.0/24`, `rateLimitKey` gives a
+string). `pnpm audit --audit-level high`: no known vulnerabilities. Both consumers were deleted afterwards. On Windows.

@@ -20,6 +20,10 @@
  *                 animation. Where the scroller is not the box, the box's scroll-driven numbers (`--sk-own-held-top`
  *                 and `--sk-own-held-foot`) are 0 for ever, so the kit sets them on the row itself, 1 at the edge it is
  *                 held at, and the row's gap and plate follow the mark. A table row has its plate as any row.
+ *                 It also gives a held row its corner (`--sk-own-corner`, the largest of its four computed roundings in
+ *                 px, never more than half its shorter side): the plate's four corner shadows are the row's shape
+ *                 shrunk by it, which has no rounding left, and cover the square corners of the row plus its gap that
+ *                 the ring of a rounded row leaves bare (K303, KF-27). CSS cannot read a radius.
  *                 One watcher per box, whoever asks (./ScrollBox, ./useScrollTabStop): it is counted and goes with the
  *                 last of them.
  * Used by:       ./ScrollBox, ./useScrollTabStop

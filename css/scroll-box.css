@@ -231,10 +231,25 @@ html[data-sk-view='phone']
   box-shadow: var(--sk-own-plate), var(--sk-own-shadow, 0 0 0 0 transparent);
 }
 
+/* A rounded row's ring leaves the corners of its rectangle plus the gap bare (K303, KF-27): the ring is the row's own
+   shape grown by `--sk-own-reach`, so its outer corner has the row's radius plus the reach, and the square corner of
+   the row-plus-gap rectangle lies beyond it (about 4 x 2 css px at a radius of 10 px, more at 16). Two more shadows of
+   the same shape and reach cover it, one moved to the left and one to the right by the row's corner (`--sk-own-corner`,
+   which the kit reads from the row's computed rounding, src/react/ownHeld.ts: CSS cannot read a radius): the flat top
+   and foot of a moved copy then begin at the row's own edge, so each corner of the rectangle lies on a straight edge,
+   not on an arc. The three overlap along their whole length, so no edge of one lies where another only part covers a
+   device pixel. They lie outside the row, as the ring does, so its own look is untouched. Sideways the plate lies over
+   the box's padding by the row's corner, in the ground colour. Copies moved up and down were built first and refused:
+   they cover the corners as well, but lie over the row above or below by the corner and hide a strip of it past the
+   gap (showcase/ownOpened.spec.ts, expectReachKept). A square row (corner 0) gets two copies of its ring. */
 .sk-scroll-box [data-sk-own][data-sk-own-held] {
-  --sk-own-plate: 0 0 0
-    calc((var(--sk-own-gap) + 1px) * min(1, calc(var(--sk-own-held-top) + var(--sk-own-held-foot))))
-    var(--sk-list-ground);
+  --sk-own-reach: calc(
+    (var(--sk-own-gap) + 1px) * min(1, calc(var(--sk-own-held-top) + var(--sk-own-held-foot)))
+  );
+  --sk-own-plate:
+    0 0 0 var(--sk-own-reach) var(--sk-list-ground),
+    calc(-1 * var(--sk-own-corner, 0px)) 0 0 var(--sk-own-reach) var(--sk-list-ground),
+    var(--sk-own-corner, 0px) 0 0 var(--sk-own-reach) var(--sk-list-ground);
 }
 
 /* A table row is held flush with the box's edge: no gap of its own (`--sk-own-gap: 0px`). Its plate is the same one as any

@@ -7,7 +7,8 @@
  *                 stuck at the top (scrolled, its rectangle at the box's top plus the gap) and one stuck at the foot (content
  *                 below, its rectangle at the box's foot minus the gap), and leaves a row at its own place, a box that
  *                 does not scroll and a row of a nested box alone; `watchOwnHeld` marks on a scroll, takes the marks off
- *                 when the last watcher goes and counts two watchers of one box as one.
+ *                 when the last watcher goes and counts two watchers of one box as one. A held row gets its corner
+ *                 (`--sk-own-corner`, K303), read from its four computed roundings, and loses it when it is released.
  * Depends on:     vitest, jsdom
  * Source:         new in the kit.
  */
@@ -179,6 +180,59 @@ describe('markOwnHeld where the box does not scroll but a scroller around it doe
     stop();
     expect(held(row)).toBe(false);
     expect(numbers(row)).toEqual(['', '']);
+  });
+});
+
+const corner = (row: HTMLElement): string => row.style.getPropertyValue('--sk-own-corner');
+
+// A held row (stuck at the top of a box 200 high) of `width` x `height`, whose four corners are rounded as `radii` says.
+function heldRounded(
+  radii: Partial<Record<'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight', string>>,
+  size = { width: 100, height: 40 },
+): { box: HTMLElement; row: HTMLElement } {
+  const { box, row } = build(50, 3);
+  setNumber(row, 'offsetWidth', size.width);
+  setNumber(row, 'offsetHeight', size.height);
+  row.style.borderTopLeftRadius = radii.topLeft ?? '0px';
+  row.style.borderTopRightRadius = radii.topRight ?? '0px';
+  row.style.borderBottomLeftRadius = radii.bottomLeft ?? '0px';
+  row.style.borderBottomRightRadius = radii.bottomRight ?? '0px';
+  return { box, row };
+}
+
+describe('markOwnHeld gives the held row its corner for the plate (K303, KF-27)', () => {
+  it('sets the largest of the four roundings, in px, and takes it off a row that is not held', () => {
+    const { box, row } = heldRounded({ topLeft: '10px', bottomRight: '16px' });
+    markOwnHeld(box);
+    expect(corner(row)).toBe('16px');
+    row.getBoundingClientRect = () => rect(90, 20);
+    markOwnHeld(box);
+    expect(corner(row), 'a row at its own place has none').toBe('');
+  });
+
+  it('reads a percentage of the row’s own size, and the first part of an ellipse as its width', () => {
+    const { box, row } = heldRounded({ topLeft: '25%', topRight: '8px 30%' });
+    markOwnHeld(box);
+    expect(corner(row), '25 % of 100 px is the largest, and half the 40 px height is 20').toBe(
+      '20px',
+    );
+    const wide = heldRounded({ topRight: '8px 50%' }, { width: 100, height: 80 });
+    markOwnHeld(wide.box);
+    expect(corner(wide.row), 'the ellipse’s 50 % is of the height').toBe('40px');
+  });
+
+  it('is never more than half the row’s shorter side', () => {
+    const { box, row } = heldRounded({ topLeft: '30px' });
+    markOwnHeld(box);
+    expect(corner(row)).toBe('20px');
+  });
+
+  it('is 0 for a square row, and is taken off with the watch', () => {
+    const { box, row } = heldRounded({});
+    const stop = watchOwnHeld(box);
+    expect(corner(row)).toBe('0px');
+    stop();
+    expect(corner(row)).toBe('');
   });
 });
 

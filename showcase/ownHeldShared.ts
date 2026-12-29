@@ -82,11 +82,19 @@ export async function measure(page: Page, s: number): Promise<Held> {
   }, s);
 }
 
-// Every pixel `points` names in the picture, as [red, green, blue] (device pixels).
+// A rectangle of device pixels of the picture.
+export interface Area {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+
+// The picture's pixels of each area, as [red, green, blue, alpha] row after row (device pixels).
 // `keep`: a file to keep that very picture in, for a look at what the numbers were read from.
-export async function pixels(
+export async function readAreas(
   page: Page,
-  points: readonly (readonly [number, number])[],
+  list: readonly Area[],
   keep?: string,
 ): Promise<number[][]> {
   const shot = await page.screenshot(keep ? { path: keep } : {});
@@ -98,13 +106,27 @@ export async function pixels(
       const c = document.createElement('canvas');
       c.width = img.width;
       c.height = img.height;
-      // Many single-pixel reads: a canvas kept in memory, not on the GPU (Firefox needed minutes per picture otherwise).
+      // Many pixel reads: a canvas kept in memory, not on the GPU (Firefox needed minutes per picture otherwise).
       const ctx = c.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
       ctx.drawImage(img, 0, 0);
-      return at.map(([x, y]) => [...ctx.getImageData(x, y, 1, 1).data].slice(0, 3));
+      return at.map((a) => [...ctx.getImageData(a.x, a.y, a.w, a.h).data]);
     },
-    { b64: shot.toString('base64'), at: points },
+    { b64: shot.toString('base64'), at: list },
   );
+}
+
+// Every pixel `points` names in the picture, as [red, green, blue] (device pixels).
+export async function pixels(
+  page: Page,
+  points: readonly (readonly [number, number])[],
+  keep?: string,
+): Promise<number[][]> {
+  const got = await readAreas(
+    page,
+    points.map(([x, y]) => ({ x, y, w: 1, h: 1 })),
+    keep,
+  );
+  return got.map((px) => px.slice(0, 3));
 }
 
 export const SCALES = [1, 1.25, 1.5, 2, 2.5, 2.625];

@@ -20,6 +20,10 @@
  *                 animation. Where the scroller is not the box, the box's scroll-driven numbers (`--sk-own-held-top`
  *                 and `--sk-own-held-foot`) are 0 for ever, so the kit sets them on the row itself, 1 at the edge it is
  *                 held at, and the row's gap and plate follow the mark. A table row has its plate as any row.
+ *                 It also gives a held row its corner (`--sk-own-corner`, the largest of its four computed roundings in
+ *                 px, never more than half its shorter side): the plate's four corner shadows are the row's shape
+ *                 shrunk by it, which has no rounding left, and cover the square corners of the row plus its gap that
+ *                 the ring of a rounded row leaves bare (K303, KF-27). CSS cannot read a radius.
  *                 One watcher per box, whoever asks (./ScrollBox, ./useScrollTabStop): it is counted and goes with the
  *                 last of them.
  * Used by:       ./ScrollBox, ./useScrollTabStop
@@ -89,6 +93,36 @@ function forceNumbers(row, edge) {
     row.style.setProperty('--sk-own-held-top', edge === 'top' ? '1' : '0');
     row.style.setProperty('--sk-own-held-foot', edge === 'foot' ? '1' : '0');
 }
+// The row's corner rounding in css px, the largest of its four corners, as the plate's corner shadows read it
+// (`--sk-own-corner`, K303, KF-27): a corner's computed value is a length or a percentage of the row's own size, in one
+// or two (an ellipse) parts; it never exceeds half the row's shorter side, which the browser's own clamp makes of it.
+function cornerOf(row) {
+    const style = getComputedStyle(row);
+    const [width, height] = [row.offsetWidth, row.offsetHeight];
+    let largest = 0;
+    for (const corner of [
+        style.borderTopLeftRadius,
+        style.borderTopRightRadius,
+        style.borderBottomLeftRadius,
+        style.borderBottomRightRadius,
+    ])
+        corner.split(' ').forEach((part, i) => {
+            const of = i === 0 ? width : height;
+            const value = part.endsWith('%') ? (px(part) / 100) * of : px(part);
+            largest = Math.max(largest, value);
+        });
+    return Math.min(largest, Math.min(width, height) / 2);
+}
+// Gives the held row its corner, the number the plate's corner shadows read, or takes it off a row that is not held.
+function setCorner(row, held) {
+    if (!held) {
+        row.style.removeProperty('--sk-own-corner');
+        return;
+    }
+    const corner = `${String(cornerOf(row))}px`;
+    if (row.style.getPropertyValue('--sk-own-corner') !== corner)
+        row.style.setProperty('--sk-own-corner', corner);
+}
 // Marks or releases every own row of `box` (the rows of a box nested in it belong to that box). The mark's value says
 // which edge the row is held at, so the band over the rows above (held at the foot only) needs no scroll-state query
 // (Firefox has none).
@@ -102,6 +136,7 @@ export function markOwnHeld(box) {
         const edge = edgeOf(row.getBoundingClientRect(), { ...place, reach });
         if (scroller !== box)
             forceNumbers(row, edge);
+        setCorner(row, edge !== null);
         if (edge === null)
             row.removeAttribute(MARK);
         else if (row.getAttribute(MARK) !== edge)
@@ -139,6 +174,7 @@ function start(box) {
         for (const row of box.querySelectorAll(`[${MARK}]`)) {
             row.removeAttribute(MARK);
             forceNumbers(row, null);
+            setCorner(row, false);
         }
     };
 }

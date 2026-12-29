@@ -1,18 +1,25 @@
 /**
  * @file   src/react/ownHeld.ts
- * @brief  "Held": the mark the kit sets on the viewer's own row while it is held at the head or the foot of its box
- *         (v0.68.0, K292, KF-18).
+ * @brief  "Held": the mark the kit sets on the viewer's own row while it is held at the head or the foot of whatever
+ *         scrolls it (v0.68.0, K292, KF-18; the scroller read for the row since K302, KF-26).
  *
  * Responsibility: `watchOwnHeld(box)` sets `data-sk-own-held` (`top` or `foot`, the edge) on every own row
- *                 (`[data-sk-own]`) of the scroll box while that row is stuck at the box's top or bottom edge (the row's `position: sticky` holds it there
- *                 because its own place lies past the edge), and takes it off when the row is at its own place.
+ *                 (`[data-sk-own]`) of the scroll box while that row is stuck at an edge of its scroller (the row's
+ *                 `position: sticky` holds it there because its own place lies past the edge), and takes it off when the
+ *                 row is at its own place. The scroller is the one the row's sticky position is held against: the
+ *                 nearest ancestor from the box up that is not `overflow: visible` (the box itself, the docked main, a
+ *                 game's own scrolling container), else the page. A box the phone's every-row rule opens
+ *                 (`overflow: visible`) never scrolls, so what it holds is read from the scroller around it (KF-26).
  *                 ../../css/scroll-box.css draws the row's plate, the ground around it, as the row's own `box-shadow`
  *                 under that mark and only then: a row at its own place in the middle of a scrolling list covers
  *                 nothing. CSS cannot tell "stuck" for the row itself (a container query styles descendants only, and
  *                 a view timeline of a sticky element spans its containing block), so the kit reads it: the row's
- *                 rectangle against the box's inner edge plus the gap (`--sk-own-gap`), at every scroll, resize and
- *                 change of the box's rows. The gap itself is the full one, not the one the held number has reached,
- *                 so the mark does not lag a frame behind the box's scroll-driven animation. A table row is no plate.
+ *                 rectangle against the scroller's inner edge plus the gap (`--sk-own-gap`), at every scroll (of any
+ *                 scroller that holds the box), resize and change of the box's rows. The gap itself is the full one, not
+ *                 the one the held number has reached, so the mark does not lag a frame behind the box's scroll-driven
+ *                 animation. Where the scroller is not the box, the box's scroll-driven numbers (`--sk-own-held-top`
+ *                 and `--sk-own-held-foot`) are 0 for ever, so the kit sets them on the row itself, 1 at the edge it is
+ *                 held at, and the row's gap and plate follow the mark. A table row has its plate as any row.
  *                 One watcher per box, whoever asks (./ScrollBox, ./useScrollTabStop): it is counted and goes with the
  *                 last of them.
  * Used by:       ./ScrollBox, ./useScrollTabStop
@@ -26,7 +33,7 @@ const px = (text) => {
     const value = Number.parseFloat(text);
     return Number.isFinite(value) ? value : 0;
 };
-// The edge a row is held at, 'top' or 'foot', or null: its rectangle against the box's inner edge plus the reach.
+// The edge a row is held at, 'top' or 'foot', or null: its rectangle against the scroller's inner edge plus the reach.
 function edgeOf(rect, at) {
     if (rect.height <= 0)
         return null;
@@ -34,25 +41,67 @@ function edgeOf(rect, at) {
         return 'top';
     return at.above && rect.bottom >= at.bottom - at.reach ? 'foot' : null;
 }
+// The element a row's sticky position is held against: from the box up, the first that is not `overflow: visible`
+// (`clip` does not scroll either); null where none is, the page (the body's overflow is the page's: it reaches the
+// viewport, so the body and the root are the page, not scrollers of their own).
+function scrollerOf(box) {
+    for (let el = box; el; el = el.parentElement) {
+        if (el === document.body || el === document.documentElement)
+            return null;
+        const overflow = getComputedStyle(el).overflowY;
+        if (overflow !== 'visible' && overflow !== 'clip')
+            return el;
+    }
+    return null;
+}
+// Where the scroller's inner edges lie in viewport px, and whether content lies past each: the page when `el` is null.
+// `scale` is the viewport px of a css px of the box (a scaled screen), so a gap in css px reads against a rectangle.
+function placeOf(el, box) {
+    const frame = box.getBoundingClientRect();
+    const scale = box.offsetHeight === 0 ? 1 : frame.height / box.offsetHeight;
+    if (el === null) {
+        const page = document.documentElement;
+        return {
+            top: 0,
+            bottom: page.clientHeight,
+            below: window.scrollY > SLACK,
+            above: window.scrollY + page.clientHeight < page.scrollHeight - SLACK,
+            scale,
+        };
+    }
+    const at = el === box ? frame : el.getBoundingClientRect();
+    const top = at.top + el.clientTop * scale;
+    return {
+        top,
+        bottom: top + el.clientHeight * scale,
+        below: el.scrollTop > SLACK,
+        above: el.scrollTop + el.clientHeight < el.scrollHeight - SLACK,
+        scale,
+    };
+}
+// The held numbers of a row whose scroller is not its box: the box's own scroll-driven ones read 0 there.
+function forceNumbers(row, edge) {
+    if (edge === null) {
+        row.style.removeProperty('--sk-own-held-top');
+        row.style.removeProperty('--sk-own-held-foot');
+        return;
+    }
+    row.style.setProperty('--sk-own-held-top', edge === 'top' ? '1' : '0');
+    row.style.setProperty('--sk-own-held-foot', edge === 'foot' ? '1' : '0');
+}
 // Marks or releases every own row of `box` (the rows of a box nested in it belong to that box). The mark's value says
 // which edge the row is held at, so the band over the rows above (held at the foot only) needs no scroll-state query
 // (Firefox has none).
 export function markOwnHeld(box) {
-    const frame = box.getBoundingClientRect();
-    // The viewport pixels of a css px (a scaled screen), so a gap in css px reads against a rectangle.
-    const scale = box.offsetHeight === 0 ? 1 : frame.height / box.offsetHeight;
-    const top = frame.top + box.clientTop * scale;
-    const place = {
-        top,
-        bottom: top + box.clientHeight * scale,
-        below: box.scrollTop > SLACK,
-        above: box.scrollTop + box.clientHeight < box.scrollHeight - SLACK,
-    };
+    const scroller = scrollerOf(box);
+    const place = placeOf(scroller, box);
     for (const row of box.querySelectorAll('[data-sk-own]')) {
         if (row.closest('.sk-scroll-box') !== box)
             continue;
-        const reach = (px(getComputedStyle(row).getPropertyValue('--sk-own-gap')) + SLACK) * scale;
+        const reach = (px(getComputedStyle(row).getPropertyValue('--sk-own-gap')) + SLACK) * place.scale;
         const edge = edgeOf(row.getBoundingClientRect(), { ...place, reach });
+        if (scroller !== box)
+            forceNumbers(row, edge);
         if (edge === null)
             row.removeAttribute(MARK);
         else if (row.getAttribute(MARK) !== edge)
@@ -64,7 +113,14 @@ function start(box) {
     const look = () => {
         markOwnHeld(box);
     };
-    box.addEventListener('scroll', look, { passive: true });
+    // A scroll event does not bubble, but every scroller that holds the box (or the page) is heard in the capture phase.
+    const scrolled = (event) => {
+        const target = event.target;
+        if (target === document || (target instanceof Node && target.contains(box)))
+            look();
+    };
+    document.addEventListener('scroll', scrolled, { capture: true, passive: true });
+    window.addEventListener('resize', look, { passive: true });
     const sizes = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(look);
     sizes?.observe(box, { box: 'border-box' });
     const rows = new MutationObserver(look);
@@ -76,11 +132,14 @@ function start(box) {
     });
     look();
     return () => {
-        box.removeEventListener('scroll', look);
+        document.removeEventListener('scroll', scrolled, { capture: true });
+        window.removeEventListener('resize', look);
         sizes?.disconnect();
         rows.disconnect();
-        for (const row of box.querySelectorAll(`[${MARK}]`))
+        for (const row of box.querySelectorAll(`[${MARK}]`)) {
             row.removeAttribute(MARK);
+            forceNumbers(row, null);
+        }
     };
 }
 // Watches one box until the returned function is called; a box watched twice is watched once.

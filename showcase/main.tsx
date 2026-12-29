@@ -56,6 +56,7 @@ import { PageFit } from './PageFit.js';
 import { DockFootScreen } from './DockFootScreen.js';
 import { TwoRootsScreen } from './TwoRootsScreen.js';
 import { TableOwnScreen } from './TableOwnScreen.js';
+import { OwnOpenedScreen } from './OwnOpenedScreen.js';
 
 const params = new URLSearchParams(window.location.search);
 const theme = params.get('theme');
@@ -77,6 +78,7 @@ const SCREENS: Readonly<Record<string, () => ReactElement>> = {
   'dock-foot': DockFootScreen,
   'two-roots': TwoRootsScreen,
   'table-own': TableOwnScreen,
+  'own-opened': OwnOpenedScreen,
   'full-header': FullHeader,
   strip: LowStrip,
   places: () => <Places dense={params.get('dense') === '1'} />,

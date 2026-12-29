@@ -8,6 +8,7 @@ applies it.
 ## [Unreleased]
 
 - The viewer's own table row shows no hairline at its column edges (K296, kit fault KF-23, Mini Games' standings, 1279 x 663 at 1.5): the row's fill (the card's wash over the list ground) was a `background` of the `tr`, which the browser draws cell by cell, each cell anti-aliased to its own edge; at a column edge that lies at a fraction of a device pixel the two cells covered that pixel 24 % and 76 %, together 82 %, so 18 % of what lies under the row (the rows that scroll under it, the page) showed there as a one-pixel line. The fill is now the row's own `box-shadow` (two inset shadows: the wash over the ground, one box for the whole row), with the game's `--sk-own-shadow` on top. A game's look of the table row that is a `background` of the `tr` would lie under that fill: it is given as `--sk-own-shadow` (docs/ADOPT-v0.69.0.md). `showcase/tableOwn.spec.ts` (separate and collapsed borders, held at the head and at the foot, 1279 x 663 and 1280 x 630, six scales, Chromium, Firefox and WebKit; fails on 23b3ec6).
+- `docs/templates/claude/command-guard-NOTES.md` says where the three guard tests go: in the folder the project's test runner includes, one level under the project root next to `.claude/`, copied byte for byte (BACKLOG 295).
 
 ## [0.68.0] - 2026-12-27
 

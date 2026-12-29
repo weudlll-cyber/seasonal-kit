@@ -155,6 +155,13 @@ for (const model of MODELS)
                   td.style.color = 'rgb(0, 0, 255)';
                 }
               }
+              // The game's own line under a row is its look, not the gap (a collapsed border lies half outside the row,
+              // and the browsers differ in where they draw it): the held row and the row above have none here.
+              for (const i of [8, 9]) {
+                const tr = document.getElementById(`trow-${String(i)}`) as HTMLElement;
+                for (const td of Array.from(tr.children) as HTMLElement[])
+                  td.style.borderBottom = 'none';
+              }
               box.scrollIntoView({ block: 'center' });
             });
             // SK_TABLE_SHOTS=<folder>: keeps the picture the pixels are read from, for a look at it.

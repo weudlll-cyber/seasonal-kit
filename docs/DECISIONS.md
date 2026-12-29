@@ -161,9 +161,11 @@ rules that apply to every project are in [HANDBOOK.md](HANDBOOK.md).
 
 - **K295 — `--sk-list-shadow-height` set on a box is that box's alone** (owner order of 2026-12-28, round 3, kit fault KF-21, found by Cases): the property is registered with `inherits: false`, so the shadow's pseudo-element read the initial 22 px whatever the box set (under "More settings" in a lobby). The `::after` inherits it from its box (`--sk-list-shadow-height: inherit`), and the own row's band reads `--sk-own-band`, the box's value, so a list nested in the box keeps its own.
 
-## 2026-12-29 (branch next/v0.69.0)
+## 2026-12-29 (branches release/v0.68.0, round 4, and next/v0.69.0)
 
 - **K296 — A held own table row is filled as one box** (owner order of 2026-12-29, night chain piece 1, kit fault KF-23, found by Mini Games at 1279 x 663 at 1.5): the row's fill was a `background` of the `tr`, which the browser draws cell by cell, each cell anti-aliased to its own edge, so a column edge at a fraction of a device pixel was covered 82 % and 18 % of what lies under the row showed as a hairline. The fill is the row's own `box-shadow`, the card's wash over the list ground as two inset shadows, with the game's `--sk-own-shadow` on top, for separate and collapsed borders. A game's look of the row that is a `background` of the `tr` lies under the fill and is given as `--sk-own-shadow` (docs/ADOPT-v0.68.0.md).
+
+- **K301 — A held table row has the plate of every held own row** (owner order of 2026-12-29, round 4, kit fault KF-25, found by Mini Games at 1279 x 663 at 1.5): the plate is one px of the ground round the row's box, shown while the kit marks the row held; a table row had none, and the next row showed in the part of a device pixel the box's clipping leaves under the row. One rule for every own row, `tr` or not.
 
 ## 2026-12-27 (branch chore/cc-settings)
 

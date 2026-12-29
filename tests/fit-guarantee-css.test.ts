@@ -125,7 +125,7 @@ describe('the own row’s hold (K261, K276)', () => {
       '.sk-scroll-box [data-sk-own]:not(tr) { container-type: scroll-state; --sk-own-plate: 0 0 0 0 transparent; box-shadow: var(--sk-own-plate), var(--sk-own-shadow, 0 0 0 0 transparent); }',
     );
     expect(sheet).toContain(
-      '.sk-scroll-box [data-sk-own][data-sk-own-held]:not(tr) { --sk-own-plate: 0 0 0 calc((var(--sk-own-gap) + 1px) * min(1, calc(var(--sk-own-held-top) + var(--sk-own-held-foot)))) var(--sk-list-ground); }',
+      '.sk-scroll-box [data-sk-own][data-sk-own-held] { --sk-own-plate: 0 0 0 calc((var(--sk-own-gap) + 1px) * min(1, calc(var(--sk-own-held-top) + var(--sk-own-held-foot)))) var(--sk-list-ground); }',
     );
     // Held at the head, the band over the rows above is off by the kit's mark (Firefox has no scroll-state query).
     expect(sheet).toContain(
@@ -154,15 +154,18 @@ describe('the own row’s shadow band (K261)', () => {
     expect(sheet).not.toContain('data-sk-own-pin');
   });
 
-  it('holds a table row flush with the box’s edge: it has no plate to paint a gap, so a gap would show cut rows', () => {
-    expect(css('scroll-box.css')).toContain(
-      '.sk-scroll-box tr[data-sk-own] { --sk-own-gap: 0px; box-shadow:',
+  it('holds a table row flush with the box’s edge, and plates it as any held own row (K301, KF-25): the box clips at a whole device pixel, so a gap of a fraction of one lies under the row’s lower edge', () => {
+    const sheet = css('scroll-box.css');
+    expect(sheet).toContain(
+      '.sk-scroll-box tr[data-sk-own] { --sk-own-gap: 0px; --sk-own-plate: 0 0 0 0 transparent; box-shadow: var(--sk-own-plate),',
     );
+    // The plate's rule is the one of every own row: it does not leave a table row out.
+    expect(sheet).not.toContain('[data-sk-own-held]:not(tr)');
   });
 
   it('fills a table row as one box, the wash over the ground, under the game’s own shadow: a `background` of a row is drawn cell by cell and leaves a hairline at a column edge that lies at a fraction of a device pixel', () => {
     expect(css('scroll-box.css')).toContain(
-      'box-shadow: var(--sk-own-shadow, 0 0 0 0 transparent), inset 0 0 0 100vmax var(--sk-color-card), inset 0 0 0 100vmax var(--sk-list-ground); }',
+      'var(--sk-own-shadow, 0 0 0 0 transparent), inset 0 0 0 100vmax var(--sk-color-card), inset 0 0 0 100vmax var(--sk-list-ground); }',
     );
   });
 

@@ -83,11 +83,13 @@ export async function measure(page: Page, s: number): Promise<Held> {
 }
 
 // Every pixel `points` names in the picture, as [red, green, blue] (device pixels).
+// `keep`: a file to keep that very picture in, for a look at what the numbers were read from.
 export async function pixels(
   page: Page,
   points: readonly (readonly [number, number])[],
+  keep?: string,
 ): Promise<number[][]> {
-  const shot = await page.screenshot();
+  const shot = await page.screenshot(keep ? { path: keep } : {});
   return page.evaluate(
     async ({ b64, at }) => {
       const img = new Image();

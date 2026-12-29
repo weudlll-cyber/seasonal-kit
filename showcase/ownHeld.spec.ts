@@ -16,11 +16,11 @@
  * Source:         new in the kit (v0.68.0).
  */
 import { expect, test } from './csp.js';
-import { expectCornersClean } from './ownCorners.js';
+import { expectCornersClean, expectSidesKept } from './ownCorners.js';
 import { expectGapClean, heldAt, measure, prepare, SCALES } from './ownHeldShared.js';
 
-// The own row's roundings: square, Mini Games' 10 px and a 16 px one (the row is 40 px high, so 16 is a corner) (K303, KF-27).
-const RADII = [0, 10, 16];
+// The own row's roundings: square, Mini Games' 10 px and 14 px and a 16 px one (the row is 40 px high, so 16 is a corner) (K303, KF-27, K305, KF-29).
+const RADII = [0, 10, 14, 16];
 
 for (const radius of RADII)
   for (const scale of SCALES) {
@@ -46,6 +46,10 @@ for (const radius of RADII)
               0,
               theme,
             );
+            // Side padding of 24 px, as a game's list has: what the plate paints beside the row shows there (K305, KF-29).
+            await page.evaluate(() => {
+              (document.getElementById('own-end') as HTMLElement).style.padding = '0 24px';
+            });
             const found = await heldAt(page, edge);
             expect(
               found.length,
@@ -65,6 +69,11 @@ for (const radius of RADII)
               // row's middle (K303, KF-27; round 4 read four pixels one css px inside the row's box, which are the row
               // itself where it is square, and the gap's outer corners not at all).
               // SK_CORNER_SHOTS=<folder> keeps the picture the pixels are read from, for a look at it.
+              await expectSidesKept(
+                page,
+                { ...held, edgeTop: held.boxTop, edgeBottom: held.boxBottom },
+                { scale, scroll: s, reach: 4 },
+              );
               const shots = process.env['SK_CORNER_SHOTS'];
               await expectCornersClean(
                 page,

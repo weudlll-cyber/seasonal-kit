@@ -10,79 +10,74 @@
  *                 shows through, at device scales 1, 1.25, 1.5, 2, 2.5 and 2.625 in the light and the dark theme (the
  *                 device row beside the row may lean towards the row's own colour: its own edge is drawn to a fraction
  *                 of a pixel). At a fraction of a device pixel the row and a plate that only met it had left a line
- *                 there (Bingo's final result, 1279 x 663 at 1.5).
+ *                 there (Bingo's final result, 1279 x 663 at 1.5). Since K303 (KF-27) the row is square, 10 px and 16 px
+ *                 rounded, and the corners are the four corner areas of the row plus its gap, every device pixel of them
+ *                 off the row's own shape (./ownCorners.ts), not four pixels one css px inside the row's box.
  * Source:         new in the kit (v0.68.0).
  */
 import { expect, test } from './csp.js';
-import {
-  expectGapClean,
-  type Held,
-  heldAt,
-  measure,
-  pixels,
-  prepare,
-  SCALES,
-} from './ownHeldShared.js';
+import { expectCornersClean } from './ownCorners.js';
+import { expectGapClean, heldAt, measure, prepare, SCALES } from './ownHeldShared.js';
 
-// The row's four corners one css px inside its bounding box: where the row's rounded shape leaves them uncovered.
-function corners(h: Held, scale: number): [number, number][] {
-  const near = (v: number): number => Math.round(v * scale);
-  const left = near(h.left + 1);
-  const right = near(h.left + h.width - 1) - 1;
-  return [
-    [left, near(h.top + 1)],
-    [right, near(h.top + 1)],
-    [left, near(h.bottom - 1) - 1],
-    [right, near(h.bottom - 1) - 1],
-  ];
-}
+// The own row's roundings: square, Mini Games' 10 px and a 16 px one (the row is 40 px high, so 16 is a corner) (K303, KF-27).
+const RADII = [0, 10, 16];
 
-for (const scale of SCALES) {
-  for (const theme of ['light', 'dark']) {
-    test.describe(`the held own row at device scale ${String(scale)}, ${theme} (K290)`, () => {
-      test.use({ deviceScaleFactor: scale });
-      test.describe.configure({ timeout: 150000 });
+for (const radius of RADII)
+  for (const scale of SCALES) {
+    for (const theme of ['light', 'dark']) {
+      test.describe(`the held own row, radius ${String(radius)} px, at device scale ${String(scale)}, ${theme} (K290, K303)`, () => {
+        test.use({ deviceScaleFactor: scale });
+        test.describe.configure({ timeout: 150000 });
 
-      for (const edge of ['bottom', 'top'] as const) {
-        test(`leaves nothing of another row in the gap or the corners, held at the ${edge}`, async ({
-          page,
-          browserName,
-        }) => {
-          // The hold follows the box's scroll by a scroll-driven animation: WebKit on Linux runs none (ownRow.spec.ts).
-          test.skip(
-            browserName === 'webkit' && process.platform === 'linux',
-            'WebKit on Linux runs no scroll-driven animation',
-          );
-          await prepare(page, { borderRadius: '10px' }, 0, theme);
-          const found = await heldAt(page, edge);
-          expect(
-            found.length,
-            'the row is held with its neighbour inside the gap somewhere',
-          ).toBeGreaterThan(0);
-          // First, middle and last of the scroll positions found: the row sits at another fraction of a device pixel in each.
-          const picks = [
-            found[0],
-            found[Math.floor(found.length / 2)],
-            found[found.length - 1],
-          ] as number[];
-          for (const s of picks) {
-            const held = await measure(page, s);
-            const x = Math.round((held.left + held.width / 2) * scale);
-            await expectGapClean(page, held, { edge, scale, columns: [x] });
-            // The corners are the ground the gap is: one device row inside the gap, down the row's middle.
-            const y =
-              Math.round((edge === 'bottom' ? held.bottom : held.top) * scale) +
-              (edge === 'bottom' ? 1 : -2);
-            const [ground, ...rest] = await pixels(page, [[x, y], ...corners(held, scale)]);
-            rest.forEach((px, i) => {
-              expect(
-                px.every((v, k) => Math.abs(v - ((ground as number[])[k] ?? 0)) <= 1),
-                `corner ${String(i)} at scroll ${String(s)}: ${px.join(',')} against the ground ${(ground as number[]).join(',')}`,
-              ).toBe(true);
-            });
-          }
-        });
-      }
-    });
+        for (const edge of ['bottom', 'top'] as const) {
+          test(`leaves nothing of another row in the gap or the corners, held at the ${edge}`, async ({
+            page,
+            browserName,
+          }) => {
+            // The hold follows the box's scroll by a scroll-driven animation: WebKit on Linux runs none (ownRow.spec.ts).
+            test.skip(
+              browserName === 'webkit' && process.platform === 'linux',
+              'WebKit on Linux runs no scroll-driven animation',
+            );
+            await prepare(page, { borderRadius: `${String(radius)}px`, height: '40px' }, 0, theme);
+            const found = await heldAt(page, edge);
+            expect(
+              found.length,
+              'the row is held with its neighbour inside the gap somewhere',
+            ).toBeGreaterThan(0);
+            // First, middle and last of the scroll positions found: the row sits at another fraction of a device pixel in each.
+            const picks = [
+              found[0],
+              found[Math.floor(found.length / 2)],
+              found[found.length - 1],
+            ] as number[];
+            for (const s of picks) {
+              const held = await measure(page, s);
+              const x = Math.round((held.left + held.width / 2) * scale);
+              await expectGapClean(page, held, { edge, scale, columns: [x] });
+              // The four corner areas of the row plus its gap, off the row's own shape, are the ground the gap is, down the
+              // row's middle (K303, KF-27; round 4 read four pixels one css px inside the row's box, which are the row
+              // itself where it is square, and the gap's outer corners not at all).
+              // SK_CORNER_SHOTS=<folder> keeps the picture the pixels are read from, for a look at it.
+              const shots = process.env['SK_CORNER_SHOTS'];
+              await expectCornersClean(
+                page,
+                { ...held, edgeTop: held.boxTop, edgeBottom: held.boxBottom },
+                {
+                  edge,
+                  scale,
+                  radius,
+                  scroll: s,
+                  ...(shots
+                    ? {
+                        keep: `${shots}/box-r${String(radius)}-${theme}-${String(scale)}-${edge}-scroll-${String(s)}.png`,
+                      }
+                    : {}),
+                },
+              );
+            }
+          });
+        }
+      });
+    }
   }
-}

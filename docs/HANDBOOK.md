@@ -916,6 +916,7 @@ running Vite keeps serving the old pre-bundled kit.
   (`bar.css`); `back` puts the back link first (K39); the `prefs` icon; `presses` for a button
   that only sends a press (`applaud`); a panel button may name its panel with `controls`
   (`aria-controls`, K58).
+- **The docked page marks itself (K325):** `<DockedScreen markPage>` puts `sk-docked-page` on `#root` while it is mounted (`markPage="<selector>"`: on the nearest ancestor that matches, for a page whose root is another element), taken off after and only if the screen put it there; every game did this itself. Off by default: a screen that did not mark its page is not given a sized one by an upgrade; a page that is sometimes not the sized one (a host's frame) says `markPage={false}` there. The game deletes its own copy when it switches.
 - **Dock and chat:** `DockedScreen`, `ChatDock`, `WebsiteChatFrame` (`dock.css`); `withoutChat`
   for a screen with no dock (it still follows the keyboard); `useDockSight` for a game's own
   frame in the dock; `onUnread` for the bar's count. On a phone the open sheet is never taller than the

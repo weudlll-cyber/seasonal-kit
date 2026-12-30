@@ -29,6 +29,8 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  *                 wrapper (`sk-docked-content`), the layer over the box and nothing measured (K263).
  *                 The room it reckons (edges, box model, height seen) is ../dockRoom's, as the
  *                 sheet's least height (../sheetLeast) has it.
+ *                 With `markPage` (since v0.70.0, K325) it also marks its page: `sk-docked-page` on `#root` (`true`) or on
+ *                 the nearest ancestor a selector names, while mounted (./useDockedPage), which every game did itself before.
  * Source:         seasonal-mini-games apps/web/src/match/DockedMatch.tsx and docked.css at 866df03
  *                 (`useVisibleHeight` set the app's #root height; here a custom property the
  *                 game's root reads).
@@ -39,6 +41,7 @@ import { DOCK_NEED, DOCKED_MAIN, edges, outside, seenHeight, VISIBLE_HEIGHT } fr
 import { px } from '../px.js';
 import { DOCKED_LAYER } from './dockedLayer.js';
 import { useDockView } from './dockSight.js';
+import { useDockedPage } from './useDockedPage.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
 // On a phone, the visible viewport's height on <html>: when the on-screen keyboard takes part
 // of it, the game's root shrinks with it.
@@ -157,6 +160,7 @@ export function DockedScreen(p) {
     const main = useRef(null);
     useScrollTabStop(main);
     const screen = useRef(null);
+    useDockedPage(screen, p.markPage ?? false);
     useDockNeed(screen, p.withoutChat !== true);
     // Narrowed here: what is left is the dock's own props (and `withoutChat`, which it ignores).
     const dock = p.withoutChat === true ? null : _jsx(ChatDock, { ...p, phone: view === 'phone' });

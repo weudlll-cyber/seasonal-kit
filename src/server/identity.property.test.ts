@@ -15,7 +15,7 @@
  * Depends on:     vitest, fast-check
  * Source:         new in the kit (night audit 2026-11-25, piece 4a).
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { mostly, RUNS } from '../../tests/fc.js';
@@ -67,10 +67,10 @@ const header = fc.oneof(
 );
 
 describe('stepsFrom', () => {
-  it('never throws, and gives at most three well-formed steps, in either mode', () => {
+  it('never throws, and gives at most three well-formed steps, in either mode', async () => {
     let withSteps = 0;
     const mode = fc.constantFrom('each', 'all');
-    fc.assert(
+    await fc.assert(
       fc.property(fc.option(header, { nil: undefined }), mode, (h, m) => {
         const { steps } = stepsFrom(h, m);
         if (steps.length > 0) withSteps += 1;
@@ -90,8 +90,8 @@ describe('stepsFrom', () => {
     expect(withSteps).toBeGreaterThan(5);
   });
 
-  it('in mode all, one bad entry or more than three gives no steps and marks the header bad', () => {
-    fc.assert(
+  it('in mode all, one bad entry or more than three gives no steps and marks the header bad', async () => {
+    await fc.assert(
       fc.property(fc.array(step, { maxLength: 6 }), (list) => {
         const each = stepsFrom(encode(list), 'each');
         const all = stepsFrom(encode(list), 'all');
@@ -122,9 +122,9 @@ const headers = fc
   .map((h) => h as RequestHeaders);
 
 describe('identityFrom', () => {
-  it('never throws, and gives null or an identity inside the contract', () => {
+  it('never throws, and gives null or an identity inside the contract', async () => {
     let accepted = 0;
-    fc.assert(
+    await fc.assert(
       fc.property(headers, fc.constantFrom('each', 'all'), (h, mode) => {
         const who = identityFrom(h, mode);
         if (who === null) return;

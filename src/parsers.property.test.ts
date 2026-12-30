@@ -14,7 +14,7 @@
  * Depends on:     vitest, fast-check
  * Source:         new in the kit (night audit 2026-11-25, piece 4a).
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { callEmbedUrl, parseCall } from './callView.js';
@@ -41,42 +41,42 @@ function oracle(s: string): boolean {
 }
 
 describe('isStepIcon', () => {
-  it('is true for every address of the contract', () => {
-    fc.assert(
+  it('is true for every address of the contract', async () => {
+    await fc.assert(
       fc.property(HEX, (h) => isStepIcon(`/media/step-icons/${h}.webp`)),
       RUNS,
     );
   });
 
-  it('agrees with the oracle on any string, hostile ones included', () => {
+  it('agrees with the oracle on any string, hostile ones included', async () => {
     const text = fc.oneof(
       fc.string(),
       fc.string({ unit: 'binary' }),
       fc.string({ unit: 'grapheme' }),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(text, (s) => isStepIcon(s) === oracle(s)),
       RUNS,
     );
   });
 
-  it('refuses a valid address with anything added or changed', () => {
+  it('refuses a valid address with anything added or changed', async () => {
     const edited = fc
       .tuple(HEX, fc.constantFrom('?x=1', '#a', ' ', '\n', '/', '.webp', '%2f'), fc.boolean())
       .map(([h, extra, before]) =>
         before ? `${extra}/media/step-icons/${h}.webp` : `/media/step-icons/${h}.webp${extra}`,
       );
-    fc.assert(
+    await fc.assert(
       fc.property(edited, (s) => !isStepIcon(s)),
       RUNS,
     );
   });
 
-  it('is false for anything that is not a string, a lying toString included', () => {
+  it('is false for anything that is not a string, a lying toString included', async () => {
     const liar = { toString: () => '/media/step-icons/0123456789abcdef0123456789abcdef.webp' };
     expect(isStepIcon(liar)).toBe(false);
     const other = fc.anything().filter((v) => typeof v !== 'string');
-    fc.assert(
+    await fc.assert(
       fc.property(other, (v) => !isStepIcon(v)),
       RUNS,
     );
@@ -136,9 +136,9 @@ const fields = fc.dictionary(
 const data = fc.oneof({ weight: 4, arbitrary: rightMessage }, { weight: 1, arbitrary: fields });
 
 describe('the frame messages', () => {
-  it('parseChat never throws and keeps only the fields of its type', () => {
+  it('parseChat never throws and keeps only the fields of its type', async () => {
     let accepted = 0;
-    fc.assert(
+    await fc.assert(
       fc.property(data, (d) => {
         const message = parseChat(d);
         if (message === null) return true;
@@ -155,7 +155,7 @@ describe('the frame messages', () => {
     expect(accepted).toBeGreaterThan(50);
   });
 
-  it('parseCall never throws and keeps only the fields of its type', () => {
+  it('parseCall never throws and keeps only the fields of its type', async () => {
     const allowed: Record<string, readonly string[]> = {
       ready: ['call', 'signedIn', 'status', 'type'],
       live: ['listening', 'type'],
@@ -165,7 +165,7 @@ describe('the frame messages', () => {
       error: ['code', 'type'],
     };
     let accepted = 0;
-    fc.assert(
+    await fc.assert(
       fc.property(data, (d) => {
         const message = parseCall(d);
         if (message === null) return true;
@@ -179,12 +179,12 @@ describe('the frame messages', () => {
 });
 
 describe('the embed addresses', () => {
-  it('chatEmbedUrl and callEmbedUrl give a path on this site, or throw', () => {
+  it('chatEmbedUrl and callEmbedUrl give a path on this site, or throw', async () => {
     const path = fc.oneof(
       fc.string(),
       fc.constantFrom('//evil.example', '/\\evil', 'https://x', '/ok'),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(path, (p) => {
         for (const make of [
           () => chatEmbedUrl('room', 'auto', p),

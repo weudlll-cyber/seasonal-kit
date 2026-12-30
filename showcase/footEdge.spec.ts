@@ -67,6 +67,7 @@ for (const scale of [1, 1.25, 1.5, 2, 2.5, 2.625]) {
     test('is at the foot of a box scrolled to the middle of its rows', async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 630 });
       await page.goto('/?screen=dock-foot&held=1');
+      await page.locator('#held').waitFor(); // drawn after the load: WebKit read it before
       const at = await page.evaluate(async () => {
         // The own row is not held here: it would lie over the shadow, as it does.
         document.getElementById('held-5')?.removeAttribute('data-sk-own');

@@ -25,6 +25,9 @@ import { expect, test } from './csp.js';
 import { SCALES } from './ownHeldShared.js';
 import { settled } from './screens.js';
 
+// capture drives Chromium (pixel ratio by CDP), so the bench's proof runs there only, as the capture specs do.
+test.skip(({ browserName }) => browserName !== 'chromium', 'capture is a Chromium tool');
+
 const SIZES = SCALES.map((scale) => ({ width: 1280, height: 630, scale }));
 const RECORDINGS = [
   { name: 'held-list', live: '/?screen=dock-foot&held=1' },

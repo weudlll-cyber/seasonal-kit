@@ -17,7 +17,7 @@
  */
 import { createRequire } from 'node:module';
 
-export const HOST_ORIGIN = 'https://host.example';
+const HOST_ORIGIN = 'https://host.example';
 
 interface FrameWindow {
   readonly document: Document;

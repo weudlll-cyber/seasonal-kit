@@ -14,7 +14,7 @@
 import type { Page } from '@playwright/test';
 
 // A box from "left top width height"; a part left out is 0.
-export function rect(stated: string): DOMRect {
+function rect(stated: string): DOMRect {
   const [x = 0, y = 0, w = 0, h = 0] = stated.trim().split(' ').filter(Boolean).map(Number);
   return { left: x, top: y, right: x + w, bottom: y + h, width: w, height: h } as DOMRect;
 }

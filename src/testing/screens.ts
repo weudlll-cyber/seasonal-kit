@@ -42,7 +42,7 @@ export const DESKTOP: Size = { width: 1280, height: 800 };
 export const PHONE: Size = { width: 390, height: 844 };
 
 // The window size owner decisions name (K128): the default sweep's desktop, beside the phone.
-export const OWNER_WINDOW: Size = { width: 1280, height: 720 };
+const OWNER_WINDOW: Size = { width: 1280, height: 720 };
 
 // The sizes the default walk repeats in dark, for contrast: layout is the same in both themes (K128).
 export const DARK_WINDOWS: readonly Size[] = [OWNER_WINDOW, PHONE];

@@ -8,7 +8,6 @@ export interface Size {
 }
 export declare const DESKTOP: Size;
 export declare const PHONE: Size;
-export declare const OWNER_WINDOW: Size;
 export declare const DARK_WINDOWS: readonly Size[];
 export declare const sizeName: (size: Size) => string;
 export declare const SWEEP_SIZES: readonly Size[];

@@ -317,6 +317,23 @@ constructed stylesheet, never `setAttribute('style', …)`. Every showcase and b
   hour.
 - A game that needs something the kit lacks reports it before building it.
 
+### Moving to a new kit round or tag: the re-pin (owner decision of 2026-12-30, K314)
+
+For every project (the website asked; Seasonal Bingo Royale, Seasonal Cases and Seasonal Mini Games have the same in their own
+docs). A project that moves to a new kit round or tag needs three things, and no more:
+
+1. **The re-pin itself:** the new tag in `package.json` and the lockfile, the integrity read from the tarball of that
+   tag (`npm view` or the tarball's own hash), never typed or copied from memory, and the project's install without
+   scripts.
+2. **CI,** as on any change.
+3. **The checks of what the round touched:** the release's DELIVERY section says which screens and parts changed
+   and what a game must look at ("nothing visible" when so); the project checks those and only those.
+
+No Sweep, no played match and no Browsers run is started for a re-pin, unless the round touched what that check
+looks at: the Sweep what the kit's parts measure (fit, probes, floors, contrast, the axe rules), a played match
+what a match shows, Browsers what differs between Chromium, Firefox and WebKit. The nightly runs of each project
+see the rest. A project's own sheet may say more about its own screens, and never less than this.
+
 ### A played match (K171, amended K212)
 
 A played match is a demo match watched all the way through and looked at: lobby to final result, in every role,

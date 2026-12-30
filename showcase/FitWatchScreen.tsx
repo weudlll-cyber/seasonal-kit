@@ -24,7 +24,7 @@ function useClock(): string {
   const every = Number(params.get('tick') ?? 0);
   const [count, setCount] = useState(0);
   useEffect(() => {
-    if (!(every > 0)) return undefined;
+    if (Number.isNaN(every) || every <= 0) return undefined;
     const timer = window.setInterval(() => {
       setCount((n) => n + 1);
     }, every);

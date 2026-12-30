@@ -28,6 +28,13 @@ interface Box {
   readonly bottom: number;
 }
 
+// The screen at the size of the specs, once the box is drawn: WebKit runs the first read before the page has drawn it.
+async function open(page: Page): Promise<void> {
+  await page.setViewportSize({ width: 1280, height: 630 });
+  await page.goto('/?screen=dock-foot&held=1');
+  await page.locator('#held').waitFor();
+}
+
 // The same area of the page with the shadow on and with it off, as numbers per channel.
 async function onAndOff(page: Page, area: Area): Promise<[number[], number[]]> {
   const [on] = await readAreas(page, [area]);
@@ -65,9 +72,7 @@ for (const scale of [1, 1.25, 1.5, 2, 2.5, 2.625]) {
     test.describe.configure({ timeout: 90000 });
 
     test('is at the foot of a box scrolled to the middle of its rows', async ({ page }) => {
-      await page.setViewportSize({ width: 1280, height: 630 });
-      await page.goto('/?screen=dock-foot&held=1');
-      await page.locator('#held').waitFor(); // drawn after the load: WebKit read it before
+      await open(page);
       const at = await page.evaluate(async () => {
         // The own row is not held here: it would lie over the shadow, as it does.
         document.getElementById('held-5')?.removeAttribute('data-sk-own');
@@ -92,8 +97,7 @@ for (const scale of [1, 1.25, 1.5, 2, 2.5, 2.625]) {
       test(`stays inside the box, the edge at .${String(Math.round(fraction * 100))} of a device pixel, the screen ${String(shift)} px off the grid`, async ({
         page,
       }) => {
-        await page.setViewportSize({ width: 1280, height: 630 });
-        await page.goto('/?screen=dock-foot&held=1');
+        await open(page);
         const at = await place(page, { scale, fraction, off: shift });
         // Four device rows wholly below the box's edge (the box clips at a whole device pixel, and a row it keeps is its
         // own), from a little outside its left edge to a little past its right one: the corners are in it.

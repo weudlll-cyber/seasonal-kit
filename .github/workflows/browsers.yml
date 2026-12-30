@@ -46,10 +46,22 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           cache: 'false'
+      - id: browsers
+        uses: ./.github/actions/playwright-cache
+        with:
+          browser: ${{ matrix.browser }}
       - name: Playwright browser (${{ matrix.browser }})
+        # A hung install fails by itself, in 3 minutes, and names itself (K312).
+        timeout-minutes: 3
         env:
           BROWSER: ${{ matrix.browser }}
-        run: pnpm exec playwright install --with-deps "$BROWSER"
+          HIT: ${{ steps.browsers.outputs.hit }}
+        run: |
+          if [ "$HIT" = true ]; then
+            pnpm exec playwright install-deps "$BROWSER"
+          else
+            pnpm exec playwright install --with-deps "$BROWSER"
+          fi
       - name: The showcase in ${{ matrix.browser }}
         env:
           BROWSER: ${{ matrix.browser }}

@@ -266,8 +266,21 @@ jobs:
           # The job token stays off the disk: no step pushes (audit 2026-11-22).
           persist-credentials: false
       - uses: ./.github/actions/setup
+      - id: browsers
+        uses: ./.github/actions/playwright-cache
+        with:
+          browser: chromium
       - name: Playwright browser (Chromium)
-        run: pnpm exec playwright install --with-deps chromium
+        # A hung install fails by itself, in 3 minutes, and names itself (K312).
+        timeout-minutes: 3
+        env:
+          HIT: ${{ steps.browsers.outputs.hit }}
+        run: |
+          if [ "$HIT" = true ]; then
+            pnpm exec playwright install-deps chromium
+          else
+            pnpm exec playwright install --with-deps chromium
+          fi
       - name: The showcase, shard ${{ matrix.shard }} of 3
         env:
           SHARD: ${{ matrix.shard }}

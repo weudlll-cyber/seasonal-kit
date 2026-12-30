@@ -86,8 +86,26 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile --ignore-scripts
+      # The browsers of the installed Playwright version, kept between runs (the kit's K312): a cache of a branch
+      # is read by that branch and the default branch only.
+      - id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >>"$GITHUB_OUTPUT"
+      - id: browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-chromium-${{ steps.playwright.outputs.version }}
       - name: Playwright browser (Chromium)
-        run: pnpm exec playwright install --with-deps chromium
+        # A hung install fails by itself, in 3 minutes, and names itself.
+        timeout-minutes: 3
+        env:
+          HIT: ${{ steps.browsers.outputs.cache-hit }}
+        run: |
+          if [ "$HIT" = true ]; then
+            pnpm exec playwright install-deps chromium
+          else
+            pnpm exec playwright install --with-deps chromium
+          fi
       # The game's sweep command: one script that runs its sweep spec alone. Its Playwright config
       # starts the game's test stack and the stand-in website (`webServer`), in this job, as in
       # the game's other browser jobs. The blob reporter keeps what the summary merges.

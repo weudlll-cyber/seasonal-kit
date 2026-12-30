@@ -83,8 +83,21 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           cache: 'false'
+      - id: browsers
+        uses: ./.github/actions/playwright-cache
+        with:
+          browser: chromium
       - name: Playwright browser (Chromium)
-        run: pnpm exec playwright install --with-deps chromium
+        # A hung install fails by itself, in 3 minutes, and names itself (K312).
+        timeout-minutes: 3
+        env:
+          HIT: ${{ steps.browsers.outputs.hit }}
+        run: |
+          if [ "$HIT" = true ]; then
+            pnpm exec playwright install-deps chromium
+          else
+            pnpm exec playwright install --with-deps chromium
+          fi
       - name: The demo match
         run: |
           export SK_PLAY_OUT="$RUNNER_TEMP/sk-play"

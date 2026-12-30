@@ -447,7 +447,7 @@ a test of one file takes 7 s and one of another half a second; the weights in `s
 the files' tests took in CI, a file it does not name weighs 3 s, and `node scripts/showcase-shard.mjs weigh <report.json>`
 prints them from a `--reporter=json` report, to be pasted in when the specs have changed much); one more job named as the branch protection's required check
 (`showcase` in the kit) needs the shards and fails unless all passed (`always()`, so a failed or cancelled shard turns it
-red and a docs-only change still skips it), so the protection sees one name and a rename of a shard breaks nothing. A game
+red and a docs-only change still skips it), so the protection sees one name and a rename of a shard breaks nothing. A job that installs a Playwright browser restores it from a cache keyed on the Playwright version first (`.github/actions/playwright-cache`, K312) and gives the install step its own `timeout-minutes: 3`, so a slow or hung install fails by itself and names itself, and the job's own limit measures its tests. A game
 copies the pattern with its own job name. A job above two thirds of its limit is named in the report with its numbers.
 
 **The pre-commit hook** (owner order of 2026-12-30, K307). It checks only what is staged, and its checks run side by

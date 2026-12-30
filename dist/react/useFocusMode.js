@@ -4,29 +4,44 @@
  *         screen that calls it is shown.
  *
  * Responsibility: sets `data-sk-focus` on <html> while mounted and active, and removes it
- *                 again, so the game's stylesheet hides its own header with one rule
- *                 (`html[data-sk-focus] .shell-bar { display: none; }`) and gives the screen the
- *                 whole width. The kit does not know a game's header, so it never hides one
- *                 itself. A count keeps the mark while any screen in focus mode is shown.
+ *                 again, so the game's stylesheet gives the screen the whole width with one rule
+ *                 (`html[data-sk-focus] .shell-bar { display: none; }` for a header of its own).
+ *                 With `hideHeader` (since v0.70.0, K326) it also sets `data-sk-header-hidden`, and the
+ *                 kit's own header (`sk-header`, ../../css/header.css) is not drawn: a game that runs its
+ *                 own bar says so, and none else changes (off by default, so a game that uses the focus
+ *                 mode with the kit's header keeps its header). The kit does not know a game's own
+ *                 header, so it never hides one itself. A count per mark keeps it while any screen holding it
+ *                 is shown.
  * Source:         seasonal-mini-games apps/web/src/round/focus.css (`#root:has(.focus-mode)
  *                 .shell-bar`) at 866df03: the same effect, set by the screen instead of found
- *                 by `:has()`. Bingo keeps its header during a round (a43209a).
+ *                 by `:has()`; and its `#root:has(.focus-mode) .sk-header { display: none }` at its
+ *                 master of 2026-12-30 (KIT-LIST 2026-12-25 row "MG S10-12"). Bingo keeps its header
+ *                 during a round (a43209a).
  * Spec:           Mini Games DECISIONS O46
  */
 import { useEffect } from 'react';
-const ATTR = 'data-sk-focus';
-// The screens in focus mode now, so one unmounting leaves the mark for another.
-let screens = 0;
-export function useFocusMode(active = true) {
+const FOCUS = 'data-sk-focus';
+const HEADER_HIDDEN = 'data-sk-header-hidden';
+// The screens that hold each mark now, so one unmounting leaves the mark for another.
+const held = new Map();
+function hold(attr) {
+    held.set(attr, (held.get(attr) ?? 0) + 1);
+    document.documentElement.setAttribute(attr, '');
+    return () => {
+        const left = (held.get(attr) ?? 1) - 1;
+        held.set(attr, left);
+        if (left === 0)
+            document.documentElement.removeAttribute(attr);
+    };
+}
+export function useFocusMode(active = true, hideHeader = false) {
     useEffect(() => {
         if (!active)
             return undefined;
-        screens += 1;
-        document.documentElement.setAttribute(ATTR, '');
+        const releases = [hold(FOCUS), ...(hideHeader ? [hold(HEADER_HIDDEN)] : [])];
         return () => {
-            screens -= 1;
-            if (screens === 0)
-                document.documentElement.removeAttribute(ATTR);
+            for (const release of releases)
+                release();
         };
-    }, [active]);
+    }, [active, hideHeader]);
 }

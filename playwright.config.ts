@@ -15,6 +15,7 @@
  */
 import { defineConfig, devices } from '@playwright/test';
 
+import { RASTER_ARGS } from './src/testing/captureDeterminism.js';
 import { SHOWCASE_ORIGIN } from './showcase/policy.js';
 
 export default defineConfig({
@@ -28,6 +29,13 @@ export default defineConfig({
   use: { baseURL: SHOWCASE_ORIGIN },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    // The project that takes the showcase's pictures (`showcase/takes.spec.ts`, where `SK_TAKE_OUT` is set):
+    // Chromium with the raster flags every take has, so two takes are the same picture on any machine.
+    {
+      name: 'capture',
+      testMatch: 'takes.spec.ts',
+      use: { ...devices['Desktop Chrome'], launchOptions: { args: [...RASTER_ARGS] } },
+    },
     // Firefox and WebKit only where `SK_BROWSERS=all` (the nightly `browsers.yml`): a pull request runs
     // Chromium alone, as the games' pull requests do.
     ...(process.env['SK_BROWSERS'] === 'all'

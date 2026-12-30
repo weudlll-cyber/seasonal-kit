@@ -1,4 +1,4 @@
-import { pictureOf } from './compareCapture.js';
+import { pictureOf } from './capture.js';
 import { declaredText, inPage, TARGET_PX, } from './probe.js';
 import { motionEnded } from './sweepMotion.js';
 // In the page: the scrollbars there are now, the page's and every box's.

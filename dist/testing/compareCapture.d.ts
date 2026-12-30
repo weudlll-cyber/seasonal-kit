@@ -1,20 +1,25 @@
+/**
+ * @file   src/testing/compareCapture.ts
+ * @brief  The old entry of `sk-compare`'s capture, now a thin re-export of `capture` (K140; test tools, step 2).
+ *
+ * Responsibility: `captureScreens(page, screens, { out })` is `capture` with what it always did: light only,
+ *                 at `COMPARE_SIZES`. The names a game imports stay: `captureScreens`, `COMPARE_SIZES`,
+ *                 `COMPARE_INSTANT`, `instantAfter`, `CaptureEntry`, `CaptureOptions`. The pictures are a
+ *                 take (./captureTake): `take.json` and `<screen>__<size>__light.png`.
+ *                 REMOVED by the adoption of the kit version that brings `capture`: Seasonal Mini Games,
+ *                 Seasonal Bingo Royale, Seasonal Cases and Seasonal Party each call `captureScreens` in their
+ *                 compare capture test (docs/ADOPTION.md, v0.51.0) and call `capture` there instead, with both
+ *                 schemes where they want them; when the last game has switched, this file is deleted.
+ * Depends on:     ./capture, ./captureDeterminism, ./captureTake
+ * Source:         new in the kit (K140), reduced to a re-export in test tools, step 2.
+ */
 import type { Page } from '@playwright/test';
-import { type Size } from './screens.js';
+import { type CaptureOptions as TakeOptions } from './capture.js';
+import type { TakeEntry } from './captureTake.js';
 import type { SweepScreen } from './sweep.js';
+export { instantAfter } from './captureDeterminism.js';
 export declare const COMPARE_INSTANT = "2026-01-15T12:00:00.000Z";
-export declare const instantAfter: (advanceMs: number) => Date;
-export declare const COMPARE_SIZES: readonly Size[];
-export declare const pictureOf: (page: Page, options?: Parameters<Page["screenshot"]>[0]) => Promise<Buffer>;
-export interface CaptureEntry {
-    readonly screen: string;
-    readonly size: string;
-    readonly file: string;
-    readonly notComparable?: string;
-}
-export interface CaptureOptions {
-    readonly out: string;
-    readonly sizes?: readonly Size[];
-    readonly settleMs?: number;
-    readonly idleMs?: number;
-}
-export declare function captureScreens(page: Page, screens: readonly SweepScreen[], options: CaptureOptions): Promise<CaptureEntry[]>;
+export declare const COMPARE_SIZES: readonly import("./screens.js").Size[];
+export type CaptureEntry = TakeEntry;
+export type CaptureOptions = Pick<TakeOptions, 'out' | 'sizes' | 'settleMs' | 'idleMs'>;
+export declare const captureScreens: (page: Page, screens: readonly SweepScreen[], options: CaptureOptions) => Promise<TakeEntry[]>;

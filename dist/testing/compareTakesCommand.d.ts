@@ -1,0 +1,2 @@
+export declare const takesUsage = "usage: sk-compare takes <label>=<folder> <label>=<folder> [<label>=<folder> ...] --out <folder> [--night <folder>]\n  <label>=<folder>  a take (the folder `capture` wrote): the first is the base, the others are compared with it\n  --out             where the verdict (verdict.md, verdict.json) and the images of changed pictures go\n  --night           the folder of the night before's verdict: what is NEW, GONE and STAYED against it";
+export declare function runTakes(argv: readonly string[], say: (line: string) => void): number;

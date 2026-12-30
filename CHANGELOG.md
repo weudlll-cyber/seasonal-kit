@@ -7,6 +7,10 @@ applies it.
 
 ## [Unreleased]
 
+## [0.69.0] - 2026-12-30
+
+Test tools, the screen bench with its game recorder, the crash screen, the gate runner in the package, three fixes for the held own row (the probe's reach, the foot shadow, the plate) and the nightly played match that fails without a result. Nothing a game must change to build; what each game and the website does to take it is in [docs/ADOPT-v0.69.0.md](docs/ADOPT-v0.69.0.md). The panel, ranking, podium, head and bars blocks (block list step 3) are in the version after this one.
+
 - Dead code: `OWNER_WINDOW` (`screens.ts`), `HOST_ORIGIN` (`tests/framePage.ts`) and `rect` (`tests/jsdomBoxes.ts`) were exported and used only in their own file, which knip listed since before v0.68.0; they are no longer exported. `OWNER_WINDOW` was never in the package's entry (`@seasonal/kit/testing` does not export it), so no game sees a change. knip lists only `stryker` in `mutation.yml`, which that workflow installs for its own run.
 - The screen bench's game recorder (K319, BACKLOG 317, OPEN 306): `playMatch(…, { screens })` takes a reader for each of the game's screens and the real names; at the lobby and every change of phase it writes `recordings/<screen>@<window>-<hash>.json` into the run's folder, in the bench's version-1 format, de-duplicated by content, the names replaced by "Player N", a secret refused by path and never written (`createRecorder` in `src/testing/playRecorder.ts`; `Viewer.visit` in `playLoop`). Off where nothing is registered. `@seasonal/kit/testing` exports `RecordedScreen`, `ScreenReader`, `ScreenRecorder`, `parseRecording`, `RECORDING_VERSION`, `Recording`, `Json` and `ScreenMount`, the one function a game exports per screen for the bench (the recording in, the element out). The recording format moved from `showcase/bench` to `src/testing/recording.ts`. Proof: `showcase/benchRecorder.spec.ts` (2 tests: a match on the fixture game `?screen=fixture-game` records two screens, the bench draws them at the six scales, the bytes are the live screens'), `src/testing/playRecorder.test.ts` (10), `playLoop.test.ts` (1). HANDBOOK "The screen bench".
 - The probe measures a dense list's clearance against what a pointer can reach (K318, BACKLOG 316, from Bingo's report on v0.68.0: 44 `smallTargets` findings on the held own row): a neighbour loses the part that a held own row's plate covers (`reachBox`, `plateOf`, `uncovered` in `probeBase`), so the own link is no longer "touching" the row that scrolls under it. No allowance, no lower size: a neighbour still reachable beside the plate, and two links of the own row too close to each other, are still found. A showcase screen `?screen=reach` and `showcase/ownReach.spec.ts` (4 tests), `src/testing/probeReach.test.ts` (5 tests).
@@ -4786,7 +4790,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.68.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.69.0...HEAD
+[0.69.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.68.0...v0.69.0
 [0.68.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.67.6...v0.68.0
 [0.67.6]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.67.5...v0.67.6
 [0.67.5]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.67.4...v0.67.5

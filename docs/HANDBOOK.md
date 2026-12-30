@@ -544,7 +544,7 @@ data. Coverage stays at 95 % of lines, branches and functions. Mutation testing 
 ```yaml
 jobs:
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.68.0
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.69.0
     # with: not-docs: '^docs/rules/.*$'  # Markdown under docs/ that the app or a test reads
   verify: # and every other full job
     needs: changes

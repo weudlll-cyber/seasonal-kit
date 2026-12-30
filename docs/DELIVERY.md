@@ -1291,3 +1291,30 @@ a file that imports what the version added (`isLocalPath` from the root, `stored
 `FieldMessage`, `HelpButton`, `LoadState` from `/react`) passed, and a script ran the server functions (`isLocalPath('//x')`
 is false, `storedAddress('203.0.113.9')` and its IPv4-mapped IPv6 form are both `203.0.113.0/24`, `rateLimitKey` gives a
 string). `pnpm audit --audit-level high`: no known vulnerabilities. Both consumers were deleted afterwards. On Windows.
+
+## v0.69.0 for the games (2026-12-30, K270 to K319)
+
+A minor version (before 1.0.0, CHANGELOG names each break; none here). Test tools, the screen bench with its game recorder,
+the crash screen, the gate runner in the package, fixes of the held own row, the nightly played match that fails for a run
+without a result. The panel, ranking, podium, head and bars blocks (block list step 3) are in the version after this one.
+What each project does to take it, per project and with the files named, is in docs/ADOPT-v0.69.0.md (in the repository;
+the CHANGELOG `[0.69.0]` has every change).
+
+**Visible first** (each is a decision; anything else in a picture is a fault):
+
+- A list's foot shadow is cut to its own rectangle (K304, KF-28): no dark line under a held own row's plate at a box edge
+  on a fraction of a device pixel. Nothing else on a screen changes: the crash screen, the recorder and the bench are new
+  parts a game chooses to use.
+- The kit's parts that run on time (the start card's countdown line, the phase strip's fill) carry `data-sk-volatile`
+  (K313), so a picture paints over them.
+
+**What each game changes** (names; the full list with files is docs/ADOPT-v0.69.0.md):
+
+- **Cases:** deletes `e2e/playFolder.ts` for `playOutFolder` (K315).
+- **Every game:** its play workflow fails for a run without a result (K317): re-pin `play.yml`, and check that the play
+  command writes its report into `SK_PLAY_OUT`.
+- **Bingo:** its played match no longer reports the held own row's `smallTargets` (K318); it re-takes the final result for
+  KF-28.
+- **Mini Games:** replaces `RootErrorBoundary.tsx` and `crashScreen.css` with `CrashBoundary` (K299).
+- **Every project:** the five base blocks of v0.68.0 it has not adopted (K263), the gate runner `sk-gate` (K300), and,
+  where it wants the bench, the recorder (K319): a reader per screen and one `ScreenMount` per screen.

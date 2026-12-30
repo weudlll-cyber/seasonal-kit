@@ -188,15 +188,25 @@ describe('the kit’s own ci.yml', () => {
   });
 
   it('skips the full jobs on a docs-only change, and builds the image only when it changed', () => {
-    for (const job of ['verify', 'osv-scanner', 'ops', 'showcase']) {
+    for (const job of ['verify', 'osv-scanner', 'ops', 'showcase-shard']) {
       expect(ci, job).toMatch(
         new RegExp(
-          `\\n  ${job}:\\n    needs: changes\\n(?: {4}#.*\\n)*    if: \\$\\{\\{ !cancelled\\(\\) && needs\\.changes\\.outputs\\.docs_only != 'true' \\}\\}`,
+          `\\n  ${job}:\\n(?: {4}name: .*\\n)?    needs: changes\\n(?: {4}#.*\\n)*    if: \\$\\{\\{ !cancelled\\(\\) && needs\\.changes\\.outputs\\.docs_only != 'true' \\}\\}`,
         ),
       );
     }
     expect(ci).toMatch(/\n {2}gitleaks:\n {4}runs-on/);
     expect(ci).toContain("if: ${{ !cancelled() && needs.changes.outputs.image != 'false' }}");
+  });
+
+  it('keeps the required check `showcase` as the one job that sums the three shards up (K306)', () => {
+    const sum = /\n {2}showcase:\n([\s\S]*?)(?=\n {2}\w[\w-]*:\n|$)/.exec(ci)?.[1] ?? '';
+    expect(sum).toContain('needs: [changes, showcase-shard]');
+    // always(): a failed or cancelled shard turns the check red; a docs-only change still skips it.
+    expect(sum).toContain("if: ${{ always() && needs.changes.outputs.docs_only != 'true' }}");
+    expect(sum).toContain('run: test "$SHARDS" = success');
+    expect(ci).toContain('shard: [1, 2, 3]');
+    expect(ci).toContain('--shard="$SHARD/3"');
   });
 
   it('builds the image when the scan workflow or the test image changes too (01-16)', () => {

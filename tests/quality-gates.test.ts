@@ -19,7 +19,7 @@ import { CONFIGS, GATES, main, runGate } from '../tools/gate.mjs';
 import { readText as read, triggersOf } from './workflowText.js';
 
 const ci = read('.github/workflows/ci.yml');
-const gateJob = /\n {2}gate:\n([\s\S]*?)\n {2}showcase:/.exec(ci)?.[1] ?? '';
+const gateJob = /\n {2}gate:\n([\s\S]*?)\n {2}showcase-shard:/.exec(ci)?.[1] ?? '';
 
 describe('the pull request jobs', () => {
   it('are one job for each gate, side by side, and none cancels the others', () => {

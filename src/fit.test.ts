@@ -14,7 +14,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const settled = vi.fn((): number => 1);
-vi.mock('./fitSettle.js', () => ({ settle: settled }));
+// What a reading at the settled scale says (K320): the same as the fitting's, until a test says otherwise.
+const same = vi.fn((): boolean => true);
+vi.mock('./fitSettle.js', () => ({ settle: settled, unchanged: same }));
 
 const { boxOf, FLOORS, watchFit } = await import('./fit.js');
 const { DRAW_EVENT, REFIT_EVENT } = await import('./refit.js');
@@ -24,6 +26,7 @@ let frames: Array<() => void> = [];
 
 beforeEach(() => {
   settled.mockClear();
+  same.mockReset().mockReturnValue(true);
   sized = [];
   frames = [];
   vi.stubGlobal(
@@ -82,10 +85,22 @@ describe('FLOORS and boxOf', () => {
 // and all of them together still ask for one.
 const reasons: ReadonlyArray<readonly [string, (root: HTMLElement) => void]> = [
   ['an sk-refit event', () => document.dispatchEvent(new Event(REFIT_EVENT))],
+  ['an sk-draw event', (root) => root.dispatchEvent(new Event(DRAW_EVENT, { bubbles: true }))],
+];
+
+// What may have moved no size: it asks for a check, and a fitting only where the reading differs (K320).
+const maybes: ReadonlyArray<readonly [string, (root: HTMLElement) => void]> = [
   [
     'a change of the content',
     (root) => {
       root.append('x');
+    },
+  ],
+  [
+    'a text that changed in place',
+    (root) => {
+      root.append('x');
+      (root.lastChild as Text).data = 'y';
     },
   ],
   [
@@ -94,7 +109,7 @@ const reasons: ReadonlyArray<readonly [string, (root: HTMLElement) => void]> = [
       document.head.append(document.createElement('style'));
     },
   ],
-  ['an sk-draw event', (root) => root.dispatchEvent(new Event(DRAW_EVENT, { bubbles: true }))],
+  ['a <details> toggled', () => document.dispatchEvent(new Event('toggle'))],
 ];
 
 describe('watchFit', () => {
@@ -116,32 +131,95 @@ describe('watchFit', () => {
     expect(frames).toHaveLength(1);
     flush();
     expect(settled).toHaveBeenCalledTimes(1);
+    expect(same).not.toHaveBeenCalled();
     stop();
   });
 
-  it('fits again once in the next frame, whatever the reasons were', async () => {
+  it.each(maybes)(
+    'checks once in the next frame for %s, and fits where the reading differs',
+    async (_, ask) => {
+      const root = document.getElementById('root') as HTMLElement;
+      const stop = watchFit(root);
+      settled.mockClear();
+      ask(root);
+      await observed();
+      expect(frames).toHaveLength(1);
+      expect(root.hasAttribute('data-sk-fit-pending')).toBe(true);
+      flush();
+      // The same reading: no fitting, and the mark is gone.
+      expect(same).toHaveBeenCalledTimes(1);
+      expect(settled).not.toHaveBeenCalled();
+      expect(root.hasAttribute('data-sk-fit-pending')).toBe(false);
+      same.mockReturnValue(false);
+      ask(root);
+      await observed();
+      flush();
+      expect(settled).toHaveBeenCalledTimes(1);
+      stop();
+    },
+  );
+
+  it('fits again once in the next frame, whatever the reasons were; a fitting asked for wins over a check', async () => {
     const root = document.getElementById('root') as HTMLElement;
     const stop = watchFit(root);
     settled.mockClear();
-    for (const [, ask] of reasons) ask(root);
+    for (const [, ask] of [...maybes, ...reasons]) ask(root);
     await observed();
     expect(frames).toHaveLength(1);
     flush();
     expect(settled).toHaveBeenCalledTimes(1);
+    expect(same).not.toHaveBeenCalled();
     stop();
   });
+});
 
-  it('fits again after a new size of the box, not after the size it was left at', () => {
+describe('watchFit, the sizes it reads', () => {
+  it('fits again after a new size of the box, the root or a part, not after the sizes it was left at', () => {
     const root = document.getElementById('root') as HTMLElement;
+    root.innerHTML = '<p id="part"></p>';
+    const part = document.getElementById('part') as HTMLElement;
     const box = document.getElementById('box') as HTMLElement;
+    for (const changed of [box, root, part]) {
+      const stop = watchFit(root);
+      settled.mockClear();
+      for (const heard of sized) heard();
+      expect(frames).toHaveLength(0);
+      changed.getBoundingClientRect = () => new DOMRect(0, 0, 0, 300);
+      for (const heard of sized) heard();
+      flush();
+      expect(settled).toHaveBeenCalledTimes(1);
+      changed.getBoundingClientRect = () => new DOMRect();
+      stop();
+      sized = [];
+    }
+  });
+
+  it('watches the parts it has: a part that came is heard, one that went is let go', () => {
+    const [observed, left] = [new Set<Element>(), new Set<Element>()];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe(e: Element): void {
+          observed.add(e);
+        }
+        unobserve(e: Element): void {
+          left.add(e);
+        }
+        disconnect(): void {}
+      },
+    );
+    const root = document.getElementById('root') as HTMLElement;
+    root.innerHTML = '<p id="one"></p>';
     const stop = watchFit(root);
-    settled.mockClear();
-    for (const heard of sized) heard();
-    expect(frames).toHaveLength(0);
-    Object.defineProperty(box, 'clientHeight', { configurable: true, get: () => 300 });
-    for (const heard of sized) heard();
+    const one = document.getElementById('one') as Element;
+    for (const e of [document.getElementById('box'), root, one])
+      expect(observed.has(e as Element)).toBe(true);
+    const two = document.createElement('p');
+    root.replaceChildren(two);
+    document.dispatchEvent(new Event('toggle'));
     flush();
-    expect(settled).toHaveBeenCalledTimes(1);
+    expect(observed.has(two)).toBe(true);
+    expect(left.has(one)).toBe(true);
     stop();
   });
 });

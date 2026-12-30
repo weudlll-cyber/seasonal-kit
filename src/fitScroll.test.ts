@@ -11,7 +11,14 @@
  */
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { clearFit, markFit, scrollOf, trackScroll } from './fitScroll.js';
+import {
+  clearFit,
+  keepScrolled,
+  markFit,
+  scrollOf,
+  trackScroll,
+  withoutMarks,
+} from './fitScroll.js';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -79,5 +86,75 @@ describe('markFit', () => {
     expect(box.classList.contains('sk-scroll-box')).toBe(true);
     expect(box.hasAttribute('data-sk-fit')).toBe(false);
     expect(root.hasAttribute('data-sk-fit')).toBe(false);
+  });
+});
+
+describe('keepScrolled', () => {
+  it('puts back where the root, each box around it and the page were scrolled, and touches no other', () => {
+    document.body.innerHTML =
+      '<div id="outer"><div id="box"><div id="root"></div></div></div><div id="aside"></div>';
+    const [outer, box, root, aside] = ['outer', 'box', 'root', 'aside'].map(
+      (id) => document.getElementById(id) as HTMLElement,
+    ) as [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
+    outer.scrollTop = 40;
+    box.scrollLeft = 7;
+    document.documentElement.scrollTop = 12;
+    const put = keepScrolled(root);
+    // What a fitting does to the screen's height: every box clamps.
+    for (const e of [outer, box, document.documentElement]) {
+      e.scrollTop = 0;
+      e.scrollLeft = 0;
+    }
+    aside.scrollTop = 5;
+    put();
+    expect([outer.scrollTop, box.scrollLeft, document.documentElement.scrollTop]).toEqual([
+      40, 7, 12,
+    ]);
+    expect(aside.scrollTop).toBe(5);
+    document.documentElement.scrollTop = 0;
+  });
+
+  it('does nothing where nothing is scrolled', () => {
+    const { root, box } = screen();
+    keepScrolled(root)();
+    expect(box.scrollTop).toBe(0);
+  });
+});
+
+describe('withoutMarks', () => {
+  it('reads with the marks of the last fitting off and puts them back, also when the read throws', () => {
+    const { root, box } = screen();
+    markFit(root, box, true);
+    root.setAttribute('data-sk-fit-floor', '');
+    let during = '';
+    expect(
+      withoutMarks(root, box, () => {
+        during = [
+          root.dataset['skFit'],
+          box.dataset['skFit'],
+          root.hasAttribute('data-sk-fit-floor'),
+        ].join();
+        return 7;
+      }),
+    ).toBe(7);
+    expect(during).toBe(',,false');
+    expect([
+      root.dataset['skFit'],
+      box.dataset['skFit'],
+      root.hasAttribute('data-sk-fit-floor'),
+    ]).toEqual(['scroll', 'scroll', true]);
+    expect(() =>
+      withoutMarks(root, box, () => {
+        throw new Error('no');
+      }),
+    ).toThrow('no');
+    expect(root.dataset['skFit']).toBe('scroll');
+  });
+
+  it('puts back nothing where the screen had no mark', () => {
+    const { root, box } = screen();
+    withoutMarks(root, box, () => 1);
+    expect(root.hasAttribute('data-sk-fit')).toBe(false);
+    expect(root.hasAttribute('data-sk-fit-floor')).toBe(false);
   });
 });

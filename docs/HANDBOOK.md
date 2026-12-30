@@ -613,6 +613,7 @@ now above 1 too, up to **one ceiling for every game, 1.5** (`FLOORS.ceiling` in 
 `fit.css`, equal in `tests/fit-floors.test.ts`). Why 1.5: a 1920x950 window is 1.32 times a 1280x720 one by
 height, so 1.5 leaves room for wider windows. Since v0.67.0 the floors are not exported and a fit takes no game.
 
+- **A fit moves no scroll and fits for a size (since v0.69.0, K320).** Every fitting keeps the scroll of the root, the boxes around it and the page. A change of size of the box, the root or a fixed part asks for a fitting; a changed text, node, style sheet or an opened `<details>` asks for a check, one reading at the settled scale, and a fitting only if it differs. No timer.
 - **Growing is the default.** A screen that wants the old behaviour (1 at most) passes `grow: false` in the
   fit options (`useFitScale(signature, self, { grow: false })`).
 - **Text grows with the scale, each size capped at the next larger token:** small at body, body at lead, lead

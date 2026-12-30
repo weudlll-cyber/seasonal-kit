@@ -22,7 +22,6 @@
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (the height, moved here from ./fit in
  *                 v0.58.0), reduced.
  */
-import { scrollOf } from './fitScroll.js';
 import { renewLeast } from './leastRows.js';
 import { px } from './px.js';
 import { styleOver } from './styleOver.js';
@@ -48,7 +47,7 @@ function visuallyHidden(e) {
     return overflowY !== 'visible' || clipPath.startsWith('inset(');
 }
 // The screen's fixed parts: the marked ones, else every child that is not for screen readers only.
-function partsOf(root) {
+export function partsOf(root) {
     const marked = root.querySelectorAll('[data-sk-fit-fixed]');
     const all = marked.length > 0 ? [...marked] : [...root.children].filter((c) => !visuallyHidden(c));
     return all.filter((part) => part instanceof HTMLElement);
@@ -84,17 +83,20 @@ function grows(part) {
         column.flexDirection.startsWith('column') &&
         px(getComputedStyle(part).flexGrow) > 0);
 }
-// Turns that growth off for a reading, and returns what puts it back (a scrolled box keeps its place).
-export function ungrow(parts, box) {
-    const scrollTop = scrollOf(box);
+// Turns that growth off for a reading, and returns what puts it back. Where anything is scrolled is not this reading's
+// to keep: the whole fitting does (./fitScroll `keepScrolled`, K320).
+export function ungrow(parts) {
     const restores = parts.filter(grows).map((part) => styleOver(part, GROWTH));
     return () => {
         for (const restore of restores)
             restore();
-        // A box at its start stays there; only a scrolled one is looked at, after the writes.
-        if (scrollTop > 0 && box.scrollTop !== scrollTop)
-            box.scrollTop = scrollTop;
     };
+}
+// Whether two readings are the same: what a fitting needs to know of a screen at a scale, within the one tolerance.
+export function sameReading(a, b) {
+    return (a.collapsed === b.collapsed &&
+        Math.abs(a.used - b.used) <= TOLERANCE_PX &&
+        Math.abs(a.room - b.room) <= TOLERANCE_PX);
 }
 // The padding and border of the root on one side, where the root is not the box itself.
 function after(style, side) {
@@ -157,7 +159,7 @@ export function measure(root, box) {
     const parts = partsOf(root);
     // A least height in px is read at the scale it is judged at, not at the last one.
     renewLeast(root);
-    const restore = ungrow(parts, box);
+    const restore = ungrow(parts);
     try {
         const b = box.getBoundingClientRect();
         const [top, left] = [

@@ -6,16 +6,17 @@ Status: written 2026-12-30 on `release/v0.69.0` for the version the owner releas
 
 **At a glance** (what each project does; the sections below say how):
 
-| Change                                          | Bingo                              | Cases                              | Mini Games                                                 | Website         | Party |
-| ----------------------------------------------- | ---------------------------------- | ---------------------------------- | ---------------------------------------------------------- | --------------- | ----- |
-| `playOutFolder` (K315)                          | check                              | deletes `e2e/playFolder.ts`        | check                                                      | none            | none  |
-| The play workflow fails without a report (K317) | re-pin, check the folder           | re-pin, check the folder           | re-pin, check the folder                                   | none            | none  |
-| The probe's reach (K318)                        | re-plays, drops any workaround     | none                               | none                                                       | none            | none  |
-| KF-28, the foot shadow (K304)                   | re-takes the final result          | none                               | none                                                       | none            | none  |
-| The crash screen (K299)                         | optional                           | optional                           | replaces `RootErrorBoundary.tsx` and `crashScreen.css`     | optional        | none  |
-| The recorder and the bench (K319)               | optional                           | optional                           | optional                                                   | none            | none  |
-| The gate runner `sk-gate` (K300)                | deletes `tools/kit/gate*.mjs`      | takes the tools                    | takes the tools                                            | takes the tools | none  |
-| The base blocks 1 to 5 of v0.68.0 (K263, K264)  | switches and deletes its own build | switches and deletes its own build | switches and deletes its own `ActionButton` and the others | switches        | none  |
+| Change                                            | Bingo                              | Cases                              | Mini Games                                                 | Website         | Party |
+| ------------------------------------------------- | ---------------------------------- | ---------------------------------- | ---------------------------------------------------------- | --------------- | ----- |
+| `playOutFolder` (K315)                            | check                              | deletes `e2e/playFolder.ts`        | check                                                      | none            | none  |
+| The play workflow fails without a report (K317)   | re-pin, check the folder           | re-pin, check the folder           | re-pin, check the folder                                   | none            | none  |
+| The probe's reach (K318)                          | re-plays, drops any workaround     | none                               | none                                                       | none            | none  |
+| KF-28, the foot shadow (K304)                     | re-takes the final result          | none                               | none                                                       | none            | none  |
+| The crash screen (K299)                           | optional                           | optional                           | replaces `RootErrorBoundary.tsx` and `crashScreen.css`     | optional        | none  |
+| The recorder and the bench (K319)                 | optional                           | optional                           | optional                                                   | none            | none  |
+| The gate runner `sk-gate` (K300)                  | deletes `tools/kit/gate*.mjs`      | takes the tools                    | takes the tools                                            | takes the tools | none  |
+| A fit keeps the scroll and fits for a size (K320) | none; removes a workaround         | none                               | re-checks Mind Games and Bomb Defusal, removes workarounds | none            | none  |
+| The base blocks 1 to 5 of v0.68.0 (K263, K264)    | switches and deletes its own build | switches and deletes its own build | switches and deletes its own `ActionButton` and the others | switches        | none  |
 
 ## `playOutFolder` (K315)
 
@@ -106,6 +107,15 @@ The package ships the runner of the five code-quality gates as the command `sk-g
 | Cases, Mini Games, the website          | Add the tools as devDependencies, pinned exactly; copy the templates and change what is their own; add `sk-gate.json`; add the five pull-request jobs and the nightly stock as the kit's `ci.yml` and `quality-stock.yml` have them; delete their own `knip.yml` and `static.yml` templates' runs in the same change.                                   |
 
 `sk-gate` starts every tool from the game's own `node_modules`, so the game pins them (the kit's `package.json` has the versions the rules were written for). Without an `sk-gate.json` the defaults are the five file names at the root, `src` for depcruise and `**/*.css` for stylesheets. A game that calls the runner from another folder passes `--root <dir>`.
+
+## A fit never moves the scroll and fits for a size, not for a text (K320)
+
+Nothing for a game to change. A fitting keeps the scroll of the root, of every scrolling box around it and of the page, and a clock or any text that changes in place no longer starts a fitting: a size that changes does (a box, the root or a fixed part), and a `<details>` toggled, a node or a style sheet gets one reading that starts a fitting only if it differs from the last one.
+
+| Game       | What it does                                                                                                                                                                                                                                                                                              |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mini Games | Re-checks Mind Games at 320 x 568, root font 16 and 32 px (no jump to the top while the clock runs) and the Bomb Defusal result at 1024 x 600 at 1.5 (scale 0.6 without `sk-refit`), and removes any workaround it made for either (a counter-check for a scroll reset, an `sk-refit` for a `<details>`). |
+| Others     | Nothing; a workaround of the same kind is removed.                                                                                                                                                                                                                                                        |
 
 ## The base blocks of v0.68.0 that are not yet adopted (K263, K264)
 

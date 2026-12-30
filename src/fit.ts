@@ -9,25 +9,30 @@
  *                 It sets it on the root as the CSS custom property `--fit`, which the screen's sizes multiply, each
  *                 with its own readable floor and, above 1, its cap (../css/fit.css), and as `data-sk-fit-scale`.
  *                 A fit changes only what the screen's sizes multiply by `--fit`: never the root font, a pointer
- *                 target (44 px at every scale) or a size a game wrote in px.
- *                 `watchFit` fits once before the first paint and again, in the next frame, when the box's size, the
- *                 page's content, the visual viewport, the style sheets, the root font size or the fonts change, and
- *                 on the document's `sk-refit` event. A size the fitting itself gave the box is no reason to fit
- *                 again: the box's size is noted as the fitting leaves it. The root carries `data-sk-fit-pending`
- *                 (./refit `FIT_PENDING`, K281) from the call for a fitting until the last fitting of the chain has
- *                 run: the one signal that a fit has settled, which the testing tools wait for.
+ *                 target (44 px at every scale) or a size a game wrote in px, and never where anything is scrolled:
+ *                 the root, each box around it and the page stand where the viewer left them (K320, `keepScrolled`).
+ *                 `watchFit` fits once before the first paint and again, in the next frame, when the size of the box, of
+ *                 the root or of one of its fixed parts changes, the visual viewport, the root font size or the fonts
+ *                 change, and on the document's `sk-refit` event. A change that may have moved no size (a text or a node
+ *                 of the page, a style sheet, a `<details>` toggled) asks only for a check: one reading at the settled
+ *                 scale against what the last fitting read there (`unchanged`, K320), and a fitting only where it
+ *                 differs, so a clock's tick lays the screen out once and fits it never. A size the fitting itself gave
+ *                 the parts is no reason to fit again: the sizes are noted as the fitting leaves them. The root carries
+ *                 `data-sk-fit-pending` (./refit `FIT_PENDING`, K281) from the call for a fitting or a check until the
+ *                 last one of the chain has run: the one signal that a fit has settled, which the testing tools wait for.
  *                 `FLOORS` holds the floors and the ceiling: one set for every game (K14).
  *                 tests/fit-floors.test.ts keeps ../css/fit.css equal to it.
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (O111: `nextScale`, `settle`, the
  *                 measuring, the effect's watching, without React; its scale floor and 24/22 px); the 14 px and
  *                 44 px from seasonal-bingo-royale apps/web/src/minTextSize.test.ts at a43209a.
- * Spec:           Mini Games DECISIONS O111; Bingo docs/concepts/fit-audit.md; kit DECISIONS K14
+ * Spec:           Mini Games DECISIONS O111; Bingo docs/concepts/fit-audit.md; kit DECISIONS K14, K320
  */
 
+import { partsOf } from './fitMeasure.js';
 import { releaseGrid } from './fitGrow.js';
 import { retractFit } from './fitPage.js';
-import { clearFit, trackScroll } from './fitScroll.js';
-import { settle } from './fitSettle.js';
+import { clearFit, keepScrolled } from './fitScroll.js';
+import { settle, unchanged } from './fitSettle.js';
 import { DRAW_EVENT, FIT_PENDING, REFIT_EVENT, refitted, whenFonts } from './refit.js';
 import { watchView } from './viewMarks.js';
 
@@ -61,93 +66,168 @@ export interface FitOptions {
 // Fits in a row that a drawing's new least height may ask for.
 const MOST_DRAWN = 3;
 
-const sizeOf = (box: HTMLElement): string =>
-  `${String(box.clientWidth)}x${String(box.clientHeight)}`;
+// What the fit asks of itself: `fit` for a change that is known, `check` for one that may have moved no size.
+type Ask = 'check' | 'fit';
 
-// What a fitted screen listens to, each with the call it makes; returns the stop.
+// The sizes the fit reads, in one string: the box, the root and each fixed part.
+const sizesOf = (root: HTMLElement, box: HTMLElement): string =>
+  [box, root, ...partsOf(root)]
+    .map((e) => {
+      const { width, height } = e.getBoundingClientRect();
+      return `${String(width)}x${String(height)}`;
+    })
+    .join(' ');
+
+interface Hearing {
+  // The stop.
+  readonly stop: () => void;
+  // Watches the sizes of the fixed parts as they are now (a part may have come or gone).
+  readonly resync: () => void;
+}
+
+// What a fitted screen listens to, each with the call it makes.
 function listen(
+  root: HTMLElement,
   box: HTMLElement,
-  call: { redo: () => void; drawing: () => void; resized: () => void },
-): () => void {
-  const { redo, drawing, resized } = call;
+  call: { redo: () => void; drawing: () => void; resized: () => void; check: () => void },
+): Hearing {
+  const { redo, drawing, resized, check } = call;
   const live = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(resized);
-  live?.observe(box);
-  // The page's content and its style sheets.
-  const changes = new MutationObserver(redo);
+  // The sizes that decide a fit: the box, the root and the fixed parts, not each of their descendants.
+  let seen = new Set<Element>();
+  const resync = (): void => {
+    if (live === null) return;
+    const next = new Set<Element>([box, root, ...partsOf(root)]);
+    for (const e of seen) if (!next.has(e)) live.unobserve(e);
+    for (const e of next) if (!seen.has(e)) live.observe(e);
+    seen = next;
+  };
+  resync();
+  // The page's content and its style sheets: news only where a reading differs (K320).
+  const changes = new MutationObserver(check);
   for (const part of [document.body, document.head]) {
     changes.observe(part, { childList: true, subtree: true, characterData: true });
   }
+  // A `<details>` opened or closed does not bubble; its size shows as a new size of a part, or in the reading.
+  document.addEventListener('toggle', check, true);
   window.visualViewport?.addEventListener('resize', resized);
   document.addEventListener(REFIT_EVENT, redo);
   box.addEventListener(DRAW_EVENT, drawing);
   const stopFonts = whenFonts(redo);
-  return () => {
+  const stop = (): void => {
     stopFonts();
     live?.disconnect();
     changes.disconnect();
+    document.removeEventListener('toggle', check, true);
     window.visualViewport?.removeEventListener('resize', resized);
     document.removeEventListener(REFIT_EVENT, redo);
     box.removeEventListener(DRAW_EVENT, drawing);
   };
+  return { stop, resync };
 }
 
-// Fits the screen now and again on each new size of its box, a change of the page's content, the visual viewport,
-// the style sheets, the root font and the fonts. Returns the stop. `self`: the root fills a height of its own, so its
-// own box is the one to fit.
-export function watchFit(root: HTMLElement, self = false, options: FitOptions = {}): () => void {
-  const { scale: floor, ceiling: top } = FLOORS;
-  const ceiling = options.grow === false ? 1 : top;
-  // A mark of a fitting that was not stopped would make the root its own box.
-  clearFit(root, root);
-  const box = self ? root : boxOf(root);
+interface Pace {
+  // Asks for a fitting (`fit`) or a check (`check`) in the next frame; a fitting asked for wins over a check.
+  readonly ask: (how: Ask) => void;
+  // Fits now, before the first paint.
+  readonly now: () => void;
+  // Whether the sizes the fit reads are not those the last fitting left.
+  readonly moved: () => boolean;
+  readonly stop: () => void;
+}
+
+// When the fit runs: one frame for all that was asked since the last. Every run keeps what was scrolled where it was.
+function pace(root: HTMLElement, box: HTMLElement, ceiling: number, after: () => void): Pace {
   let frame = 0;
+  // The first fitting is `now`; what is asked after it is a check until a fitting is asked for.
+  let wanted: Ask = 'check';
   let last = '';
-  const run = (): void => {
-    frame = 0;
-    settle(root, box, floor, ceiling);
-    // The scroll boxes and drawing boxes look again before anything is painted (./refit).
-    refitted(root, box);
-    last = sizeOf(box);
+  let alive = true;
+  const work = (how: Ask): void => {
+    const putBack = keepScrolled(root);
+    try {
+      if (how === 'fit' || !unchanged(root, box)) {
+        settle(root, box, FLOORS.scale, ceiling);
+        // The scroll boxes and drawing boxes look again before anything is painted (./refit).
+        refitted(root, box);
+      }
+    } finally {
+      putBack();
+    }
+    last = sizesOf(root, box);
+    after();
     // Done where that look asked for no fitting of its own: the mark stays while one is on its way (K281).
     if (frame === 0) root.removeAttribute(FIT_PENDING);
   };
-  let alive = true;
-  const later = (): void => {
-    if (!alive || frame !== 0) return;
-    frame = requestAnimationFrame(run);
-    root.setAttribute(FIT_PENDING, '');
+  const tick = (): void => {
+    frame = 0;
+    const how = wanted;
+    wanted = 'check';
+    work(how);
   };
+  return {
+    ask: (how) => {
+      if (!alive) return;
+      if (how === 'fit') wanted = 'fit';
+      if (frame !== 0) return;
+      frame = requestAnimationFrame(tick);
+      root.setAttribute(FIT_PENDING, '');
+    },
+    now: () => {
+      work('fit');
+    },
+    moved: () => sizesOf(root, box) !== last,
+    stop: () => {
+      alive = false;
+      cancelAnimationFrame(frame);
+      root.removeAttribute(FIT_PENDING);
+    },
+  };
+}
+
+// Fits the screen now and again on each new size of its box, root or fixed parts, the visual viewport, the root font and
+// the fonts, and checks it on a change of the page's content, style sheets or a toggled `<details>`. Returns the stop.
+// `self`: the root fills a height of its own, so its own box is the one to fit.
+export function watchFit(root: HTMLElement, self = false, options: FitOptions = {}): () => void {
+  const ceiling = options.grow === false ? 1 : FLOORS.ceiling;
+  // A mark of a fitting that was not stopped would make the root its own box.
+  clearFit(root, root);
+  const box = self ? root : boxOf(root);
+  let hear: Hearing | null = null;
+  const pacer = pace(root, box, ceiling, () => hear?.resync());
   // A drawing's new least height may answer every fit with another: only a few fits in a row come of it.
   let drawn = 0;
   const redo = (): void => {
     drawn = 0;
-    later();
+    pacer.ask('fit');
   };
   const drawing = (): void => {
-    if (drawn < MOST_DRAWN) later();
+    if (drawn < MOST_DRAWN) pacer.ask('fit');
     drawn += 1;
   };
-  // The box's own new size: not an echo of the last fitting's.
+  // A new size of the box, the root or a part: not an echo of the last fitting's.
   const resized = (): void => {
-    if (sizeOf(box) !== last) redo();
+    if (pacer.moved()) redo();
   };
-  // Where the box is scrolled is noted from the first fitting on (./fitScroll).
-  const untrack = trackScroll(box);
   let started = false;
   // Only a change of the view or of a mark fits again: a resize that brings a scroll bar is no news (./viewMarks).
   const stopView = watchView((_view, changed) => {
-    if (started && changed) later();
+    if (started && changed) pacer.ask('fit');
   });
-  run();
+  pacer.now();
   started = true;
-  const hear = listen(box, { redo, drawing, resized });
+  hear = listen(root, box, {
+    redo,
+    drawing,
+    resized,
+    check: () => {
+      pacer.ask('check');
+    },
+  });
   return () => {
-    alive = false;
-    untrack();
-    cancelAnimationFrame(frame);
-    root.removeAttribute(FIT_PENDING);
+    pacer.stop();
     stopView();
-    hear();
+    hear.stop();
     clearFit(root, box);
     releaseGrid(root);
     retractFit(root);

@@ -23,10 +23,10 @@
  * Used by:        ./fit `watchFit`
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (O111), reduced to its search.
  */
-import { limitOf, measure } from './fitMeasure.js';
+import { limitOf, measure, sameReading } from './fitMeasure.js';
 import { announceFit, publishFit } from './fitPage.js';
 import { growGrid } from './fitGrow.js';
-import { clearFit, fitting, markFit, markFloor, reading } from './fitScroll.js';
+import { clearFit, fitting, markFit, markFloor, reading, withoutMarks } from './fitScroll.js';
 import { renewLeast } from './leastRows.js';
 // Scales are kept to a hundredth: a few pixels at most.
 const GRID = 0.01;
@@ -123,6 +123,37 @@ function search(probe, floor, ceiling, start) {
 }
 // The scale each root was fitted to last: where its next fitting starts.
 const settled = new WeakMap();
+// What each root's last fitting read at the scale it settled at (a screen that never changes has none).
+const settledReading = new WeakMap();
+// The reading mode of a scale: the least rows of the lists up to 1, every row above it.
+const modeOf = (scale) => (scale > 1 ? 'whole' : 'least');
+// Whether the screen still reads at its settled scale as it did when the last fitting settled it (K320): the one reading
+// that decides whether a change that moved no part's size (a clock's tick, a list's text) is news to the fit. Where it is
+// the same, the largest scale that fits is the same, and nothing is laid out again; where it is not, or the screen was not
+// fitted yet, the answer is no. The marks of the last fitting are off for the reading, as in a fitting.
+export function unchanged(root, box) {
+    const [scale, before] = [settled.get(root), settledReading.get(root)];
+    if (scale === undefined)
+        return false;
+    // A screen with nothing to fit (a floor and a ceiling of 1) is measured by no fitting: nothing can be news.
+    if (before === undefined)
+        return true;
+    fitting(root, true);
+    try {
+        return withoutMarks(root, box, () => {
+            reading(root, modeOf(scale));
+            try {
+                return sameReading(measure(root, box), before);
+            }
+            finally {
+                reading(root, null);
+            }
+        });
+    }
+    finally {
+        fitting(root, false);
+    }
+}
 // One fitting: the largest scale between the floor and the ceiling at which the content fits. A floor and a
 // ceiling of 1 mean a screen that never changes: nothing is measured for it.
 export function settle(root, box, floor, ceiling = 1) {
@@ -143,15 +174,24 @@ function fit(root, box, floor, ceiling) {
     const changes = floor < 1 || ceiling > 1;
     // The scale the last reading was taken at: the lists' least heights stand at that one.
     let probed = Number.NaN;
+    const readings = new Map();
     const probe = (scale) => {
         probed = scale;
         setScale(root, box, scale);
         // Shrinking counts the least rows of the lists, growing needs all of their rows.
-        reading(root, scale > 1 ? 'whole' : 'least');
-        return measure(root, box);
+        reading(root, modeOf(scale));
+        const read = measure(root, box);
+        readings.set(scale, read);
+        return read;
     };
     const scale = changes ? search(probe, floor, ceiling, settled.get(root) ?? 1) : 1;
     settled.set(root, scale);
+    // What was read at the scale it settled at (the search read it on the way, within a hundredth where it rounded).
+    const at = [...readings].find(([read]) => Math.abs(read - scale) < GRID / 2);
+    if (at === undefined)
+        settledReading.delete(root);
+    else
+        settledReading.set(root, at[1]);
     setScale(root, box, scale);
     // The search ends where it began to look, not always at the last scale it read (it reads the step above the fit last
     // when that is over): a list's least height (`min-height` of a part, ./leastRows) stands at the scale of the last reading

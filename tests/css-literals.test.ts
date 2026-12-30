@@ -23,6 +23,19 @@ const LITERAL = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/;
 
 // A literal that stays, with its reason: file, then the declaration.
 const ALLOWED = new Map([
+  // The medal colours (K323) are the Ranking block's own tokens, light and dark: no palette colour of the website's
+  // master stands for gold, silver and bronze (css/tokens.css mirrors that master and is never edited here).
+  [
+    'ranking.css',
+    [
+      '--sk-medal-1: #a87500;',
+      '--sk-medal-2: #6f7885;',
+      '--sk-medal-3: #9c5a24;',
+      '--sk-medal-1: #f2c14e;',
+      '--sk-medal-2: #b8c0cc;',
+      '--sk-medal-3: #d68c55;',
+    ],
+  ],
   ['dock.css', ['box-shadow: 0 -8px 24px rgb(0 0 0 / 18%);']],
   // The glossy ball's shading is white light and black shade over the colour a game gives it
   // (v0.55.0, K146), no palette colour.

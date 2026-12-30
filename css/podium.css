@@ -202,7 +202,7 @@
   justify-items: center;
   padding: var(--sk-space-2);
   border: 1px solid var(--sk-color-border);
-  border-radius: var(--sk-radius-small, 0.5rem);
+  border-radius: var(--sk-radius);
   background: var(--sk-color-surface);
   text-align: center;
   overflow-wrap: break-word;

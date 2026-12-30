@@ -388,6 +388,22 @@ out one by one, so the shards weigh the same); one more job named as the branch 
 red and a docs-only change still skips it), so the protection sees one name and a rename of a shard breaks nothing. A game
 copies the pattern with its own job name. A job above two thirds of its limit is named in the report with its numbers.
 
+**The pre-commit hook** (owner order of 2026-12-30, K307). It checks only what is staged, and its checks run side by
+side, so a commit costs the slowest check and not their sum. Prettier writes first and re-stages what it rewrote
+(`stage_fixed`); then one parallel group runs ESLint on the staged `*.{ts,tsx,js,mjs}`, stylelint when a `.css` file
+is staged (the gate's rule: only findings the commit adds, against the last commit, never the stock a file has:
+`scripts/stylelint-staged.mjs` runs `sk-gate stylelint --base` on a throw-away checkout of the last commit's folders),
+the unit tests that import a staged file (`vitest related --run`, no coverage, a 60 s test timeout), and gitleaks over
+the staged changes. The typecheck of the whole project, every test and the browser suite stay in CI and in
+`pnpm verify`: a typed program is the whole project, so the typecheck cannot be split by file (measured on the kit's
+PC: `tsc --noEmit` 92 s, ESLint's typed start-up for one file 81 to 88 s, the same for one file or six), and the typed
+rules (a floating promise, an unsafe assignment) are what the hook is for. Measured on a one-file change on the same PC:
+110 s before (format 4 s, gitleaks 12 s, lint 88 s, one after the other), 89 s after (format 4 s, then the group in
+81 s, with the related unit tests 20 s and gitleaks 12 s inside it). **A game copies it:** its `lefthook.yml` is the
+kit's with the game's own commands (`jobs:` with a `format` job and one `group` with `parallel: true`), the stylelint job
+calls `sk-gate stylelint --base` on a checkout of the last commit if the game has the gate, and a game that has no
+typed lint keeps ESLint on the staged files only. No game is changed with the kit's.
+
 **Sabotage proofs** (break the behaviour once, see the test go red, restore) only for tests of sign-in and
 sessions, 2FA and recovery, roles and rights, encryption, CSRF/Origin/proxy trust, and deletion and personal
 data. Coverage stays at 95 % of lines, branches and functions. Mutation testing is a manual GitHub workflow of the kit

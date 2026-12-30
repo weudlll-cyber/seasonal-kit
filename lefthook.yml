@@ -1,21 +1,37 @@
 # @file   lefthook.yml
-# @brief  Git hooks: format, lint and scan the staged files for secrets before each commit.
+# @brief  Git hooks: format the staged files, then check only them, in parallel (K307).
 #
 # Responsibility: Mini Games' pre-commit hook (seasonal-mini-games lefthook.yml at 93ed780,
-#                 Prettier only), stricter: ESLint and gitleaks on the staged files as well.
-#                 Installed by hand (`pnpm exec lefthook install`, CONTRIBUTING.md), because no
-#                 install script runs here. Every heavier check runs in `pnpm verify` and CI.
+#                 Prettier only), stricter: ESLint, stylelint, the unit tests of the staged sources and gitleaks
+#                 on the staged files as well. Prettier writes first, and re-stages what it rewrote; then four
+#                 checks run side by side, each on what is staged and none on the rest of the tree, so a commit
+#                 costs the slowest of them, not their sum. The full checks (`pnpm verify`, the typecheck of
+#                 the whole project, every test, the showcase) stay in CI. Installed by hand
+#                 (`pnpm exec lefthook install`, CONTRIBUTING.md), because no install script runs here.
 pre-commit:
-  commands:
-    format:
+  jobs:
+    - name: format
       # No glob: --ignore-unknown skips what Prettier cannot parse; .prettierignore still applies.
       run: pnpm exec prettier --write --ignore-unknown {staged_files}
       # Re-stage the files Prettier rewrote so the commit contains the formatted version.
       stage_fixed: true
-    lint:
-      glob: '*.{ts,tsx,js,mjs}'
-      # --no-warn-ignored: a staged dist/ file is ignored by the config, not a warning.
-      run: pnpm exec eslint --max-warnings 0 --no-warn-ignored {staged_files}
-    gitleaks:
-      # The image CI uses, pinned by digest, over the staged changes; Docker must be running.
-      run: sh scripts/gitleaks-staged.sh
+    - group:
+        # After format, so no check reads a file Prettier is writing.
+        parallel: true
+        jobs:
+          - name: lint
+            glob: '*.{ts,tsx,js,mjs}'
+            # --no-warn-ignored: a staged dist/ file is ignored by the config, not a warning.
+            run: pnpm exec eslint --max-warnings 0 --no-warn-ignored {staged_files}
+          - name: stylelint
+            # New findings only, as the pull request's gate has it (scripts/stylelint-staged.mjs).
+            glob: '*.css'
+            run: node scripts/stylelint-staged.mjs
+          - name: unit tests of the staged sources
+            glob: '*.{ts,tsx}'
+            # Only the test files that import a staged file (or that are staged); no coverage run. The timeout is
+            # the CI's order of magnitude: the checks beside it load a machine that a test file also runs on.
+            run: pnpm exec vitest related --run --coverage.enabled=false --passWithNoTests --testTimeout=60000 {staged_files}
+          - name: gitleaks
+            # The image CI uses, pinned by digest, over the staged changes; Docker must be running.
+            run: sh scripts/gitleaks-staged.sh

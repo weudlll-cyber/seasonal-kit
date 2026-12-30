@@ -16,6 +16,7 @@ The shared game parts of step 3 (K321), additive: nothing that exists changes.
 - `useFocusMode(active, hideHeader)` (K326, BACKLOG 319): with `hideHeader` the kit's own header is not drawn while the screen is shown (`data-sk-header-hidden` on <html>, a rule in css/header.css), as Mini Games' round did with `:has()`. Off by default: `useFocusMode()` changes nothing. `src/react/bar.test.tsx`, `showcase/headerHidden.spec.ts`.
 - `sk-bar-lead` and `sk-bar-lead-icon` (K327, BACKLOG 319, css/bar.css): the room for a game's season pill in the game bar: 36 px high on a desktop, 44 px on a phone, its picture 1.6 rem; a game puts the classes on its pill. `showcase/barLead.spec.ts`.
 - `DOCK_STRIP` (K328, BACKLOG 319, `@seasonal/kit`): the chat strip's limits as kit values, `{ least: 100, full: 190 }`, the numbers css/dock.css clamps to (the call slot's `lowHeight` and `height`, named for the strip). `src/dockStrip.test.tsx`.
+- Docs only (BACKLOG 270, 07-16): the HANDBOOK's table of security proofs names `dockRequests.test.tsx`, not the deleted `casesRequests.test.tsx`.
 
 ## [0.69.0] - 2026-12-30
 

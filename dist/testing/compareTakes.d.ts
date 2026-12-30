@@ -2,8 +2,8 @@ export interface Take {
     readonly label: string;
     readonly dir: string;
 }
-export type Kind = 'changed' | 'unchanged' | 'notComparable';
-export interface Result {
+type Kind = 'changed' | 'unchanged' | 'notComparable';
+interface Result {
     readonly take: string;
     readonly screen: string;
     readonly size: string;
@@ -30,3 +30,4 @@ export declare function compareNights(before: Verdict, now: Verdict): Night;
 export declare function readVerdict(dir: string): Verdict;
 export declare function verdictText(v: Verdict): string;
 export declare function compareTakes(takes: readonly Take[], out: string, before?: Verdict): Verdict;
+export {};

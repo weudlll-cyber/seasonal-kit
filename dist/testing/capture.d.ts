@@ -8,7 +8,6 @@ export interface CaptureScreen extends SweepScreen {
     readonly scrollTo?: string;
 }
 export declare const TAKE_SIZES: readonly Size[];
-export declare const SCHEMES: readonly Theme[];
 export interface CaptureOptions {
     readonly out: string;
     readonly sizes?: readonly Size[];

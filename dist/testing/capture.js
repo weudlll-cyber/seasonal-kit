@@ -49,7 +49,7 @@ export const TAKE_SIZES = [
     { width: 1280, height: 630, scale: 1.5 },
     { width: 1279, height: 663, scale: 1.5 },
 ];
-export const SCHEMES = ['light', 'dark'];
+const SCHEMES = ['light', 'dark'];
 const SETTLE_MS = 1100;
 // The colour an element marked `data-sk-volatile` is painted over with, the same in every take.
 const MASK_COLOUR = '#ff00ff';

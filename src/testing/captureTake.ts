@@ -31,7 +31,7 @@ export interface TakeEntry {
 }
 
 // The name of the list in a take's folder.
-export const TAKE_FILE = 'take.json';
+const TAKE_FILE = 'take.json';
 
 export function fileOf(screen: string, size: Size, scheme: Theme, mode: Mode): string {
   const name = screen

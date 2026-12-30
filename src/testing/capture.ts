@@ -71,7 +71,7 @@ export const TAKE_SIZES: readonly Size[] = [
   { width: 1279, height: 663, scale: 1.5 },
 ];
 
-export const SCHEMES: readonly Theme[] = ['light', 'dark'];
+const SCHEMES: readonly Theme[] = ['light', 'dark'];
 
 export interface CaptureOptions {
   readonly out: string;

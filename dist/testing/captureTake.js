@@ -17,7 +17,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { within } from './compareFolder.js';
 import { sizeName } from './screens.js';
 // The name of the list in a take's folder.
-export const TAKE_FILE = 'take.json';
+const TAKE_FILE = 'take.json';
 export function fileOf(screen, size, scheme, mode) {
     const name = screen
         .toLowerCase()

@@ -30,10 +30,10 @@ export interface Take {
   readonly dir: string;
 }
 
-export type Kind = 'changed' | 'unchanged' | 'notComparable';
+type Kind = 'changed' | 'unchanged' | 'notComparable';
 
 // One picture of one take against the same picture of the base.
-export interface Result {
+interface Result {
   readonly take: string;
   readonly screen: string;
   readonly size: string;

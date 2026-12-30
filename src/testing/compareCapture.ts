@@ -16,13 +16,9 @@
 import type { Page } from '@playwright/test';
 
 import { capture, TAKE_SIZES, type CaptureOptions as TakeOptions } from './capture.js';
-import { TAKE_INSTANT } from './captureDeterminism.js';
 import type { TakeEntry } from './captureTake.js';
 import type { SweepScreen } from './sweep.js';
 
-export { instantAfter } from './captureDeterminism.js';
-
-export const COMPARE_INSTANT = TAKE_INSTANT;
 export const COMPARE_SIZES = TAKE_SIZES;
 export type CaptureEntry = TakeEntry;
 export type CaptureOptions = Pick<TakeOptions, 'out' | 'sizes' | 'settleMs' | 'idleMs'>;

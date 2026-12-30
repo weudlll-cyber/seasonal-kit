@@ -8,7 +8,6 @@ export interface TakeEntry {
     readonly file: string;
     readonly notComparable?: string;
 }
-export declare const TAKE_FILE = "take.json";
 export declare function fileOf(screen: string, size: Size, scheme: Theme, mode: Mode): string;
 export declare const keyOf: (e: Pick<TakeEntry, "screen" | "size" | "scheme" | "mode">) => string;
 export declare function readTake(dir: string): TakeEntry[];

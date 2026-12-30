@@ -16,5 +16,4 @@
  * Source:         new in the kit (K309), replacing the fixed wait of K270's two pictures a moment apart.
  */
 import type { Page } from '@playwright/test';
-export declare const STILL_FRAMES = 3;
 export declare function waitStill(page: Page, limitMs: number): Promise<boolean>;

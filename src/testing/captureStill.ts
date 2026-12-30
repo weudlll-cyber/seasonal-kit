@@ -18,7 +18,7 @@
 import type { Page } from '@playwright/test';
 
 // Frames in a row that read the same: the layout, then its paint, then a frame to see that nothing came after.
-export const STILL_FRAMES = 3;
+const STILL_FRAMES = 3;
 
 export function waitStill(page: Page, limitMs: number): Promise<boolean> {
   return page.evaluate(

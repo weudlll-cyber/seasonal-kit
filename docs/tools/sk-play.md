@@ -89,6 +89,20 @@ from the install on. A value is one line and is no secret (the input stands in t
 starting `SK_PLAY_`, `GITHUB_` or `RUNNER_`, and `PLAY` and `START`, are the workflow's and are
 refused with a warning.
 
+**When the nightly call fails** (since v0.69.0, K318; before, it only warned). What the match shows never fails it: a
+finding, even a NEW one that makes the play command exit non-zero after its report is written, is a warning
+(`The match found something new`). A run without a result fails, in its own step, and the page names which:
+
+| Failed step                                            | Means                                                                                                                                                 |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `The start command`                                    | the caller's `start` exited non-zero; the match is not played without what it starts                                                                  |
+| `The match gave a result`, `The play command failed`   | the play command exited non-zero and wrote no `compare.md`, the last file of a match: it did not run to its end (an `EADDRINUSE` after 23 ms is this) |
+| `The match gave a result`, `The match wrote no report` | there is no `summary.md`, whatever the play command's code                                                                                            |
+
+The summary and the pictures are kept all the same (`!cancelled()`), and the run page's summary says where to look.
+The workflow uses no action of the kit's own (the caller's checkout has the `setup` it copied and nothing else), so its
+browser cache is written out in its steps as the sweep template has it.
+
 **What a run does.** The probe (the sweep's, without its wait for motion) runs before the start, at
 every change of phase and every 5 seconds. A finding taken while something moved (the game marks a
 moving part `data-sk-motion`, or an animation that ends was running) is of a class of its own, "while

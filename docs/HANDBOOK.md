@@ -344,7 +344,9 @@ names, the viewer's own row last), the probe follows the whole match, every pict
 and only the last run's pictures are kept. Every run is compared with the previous run of the same game and
 branch (`SK_PLAY_AGAINST` names another branch, `SK_PLAY_BY=family` matches by finding family, K316); a NEW finding
 is traced to its commit and reworked (K175). The tool, its commands, windows and cost
-are in [tools/sk-play.md](tools/sk-play.md).
+are in [tools/sk-play.md](tools/sk-play.md). The nightly call reports what the match shows and never fails for it, but it
+fails for a run without a result, and its page says which of three it was: the start command failed, the play command
+failed before the match was over, or the match wrote no report (K318: a run without a result is looked into first).
 
 ### Pictures that can be compared: `capture` and `compare` (since test tools step 2, K270)
 

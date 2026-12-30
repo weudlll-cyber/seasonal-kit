@@ -58,9 +58,12 @@ describe('the cache', () => {
     );
     expect(action).toContain('path: ~/.cache/ms-playwright');
     expect(action).toMatch(/actions\/cache@[0-9a-f]{40} # v\d+\.\d+\.\d+/);
-    const template = readFileSync('docs/templates/sweep.yml', 'utf8');
-    expect(template).toContain(
-      'key: playwright-${{ runner.os }}-chromium-${{ steps.playwright.outputs.version }}',
-    );
+    // Where the caller's checkout has no action of the kit's, the steps are written out with the same key: the
+    // sweep template a game copies and the reusable played match.
+    for (const file of ['docs/templates/sweep.yml', '.github/workflows/play.yml']) {
+      expect(readFileSync(file, 'utf8')).toContain(
+        'key: playwright-${{ runner.os }}-chromium-${{ steps.playwright.outputs.version }}',
+      );
+    }
   });
 });

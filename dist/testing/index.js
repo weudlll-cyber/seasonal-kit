@@ -29,7 +29,7 @@ export { screensFor } from './captureMap.js';
 export { compareNights, compareTakes, readVerdict, } from './compareTakes.js';
 // The old entry of the compare capture, until the games adopt `capture` (./compareCapture's header).
 export { captureScreens, COMPARE_SIZES, } from './compareCapture.js';
-export { playMatch, } from './play.js';
+export { playMatch, playOutFolder, } from './play.js';
 export { PLAY_DAY, PLAY_NIGHT } from './playWindows.js';
 export { findPrivacyGaps } from './privacyData.js';
 export { checkServerBuild, headCommit } from './serverBuild.js';

@@ -14,13 +14,13 @@
  */
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 import type { Browser, Page } from '@playwright/test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { FIT_PENDING } from '../refit.js';
-import { playFolder, playMatch, type PlayScript } from './play.js';
+import { playFolder, playMatch, playOutFolder, type PlayScript } from './play.js';
 import type { PlayRecord } from './playLoop.js';
 import { costLine, playPage, playSummary } from './playPage.js';
 import { findingsOf, scrollbars } from './playProbe.js';
@@ -52,6 +52,26 @@ describe('the windows', () => {
   it('are split in parts that together hold each once', () => {
     const parts = ['1/2', '2/2'].flatMap((part) => playWindows('night', part));
     expect(parts.map(windowName).sort()).toEqual(PLAY_NIGHT.map(windowName).sort());
+  });
+});
+
+describe('the folder a run writes into (K315)', () => {
+  it('is the caller’s out, else SK_PLAY_OUT, else the game’s own folder from its config', () => {
+    expect(playOutFolder()).toBe(join(base, 'own'));
+    vi.stubEnv('SK_PLAY_OUT', join(base, 'env'));
+    expect(playOutFolder()).toBe(join(base, 'env'));
+    expect(playOutFolder({ out: join(base, 'asked') })).toBe(join(base, 'asked'));
+  });
+
+  it('is made absolute, and takes the config it is given instead of reading the game’s', () => {
+    expect(playOutFolder({ out: 'relative' })).toBe(resolve('relative'));
+    const config = { game: 'other', port: 1, folder: join(base, 'given') };
+    expect(playOutFolder({ config })).toBe(join(base, 'given'));
+  });
+
+  it('is the folder playMatch writes into', () => {
+    vi.stubEnv('SK_PLAY_OUT', join(base, 'same'));
+    expect(playFolder('demo', playOutFolder())).toBe(join(base, 'same'));
   });
 });
 

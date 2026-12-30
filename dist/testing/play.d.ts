@@ -28,5 +28,6 @@ export interface PlayResult {
     readonly folder: string;
     readonly findings: readonly Finding[];
 }
+export declare function playOutFolder(options?: Pick<PlayOptions, 'out' | 'config'>): string;
 export declare function playFolder(game: string, out: string): string;
 export declare function playMatch(browser: Browser, script: PlayScript, options?: PlayOptions): Promise<PlayResult>;

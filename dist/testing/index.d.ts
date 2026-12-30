@@ -28,7 +28,7 @@ export { screensFor, type Choice, type MapEntry } from './captureMap.js';
 export type { TakeEntry } from './captureTake.js';
 export { compareNights, compareTakes, readVerdict, type Take, type Verdict, } from './compareTakes.js';
 export { captureScreens, COMPARE_SIZES, type CaptureEntry, type CaptureOptions, } from './compareCapture.js';
-export { playMatch, type PlayOptions, type PlayPages, type PlayResult, type PlayRole, type PlayScript, } from './play.js';
+export { playMatch, playOutFolder, type PlayOptions, type PlayPages, type PlayResult, type PlayRole, type PlayScript, } from './play.js';
 export type { PlayDeclared } from './playProbe.js';
 export { PLAY_DAY, PLAY_NIGHT, type PlayWindow } from './playWindows.js';
 export { findPrivacyGaps } from './privacyData.js';

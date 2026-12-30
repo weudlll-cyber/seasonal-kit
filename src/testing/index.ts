@@ -64,6 +64,7 @@ export {
 } from './compareCapture.js';
 export {
   playMatch,
+  playOutFolder,
   type PlayOptions,
   type PlayPages,
   type PlayResult,

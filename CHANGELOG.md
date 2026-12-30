@@ -7,6 +7,7 @@ applies it.
 
 ## [Unreleased]
 
+- `playOutFolder({ out, config })` is exported from `@seasonal/kit/testing` (K315, BACKLOG 313): the absolute folder a played match writes into (`out`, else `SK_PLAY_OUT`, else the game's `folder`), the one rule `playMatch` itself uses, so a game no longer mirrors it (Cases `e2e/playFolder.ts`). Three tests in `src/testing/play.test.ts`; HANDBOOK "Ports and folders of a game".
 - The re-pin rule for every project (K314, BACKLOG 312): a new kit round or tag needs the re-pin (integrity from the tarball), CI and the checks of what the round touched; no Sweep, played match or Browsers run unless the round touched what that check looks at (HANDBOOK "Moving to a new kit round or tag").
 - The kit's parts that run on time mark themselves `data-sk-volatile` (K313, BACKLOG 311): the start card's countdown line and the phase strip's fill, so a picture (`capture`) paints over them and no game has to mark them. A test renders each and one fails for a new component that reads a clock and is not marked and listed (`docs/tools/capture-compare.md`).
 - The Playwright browsers are cached and their install has a limit of its own (K312, BACKLOG 310): `.github/actions/playwright-cache` restores `~/.cache/ms-playwright` under a key of system, browser and the installed Playwright version, then `install-deps` runs where the browsers were found and `install --with-deps` where not, in a step with `timeout-minutes: 3` (the showcase shards, Browsers, `play.yml`, `sweep.yml`, the sweep template).

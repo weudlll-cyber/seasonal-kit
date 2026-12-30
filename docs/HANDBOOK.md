@@ -418,6 +418,9 @@ port and folder**, and there is no shared default:
   the same one (since v0.63.2; OPERATIONS "The local website-mode preview").
 - It stands in the game's `package.json`. `folder` is relative to the home folder (Windows) or the
   temp folder, or absolute. sk-play writes there; sk-compare into `<folder>-compare`.
+- A game that needs the folder a run writes into (a spec that reads the report) asks the kit:
+  `playOutFolder({ out, config })` from `@seasonal/kit/testing` returns the absolute folder `playMatch`
+  uses (`out`, else `SK_PLAY_OUT`, else the `folder` entry). No game mirrors the rule (K315).
 - The game's own Playwright config starts its server on that port; a play spec that opens another
   port is refused. A second session of the same game gets a clone with its own entry.
 - Its Vite config has `buildStamp('<game>')` (from `@seasonal/kit/vite`): the server's **build

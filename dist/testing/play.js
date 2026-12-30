@@ -9,7 +9,8 @@
  *                 lets the script open each role, follows the match the script starts (./playLoop) and
  *                 writes `index.html`, `summary.md` and `findings.json` into the run's folder. That
  *                 is `SK_PLAY_OUT`, else the game's own folder from its config (./gameConfig, since
- *                 v0.63.1: no shared default), which also gives the port the run measures; before
+ *                 v0.63.1: no shared default), which also gives the port the run measures; `playOutFolder(options)`
+ *                 answers that rule for a game that needs the folder itself (K315); before
  *                 anything is measured the server's build badge must name the game and commit under
  *                 test (./serverBuild). A new run deletes the previous one's pictures and keeps
  *                 its findings (`history/`, ./playCompare), and only a folder sk-play made (it carries
@@ -39,6 +40,12 @@ function summaryOf(game, record, own = []) {
     return own.length === 0 ? table : `${table}\n${own.join('\n')}\n`;
 }
 const env = (name) => process.env[name] || undefined;
+// The folder a run writes into, resolved: the caller's `out`, else `SK_PLAY_OUT`, else the game's own folder from its
+// config (K315). The one rule: a game that needs the folder before or after the match (to read the report, to upload it)
+// asks here instead of copying it.
+export function playOutFolder(options = {}) {
+    return resolve(options.out ?? env('SK_PLAY_OUT') ?? (options.config ?? gameConfig()).folder);
+}
 // The run's folder, empty but for the earlier runs' findings: the previous run's report is deleted,
 // a folder of somebody else is refused.
 export function playFolder(game, out) {
@@ -136,7 +143,7 @@ export async function playMatch(browser, script, options = {}) {
     const config = options.config ?? gameConfig();
     const baseURL = baseUrlOf(config, options.context?.baseURL);
     const at = { ...options, config, context: { ...options.context, baseURL } };
-    const folder = playFolder(script.game, options.out ?? env('SK_PLAY_OUT') ?? config.folder);
+    const folder = playFolder(script.game, playOutFolder({ ...options, config }));
     const contexts = [];
     try {
         const { viewers, pages } = await openAll(browser, script, at, contexts);

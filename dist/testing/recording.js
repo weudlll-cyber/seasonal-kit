@@ -104,15 +104,17 @@ export function standIns() {
                 return value;
             // A name is a whole word: "Al" is not found inside "Also".
             const pattern = new RegExp(`(?<![\\p{L}\\p{N}])(?:${known.map(escaped).join('|')})(?![\\p{L}\\p{N}])`, 'gu');
+            const swap = (name) => given.get(name) ?? name;
+            // One walk for every shape: a string is swapped, a container is rebuilt from its swapped parts, the rest stays.
             const walk = (item) => {
+                let result = item;
                 if (typeof item === 'string')
-                    return item.replace(pattern, (name) => given.get(name) ?? name);
-                if (Array.isArray(item))
-                    return item.map(walk);
-                if (typeof item === 'object' && item !== null) {
-                    return Object.fromEntries(Object.entries(item).map(([key, inner]) => [key, walk(inner)]));
-                }
-                return item;
+                    result = item.replace(pattern, swap);
+                else if (Array.isArray(item))
+                    result = item.map(walk);
+                else if (typeof item === 'object' && item !== null)
+                    result = Object.fromEntries(Object.entries(item).map(([key, inner]) => [key, walk(inner)]));
+                return result;
             };
             return walk(value);
         },

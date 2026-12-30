@@ -131,14 +131,17 @@ export function standIns(): {
         `(?<![\\p{L}\\p{N}])(?:${known.map(escaped).join('|')})(?![\\p{L}\\p{N}])`,
         'gu',
       );
+      const swap = (name: string): string => given.get(name) ?? name;
+      // One walk for every shape: a string is swapped, a container is rebuilt from its swapped parts, the rest stays.
       const walk = (item: Json): Json => {
-        if (typeof item === 'string')
-          return item.replace(pattern, (name) => given.get(name) ?? name);
-        if (Array.isArray(item)) return item.map(walk);
-        if (typeof item === 'object' && item !== null) {
-          return Object.fromEntries(Object.entries(item).map(([key, inner]) => [key, walk(inner)]));
-        }
-        return item;
+        let result: Json = item;
+        if (typeof item === 'string') result = item.replace(pattern, swap);
+        else if (Array.isArray(item)) result = item.map(walk);
+        else if (typeof item === 'object' && item !== null)
+          result = Object.fromEntries(
+            Object.entries(item).map(([key, inner]) => [key, walk(inner)]),
+          );
+        return result;
       };
       return walk(value) as T;
     },

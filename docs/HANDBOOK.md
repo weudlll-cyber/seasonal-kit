@@ -683,7 +683,7 @@ high, and 100 to 190 px below): any value from 100 to 190 px, set on `:root` or 
 screen, so a game sets it **per screen** (Bingo: the result page alone). Unset it is 190 px, and in a window
 under 760 px high 100 px, as before. The call slot
 and the result's floor follow the real strip height, which `dockStripHeight(windowHeight, element)` answers in a script
-(`element`: the parent that holds the property, the page by default).
+(`element`: the parent that holds the property, the page by default). The strip's two limits are named values (K328): `DOCK_STRIP.least` (100 px) and `DOCK_STRIP.full` (190 px), exported from `@seasonal/kit`, the numbers the stylesheet clamps to; a game that plans its screen around the strip reads them there and does not type 100 or 190 again.
 This is one of the two choices the kit offers a game (K155): no game-own number.
 
 #### Choosing the strip height before a plan (since v0.58.0, stated in v0.63.0)

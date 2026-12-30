@@ -75,7 +75,7 @@ export {
   type CallSlotForm,
   type CallSlotInput,
 } from './callSlot.js';
-export { dockStripHeight } from './dockStrip.js';
+export { DOCK_STRIP, dockStripHeight } from './dockStrip.js';
 export type { FrameLink } from './frameMessages.js';
 export { clockText } from './clock.js';
 export {

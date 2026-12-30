@@ -8,8 +8,10 @@
 #                 configuration starts the test server, as its browser tests do. The command reads
 #                 `SK_PLAY_SET` (night), `SK_PLAY_PART` and `SK_PLAY_OUT` through the kit's
 #                 `playMatch`. The windows are split in `parts`, each a job with a demo match of
-#                 its own and a picture page of its own, uploaded as `play-pictures-<n>` and kept
-#                 one day, so only the last nightly run is there. It never fails for what the match
+#                 its own and a picture page of its own, uploaded as `play-pictures-<id>-<n>` (the
+#                 id, 8 hex, from the call's commands, variables and attempt, so two calls in one
+#                 run, or a rerun, never share a name; K316) and kept one day, so only the last
+#                 nightly run is there. It never fails for what the match
 #                 shows, or for a match that did not run: that is a warning and the run page says so.
 #                 `env` (since v0.64.6) is the caller's own variables for every step, one
 #                 `name=value` a line: a game's image registry, say.
@@ -112,9 +114,19 @@ jobs:
           else
             echo 'The match left no report: see the log of the step "The demo match".' >>"$GITHUB_STEP_SUMMARY"
           fi
+      # The pictures' name carries what makes this call its own (its commands, its variables and the attempt
+      # of the run), so two calls of this workflow in one run, or a rerun, never meet on one name (K316).
+      - id: who
+        name: The name of the pictures
+        env:
+          ENV_LINES: ${{ inputs.env }}
+          ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          id="$(printf '%s\0%s\0%s\0%s\0%s' "$START" "$PLAY" "$ENV_LINES" "$ATTEMPT" "$SK_PLAY_SET" | sha256sum | cut -c1-8)"
+          echo "id=$id" >>"$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: play-pictures-${{ strategy.job-index }}
+          name: play-pictures-${{ steps.who.outputs.id }}-${{ strategy.job-index }}
           path: ${{ runner.temp }}/sk-play/
           retention-days: 1
           if-no-files-found: warn

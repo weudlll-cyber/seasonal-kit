@@ -12,7 +12,15 @@
  * Depends on:     vitest, ./play, ./playPage, ./playProbe, ./playWindows; node:fs
  * Source:         new in the kit.
  */
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -21,6 +29,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { FIT_PENDING } from '../refit.js';
 import { playFolder, playMatch, playOutFolder, type PlayScript } from './play.js';
+import { branchOf } from './playCompare.js';
 import type { PlayRecord } from './playLoop.js';
 import { costLine, playPage, playSummary } from './playPage.js';
 import { findingsOf, scrollbars } from './playProbe.js';
@@ -362,5 +371,30 @@ describe('playMatch and the run before (K175)', () => {
       '2 new finding(s)',
     );
     expect(existsSync(join(out, 'index.html'))).toBe(true);
+  });
+
+  it('compares with the last run of another branch where SK_PLAY_AGAINST names it (K316)', async () => {
+    const out = join(base, 'across');
+    const options = { out, timing, windows: [{ width: 1280, height: 630 }] };
+    await playMatch(fakeBrowser([]), script([]), options);
+    const own = branchOf(process.cwd()).replace(/[^A-Za-z0-9._-]/g, '_'); // filed as master's
+    copyFileSync(join(out, 'history', `${own}.json`), join(out, 'history', 'master.json'));
+    vi.stubEnv('SK_PLAY_AGAINST', 'master');
+    await playMatch(fakeBrowser([]), script([]), options);
+    const text = readFileSync(join(out, 'compare.md'), 'utf8');
+    expect(text).toContain('previous run of branch master');
+    expect(text).toContain('NEW 0, GONE 0, STAYED 2.');
+    vi.stubEnv('SK_PLAY_AGAINST', 'nobody');
+    await playMatch(fakeBrowser([]), script([]), options);
+    expect(readFileSync(join(out, 'compare.md'), 'utf8')).toContain('There is none');
+  });
+
+  it('matches by family where SK_PLAY_BY says so (K316)', async () => {
+    const out = join(base, 'family');
+    const options = { out, timing, windows: [{ width: 1280, height: 630 }] };
+    await playMatch(fakeBrowser([]), script([]), options);
+    vi.stubEnv('SK_PLAY_BY', 'family');
+    await playMatch(fakeBrowser([]), script([]), options);
+    expect(readFileSync(join(out, 'compare.md'), 'utf8')).toContain('this branch (');
   });
 });

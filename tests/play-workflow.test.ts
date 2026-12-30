@@ -50,4 +50,15 @@ describe('the played match workflow', () => {
   it('keeps the pictures of the last run only', () => {
     expect(play.match(/retention-days: (\d+)/g)).toEqual(['retention-days: 1']);
   });
+
+  it('names the pictures by the call and the attempt, so two runs never share a name (K316)', () => {
+    const name = /name: (play-pictures-[^\n]+)/.exec(play)?.[1] ?? '';
+    expect(name).toBe('play-pictures-${{ steps.who.outputs.id }}-${{ strategy.job-index }}');
+    // The id comes from what makes a call its own: both commands, the variables and the attempt.
+    const who = /- id: who\n(.*?)\n {6}- uses: actions\/upload-artifact/s.exec(play)?.[1] ?? '';
+    for (const part of ['"$START"', '"$PLAY"', '"$ENV_LINES"', '"$ATTEMPT"']) {
+      expect(who).toContain(part);
+    }
+    expect(who).toContain('ATTEMPT: ${{ github.run_attempt }}');
+  });
 });

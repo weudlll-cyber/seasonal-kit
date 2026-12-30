@@ -342,7 +342,8 @@ at the three windows, animations on. It is needed only where the change can have
 a screen, needs none, and the report says why. Then it forces the hard cases (every seat taken, the longest
 names, the viewer's own row last), the probe follows the whole match, every picture is looked at at full size,
 and only the last run's pictures are kept. Every run is compared with the previous run of the same game and
-branch; a NEW finding is traced to its commit and reworked (K175). The tool, its commands, windows and cost
+branch (`SK_PLAY_AGAINST` names another branch, `SK_PLAY_BY=family` matches by finding family, K316); a NEW finding
+is traced to its commit and reworked (K175). The tool, its commands, windows and cost
 are in [tools/sk-play.md](tools/sk-play.md).
 
 ### Pictures that can be compared: `capture` and `compare` (since test tools step 2, K270)

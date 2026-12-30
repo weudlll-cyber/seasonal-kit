@@ -122,6 +122,18 @@ the window, the kind and the element are the same: names and numbers are not com
 moved a few px STAYED, and in a list the place is the row's number, not the name a test id carries
 (since v0.64.0). Only what both runs watched is compared. A play script's spec that goes on after a failed match keeps the error's message.
 
+**Three variables of a run** (since v0.69.0, K316), all read by `playMatch` and none needed by a game that is content with the
+rule above:
+
+| Variable                   | Says                                                                                                                                                                                                                                                                                     | Default                                       |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `SK_PLAY_AGAINST=<branch>` | the last run of that branch in `history/` is the one to compare with (a branch's run is filed under its name; this run is still kept under its own branch), so a fix branch is set against `master` at once; the table says `branch master`                                              | the run's own branch                          |
+| `SK_PLAY_BY=family`        | findings are matched by family: the screen they name, the kind and the place, without role, window and phase, so one fault seen by three viewers is one finding and a run that played another seed (other names, other numbers, other phases) compares fairly; `place` is the rule above | `place`                                       |
+| `SK_PLAY_PORT=<port>`      | the game server's port for this run, read by `gameConfig` for the game's Playwright configuration and for `playMatch` alike, so they cannot differ; for a runner or a machine where the fixed port of `package.json` is taken (`EADDRINUSE`)                                             | the `port` of `seasonalKit` in `package.json` |
+
+A word `SK_PLAY_BY` does not know, or a port that is no whole number from 1 to 65535, stops the run; nothing is guessed. The
+nightly workflow names its pictures by the call and the attempt, `play-pictures-<id>-<n>`, so two calls in one run never meet on one name.
+
 **The windows** (`PLAY_DAY`, `PLAY_NIGHT`):
 
 | Set                         | Windows                                                                                                                                         | Where                                        |

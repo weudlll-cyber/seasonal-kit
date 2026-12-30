@@ -9,7 +9,9 @@
  *                 port or folder. `folder` is relative to the user's home on Windows and to the temp
  *                 folder elsewhere, or absolute. The variable `SK_GAME_CONFIG` (JSON) takes its
  *                 place where the package.json cannot hold it (sk-compare's clone of the old
- *                 state). `baseUrlOf` is the address sk-play measures: the config's port, and a
+ *                 state). `SK_PLAY_PORT` (K316) replaces the port of either: one run on a port of
+ *                 its own where the fixed one is taken, read by the game's server and the match
+ *                 alike, the config's port the default. `baseUrlOf` is the address sk-play measures: the config's port, and a
  *                 play spec that opens another port is refused.
  * Depends on:     node:fs, node:os, node:path
  * Source:         new in the kit.
@@ -21,6 +23,19 @@ export const CONFIG_ENV = 'SK_GAME_CONFIG';
 // A game's name: lower-case letters, digits and "-" (it names a folder, so nothing else passes).
 export const GAME_NAME = /^[a-z0-9-]+$/;
 const HOW = '"seasonalKit": { "game": "<name>", "port": <number>, "folder": "<its own folder>" }';
+const PORT_ENV = 'SK_PLAY_PORT';
+// The port a run asks for by `SK_PLAY_PORT` (K316): the game's server and the match both read it here,
+// so they cannot differ; unset or empty, the config's own port is the default.
+function portAsked() {
+    const asked = process.env[PORT_ENV];
+    if (asked === undefined || asked === '')
+        return undefined;
+    const port = Number(asked);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+        throw new Error(`${PORT_ENV} is "${asked}": a port is a whole number from 1 to 65535`);
+    }
+    return port;
+}
 // The raw entry as a checked config, its folder absolute.
 function checked(raw, where) {
     const { game, port, folder } = (raw ?? {});
@@ -35,7 +50,7 @@ function checked(raw, where) {
         throw new Error(`${where} needs ${HOW} (docs/HANDBOOK.md "Ports and folders of a game")`);
     }
     const home = platform() === 'win32' ? homedir() : tmpdir();
-    return { game, port, folder: resolve(home, folder) };
+    return { game, port: portAsked() ?? port, folder: resolve(home, folder) };
 }
 export function gameConfig(repo = process.cwd()) {
     const given = process.env[CONFIG_ENV];

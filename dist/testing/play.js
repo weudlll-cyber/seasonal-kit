@@ -15,7 +15,8 @@
  *                 test (./serverBuild). A new run deletes the previous one's pictures and keeps
  *                 its findings (`history/`, ./playCompare), and only a folder sk-play made (it carries
  *                 `.sk-play`) or an empty one is ever touched. Each run is compared with the previous
- *                 one of the same branch (since v0.63.0): it writes `compare.md` and
+ *                 one of the same branch (since v0.63.0; `SK_PLAY_AGAINST` names another branch,
+ *                 `SK_PLAY_BY=family` matches by family, K316): it writes `compare.md` and
  *                 `previous-findings.json`, prints the table, and, once everything is written, throws
  *                 where there is a NEW finding.
  * Depends on:     ./compareFolder, ./gameConfig, ./playCompare, ./playLoop, ./playPage,
@@ -27,7 +28,7 @@ import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:
 import { join, resolve } from 'node:path';
 import { checkedGame } from './compareFolder.js';
 import { baseUrlOf, gameConfig } from './gameConfig.js';
-import { branchOf, compareRuns, compareText, HISTORY, runsIn, viewerKey, } from './playCompare.js';
+import { basisOf, branchOf, compareRuns, compareText, HISTORY, matchOf, runsIn, viewerKey, } from './playCompare.js';
 import { playLoop, TIMING, } from './playLoop.js';
 import { playPage, playSummary, REPORT_CSS, REPORT_SHEET } from './playPage.js';
 import { viewerOf } from './playProbe.js';
@@ -121,10 +122,14 @@ function picturesOf(folder, found, comparison) {
 function compare(folder, run, found) {
     const branch = branchOf(process.cwd());
     const runs = runsIn(folder, branch);
-    const last = runs.last();
-    const comparison = compareRuns(last ?? run, run);
+    // The run to compare with: this branch's last, or another branch's (`SK_PLAY_AGAINST`, K316), matched by
+    // place or by family (`SK_PLAY_BY`); this run is kept under this branch either way.
+    const against = env('SK_PLAY_AGAINST') ?? branch;
+    const by = matchOf(env('SK_PLAY_BY'));
+    const last = runsIn(folder, against).last();
+    const comparison = compareRuns(last ?? run, run, by);
     const link = last === undefined ? undefined : picturesOf(folder, found, comparison);
-    const text = compareText(comparison, branch, last !== undefined, link);
+    const text = compareText(comparison, basisOf(branch, against, by), last !== undefined, link);
     writeFileSync(join(folder, 'compare.md'), text);
     if (last !== undefined) {
         writeFileSync(join(folder, 'previous-findings.json'), JSON.stringify(last.findings, null, 2));

@@ -31,7 +31,7 @@ export interface Recording {
 const KEYS = ['version', 'screen', 'props', 'state'];
 // A key whose name says what it holds.
 const SECRET_KEY = /pass(word|wd)?|token|secret|api[-_]?key|cookie|session|authorization|e-?mail/i;
-const EMAIL = /[^\s@/]+@[^\s@/]+\.[^\s@/]+/;
+const EMAIL = /@[\w-]+\./;
 const URL_PASSWORD = /:\/\/[^\s/:@]+:[^\s/@]+@/;
 // Thirty-two or more characters of a token's alphabet with no space: a key, a hash, a session id.
 const LONG_TOKEN = /^[A-Za-z0-9+/_=-]{32,}$/;

@@ -44,9 +44,10 @@ export function BenchScreen(): ReactElement {
   const query = new URLSearchParams(window.location.search);
   const font = Number(query.get('font') ?? '0');
   useLayoutEffect(() => {
-    if (!(font > 0)) return;
-    document.documentElement.style.fontSize = `${String(font)}px`;
-    document.dispatchEvent(new CustomEvent(ROOT_FONT_EVENT, { detail: { fontSize: font } }));
+    if (Number.isFinite(font) && font > 0) {
+      document.documentElement.style.fontSize = `${String(font)}px`;
+      document.dispatchEvent(new CustomEvent(ROOT_FONT_EVENT, { detail: { fontSize: font } }));
+    }
   }, [font]);
   return drawn(query.get('recording') ?? '');
 }

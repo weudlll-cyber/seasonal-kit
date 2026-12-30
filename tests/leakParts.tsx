@@ -33,6 +33,7 @@ import {
   HelpPanel,
   LoadState,
   Panel,
+  Ranking,
   CrashBoundary,
   CrashScreen,
   OriginChatFrame,
@@ -183,6 +184,18 @@ export const components: [string, () => ReactElement][] = [
     ),
   ],
   ['LoadState', () => <LoadState status="loading" />],
+  [
+    'Ranking',
+    () => (
+      <Ranking
+        rows={[{ key: 'a', place: 1 }]}
+        own="a"
+        label="Standings"
+        renderRow={() => 'x'}
+        more={{ label: 'More', onMore: () => undefined }}
+      />
+    ),
+  ],
   [
     'Panel',
     () => (

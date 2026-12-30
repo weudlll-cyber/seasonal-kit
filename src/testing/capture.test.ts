@@ -29,6 +29,11 @@ vi.mock('./compareIdle.js', () => ({
   watchNetwork: () => ({ quiet: () => Promise.resolve(), stop: () => undefined }),
 }));
 vi.mock('./sweepMotion.js', () => ({ motionEnded: () => Promise.resolve() }));
+// The page's rest is stood in: the first answers of a list, then true (the real read is captureStill.test.ts).
+const rests = vi.hoisted(() => ({ answers: [] as boolean[] }));
+vi.mock('./captureStill.js', () => ({
+  waitStill: () => Promise.resolve(rests.answers.shift() ?? true),
+}));
 vi.mock('./screens.js', async (original) => ({
   ...(await original<typeof import('./screens.js')>()),
   applyTheme: () => Promise.resolve(),
@@ -84,7 +89,6 @@ function stand(shots: Buffer[]) {
       }),
     }),
     screenshot: () => Promise.resolve(shots.shift() ?? white()),
-    waitForTimeout: () => Promise.resolve(),
   };
   return { page: page as unknown as Page, said, sent };
 }
@@ -200,7 +204,7 @@ describe('capture and the window', () => {
 });
 
 describe('capture and what it records', () => {
-  it('records a screen that changes by itself, or does not open, as not comparable', async () => {
+  it('records a screen that looks otherwise the second time, or does not open, as not comparable', async () => {
     const { page } = stand([white(), dark()]);
     const entries = await capture(
       page,
@@ -212,6 +216,20 @@ describe('capture and what it records', () => {
     );
     expect(entries[0]?.notComparable).toContain('it changes by itself');
     expect(entries[1]?.notComparable).toBe('it did not open: no such button');
+  });
+
+  it('records a screen that does not come to rest as not comparable, before and after its picture', async () => {
+    const { page } = stand([]);
+    rests.answers = [false, true, false];
+    const entries = await capture(page, [screen({ name: 'Before' }), screen({ name: 'After' })], {
+      out: out(),
+      sizes: [small],
+      schemes: ['light'],
+    });
+    expect(entries.map((e) => e.notComparable?.slice(0, 22))).toEqual([
+      'it changes by itself a',
+      'it changes by itself a',
+    ]);
   });
 
   it('refuses an empty list of screens', async () => {

@@ -15,15 +15,17 @@
  *                 the root font is 16 px and says so to the page (`sk-root-font`), an element marked
  *                 `data-sk-volatile` is painted over, the page's requests have ended and what moves has come to
  *                 rest before a picture, the page's layout is built again from nothing (scroll and focus kept, so a
- *                 first paint that differs from a full layout cannot differ between takes), and each picture is taken twice a moment apart: where the two differ
- *                 the screen is recorded as not comparable, with that reason, never as changed. A screen that
+ *                 first paint that differs from a full layout cannot differ between takes), and each picture is taken
+ *                 when the page is still (./captureStill: the same read of it for `STILL_FRAMES` frames, at most `stillMs`),
+ *                 and twice: a screen that does not come to rest, or looks otherwise the second time, is recorded as not
+ *                 comparable, with that reason, never as changed. A screen that
  *                 does not open is not comparable either. The browser's own raster flags are `RASTER_ARGS`
  *                 (a launch option of the Playwright project, not a page's). A screen's `scrollTo` puts one
  *                 element at the top of the window before the picture. `only` takes just the named
  *                 screens: the ones ./captureMap `screensFor` names for the files a branch changed.
  *                 A second call into one folder adds to it; a screen name given twice is refused.
  *                 Under `sk-compare` the first picture also checks whose server this is (./serverBuild).
- * Depends on:     ./captureDeterminism, ./captureTake, ./compareFolder, ./compareIdle, ./compareImages,
+ * Depends on:     ./captureDeterminism, ./captureStill, ./captureTake, ./compareFolder, ./compareIdle, ./compareImages,
  *                 ./screens, ./serverBuild, ./sweep (types), ./sweepMotion, ./sweepShare; node:fs;
  *                 @playwright/test (types)
  * Source:         the take loop, the window's pixel ratio and the waits of the former `compareCapture.ts`
@@ -42,6 +44,7 @@ import {
   TAKE_SEED,
   type Fixtures,
 } from './captureDeterminism.js';
+import { waitStill } from './captureStill.js';
 import { earlierEntries, fileOf, writeTake, type Mode, type TakeEntry } from './captureTake.js';
 import { within } from './compareFolder.js';
 import { watchNetwork } from './compareIdle.js';
@@ -84,13 +87,13 @@ export interface CaptureOptions {
   readonly fixtures?: Fixtures;
   // Only these screens (by name), where given; a name the list lacks is an error.
   readonly only?: readonly string[];
-  // The wait between a picture's two takes, in ms. Default 1100.
-  readonly settleMs?: number;
+  // The longest wait for a page to come to rest (see captureStill), in ms. Default 1100.
+  readonly stillMs?: number;
   // The longest wait for a screen's data (requests in flight), in ms. Default 5000.
   readonly idleMs?: number;
 }
 
-const SETTLE_MS = 1100;
+const STILL_MS = 1100;
 // The colour an element marked `data-sk-volatile` is painted over with, the same in every take.
 const MASK_COLOUR = '#ff00ff';
 
@@ -208,11 +211,17 @@ async function takeOne(page: Page, shot: Shot, call: Call): Promise<TakeEntry> {
       mask: [page.locator('[data-sk-volatile]')],
       maskColor: MASK_COLOUR,
     });
-  const first = await picture();
-  await page.waitForTimeout(call.options.settleMs ?? SETTLE_MS);
-  if (compareImages(first, await picture()).changed) {
+  // The picture is taken when the page is still, and again when it is still once more: a page that does not come to
+  // rest, or looks otherwise the second time, changes by itself.
+  const limit = call.options.stillMs ?? STILL_MS;
+  const first = (await waitStill(page, limit)) ? await picture() : undefined;
+  if (
+    first === undefined ||
+    !(await waitStill(page, limit)) ||
+    compareImages(first, await picture()).changed
+  ) {
     const why =
-      'it changes by itself between two pictures a moment apart (a clock, a timer or a random value the stand-in does not pin)';
+      'it changes by itself and does not come to rest (a clock, a timer or a random value the stand-in does not pin)';
     return { ...entry, notComparable: why };
   }
   writeFileSync(within(call.options.out, file), first);

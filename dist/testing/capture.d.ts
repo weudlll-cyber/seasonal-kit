@@ -15,7 +15,7 @@ export interface CaptureOptions {
     readonly seed?: number;
     readonly fixtures?: Fixtures;
     readonly only?: readonly string[];
-    readonly settleMs?: number;
+    readonly stillMs?: number;
     readonly idleMs?: number;
 }
 export declare const pictureOf: (page: Page, options?: Parameters<Page["screenshot"]>[0]) => Promise<Buffer>;

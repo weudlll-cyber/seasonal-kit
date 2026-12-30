@@ -7,8 +7,8 @@
  *                 `SHOWCASE_SIZES` in both schemes into that folder. `SK_TAKE_CHANGED` names a file with one
  *                 changed source path per line (`git diff --name-only <base>` writes it): then only the screens
  *                 `SCREEN_MAP` names for those files are taken, all of them where a file is in no entry, and
- *                 the unmapped files are printed. `SK_TAKE_SETTLE_MS` shortens the wait between a picture's two
- *                 takes for a quick look. Compare two folders with `sk-compare takes`.
+ *                 the unmapped files are printed. `SK_TAKE_STILL_MS` sets the longest wait for a page to come
+ *                 to rest (default 1100 ms). Compare two folders with `sk-compare takes`.
  * Depends on:     @playwright/test, node:fs, ../src/testing/capture, captureMap, captureTake, ./captureScreens
  * Source:         new in the kit (test tools, step 2).
  */
@@ -23,7 +23,7 @@ import { expect, test } from './csp.js';
 
 const out = process.env['SK_TAKE_OUT'];
 const changedFile = process.env['SK_TAKE_CHANGED'];
-const settleMs = Number(process.env['SK_TAKE_SETTLE_MS'] ?? '1100');
+const stillMs = Number(process.env['SK_TAKE_STILL_MS'] ?? '1100');
 
 test.skip(out === undefined, 'SK_TAKE_OUT names the folder of the take');
 
@@ -54,7 +54,7 @@ test('take the showcase screens', async ({ page }) => {
     out: folder,
     sizes: SHOWCASE_SIZES,
     only: choice.screens,
-    settleMs,
+    stillMs,
   });
   expect(entries.length).toBeGreaterThan(0);
   const loose = entries.filter((e) => e.notComparable !== undefined);

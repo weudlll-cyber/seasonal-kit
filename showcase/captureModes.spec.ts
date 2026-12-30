@@ -41,7 +41,7 @@ test.afterAll(() => {
   rmSync(base, { recursive: true, force: true });
 });
 
-const light = { schemes: ['light'] as const, settleMs: 300 };
+const light = { schemes: ['light'] as const, stillMs: 300 };
 const phone = { width: 390, height: 844 };
 
 test('time stands still and random numbers are seeded: two takes of a ticking page are the same', async ({
@@ -83,7 +83,7 @@ test('a second call adds to the folder, and a name given twice is refused', asyn
 test('both schemes reach the page, and the embedded form is its own picture', async ({ page }) => {
   test.setTimeout(120_000);
   const out = join(base, 'schemes');
-  const entries = await capture(page, [themed], { out, sizes: [phone], settleMs: 100 });
+  const entries = await capture(page, [themed], { out, sizes: [phone] });
   expect(entries.map((e) => `${e.scheme} ${e.mode}`)).toEqual([
     'light alone',
     'light embedded',
@@ -116,7 +116,6 @@ test('the layout is built again before a picture, and the scroll of a box and th
     out: join(base, 'kept'),
     sizes: [phone],
     schemes: ['light'],
-    settleMs: 50,
   });
   expect(await page.evaluate(() => document.getElementById('b')?.scrollTop)).toBe(120);
   expect(await page.evaluate(() => document.activeElement?.id)).toBe('i');
@@ -136,7 +135,6 @@ test('only takes the named screens, and a fixture answers outside data before th
     out: join(base, 'only'),
     sizes: [phone],
     schemes: ['light'],
-    settleMs: 100,
     only: ['Prices'],
     fixtures: (p) =>
       p.route('http://example.org/price', (route) =>
@@ -152,12 +150,11 @@ test('a screen that advances on time reaches its end where the clock is moved on
 }) => {
   test.setTimeout(120_000);
   const text = async (): Promise<string> => (await page.locator('#s').textContent()) ?? '';
-  await capture(page, [ceremony()], { out: join(base, 'held'), schemes: ['light'], settleMs: 50 });
+  await capture(page, [ceremony()], { out: join(base, 'held'), schemes: ['light'] });
   expect(await text()).toBe('running');
   const moved = await capture(page, [ceremony(6000)], {
     out: join(base, 'moved'),
     schemes: ['light'],
-    settleMs: 50,
   });
   expect(await text()).toBe('the end');
   expect(await page.evaluate(() => new Date().toISOString())).toBe(
@@ -204,7 +201,7 @@ test('a setup runs once for each size where asked, and no screens at all is refu
       return Promise.resolve();
     },
   };
-  await capture(page, [screen], { out: join(base, 'setup'), schemes: ['light'], settleMs: 50 });
+  await capture(page, [screen], { out: join(base, 'setup'), schemes: ['light'] });
   expect(widths).toHaveLength(4);
   await expect(capture(page, [], { out: join(base, 'none') })).rejects.toThrow('no screens');
 });

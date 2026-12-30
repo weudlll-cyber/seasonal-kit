@@ -30,8 +30,11 @@ where its pixel ratio is not 1, so one window at six ratios is six names and six
   the screen opened); `Math.random` is seeded (`seed`, default `TAKE_SEED`) and starts again at each screen; the
   colour scheme is given to the browser (`emulateMedia`) and set on the page as a person does; the root font is
   16 px and the page hears it; an element marked `data-sk-volatile` is painted over; the page's requests have
-  ended and what moves has come to rest before a picture; each picture is taken twice a moment apart, and a screen
-  where the two differ is recorded as not comparable, with that reason, never as changed.
+  ended and what moves has come to rest before a picture; each picture is taken when the page is still (the text, the boxes and the paint of every element outside
+  `data-sk-volatile` read the same for three frames in a row, at most `stillMs`, default 1100 ms, for a page that never
+  rests) and twice, and a screen that does not come to rest or looks otherwise the second time is recorded as not
+  comparable, with that reason, never as changed. A part that changes less often than every three frames (a clock of
+  whole seconds) is not seen as moving: mark it `data-sk-volatile`.
 - **Outside data.** `fixtures(page)` runs before each screen opens: it answers what comes from outside the page
   (prices, a member list), usually with `page.route`, the same every time. A screen that is not given a fixture
   for data it needs is "not comparable" where the data comes late or differs.

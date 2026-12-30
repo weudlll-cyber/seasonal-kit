@@ -19,5 +19,5 @@ import type { TakeEntry } from './captureTake.js';
 import type { SweepScreen } from './sweep.js';
 export declare const COMPARE_SIZES: readonly import("./screens.js").Size[];
 export type CaptureEntry = TakeEntry;
-export type CaptureOptions = Pick<TakeOptions, 'out' | 'sizes' | 'settleMs' | 'idleMs'>;
+export type CaptureOptions = Pick<TakeOptions, 'out' | 'sizes' | 'stillMs' | 'idleMs'>;
 export declare const captureScreens: (page: Page, screens: readonly SweepScreen[], options: CaptureOptions) => Promise<TakeEntry[]>;

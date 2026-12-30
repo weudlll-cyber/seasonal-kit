@@ -41,7 +41,7 @@ test.afterAll(() => {
 });
 
 // The take options of most tests: light only, so the counts are per size.
-const light = { schemes: ['light'] as const, settleMs: 300 };
+const light = { schemes: ['light'] as const, stillMs: 300 };
 const sizes = ['1920x950', '390x844', '1280x630@1.5', '1279x663@1.5'];
 
 // Under sk-compare the capture asks the server who it is, before the first picture (K178).
@@ -52,7 +52,6 @@ test('under sk-compare only the game and commit under test are pictured', async 
       out: join(base, out),
       sizes: [{ width: 390, height: 844 }],
       schemes: ['light'],
-      settleMs: 100,
     });
   try {
     process.env['SK_COMPARE_GAME'] = 'demo';
@@ -158,7 +157,6 @@ test('the owner’s two windows are at a device pixel ratio of 1.5, the others a
   await capture(page, [watched('One'), watched('Two')], {
     out: join(base, 'ratio'),
     schemes: ['light'],
-    settleMs: 50,
   });
   expect(ratios).toEqual([1, 1, 1.5, 1.5, 1, 1, 1.5, 1.5]);
 });

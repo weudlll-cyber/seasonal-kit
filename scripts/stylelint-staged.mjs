@@ -13,9 +13,9 @@
  * Source:         new in the kit (K307).
  */
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 
 import { readSettings } from '../tools/gateSettings.mjs';
 
@@ -34,12 +34,33 @@ export function foldersOf(globs) {
 }
 
 /**
- * @param {string} command
+ * The full path of a program: the first folder of PATH that holds it. A program is started by its full path, never by
+ * a name that the shell would look up again (sonarjs/no-os-command-from-path).
+ * @param {string} name
+ * @param {NodeJS.ProcessEnv} [env]
+ * @returns {string}
+ */
+export function programPath(name, env = process.env) {
+  const extensions = process.platform === 'win32' ? (env.PATHEXT ?? '.EXE').split(';') : [''];
+  for (const folder of (env.PATH ?? '').split(delimiter)) {
+    for (const extension of extensions) {
+      const file = join(folder, name + extension.toLowerCase());
+      if (folder && existsSync(file)) return file;
+    }
+  }
+  throw new Error(`${name} is not on the PATH`);
+}
+
+/**
+ * @param {string} name
  * @param {string[]} args
  * @returns {import('node:child_process').SpawnSyncReturns<string>}
  */
-function run(command, args) {
-  return spawnSync(command, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+function run(name, args) {
+  return spawnSync(programPath(name), args, {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
 }
 
 /** @returns {number} the exit code */
@@ -50,13 +71,17 @@ function main() {
   const base = mkdtempSync(join(tmpdir(), 'sk-stylelint-base-'));
   try {
     // The archive goes through a pipe: a drive letter in a tar file name reads as a host name.
-    const made = spawnSync('git', ['archive', '--format=tar', 'HEAD', '--', ...folders], {
-      maxBuffer: 1 << 29,
-      stdio: ['ignore', 'pipe', 'inherit'],
-    });
+    const made = spawnSync(
+      programPath('git'),
+      ['archive', '--format=tar', 'HEAD', '--', ...folders],
+      {
+        maxBuffer: 1 << 29,
+        stdio: ['ignore', 'pipe', 'inherit'],
+      },
+    );
     const unpacked =
       made.status === 0
-        ? spawnSync('tar', ['-xf', '-', '-C', base], {
+        ? spawnSync(programPath('tar'), ['-xf', '-', '-C', base], {
             input: made.stdout,
             stdio: ['pipe', 'inherit', 'inherit'],
           })

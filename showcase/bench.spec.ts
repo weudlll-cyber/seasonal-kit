@@ -52,7 +52,7 @@ async function expectSamePictures(
   }: { name: string; live: string; sizes: readonly Size[]; scheme: Theme; folder: string },
 ): Promise<void> {
   const dirs = { live: join(folder, 'live'), bench: join(folder, 'bench') };
-  const options = { sizes, schemes: [scheme], settleMs: 50 };
+  const options = { sizes, schemes: [scheme] };
   const seen = await capture(page, [screen(name, live)], { ...options, out: dirs.live });
   const drawn = await capture(page, [screen(name, `/?screen=bench&recording=${name}`)], {
     ...options,

@@ -21,7 +21,7 @@ import type { SweepScreen } from './sweep.js';
 
 export const COMPARE_SIZES = TAKE_SIZES;
 export type CaptureEntry = TakeEntry;
-export type CaptureOptions = Pick<TakeOptions, 'out' | 'sizes' | 'settleMs' | 'idleMs'>;
+export type CaptureOptions = Pick<TakeOptions, 'out' | 'sizes' | 'stillMs' | 'idleMs'>;
 
 export const captureScreens = (
   page: Page,

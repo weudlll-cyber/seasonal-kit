@@ -8,11 +8,13 @@
  * Depends on:     lefthook.yml, scripts/stylelint-staged.mjs
  * Source:         new in the kit (K307).
  */
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { delimiter, join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { foldersOf } from '../scripts/stylelint-staged.mjs';
+import { foldersOf, programPath } from '../scripts/stylelint-staged.mjs';
 
 const hook = readFileSync('lefthook.yml', 'utf8');
 const group = hook.slice(hook.indexOf('- group:'));
@@ -45,5 +47,23 @@ describe('the folders stylelint-staged takes from the last commit', () => {
     expect(foldersOf(['css/a/**/*.css', 'css/a/*.css'])).toEqual(['css/a']);
     expect(foldersOf(['*.css'])).toEqual(['.']);
     expect(foldersOf(['css/base.css'])).toEqual(['css']);
+  });
+});
+
+describe('the full path of a program', () => {
+  it('is the first PATH folder that holds it, and a program that is nowhere is an error', () => {
+    const first = mkdtempSync(join(tmpdir(), 'sk-path-'));
+    const second = mkdtempSync(join(tmpdir(), 'sk-path-'));
+    try {
+      const file = process.platform === 'win32' ? 'tool.exe' : 'tool';
+      writeFileSync(join(second, file), '');
+      const env = { PATH: [first, second].join(delimiter), PATHEXT: '.EXE' };
+      expect(programPath('tool', env)).toBe(join(second, file));
+      expect(() => programPath('absent', env)).toThrow('absent is not on the PATH');
+      expect(() => programPath('tool', {})).toThrow('tool is not on the PATH');
+    } finally {
+      rmSync(first, { recursive: true, force: true });
+      rmSync(second, { recursive: true, force: true });
+    }
   });
 });

@@ -1321,15 +1321,15 @@ the CHANGELOG `[0.69.0]` has every change).
 
 **Delivery proof of v0.69.0** (2026-12-30, K171: before the merge, on the branch's last code commit): two scratch
 consumers outside every repository, one with pnpm 12.14.0 and one with npm 11.19.0, both with `ignore-scripts=true`,
-installed `github:weudlll-cyber/seasonal-kit#b9c1f264c609a63dbf9bfdb52dbc0f4936919bee` (the full hash; its `package.json`
-reads 0.69.0; the commits after it change docs only), with react and react-dom 19.3.1, `@playwright/test` 1.66.1,
+installed `github:weudlll-cyber/seasonal-kit#96c944fb7560eb4030962b5402d2100c4a08d987` (the full hash, the commit of the scroll fix K320; its `package.json`
+reads 0.69.0; the commits after it change docs and one showcase file, which the package does not ship), with react and react-dom 19.3.1, `@playwright/test` 1.66.1,
 typescript 5.9.3, `@types/node` 22.20.8 and `@types/react` 19.3.4 (pnpm: the exact versions of the kit's own
 devDependencies, vite 8.4.6; npm: the peer ranges as the peers say them, `^1.64.1`, `^19.3.1`, `^8.3.7`, which resolved to the
 same versions, so there was no later patch of a peer to take; no `ERESOLVE`, `npm audit`: 0 vulnerabilities). In both: a strict
 `tsc` typecheck (`skipLibCheck: false`, `NodeNext`, `exactOptionalPropertyTypes`) of a file that imports what the version
 added (`playOutFolder`, `parseRecording`, `RECORDING_VERSION`, `ScreenRecorder`, `ScreenReader`, `RecordedScreen`,
 `ScreenMount`, `capture`, `compareTakes`, `playMatch` from `/testing`; `CrashScreen`, `CrashBoundary` from `/react`)
-passed, and the compiled file ran: `playOutFolder({ out })` resolves the folder, `parseRecording` accepts a version-1
+passed, and the compiled file ran (the first proof, on b9c1f26, was repeated on this commit because K320 changed the fit code): `playOutFolder({ out })` resolves the folder, `parseRecording` accepts a version-1
 recording and refuses one with a key named `password` by its path, never its value, a `ScreenMount` draws a recording, and
 `CrashBoundary` around `CrashScreen` renders "Something went wrong" and "Reload". In the kit, `pnpm audit --audit-level high`: no known
 vulnerabilities. Both consumers were deleted afterwards. On Windows. The match itself (`playMatch` with `screens`) is not

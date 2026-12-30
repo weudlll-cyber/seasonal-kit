@@ -116,6 +116,28 @@
   flex: none;
 }
 
+/* The lead part's room (K327, since v0.70.0): a game puts `sk-bar-lead` on its season pill (what it hands the bar as
+   `lead`) and `sk-bar-lead-icon` on the pill's picture. The pill is a row of its picture and its word, 36 px high on a
+   desktop and as high as the bar's other buttons (`--sk-hit-target`, 44 px) on a phone, so it sits level with them; the
+   picture is 1.6 rem. The pill's look (colours, season) is the game's. */
+.sk-bar-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  box-sizing: border-box;
+  min-height: 2.25rem;
+}
+
+:where(html[data-sk-view='phone']) .sk-bar-lead {
+  min-height: var(--sk-hit-target);
+}
+
+.sk-bar-lead-icon {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
 /* The way back, at the start of the row (since v0.12.0), is the shell's back link: its place in a
    bar (beside the lead part, never shrinking) and its arrow alone on a phone are ./shell.css's
    rules for a link in this bar and, since v0.48.0, in any bar. */

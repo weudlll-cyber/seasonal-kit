@@ -61,7 +61,7 @@ jobs:
       # made of: the scan workflow and `.github/test-image/`, so a change to either runs `image`
       # (it was the job of the separate scan-test.yml until the audit of 2026-12-26, 01-16).
       image: '(^|/)(Dockerfile[^/]*|[^/]*\.dockerfile|(docker-)?compose[^/]*\.ya?ml|pnpm-lock\.yaml|package-lock\.json)$|^\.github/(workflows/scan\.yml|test-image/)'
-      not-docs: '^(docs/templates/.*|docs/ADOPTION\.md|docs/OPERATIONS\.md|docs/HANDBOOK\.md|docs/DELIVERY\.md|docs/tools/quality-gates\.md)$'
+      not-docs: '^(docs/templates/.*|docs/ADOPTION\.md|docs/OPERATIONS\.md|docs/HANDBOOK\.md|docs/DELIVERY\.md|docs/tools/quality-gates\.md|docs/tools/capture-compare\.md)$'
 
   # Every job has a time limit (night audit 2026-11-25): a hung step would otherwise hold a runner
   # for six hours. The limits are several times what each job takes (verify ~1 min).

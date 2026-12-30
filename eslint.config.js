@@ -5,22 +5,23 @@
  * Responsibility: the rules of Mini Games' eslint.config.js without its layer rules (the kit
  *                 has one layer): typed strict rules, no default exports, the size and
  *                 complexity limits, unused variables as errors. Formatting is Prettier's.
- * Depends on:     tsconfig.json (typed linting)
+ * Depends on:     tsconfig.json (typed linting, unless SK_FAST_LINT=1: the pre-commit hook)
  */
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier';
 import { defineConfig } from 'eslint/config';
-import sonarjs from 'eslint-plugin-sonarjs';
 import tseslint from 'typescript-eslint';
 
 // The sonarjs gate (K272): complex and nested code. Its rules are a block of their own that is added only where
 // `SK_SONARJS=1` is set (tools/gate.mjs sets it), so `pnpm lint --max-warnings 0` runs exactly what it ran before.
 // The gate keeps only the `sonarjs/` findings and fails on those that are new against the base branch.
+// The plugin is loaded only for the gate: importing it takes about 10 s, which every other lint, the pre-commit hook's
+// included, would otherwise pay.
 const sonarjsGate =
   process.env['SK_SONARJS'] === '1'
     ? [
         {
-          ...sonarjs.configs.recommended,
+          ...(await import('eslint-plugin-sonarjs')).default.configs.recommended,
           // Source the kit ships and its tools; tests repeat their setup and nest their `describe`s on purpose.
           files: [
             'src/**/*.{ts,tsx}',
@@ -33,6 +34,12 @@ const sonarjsGate =
         },
       ]
     : [];
+
+// The pre-commit hook's lint (K310): `SK_FAST_LINT=1` leaves out the rules that need the type checker (strictTypeChecked
+// and the project service, which load the whole TypeScript project: 41 s for one file, 81 s beside the other checks
+// of the hook) and keeps every rule that reads one file's syntax: the size limits, complexity, no default export,
+// unused variables, `strict`. The typed rules run in CI (`pnpm lint`, job verify), where this variable is not set.
+const typed = process.env['SK_FAST_LINT'] !== '1';
 
 // Default exports are banned so every import names what it uses.
 const NO_DEFAULT_EXPORT = [
@@ -66,13 +73,16 @@ export default defineConfig(
     ],
   },
   js.configs.recommended,
-  tseslint.configs.strictTypeChecked,
+  typed ? tseslint.configs.strictTypeChecked : tseslint.configs.strict,
   {
     // A disable that no longer disables anything is an error, so a file that was cut back below the
     // limit loses its `max-lines` line (owner decision of 2026-12-24).
-    linterOptions: { reportUnusedDisableDirectives: 'error' },
+    // (Not in the fast lint: a disable of a typed rule would read as unused where that rule is not run.)
+    linterOptions: { reportUnusedDisableDirectives: typed ? 'error' : 'off' },
     languageOptions: {
-      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+      parserOptions: typed
+        ? { projectService: true, tsconfigRootDir: import.meta.dirname }
+        : { projectService: false },
     },
     rules: {
       'no-restricted-syntax': ['error', ...NO_DEFAULT_EXPORT],
@@ -124,7 +134,7 @@ export default defineConfig(
     rules: { 'no-restricted-syntax': 'off' },
   },
   {
-    // This file reads one environment variable (the sonarjs gate above).
+    // This file reads two environment variables (the sonarjs gate and the hook's fast lint, above).
     files: ['eslint.config.js'],
     languageOptions: { globals: { process: 'readonly' } },
   },

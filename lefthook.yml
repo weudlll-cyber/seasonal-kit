@@ -21,6 +21,10 @@ pre-commit:
         jobs:
           - name: lint
             glob: '*.{ts,tsx,js,mjs}'
+            # The rules of one file's syntax only (size, complexity, no default export, unused names): the rules that
+            # need the type checker load the whole project (41 s for one file against 10 s) and run in CI (K310).
+            env:
+              SK_FAST_LINT: '1'
             # --no-warn-ignored: a staged dist/ file is ignored by the config, not a warning.
             run: pnpm exec eslint --max-warnings 0 --no-warn-ignored {staged_files}
           - name: stylelint

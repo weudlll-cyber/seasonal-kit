@@ -456,12 +456,19 @@ the unit tests that import a staged file (`vitest related --run`, no coverage, a
 the staged changes. The typecheck of the whole project, every test and the browser suite stay in CI and in
 `pnpm verify`: a typed program is the whole project, so the typecheck cannot be split by file (measured on the kit's
 PC: `tsc --noEmit` 92 s, ESLint's typed start-up for one file 81 to 88 s, the same for one file or six), and the typed
-rules (a floating promise, an unsafe assignment) are what the hook is for. Measured on a one-file change on the same PC:
-110 s before (format 4 s, gitleaks 12 s, lint 88 s, one after the other), 89 s after (format 4 s, then the group in
-81 s, with the related unit tests 20 s and gitleaks 12 s inside it). **A game copies it:** its `lefthook.yml` is the
-kit's with the game's own commands (`jobs:` with a `format` job and one `group` with `parallel: true`), the stylelint job
-calls `sk-gate stylelint --base` on a checkout of the last commit if the game has the gate, and a game that has no
-typed lint keeps ESLint on the staged files only. No game is changed with the kit's.
+rules (a floating promise, an unsafe assignment) run in CI (`pnpm lint` in the job `verify`), not in the hook (K310): the
+hook's lint is the fast one, `SK_FAST_LINT=1` (the lint job's `env:`), which leaves out `strictTypeChecked` and the
+project service and keeps every rule that reads one file's syntax (the size limits, complexity, no default export,
+unused names, `strict`). The type checker is the cost: ESLint for one file took 34 s typed and 10 s fast on the kit's PC
+(41 to 86 s on a loaded one), and `eslint-plugin-sonarjs`, which only the gate uses, took 10 s to import, so the config
+imports it where the gate asks for it. Measured on a one-file change on the same PC, the whole hook: 59.7 s before this
+change (format 3 s, then the group: typed lint, related unit tests 20 s, gitleaks 12 s), 31.4 s and 30.1 s after (the
+related unit tests are now the slowest check; before K307 the hook took 110 s on a loaded PC). **A game copies it:** its
+`lefthook.yml` is the kit's with the game's own commands (`jobs:` with a `format` job and one `group` with
+`parallel: true`), the stylelint job calls `sk-gate stylelint --base` on a checkout of the last commit if the game has
+the gate, its lint job lints the staged files without the rules that need the type checker (an environment variable its
+`eslint.config.js` reads, as the kit's does) and leaves the typed run to CI, and a game that has no typed lint keeps
+ESLint on the staged files only. No game is changed with the kit's.
 
 **Sabotage proofs** (break the behaviour once, see the test go red, restore) only for tests of sign-in and
 sessions, 2FA and recovery, roles and rights, encryption, CSRF/Origin/proxy trust, and deletion and personal

@@ -4,10 +4,13 @@
  *
  * Responsibility: reads lefthook.yml as text: Prettier writes first and re-stages, one group of four checks follows
  *                 in parallel, every check is given the staged files (or reads them itself) and none runs over the
- *                 whole tree; and the folders `scripts/stylelint-staged.mjs` takes from the last commit.
+ *                 whole tree; the lint is the fast one (`SK_FAST_LINT`: no rule that needs the type checker, and the
+ *                 sonarjs plugin is not loaded for it, K310); the folders `scripts/stylelint-staged.mjs` takes from the
+ *                 last commit; and the full path it starts `git` and `tar` by.
  * Depends on:     lefthook.yml, scripts/stylelint-staged.mjs
  * Source:         new in the kit (K307).
  */
+import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
@@ -39,6 +42,39 @@ describe('lefthook.yml', () => {
     expect(group).toContain('{staged_files}');
     expect(hook).not.toMatch(/eslint \.|vitest run|tsc |playwright/);
   });
+});
+
+describe('the lint of the hook', () => {
+  it('is the fast one: SK_FAST_LINT is set on the lint job, and the config leaves the typed rules out then', () => {
+    expect(
+      group.slice(group.indexOf('- name: lint'), group.indexOf('- name: stylelint')),
+    ).toContain("SK_FAST_LINT: '1'");
+    const config = readFileSync('eslint.config.js', 'utf8');
+    expect(config).toContain("process.env['SK_FAST_LINT'] !== '1'");
+    // The gate's plugin costs about 10 s to load: it is imported where the gate asks for it, not at the top.
+    expect(config).not.toMatch(/^import .* from 'eslint-plugin-sonarjs'/m);
+  });
+
+  it('finds a rule of the syntax and none that needs the type checker', () => {
+    const source = 'export default 1;\nasync function f(): Promise<void> {}\nf();\n';
+    const run = spawnSync(
+      process.execPath,
+      [
+        'node_modules/eslint/bin/eslint.js',
+        '--stdin',
+        '--stdin-filename',
+        'src/probe.ts',
+        '-f',
+        'json',
+      ],
+      { input: source, encoding: 'utf8', env: { ...process.env, SK_FAST_LINT: '1' } },
+    );
+    const rules = (JSON.parse(run.stdout) as { messages: { ruleId: string }[] }[]).flatMap((r) =>
+      r.messages.map((m) => m.ruleId),
+    );
+    expect(rules).toContain('no-restricted-syntax');
+    expect(rules).not.toContain('@typescript-eslint/no-floating-promises');
+  }, 120_000);
 });
 
 describe('the folders stylelint-staged takes from the last commit', () => {

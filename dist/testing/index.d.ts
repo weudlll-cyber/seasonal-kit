@@ -5,7 +5,9 @@
  * Responsibility: name the test tools (`ROOT_FONT_EVENT`, since v0.68.0, K280: the event that tells the page its
  *                 root font was set, which the sweep and the capture send; `checkServerBuild` and `headCommit`, since v0.66.8: is the
  *                 server the game and commit under test; `playMatch`, sk-play, since v0.61.0, K172: a demo match
- *                 watched all the way through; `capture` and `compareTakes`, since test tools step 2: the
+ *                 watched all the way through (its option `screens` is the game recorder, K319: `ScreenRecorder`,
+ *                 `ScreenReader`, `RecordedScreen`, and for the bench `parseRecording`, `ScreenMount`; `playOutFolder`,
+ *                 K315, is the folder it writes into); `capture` and `compareTakes`, since test tools step 2: the
  *                 pictures of a set of screens, the same every time, and two or more takes set against each
  *                 other; `captureScreens`, since v0.51.0, K140, is the old entry of `capture`): the sizes, the theme switch, the screenshots of a look,
  *                 the probe and the sweep, the load check's measuring helpers, the website's

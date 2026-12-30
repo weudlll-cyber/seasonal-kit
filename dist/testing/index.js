@@ -31,6 +31,7 @@ export { compareNights, compareTakes, readVerdict, } from './compareTakes.js';
 export { captureScreens, COMPARE_SIZES, } from './compareCapture.js';
 export { playMatch, playOutFolder, } from './play.js';
 export { PLAY_DAY, PLAY_NIGHT } from './playWindows.js';
+export { parseRecording, RECORDING_VERSION, } from './recording.js';
 export { findPrivacyGaps } from './privacyData.js';
 export { checkServerBuild, headCommit } from './serverBuild.js';
 export { probe, } from './probe.js';

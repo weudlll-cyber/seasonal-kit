@@ -18,9 +18,10 @@
  *                 one of the same branch (since v0.63.0; `SK_PLAY_AGAINST` names another branch,
  *                 `SK_PLAY_BY=family` matches by family, K316): it writes `compare.md` and
  *                 `previous-findings.json`, prints the table, and, once everything is written, throws
- *                 where there is a NEW finding.
+ *                 where there is a NEW finding. With `options.screens` (K319, ./playRecorder) it also writes
+ *                 `recordings/` for the screen bench, and throws for one it refused once the reports are written.
  * Depends on:     ./compareFolder, ./gameConfig, ./playCompare, ./playLoop, ./playPage,
- *                 ./playProbe, ./playWindows, ./serverBuild; node:fs, node:path;
+ *                 ./playProbe, ./playRecorder, ./playWindows, ./serverBuild; node:fs, node:path;
  *                 @playwright/test (types)
  * Source:         new in the kit (owner decision of 2026-12-12).
  */
@@ -55,6 +56,7 @@ import {
   type Viewer,
 } from './playLoop.js';
 import { playPage, playSummary, REPORT_CSS, REPORT_SHEET } from './playPage.js';
+import { createRecorder, type Recorder, type ScreenRecorder } from './playRecorder.js';
 import { viewerOf, type PlayDeclared } from './playProbe.js';
 import { playWindows, windowName, type PlayWindow } from './playWindows.js';
 import { checkServerBuild, headCommit } from './serverBuild.js';
@@ -93,6 +95,8 @@ export interface PlayOptions {
   // The game's own lines under the report's table in `summary.md`, such as the night's random seed
   // (since v0.65.1); asked once, when the match is over, so also a run with new findings has them.
   readonly summaryLines?: () => readonly string[];
+  // The screens the bench may draw later (K319): written to `recordings/` of the run's folder. Left out, nothing is.
+  readonly screens?: ScreenRecorder;
 }
 
 export interface PlayResult {
@@ -164,7 +168,7 @@ interface Opened {
 async function openAll(
   browser: Browser,
   script: PlayScript,
-  options: PlayOptions & { readonly config: GameConfig },
+  options: PlayOptions & { readonly config: GameConfig; readonly recorder?: Recorder },
   contexts: BrowserContext[],
 ): Promise<Opened> {
   // The badge names the repository's game; a script may name one of its matches.
@@ -186,7 +190,14 @@ async function openAll(
       if (opened.viewers.length === 0) await checkServerBuild(page, under);
       opened.pages[role.name] ??= page;
       const at = { role: role.name, window: windowName(window) };
-      opened.viewers.push(viewerOf(page, at, script.declared));
+      const viewer = viewerOf(page, at, script.declared);
+      // The game's recorder reads the page at the lobby and at every change of phase, nowhere else (K319).
+      const { recorder } = options;
+      opened.viewers.push(
+        recorder === undefined
+          ? viewer
+          : { ...viewer, visit: () => recorder.visit(page, at.window) },
+      );
     }
   }
   return opened;
@@ -247,8 +258,18 @@ export async function playMatch(
   }
   const config = options.config ?? gameConfig();
   const baseURL = baseUrlOf(config, options.context?.baseURL);
-  const at = { ...options, config, context: { ...options.context, baseURL } };
   const folder = playFolder(script.game, playOutFolder({ ...options, config }));
+  // Off unless the game registers screens (K319): no recorder, no `visit`, nothing read.
+  const recorder =
+    options.screens === undefined || Object.keys(options.screens.screens).length === 0
+      ? undefined
+      : createRecorder(folder, options.screens);
+  const at = {
+    ...options,
+    config,
+    context: { ...options.context, baseURL },
+    ...(recorder === undefined ? {} : { recorder }),
+  };
   const contexts: BrowserContext[] = [];
   try {
     const { viewers, pages } = await openAll(browser, script, at, contexts);
@@ -269,6 +290,8 @@ export async function playMatch(
     const plain = [...found.keys()];
     writeFileSync(join(folder, 'findings.json'), JSON.stringify(plain, null, 2));
     const watched = viewers.map(viewerKey);
+    // A recording that was refused (a secret, a wrong shape) is said once the reports are written.
+    recorder?.assertClean();
     compare(folder, { watched, phases: record.phases, findings: plain }, found);
     return { folder, findings: record.findings };
   } finally {

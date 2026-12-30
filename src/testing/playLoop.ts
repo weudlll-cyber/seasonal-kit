@@ -14,7 +14,7 @@
  *                 change (one is held per viewer, taken every `holdMs`). Where a part starts to
  *                 carry `data-sk-motion`, a short frame sequence is taken beside the loop. A phase the script names
  *                 and the match never showed is a finding. The browser is behind `Viewer` and the
- *                 time behind `Clock`, so the rhythm is tested with a fake match.
+ *                 time behind `Clock`, so the rhythm is tested with a fake match. A viewer's `visit` is the game recorder's (K319).
  * Depends on:     ./playPlace
  * Source:         new in the kit (owner decision of 2026-12-12).
  */
@@ -42,8 +42,9 @@ export interface Viewer {
   readonly window: string;
   look(): Promise<Look>;
   picture(): Promise<Buffer>;
-  // True while the game marks a part as moving (`data-sk-motion`).
-  moves(): Promise<boolean>;
+  moves(): Promise<boolean>; // true while a part is marked moving (`data-sk-motion`)
+  // The game recorder's read (K319): at the lobby and at every change of phase, after the picture, never between.
+  visit?(phase: string): Promise<void>;
 }
 
 export interface Match {
@@ -206,6 +207,7 @@ async function enter(s: State, phase: string): Promise<void> {
       const picture = await w.viewer.picture();
       w.held = { picture, at: since(s) };
       s.record.pictures.push({ ...where(s, w), when: 'change', picture });
+      await w.viewer.visit?.(phase);
     }),
   );
   await probeAll(s);

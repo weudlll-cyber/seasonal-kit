@@ -5,7 +5,7 @@
  * Responsibility: `parseRecording` reads a version-1 recording and refuses a wrong version, a wrong shape, a value that
  *                 is not JSON and anything that looks like a secret, naming the path and never the value; and the two
  *                 recordings in `showcase/recordings` parse and hold the numbers of the live screens' defaults.
- * Depends on:     showcase/bench/recording.ts, showcase/bench/benchDefaults.ts, showcase/recordings
+ * Depends on:     src/testing/recording.ts, showcase/bench/benchDefaults.ts, showcase/recordings
  * Source:         new in the kit (K308).
  */
 import { readFileSync } from 'node:fs';
@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_COLUMN, DEFAULT_HELD } from '../showcase/bench/benchDefaults.js';
-import { parseRecording, RECORDING_VERSION } from '../showcase/bench/recording.js';
+import { parseRecording, RECORDING_VERSION } from '../src/testing/recording.js';
 
 const good = {
   version: 1,

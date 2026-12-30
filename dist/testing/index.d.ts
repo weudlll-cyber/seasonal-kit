@@ -30,7 +30,9 @@ export { compareNights, compareTakes, readVerdict, type Take, type Verdict, } fr
 export { captureScreens, COMPARE_SIZES, type CaptureEntry, type CaptureOptions, } from './compareCapture.js';
 export { playMatch, playOutFolder, type PlayOptions, type PlayPages, type PlayResult, type PlayRole, type PlayScript, } from './play.js';
 export type { PlayDeclared } from './playProbe.js';
+export type { RecordedScreen, ScreenReader, ScreenRecorder } from './playRecorder.js';
 export { PLAY_DAY, PLAY_NIGHT, type PlayWindow } from './playWindows.js';
+export { parseRecording, RECORDING_VERSION, type Json, type Recording, type ScreenMount, } from './recording.js';
 export { findPrivacyGaps } from './privacyData.js';
 export { checkServerBuild, headCommit, type Expected as ExpectedBuild } from './serverBuild.js';
 export { probe, type IntendedOverlap, type IntendedPart, type Probe, type ProbeDeclarations, } from './probe.js';

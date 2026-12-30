@@ -33,7 +33,12 @@ const match = (t: number): string => (t < 12_000 ? 'lobby' : t < 58_000 ? 'round
 async function play(fake: Fake, timing = TIMING, phases = PHASES) {
   let now = 0;
   const looked: number[] = [];
+  const visits: string[] = [];
   const viewer: Viewer = {
+    visit: (phase) => {
+      visits.push(`${String(now)} ${phase}`);
+      return Promise.resolve();
+    },
     role: 'host',
     window: '390x844',
     look(): Promise<Look> {
@@ -70,7 +75,7 @@ async function play(fake: Fake, timing = TIMING, phases = PHASES) {
     },
   );
   // -1 marks where the match was started among the passes.
-  return { record, looked: looked.filter((t) => t >= 0), order: looked };
+  return { record, looked: looked.filter((t) => t >= 0), order: looked, visits };
 }
 
 describe('the probe rhythm', () => {
@@ -97,6 +102,14 @@ describe('the probe rhythm', () => {
     const gaps = looked.slice(1).map((t, i) => t - (looked[i] ?? 0));
     expect(Math.max(...gaps)).toBeLessThanOrEqual(5000);
     expect(looked.at(-1)).toBe(63_000);
+  });
+});
+
+describe('the game recorder’s visit (K319)', () => {
+  it('is made for the lobby and at every change of phase, and at no other time', async () => {
+    const { visits } = await play({ phaseAt: match });
+    // Not at the probes every 5 s, nor at the holds, nor at the end: no polling.
+    expect(visits).toEqual(['0 lobby', '12000 round', '58000 final']);
   });
 });
 

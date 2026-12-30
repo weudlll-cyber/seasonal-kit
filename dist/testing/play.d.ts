@@ -1,6 +1,7 @@
 import type { Browser, BrowserContextOptions, Page } from '@playwright/test';
 import { type GameConfig } from './gameConfig.js';
 import { type Finding, type Timing } from './playLoop.js';
+import { type ScreenRecorder } from './playRecorder.js';
 import { type PlayDeclared } from './playProbe.js';
 import { type PlayWindow } from './playWindows.js';
 export type PlayPages = Readonly<Record<string, Page>>;
@@ -23,6 +24,7 @@ export interface PlayOptions {
     readonly timing?: Partial<Timing>;
     readonly config?: GameConfig;
     readonly summaryLines?: () => readonly string[];
+    readonly screens?: ScreenRecorder;
 }
 export interface PlayResult {
     readonly folder: string;

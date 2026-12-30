@@ -376,15 +376,15 @@ Minimum space: none; a take has no layout of its own. Checked by `src/testing/ca
 ### The screen bench (since the night chain of 2026-12-30, K308)
 
 The owner's speed aim of 2026-12-29: a screen is drawn from a recorded state, not reached by playing a match. This is
-the first piece: the format, the renderer and the proof on the kit's own showcase. **No game recorder yet** (BACKLOG
-306): a game cannot yet write a recording of its own screen.
+the format, the renderer, the proof on the kit's own showcase and (K319, BACKLOG 317) the game recorder: a game's played
+match leaves a recording of each of its screens that the bench can draw later.
 
 - **A recording** is a JSON file, `{ "version": 1, "screen": "<name>", "props": {…}, "state": {…} }`: what the screen is
   given and what the stores it reads hold, nothing else. Versioned: a reader refuses a version it does not read and
   says which. No secret and no real name: a key named like a password, a token, a cookie, a session or an e-mail, an
   e-mail address, an address with a password in it and a long token-like string are refused by path, never printed; a
-  player is a stand-in ("Player 1"), which the recorder of a game must write and the file's check cannot tell.
-  `showcase/bench/recording.ts` (`parseRecording`).
+  player is a stand-in ("Player 1"), which the recorder of a game writes and the file's check cannot tell.
+  `src/testing/recording.ts` (`parseRecording`, exported from `@seasonal/kit/testing`).
 - **The renderer** is the showcase screen `?screen=bench&recording=<name>[&font=<px>]`: it reads
   `showcase/recordings/<name>.json` (bundled with the page: no request, no timer, no polling), checks it, and mounts the
   screen the recording names (`showcase/bench/benchScreens.tsx`) with its props. The window and the pixel ratio are the
@@ -402,6 +402,44 @@ the first piece: the format, the renderer and the proof on the kit's own showcas
   recording is the live screen and not a near copy.
 - **A screen is added** when its component takes its numbers as props, a recording of it is checked in, and the spec
   compares its picture with the live screen's. A recorded state that the screen reads from a store goes in `state`.
+- **The game recorder (K319).** A game registers its screens with `playMatch` and its played match writes the recordings:
+  `playMatch(browser, script, { screens })`, where `screens` is `{ screens: { <name>: <reader> }, names }`. A reader is
+  `(page) => Promise<{ props, state? } | undefined>`: it asks the page for what the screen needs to render, its props and
+  the state of the stores it reads (JSON only), or `undefined` where the screen is not shown now. `names` returns the
+  real names of the people the page shows, in a fixed order. At the lobby and at every change of phase, and at no other
+  time (no timer, no polling), the recorder reads each screen, replaces each name with "Player N" in the order the names are
+  met (whole words, the same name the same stand-in in every recording of the run), checks the result as the bench does
+  (a secret or an address is refused by path, never printed, and nothing of it is written; the run then throws once its
+  reports are written) and writes `recordings/<screen>@<window>-<hash>.json` into the run's folder
+  (`playOutFolder`), next to the pictures, one file for each content of a screen in a window. `play.yml` uploads the whole
+  folder, so the recordings go with the pictures. A game that registers no screens records nothing.
+- **The game's mounts.** The kit cannot import game code, so the bench draws a game's screen through one function the game
+  exports for it: a `ScreenMount`, `(recording) => <the screen element>`, one for each screen name it records
+  (`{ result: (r) => <Result {...r.props} /> }`, the type is exported from `@seasonal/kit/testing`). The game's bench page
+  reads a recording, `parseRecording`s it, and mounts `mounts[recording.screen]` with the page's window and pixel ratio, as
+  `showcase/bench/BenchScreen.tsx` does for the kit's own.
+- **A game adopts it** with a few lines it copies (the fixture game's, `showcase/bench/fixtureRecorder.ts`):
+
+  ```ts
+  const reader =
+    (screen: string): ScreenReader =>
+    (page) =>
+      page.evaluate((name) => window.__game?.read(name), screen); // the game's page offers read(screen) and names()
+  export const SCREENS: ScreenRecorder = {
+    screens: { lobby: reader('lobby'), result: reader('result') },
+    names: (page) => page.evaluate(() => window.__game?.names() ?? []),
+  };
+  // in the play spec: await playMatch(browser, script, { screens: SCREENS });
+  ```
+
+  The page's `read(screen)` returns the screen's props and the store's state; the game's own screen components take their
+  numbers as props, so the live screen and the one the bench draws from the recording are the same component.
+
+- **Proven** on the fixture game (`?screen=fixture-game`, `showcase/bench/fixtureGame.tsx`): `showcase/benchRecorder.spec.ts`
+  plays a match on it with the recorder registered, reads that `recordings/` holds one file for each of its two screens (the
+  final shows the round's screen unchanged: no third file), no real name and two stand-ins, then draws each recording with
+  the bench and reads that `capture` at the six scales gives the live screen's bytes; a match that registers no screens
+  writes no `recordings/`.
 
 Minimum space: none; the bench draws what the screen it draws has. Checked by `tests/bench-recording.test.ts`
 and `showcase/bench.spec.ts`.

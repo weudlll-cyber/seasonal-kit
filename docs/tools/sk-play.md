@@ -124,6 +124,12 @@ v0.65.1), not appended afterwards: a run with a new finding throws, and they are
 await playMatch(browser, script, { summaryLines: () => [`Random seed: ${seed}`] });
 ```
 
+**Recordings of the screens** (since v0.69.0, K319). With the option `screens` (`{ screens: { <name>: reader }, names }`)
+the run also writes `recordings/<screen>@<window>-<hash>.json` into its folder, at the lobby and at every change of
+phase: what each registered screen needs to be drawn again by the screen bench (props and store state, real names
+replaced by "Player N", a secret refused by path and the run then throws). Equal content is one file; without
+`screens` nothing is written. How a game registers its screens: [HANDBOOK.md](../HANDBOOK.md) "The screen bench".
+
 **The comparison** (since v0.63.0). The run's folder keeps each branch's last findings in `history/`. At
 the end of a run sk-play prints, and writes to `compare.md` (with `previous-findings.json` beside it),
 a NEW / GONE / STAYED table, each finding with its phase, role, window and match time, and the counts

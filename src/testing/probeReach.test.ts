@@ -41,7 +41,7 @@ const row = (top: number, over = ''): string =>
   `<li ${over} data-box="0 ${String(top)} 200 24"><a href="#r${String(top)}" style="display: block" data-box="0 ${String(top)} 80 24">r${String(top)}</a></li>`;
 const list = (rows: string): string =>
   `<div style="overflow: auto" data-box="0 0 200 60"><ol class="sk-dense-list" style="--sk-dense-list: 1">${rows}</ol></div>`;
-const small = (html: string): string[] => {
+const small = (html: string): readonly string[] => {
   document.body.innerHTML = html;
   return runProbe(44).smallTargets;
 };

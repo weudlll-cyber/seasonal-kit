@@ -32,6 +32,7 @@ the kit gets only fixes and simplification (K210).
 - 279\. The five code-quality gates are in the kit (K272); done when each game and the website has taken them with its adoption (BACKLOG 279).
 - 278\. `src/testing/compareCapture.ts` (the old capture name, kept for the games) goes in the kit version after every game and the website have moved to `capture` and `compare` (BACKLOG 278).
 - 276\. The base blocks (K263, K264): merged from `feat/base-blocks`, in release/v0.68.0; done when every project has adopted them and deleted its own build (BACKLOG 276).
+- 319\. The shared game parts of step 3 (K321, `next/v0.70.0`): Panel, Ranking, Podium and the head and bars items are built; done when each project has adopted them in one go (BACKLOG 319, docs/ADOPT-v0.70.0.md).
 - 142\. Mutation testing: a manual GitHub workflow since v0.67.3 (K237), not a check; its first report is in BACKLOG 142.
 - 143\. Player figure (K153): released in v0.57.0; open until the website hands the code to the games
   (`X-Acting-User-Figure`, the website's own task).

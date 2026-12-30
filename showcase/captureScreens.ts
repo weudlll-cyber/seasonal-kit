@@ -35,7 +35,7 @@ const at =
     await settled(page);
   };
 
-const screen = (name: string, url: string): CaptureScreen => ({ name, open: at(url) });
+export const screen = (name: string, url: string): CaptureScreen => ({ name, open: at(url) });
 
 export const SHOWCASE_SCREENS: readonly CaptureScreen[] = [
   screen('start', '/'),

@@ -353,6 +353,39 @@ its pictures with `capture` and sets them against each other with `compare`; the
 Minimum space: none; a take has no layout of its own. Checked by `src/testing/capture*.test.ts`,
 `compareTakes*.test.ts` and the browser specs `showcase/capture*.spec.ts`.
 
+### The screen bench (since the night chain of 2026-12-30, K308)
+
+The owner's speed aim of 2026-12-29: a screen is drawn from a recorded state, not reached by playing a match. This is
+the first piece: the format, the renderer and the proof on the kit's own showcase. **No game recorder yet** (BACKLOG
+306): a game cannot yet write a recording of its own screen.
+
+- **A recording** is a JSON file, `{ "version": 1, "screen": "<name>", "props": {…}, "state": {…} }`: what the screen is
+  given and what the stores it reads hold, nothing else. Versioned: a reader refuses a version it does not read and
+  says which. No secret and no real name: a key named like a password, a token, a cookie, a session or an e-mail, an
+  e-mail address, an address with a password in it and a long token-like string are refused by path, never printed; a
+  player is a stand-in ("Player 1"), which the recorder of a game must write and the file's check cannot tell.
+  `showcase/bench/recording.ts` (`parseRecording`).
+- **The renderer** is the showcase screen `?screen=bench&recording=<name>[&font=<px>]`: it reads
+  `showcase/recordings/<name>.json` (bundled with the page: no request, no timer, no polling), checks it, and mounts the
+  screen the recording names (`showcase/bench/benchScreens.tsx`) with its props. The window and the pixel ratio are the
+  page's, so `capture` gives them with its sizes (`{ width, height, scale }`); `font` sets the root font as the
+  browser's own setting does. A recording that cannot be drawn shows one line saying why (`data-sk-bench-error`).
+- **A shot of it** is `capture(page, [screen(name, '/?screen=bench&recording=<name>')], { out, sizes })`: the same tool
+  and the same files as any screen (K270). A size is named with its ratio where it is not 1 (`1280x630@1.5`), so one
+  window at six ratios is six files.
+- **Proven** on two kit screens: the docked list with a held own row (`held-list`, `?screen=dock-foot&held=1`) and the
+  docked column with a list reaching below it (`dock-column`, `?screen=dock-foot`). `showcase/bench.spec.ts` takes the
+  live screen and the screen drawn from the checked-in recording with `capture` at 1280 x 630 at the six scales (1,
+  1.25, 1.5, 2, 2.5 and 2.625) in light, and at 1.5 in dark, and reads that the two pictures of each are the same bytes;
+  at a root font of 20 px one picture of each is compared with the live screen's. The live screens take their numbers
+  from the same defaults the recordings hold (`showcase/bench/benchDefaults.ts`; a unit test reads that they agree), so a
+  recording is the live screen and not a near copy.
+- **A screen is added** when its component takes its numbers as props, a recording of it is checked in, and the spec
+  compares its picture with the live screen's. A recorded state that the screen reads from a store goes in `state`.
+
+Minimum space: none; the bench draws what the screen it draws has. Checked by `tests/bench-recording.test.ts`
+and `showcase/bench.spec.ts`.
+
 ### Ports and folders of a game (since v0.63.1, K178)
 
 Sessions on the owner's machine must not collide: two runs on one port measure each other's server,

@@ -16,7 +16,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { captureLook, DESKTOP, PHONE, setTheme, SWEEP_SIZES } from './screens.js';
+import { captureLook, DESKTOP, PHONE, setTheme, sizeName, SWEEP_SIZES } from './screens.js';
 
 interface Fake {
   readonly page: Page;
@@ -164,5 +164,17 @@ describe('captureLook', () => {
       '390x844',
       '320x568',
     ]);
+  });
+});
+
+describe('sizeName', () => {
+  it('names a window by its size, and by its pixel ratio where it is not 1, so six ratios are six names (K308)', () => {
+    expect(sizeName({ width: 1280, height: 630 })).toBe('1280x630');
+    expect(sizeName({ width: 1280, height: 630, scale: 1 })).toBe('1280x630');
+    expect(sizeName({ width: 1280, height: 630, scale: 1.5 })).toBe('1280x630@1.5');
+    const names = [1, 1.25, 1.5, 2, 2.5, 2.625].map((scale) =>
+      sizeName({ width: 1280, height: 630, scale }),
+    );
+    expect(new Set(names).size).toBe(6);
   });
 });

@@ -84,6 +84,13 @@ on 2026-11-25) holds the account chip with three step icons inside the window an
 focus comes back after the menu and the sheet close, and that reduced motion switches the glow and
 the transitions off.
 
+## The screen bench (K308)
+
+`?screen=bench&recording=<name>[&font=<px>]` draws a screen from a recording in `showcase/recordings/` instead of playing
+it into that state: `held-list` (the docked list with a held own row) and `dock-column` (the docked column with a list
+reaching below it). `showcase/bench.spec.ts` proves each equal to its live screen pixel for pixel at six scales. The
+format, the rules and how a screen is added are in docs/HANDBOOK.md "The screen bench".
+
 ## The base components' page (K95)
 
 `pnpm showcase`, then <http://localhost:5173/components/> (`?theme=light` or `?theme=dark`, or the

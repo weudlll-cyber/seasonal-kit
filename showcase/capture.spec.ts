@@ -22,6 +22,7 @@ import { join } from 'node:path';
 import { capture, TAKE_SIZES } from '../src/testing/capture.js';
 import { compareTakes, type Verdict } from '../src/testing/compareTakes.js';
 import { decodePng } from '../src/testing/png.js';
+import { sizeName } from '../src/testing/screens.js';
 import type { SweepScreen } from '../src/testing/sweep.js';
 
 import { box, broken, clock } from './capturePages.js';
@@ -41,7 +42,7 @@ test.afterAll(() => {
 
 // The take options of most tests: light only, so the counts are per size.
 const light = { schemes: ['light'] as const, settleMs: 300 };
-const sizes = ['1920x950', '390x844', '1280x630', '1279x663'];
+const sizes = ['1920x950', '390x844', '1280x630@1.5', '1279x663@1.5'];
 
 // Under sk-compare the capture asks the server who it is, before the first picture (K178).
 test('under sk-compare only the game and commit under test are pictured', async ({ page }) => {
@@ -87,7 +88,7 @@ test('the sizes are the four windows, and the pictures are the windows’ own si
 }) => {
   test.setTimeout(120_000);
   const [master] = await threeTakes(page, 'sizes');
-  expect(TAKE_SIZES.map((s) => `${String(s.width)}x${String(s.height)}`)).toEqual(sizes);
+  expect(TAKE_SIZES.map(sizeName)).toEqual(sizes);
   const width = (file: string): number => decodePng(readFileSync(join(master ?? '', file))).width;
   expect(sizes.map((z) => width(`the-box__${z}__light.png`))).toEqual([1920, 390, 1280, 1279]);
   // The root font was 16 px when the pictures were taken.

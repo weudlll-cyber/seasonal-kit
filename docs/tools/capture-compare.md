@@ -20,7 +20,8 @@ await capture(page, SCREENS, {
 
 A screen is a sweep screen (`SweepScreen`: `name`, `open`, `setup`, `setupPerSize`, a shared setup) and may carry
 `openEmbedded`, the way to open it framed by the website. A take is one folder: `take.json` and one PNG for each
-screen, size, scheme and mode: `<screen>__<size>__<scheme>[__embedded].png`.
+screen, size, scheme and mode: `<screen>__<size>__<scheme>[__embedded].png`. A size is `1280x630`, and `1280x630@1.5`
+where its pixel ratio is not 1, so one window at six ratios is six names and six files (K308).
 
 - **Sizes and schemes.** Default `TAKE_SIZES` (1920x950, 390x844 and the owner's two windows at a ratio of 1.5)
   and both schemes, light and dark; a project gives its own sizes (the showcase takes its five viewports).

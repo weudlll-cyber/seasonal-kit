@@ -63,9 +63,51 @@ fails if it breaks:
 
 ## Passes
 
-The first pass below covers every change from `v0.67.6` to the branch `release/v0.68.0` (137 commits); the second
-every change from `v0.66.7` to `v0.67.6` (75 commits, the tags v0.66.8 to v0.66.11 and v0.67.0 to v0.67.6); no earlier
-entry exists for them. A pass for a later tag starts at `v0.68.0`.
+The first pass below covers every change from `v0.68.0` to the branch `release/v0.69.0` (the 49 commits of
+`v0.68.0..HEAD` that `next/v0.69.0` holds, up to the release's code head); the second every change from `v0.67.6` to
+`release/v0.68.0` (137 commits); the third every change from `v0.66.7` to `v0.67.6` (75 commits, the tags v0.66.8 to
+v0.66.11 and v0.67.0 to v0.67.6); no earlier entry exists for them. A pass for a later tag starts at `v0.69.0`.
+
+### 2026-12-30 — v0.68.0 to v0.69.0 (branch `release/v0.69.0`)
+
+| Scan                         | Tool and command                                                                                                  | Result                                                                              |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Secrets in the whole history | gitleaks 8.30.1 (the CI image, by digest), `gitleaks git /repo --log-opts="--all" --redact`                       | 895 commits scanned, no leaks.                                                      |
+| Dependencies                 | osv-scanner 2.7.0 (the CI image, by digest), `scan source --config=osv-scanner.toml --lockfile=…`                 | 416 packages, no issues. `pnpm audit --audit-level high`: no known vulnerabilities. |
+| Code                         | CodeQL (javascript-typescript)                                                                                    | Read on the pull requests before each push (all green) and on the release's own PR. |
+| The changes                  | review of the diff `v0.68.0..HEAD` by the author: `src` (60 files), `.github`, `scripts`, `tools`, `package.json` | No finding in this range; the points read are below.                                |
+
+**Read:**
+
+- **Runtime source.** One new part reaches a game's bundle: `CrashScreen` and `CrashBoundary` (`src/react`). They hold
+  no `innerHTML`, `dangerouslySetInnerHTML`, `eval`, `postMessage`, storage, cookie or network call: the message and the
+  foot are React children, rendered as text; the reload is `window.location.reload()` or the project's own function;
+  `onError` hands the error to the project and the kit sends nothing. `PhaseStrip` and `StartCard` changed a mark
+  (`data-sk-volatile`), a fixed attribute with no value.
+- **Test tools** (`src/testing`, never in a game's bundle). The new `capture`, `compareTakes` and `compareTakesCommand`
+  write only below the folder they were given, every file name through `within` (a path that leaves the folder is
+  refused); their environment variables (`SK_COMPARE_GAME`, `SK_COMPARE_SIDE`, `SK_PLAY_PORT`, `SK_PLAY_AGAINST`,
+  `SK_PLAY_BY`, the sweep's `SK_SWEEP_*`) are read on the machine that runs the tool and reach no command line, no
+  shell and no markup. The recorder (`playRecorder`, `recording`, K319) writes `recordings/<screen>@<window>-<hash>.json`
+  where the screen and window parts are reduced to letters, digits, `.`, `_` and `-` and the hash is hexadecimal; it
+  replaces the names a game gave with "Player N" and refuses a value that looks like a secret, a key or an address by its
+  path, never printing the value, so a run's public artifact holds no name and no secret the game's own reader gave it
+  (HANDBOOK requires made-up data in a demo match). `probeBase` reads boxes and writes nothing to the page.
+- **Dependencies.** Development only: `fast-check` 5.0.1 (a major, tests), `knip` 6.58.0, `typescript-eslint` 8.77.0,
+  `vite` 8.4.6, pnpm 12.31.0 (`packageManager`, version and hash together). No runtime dependency, no install script;
+  the lockfile's 416 packages have no known advisory.
+- **Workflows.** Every `uses:` is a full SHA or the local action `playwright-cache` (pinned `actions/cache` inside it);
+  no `pull_request_target`, no new secret, no new write permission. Each `${{ … }}` in a `run:` block of the changed
+  workflows (`ci.yml`, `play.yml`, `sweep.yml`, `browsers.yml`) is first an `env:` value; the others stand in `if:`,
+  `with:` and `name:`. The artifact name of `play.yml` is a hash of the call's inputs cut to 8 hexadecimal digits and the
+  job index, so a caller's text never reaches it. The decision step of the nightly play result reads two files and
+  an exit code.
+- **Delivery.** The package now also ships `tools/gate.mjs`, `gateKeys.mjs`, `gateSettings.mjs`, `newFindings.mjs` and
+  the `docs/templates` of the gates (the `sk-gate` bin). They start the gate tools with `spawnSync` on the node
+  binary and a path, no shell; they are text files and run only when a game calls them, not on install.
+
+Not a finding, kept: the bench's recordings carry what the game's reader gave, so a game that puts a real name in a
+field the reader does not list in `names` sees it in the artifact; the recorder cannot know it (ADOPT-v0.69.0).
 
 ### 2026-12-27 — v0.67.6 to v0.68.0 (branch `release/v0.68.0`)
 

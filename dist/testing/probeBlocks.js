@@ -16,6 +16,8 @@ function blockLeast(name) {
         panel: { height: 77, width: 0, fills: '' },
         // One row of the plain list (2.25rem, 36 px); a list keeps its least rows by its own script.
         ranking: { height: 36, width: 0, fills: '' },
+        // One row of the rows form (36 px); the steps form is higher, never lower.
+        podium: { height: 36, width: 0, fills: '' },
     };
     return table[name] ?? null;
 }

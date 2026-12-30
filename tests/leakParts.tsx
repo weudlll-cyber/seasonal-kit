@@ -33,6 +33,7 @@ import {
   HelpPanel,
   LoadState,
   Panel,
+  Podium,
   Ranking,
   CrashBoundary,
   CrashScreen,
@@ -184,6 +185,10 @@ export const components: [string, () => ReactElement][] = [
     ),
   ],
   ['LoadState', () => <LoadState status="loading" />],
+  [
+    'Podium',
+    () => <Podium label="Winners" placed={[{ key: 'a', place: 1, name: 'Ada' }]} own="a" />,
+  ],
   [
     'Ranking',
     () => (

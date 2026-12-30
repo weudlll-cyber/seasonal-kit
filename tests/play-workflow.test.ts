@@ -6,7 +6,7 @@
  * Responsibility: reads the workflow as text: it is called, never triggered by a push or a pull
  *                 request; it asks for the nightly windows and hands each job its part, and the
  *                 parts it names by default are 1/n to n/n; a run without a result fails and says which
- *                 of three it was (K318, the decision step is run here, by bash, on every case), a
+ *                 of three it was (K317, the decision step is run here, by bash, on every case), a
  *                 finding inside a match that ran only warns; the summary reaches the run page; the
  *                 artifacts are kept one day.
  *                 That every action is pinned and every job has a time limit is
@@ -36,7 +36,7 @@ const scriptOf = (name: string): string =>
     .split('run: |\n')[1]
     ?.replaceAll(/^ {10}/gm, '') ?? '';
 
-describe('the step that decides whether the match gave a result (K318)', () => {
+describe('the step that decides whether the match gave a result (K317)', () => {
   let temp = '';
   beforeEach(() => {
     temp = mkdtempSync(join(tmpdir(), 'sk-play-decision-'));
@@ -105,7 +105,7 @@ describe('the played match workflow', () => {
     expect(parts.length).toBeGreaterThan(0);
   });
 
-  it('hides nothing: neither command is followed by a warning that lets a failure through (K318)', () => {
+  it('hides nothing: neither command is followed by a warning that lets a failure through (K317)', () => {
     expect(play).not.toMatch(/\|\| echo/);
     // The start command is a step of its own, so a failure fails it and names it.
     expect(play).toMatch(

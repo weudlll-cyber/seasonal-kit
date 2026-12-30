@@ -8,7 +8,9 @@
  *                 (`partlySeen`), is not judged in that look. `denseEnough`:
  *                 a link or, since v0.39.0, a button in a dense list (`.sk-dense-list`, K112,
  *                 K117) passes at 24 px with 4 px clear of every other control seen at the same
- *                 time, and nowhere else. A control hidden
+ *                 time, and nowhere else. Clearance is measured against what a pointer can reach
+ *                 (`reachBox`, K318): a neighbour's part under a held own row's plate is not one, so
+ *                 the own link is not "touching" the row that scrolls under it. A control hidden
  *                 or scrolled out of view is no neighbour (since v0.39.0), nor is one past the
  *                 window's edge from it. A small control in a dense list whose stylesheet is not
  *                 loaded says so (`missingStyle`). `declared` (since v0.42.0): a control a game
@@ -24,7 +26,7 @@ import type { Base, Rect, Steps } from './probeBase.js';
 // True when two controls can be seen at the same time: neither hidden or scrolled out of its
 // box, and both in the window or both past it (they come into it together).
 function seenTogether(b: Base, one: Element, other: Element): boolean {
-  const boxes = [one, other].map((el) => (b.shown(el) ? b.seenBox(el) : null));
+  const boxes = [one, other].map((el) => (b.shown(el) ? b.reachBox(el) : null));
   if (boxes.some((box) => box === null || b.isEmpty(box))) return false;
   return b.inSight(one) === b.inSight(other);
 }
@@ -44,7 +46,7 @@ function denseEnough(b: Base, el: Element, r: DOMRect): boolean {
   return b.controls().every((other) => {
     // Its whole box first, which holds what is seen of it: most are far off, and seeing walks up the tree.
     if (other === el || clear(other.getBoundingClientRect())) return true;
-    return !seenTogether(b, el, other) || clear(b.seenBox(other));
+    return !seenTogether(b, el, other) || clear(b.reachBox(other));
   });
 }
 

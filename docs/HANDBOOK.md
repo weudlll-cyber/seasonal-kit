@@ -346,7 +346,7 @@ branch (`SK_PLAY_AGAINST` names another branch, `SK_PLAY_BY=family` matches by f
 is traced to its commit and reworked (K175). The tool, its commands, windows and cost
 are in [tools/sk-play.md](tools/sk-play.md). The nightly call reports what the match shows and never fails for it, but it
 fails for a run without a result, and its page says which of three it was: the start command failed, the play command
-failed before the match was over, or the match wrote no report (K318: a run without a result is looked into first).
+failed before the match was over, or the match wrote no report (K317: a run without a result is looked into first).
 
 ### Pictures that can be compared: `capture` and `compare` (since test tools step 2, K270)
 

@@ -89,7 +89,7 @@ from the install on. A value is one line and is no secret (the input stands in t
 starting `SK_PLAY_`, `GITHUB_` or `RUNNER_`, and `PLAY` and `START`, are the workflow's and are
 refused with a warning.
 
-**When the nightly call fails** (since v0.69.0, K318; before, it only warned). What the match shows never fails it: a
+**When the nightly call fails** (since v0.69.0, K317; before, it only warned). What the match shows never fails it: a
 finding, even a NEW one that makes the play command exit non-zero after its report is written, is a warning
 (`The match found something new`). A run without a result fails, in its own step, and the page names which:
 

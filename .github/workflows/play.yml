@@ -13,7 +13,7 @@
 #                 run, or a rerun, never share a name; K316) and kept one day, so only the last
 #                 nightly run is there. It never fails for what the match shows (a finding inside a
 #                 match that ran to its end is a warning), but it fails for a run without a result
-#                 (K318, owner rule: a run without a result is looked into first), and the run page
+#                 (K317, owner rule: a run without a result is looked into first), and the run page
 #                 says which: the start command failed (its own step), the play command failed
 #                 before the match was over (no `compare.md`), or the match wrote no report (no
 #                 `summary.md`). The steps after it still run, so the pictures and the summary are kept.
@@ -125,7 +125,7 @@ jobs:
           code=0
           bash -c "$PLAY" || code=$?
           echo "code=$code" >>"$GITHUB_OUTPUT"
-      # Did the match give a result? (K318) The run fails, and says which it was, where the play command failed before
+      # Did the match give a result? (K317) The run fails, and says which it was, where the play command failed before
       # the match was over (it exited non-zero and wrote no `compare.md`, the last file of a match) or where the match
       # wrote no report (`summary.md`); a finding inside a match that ran to its end is a warning, never a failure.
       - name: The match gave a result

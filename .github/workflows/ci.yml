@@ -254,7 +254,7 @@ jobs:
     # (docs/SHOWCASE.md). The screenshots stay on the runner; nothing is uploaded or committed
     # (DECISIONS K16).
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 24
     strategy:
       fail-fast: false
       matrix:

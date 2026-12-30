@@ -441,8 +441,11 @@ the website runs the same, `seasonal-entertainment` `e6792a1`).
 **The CI jobs and their time limits** (owner decision of 2026-12-30, K306). A job's `timeout-minutes` is a guard
 against a hung job, about twice the job's measured time. **A job that comes near its limit is split, not re-run and not
 given a higher limit:** a re-run only hides a job that has grown past its guard, and a higher limit makes the guard
-useless. The browser suite is split with Playwright's `--shard=n/3` in a matrix (with `fullyParallel`, the tests are dealt
-out one by one, so the shards weigh the same); one more job named as the branch protection's required check
+useless. The browser suite is split in a matrix of three, the spec files dealt by what they weigh (`scripts/showcase-shard.mjs`,
+K311: Playwright's own `--shard` deals the tests in order by count, and the shards took 4.6, 10.7 and 9.3 minutes because
+a test of one file takes 7 s and one of another half a second; the weights in `scripts/showcase-weights.json` are the seconds
+the files' tests took in CI, a file it does not name weighs 3 s, and `node scripts/showcase-shard.mjs weigh <report.json>`
+prints them from a `--reporter=json` report, to be pasted in when the specs have changed much); one more job named as the branch protection's required check
 (`showcase` in the kit) needs the shards and fails unless all passed (`always()`, so a failed or cancelled shard turns it
 red and a docs-only change still skips it), so the protection sees one name and a rename of a shard breaks nothing. A game
 copies the pattern with its own job name. A job above two thirds of its limit is named in the report with its numbers.

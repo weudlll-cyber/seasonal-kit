@@ -206,7 +206,7 @@ describe('the kit’s own ci.yml', () => {
     expect(sum).toContain("if: ${{ always() && needs.changes.outputs.docs_only != 'true' }}");
     expect(sum).toContain('run: test "$SHARDS" = success');
     expect(ci).toContain('shard: [1, 2, 3]');
-    expect(ci).toContain('--shard="$SHARD/3"');
+    expect(ci).toContain('run: pnpm showcase:shard "$SHARD/3"');
   });
 
   it('builds the image when the scan workflow or the test image changes too (01-16)', () => {

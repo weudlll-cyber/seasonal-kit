@@ -240,8 +240,9 @@ jobs:
           GATE: ${{ matrix.gate }}
         run: node tools/gate.mjs "$GATE" --base .base-checkout
 
-  # The showcase's Playwright run in three parallel shards (`--shard=n/3`, `fullyParallel`: the tests are dealt out one
-  # by one, so the shards weigh the same). One job of the whole suite had grown to 17 to 20 minutes against its limit of
+  # The showcase's Playwright run in three parallel shards, the spec files dealt by what they weigh in seconds
+  # (scripts/showcase-shard.mjs, scripts/showcase-weights.json, K311; Playwright's own `--shard` deals by the count of
+  # tests, and the three shards took 4.6, 10.7 and 9.3 minutes). One job of the whole suite had grown to 17 to 20 minutes against its limit of
   # 20 (runs 52600128876, 52559805621 and 52628644314); a job near its limit is split, not re-run and not given a higher
   # limit (docs/HANDBOOK.md "The CI jobs", K306). Each shard's limit is a guard against a hung job: twice its measured time.
   showcase-shard:
@@ -270,7 +271,7 @@ jobs:
       - name: The showcase, shard ${{ matrix.shard }} of 3
         env:
           SHARD: ${{ matrix.shard }}
-        run: pnpm showcase:test --shard="$SHARD/3"
+        run: pnpm showcase:shard "$SHARD/3"
 
   # The required check named `showcase` (branch protection, DECISIONS K19): it sums the three shards up, so the
   # protection still sees one name. A docs-only change skips the shards and so this job, which satisfies the check;

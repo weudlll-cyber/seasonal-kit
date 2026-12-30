@@ -8,9 +8,11 @@
  *                 it names with the mount the game exports for it (`ScreenMount`: the recording in, the element out;
  *                 ./benchScreens, ./fixtureGame). The window and the pixel ratio are the page's own, so a spec or `capture` gives them as it does
  *                 for any screen; `font` sets the root font the way a person's browser setting does (the style on the
- *                 root and the event the fit hears). A recording that cannot be drawn shows one line saying why, never a
+ *                 root and the event the fit hears); `frame=fitted|plain` puts the screen into a fitted frame or onto a plain
+ *                 scrolling page (./BlockFrame, K322). A recording that cannot be drawn shows one line saying why, never a
  *                 blank page. No timer, no request, no polling. Never shipped.
- * Depends on:     ../../src/index (ROOT_FONT_EVENT), ./benchScreens, ./fixtureGame, ../../src/testing/recording
+ * Depends on:     ../../src/index (ROOT_FONT_EVENT), ./benchScreens, ./blockScreens, ./BlockFrame, ./fixtureGame,
+ *                 ../../src/testing/recording
  * Used by:        ../main.tsx, ../bench.spec.ts
  * Source:         new in the kit (K308).
  */
@@ -18,6 +20,8 @@ import { useLayoutEffect, type ReactElement } from 'react';
 
 import { ROOT_FONT_EVENT } from '../../src/index.js';
 import { BENCH_SCREENS } from './benchScreens.js';
+import { BLOCK_MOUNTS } from './blockScreens.js';
+import { BlockFrame, frameOf } from './BlockFrame.js';
 import { parseRecording, type Recording, type ScreenMount } from '../../src/testing/recording.js';
 import { FIXTURE_MOUNTS } from './fixtureGame.js';
 
@@ -27,6 +31,7 @@ const FILES = import.meta.glob<unknown>('../recordings/*.json', { eager: true, i
 // The screens the bench can draw: its own two, and the fixture game's, which it exports as a real game exports its own.
 const MOUNTS: Readonly<Record<string, ScreenMount<ReactElement>>> = {
   ...BENCH_SCREENS,
+  ...BLOCK_MOUNTS,
   ...FIXTURE_MOUNTS,
 };
 
@@ -65,5 +70,8 @@ export function BenchScreen(): ReactElement {
       document.dispatchEvent(new CustomEvent(ROOT_FONT_EVENT, { detail: { fontSize: font } }));
     }
   }, [font]);
-  return drawn(query.get('recording') ?? '');
+  const screen = drawn(query.get('recording') ?? '');
+  // `frame=fitted|plain` (K322): the screen in a fitted frame or on a plain scrolling page (./BlockFrame); no frame, as it is.
+  const frame = frameOf(query.get('frame'));
+  return frame === null ? screen : <BlockFrame frame={frame}>{screen}</BlockFrame>;
 }

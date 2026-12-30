@@ -12,6 +12,8 @@ function blockLeast(name) {
         'help-button': { height: 44, width: 44, fills: '' },
         'help-panel': { height: 44, width: 44, fills: 'both' },
         'crash-screen': { height: 44, width: 44, fills: 'both' },
+        // A head line of 14 px text (19) and three lines of the body (3 x 19.6, 58) are 77; the part's padding comes on top.
+        panel: { height: 77, width: 0, fills: '' },
     };
     return table[name] ?? null;
 }

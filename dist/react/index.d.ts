@@ -12,7 +12,8 @@
  *                 icons, the ball, the player figure (`Figure`, K153), the step badges, the round's
  *                 focus mode: the game bar, its panels, full screen and the phase strip, the link back
  *                 to the shared call, the test-round marks, `useApiGet` and `useCountdown`;
- *                 and the shared app header (K21). The development sign-in is its own entry
+ *                 the shared game parts of step 3 (`Panel`, K322; `Ranking`, K323 and `Podium`, K324 follow
+ *                 as they are built); and the shared app header (K21). The development sign-in is its own entry
  *                 (`@seasonal/kit/react/dev`, ./dev), so a production bundle never holds it. React
  *                 is an optional peer dependency, so games without React never load
  *                 this entry (SECURITY.md).
@@ -24,6 +25,7 @@ export { Banner, type BannerProps, type BannerTone } from './Banner.js';
 export { ActionMessage, FieldMessage, type ActionMessageProps, type ActionTone, type FieldMessageProps, } from './Messages.js';
 export { sentenceOf, useAction, type Action } from './useAction.js';
 export { LoadState, type LoadStateProps } from './LoadState.js';
+export { Panel, type PanelProps, type PanelTone } from './Panel.js';
 export { CrashBoundary, CrashScreen, type CrashBoundaryProps, type CrashScreenProps, } from './CrashScreen.js';
 export { HelpButton, type HelpButtonProps } from './HelpButton.js';
 export { checkHelp, HELP_SECTIONS, type HelpContent, type HelpKey, type HelpSection, } from './helpContent.js';

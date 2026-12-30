@@ -7,6 +7,10 @@ applies it.
 
 ## [Unreleased]
 
+The shared game parts of step 3 (K321), additive: nothing that exists changes.
+
+- `Panel` (K322, BACKLOG 319, `@seasonal/kit/react`, `css/panel.css` through `css/blocks.css`): a titled section with a heading of the level the project gives, one aside, a body that is the kit's scroll box (it scrolls only where its slot is lower than its content, a named Tab stop while it does) and a foot held at the panel's foot; the looks `card`, `inset` and `plain` and a season `tone`. It reads no `--fit` and needs no height or scroll box: in a fitted frame and on a plain scrolling page alike. The probe knows it (`panel`, least 77 px high). `showcase/recordings/panel-*.json` (seven forms), `showcase/blockSix.spec.ts` (the six scales, a fitted frame and a plain page, root fonts of 16 and 32 px, 32 tests), `showcase/panel.spec.ts`, `src/react/Panel.test.tsx`.
+
 ## [0.69.0] - 2026-12-30
 
 Test tools, the screen bench with its game recorder, the crash screen, the gate runner in the package, three fixes for the held own row (the probe's reach, the foot shadow, the plate) and the nightly played match that fails without a result. Nothing a game must change to build; what each game and the website does to take it is in [docs/ADOPT-v0.69.0.md](docs/ADOPT-v0.69.0.md). The panel, ranking, podium, head and bars blocks (block list step 3) are in the version after this one.

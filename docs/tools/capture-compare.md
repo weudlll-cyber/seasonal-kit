@@ -41,6 +41,13 @@ where its pixel ratio is not 1, so one window at six ratios is six names and six
 - **The raster.** A launch flag cannot be set from a page: the project that takes pictures launches Chromium with
   `RASTER_ARGS` (`--force-color-profile=srgb`, no subpixel text, no hinting, no GPU raster), as the kit's
   `capture` project does (`playwright.config.ts`), so the same state is the same picture on any machine.
+- **The kit's parts that run on time mark themselves** (K313): no game has to remember `data-sk-volatile` for them.
+  They are **StartCard**, whose countdown line (`.sk-start-count`, "Opens in N s") is the mark's own, and
+  **PhaseStrip**, whose fill of the part the round is in (`.sk-phase-fill`) grows with the time. The phase's "until
+  1:00" is a fixed time, and the other parts read no clock. `src/react/volatileMarks.test.tsx` renders each and reads the
+  mark; `tests/volatile-components.test.ts` fails for a component that reads a clock (a countdown, `Date.now`, a
+  timer, a clock text) and is not marked and named in this list. A game's own clock, countdown or live counter is
+  marked by the game in the same way.
 - **A screen opens by address.** A screen that fills the open page with `setContent` starts no new page: the timers of
   the last screen still run and draw numbers from the seed. A screen of a game opens by address (`goto`), which is
   a new page.

@@ -8,13 +8,11 @@
  *                 the foot's buttons are in reach (44 px). The panel's own measures are no `--fit`: its box is the same on
  *                 a plain page at any root font. On `?screen=blocks` in light and dark axe finds nothing serious or critical
  *                 in the panels.
- * Depends on:     @playwright/test, @axe-core/playwright, ./csp, ./screens
+ * Depends on:     @playwright/test, ./csp, ./screens
  * Source:         new in the kit (K322).
  */
-import { AxeBuilder } from '@axe-core/playwright';
-
 import { expect, test } from './csp.js';
-import { settled, THEMES } from './screens.js';
+import { seriousAxe, settled, THEMES } from './screens.js';
 
 const LIST = '/?screen=bench&recording=panel-list';
 
@@ -94,14 +92,6 @@ for (const theme of THEMES) {
     await page.goto(`/?screen=blocks&theme=${theme}`);
     await expect(page.getByTestId('blocks-panel')).toBeVisible();
     await settled(page);
-    const axe = await new AxeBuilder({ page })
-      .include('[data-testid="blocks-panel"]')
-      .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
-      .analyze();
-    expect(
-      axe.violations
-        .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-        .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
-    ).toEqual([]);
+    expect(await seriousAxe(page, '[data-testid="blocks-panel"]')).toEqual([]);
   });
 }

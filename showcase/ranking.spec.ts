@@ -7,13 +7,12 @@
  *                 box (`unscrolled`) every row is drawn and the own row is marked at its place; the table form keeps its head
  *                 above the rows while they scroll; equal places show the same number. On `?screen=blocks` in light and
  *                 dark axe finds nothing serious or critical in the rankings.
- * Depends on:     @playwright/test, @axe-core/playwright, ./csp, ./screens
+ * Depends on:     @playwright/test, ./csp, ./screens
  * Source:         new in the kit (K323).
  */
-import { AxeBuilder } from '@axe-core/playwright';
 
 import { expect, test } from './csp.js';
-import { settled, THEMES } from './screens.js';
+import { seriousAxe, settled, THEMES } from './screens.js';
 
 const BENCH = '/?screen=bench&recording=';
 
@@ -91,14 +90,6 @@ for (const theme of THEMES) {
     await page.goto(`/?screen=blocks&theme=${theme}`);
     await expect(page.getByTestId('blocks-ranking')).toBeVisible();
     await settled(page);
-    const axe = await new AxeBuilder({ page })
-      .include('[data-testid="blocks-ranking"]')
-      .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
-      .analyze();
-    expect(
-      axe.violations
-        .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-        .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
-    ).toEqual([]);
+    expect(await seriousAxe(page, '[data-testid="blocks-ranking"]')).toEqual([]);
   });
 }

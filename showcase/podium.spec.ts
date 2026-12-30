@@ -8,13 +8,12 @@
  *                 step is drawn; on `narrow` (a 15 rem column) and `rows` the same players are a column of rows; in a fitted
  *                 frame the steps are as high as the fit scales them. On `?screen=blocks` in light and dark axe finds
  *                 nothing serious or critical in the podiums.
- * Depends on:     @playwright/test, @axe-core/playwright, ./csp, ./screens
+ * Depends on:     @playwright/test, ./csp, ./screens
  * Source:         new in the kit (K324).
  */
-import { AxeBuilder } from '@axe-core/playwright';
 
 import { expect, test } from './csp.js';
-import { settled, THEMES } from './screens.js';
+import { seriousAxe, settled, THEMES } from './screens.js';
 
 const BENCH = '/?screen=bench&recording=';
 
@@ -112,14 +111,6 @@ for (const theme of THEMES) {
     await page.goto(`/?screen=blocks&theme=${theme}`);
     await expect(page.getByTestId('blocks-podium')).toBeVisible();
     await settled(page);
-    const axe = await new AxeBuilder({ page })
-      .include('[data-testid="blocks-podium"]')
-      .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
-      .analyze();
-    expect(
-      axe.violations
-        .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-        .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
-    ).toEqual([]);
+    expect(await seriousAxe(page, '[data-testid="blocks-podium"]')).toEqual([]);
   });
 }

@@ -1,3 +1,5 @@
+Final head for the v0.69.0 adoption: the commit that changes this line.
+
 # Adoption list for kit v0.69.0
 
 Status: written 2026-12-30 on `release/v0.69.0` for the version the owner released that day (the games prove it in their demo matches, K171; the tag follows in a separate task). Each line is a change a game or the website makes when it takes the version; it is not a decision. The decisions are in docs/DECISIONS.md; every change of the version is in CHANGELOG.md `[0.69.0]`. A project takes the version in its own pull request with the re-pin (HANDBOOK "Moving to a new kit round or tag", K314): the integrity from the tarball, CI, and the checks of what the version touched.

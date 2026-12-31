@@ -1,4 +1,4 @@
-Final head for the v0.69.0 adoption (2, with the scroll fix K320): the commit that changes this line.
+Final head for the v0.69.0 adoption (3, with the gate and fit-mark fixes): the commit that changes this line.
 
 # Adoption list for kit v0.69.0
 

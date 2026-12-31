@@ -93,10 +93,17 @@ export function shownEnd(box, rows, selector = PLACING_ROWS) {
     const end = Math.max(...rects.map((rect) => rect.bottom));
     return end - box.getBoundingClientRect().top + box.scrollTop + ownRoom(box, found, rects);
 }
-// The least height, in px; null without a row laid out.
+// The least height, in px; null without a row laid out. The part's chrome (its height around the box) is read in the unit
+// the rows are read in, the layout's own, fractions kept (K342): `offsetHeight` is a whole number, so the chrome came
+// out a pixel more or less by where the part's own height fell between two pixels, and that height follows the least
+// heights of the parts around it (a row of panels stretched to one height): a least height that moved the next one by
+// a pixel and was moved by it in turn. Fractions in, one rounding out, and the least depends only on what the part holds.
 function leastOf(part, box, rows) {
     const shown = shownEnd(box, rows);
-    return shown === null ? null : Math.ceil(part.offsetHeight - box.offsetHeight + shown);
+    if (shown === null)
+        return null;
+    const chrome = part.getBoundingClientRect().height - box.getBoundingClientRect().height;
+    return Math.ceil(chrome + shown);
 }
 // The parts being watched: the fit renews them all at once, so many lists cost three layouts, not three each.
 const watched = new Map();

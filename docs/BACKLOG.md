@@ -30,6 +30,8 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   `master` has its own `ChatDock` around the kit's frame. The chat frame's link (9a) and the
   dock's arrivals and `DockedScreen` (9b) are closed (part two).
 
+- **340. A list's least height alternated by a pixel and the fit never came to rest** (Mini Games, Guess The Number's result at 1280 x 720 after a bot's guess, Journey 42 on PR #129; measured on a3aa3ef: `data-sk-least` 105 and 106, the box 91.81 and 92.81, written 130 to 174 times in 10 s): `leastOf` read the part's chrome from two whole numbers. Closed in the kit by K342 (`src/leastRows.ts`, `src/leastRows.test.ts`); open until Mini Games sees its page at rest on v0.69.1 (OPEN 340). When it is, it moves to part two.
+
 - **14. Framing a host chat from another https origin** (Mini Games T412). Deferred (decided
   2026-11-23): not built, and not planned for a release until the owner takes it up. Today
   `OriginChatFrame` is local development only (K32). Done when: the owner takes it up, and the

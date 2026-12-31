@@ -7,6 +7,8 @@ applies it.
 
 ## [Unreleased]
 
+- A list's least height has one value (K342, BACKLOG 340; Mini Games Journey 42): the part's chrome is read in the layout's own heights, fractions kept, as the rows are, and rounded up once; it was the difference of two whole numbers and came out a pixel off by where the part's height fell, so least heights of panels stretched to one height followed each other by a pixel and the fit never came to rest. `src/leastRows.test.ts`.
+
 ## [0.69.0] - 2026-12-31
 
 Test tools, the screen bench with its game recorder, the crash screen, the gate runner in the package, three fixes for the held own row (the probe's reach, the foot shadow, the plate) and the nightly played match that fails without a result. Nothing a game must change to build; what each game and the website does to take it is in [docs/ADOPT-v0.69.0.md](docs/ADOPT-v0.69.0.md). The panel, ranking, podium, head and bars blocks (block list step 3) are in the version after this one.

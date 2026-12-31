@@ -1,12 +1,12 @@
 {
   "name": "@seasonal/kit",
-  "version": "0.68.0",
+  "version": "0.69.0",
   "description": "Shared shell, UI and platform parts of the Seasonal games.",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "repository": "github:weudlll-cyber/seasonal-kit",
   "type": "module",
-  "packageManager": "pnpm@12.30.1+sha512.d097715d3b7b03933428fe0674dbcebd8feba73d08a05d9e0280138846b4aefecf56d8bf809fca0cd7e7362f28e16cb5fdd5fcd9effd5b44269da9895d4ac7a9",
+  "packageManager": "pnpm@12.31.0+sha512.90cdfee8c65ef9820815252693b0ca14d16bb15283fb5729d82b37dc33c46f69a0dc2539c0cca8a7f737a5a1e20a351d630611ce0809504f824daa7e36f4b9d0",
   "engines": {
     "node": ">=22"
   },
@@ -86,6 +86,7 @@
     "showcase": "vite --config showcase/vite.config.ts",
     "showcase:build": "vite build --config showcase/vite.config.ts",
     "showcase:test": "playwright test",
+    "showcase:shard": "node scripts/showcase-shard.mjs",
     "sweep": "playwright test showcase/sweep-parts.spec.ts",
     "fit-proof": "playwright test showcase/fitGuarantee",
     "gate": "node tools/gate.mjs",
@@ -107,10 +108,10 @@
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
     "eslint-plugin-sonarjs": "4.2.3",
-    "fast-check": "4.11.1",
+    "fast-check": "5.0.1",
     "jscpd": "5.4.3",
     "jsdom": "31.3.0",
-    "knip": "6.57.0",
+    "knip": "6.58.0",
     "lefthook": "2.3.3",
     "pg": "8.23.1",
     "prettier": "3.10.3",
@@ -119,19 +120,26 @@
     "stylelint": "18.3.0",
     "stylelint-config-standard": "41.1.0",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.76.0",
-    "vite": "8.4.4",
+    "typescript-eslint": "8.77.0",
+    "vite": "8.4.6",
     "vitest": "5.1.2"
   },
   "bin": {
     "sk-preview": "./dist/testing/previewCli.js",
-    "sk-compare": "./dist/testing/compareCli.js"
+    "sk-compare": "./dist/testing/compareCli.js",
+    "sk-gate": "./tools/gate.mjs"
   },
   "files": [
     "browser",
     "css",
     "dist",
     "docs/DELIVERY.md",
+    "docs/templates/dependency-cruiser.cjs",
+    "docs/templates/eslint-sonarjs.config.js",
+    "docs/templates/jscpd.json",
+    "docs/templates/knip.json",
+    "docs/templates/sk-gate.json",
+    "docs/templates/stylelint.config.js",
     "fonts",
     "ops/backup.sh",
     "ops/lib/admin.sh",
@@ -148,6 +156,10 @@
     "ops/pull-backups.sh",
     "ops/pull-backups.ps1",
     "scripts/ops-bundle.sh",
-    "seasons"
+    "seasons",
+    "tools/gate.mjs",
+    "tools/gateKeys.mjs",
+    "tools/gateSettings.mjs",
+    "tools/newFindings.mjs"
   ]
 }

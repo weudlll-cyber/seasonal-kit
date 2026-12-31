@@ -1,0 +1,24 @@
+/**
+ * @file   src/testing/sweepProgress.ts
+ * @brief  A sweep that says where it is, at least once a minute (v0.69.0).
+ *
+ * Responsibility: `startProgress` writes one line on a timer, whatever the walk is doing: the part, the look it is in
+ *                 (screen, window size, root font and theme) and the seconds since it began. A run that hangs, or
+ *                 is cancelled by its runner, shows in its log where it was: the line before the silence names the
+ *                 look. The timer is the event loop's, so it also fires while the walk waits on a page that never
+ *                 answers; it does not keep the process alive. `stop` ends it.
+ * Used by:        ./sweep
+ * Source:         new in the kit (night chain of 2026-12-29, piece 3).
+ */
+export interface Progress {
+    /** The look the walk is in now, named as its findings are. */
+    readonly at: (where: string) => void;
+    readonly stop: () => void;
+}
+/**
+ * @param part     the part the process walks (`i/n`), or `all`
+ * @param say      where a line goes
+ * @param everyMs  the longest time between two lines
+ * @param clock    milliseconds, as `Date.now` gives them
+ */
+export declare function startProgress(part: string, say: (line: string) => void, everyMs?: number, clock?: () => number): Progress;

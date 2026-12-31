@@ -12,7 +12,9 @@
  *                 gone that it never looked at. Findings seen only while something moved are a class
  *                 of their own (since v0.64.0). `compareText(comparison, branch, previous, link)` is the
  *                 tables and the counts by kind, as Markdown (`previous` false says there was no run to
- *                 compare with; `link` gives a finding's picture). `runsIn(folder, branch)` keeps the
+ *                 compare with; `link` gives a finding's picture). Findings are matched by place, or
+ *                 by family (K316, `SK_PLAY_BY`): the screen, kind and place without role, window and
+ *                 phase; `basisOf` words what the run was set against (`SK_PLAY_AGAINST`). `runsIn(folder, branch)` keeps the
  *                 last run of each branch in `history/` under the run's folder, which a new run leaves
  *                 standing; `branchOf(folder)` reads the checked-out branch.
  * Depends on:     ./playLoop (types), ./playPage (`matchTime`), ./playPlace (`MATCH`, `placeOf`);
@@ -24,8 +26,6 @@ import { dirname, join, resolve } from 'node:path';
 import { matchTime } from './playPage.js';
 import { MATCH, placeOf } from './playPlace.js';
 export const viewerKey = (f) => `${f.role}|${f.window}`;
-// The screen a finding names (`[testid] ...`), else the phase it was first seen in.
-const screenOf = (f) => /^\[[^\]]+\]/.exec(f.what)?.[0] ?? f.phase;
 // A test id and the element it names, as ./probeBase writes them: `[standing-Anna] li.rank-row`.
 const NAMED = /\[([^\]-]+)-([^\]]+)\]( [a-z][\w.-]*)?/g;
 const family = (prefix, element = '') => `[${prefix}-*]${element}`;
@@ -41,15 +41,26 @@ function rowsOf(findings) {
     }
     return new Set([...ids].filter(([, set]) => set.size >= 3).map(([name]) => name));
 }
-function keyOf(f, rows) {
+// `SK_PLAY_BY`: unset, `place`; `family`; anything else is refused, not guessed.
+export function matchOf(asked) {
+    if (asked === undefined || asked === 'place')
+        return 'place';
+    if (asked === 'family')
+        return 'family';
+    throw new Error(`SK_PLAY_BY is "${asked}": it is "place" or "family"`);
+}
+// The key of a finding: its family, or its place (the family and the viewer).
+export function keyOf(f, rows, by = 'place') {
     const what = f.what.replace(NAMED, (all, prefix, _rest, element) => {
         const name = family(prefix, element);
         return rows.has(name) ? name : all;
     });
     const place = placeOf(what);
-    return [screenOf({ ...f, what: place }), viewerKey(f), f.kind, place].join('|');
+    // Without a screen, a finding's phase is a part of the run: the family of one has its place only.
+    const screen = /^\[[^\]]+\]/.exec(place)?.[0] ?? (by === 'family' ? '' : f.phase);
+    return (by === 'family' ? [screen, f.kind, place] : [screen, viewerKey(f), f.kind, place]).join('|');
 }
-export function compareRuns(before, now) {
+export function compareRuns(before, now, by = 'place') {
     // What the match itself says is of every run.
     const both = (f) => f.role === MATCH ||
         [before, now].every((run) => run.watched.includes(viewerKey(f)) && run.phases.includes(f.phase));
@@ -57,7 +68,7 @@ export function compareRuns(before, now) {
     // One finding a place; where it was seen at rest and while moving, the one at rest.
     const byKey = (run) => {
         const inOrder = run.findings.filter(both).sort((a, b) => Number(b.moving) - Number(a.moving));
-        return new Map(inOrder.map((f) => [keyOf(f, rows), f]));
+        return new Map(inOrder.map((f) => [keyOf(f, rows, by), f]));
     };
     const old = byKey(before);
     const current = byKey(now);
@@ -116,9 +127,16 @@ function section(title, c, link) {
         '',
     ];
 }
-// The report of a comparison; `previous` is false where there was no run to compare with.
-export function compareText(c, branch, previous, link = () => undefined) {
-    const head = `## Against the previous run of this branch (${branch})`;
+// What the report says the run was compared with (K316): the run's own branch, or another branch's last run
+// (`SK_PLAY_AGAINST`), and by family where the findings were matched so.
+export function basisOf(branch, against, by) {
+    const own = against === branch ? `this branch (${branch})` : `branch ${against}`;
+    return by === 'family' ? `${own}, by family` : own;
+}
+// The report of a comparison, `basis` as `basisOf` words it; `previous` is false where there was no run to
+// compare with.
+export function compareText(c, basis, previous, link = () => undefined) {
+    const head = `## Against the previous run of ${basis}`;
     if (!previous)
         return `${head}\n\nThere is none: nothing is compared.\n`;
     return [

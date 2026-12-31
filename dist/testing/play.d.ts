@@ -1,6 +1,7 @@
 import type { Browser, BrowserContextOptions, Page } from '@playwright/test';
 import { type GameConfig } from './gameConfig.js';
 import { type Finding, type Timing } from './playLoop.js';
+import { type ScreenRecorder } from './playRecorder.js';
 import { type PlayDeclared } from './playProbe.js';
 import { type PlayWindow } from './playWindows.js';
 export type PlayPages = Readonly<Record<string, Page>>;
@@ -23,10 +24,12 @@ export interface PlayOptions {
     readonly timing?: Partial<Timing>;
     readonly config?: GameConfig;
     readonly summaryLines?: () => readonly string[];
+    readonly screens?: ScreenRecorder;
 }
 export interface PlayResult {
     readonly folder: string;
     readonly findings: readonly Finding[];
 }
+export declare function playOutFolder(options?: Pick<PlayOptions, 'out' | 'config'>): string;
 export declare function playFolder(game: string, out: string): string;
 export declare function playMatch(browser: Browser, script: PlayScript, options?: PlayOptions): Promise<PlayResult>;

@@ -58,12 +58,29 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           cache: 'false'
+      - id: browsers
+        uses: ./.github/actions/playwright-cache
+        with:
+          browser: chromium
       - name: Playwright browser (Chromium)
-        run: pnpm exec playwright install --with-deps chromium
+        # A hung install fails by itself, in 3 minutes, and names itself (K312).
+        timeout-minutes: 3
+        env:
+          HIT: ${{ steps.browsers.outputs.hit }}
+        run: |
+          if [ "$HIT" = true ]; then
+            pnpm exec playwright install-deps chromium
+          else
+            pnpm exec playwright install --with-deps chromium
+          fi
       - name: The sweep, part ${{ matrix.shard }}
         env:
           SK_SWEEP_CHECKS: ${{ inputs.checks }}
           SK_SWEEP_SHARD: ${{ matrix.shard }}
+          # The seconds each unit took last time split the parts (none committed yet: by count); this
+          # run writes what it measured, which the summary merges into the artifact `sweep-times`.
+          SK_SWEEP_BALANCE: showcase/sweep-times.json
+          SK_SWEEP_TIMES: times/part-${{ strategy.job-index }}.json
           PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ strategy.job-index }}.zip
           # The kit's proof only: the screens this part walked.
           SK_SWEEP_WALKED: walked/part-${{ strategy.job-index }}.txt
@@ -72,8 +89,15 @@ jobs:
             echo 'checks is a comma list of probe, floors, axe, contrast.' >&2
             exit 1
           fi
-          mkdir -p walked
+          mkdir -p walked times
           pnpm sweep --reporter=list,blob
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: sweep-times-${{ strategy.job-index }}
+          path: times/
+          retention-days: 1
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
@@ -103,8 +127,21 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           cache: 'false'
+      - id: browsers
+        uses: ./.github/actions/playwright-cache
+        with:
+          browser: chromium
       - name: Playwright browser (Chromium)
-        run: pnpm exec playwright install --with-deps chromium
+        # A hung install fails by itself, in 3 minutes, and names itself (K312).
+        timeout-minutes: 3
+        env:
+          HIT: ${{ steps.browsers.outputs.hit }}
+        run: |
+          if [ "$HIT" = true ]; then
+            pnpm exec playwright install-deps chromium
+          else
+            pnpm exec playwright install --with-deps chromium
+          fi
       - name: The fit's guarantee
         env:
           SK_FIT_PROOF: '1'
@@ -152,6 +189,26 @@ jobs:
         run: |
           echo 'A part of the sweep failed or did not run: see its job.' >&2
           exit 1
+      # What each part measured, in one file a game commits as the balance of its parts.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: ${{ !cancelled() }}
+        with:
+          pattern: sweep-times-*
+          path: times
+          merge-multiple: true
+      - name: The measured seconds, merged
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p times
+          node -e "const fs=require('fs');const all={};for(const f of fs.readdirSync('times'))Object.assign(all,JSON.parse(fs.readFileSync('times/'+f,'utf8')));fs.writeFileSync('sweep-times.json',JSON.stringify(all,null,2)+'\n')"
+          cat sweep-times.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: sweep-times
+          path: sweep-times.json
+          retention-days: 14
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:

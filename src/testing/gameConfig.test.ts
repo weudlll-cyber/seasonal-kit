@@ -21,6 +21,7 @@ let repo = '';
 beforeEach(() => {
   repo = mkdtempSync(join(tmpdir(), 'sk-config-'));
   vi.stubEnv('SK_GAME_CONFIG', '');
+  vi.stubEnv('SK_PLAY_PORT', '');
 });
 afterEach(() => {
   rmSync(repo, { recursive: true, force: true });
@@ -62,6 +63,28 @@ describe('gameConfig', () => {
   it('takes SK_GAME_CONFIG where it is set', () => {
     vi.stubEnv('SK_GAME_CONFIG', JSON.stringify({ game: 'cases', port: 5480, folder: repo }));
     expect(gameConfig(repo)).toEqual({ game: 'cases', port: 5480, folder: repo });
+  });
+});
+
+describe('SK_PLAY_PORT (K316)', () => {
+  it('replaces the config port, in the package.json and in SK_GAME_CONFIG alike', () => {
+    write({ game: 'bingo', port: 5392, folder: repo });
+    vi.stubEnv('SK_PLAY_PORT', '5555');
+    expect(gameConfig(repo).port).toBe(5555);
+    vi.stubEnv('SK_GAME_CONFIG', JSON.stringify({ game: 'cases', port: 5480, folder: repo }));
+    expect(gameConfig(repo).port).toBe(5555);
+  });
+
+  it('leaves the config port where it is empty', () => {
+    write({ game: 'bingo', port: 5392, folder: repo });
+    vi.stubEnv('SK_PLAY_PORT', '');
+    expect(gameConfig(repo).port).toBe(5392);
+  });
+
+  it.each(['abc', '0', '70000', '55.5'])('refuses %s', (asked) => {
+    write({ game: 'bingo', port: 5392, folder: repo });
+    vi.stubEnv('SK_PLAY_PORT', asked);
+    expect(() => gameConfig(repo)).toThrow('SK_PLAY_PORT');
   });
 });
 

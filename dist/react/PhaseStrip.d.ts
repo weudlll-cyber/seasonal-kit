@@ -10,7 +10,8 @@
  *                 colour is never the only sign. A part that has ended is marked done, so in a
  *                 hold after the last part no part is "now". Under the strip the game's one
  *                 line, and a status a screen reader announces once when the phase changes.
- *                 Without timing (`at` null) nothing is "now" or done.
+ *                 Without timing (`at` null) nothing is "now" or done. The fill grows with the time, so it carries
+ *                 `data-sk-volatile` itself: a picture of the screen (`capture`) paints over it (K313).
  * Source:         seasonal-mini-games games/mind-games/web/PhaseStrip.tsx and strip.css at
  *                 866df03 (its parts, line and announcements stay in the game's own phases.ts).
  *                 Built on ../clock (clockText).

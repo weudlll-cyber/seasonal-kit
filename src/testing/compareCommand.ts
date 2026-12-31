@@ -9,7 +9,7 @@
  *                 adoption branch), deletes the game's previous comparison, makes a plain temporary
  *                 clone of the game's own repository at `--base` (default `origin/master`; no git
  *                 worktree), builds and runs the capture in the clone (old kit) and in the working
- *                 tree (new kit), compares the two (./compareRun), deletes the clone, and says the
+ *                 tree (new kit), compares the two takes (./compareTakes: `verdict.md`), deletes the clone, and says the
  *                 folder and the changed screens. `--run` is the game's own capture command, the
  *                 browser test that calls `captureScreens` with the folder in `SK_COMPARE_OUT`
  *                 (`SK_COMPARE_SIDE` says old or new); it runs on the game's stand-in and test
@@ -21,7 +21,7 @@
  *                 Since v0.53.0 the base clone is installed from its lockfile (`--install` replaces
  *                 that) and a `--run` script the base lacks runs there as the adoption's script body
  *                 (./compareScript); the capture files carry the Playwright config (./compareBase).
- * Depends on:     ./compareFolder, ./compareRun, ./compareBase, ./compareScript, ./gameConfig; node:child_process, node:fs, node:util
+ * Depends on:     ./compareFolder, ./compareTakes, ./compareBase, ./compareScript, ./gameConfig; node:child_process, node:fs, node:util
  * Source:         new in the kit (K140); the folder pattern is the backup standard's (K133).
  */
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
@@ -41,7 +41,7 @@ import {
 } from './compareFolder.js';
 import { CONFIG_ENV, gameConfig } from './gameConfig.js';
 import { captureFiles, copyCapture, overlayTesting, requireCapture } from './compareBase.js';
-import { compareCaptures } from './compareRun.js';
+import { compareTakes } from './compareTakes.js';
 import { baseEnv, baseRun, installCommand } from './compareScript.js';
 
 export const compareUsage = `usage: sk-compare --game <game> --run "<capture command>" [--build "<build command>"]
@@ -223,17 +223,23 @@ async function compare(deps: Deps, job: Job): Promise<number> {
   const folder = freshFolder(deps.places, job.game, kit);
   try {
     await capture(deps, job, folder);
-    const result = compareCaptures(within(folder, 'old'), within(folder, 'new'), folder, {
-      game: job.game,
-      kit,
-      base: job.base,
-    });
+    // The base's take is `old`, the adoption's `new`; the verdict is ./compareTakes'.
+    const { results } = compareTakes(
+      [
+        { label: 'old', dir: within(folder, 'old') },
+        { label: 'new', dir: within(folder, 'new') },
+      ],
+      folder,
+    );
+    const count = (kind: string): number => results.filter((r) => r.kind === kind).length;
     deps.say(`Comparison folder: ${folder}`);
     deps.say(
-      `Changed screens: ${String(result.changed.length)} (not comparable: ${String(result.notComparable.length)}, unchanged: ${String(result.unchanged.length)})`,
+      `Changed screens: ${String(count('changed'))} (not comparable: ${String(count('notComparable'))}, unchanged: ${String(count('unchanged'))})`,
     );
-    for (const v of result.changed) deps.say(`  ${v.screen} @ ${v.size}`);
-    deps.say(`Open ${join(folder, 'index.md')}. Do not release before the owner has looked.`);
+    for (const r of results.filter((x) => x.kind === 'changed')) {
+      deps.say(`  ${r.screen} @ ${r.size}`);
+    }
+    deps.say(`Open ${join(folder, 'verdict.md')}. Do not release before the owner has looked.`);
     deps.say(`After the merge: sk-compare --clean ${job.game}`);
     return 0;
   } catch (error) {

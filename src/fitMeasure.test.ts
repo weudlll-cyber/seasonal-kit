@@ -192,22 +192,19 @@ describe('ungrow and naturalBottoms', () => {
     return document.getElementById('col') as HTMLElement;
   };
 
-  it('turns the growth of a part of a flex column off and puts it back, and the scroll of its box', () => {
-    const col = column('<p id="a" style="flex-grow: 1"></p><p id="b"></p>');
+  it('turns the growth of a part of a flex column off and puts it back', () => {
+    column('<p id="a" style="flex-grow: 1"></p><p id="b"></p>');
     const [a, b] = [document.getElementById('a'), document.getElementById('b')] as HTMLElement[];
-    col.scrollTop = 7;
-    const restore = ungrow([a as HTMLElement, b as HTMLElement], col);
+    const restore = ungrow([a as HTMLElement, b as HTMLElement]);
     expect((a as HTMLElement).style.flexGrow).toBe('0');
-    col.scrollTop = 0;
     restore();
     expect((a as HTMLElement).style.flexGrow).toBe('1');
-    expect(col.scrollTop).toBe(7);
   });
 
   it('leaves a part that is no flex column’s alone', () => {
     document.body.innerHTML = '<div><p id="a" style="flex-grow: 1"></p></div>';
     const a = document.getElementById('a') as HTMLElement;
-    ungrow([a], document.body)();
+    ungrow([a])();
     expect(a.style.flexGrow).toBe('1');
   });
 

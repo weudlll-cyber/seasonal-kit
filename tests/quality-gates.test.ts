@@ -19,7 +19,7 @@ import { CONFIGS, GATES, main, runGate } from '../tools/gate.mjs';
 import { readText as read, triggersOf } from './workflowText.js';
 
 const ci = read('.github/workflows/ci.yml');
-const gateJob = /\n {2}gate:\n([\s\S]*?)\n {2}showcase:/.exec(ci)?.[1] ?? '';
+const gateJob = /\n {2}gate:\n([\s\S]*?)\n {2}showcase-shard:/.exec(ci)?.[1] ?? '';
 
 describe('the pull request jobs', () => {
   it('are one job for each gate, side by side, and none cancels the others', () => {
@@ -107,7 +107,7 @@ describe('what the gates run', () => {
       read('.github/workflows/changes.yml'),
     )?.[1];
     const pattern = new RegExp(docs ?? '$^');
-    for (const file of [...CONFIGS, 'tools/gate.mjs', 'tools/gateKeys.mjs']) {
+    for (const file of [...CONFIGS, 'tools/gate.mjs', 'tools/gateKeys.mjs', 'sk-gate.json']) {
       expect(pattern.test(file), file).toBe(false);
     }
   });
@@ -158,14 +158,14 @@ describe('the sonarjs block of eslint.config.js', () => {
 });
 
 describe('tools/gate.mjs', () => {
-  it('says how it is called, and fails with 2, when it gets nothing', () => {
+  it('says how it is called, and fails with 2, when it gets nothing', async () => {
     const write = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
-    expect(main([])).toBe(2);
-    expect(String(write.mock.calls[0]?.[0])).toContain('usage: node tools/gate.mjs');
+    expect(await main([])).toBe(2);
+    expect(String(write.mock.calls[0]?.[0])).toContain('usage: sk-gate <');
     write.mockRestore();
   });
 
-  it('refuses a gate it does not know', () => {
-    expect(() => runGate('nope', '.')).toThrow(/No gate named "nope"/);
+  it('refuses a gate it does not know', async () => {
+    await expect(runGate('nope', '.')).rejects.toThrow(/No gate named "nope"/);
   });
 });

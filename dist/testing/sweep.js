@@ -6,8 +6,12 @@ import { checksOf } from './sweepChecks.js';
 import { floorLines, leftOut, uncheckedFloors } from './sweepFloors.js';
 import { motionEnded, stillMoving } from './sweepMotion.js';
 import { linesOf } from './sweepLines.js';
+import { startProgress } from './sweepProgress.js';
 import { shardUnits } from './sweepShard.js';
 import { setupGroups, unitsOf } from './sweepShare.js';
+import { keyOf, readTimes, weigher, writeTimes } from './sweepTimes.js';
+// What this process's units took so far, over every call (a part is one process).
+const measured = {};
 // An error's first line: the rest is a call log or a stack.
 const firstLine = (error) => (error instanceof Error ? error.message : String(error)).split('\n')[0] ?? '';
 function allows(known, line) {
@@ -40,6 +44,7 @@ async function findingsOf(page, screen, look, run) {
     const { options, checks } = run;
     await page.setViewportSize(look.size);
     const where = `${screen.name} ${sizeName(look.size)} ${String(look.font)}px ${look.theme}`;
+    run.progress.at(where);
     // A screen that does not open is a finding of its own; the others are still seen.
     try {
         await screen.open(page);
@@ -114,10 +119,14 @@ async function unitFindings(page, unit, looks, run) {
     }
     return findings;
 }
+// Where a note goes when the caller gave none: the run's own error stream.
+function toStderr(line) {
+    process.stderr.write(`${line}\n`);
+}
 // A floor that no look checks would pass for ever, like a sweep with nothing to see. A walk with
 // sizes of its own is narrowed on purpose: there a floor of other sizes is left out, and said.
 function refuseUnchecked(screens, looks, options) {
-    const note = options.note ?? ((line) => void process.stderr.write(`${line}\n`));
+    const note = options.note ?? toStderr;
     for (const screen of screens) {
         for (const floor of uncheckedFloors(screen.floors ?? [], looks)) {
             const what = `${screen.name}’s floor "${floor.selector}" (${floor.decision})`;
@@ -128,22 +137,44 @@ function refuseUnchecked(screens, looks, options) {
         }
     }
 }
+// Every unit, one after another, each timed; the times go to `timesFile` after each unit, so a part that is cut short
+// still leaves what it finished. The progress lines stop with the walk, however it ends.
+async function walkUnits(page, units, looks, run) {
+    const { timesFile } = run;
+    const findings = [];
+    try {
+        for (const unit of units) {
+            const began = Date.now();
+            findings.push(...(await unitFindings(page, unit, looks, run)));
+            measured[keyOf(unit)] = Math.round((Date.now() - began) / 100) / 10;
+            if (timesFile !== undefined && timesFile !== '')
+                writeTimes(timesFile, measured);
+        }
+    }
+    finally {
+        run.progress.stop();
+    }
+    return findings;
+}
 export async function sweep(page, screens, options) {
     const looks = looksOf(options);
     // Nothing to look at would pass every time.
     if (screens.length === 0 || looks.length === 0)
         throw new Error('the sweep has nothing to see');
     const checks = checksOf(options.checks, options.axe !== false);
-    // One part (`shard`, or SK_SWEEP_SHARD), counted over the process's calls; none may fall here.
-    const units = shardUnits(unitsOf(screens), options.shard ?? process.env['SK_SWEEP_SHARD']);
+    // One part (`shard`, or SK_SWEEP_SHARD), counted over the process's calls; none may fall here. The parts are
+    // split by the seconds an earlier run measured (`balance`, or SK_SWEEP_BALANCE), by count where there are none.
+    const part = options.shard ?? process.env['SK_SWEEP_SHARD'];
+    const weigh = weigher(readTimes(options.balance ?? process.env['SK_SWEEP_BALANCE']));
+    const units = shardUnits(unitsOf(screens), part, (unit) => weigh(keyOf(unit)));
     const walked = units.flat();
     // A floor no look checks would pass for ever; a run that leaves the floors out checks none.
     if (checks.floors)
         refuseUnchecked(walked, looks, options);
-    const findings = [];
-    for (const unit of units) {
-        findings.push(...(await unitFindings(page, unit, looks, { options, checks })));
-    }
+    const say = options.note ?? toStderr;
+    const progress = startProgress(part || 'all', say, options.progressEveryMs);
+    const timesFile = options.times ?? process.env['SK_SWEEP_TIMES'];
+    const findings = await walkUnits(page, units, looks, { options, checks, progress, timesFile });
     if (findings.length > 0) {
         throw new Error(`the sweep found ${String(findings.length)}:\n${findings.join('\n')}`);
     }

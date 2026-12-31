@@ -11,7 +11,7 @@
  * Depends on:     vitest, fast-check
  * Source:         new in the kit.
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { FIGURE_FIELDS } from './figureCatalogue.js';
@@ -43,17 +43,17 @@ const near = fc
   .map((s) => `1${s.slice(1)}`);
 
 describe('parseFigure', () => {
-  it('accepts every code figureCode writes', () => {
-    fc.assert(
+  it('accepts every code figureCode writes', async () => {
+    await fc.assert(
       fc.property(valid, (code) => parseFigure(code) !== undefined),
       RUNS,
     );
   });
 
-  it('agrees with the oracle on any string, hostile ones included, and never throws', () => {
+  it('agrees with the oracle on any string, hostile ones included, and never throws', async () => {
     const text = fc.oneof(fc.string(), fc.string({ unit: 'binary' }), near, valid);
     let accepted = 0;
-    fc.assert(
+    await fc.assert(
       fc.property(text, (s) => {
         const ok = parseFigure(s) !== undefined;
         if (ok) accepted += 1;
@@ -64,7 +64,7 @@ describe('parseFigure', () => {
     expect(accepted).toBeGreaterThan(50);
   });
 
-  it('refuses a valid code changed, cut, lengthened or of another version', () => {
+  it('refuses a valid code changed, cut, lengthened or of another version', async () => {
     const edited = fc
       .tuple(valid, fc.nat(18), fc.constantFrom('A', 'Z', '-', ' ', '%', '\n', 'é', '\u0000'))
       .chain(([code, at, bad]) =>
@@ -76,16 +76,16 @@ describe('parseFigure', () => {
           `0${code.slice(1)}`,
         ),
       );
-    fc.assert(
+    await fc.assert(
       fc.property(edited, (s) => parseFigure(s) === undefined),
       RUNS,
     );
   });
 
-  it('refuses anything that is not a string, a lying toString included', () => {
+  it('refuses anything that is not a string, a lying toString included', async () => {
     const code = figureCode(randomFigure('x'));
     expect(parseFigure({ toString: () => code })).toBeUndefined();
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.anything().filter((v) => typeof v !== 'string'),
         (v) => parseFigure(v) === undefined,

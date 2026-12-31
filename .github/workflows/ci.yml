@@ -61,7 +61,7 @@ jobs:
       # made of: the scan workflow and `.github/test-image/`, so a change to either runs `image`
       # (it was the job of the separate scan-test.yml until the audit of 2026-12-26, 01-16).
       image: '(^|/)(Dockerfile[^/]*|[^/]*\.dockerfile|(docker-)?compose[^/]*\.ya?ml|pnpm-lock\.yaml|package-lock\.json)$|^\.github/(workflows/scan\.yml|test-image/)'
-      not-docs: '^(docs/templates/.*|docs/ADOPTION\.md|docs/OPERATIONS\.md|docs/HANDBOOK\.md|docs/DELIVERY\.md|docs/tools/quality-gates\.md)$'
+      not-docs: '^(docs/templates/.*|docs/ADOPTION\.md|docs/OPERATIONS\.md|docs/HANDBOOK\.md|docs/DELIVERY\.md|docs/tools/quality-gates\.md|docs/tools/capture-compare\.md)$'
 
   # Every job has a time limit (night audit 2026-11-25): a hung step would otherwise hold a runner
   # for six hours. The limits are several times what each job takes (verify ~1 min).
@@ -219,7 +219,10 @@ jobs:
     needs: changes
     if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The limit by the rule of K306: about twice the slowest gate's measured time here (sonarjs, the type-aware lint of
+    # the whole tree on the head and the base side by side, 1m37s on a runner), not the 20 minutes of the first
+    # version (docs/tools/quality-gates.md, "The time"; K330). tests/workflows.test.ts wants a number, so one for all.
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -240,7 +243,13 @@ jobs:
           GATE: ${{ matrix.gate }}
         run: node tools/gate.mjs "$GATE" --base .base-checkout
 
-  showcase:
+  # The showcase's Playwright run in three parallel shards, the spec files dealt by what they weigh in seconds
+  # (scripts/showcase-shard.mjs, scripts/showcase-weights.json, K311; Playwright's own `--shard` deals by the count of
+  # tests, and the three shards took 4.6, 10.7 and 9.3 minutes). One job of the whole suite had grown to 17 to 20 minutes against its limit of
+  # 20 (runs 52600128876, 52559805621 and 52628644314); a job near its limit is split, not re-run and not given a higher
+  # limit (docs/HANDBOOK.md "The CI jobs", K306). Each shard's limit is a guard against a hung job: twice its measured time.
+  showcase-shard:
+    name: showcase shard ${{ matrix.shard }}/3
     needs: changes
     # A docs-only change skips it (reported as skipped, which satisfies the required check);
     # !cancelled(): where the change detection itself fails, it still runs.
@@ -249,13 +258,47 @@ jobs:
     # (docs/SHOWCASE.md). The screenshots stay on the runner; nothing is uploaded or committed
     # (DECISIONS K16).
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The job token stays off the disk: no step pushes (audit 2026-11-22).
           persist-credentials: false
       - uses: ./.github/actions/setup
+      - id: browsers
+        uses: ./.github/actions/playwright-cache
+        with:
+          browser: chromium
       - name: Playwright browser (Chromium)
-        run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm showcase:test
+        # A hung install fails by itself, in 3 minutes, and names itself (K312).
+        timeout-minutes: 3
+        env:
+          HIT: ${{ steps.browsers.outputs.hit }}
+        run: |
+          if [ "$HIT" = true ]; then
+            pnpm exec playwright install-deps chromium
+          else
+            pnpm exec playwright install --with-deps chromium
+          fi
+      - name: The showcase, shard ${{ matrix.shard }} of 3
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: pnpm showcase:shard "$SHARD/3"
+
+  # The required check named `showcase` (branch protection, DECISIONS K19): it sums the three shards up, so the
+  # protection still sees one name. A docs-only change skips the shards and so this job, which satisfies the check;
+  # always(): a shard that failed or was cancelled must turn this job red, not skip it.
+  showcase:
+    needs: [changes, showcase-shard]
+    if: ${{ always() && needs.changes.outputs.docs_only != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All three shards passed
+        env:
+          SHARDS: ${{ needs.showcase-shard.result }}
+        run: test "$SHARDS" = success

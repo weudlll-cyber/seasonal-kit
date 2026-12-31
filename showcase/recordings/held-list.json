@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "screen": "held-list",
+  "props": {
+    "rows": 12,
+    "own": 6,
+    "rowHeight": 30,
+    "boxHeight": 120,
+    "boxWidth": 300,
+    "after": 400
+  },
+  "state": {}
+}

@@ -65,6 +65,8 @@ describe('the list’s foot and the viewer’s own row (K261)', () => {
       'position: absolute; position-anchor: auto; inset: auto anchor(right) anchor(bottom) anchor(left);',
     );
     expect(box).not.toContain('position: fixed');
+    // Cut to its own rectangle: its filtered layer showed one or two device pixels below the box (K304, KF-28).
+    expect(box).toContain('clip-path: inset(0);');
     // It takes the height set on its own box, which a registered property that does not inherit hides from it (KF-21).
     expect(box).toContain('--sk-list-shadow-height: inherit;');
     // The fade follows the last child's view, so a box's bottom padding takes nothing from it.

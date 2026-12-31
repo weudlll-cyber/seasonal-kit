@@ -1,0 +1,28 @@
+import type { Page } from '@playwright/test';
+import { type Json } from './recording.js';
+/** What a screen needs to render: the props it is given and what the stores it reads hold. */
+export interface RecordedScreen {
+    readonly props: {
+        readonly [key: string]: Json;
+    };
+    readonly state?: {
+        readonly [key: string]: Json;
+    };
+}
+/** Reads one screen from the page; `undefined` where the screen is not shown now. */
+export type ScreenReader = (page: Page) => Promise<RecordedScreen | undefined>;
+export interface ScreenRecorder {
+    /** By the screen's name, the one the game's `ScreenMount` for it is registered under. */
+    readonly screens: Readonly<Record<string, ScreenReader>>;
+    /** The real names of the people the page shows now, in a fixed order: each becomes "Player N". */
+    readonly names?: (page: Page) => Promise<readonly string[]>;
+}
+export interface Recorder {
+    /** Records the screens `page` shows now, for a viewer in `window`. */
+    visit(page: Page, window: string): Promise<void>;
+    /** The names of the files written so far. */
+    readonly written: () => readonly string[];
+    /** Throws what a visit refused (a secret, a wrong shape), by path, once the match is over. */
+    assertClean(): void;
+}
+export declare function createRecorder(folder: string, registration: ScreenRecorder): Recorder;

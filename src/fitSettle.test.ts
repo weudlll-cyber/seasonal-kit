@@ -48,7 +48,7 @@ vi.mock('./leastRows.js', () => ({
   },
 }));
 
-const { settle } = await import('./fitSettle.js');
+const { settle, unchanged } = await import('./fitSettle.js');
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -277,5 +277,73 @@ describe('settle, what stays the same', () => {
     content(500);
     expect(settle(root, box, 1, 1.5)).toBe(1);
     expect(settle(root, box, 0.9, 1)).toBe(0.9);
+  });
+});
+
+describe('unchanged (K320)', () => {
+  it('says no for a screen that was never fitted', () => {
+    const { root, box } = screen();
+    content(125);
+    expect(unchanged(root, box)).toBe(false);
+  });
+
+  it('says yes while one reading at the settled scale is the one the fitting made there, and no when it is not', () => {
+    const { root, box } = screen();
+    content(125);
+    settle(root, box, 0.6, 1);
+    model.reads = 0;
+    expect(unchanged(root, box)).toBe(true);
+    // One reading, not a search.
+    expect(model.reads).toBe(1);
+    // The content grew by what no part's size would say.
+    model.parts = 130;
+    expect(unchanged(root, box)).toBe(false);
+    // Room too.
+    model.parts = 125;
+    model.room = 90;
+    expect(unchanged(root, box)).toBe(false);
+  });
+});
+
+describe('unchanged, what it reads and leaves', () => {
+  it('reads as a fitting reads: the transitions off, the marks off, the lists as the mode of the scale says', () => {
+    const { root, box } = screen();
+    content(125, 400, 30);
+    const scale = settle(root, box, 0.6, 1);
+    expect(scale).toBeLessThan(1);
+    const seen: string[] = [];
+    model.reads = 0;
+    const mark = root.dataset['skFit'];
+    const original = model.parts;
+    Object.defineProperty(model, 'parts', {
+      configurable: true,
+      get: () => {
+        seen.push(
+          [
+            root.hasAttribute('data-sk-fitting'),
+            root.hasAttribute('data-sk-fit'),
+            root.dataset['skReading'],
+          ].join(),
+        );
+        return original;
+      },
+    });
+    expect(unchanged(root, box)).toBe(true);
+    Object.defineProperty(model, 'parts', { configurable: true, writable: true, value: original });
+    expect(seen).toEqual(['true,false,least']);
+    // Everything of the last fitting is back, and the lists are no longer being read.
+    expect(root.dataset['skFit']).toBe(mark);
+    expect(root.hasAttribute('data-sk-reading')).toBe(false);
+    expect(root.hasAttribute('data-sk-fitting')).toBe(false);
+    expect(root.style.getPropertyValue('--fit')).toBe(String(scale));
+  });
+
+  it('says yes for a screen with nothing to fit (a floor and a ceiling of 1): no change can be news', () => {
+    const { root, box } = screen();
+    content(500);
+    settle(root, box, 1, 1);
+    model.reads = 0;
+    expect(unchanged(root, box)).toBe(true);
+    expect(model.reads).toBe(0);
   });
 });

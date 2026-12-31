@@ -13,7 +13,8 @@
  *                 whose rounds show no season passes `season` null: no tint, no icon. The words
  *                 and icons are the game's; the frame holds only their places. Web fonts that load late
  *                 fit it again (always since v0.67.0; `game` and `fit` props are gone). With `opensAt` (v0.24.0) the card counts down itself on the
- *                 server's clock (./useCountdown).
+ *                 server's clock (./useCountdown). The countdown line carries `data-sk-volatile` itself, so a picture
+ *                 of the card (`capture`) paints over it and no game has to mark it (K313).
  * Source:         seasonal-mini-games apps/web/src/round/RoundIntro.tsx and roundIntro.css at
  *                 866df03 (its season names, specials and facts stay in the game). Built on
  *                 ./useFitScale and ./useScrollTabStop.
@@ -57,7 +58,13 @@ function Countdown(p: {
   const seconds = p.opensAt === undefined ? p.opensIn : (counted ?? undefined);
   if (seconds === undefined) return null;
   return (
-    <p className="sk-start-count" role="timer" aria-live="off" data-testid="countdown">
+    <p
+      className="sk-start-count"
+      role="timer"
+      aria-live="off"
+      data-testid="countdown"
+      data-sk-volatile
+    >
       Opens in <strong>{Math.max(0, Math.ceil(seconds))}</strong> s
     </p>
   );

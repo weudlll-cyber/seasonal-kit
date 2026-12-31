@@ -101,7 +101,12 @@
    row gap to its scroll height, and a negative margin cancelled only its own height). It fades with the scroll
    position: shown while the box is scrolled, gone over the last `--sk-list-shadow-height` of the way to the end, and
    never shown where nothing scrolls (the timeline is then inactive and the base `opacity: 0` stands). It has the
-   box's corners (`border-radius: inherit`), which a positioned element is not cut to. Its containing block is the box's
+   box's corners (`border-radius: inherit`), which a positioned element is not cut to, and `clip-path: inset(0)`, which
+   cuts it to its own rectangle: its layer is rasterised and filtered at a fraction of a device pixel when the box's
+   edge lies at one (the docked column scrolled to a fraction, a fitted screen off the pixel grid), and without the cut
+   its darkest end showed one or two device pixels below the box, under a held own row's plate (Bingo's final result
+   at 1280 x 630 at 1.5, KF-28, K304; showcase/footEdge.spec.ts; `will-change: transform` alone did not stop it, in
+   7 of 114 cases). Its containing block is the box's
    nearest positioned ancestor, never the box (the box is not positioned by the kit: the shadow would then scroll with
    the rows), and so it is clipped by the scrolling of that ancestor and of every one above it, and it scrolls along with
    it: a box that reaches under its scrolling column (a list above a docked chat) has its shadow cut where the column
@@ -119,6 +124,7 @@
   --sk-list-shadow-height: inherit;
   height: var(--sk-list-shadow-height);
   border-radius: inherit;
+  clip-path: inset(0);
   background: linear-gradient(to top, var(--sk-list-shadow-ink), transparent);
   opacity: 0;
   pointer-events: none;

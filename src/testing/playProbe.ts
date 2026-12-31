@@ -10,13 +10,13 @@
  *                 noted as a finding of its own. A picture is the page as it renders, animations
  *                 running, nothing masked, at the window's pixel ratio (the compare tool's
  *                 screenshot).
- * Depends on:     ./compareCapture, ./playLoop (types), ./probe, ./probeBase (types), ./sweepMotion;
+ * Depends on:     ./capture, ./playLoop (types), ./probe, ./probeBase (types), ./sweepMotion;
  *                 @playwright/test (types)
  * Source:         new in the kit (owner decision of 2026-12-12).
  */
 import type { Page } from '@playwright/test';
 
-import { pictureOf } from './compareCapture.js';
+import { pictureOf } from './capture.js';
 import type { Look, Seen, Viewer } from './playLoop.js';
 import {
   declaredText,

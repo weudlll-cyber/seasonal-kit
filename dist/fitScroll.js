@@ -39,6 +39,25 @@ export function trackScroll(box) {
 }
 // Where a box is scrolled: the noted place of a box under watch, else read.
 export const scrollOf = (box) => scrolled.get(box)?.at ?? box.scrollTop;
+// Where every scrolled box around a screen is scrolled, put back by the returned function: the root, each ancestor and
+// the page. A fitting changes the screen's height at each reading, so a box that holds it clamps its scroll to what is
+// left, and what the viewer scrolled would be lost (K320): a fitting never changes where anything is scrolled. Called
+// before the fitting's first write and the put-back after its last (the box's own scroll mark comes and goes with it).
+export function keepScrolled(root) {
+    const held = [];
+    for (let e = root; e !== null; e = e.parentElement) {
+        if (e.scrollTop > 0 || e.scrollLeft > 0)
+            held.push([e, e.scrollTop, e.scrollLeft]);
+    }
+    return () => {
+        for (const [e, top, left] of held) {
+            if (e.scrollTop !== top)
+                e.scrollTop = top;
+            if (e.scrollLeft !== left)
+                e.scrollLeft = left;
+        }
+    };
+}
 // The root's mark while a fitting runs: no transition runs inside the root then (../css/fit.css, K286).
 const FITTING = 'data-sk-fitting';
 // Puts a fitting's mark on the root, or takes it off. Off, the style is read once first, so every size that follows the
@@ -81,4 +100,24 @@ export function markFit(root, box, scrolls) {
     if (!scrolls)
         return;
     box.dataset['skFit'] = 'scroll';
+}
+// Runs `read` with every mark of the last fitting off, as a fitting reads, and puts the marks back (a screen that scrolls
+// as a whole has a scroll bar that a reading must not have, ./fitSettle `unchanged`).
+export function withoutMarks(root, box, read) {
+    const [rootFit, boxFit, atFloor] = [
+        root.dataset['skFit'],
+        box.dataset['skFit'],
+        root.hasAttribute(AT_FLOOR),
+    ];
+    clearFit(root, box);
+    try {
+        return read();
+    }
+    finally {
+        markFloor(root, atFloor);
+        if (rootFit !== undefined)
+            root.dataset['skFit'] = rootFit;
+        if (boxFit !== undefined)
+            box.dataset['skFit'] = boxFit;
+    }
 }

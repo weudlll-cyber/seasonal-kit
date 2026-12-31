@@ -89,6 +89,18 @@ describe('the sweep’s workflow template in parts', () => {
       /if: \$\{\{ needs\.sweep\.result != 'success' \}\}\n {8}run: \|\n(?: {10}.*\n)*? {10}exit 1/,
     );
   });
+
+  it('splits the parts by the seconds the last run measured, and hands on what this one measures (v0.69.0)', () => {
+    for (const text of [template, read('.github/workflows/sweep.yml').replaceAll('\r\n', '\n')]) {
+      // Each part reads the committed balance and writes its own file of seconds.
+      expect(text).toMatch(/SK_SWEEP_BALANCE: .*sweep-times\.json/);
+      expect(text).toContain('SK_SWEEP_TIMES: times/part-${{ strategy.job-index }}.json');
+      // The parts' files go up as one artifact each and are merged into one the game commits.
+      expect(text).toContain('name: sweep-times-${{ strategy.job-index }}');
+      expect(text).toContain('pattern: sweep-times-*');
+      expect(text).toMatch(/name: sweep-times\n {10}path: sweep-times\.json/);
+    }
+  });
 });
 
 describe('the kit’s own sweep in parts (v0.56.0)', () => {

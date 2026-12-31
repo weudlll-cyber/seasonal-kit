@@ -13,7 +13,8 @@ change (K51, [RELEASING.md](RELEASING.md) step 1). Every rule names its check; w
 the row says why and that review checks it (K52).
 
 Tool manuals are not rules and live in [tools/](tools/): [sk-play](tools/sk-play.md) (the played match),
-[sk-compare](tools/sk-compare.md) (before/after images), [the sweep in parts](tools/sweep.md) and
+[sk-compare](tools/sk-compare.md) (before/after images of an adoption), [capture and compare](tools/capture-compare.md)
+(pictures that can be compared), [the sweep in parts](tools/sweep.md) and
 [a game with phases in real time](tools/phased-games.md).
 
 ## Working rules for every project (K269)
@@ -89,34 +90,35 @@ Every rule that lets a part shrink or grow (a fit, a floor, a strip, a dock, a c
 states the point where it stops: big enough to read as itself, or not shown. A rule without a
 stop point is a defect of the rule. A game states it for each of its own parts; the kit's rules:
 
-| Part                                                             | Shrinks or grows            | Stops at                                                                                                               |
-| ---------------------------------------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Screen fit (`--fit`, `src/fit.ts`)                               | down and up                 | 0.6 to 1.5; at 0.6 and still over, the screen scrolls as a whole (K168)                                                |
-| Scaled text (`--sk-fit-font-size-*`, `css/fit.css`)              | with the fit                | never under 14 px (display 24 px), never past the next larger size                                                     |
-| Rows, badges, targets (`css/fit.css`, badges `css/tokens.css`)   | floors                      | rows 22 px, badges 14 px, touch targets 44 px (24 px in a dense list)                                                  |
-| Game bar, phase strip, app header (`--sk-bar-scale`)             | up only                     | 1 to 1.5                                                                                                               |
-| App header's steps and items (`useHeaderFold`)                   | give way                    | step badges: all, the first, none (still read out), then the Menu; the brand never under its longest word              |
-| Phone game bar and back link (`css/bar.css`, `shell.css`)        | words give way              | the words are not shown (still read out); the buttons stay 44 px                                                       |
-| Phase strip's parts (`css/bar.css`)                              | wrap                        | a part never under its own words; a second row                                                                         |
-| Docked chat strip (`--sk-dock-strip-height`, K159)               | a game's choice             | 100 to 190 px                                                                                                          |
-| Call slot (`src/callSlot.ts`)                                    | fixed forms                 | 338 x 190, 267 x 100, a 48 px column or bar, 16:9 on a phone; hidden without a call                                    |
-| Phone's open chat on a short window (`css/dock.css`)             | shrinks                     | its head, a gap and one line of a message                                                                              |
-| "More below" (`css/scroll-box.css`, K170, overlay since v0.67.0) | drawn over the box's edge   | the words whole on their fade over the last 1.375rem, or not drawn (bottom edge out of view, or no anchor positioning) |
-| A list box (`src/leastRows.ts`, K213)                            | rows past the least rows    | the least rows (a result's three placings) always whole; below them whatever fits, a half row under the sign allowed   |
-| Result's placings and reveal (K138)                              | the reveal gives way first  | header and 3 rows whole; the reveal at least 4rem; then the result scrolls                                             |
-| Result headline (`css/frames.css`)                               | shrinks with the fit        | 14 px; always whole, as many lines as its words take                                                                   |
-| Start card (`css/frames-start.css`)                              | with the fit and the window | icon at least 2.5rem, title at least 16 px                                                                             |
-| A box that scrolls (`css/scroll-box.css`)                        | the game's layout           | one row and its "More below" strip (44 px), where the box has no `min-height` of its own (or 0)                        |
-| Glossy ball (`css/ball.css`)                                     | with the fit                | 1.5rem (24 px), the phone's small ball                                                                                 |
-| Phone's open chat on a tall window (`css/dock.css`)              | shrinks above a keyboard    | its head, a gap and one line of a message                                                                              |
-| Closed chat bar's newest line (`css/dock.css`)                   | ellipsis                    | 6em, or 60 % of the bar where that is less                                                                             |
-| Action button (`ActionButton`, K263)                             | with its label              | 44 px high, as wide as its label; its message under it wraps, never under 14 px                                        |
-| Confirmation (`ConfirmButton`, `useConfirm`, K263)               | the question wraps          | the question line and two 44 px buttons; on a phone the buttons under the question                                     |
-| Messages (`FieldMessage`, `ActionMessage`, K263)                 | wrap                        | one line of the small text (never under 14 px); a longer sentence takes more lines                                     |
-| Banner (`Banner`, K263)                                          | with its place              | the full width of its place and 44 px high; the sentence wraps before the buttons                                      |
-| Load state (`LoadState`, K263)                                   | wraps                       | one line; 44 px high with its retry button                                                                             |
-| Help button (`HelpButton`, K263)                                 | fixed                       | 44 x 44 px, in one place: the header's controls before the theme toggle, the game bar's last button                    |
-| Help panel (`HelpPanel`, K263)                                   | fills the overlay layer     | at least the docked screen's play area (the whole screen above the strip on a phone); its body scrolls inside          |
+| Part                                                             | Shrinks or grows            | Stops at                                                                                                                                           |
+| ---------------------------------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Screen fit (`--fit`, `src/fit.ts`)                               | down and up                 | 0.6 to 1.5; at 0.6 and still over, the screen scrolls as a whole (K168)                                                                            |
+| Scaled text (`--sk-fit-font-size-*`, `css/fit.css`)              | with the fit                | never under 14 px (display 24 px), never past the next larger size                                                                                 |
+| Rows, badges, targets (`css/fit.css`, badges `css/tokens.css`)   | floors                      | rows 22 px, badges 14 px, touch targets 44 px (24 px in a dense list)                                                                              |
+| Game bar, phase strip, app header (`--sk-bar-scale`)             | up only                     | 1 to 1.5                                                                                                                                           |
+| App header's steps and items (`useHeaderFold`)                   | give way                    | step badges: all, the first, none (still read out), then the Menu; the brand never under its longest word                                          |
+| Phone game bar and back link (`css/bar.css`, `shell.css`)        | words give way              | the words are not shown (still read out); the buttons stay 44 px                                                                                   |
+| Phase strip's parts (`css/bar.css`)                              | wrap                        | a part never under its own words; a second row                                                                                                     |
+| Docked chat strip (`--sk-dock-strip-height`, K159)               | a game's choice             | 100 to 190 px                                                                                                                                      |
+| Call slot (`src/callSlot.ts`)                                    | fixed forms                 | 338 x 190, 267 x 100, a 48 px column or bar, 16:9 on a phone; hidden without a call                                                                |
+| Phone's open chat on a short window (`css/dock.css`)             | shrinks                     | its head, a gap and one line of a message                                                                                                          |
+| "More below" (`css/scroll-box.css`, K170, overlay since v0.67.0) | drawn over the box's edge   | the words whole on their fade over the last 1.375rem, or not drawn (bottom edge out of view, or no anchor positioning)                             |
+| A list box (`src/leastRows.ts`, K213)                            | rows past the least rows    | the least rows (a result's three placings) always whole; below them whatever fits, a half row under the sign allowed                               |
+| Result's placings and reveal (K138)                              | the reveal gives way first  | header and 3 rows whole; the reveal at least 4rem; then the result scrolls                                                                         |
+| Result headline (`css/frames.css`)                               | shrinks with the fit        | 14 px; always whole, as many lines as its words take                                                                                               |
+| Start card (`css/frames-start.css`)                              | with the fit and the window | icon at least 2.5rem, title at least 16 px                                                                                                         |
+| A box that scrolls (`css/scroll-box.css`)                        | the game's layout           | one row and its "More below" strip (44 px), where the box has no `min-height` of its own (or 0)                                                    |
+| Glossy ball (`css/ball.css`)                                     | with the fit                | 1.5rem (24 px), the phone's small ball                                                                                                             |
+| Phone's open chat on a tall window (`css/dock.css`)              | shrinks above a keyboard    | its head, a gap and one line of a message                                                                                                          |
+| Closed chat bar's newest line (`css/dock.css`)                   | ellipsis                    | 6em, or 60 % of the bar where that is less                                                                                                         |
+| Action button (`ActionButton`, K263)                             | with its label              | 44 px high, as wide as its label; its message under it wraps, never under 14 px                                                                    |
+| Confirmation (`ConfirmButton`, `useConfirm`, K263)               | the question wraps          | the question line and two 44 px buttons; on a phone the buttons under the question                                                                 |
+| Messages (`FieldMessage`, `ActionMessage`, K263)                 | wrap                        | one line of the small text (never under 14 px); a longer sentence takes more lines                                                                 |
+| Banner (`Banner`, K263)                                          | with its place              | the full width of its place and 44 px high; the sentence wraps before the buttons                                                                  |
+| Load state (`LoadState`, K263)                                   | wraps                       | one line; 44 px high with its retry button                                                                                                         |
+| Crash screen (`CrashScreen`, `CrashBoundary`, K299)              | the window; grows past it   | the window high (100dvh) and wide, the heading, the sentence and one 44 px Reload button; taller than the window at a large font, the page scrolls |
+| Help button (`HelpButton`, K263)                                 | fixed                       | 44 x 44 px, in one place: the header's controls before the theme toggle, the game bar's last button                                                |
+| Help panel (`HelpPanel`, K263)                                   | fills the overlay layer     | at least the docked screen's play area (the whole screen above the strip on a phone); its body scrolls inside                                      |
 
 The figure's size is the game's own number, so the game states its stop.
 
@@ -315,6 +317,23 @@ constructed stylesheet, never `setAttribute('style', …)`. Every showcase and b
   hour.
 - A game that needs something the kit lacks reports it before building it.
 
+### Moving to a new kit round or tag: the re-pin (owner decision of 2026-12-30, K314)
+
+For every project (the website asked; Seasonal Bingo Royale, Seasonal Cases and Seasonal Mini Games have the same in their own
+docs). A project that moves to a new kit round or tag needs three things, and no more:
+
+1. **The re-pin itself:** the new tag in `package.json` and the lockfile, the integrity read from the tarball of that
+   tag (`npm view` or the tarball's own hash), never typed or copied from memory, and the project's install without
+   scripts.
+2. **CI,** as on any change.
+3. **The checks of what the round touched:** the release's DELIVERY section says which screens and parts changed
+   and what a game must look at ("nothing visible" when so); the project checks those and only those.
+
+No Sweep, no played match and no Browsers run is started for a re-pin, unless the round touched what that check
+looks at: the Sweep what the kit's parts measure (fit, probes, floors, contrast, the axe rules), a played match
+what a match shows, Browsers what differs between Chromium, Firefox and WebKit. The nightly runs of each project
+see the rest. A project's own sheet may say more about its own screens, and never less than this.
+
 ### A played match (K171, amended K212)
 
 A played match is a demo match watched all the way through and looked at: lobby to final result, in every role,
@@ -323,8 +342,107 @@ at the three windows, animations on. It is needed only where the change can have
 a screen, needs none, and the report says why. Then it forces the hard cases (every seat taken, the longest
 names, the viewer's own row last), the probe follows the whole match, every picture is looked at at full size,
 and only the last run's pictures are kept. Every run is compared with the previous run of the same game and
-branch; a NEW finding is traced to its commit and reworked (K175). The tool, its commands, windows and cost
-are in [tools/sk-play.md](tools/sk-play.md).
+branch (`SK_PLAY_AGAINST` names another branch, `SK_PLAY_BY=family` matches by finding family, K316); a NEW finding
+is traced to its commit and reworked (K175). The tool, its commands, windows and cost
+are in [tools/sk-play.md](tools/sk-play.md). The nightly call reports what the match shows and never fails for it, but it
+fails for a run without a result, and its page says which of three it was: the start command failed, the play command
+failed before the match was over, or the match wrote no report (K317: a run without a result is looked into first).
+
+### Pictures that can be compared: `capture` and `compare` (since test tools step 2, K270)
+
+A picture proof compares the screens that show the changed parts, and a difference that comes and goes between two
+takes of one state is a fault of the take, not of the change ("Working rules for every project"). A project takes
+its pictures with `capture` and sets them against each other with `compare`; the manual is
+[tools/capture-compare.md](tools/capture-compare.md).
+
+- **Declare once:** the project's screens in one list (`SweepScreen`, with `openEmbedded` where the game is also
+  shown in the website's frame), its sizes, a fixture for every outside datum (prices, member lists), and a map
+  from source files to the screens that show them, kept next to the list. A screen opens by address.
+- **One Playwright project takes the pictures**, launched with `RASTER_ARGS`, in one spec that calls `capture` into
+  a folder the run names. Both colour schemes, alone and embedded, the clock, the seed and the scheme are the tool's
+  defaults.
+- **On a branch:** take only the screens the map names for `git diff --name-only <base>` (a file in no entry takes
+  every screen and is printed so the map is completed), take `master` the same way, and
+  `sk-compare takes master=<folder> branch=<folder> --out <folder>`. The verdict lists every difference with its
+  screen, size, scheme and pixel count; the author opens each changed image at full size. A screen that is not
+  comparable is a fault of the take and is fixed there.
+- **At night:** `--night <the last verdict's folder>` says what is NEW, GONE and STAYED against the night before.
+- **The kit proves it** by taking its own showcase twice into two folders (identical, no difference) and by a
+  one-line CSS change that `compare` finds on the screens the map names and on no other.
+
+Minimum space: none; a take has no layout of its own. Checked by `src/testing/capture*.test.ts`,
+`compareTakes*.test.ts` and the browser specs `showcase/capture*.spec.ts`.
+
+### The screen bench (since the night chain of 2026-12-30, K308)
+
+The owner's speed aim of 2026-12-29: a screen is drawn from a recorded state, not reached by playing a match. This is
+the format, the renderer, the proof on the kit's own showcase and (K319, BACKLOG 317) the game recorder: a game's played
+match leaves a recording of each of its screens that the bench can draw later.
+
+- **A recording** is a JSON file, `{ "version": 1, "screen": "<name>", "props": {…}, "state": {…} }`: what the screen is
+  given and what the stores it reads hold, nothing else. Versioned: a reader refuses a version it does not read and
+  says which. No secret and no real name: a key named like a password, a token, a cookie, a session or an e-mail, an
+  e-mail address, an address with a password in it and a long token-like string are refused by path, never printed; a
+  player is a stand-in ("Player 1"), which the recorder of a game writes and the file's check cannot tell.
+  `src/testing/recording.ts` (`parseRecording`, exported from `@seasonal/kit/testing`).
+- **The renderer** is the showcase screen `?screen=bench&recording=<name>[&font=<px>]`: it reads
+  `showcase/recordings/<name>.json` (bundled with the page: no request, no timer, no polling), checks it, and mounts the
+  screen the recording names (`showcase/bench/benchScreens.tsx`) with its props. The window and the pixel ratio are the
+  page's, so `capture` gives them with its sizes (`{ width, height, scale }`); `font` sets the root font as the
+  browser's own setting does. A recording that cannot be drawn shows one line saying why (`data-sk-bench-error`).
+- **A shot of it** is `capture(page, [screen(name, '/?screen=bench&recording=<name>')], { out, sizes })`: the same tool
+  and the same files as any screen (K270). A size is named with its ratio where it is not 1 (`1280x630@1.5`), so one
+  window at six ratios is six files.
+- **Proven** on two kit screens: the docked list with a held own row (`held-list`, `?screen=dock-foot&held=1`) and the
+  docked column with a list reaching below it (`dock-column`, `?screen=dock-foot`). `showcase/bench.spec.ts` takes the
+  live screen and the screen drawn from the checked-in recording with `capture` at 1280 x 630 at the six scales (1,
+  1.25, 1.5, 2, 2.5 and 2.625) in light, and at 1.5 in dark, and reads that the two pictures of each are the same bytes;
+  at a root font of 20 px one picture of each is compared with the live screen's. The live screens take their numbers
+  from the same defaults the recordings hold (`showcase/bench/benchDefaults.ts`; a unit test reads that they agree), so a
+  recording is the live screen and not a near copy.
+- **A screen is added** when its component takes its numbers as props, a recording of it is checked in, and the spec
+  compares its picture with the live screen's. A recorded state that the screen reads from a store goes in `state`.
+- **The game recorder (K319).** A game registers its screens with `playMatch` and its played match writes the recordings:
+  `playMatch(browser, script, { screens })`, where `screens` is `{ screens: { <name>: <reader> }, names }`. A reader is
+  `(page) => Promise<{ props, state? } | undefined>`: it asks the page for what the screen needs to render, its props and
+  the state of the stores it reads (JSON only), or `undefined` where the screen is not shown now. `names` returns the
+  real names of the people the page shows, in a fixed order. At the lobby and at every change of phase, and at no other
+  time (no timer, no polling), the recorder reads each screen, replaces each name with "Player N" in the order the names are
+  met (whole words, the same name the same stand-in in every recording of the run), checks the result as the bench does
+  (a secret or an address is refused by path, never printed, and nothing of it is written; the run then throws once its
+  reports are written) and writes `recordings/<screen>@<window>-<hash>.json` into the run's folder
+  (`playOutFolder`), next to the pictures, one file for each content of a screen in a window. `play.yml` uploads the whole
+  folder, so the recordings go with the pictures. A game that registers no screens records nothing.
+- **The game's mounts.** The kit cannot import game code, so the bench draws a game's screen through one function the game
+  exports for it: a `ScreenMount`, `(recording) => <the screen element>`, one for each screen name it records
+  (`{ result: (r) => <Result {...r.props} /> }`, the type is exported from `@seasonal/kit/testing`). The game's bench page
+  reads a recording, `parseRecording`s it, and mounts `mounts[recording.screen]` with the page's window and pixel ratio, as
+  `showcase/bench/BenchScreen.tsx` does for the kit's own.
+- **A game adopts it** with a few lines it copies (the fixture game's, `showcase/bench/fixtureRecorder.ts`):
+
+  ```ts
+  const reader =
+    (screen: string): ScreenReader =>
+    (page) =>
+      page.evaluate((name) => window.__game?.read(name), screen); // the game's page offers read(screen) and names()
+  export const SCREENS: ScreenRecorder = {
+    screens: { lobby: reader('lobby'), result: reader('result') },
+    names: (page) => page.evaluate(() => window.__game?.names() ?? []),
+  };
+  // in the play spec: await playMatch(browser, script, { screens: SCREENS });
+  ```
+
+  The page's `read(screen)` returns the screen's props and the store's state; the game's own screen components take their
+  numbers as props, so the live screen and the one the bench draws from the recording are the same component.
+
+- **Proven** on the fixture game (`?screen=fixture-game`, `showcase/bench/fixtureGame.tsx`): `showcase/benchRecorder.spec.ts`
+  plays a match on it with the recorder registered, reads that `recordings/` holds one file for each of its two screens (the
+  final shows the round's screen unchanged: no third file), no real name and two stand-ins, then draws each recording with
+  the bench and reads that `capture` at the six scales gives the live screen's bytes; a match that registers no screens
+  writes no `recordings/`.
+
+Minimum space: none; the bench draws what the screen it draws has. Checked by `tests/bench-recording.test.ts`
+and `showcase/bench.spec.ts`.
 
 ### Ports and folders of a game (since v0.63.1, K178)
 
@@ -341,6 +459,9 @@ port and folder**, and there is no shared default:
   the same one (since v0.63.2; OPERATIONS "The local website-mode preview").
 - It stands in the game's `package.json`. `folder` is relative to the home folder (Windows) or the
   temp folder, or absolute. sk-play writes there; sk-compare into `<folder>-compare`.
+- A game that needs the folder a run writes into (a spec that reads the report) asks the kit:
+  `playOutFolder({ out, config })` from `@seasonal/kit/testing` returns the absolute folder `playMatch`
+  uses (`out`, else `SK_PLAY_OUT`, else the `folder` entry). No game mirrors the rule (K315).
 - The game's own Playwright config starts its server on that port; a play spec that opens another
   port is refused. A second session of the same game gets a clone with its own entry.
 - Its Vite config has `buildStamp('<game>')` (from `@seasonal/kit/vite`): the server's **build
@@ -378,6 +499,41 @@ the website runs the same, `seasonal-entertainment` `e6792a1`).
 4. **Before any production release:** everything, including the last night's sweep of the release commit, the
    before/after images ([tools/sk-compare.md](tools/sk-compare.md)) and ZAP (`scan.yml`).
 
+**The CI jobs and their time limits** (owner decision of 2026-12-30, K306). A job's `timeout-minutes` is a guard
+against a hung job, about twice the job's measured time. **A job that comes near its limit is split, not re-run and not
+given a higher limit:** a re-run only hides a job that has grown past its guard, and a higher limit makes the guard
+useless. The browser suite is split in a matrix of three, the spec files dealt by what they weigh (`scripts/showcase-shard.mjs`,
+K311: Playwright's own `--shard` deals the tests in order by count, and the shards took 4.6, 10.7 and 9.3 minutes because
+a test of one file takes 7 s and one of another half a second; the weights in `scripts/showcase-weights.json` are the seconds
+the files' tests took in CI, a file it does not name weighs 3 s, and `node scripts/showcase-shard.mjs weigh <report.json>`
+prints them from a `--reporter=json` report, to be pasted in when the specs have changed much); one more job named as the branch protection's required check
+(`showcase` in the kit) needs the shards and fails unless all passed (`always()`, so a failed or cancelled shard turns it
+red and a docs-only change still skips it), so the protection sees one name and a rename of a shard breaks nothing. A job that installs a Playwright browser restores it from a cache keyed on the Playwright version first (`.github/actions/playwright-cache`, K312) and gives the install step its own `timeout-minutes: 3`, so a slow or hung install fails by itself and names itself, and the job's own limit measures its tests. A game
+copies the pattern with its own job name. A job above two thirds of its limit is named in the report with its numbers.
+
+**The pre-commit hook** (owner order of 2026-12-30, K307). It checks only what is staged, and its checks run side by
+side, so a commit costs the slowest check and not their sum. Prettier writes first and re-stages what it rewrote
+(`stage_fixed`); then one parallel group runs ESLint on the staged `*.{ts,tsx,js,mjs}`, stylelint when a `.css` file
+is staged (the gate's rule: only findings the commit adds, against the last commit, never the stock a file has:
+`scripts/stylelint-staged.mjs` runs `sk-gate stylelint --base` on a throw-away checkout of the last commit's folders),
+the unit tests that import a staged file (`vitest related --run`, no coverage, a 60 s test timeout), and gitleaks over
+the staged changes. The typecheck of the whole project, every test and the browser suite stay in CI and in
+`pnpm verify`: a typed program is the whole project, so the typecheck cannot be split by file (measured on the kit's
+PC: `tsc --noEmit` 92 s, ESLint's typed start-up for one file 81 to 88 s, the same for one file or six), and the typed
+rules (a floating promise, an unsafe assignment) run in CI (`pnpm lint` in the job `verify`), not in the hook (K310): the
+hook's lint is the fast one, `SK_FAST_LINT=1` (the lint job's `env:`), which leaves out `strictTypeChecked` and the
+project service and keeps every rule that reads one file's syntax (the size limits, complexity, no default export,
+unused names, `strict`). The type checker is the cost: ESLint for one file took 34 s typed and 10 s fast on the kit's PC
+(41 to 86 s on a loaded one), and `eslint-plugin-sonarjs`, which only the gate uses, took 10 s to import, so the config
+imports it where the gate asks for it. Measured on a one-file change on the same PC, the whole hook: 59.7 s before this
+change (format 3 s, then the group: typed lint, related unit tests 20 s, gitleaks 12 s), 31.4 s and 30.1 s after (the
+related unit tests are now the slowest check; before K307 the hook took 110 s on a loaded PC). **A game copies it:** its
+`lefthook.yml` is the kit's with the game's own commands (`jobs:` with a `format` job and one `group` with
+`parallel: true`), the stylelint job calls `sk-gate stylelint --base` on a checkout of the last commit if the game has
+the gate, its lint job lints the staged files without the rules that need the type checker (an environment variable its
+`eslint.config.js` reads, as the kit's does) and leaves the typed run to CI, and a game that has no typed lint keeps
+ESLint on the staged files only. No game is changed with the kit's.
+
 **Sabotage proofs** (break the behaviour once, see the test go red, restore) only for tests of sign-in and
 sessions, 2FA and recovery, roles and rights, encryption, CSRF/Origin/proxy trust, and deletion and personal
 data. Coverage stays at 95 % of lines, branches and functions. Mutation testing is a manual GitHub workflow of the kit
@@ -388,7 +544,7 @@ data. Coverage stays at 95 % of lines, branches and functions. Mutation testing 
 ```yaml
 jobs:
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.68.0
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.69.0
     # with: not-docs: '^docs/rules/.*$'  # Markdown under docs/ that the app or a test reads
   verify: # and every other full job
     needs: changes
@@ -457,6 +613,7 @@ now above 1 too, up to **one ceiling for every game, 1.5** (`FLOORS.ceiling` in 
 `fit.css`, equal in `tests/fit-floors.test.ts`). Why 1.5: a 1920x950 window is 1.32 times a 1280x720 one by
 height, so 1.5 leaves room for wider windows. Since v0.67.0 the floors are not exported and a fit takes no game.
 
+- **A fit moves no scroll and fits for a size (since v0.69.0, K320).** Every fitting keeps the scroll of the root, the boxes around it and the page. A change of size of the box, the root or a fixed part asks for a fitting; a changed text, node, style sheet or an opened `<details>` asks for a check, one reading at the settled scale, and a fitting only if it differs. No timer.
 - **Growing is the default.** A screen that wants the old behaviour (1 at most) passes `grow: false` in the
   fit options (`useFitScale(signature, self, { grow: false })`).
 - **Text grows with the scale, each size capped at the next larger token:** small at body, body at lead, lead
@@ -714,6 +871,11 @@ base>` shows what is new, `pnpm gate stock --out <folder>` all five.
   fights a written convention is set in its config with the reason beside it. The per-file line limit stays a guide
   (K267): no gate makes it a hard rule.
 
+- **A game takes them through the package** (since v0.69.0, K300): the command `sk-gate` and the templates of the rule
+  files and of `sk-gate.json` are in `@seasonal/kit`; a game copies no runner, calls `pnpm exec sk-gate <gate> --base
+.base-checkout` and `pnpm exec sk-gate stock`, and keeps only its own rule files and settings
+  ([docs/tools/quality-gates.md](tools/quality-gates.md), "What a game takes").
+
 Enforced by the kit's `ci.yml` and `quality-stock.yml`; a game's until it has adopted them, by review.
 
 ## How a Seasonal game looks
@@ -947,12 +1109,14 @@ sentences are the project's.
   close. `typed="Anna"` adds a field and keeps confirm locked until exactly that text is typed (an account
   deleted by its own name); the focus then goes to the field. `useConfirm()` is the same question for a
   change that is not a button: it returns `{ element, ask }`; call `ask(request)` (`question`, `confirmLabel`,
-  `danger?`, `typed?`, `action`) from the control's `onChange`, put `element` beside the control, and apply
+  `keepLabel?`, `danger?`, `typed?`, `action`) from the control's `onChange`, put `element` beside the control, and apply
   the new value only inside `action`. The control, controlled by the project, keeps its old value until
   then; on close the focus returns to what held it.
 - **The project gives:** the label (`ConfirmButton`), the question as one sentence that says what happens,
   the confirm label (a verb: "Delete", "Change role"), `danger` for what cannot be undone, the action
-  (a promise that rejects or returns a refused ack on failure) and `onDone`.
+  (a promise that rejects or returns a refused ack on failure) and `onDone`. `keepLabel` (K333; `ConfirmButton`
+  and `ask`) is the word of the button that goes back: "Keep" where none is given, "Cancel", "Keep playing" or
+  "No" where the game's words are those (a block swap never changes a visible word).
 - **Watch for:** the question is the project's sentence, not "Are you sure?". `danger` goes on the
   confirm button; the first button turns danger as well, so the red is seen before and after. One
   `useConfirm` asks one question at a time; a second `ask` replaces the first. Put `element` right
@@ -996,6 +1160,25 @@ sentences are the project's.
 - **Watch for:** `empty` is the project's test of its own value (`value.length === 0`); the block does not
   guess. Put the state where the content stands, not in a card of its own.
 - **Minimum space:** one line, 44 px high with its retry button.
+
+### Crash screen: `CrashScreen`, `CrashBoundary` (K299)
+
+Owner order of 2026-12-29. A page that broke shows one screen in one look, not a white window.
+
+- **For:** `CrashBoundary` around the page's root: a render below it that throws is replaced by `CrashScreen`, and
+  `onError(error, info)` hears the error once (the project reports it where it keeps its reports; the kit sends
+  nothing). `CrashScreen` is the page's whole window: the heading "Something went wrong", one sentence
+  (`message`, default "The page hit an error. Reloading usually fixes it."), one "Reload" button and, under it,
+  the project's `foot` (a build badge). The button reloads the page; `onReload` replaces that (a test, or a
+  project that must clear something first). It is an alert, centred, in the kit's tokens, light and dark.
+- **The project gives:** the boundary at the root, the reporting in `onError`, its sentence if the default does not
+  suit, its build badge as `foot`. It deletes its own crash screen and its stylesheet in the same change.
+- **Watch for:** a boundary catches only what React renders; an event handler, a timer or a promise that fails
+  is the project's own handler's, which may show `CrashScreen` itself. Put the boundary above everything that can
+  throw, the theme and the shell included, so the screen does not depend on them (it needs only the kit's
+  stylesheets and the body's ground).
+- **Minimum space:** the window (at least 100dvh, 100 % wide); at a large font it grows past the window's height and
+  the page scrolls; the button stays 44 px and in reach, the text never under 14 px.
 
 ### Help: `HelpButton`, `HelpPanel`, `HelpContent`, `checkHelp` (K263)
 

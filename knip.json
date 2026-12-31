@@ -11,12 +11,14 @@
     "src/testing/previewCli.ts",
     "src/testing/compareCli.ts",
     "scripts/*.mjs",
+    "tools/*.mjs",
     ".claude/hooks/*.mjs",
     "showcase/**/main.tsx"
   ],
   "project": [
     "src/**/*.{ts,tsx}",
     "scripts/**/*.mjs",
+    "tools/**/*.mjs",
     "showcase/**/*.{ts,tsx}",
     "tests/**/*.ts",
     ".claude/hooks/*.mjs",

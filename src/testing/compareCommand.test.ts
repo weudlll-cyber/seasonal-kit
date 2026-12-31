@@ -71,8 +71,14 @@ function deps(over: Partial<Deps> = {}): Deps {
           join(out, 'b__1920x950.png'),
           shot(env['SK_COMPARE_SIDE'] === 'old' ? 10 : 50),
         );
-        const entry = (s: string) => ({ screen: s, size: '1920x950', file: `${s}__1920x950.png` });
-        writeFileSync(join(out, 'captures.json'), JSON.stringify([entry('a'), entry('b')]));
+        const entry = (s: string) => ({
+          screen: s,
+          size: '1920x950',
+          scheme: 'light',
+          mode: 'alone',
+          file: `${s}__1920x950.png`,
+        });
+        writeFileSync(join(out, 'take.json'), JSON.stringify([entry('a'), entry('b')]));
       }
       return Promise.resolve(
         command === 'capture fails' && env['SK_COMPARE_SIDE'] === 'new' ? 1 : 0,
@@ -149,8 +155,8 @@ describe('a comparison', () => {
       'capture ok @ repo',
     ]);
     expect(calls.join(' ')).not.toContain('worktree');
-    expect(existsSync(join(folder, 'index.md'))).toBe(true);
-    expect(existsSync(join(folder, 'changed', 'b__1920x950.png'))).toBe(true);
+    expect(existsSync(join(folder, 'verdict.md'))).toBe(true);
+    expect(existsSync(join(folder, 'changed', 'new', 'b__1920x950.png'))).toBe(true);
     // The clone is gone; the images stay until --clean.
     expect(existsSync(join(places.cloneRoot, 'cases'))).toBe(false);
   });
@@ -166,7 +172,7 @@ describe('a comparison', () => {
     kit('0.52.0');
     await runCompare(args('capture ok'), deps());
     expect(existsSync(join(places.root, 'cases', '0.51.0'))).toBe(false);
-    expect(existsSync(join(places.root, 'cases', '0.52.0', 'index.md'))).toBe(true);
+    expect(existsSync(join(places.root, 'cases', '0.52.0', 'verdict.md'))).toBe(true);
   });
 
   it('deletes what a failed run made, and says why', async () => {
@@ -302,7 +308,7 @@ describe('the root and a game’s own files', () => {
   it('--root puts the comparison elsewhere, for the run and for --clean', async () => {
     const root = join(base, 'Pictures');
     expect(await runCompare(args('capture ok', ['--root', root]), deps())).toBe(0);
-    expect(existsSync(join(root, 'cases', '0.51.0', 'index.md'))).toBe(true);
+    expect(existsSync(join(root, 'cases', '0.51.0', 'verdict.md'))).toBe(true);
     expect(existsSync(places.root)).toBe(false);
     said = [];
     expect(await runCompare(['--clean', 'cases', '--root', root], deps())).toBe(0);

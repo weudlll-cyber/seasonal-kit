@@ -8,7 +8,9 @@
  *                 (`partlySeen`), is not judged in that look. `denseEnough`:
  *                 a link or, since v0.39.0, a button in a dense list (`.sk-dense-list`, K112,
  *                 K117) passes at 24 px with 4 px clear of every other control seen at the same
- *                 time, and nowhere else. A control hidden
+ *                 time, and nowhere else. Clearance is measured against what a pointer can reach
+ *                 (`reachBox`, K318): a neighbour's part under a held own row's plate is not one, so
+ *                 the own link is not "touching" the row that scrolls under it. A control hidden
  *                 or scrolled out of view is no neighbour (since v0.39.0), nor is one past the
  *                 window's edge from it. A small control in a dense list whose stylesheet is not
  *                 loaded says so (`missingStyle`). `declared` (since v0.42.0): a control a game

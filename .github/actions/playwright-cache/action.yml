@@ -1,0 +1,35 @@
+# @file   .github/actions/playwright-cache/action.yml
+# @brief  The Playwright browsers of a job, restored from the cache where the version has been installed before (K312).
+#
+# Responsibility: reads the Playwright version the lockfile installed (`@playwright/test`), restores
+#                 `~/.cache/ms-playwright` under a key of the system, the browser and that version, and says
+#                 whether it found it (`hit`). The caller's next step installs: `install-deps` where the browsers
+#                 were found, `install --with-deps` where not (see below). That step is the caller's own because a
+#                 step of a composite action takes no `timeout-minutes`: a hung install must fail fast and name
+#                 itself (`Playwright browser (…)` with its own limit). A cache of a branch is read by that branch
+#                 and the default branch only, so a pull request cannot put a browser where master reads it.
+#                 What is saved is the browsers the install downloaded (checked by Playwright against its own
+#                 hashes on use), never the pnpm store (`cache: 'false'` of ./setup stays for the scheduled jobs).
+# Used by:        .github/workflows/ci.yml (showcase-shard), browsers.yml, play.yml and sweep.yml
+# Source:         new in the kit (K312); the pattern is Playwright's own documented CI cache.
+name: Playwright browsers
+description: Restore the Playwright browsers of the installed version from the cache.
+inputs:
+  browser:
+    description: The browser, as `playwright install` names it.
+    default: chromium
+outputs:
+  hit:
+    description: "'true' where the browsers of this version were restored."
+    value: ${{ steps.cache.outputs.cache-hit }}
+runs:
+  using: composite
+  steps:
+    - id: version
+      shell: bash
+      run: echo "playwright=$(node -p "require('@playwright/test/package.json').version")" >>"$GITHUB_OUTPUT"
+    - id: cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ inputs.browser }}-${{ steps.version.outputs.playwright }}

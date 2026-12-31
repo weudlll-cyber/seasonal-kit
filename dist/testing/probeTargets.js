@@ -1,7 +1,7 @@
 // True when two controls can be seen at the same time: neither hidden or scrolled out of its
 // box, and both in the window or both past it (they come into it together).
 function seenTogether(b, one, other) {
-    const boxes = [one, other].map((el) => (b.shown(el) ? b.seenBox(el) : null));
+    const boxes = [one, other].map((el) => (b.shown(el) ? b.reachBox(el) : null));
     if (boxes.some((box) => box === null || b.isEmpty(box)))
         return false;
     return b.inSight(one) === b.inSight(other);
@@ -22,7 +22,7 @@ function denseEnough(b, el, r) {
         // Its whole box first, which holds what is seen of it: most are far off, and seeing walks up the tree.
         if (other === el || clear(other.getBoundingClientRect()))
             return true;
-        return !seenTogether(b, el, other) || clear(b.seenBox(other));
+        return !seenTogether(b, el, other) || clear(b.reachBox(other));
     });
 }
 // A game can name the class without the stylesheet and get no error: the finding says which.

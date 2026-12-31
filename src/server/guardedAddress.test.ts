@@ -11,7 +11,7 @@
  * Depends on:     vitest, fast-check
  * Source:         new in the kit (K62).
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { isPublicAddress } from './guardedAddress.js';
@@ -115,8 +115,8 @@ const hex = (n: number): string =>
   `${((n >>> 16) & 0xffff).toString(16)}:${(n & 0xffff).toString(16)}`;
 
 describe('property tests', () => {
-  it('an IPv4 is public exactly when it is in no blocked range', () => {
-    fc.assert(
+  it('an IPv4 is public exactly when it is in no blocked range', async () => {
+    await fc.assert(
       fc.property(ipv4, (n) => {
         const blocked = RANGES.some(([a, b]) => n >= a && n <= b);
         expect(isPublicAddress(text(n))).toBe(!blocked);
@@ -125,8 +125,8 @@ describe('property tests', () => {
     );
   });
 
-  it('every spelling of a mapped address agrees with its IPv4', () => {
-    fc.assert(
+  it('every spelling of a mapped address agrees with its IPv4', async () => {
+    await fc.assert(
       fc.property(ipv4, (n) => {
         const verdict = isPublicAddress(text(n));
         expect(isPublicAddress(`::ffff:${text(n)}`)).toBe(verdict);
@@ -137,7 +137,7 @@ describe('property tests', () => {
     );
   });
 
-  it('no IPv6 address in a blocked range is public', () => {
+  it('no IPv6 address in a blocked range is public', async () => {
     const group = fc.integer({ min: 0, max: 0xffff }).map((n) => n.toString(16));
     const tail = fc.array(group, { minLength: 3, maxLength: 3 }).map((g) => g.join(':'));
     const prefixes = fc.constantFrom(
@@ -147,7 +147,7 @@ describe('property tests', () => {
       (_n: number, t: string) => `2001:db8:${t}::1`,
       (_n: number, t: string) => `2002:${t}::1`,
     );
-    fc.assert(
+    await fc.assert(
       fc.property(prefixes, fc.integer({ min: 0, max: 0xffff }), tail, (make, n, t) => {
         expect(isPublicAddress(make(n, t.split(':').slice(0, 2).join(':')))).toBe(false);
       }),
@@ -155,8 +155,8 @@ describe('property tests', () => {
     );
   });
 
-  it('never throws, and text that is no address is never public', () => {
-    fc.assert(
+  it('never throws, and text that is no address is never public', async () => {
+    await fc.assert(
       fc.property(fc.string({ unit: 'binary' }), (s) => {
         const verdict = isPublicAddress(s);
         if (!/^[0-9a-fA-F:.]+$/.test(s)) expect(verdict).toBe(false);

@@ -32,8 +32,10 @@ pnpm showcase:test           # every component in 5 viewports × 2 themes, with 
 `fix(theme): …`, `docs: …`, `chore(ci): …`. Code, header comments, `dist/`, docs,
 `CHANGELOG.md` ("Unreleased"), `docs/BACKLOG.md` and `docs/OPEN.md` change in the same commit.
 
-The pre-commit hook formats the staged files with Prettier, lints them with ESLint and scans them
-with gitleaks. Typecheck and tests run in `pnpm verify` and CI.
+The pre-commit hook formats the staged files with Prettier, then, side by side, lints them with ESLint (the rules of one file; the rules that need the type checker run in CI),
+checks a staged `.css` file with stylelint (new findings only), runs the unit tests that import a staged
+file and scans the staged changes with gitleaks. The whole typecheck, every test and the browser suite run
+in `pnpm verify` and CI.
 
 ## Claude Code permissions
 

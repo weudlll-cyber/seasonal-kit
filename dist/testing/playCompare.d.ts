@@ -17,9 +17,13 @@ export declare const viewerKey: (f: {
     readonly role: string;
     readonly window: string;
 }) => string;
-export declare function compareRuns(before: Run, now: Run): Comparison;
+export type Match = 'place' | 'family';
+export declare function matchOf(asked: string | undefined): Match;
+export declare function keyOf(f: Known, rows: ReadonlySet<string>, by?: Match): string;
+export declare function compareRuns(before: Run, now: Run, by?: Match): Comparison;
 export type PictureLink = (f: Known) => string | undefined;
-export declare function compareText(c: Comparison, branch: string, previous: boolean, link?: PictureLink): string;
+export declare function basisOf(branch: string, against: string, by: Match): string;
+export declare function compareText(c: Comparison, basis: string, previous: boolean, link?: PictureLink): string;
 export declare function branchOf(from: string): string;
 export declare const HISTORY = "history";
 export declare function runsIn(folder: string, branch: string): {

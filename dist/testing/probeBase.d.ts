@@ -8,7 +8,9 @@
  *                 clips: hidden or clip); `unit` the page zoom, window px per page px (since v0.58.0); `shown` whether a reader sees it
  *                 (visible, and no 1 px box for screen readers only); `textBoxes` the boxes of an element's own text;
  *                 `inText` WCAG 2.5.8's inline exception; `controls` what can be pressed or typed
- *                 into; `seenBox` what the ancestors leave of an element's box; `windowBox` the
+ *                 into; `seenBox` what the ancestors leave of an element's box; `reachBox` (K318) what of it a
+ *                 pointer reaches: that, less what a held own row's plate (`plateOf`) covers (`uncovered`
+ *                 takes one cover off one box); `windowBox` the
  *                 window; `isEmpty` a box with nothing in it; `inSight` whether any of an element
  *                 is in the window and unclipped; `marked` adds `notVisible`'s words to a finding
  *                 about an element that is not (since v0.39.0); `drawnBox` (since v0.60.6) the box of
@@ -53,6 +55,9 @@ declare function textBoxes(el: Element): Rect[];
 declare function inText(el: Element): boolean;
 declare function controls(): Element[];
 declare function seenBox(el: Element): Rect;
+declare function uncovered(box: Rect, cover: Rect): Rect;
+declare function plateOf(own: Element): Rect;
+declare function reachBox(el: Element): Rect;
 declare function windowBox(): Rect;
 declare function isEmpty(box: Rect): boolean;
 declare function inSight(el: Element): boolean;
@@ -77,6 +82,9 @@ export declare const BASE: {
     inText: typeof inText;
     controls: typeof controls;
     seenBox: typeof seenBox;
+    uncovered: typeof uncovered;
+    plateOf: typeof plateOf;
+    reachBox: typeof reachBox;
     windowBox: typeof windowBox;
     isEmpty: typeof isEmpty;
     inSight: typeof inSight;

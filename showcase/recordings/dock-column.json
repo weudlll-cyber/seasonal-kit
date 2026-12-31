@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "screen": "dock-column",
+  "props": { "inside": 8, "reach": 40, "rowHeight": 30, "boxHeight": 120, "boxWidth": 300 },
+  "state": {}
+}

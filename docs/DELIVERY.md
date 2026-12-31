@@ -1291,3 +1291,68 @@ a file that imports what the version added (`isLocalPath` from the root, `stored
 `FieldMessage`, `HelpButton`, `LoadState` from `/react`) passed, and a script ran the server functions (`isLocalPath('//x')`
 is false, `storedAddress('203.0.113.9')` and its IPv4-mapped IPv6 form are both `203.0.113.0/24`, `rateLimitKey` gives a
 string). `pnpm audit --audit-level high`: no known vulnerabilities. Both consumers were deleted afterwards. On Windows.
+
+## v0.69.0 for the games (2026-12-31, K270 to K333)
+
+A minor version (before 1.0.0, CHANGELOG names each break; none here). Test tools, the screen bench with its game recorder,
+the crash screen, the gate runner in the package, fixes of the held own row, the nightly played match that fails for a run
+without a result. The panel, ranking, podium, head and bars blocks (block list step 3) are in the version after this one.
+What each project does to take it, per project and with the files named, is in docs/ADOPT-v0.69.0.md (in the repository;
+the CHANGELOG `[0.69.0]` has every change).
+
+**Visible first** (each is a decision; anything else in a picture is a fault):
+
+- A list's foot shadow is cut to its own rectangle (K304, KF-28): no dark line under a held own row's plate at a box edge
+  on a fraction of a device pixel. Nothing else on a screen changes: the crash screen, the recorder and the bench are new
+  parts a game chooses to use.
+- The kit's parts that run on time (the start card's countdown line, the phase strip's fill) carry `data-sk-volatile`
+  (K313), so a picture paints over them.
+
+**What each game changes** (names; the full list with files is docs/ADOPT-v0.69.0.md):
+
+- **Cases:** deletes `e2e/playFolder.ts` for `playOutFolder` (K315).
+- **Every game:** its play workflow fails for a run without a result (K317): re-pin `play.yml`, and check that the play
+  command writes its report into `SK_PLAY_OUT`.
+- **Bingo:** its played match no longer reports the held own row's `smallTargets` (K318); it re-takes the final result for
+  KF-28.
+- **Mini Games:** replaces `RootErrorBoundary.tsx` and `crashScreen.css` with `CrashBoundary` (K299).
+- **Every project:** the five base blocks of v0.68.0 it has not adopted (K263), the gate runner `sk-gate` (K300), and,
+  where it wants the bench, the recorder (K319): a reader per screen and one `ScreenMount` per screen.
+- **Found taking it** (the games' adoption of 5771d83, K329 to K333, same version): `pnpm exec sk-gate` ran nothing through
+  the package's link and now runs; the base checkout gets `eslint-sonarjs.config.js` (`copy` of `sk-gate.json`); head and base
+  are linted side by side; a fit check raises no `data-sk-fit-pending`; `capture` waits for decoded images; `Confirm` and
+  `ConfirmButton` take `keepLabel`. A game that passes none sees no change.
+
+**Delivery proof of v0.69.0** (2026-12-30, K171: before the merge, on the branch's last code commit): two scratch
+consumers outside every repository, one with pnpm 12.14.0 and one with npm 11.19.0, both with `ignore-scripts=true`,
+installed `github:weudlll-cyber/seasonal-kit#96c944fb7560eb4030962b5402d2100c4a08d987` (the full hash, the commit of the scroll fix K320; its `package.json`
+reads 0.69.0; the commits after it change docs and one showcase file, which the package does not ship), with react and react-dom 19.3.1, `@playwright/test` 1.66.1,
+typescript 5.9.3, `@types/node` 22.20.8 and `@types/react` 19.3.4 (pnpm: the exact versions of the kit's own
+devDependencies, vite 8.4.6; npm: the peer ranges as the peers say them, `^1.64.1`, `^19.3.1`, `^8.3.7`, which resolved to the
+same versions, so there was no later patch of a peer to take; no `ERESOLVE`, `npm audit`: 0 vulnerabilities). In both: a strict
+`tsc` typecheck (`skipLibCheck: false`, `NodeNext`, `exactOptionalPropertyTypes`) of a file that imports what the version
+added (`playOutFolder`, `parseRecording`, `RECORDING_VERSION`, `ScreenRecorder`, `ScreenReader`, `RecordedScreen`,
+`ScreenMount`, `capture`, `compareTakes`, `playMatch` from `/testing`; `CrashScreen`, `CrashBoundary` from `/react`)
+passed, and the compiled file ran (the first proof, on b9c1f26, was repeated on this commit because K320 changed the fit code): `playOutFolder({ out })` resolves the folder, `parseRecording` accepts a version-1
+recording and refuses one with a key named `password` by its path, never its value, a `ScreenMount` draws a recording, and
+`CrashBoundary` around `CrashScreen` renders "Something went wrong" and "Reload". In the kit, `pnpm audit --audit-level high`: no known
+vulnerabilities. Both consumers were deleted afterwards. On Windows. The match itself (`playMatch` with `screens`) is not
+run in a consumer: it needs a game's server and a browser; its proof is `showcase/benchRecorder.spec.ts` in the kit's CI.
+
+**Delivery proof of v0.69.0, repeated on the last code commit** (2026-12-31, K171; the release's code changed after the
+proof above: K320 to K333): two scratch consumers outside every repository, one with pnpm 12.14.0 and one with npm
+11.19.0, both with `ignore-scripts=true`, installed
+`github:weudlll-cyber/seasonal-kit#a4f7f36dddc484568893b1e6e67abf104f89eac0` (the full hash, the last code commit; its
+`package.json` reads 0.69.0; the commits after it change docs only), with react and react-dom 19.3.1,
+`@playwright/test` 1.66.1, typescript 5.9.3, `@types/node` 22.20.8, `@types/react` 19.3.4, `@types/react-dom` 19.3.0 and
+vite 8.4.6 (pnpm: exact; npm: the peer ranges `^19.3.1`, `^1.64.1`, `^8.3.7`, which resolved to the same versions, so there
+was no later patch of a peer to take; no `ERESOLVE`, `npm audit`: 0 vulnerabilities). In both: a strict `tsc` typecheck
+(`skipLibCheck: false`, `NodeNext`, `exactOptionalPropertyTypes`, `jsx: react-jsx`) of a file that imports what the version
+holds (`playOutFolder`, `parseRecording`, `RECORDING_VERSION`, `ScreenRecorder`, `ScreenReader`, `RecordedScreen`,
+`ScreenMount`, `capture`, `compareTakes`, `playMatch` from `/testing`; `CrashScreen`, `CrashBoundary` and `ConfirmButton` with
+`keepLabel` from `/react`) passed, and the compiled file ran: `playOutFolder` is a function, `parseRecording` accepts a
+version-1 recording and refuses one with a key named `password` by its path and never its value, `CrashBoundary` around
+`CrashScreen` renders "Something went wrong" and "Reload", and `ConfirmButton` renders. The package's bin ran as a game
+runs it: `pnpm exec sk-gate` in the pnpm consumer and `tools/gate.mjs` of the npm one print the usage and exit 2 (before
+K329 the bin printed nothing). In the kit, `pnpm audit --audit-level high`: no known vulnerabilities. Both consumers were
+deleted afterwards. On Windows.

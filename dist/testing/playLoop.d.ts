@@ -15,6 +15,7 @@ export interface Viewer {
     look(): Promise<Look>;
     picture(): Promise<Buffer>;
     moves(): Promise<boolean>;
+    visit?(phase: string): Promise<void>;
 }
 export interface Match {
     start(): Promise<void>;

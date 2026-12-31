@@ -28,7 +28,11 @@
  *                 checks (./sweepChecks: `probe`, `floors`, `axe`, `contrast`; the full run when
  *                 unset), and screens that carry one `shared` setup (./sweepShare `sharedSetup`) are
  *                 looked at from one run of it. Since v0.54.0 `shard: 'i/n'` (or SK_SWEEP_SHARD)
- *                 walks one part of the units (./sweepShard; since v0.56.0 over all calls), for CI.
+ *                 walks one part of the units (./sweepShard; since v0.56.0 over all calls), for CI. Since
+ *                 v0.69.0 the parts are split by the seconds an earlier run measured (`balance`,
+ *                 SK_SWEEP_BALANCE; ./sweepTimes), the seconds of this run go to `times` (SK_SWEEP_TIMES)
+ *                 after each unit, and a line says the part, the look and the elapsed seconds at least
+ *                 every minute (./sweepProgress), so a run that hangs shows where it was.
  * Depends on:     ./probe, ./screens, ./sweepAxe, ./sweepChecks, ./sweepFloors, ./sweepMotion,
  *                 ./sweepShard, ./sweepShare, ./probeBase, ./sweepLines;
  *                 @playwright/test (types)
@@ -69,5 +73,8 @@ export interface SweepOptions extends ProbeDeclarations {
     readonly note?: (line: string) => void;
     readonly checks?: readonly Check[];
     readonly shard?: string;
+    readonly balance?: string;
+    readonly times?: string;
+    readonly progressEveryMs?: number;
 }
 export declare function sweep(page: Page, screens: readonly SweepScreen[], options: SweepOptions): Promise<number>;

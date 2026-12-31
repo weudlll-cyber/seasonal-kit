@@ -24,6 +24,7 @@ export { Banner, type BannerProps, type BannerTone } from './Banner.js';
 export { ActionMessage, FieldMessage, type ActionMessageProps, type ActionTone, type FieldMessageProps, } from './Messages.js';
 export { sentenceOf, useAction, type Action } from './useAction.js';
 export { LoadState, type LoadStateProps } from './LoadState.js';
+export { CrashBoundary, CrashScreen, type CrashBoundaryProps, type CrashScreenProps, } from './CrashScreen.js';
 export { HelpButton, type HelpButtonProps } from './HelpButton.js';
 export { checkHelp, HELP_SECTIONS, type HelpContent, type HelpKey, type HelpSection, } from './helpContent.js';
 export { HelpPanel, type HelpPanelProps } from './HelpPanel.js';

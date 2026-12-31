@@ -17,6 +17,17 @@ seasonal-kit; change it in the kit only"):
 
 Restart the Claude Code chat once after the hook changes: a session loads the hook when it starts.
 
+**Where the three tests go.** The table's `tests/` is the usual folder, not a rule: they go where the
+project runs its tests, so that its CI runs them with the rest and a failing guard turns a pull request
+red. Their imports read `../.claude/hooks/...` and `../.claude/settings.json`, so the folder is one level
+under the project's root, next to `.claude/`, and the tests are copied byte for byte, never edited to
+another depth. If the project's test runner does not already include that folder (a vitest or jest
+`include` that names `src/` or `server/` only, a workspace whose tests live in a package), add the folder to
+the runner's `include`, and check that `pnpm test` (or the project's own command) lists the three files; do
+not move them to a folder the runner reads by changing their paths. Tests that no run executes guard
+nothing: the website's adoption of the guard showed that the runner's folder, not the table, decides where
+they go.
+
 **`settings.json`** registers the guard (PreToolUse, matcher `Bash|PowerShell|Agent|Task|EnterWorktree`)
 and holds the permission lists every project shares: the allow list, the deny list (force-push,
 history rewrite, worktrees, deleting or renaming a repository, deleting a release, `gh api` graphql and

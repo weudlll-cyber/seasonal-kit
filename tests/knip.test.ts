@@ -45,6 +45,11 @@ describe('the kit’s knip.json', () => {
     ];
     expect(built.length).toBeGreaterThan(5);
     for (const file of built) {
+      // A command that is a plain script of the package (`tools/gate.mjs`) is its own source: its folder's `*.mjs`.
+      if (!file.startsWith('./dist/')) {
+        expect(own.entry, file).toContain(`${file.slice(2, file.lastIndexOf('/'))}/*.mjs`);
+        continue;
+      }
       const source = sourceOf(file);
       expect(own.entry, file).toContainEqual(
         expect.stringMatching(new RegExp(`^${source}\\.tsx?$`)),

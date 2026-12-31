@@ -8,9 +8,18 @@
 #                 configuration starts the test server, as its browser tests do. The command reads
 #                 `SK_PLAY_SET` (night), `SK_PLAY_PART` and `SK_PLAY_OUT` through the kit's
 #                 `playMatch`. The windows are split in `parts`, each a job with a demo match of
-#                 its own and a picture page of its own, uploaded as `play-pictures-<n>` and kept
-#                 one day, so only the last nightly run is there. It never fails for what the match
-#                 shows, or for a match that did not run: that is a warning and the run page says so.
+#                 its own and a picture page of its own, uploaded as `play-pictures-<id>-<n>` (the
+#                 id, 8 hex, from the call's commands, variables and attempt, so two calls in one
+#                 run, or a rerun, never share a name; K316) and kept one day, so only the last
+#                 nightly run is there. It never fails for what the match shows (a finding inside a
+#                 match that ran to its end is a warning), but it fails for a run without a result
+#                 (K317, owner rule: a run without a result is looked into first), and the run page
+#                 says which: the start command failed (its own step), the play command failed
+#                 before the match was over (no `compare.md`), or the match wrote no report (no
+#                 `summary.md`). The steps after it still run, so the pictures and the summary are kept.
+#                 It uses no action of the kit's own: the caller's checkout has `.github/actions/setup`
+#                 (the skeleton copied from Cases) and nothing else, so the browsers' cache is the
+#                 steps of ./sweep.yml's template, inline.
 #                 `env` (since v0.64.6) is the caller's own variables for every step, one
 #                 `name=value` a line: a game's image registry, say.
 #                 No pull request calls it and no check requires it. It needs no secret and writes
@@ -83,25 +92,80 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           cache: 'false'
+      # The browsers of the installed Playwright version, kept between runs (K312), as the sweep template has them:
+      # the caller's checkout has no action of the kit's to restore them with.
+      - id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >>"$GITHUB_OUTPUT"
+      - id: browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-chromium-${{ steps.playwright.outputs.version }}
       - name: Playwright browser (Chromium)
-        run: pnpm exec playwright install --with-deps chromium
-      - name: The demo match
+        # A hung install fails by itself, in 3 minutes, and names itself (K312).
+        timeout-minutes: 3
+        env:
+          HIT: ${{ steps.browsers.outputs.cache-hit }}
+        run: |
+          if [ "$HIT" = true ]; then
+            pnpm exec playwright install-deps chromium
+          else
+            pnpm exec playwright install --with-deps chromium
+          fi
+      # A start command that fails fails the run in this step, which names it; the match is not played without it.
+      - name: The start command
+        if: inputs.start != ''
+        run: bash -c "$START"
+      # The play command's own exit code is kept, not acted on here: a match that found something new exits with it
+      # after its report is written, and what that means is decided below, from what the match wrote.
+      - id: match
+        name: The demo match
         run: |
           export SK_PLAY_OUT="$RUNNER_TEMP/sk-play"
-          if [ -n "$START" ]; then
-            bash -c "$START" || echo '::warning::the start command failed'
+          code=0
+          bash -c "$PLAY" || code=$?
+          echo "code=$code" >>"$GITHUB_OUTPUT"
+      # Did the match give a result? (K317) The run fails, and says which it was, where the play command failed before
+      # the match was over (it exited non-zero and wrote no `compare.md`, the last file of a match) or where the match
+      # wrote no report (`summary.md`); a finding inside a match that ran to its end is a warning, never a failure.
+      - name: The match gave a result
+        if: ${{ !cancelled() && steps.match.outcome == 'success' }}
+        env:
+          CODE: ${{ steps.match.outputs.code }}
+        run: |
+          out="$RUNNER_TEMP/sk-play"
+          if [ "$CODE" != 0 ] && [ ! -s "$out/compare.md" ]; then
+            echo "::error title=The play command failed::the play command exited with $CODE before the match was over (no compare.md): see the log of the step \"The demo match\""
+            exit 1
+          elif [ ! -s "$out/summary.md" ]; then
+            echo "::error title=The match wrote no report::the match left no summary.md: see the log of the step \"The demo match\""
+            exit 1
+          elif [ "$CODE" != 0 ]; then
+            echo "::warning title=The match found something new::the play command exited with $CODE after its report was written (see compare.md)"
           fi
-          bash -c "$PLAY" || echo '::warning::the played match did not run to its end (see this log)'
       - name: Summary
+        if: ${{ !cancelled() }}
         run: |
           if [ -s "$RUNNER_TEMP/sk-play/summary.md" ]; then
             cat "$RUNNER_TEMP/sk-play/summary.md" >>"$GITHUB_STEP_SUMMARY"
           else
-            echo 'The match left no report: see the log of the step "The demo match".' >>"$GITHUB_STEP_SUMMARY"
+            echo 'The match left no report: see the steps "The start command", "The demo match" and "The match gave a result".' >>"$GITHUB_STEP_SUMMARY"
           fi
+      # The pictures' name carries what makes this call its own (its commands, its variables and the attempt
+      # of the run), so two calls of this workflow in one run, or a rerun, never meet on one name (K316).
+      - id: who
+        name: The name of the pictures
+        if: ${{ !cancelled() }}
+        env:
+          ENV_LINES: ${{ inputs.env }}
+          ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          id="$(printf '%s\0%s\0%s\0%s\0%s' "$START" "$PLAY" "$ENV_LINES" "$ATTEMPT" "$SK_PLAY_SET" | sha256sum | cut -c1-8)"
+          echo "id=$id" >>"$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
         with:
-          name: play-pictures-${{ strategy.job-index }}
+          name: play-pictures-${{ steps.who.outputs.id }}-${{ strategy.job-index }}
           path: ${{ runner.temp }}/sk-play/
           retention-days: 1
           if-no-files-found: warn

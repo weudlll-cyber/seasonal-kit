@@ -9,7 +9,9 @@
  *                 clips: hidden or clip); `unit` the page zoom, window px per page px (since v0.58.0); `shown` whether a reader sees it
  *                 (visible, and no 1 px box for screen readers only); `textBoxes` the boxes of an element's own text;
  *                 `inText` WCAG 2.5.8's inline exception; `controls` what can be pressed or typed
- *                 into; `seenBox` what the ancestors leave of an element's box; `windowBox` the
+ *                 into; `seenBox` what the ancestors leave of an element's box; `reachBox` (K318) what of it a
+ *                 pointer reaches: that, less what a held own row's plate (`plateOf`) covers (`uncovered`
+ *                 takes one cover off one box); `windowBox` the
  *                 window; `isEmpty` a box with nothing in it; `inSight` whether any of an element
  *                 is in the window and unclipped; `marked` adds `notVisible`'s words to a finding
  *                 about an element that is not (since v0.39.0); `drawnBox` (since v0.60.6) the box of
@@ -232,6 +234,48 @@ function seenBox(el: Element): Rect {
   return meet(meet(el.getBoundingClientRect(), scroll), hard);
 }
 
+// The part of a box that a covering box leaves, where the cover spans the box's whole width and takes its head or its
+// foot (a row held over the rows that scroll under it): the box's edge moves to the cover's. A cover that only
+// takes a middle or a corner leaves the box as it is: a pointer still reaches both sides of it.
+function uncovered(box: Rect, cover: Rect): Rect {
+  const whole = cover.left <= box.left + 0.5 && cover.right >= box.right - 0.5;
+  if (!whole || cover.bottom <= box.top || cover.top >= box.bottom) return box;
+  if (cover.top <= box.top) return { ...box, top: Math.max(box.top, cover.bottom) };
+  if (cover.bottom >= box.bottom) return { ...box, bottom: Math.min(box.bottom, cover.top) };
+  return box;
+}
+
+// What a held own row (`data-sk-own-held`, `top` or `foot`, K292) paints over the rows that scroll under it: its box
+// spread by the gap, the plate in the list's ground (its `box-shadow`, css/scroll-box.css). The gap is the distance
+// from the row to the edge of its scrolling box it is held at (the window's, where the page scrolls).
+function plateOf(own: Element): Rect {
+  const box = own.getBoundingClientRect();
+  const { scroll, scrolls } = clipsOf(own);
+  const edges = scrolls ? scroll : windowBox();
+  const held =
+    own.getAttribute('data-sk-own-held') === 'top'
+      ? box.top - edges.top
+      : edges.bottom - box.bottom;
+  const gap = Math.max(0, held);
+  return {
+    top: box.top - gap,
+    left: box.left - gap,
+    bottom: box.bottom + gap,
+    right: box.right + gap,
+  };
+}
+
+// What of an element a pointer can reach (K318): what `seenBox` leaves, less what a held own row's plate covers. What the
+// plate paints a reader does not see, and a tap on the row lands on the row, so a control of another row does not stand
+// there. The own row's own parts, and a control that holds the row, are not covered by it.
+function reachBox(el: Element): Rect {
+  let box = seenBox(el);
+  for (const own of document.body.querySelectorAll('[data-sk-own-held]')) {
+    if (!own.contains(el) && !el.contains(own)) box = uncovered(box, plateOf(own));
+  }
+  return box;
+}
+
 function windowBox(): Rect {
   const { clientWidth, clientHeight } = document.documentElement;
   return { top: 0, left: 0, bottom: clientHeight, right: clientWidth };
@@ -305,6 +349,9 @@ export const BASE = {
   inText,
   controls,
   seenBox,
+  uncovered,
+  plateOf,
+  reachBox,
   windowBox,
   isEmpty,
   inSight,

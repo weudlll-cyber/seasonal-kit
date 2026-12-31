@@ -13,7 +13,17 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { branchOf, compareRuns, compareText, runsIn, type Known, type Run } from './playCompare.js';
+import {
+  basisOf,
+  branchOf,
+  compareRuns,
+  compareText,
+  keyOf,
+  matchOf,
+  runsIn,
+  type Known,
+  type Run,
+} from './playCompare.js';
 
 const found = (what: string, over: Partial<Known> = {}): Known => ({
   role: 'host',
@@ -210,5 +220,73 @@ describe('findings seen only while something moved', () => {
     expect(atRest).toContain('NEW 0, GONE 0, STAYED 0.');
     expect(whileMoving).toContain('NEW 1, GONE 0, STAYED 0.');
     expect(whileMoving).toContain('| [b] p | [picture](compare/1.jpg) |');
+  });
+});
+
+describe('a finding family (K316)', () => {
+  const none = new Set<string>();
+
+  it('is the finding without its names, numbers, viewer and phase', () => {
+    const a = found('[card] p "Ann" 3px past the edge', { phase: 'round' });
+    const b = found('[card] p "Bob" 9px past the edge', {
+      phase: 'pause',
+      role: 'player',
+      window: '390x844',
+    });
+    expect(keyOf(a, none, 'family')).toBe(keyOf(b, none, 'family'));
+    // The place keeps the viewer apart.
+    expect(keyOf(a, none)).not.toBe(keyOf(b, none));
+  });
+
+  it('keeps another screen, another kind and another place other families', () => {
+    const base = keyOf(found('[card] p 3px'), none, 'family');
+    for (const other of [
+      found('[list] p 3px'),
+      found('[card] p 3px', { kind: 'overlaps' }),
+      found('[card] q 3px'),
+    ]) {
+      expect(keyOf(other, none, 'family')).not.toBe(base);
+    }
+  });
+
+  it('tells findings without a screen apart by their words, not by the phase of the run', () => {
+    const [a, b] = [found('p', { phase: 'round' }), found('p', { phase: 'pause' })];
+    expect(keyOf(a, none, 'family')).toBe(keyOf(b, none, 'family'));
+    expect(keyOf(found('q'), none, 'family')).not.toBe(keyOf(a, none, 'family'));
+  });
+});
+
+describe('findings matched by family (K316)', () => {
+  it('compares a run that played another seed, its viewers and phases moved, as the same', () => {
+    const before = run([found('[card] p "Ann" 3px', { phase: 'round' })]);
+    const now = run([found('[card] p "Bob" 8px', { phase: 'pause', role: 'player' })]);
+    const place = compareRuns(before, now);
+    expect([place.new.length, place.gone.length]).toEqual([1, 1]);
+    const family = compareRuns(before, now, 'family');
+    expect([family.new.length, family.gone.length, family.stayed.length]).toEqual([0, 0, 1]);
+  });
+
+  it('counts one fault seen by two viewers as one family', () => {
+    const both = run([found('[card] p 3px'), found('[card] p 3px', { role: 'player' })]);
+    expect(compareRuns(run([]), both, 'family').new).toHaveLength(1);
+    expect(compareRuns(run([]), both).new).toHaveLength(2);
+  });
+
+  it('is asked for by SK_PLAY_BY, and nothing else is guessed', () => {
+    expect([matchOf(undefined), matchOf('place'), matchOf('family')]).toEqual([
+      'place',
+      'place',
+      'family',
+    ]);
+    expect(() => matchOf('families')).toThrow('"place" or "family"');
+  });
+
+  it('words what the run was compared with', () => {
+    expect(basisOf('fix/x', 'fix/x', 'place')).toBe('this branch (fix/x)');
+    expect(basisOf('fix/x', 'master', 'family')).toBe('branch master, by family');
+    const c = compareRuns(run([]), run([]));
+    expect(compareText(c, basisOf('fix/x', 'master', 'place'), false)).toContain(
+      '## Against the previous run of branch master',
+    );
   });
 });

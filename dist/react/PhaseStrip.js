@@ -7,7 +7,7 @@ function PartItem(p) {
     const { part, at } = p;
     const current = at !== null && at >= part.from && at < part.to;
     const done = at !== null && at >= part.to;
-    return (_jsxs("li", { className: "sk-phase", "data-sk-phase": part.id, "data-sk-current": current, "data-sk-done": done, "aria-current": current ? 'step' : undefined, style: { flexGrow: Math.max(1, part.to - part.from) }, children: [current ? (_jsx("span", { className: "sk-phase-fill", "aria-hidden": "true", style: { width: filled(part, at) } })) : null, _jsxs("span", { className: "sk-phase-name", children: [part.name, current ? _jsx("span", { className: "sk-phase-now", children: " \u00B7 now" }) : null] }), ' ', _jsxs("span", { className: "sk-phase-time", children: ["until ", clockText(part.to)] })] }));
+    return (_jsxs("li", { className: "sk-phase", "data-sk-phase": part.id, "data-sk-current": current, "data-sk-done": done, "aria-current": current ? 'step' : undefined, style: { flexGrow: Math.max(1, part.to - part.from) }, children: [current ? (_jsx("span", { className: "sk-phase-fill", "aria-hidden": "true", "data-sk-volatile": true, style: { width: filled(part, at) } })) : null, _jsxs("span", { className: "sk-phase-name", children: [part.name, current ? _jsx("span", { className: "sk-phase-now", children: " \u00B7 now" }) : null] }), ' ', _jsxs("span", { className: "sk-phase-time", children: ["until ", clockText(part.to)] })] }));
 }
 export function PhaseStrip(p) {
     useViewMarks();

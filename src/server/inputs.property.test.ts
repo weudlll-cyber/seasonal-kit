@@ -16,7 +16,7 @@
  * Depends on:     vitest, fast-check
  * Source:         new in the kit (night audit 2026-11-25, piece 4a).
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { mostly, RUNS } from '../../tests/fc.js';
@@ -40,8 +40,8 @@ describe('safeNext', () => {
     fc.anything().filter((v) => typeof v !== 'string'),
   );
 
-  it('gives the base path or a plain path under it, never an address elsewhere', () => {
-    fc.assert(
+  it('gives the base path or a plain path under it, never an address elsewhere', async () => {
+    await fc.assert(
       fc.property(hostile, (next) => {
         const out = safeNext(next, BASE);
         expect(out.startsWith(BASE)).toBe(true);
@@ -56,13 +56,13 @@ describe('safeNext', () => {
     );
   });
 
-  it('keeps a plain path as it was written', () => {
+  it('keeps a plain path as it was written', async () => {
     const plain = fc.string({
       unit: fc.constantFrom(...Array.from('abc-_09')),
       minLength: 1,
       maxLength: 12,
     });
-    fc.assert(
+    await fc.assert(
       fc.property(plain, (leaf) => safeNext(`${BASE}${leaf}?x=1`, BASE) === `${BASE}${leaf}?x=1`),
       RUNS,
     );
@@ -108,9 +108,9 @@ const feed = fc
 // 400 generated feeds under coverage take longer than Vitest's 5 s on a loaded machine (it timed
 // out once with other suites running beside it), so this one has a limit of its own.
 describe('parseSeasonFeed', { timeout: 30_000 }, () => {
-  it('never throws, and passes no field the contract does not name', () => {
+  it('never throws, and passes no field the contract does not name', async () => {
     let accepted = 0;
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.oneof({ weight: 6, arbitrary: feed }, { weight: 1, arbitrary: fc.anything() }),
         (data) => {
@@ -169,10 +169,10 @@ const ROUND_KEYS = [
 ];
 
 describe('openRoundsPage', () => {
-  it('lists at most 20 checked rounds, and reports every round it refuses', () => {
+  it('lists at most 20 checked rounds, and reports every round it refuses', async () => {
     let kept = 0;
     let refused = 0;
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(round, { maxLength: 40 }), (rounds) => {
         const dropped: string[] = [];
         const page = openRoundsPage(rounds, {

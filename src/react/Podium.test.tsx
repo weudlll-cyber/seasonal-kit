@@ -64,8 +64,8 @@ describe('Podium, the placed players', () => {
 
   it('marks the own step once and draws the project figure and note', () => {
     const { container } = render(<Podium label="Winners" placed={THREE} own="b" />);
-    expect(container.querySelectorAll('[data-sk-own]')).toHaveLength(1);
-    expect(screen.getByText('Bo').closest('[data-sk-own]')).not.toBeNull();
+    expect(container.querySelectorAll('[data-sk-viewer]')).toHaveLength(1);
+    expect(screen.getByText('Bo').closest('[data-sk-viewer]')).not.toBeNull();
     expect(container.querySelector('.sk-podium-figure i')?.textContent).toBe('A');
     expect(container.querySelector('.sk-podium-note')?.textContent).toBe(' 30');
   });
@@ -95,7 +95,7 @@ describe('Podium, the winners and the prizes', () => {
       />,
     );
     expect(screen.getByRole('list', { name: 'All winners' }).children).toHaveLength(2);
-    expect(screen.getByText('You').closest('[data-sk-own]')).not.toBeNull();
+    expect(screen.getByText('You').closest('[data-sk-viewer]')).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '+34 more' }));
     expect(onMore).toHaveBeenCalledTimes(1);
   });

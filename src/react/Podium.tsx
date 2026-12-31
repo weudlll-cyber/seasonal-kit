@@ -8,7 +8,7 @@
  *                 pads to three and shows no fourth; equal places stand on the same step. `form="steps"` (default) is the
  *                 podium, first in the middle on the highest step, where the block is 24 rem wide or more (a container
  *                 query, ./podium.css) and rows below that; `form="rows"` is the rows always. The DOM order is the place
- *                 order, the visual order of the steps is done in CSS. `own` marks the viewer's step (`data-sk-own`).
+ *                 order, the visual order of the steps is done in CSS. `own` marks the viewer's step (`data-sk-viewer`).
  *                 `winners` is a row of figures with the name under each and, with `more`, a button the project words;
  *                 `prizes` are plaques (a figure, a label, the holder, a state text). The figure is the project's art: the
  *                 block draws none and has no word of its own. It measures nothing, reads no `--fit` in script (the step
@@ -78,7 +78,7 @@ function Steps(p: {
           className="sk-podium-step"
           data-sk-place={one.place}
           data-sk-slot={i + 1}
-          {...(p.own === one.key ? { 'data-sk-own': '' } : {})}
+          {...(p.own === one.key ? { 'data-sk-viewer': '' } : {})}
         >
           <span className="sk-podium-figure">{one.figure}</span>
           <span className="sk-podium-name">
@@ -101,7 +101,7 @@ function Winners(p: {
     <>
       <ul className="sk-winners" aria-label={winners.label}>
         {winners.items.map((w) => (
-          <li key={w.key} {...(p.own === w.key ? { 'data-sk-own': '' } : {})}>
+          <li key={w.key} {...(p.own === w.key ? { 'data-sk-viewer': '' } : {})}>
             <span className="sk-podium-figure">{w.figure}</span>
             <span className="sk-podium-name">{w.name}</span>
           </li>

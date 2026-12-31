@@ -8,7 +8,7 @@
  *                 pads to three and shows no fourth; equal places stand on the same step. `form="steps"` (default) is the
  *                 podium, first in the middle on the highest step, where the block is 24 rem wide or more (a container
  *                 query, ./podium.css) and rows below that; `form="rows"` is the rows always. The DOM order is the place
- *                 order, the visual order of the steps is done in CSS. `own` marks the viewer's step (`data-sk-own`).
+ *                 order, the visual order of the steps is done in CSS. `own` marks the viewer's step (`data-sk-viewer`).
  *                 `winners` is a row of figures with the name under each and, with `more`, a button the project words;
  *                 `prizes` are plaques (a figure, a label, the holder, a state text). The figure is the project's art: the
  *                 block draws none and has no word of its own. It measures nothing, reads no `--fit` in script (the step

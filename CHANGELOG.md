@@ -7,9 +7,12 @@ applies it.
 
 ## [Unreleased]
 
-- Tests only (K343, BACKLOG 341): the play test that compares with another branch's run names a branch that is not the checkout's own, so `verify` passes on `master` too (it was red on the merge commit of v0.69.0).
+## [0.69.1] - 2027-01-01
+
+A list's least height comes to rest, and `verify` is green on `master`. Nothing a game must change to build; what each game does to take it is in [docs/ADOPT-v0.69.1.md](docs/ADOPT-v0.69.1.md). The sonarjs gate's fix (the runner printing a tool's own error) is in the version after this one (K344).
 
 - A list's least height has one value (K342, BACKLOG 340; Mini Games Journey 42): the part's chrome is read in the layout's own heights, fractions kept, as the rows are, and rounded up once; it was the difference of two whole numbers and came out a pixel off by where the part's height fell, so least heights of panels stretched to one height followed each other by a pixel and the fit never came to rest. `src/leastRows.test.ts`.
+- Tests only (K343, BACKLOG 341): the play test that compares with another branch's run names a branch that is not the checkout's own, so `verify` passes on `master` too (it was red on the merge commit of v0.69.0).
 
 ## [0.69.0] - 2026-12-31
 

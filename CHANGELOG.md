@@ -24,7 +24,7 @@ The shared game parts of step 3 (K321), additive: nothing that exists changes.
 - `seriousAxe(page, within?)` in `showcase/screens.ts`: the one axe reading (serious and critical findings under WCAG 2.2 AA) of the blocks, Panel, Ranking and Podium specs, which each had a copy of it (the jscpd gate found the new nine-line clone). Tests only.
 - Docs only (BACKLOG 270, 07-16): the HANDBOOK's table of security proofs names `dockRequests.test.tsx`, not the deleted `casesRequests.test.tsx`.
 
-## [0.69.0] - 2026-12-30
+## [0.69.0] - 2026-12-31
 
 Test tools, the screen bench with its game recorder, the crash screen, the gate runner in the package, three fixes for the held own row (the probe's reach, the foot shadow, the plate) and the nightly played match that fails without a result. Nothing a game must change to build; what each game and the website does to take it is in [docs/ADOPT-v0.69.0.md](docs/ADOPT-v0.69.0.md). The panel, ranking, podium, head and bars blocks (block list step 3) are in the version after this one.
 

@@ -219,7 +219,10 @@ jobs:
     needs: changes
     if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The limit by the rule of K306: about twice the slowest gate's measured time here (sonarjs, the type-aware lint of
+    # the whole tree on the head and the base side by side, 1m37s on a runner), not the 20 minutes of the first
+    # version (docs/tools/quality-gates.md, "The time"; K330). tests/workflows.test.ts wants a number, so one for all.
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:

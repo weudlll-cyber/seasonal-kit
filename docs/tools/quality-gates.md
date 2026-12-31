@@ -40,6 +40,10 @@ gate is a reason not to merge, as for `ops`.
 
 ## By hand
 
+A game calls the same as `pnpm exec sk-gate …`. The command ran nothing when started through the package's link or
+shim (the file started itself only where `process.argv[1]` was its own path; K329, Cases and Mini Games): it compares
+real paths now, and `tests/gate-bin.test.ts` runs it as a game does.
+
 ```
 node tools/gate.mjs knip                      # the stock of one gate
 node tools/gate.mjs knip --base ../base       # new against a checkout of the base (a throw-away one)
@@ -117,8 +121,20 @@ with the key's name) are what the runner cannot know:
 | Key         | Default                                                                                          | Is                                                                                                       |
 | ----------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
 | `configs`   | `knip.json`, `.jscpd.json`, `.dependency-cruiser.cjs`, `eslint.config.js`, `stylelint.config.js` | where each of the five rule files is, by gate name (`knip`, `jscpd`, `depcruise`, `eslint`, `stylelint`) |
+| `copy`      | `["eslint-sonarjs.config.js"]`                                                                   | files the rule files import: copied over the base checkout where they exist (K330)                       |
 | `depcruise` | `["src"]`                                                                                        | the folders dependency-cruiser walks                                                                     |
 | `stylelint` | `["**/*.css"]`                                                                                   | the globs stylelint reads                                                                                |
+
+**`copy` (K330).** A game that starts from the templates has `eslint.config.js` import `./eslint-sonarjs.config.js`. The
+base checkout got the five `configs` files only, so its lint stopped at the missing import ("sonarjs could not run in
+.base-checkout", Cases). The files of `copy` are copied over the base as well, wherever they exist; a game that put the
+sonarjs block into its `eslint.config.js` has no such file and needs nothing.
+
+**The time.** The head and the base are run **side by side** (K330), so a gate that lints the whole project with type
+information (sonarjs: 433 s of one run on a loaded Windows PC, 65 findings) takes as long as its slower side and not the
+sum of both (head and base side by side took 495 s on that PC, against 433 s for one run alone; one after the other
+they take the sum, about 870 s). A job's limit is set by the HANDBOOK rule (about twice the measured time, K306): the kit's
+`ci.yml` gives the five gate jobs 10 minutes (was 20; the slowest, sonarjs, takes 1m37s on a runner); a game measures its own sonarjs time once and sets twice that.
 
 The command takes `--root <dir>` (the project; default the folder it is called from) and `--config <file>` (the
 settings file; default `sk-gate.json` in the root, if there is one) besides `--base` and `--out`. Run from the

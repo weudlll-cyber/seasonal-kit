@@ -158,14 +158,14 @@ describe('the sonarjs block of eslint.config.js', () => {
 });
 
 describe('tools/gate.mjs', () => {
-  it('says how it is called, and fails with 2, when it gets nothing', () => {
+  it('says how it is called, and fails with 2, when it gets nothing', async () => {
     const write = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
-    expect(main([])).toBe(2);
+    expect(await main([])).toBe(2);
     expect(String(write.mock.calls[0]?.[0])).toContain('usage: sk-gate <');
     write.mockRestore();
   });
 
-  it('refuses a gate it does not know', () => {
-    expect(() => runGate('nope', '.')).toThrow(/No gate named "nope"/);
+  it('refuses a gate it does not know', async () => {
+    await expect(runGate('nope', '.')).rejects.toThrow(/No gate named "nope"/);
   });
 });

@@ -94,3 +94,36 @@ describe('waitStill', () => {
     expect(await waitStill(page, 300)).toBe(false);
   });
 });
+
+describe('waitStill and the page images', () => {
+  it('is not still while a picture is on its way, and waits for its decode (K332)', async () => {
+    document.body.innerHTML = '<img id="p" width="42" height="37" alt="">';
+    const img = document.getElementById('p') as HTMLImageElement;
+    let loaded = false;
+    let decodes = 0;
+    Object.defineProperty(img, 'complete', { get: () => loaded });
+    Object.defineProperty(img, 'decode', {
+      value: () => {
+        decodes += 1;
+        return Promise.resolve();
+      },
+    });
+    // The box is the same all the time (width and height are given): only the load tells.
+    expect(await waitStill(page, 200)).toBe(false);
+    expect(decodes).toBe(0);
+    loaded = true;
+    expect(await waitStill(page, 2000)).toBe(true);
+    expect(decodes).toBe(1);
+  });
+
+  it('does not wait for a lazy picture that was not asked for, nor for one that cannot be decoded', async () => {
+    document.body.innerHTML = '<img id="l" loading="lazy" alt=""><img id="b" alt="">';
+    const lazy = document.getElementById('l') as HTMLImageElement;
+    const broken = document.getElementById('b') as HTMLImageElement;
+    Object.defineProperty(lazy, 'complete', { get: () => false });
+    Object.defineProperty(lazy, 'decode', { value: () => Promise.resolve() });
+    Object.defineProperty(broken, 'complete', { get: () => true });
+    Object.defineProperty(broken, 'decode', { value: () => Promise.reject(new Error('broken')) });
+    expect(await waitStill(page, 2000)).toBe(true);
+  });
+});

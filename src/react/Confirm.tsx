@@ -3,7 +3,8 @@
  * @brief  The confirmation in the page, not in a browser dialog: `ConfirmButton` and `useConfirm` (K263).
  *
  * Responsibility: `ConfirmButton` is a button with its label; pressed, the same place shows the question,
- *                 a confirm button (the danger look where the caller says so) and "Keep". Confirm runs the
+ *                 a confirm button (the danger look where the caller says so) and "Keep" (`keepLabel` gives the
+ *                 button another word: "Cancel", "Keep playing"; K333). Confirm runs the
  *                 action through ./useAction (busy and the refusal as one sentence, like ./ActionButton);
  *                 a refusal leaves the question open under its message. Escape and "Keep" go back and
  *                 send nothing. Focus moves to the confirm button when the question opens and back to the
@@ -43,6 +44,8 @@ export interface ConfirmRequest {
   // The question, one sentence: what happens when it is confirmed.
   readonly question: ReactNode;
   readonly confirmLabel: string;
+  // The word of the button that goes back and sends nothing ("Cancel", "Keep playing"); "Keep" where none is given.
+  readonly keepLabel?: string;
   readonly danger?: boolean;
   // The text to type before the confirm button unlocks.
   readonly typed?: string;
@@ -80,6 +83,7 @@ function TypedField(p: {
 // The confirm button and "Keep", and under them the refusal of an action that failed.
 function ConfirmButtons(p: {
   readonly label: string;
+  readonly keepLabel: string;
   readonly danger: boolean;
   readonly locked: boolean;
   readonly busy: boolean;
@@ -102,7 +106,7 @@ function ConfirmButtons(p: {
           {p.label}
         </button>
         <button type="button" className="sk-btn" disabled={p.busy} onClick={p.onKeep}>
-          Keep
+          {p.keepLabel}
         </button>
       </div>
       {p.error === null ? null : (
@@ -156,6 +160,7 @@ function Confirmation(p: ConfirmationProps): ReactElement {
       )}
       <ConfirmButtons
         label={p.confirmLabel}
+        keepLabel={p.keepLabel ?? 'Keep'}
         danger={p.danger === true}
         locked={!unlocked}
         busy={busy}

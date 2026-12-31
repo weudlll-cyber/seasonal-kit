@@ -1109,12 +1109,14 @@ sentences are the project's.
   close. `typed="Anna"` adds a field and keeps confirm locked until exactly that text is typed (an account
   deleted by its own name); the focus then goes to the field. `useConfirm()` is the same question for a
   change that is not a button: it returns `{ element, ask }`; call `ask(request)` (`question`, `confirmLabel`,
-  `danger?`, `typed?`, `action`) from the control's `onChange`, put `element` beside the control, and apply
+  `keepLabel?`, `danger?`, `typed?`, `action`) from the control's `onChange`, put `element` beside the control, and apply
   the new value only inside `action`. The control, controlled by the project, keeps its old value until
   then; on close the focus returns to what held it.
 - **The project gives:** the label (`ConfirmButton`), the question as one sentence that says what happens,
   the confirm label (a verb: "Delete", "Change role"), `danger` for what cannot be undone, the action
-  (a promise that rejects or returns a refused ack on failure) and `onDone`.
+  (a promise that rejects or returns a refused ack on failure) and `onDone`. `keepLabel` (K333; `ConfirmButton`
+  and `ask`) is the word of the button that goes back: "Keep" where none is given, "Cancel", "Keep playing" or
+  "No" where the game's words are those (a block swap never changes a visible word).
 - **Watch for:** the question is the project's sentence, not "Are you sure?". `danger` goes on the
   confirm button; the first button turns danger as well, so the red is seen before and after. One
   `useConfirm` asks one question at a time; a second `ask` replaces the first. Put `element` right

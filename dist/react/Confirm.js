@@ -4,7 +4,8 @@ import { jsxs as _jsxs, jsx as _jsx, Fragment as _Fragment } from "react/jsx-run
  * @brief  The confirmation in the page, not in a browser dialog: `ConfirmButton` and `useConfirm` (K263).
  *
  * Responsibility: `ConfirmButton` is a button with its label; pressed, the same place shows the question,
- *                 a confirm button (the danger look where the caller says so) and "Keep". Confirm runs the
+ *                 a confirm button (the danger look where the caller says so) and "Keep" (`keepLabel` gives the
+ *                 button another word: "Cancel", "Keep playing"; K333). Confirm runs the
  *                 action through ./useAction (busy and the refusal as one sentence, like ./ActionButton);
  *                 a refusal leaves the question open under its message. Escape and "Keep" go back and
  *                 send nothing. Focus moves to the confirm button when the question opens and back to the
@@ -36,7 +37,7 @@ function TypedField(p) {
 // The confirm button and "Keep", and under them the refusal of an action that failed.
 function ConfirmButtons(p) {
     const messageId = useId();
-    return (_jsxs(_Fragment, { children: [_jsxs("div", { className: "sk-confirm-buttons", children: [_jsx("button", { ref: p.confirm, type: "submit", className: buttonClass(p.danger ? 'danger' : 'primary'), disabled: p.busy || p.locked, "aria-busy": p.busy, "aria-describedby": p.error === null ? undefined : messageId, children: p.label }), _jsx("button", { type: "button", className: "sk-btn", disabled: p.busy, onClick: p.onKeep, children: "Keep" })] }), p.error === null ? null : (_jsx(ActionMessage, { tone: "error", id: messageId, children: p.error }))] }));
+    return (_jsxs(_Fragment, { children: [_jsxs("div", { className: "sk-confirm-buttons", children: [_jsx("button", { ref: p.confirm, type: "submit", className: buttonClass(p.danger ? 'danger' : 'primary'), disabled: p.busy || p.locked, "aria-busy": p.busy, "aria-describedby": p.error === null ? undefined : messageId, children: p.label }), _jsx("button", { type: "button", className: "sk-btn", disabled: p.busy, onClick: p.onKeep, children: p.keepLabel })] }), p.error === null ? null : (_jsx(ActionMessage, { tone: "error", id: messageId, children: p.error }))] }));
 }
 function Confirmation(p) {
     useViewMarks();
@@ -66,7 +67,7 @@ function Confirmation(p) {
         e.stopPropagation();
         p.onClose(false);
     };
-    return (_jsxs("form", { className: "sk-confirm", role: "group", "aria-labelledby": questionId, "data-sk-block": "confirm", onSubmit: submit, onKeyDown: escape, children: [_jsx("p", { id: questionId, className: "sk-confirm-question", children: p.question }), p.typed === undefined ? null : (_jsx(TypedField, { typed: p.typed, text: text, onText: setText, field: field })), _jsx(ConfirmButtons, { label: p.confirmLabel, danger: p.danger === true, locked: !unlocked, busy: busy, error: error, confirm: confirm, onKeep: () => {
+    return (_jsxs("form", { className: "sk-confirm", role: "group", "aria-labelledby": questionId, "data-sk-block": "confirm", onSubmit: submit, onKeyDown: escape, children: [_jsx("p", { id: questionId, className: "sk-confirm-question", children: p.question }), p.typed === undefined ? null : (_jsx(TypedField, { typed: p.typed, text: text, onText: setText, field: field })), _jsx(ConfirmButtons, { label: p.confirmLabel, keepLabel: p.keepLabel ?? 'Keep', danger: p.danger === true, locked: !unlocked, busy: busy, error: error, confirm: confirm, onKeep: () => {
                     p.onClose(false);
                 } })] }));
 }

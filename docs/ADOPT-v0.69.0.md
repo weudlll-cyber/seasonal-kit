@@ -110,6 +110,15 @@ The package ships the runner of the five code-quality gates as the command `sk-g
 
 **What was found taking it (K329 to K332, the same version).** (1) `pnpm exec sk-gate` printed nothing and exited 0 through the package's link (Cases KF-A, Mini Games): fixed, so a game that worked around it by calling `node node_modules/@seasonal/kit/tools/gate.mjs` goes back to `pnpm exec sk-gate`. (2) The base checkout lacked `eslint-sonarjs.config.js` (Cases KF-C): `sk-gate.json` has `copy` (default that file), copied over the base where it exists; a game that started from the templates changes nothing, and **a game that put the sonarjs block into its `eslint.config.js` has no such file and needs nothing** (Cases takes it out again, f8fc917, and uses the template file). (3) Head and base are linted side by side; a game sets the job's `timeout-minutes` for sonarjs at about twice its own measured time (the kit: 10 minutes for each gate job, was 20) and Mini Games re-measures its 25 minutes. (4) `data-sk-fit-pending` rests on a page whose text keeps changing (Mini Games, Guess The Number result at 1280 x 720, Journey 42): nothing to change in the game. (5) `capture` waits for loaded and decoded images before its picture (Bingo's emblem): Bingo takes its bench proof again.
 
+## The confirmation's going-back button has the game's word (K333)
+
+`ConfirmButton` and `useConfirm().ask` take `keepLabel`, the word of the button that goes back and sends nothing ("Keep" where none is given). A game whose own confirmation says "Cancel", "Keep playing" or "No" passes that word, takes the block and deletes its own confirmation in the same change; the visible word stays. A game that passes none sees no change.
+
+| Game                                                   | What it does                                                                                                               |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| The three games with an own confirmation and own words | Passes `keepLabel` with its word, swaps to `ConfirmButton` or `useConfirm` and deletes its own confirmation in one change. |
+| Others                                                 | Nothing.                                                                                                                   |
+
 ## A fit never moves the scroll and fits for a size, not for a text (K320)
 
 Nothing for a game to change. A fitting keeps the scroll of the root, of every scrolling box around it and of the page, and a clock or any text that changes in place no longer starts a fitting: a size that changes does (a box, the root or a fixed part), and a `<details>` toggled, a node or a style sheet gets one reading that starts a fitting only if it differs from the last one.

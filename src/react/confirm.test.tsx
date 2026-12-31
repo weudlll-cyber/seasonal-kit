@@ -104,6 +104,54 @@ describe('ConfirmButton', () => {
   });
 });
 
+describe('keepLabel (K333)', () => {
+  it('names the button that goes back as the caller says, and still sends nothing and returns the focus', () => {
+    const action = vi.fn(() => Promise.resolve());
+    render(
+      <ConfirmButton
+        label="Leave"
+        question="Leave the match?"
+        confirmLabel="Leave"
+        keepLabel="Keep playing"
+        action={action}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Leave' }));
+    expect(screen.queryByRole('button', { name: 'Keep' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Keep playing' }));
+    expect(action).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Leave' }));
+  });
+
+  it('reaches useConfirm too, and "Keep" stays where none is given', () => {
+    function Ask(): ReactElement {
+      const { element, ask } = useConfirm();
+      return (
+        <div>
+          <button
+            type="button"
+            onClick={() => {
+              ask({
+                question: 'Stop?',
+                confirmLabel: 'Stop',
+                keepLabel: 'No',
+                action: () => Promise.resolve(),
+              });
+            }}
+          >
+            Open
+          </button>
+          {element}
+        </div>
+      );
+    }
+    render(<Ask />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+    expect(screen.getByRole('button', { name: 'No' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Keep' })).toBeNull();
+  });
+});
+
 describe('ConfirmButton typed', () => {
   it('keeps a typed confirmation locked until exactly the text is typed', () => {
     const action = vi.fn(() => Promise.resolve());

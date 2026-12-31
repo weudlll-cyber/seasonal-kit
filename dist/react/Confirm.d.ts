@@ -3,7 +3,8 @@
  * @brief  The confirmation in the page, not in a browser dialog: `ConfirmButton` and `useConfirm` (K263).
  *
  * Responsibility: `ConfirmButton` is a button with its label; pressed, the same place shows the question,
- *                 a confirm button (the danger look where the caller says so) and "Keep". Confirm runs the
+ *                 a confirm button (the danger look where the caller says so) and "Keep" (`keepLabel` gives the
+ *                 button another word: "Cancel", "Keep playing"; K333). Confirm runs the
  *                 action through ./useAction (busy and the refusal as one sentence, like ./ActionButton);
  *                 a refusal leaves the question open under its message. Escape and "Keep" go back and
  *                 send nothing. Focus moves to the confirm button when the question opens and back to the
@@ -25,6 +26,7 @@ import { type ReactElement, type ReactNode } from 'react';
 export interface ConfirmRequest {
     readonly question: ReactNode;
     readonly confirmLabel: string;
+    readonly keepLabel?: string;
     readonly danger?: boolean;
     readonly typed?: string;
     readonly action: () => Promise<unknown>;

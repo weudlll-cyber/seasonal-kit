@@ -53,6 +53,14 @@ export function waitStill(page: Page, limitMs: number): Promise<boolean> {
           }
           return parts.join('\n');
         };
+        // A picture on its way (not yet loaded; a lazy one that has not been asked for is not waited for).
+        const asked = (): HTMLImageElement[] =>
+          [...document.images].filter((i) => i.complete || i.getAttribute('loading') !== 'lazy');
+        const loading = (): boolean => asked().some((i) => !i.complete);
+        // Loaded is not drawn: the decode is waited for, so the picture is not taken from a half-made draw (K332).
+        const broken = (): void => undefined;
+        const decoded = (): Promise<unknown> =>
+          Promise.all(asked().map((i) => i.decode().catch(broken)));
         const began = performance.now();
         let last = read();
         let same = 0;
@@ -60,7 +68,7 @@ export function waitStill(page: Page, limitMs: number): Promise<boolean> {
           const now = read();
           same = now === last ? same + 1 : 0;
           last = now;
-          if (same >= frames) resolve(true);
+          if (same >= frames && !loading()) void decoded().then(resolve.bind(null, true));
           else if (performance.now() - began >= limit) resolve(false);
           else requestAnimationFrame(frame);
         };

@@ -4,7 +4,7 @@
  *
  * Responsibility: `readSettings(root, file)` gives the settings of one run: the project's root (the tools start from its
  *                 `node_modules`), where the five config files are (`configs`: knip, jscpd, depcruise, eslint,
- *                 stylelint), the folders dependency-cruiser walks (`depcruise`) and the globs stylelint reads
+ *                 stylelint), the files they import that the base checkout needs too (`copy`, K330), the folders dependency-cruiser walks (`depcruise`) and the globs stylelint reads
  *                 (`stylelint`). What a project does not name is the default below. They come from the small file
  *                 `sk-gate.json` in the root (or the file `--config` names), which a template in
  *                 docs/templates/sk-gate.json starts; a key that is not one of the four, or a value of the wrong
@@ -19,7 +19,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 /** @typedef {'knip' | 'jscpd' | 'depcruise' | 'eslint' | 'stylelint'} ConfigKey */
-/** @typedef {{ root: string, configs: Record<ConfigKey, string>, depcruise: string[], stylelint: string[] }} Settings */
+/** @typedef {{ root: string, configs: Record<ConfigKey, string>, copy: string[], depcruise: string[], stylelint: string[] }} Settings */
 
 export const SETTINGS_FILE = 'sk-gate.json';
 
@@ -31,6 +31,11 @@ export const DEFAULT_CONFIGS = {
   eslint: 'eslint.config.js',
   stylelint: 'stylelint.config.js',
 };
+
+// Files the five config files import, copied over the base checkout where they exist (a file that is not there is
+// skipped): the template's sonarjs block as a file of its own, which a game's `eslint.config.js` imports. Without it the
+// base's lint stops at the missing import ("could not run in .base-checkout", Cases, K330).
+const DEFAULT_COPY = ['eslint-sonarjs.config.js'];
 
 const DEFAULT_DEPCRUISE = ['src'];
 const DEFAULT_STYLELINT = ['**/*.css'];
@@ -91,7 +96,7 @@ function readGiven(path, required) {
     throw new Error(`${SETTINGS_FILE} is an object`);
   }
   const given = /** @type {Record<string, unknown>} */ (parsed);
-  const known = ['configs', 'depcruise', 'stylelint'];
+  const known = ['configs', 'copy', 'depcruise', 'stylelint'];
   for (const key of Object.keys(given)) {
     if (!known.includes(key)) {
       throw new Error(`${SETTINGS_FILE}: "${key}" is not one of ${known.join(', ')}`);
@@ -115,6 +120,7 @@ export function readSettings(root, file) {
   return {
     root: base,
     configs: given['configs'] === undefined ? { ...DEFAULT_CONFIGS } : configsOf(given['configs']),
+    copy: given['copy'] === undefined ? DEFAULT_COPY : listOf(given['copy'], 'copy'),
     depcruise:
       given['depcruise'] === undefined
         ? DEFAULT_DEPCRUISE

@@ -6,6 +6,7 @@
     "eslint": "eslint.config.js",
     "stylelint": "stylelint.config.js"
   },
+  "copy": ["eslint-sonarjs.config.js"],
   "depcruise": ["apps/web/src", "apps/server/src"],
   "stylelint": ["apps/web/src/**/*.css"]
 }

@@ -36,6 +36,7 @@ describe('readSettings', () => {
     expect(readSettings(dir)).toEqual({
       root: resolve(dir),
       configs: DEFAULT_CONFIGS,
+      copy: ['eslint-sonarjs.config.js'],
       depcruise: ['src'],
       stylelint: ['**/*.css'],
     });
@@ -52,6 +53,12 @@ describe('readSettings', () => {
     expect(s.configs).toEqual({ ...DEFAULT_CONFIGS, knip: 'config/knip.json' });
     expect(s.depcruise).toEqual(['apps/web/src', 'apps/server/src']);
     expect(s.stylelint).toEqual(['**/*.css']);
+  });
+
+  it('copies the template’s sonarjs block over the base unless the project names its own files', () => {
+    expect(readSettings(project()).copy).toEqual(['eslint-sonarjs.config.js']);
+    const own = readSettings(project(JSON.stringify({ copy: ['lint/rules.js', 'lint/more.js'] })));
+    expect(own.copy).toEqual(['lint/rules.js', 'lint/more.js']);
   });
 
   it('reads the file `--config` names, which must be there', () => {
@@ -77,6 +84,8 @@ describe('readSettings', () => {
     [{ configs: { eslint2: 'x.js' } }, '"configs.eslint2" is not one of'],
     [{ configs: { jscpd: 7 } }, '"configs.jscpd" is a file name'],
     [{ configs: { jscpd: '' } }, '"configs.jscpd" is a file name'],
+    [{ copy: [] }, '"copy" is a list of strings'],
+    [{ copy: 'a.js' }, '"copy" is a list of strings'],
   ])('refuses %j, naming the key', (file, message) => {
     expect(() => readSettings(project(JSON.stringify(file)))).toThrow(message);
   });
@@ -157,15 +166,15 @@ describe('main', () => {
     vi.restoreAllMocks();
   });
 
-  it('says how it is called, with the options, when it gets nothing', () => {
+  it('says how it is called, with the options, when it gets nothing', async () => {
     const write = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
-    expect(main([])).toBe(2);
+    expect(await main([])).toBe(2);
     expect(String(write.mock.calls[0]?.[0])).toContain('[--root <dir>] [--config <file>]');
   });
 
-  it('refuses the settings of a project that has a wrong one, before it runs a tool', () => {
+  it('refuses the settings of a project that has a wrong one, before it runs a tool', async () => {
     const dir = project('{ "depcruise": "src" }');
-    expect(() => main(['knip', '--root', dir])).toThrow('"depcruise" is a list of strings');
+    await expect(main(['knip', '--root', dir])).rejects.toThrow('"depcruise" is a list of strings');
   });
 });
 

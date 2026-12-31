@@ -6,7 +6,8 @@
  *                 sentence, at most one action button (run through ./ActionButton: busy, its refusal
  *                 under it; "Reload", "Sign in") and an optional close button (`onClose`; the caller
  *                 drops the banner). An error is announced at once (`role="alert"`), the others when the
- *                 reader is free (`role="status"`). The tone is in the edge and the ground (kit tokens,
+ *                 reader is free (`role="status"`); `announce={false}` is the static form with no role, and `className`
+ *                 adds the project's own class (K339). The tone is in the edge and the ground (kit tokens,
  *                 light and dark) and, for a warning and an error, in a word read out first, so colour is
  *                 never the only sign. Never under 44 px high, the row as wide as its place
  *                 (../../css/blocks.css, `sk-banner`). The caller decides when it shows: the banner holds
@@ -29,6 +30,12 @@ export interface BannerProps {
   readonly action?: { readonly label: string; readonly run: () => unknown };
   // Shows a close button; the caller removes the banner when it is pressed.
   readonly onClose?: () => void;
+  // A line that stands on the page from the start (a notice in a form, a state the reader asked for) is not news: with
+  // `announce={false}` it has no live role, so a screen reader does not read it out when the page opens (K339). The
+  // default is a live banner, as before.
+  readonly announce?: boolean;
+  // A class of the project's own, after the kit's (a place, a margin); the tone and the look stay the kit's.
+  readonly className?: string;
 }
 
 // What a screen reader hears before the sentence, where the colour is no sign for it.
@@ -38,12 +45,18 @@ const LEAD: Readonly<Record<BannerTone, string>> = {
   error: 'Error: ',
 };
 
+// The live role of a banner that is news: an error at once, the others when the reader is free; none where static.
+function roleOf(p: BannerProps): 'alert' | 'status' | undefined {
+  if (p.announce === false) return undefined;
+  return p.tone === 'error' ? 'alert' : 'status';
+}
+
 export function Banner(p: BannerProps): ReactElement {
   const { action } = p;
   return (
     <div
-      className={`sk-banner sk-banner--${p.tone}`}
-      role={p.tone === 'error' ? 'alert' : 'status'}
+      className={['sk-banner', `sk-banner--${p.tone}`, p.className].filter(Boolean).join(' ')}
+      role={roleOf(p)}
       data-sk-block="banner"
     >
       <p className="sk-banner-text">

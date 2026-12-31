@@ -6,7 +6,8 @@
  *                 sentence, at most one action button (run through ./ActionButton: busy, its refusal
  *                 under it; "Reload", "Sign in") and an optional close button (`onClose`; the caller
  *                 drops the banner). An error is announced at once (`role="alert"`), the others when the
- *                 reader is free (`role="status"`). The tone is in the edge and the ground (kit tokens,
+ *                 reader is free (`role="status"`); `announce={false}` is the static form with no role, and `className`
+ *                 adds the project's own class (K339). The tone is in the edge and the ground (kit tokens,
  *                 light and dark) and, for a warning and an error, in a word read out first, so colour is
  *                 never the only sign. Never under 44 px high, the row as wide as its place
  *                 (../../css/blocks.css, `sk-banner`). The caller decides when it shows: the banner holds
@@ -26,5 +27,7 @@ export interface BannerProps {
         readonly run: () => unknown;
     };
     readonly onClose?: () => void;
+    readonly announce?: boolean;
+    readonly className?: string;
 }
 export declare function Banner(p: BannerProps): ReactElement;

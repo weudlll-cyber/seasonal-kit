@@ -4,14 +4,14 @@
  *
  * Responsibility: the button before the question, the question open (plain and danger), a typed one
  *                 locked, one that is busy, one a refusal left open, and `useConfirm` under a role
- *                 select. Every open state is reached by pressing the real buttons (./BlocksPressed).
+ *                 select, and the actions of a table row (a plain edit, a danger delete; K340). Every open state is reached by pressing the real buttons (./BlocksPressed).
  *                 Never shipped.
  * Source:         new in the kit (K263).
  */
 import { useState, type ReactElement } from 'react';
 
 import { ApiError } from '../src/apiClient.js';
-import { ConfirmButton, useConfirm } from '../src/react/index.js';
+import { ActionButton, ConfirmButton, useConfirm } from '../src/react/index.js';
 import { Pressed } from './BlocksPressed.js';
 
 const never = (): Promise<unknown> => new Promise(() => undefined);
@@ -121,6 +121,31 @@ function Asking(): ReactElement {
   );
 }
 
+// The actions of a table row (K340): kit buttons, no quiet form of the confirmation. Edit is the plain button, Delete the
+// danger `ConfirmButton`; the table's cell only gives them room.
+function RowActions(): ReactElement {
+  return (
+    <table className="showcase-row-actions" data-testid="blocks-row-actions">
+      <caption>Row actions: plain for edit, danger for delete</caption>
+      <tbody>
+        <tr>
+          <th scope="row">Poll of Monday</th>
+          <td className="showcase-row">
+            <ActionButton action={() => Promise.resolve()}>Edit</ActionButton>
+            <ConfirmButton
+              label="Delete"
+              question={QUESTION}
+              confirmLabel="Delete"
+              danger
+              action={never}
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  );
+}
+
 export function BlocksConfirm(): ReactElement {
   return (
     <section
@@ -131,6 +156,7 @@ export function BlocksConfirm(): ReactElement {
       <h2 id="blocks-confirm">Confirmation</h2>
       <Closed />
       <Asking />
+      <RowActions />
       <RoleSelect />
     </section>
   );

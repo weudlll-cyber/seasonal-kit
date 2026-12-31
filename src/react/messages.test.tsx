@@ -64,6 +64,20 @@ describe('Banner', () => {
     expect(screen.getByRole('alert').className).toContain('sk-banner--error');
   });
 
+  it('has no live role where it is static, and takes the project’s class after the kit’s (K339)', () => {
+    const { container } = render(
+      <Banner tone="error" announce={false} className="my-place">
+        Your plan has ended.
+      </Banner>,
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
+    const banner = container.querySelector('[data-sk-block="banner"]');
+    expect(banner?.getAttribute('role')).toBeNull();
+    expect(banner?.className).toBe('sk-banner sk-banner--error my-place');
+    expect(banner?.textContent).toBe('Error: Your plan has ended.');
+  });
+
   it('shows a button and a close button only where the caller gives them', () => {
     const { rerender } = render(<Banner tone="info">Hello.</Banner>);
     expect(screen.queryByRole('button')).toBeNull();

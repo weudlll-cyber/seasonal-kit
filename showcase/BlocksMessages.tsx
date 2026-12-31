@@ -39,6 +39,9 @@ export function BlocksMessages(): ReactElement {
         <Banner tone="warning" action={{ label: 'Set up', run: noop }}>
           Two-factor sign-in is off for your account.
         </Banner>
+        <Banner tone="warning" announce={false} className="showcase-banner-own">
+          Static: a notice that stands on the page from the start has no live role (K339).
+        </Banner>
         <Banner tone="error" onClose={noop}>
           This part of the page could not be loaded, and the long sentence here wraps under the
           buttons where the row has no room for it.

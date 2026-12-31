@@ -1127,6 +1127,10 @@ submit` (`type="submit"`, same busy state and error line; Enter in a field press
   (a promise that rejects or returns a refused ack on failure) and `onDone`. `keepLabel` (K333; `ConfirmButton`
   and `ask`) is the word of the button that goes back: "Keep" where none is given, "Cancel", "Keep playing" or
   "No" where the game's words are those (a block swap never changes a visible word).
+- **Row actions (K340):** the actions of a table row are kit buttons, not links and not a quiet form of
+  `ConfirmButton`: **Edit** is the plain `ActionButton`, **Delete** is `ConfirmButton danger` (it asks in the row's
+  cell, as everywhere). The kit has no quiet or link look for a button (no token or class of it exists), so none is
+  added for tables; a project that wants its rows quieter sets the table's own spacing, not the button's look.
 - **Watch for:** the question is the project's sentence, not "Are you sure?". `danger` goes on the
   confirm button; the first button turns danger as well, so the red is seen before and after. One
   `useConfirm` asks one question at a time; a second `ask` replaces the first. Put `element` right
@@ -1145,7 +1149,9 @@ submit` (`type="submit"`, same busy state and error line; Enter in a field press
   `ConfirmButton` already show their refusal in it. `Banner` is page-wide, tone `info`, `warning` or
   `error`, with at most one action button (`action={{ label, run }}`, run through `ActionButton`, so it is
   busy and shows its refusal) and a close button where `onClose` is given. A warning and an error also
-  read out "Warning: " and "Error: " first, so the colour is never the only sign.
+  read out "Warning: " and "Error: " first, so the colour is never the only sign. **A banner that is not news
+  (K339):** `announce={false}` is the static form, with no live role (a notice that stands on the page from the
+  start, a state in a form); `className` adds the project's own class after the kit's (a place, a margin).
 - **The project gives:** the sentence, the tone, the `id` for a field, the banner's action and what
   closes it. The banner holds no timer and asks no server: the project decides when it shows (a version
   check, a session that ended) and drops it on `onClose`.

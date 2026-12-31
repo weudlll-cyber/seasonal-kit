@@ -4,6 +4,8 @@
  *
  * Responsibility: `ActionButton submit` in a form: Enter in the field presses it once and the page does not reload; an
  *                 empty required field stops it and the action does not run (K338).
+ *                 `Banner announce={false} className` on the blocks screen is a banner with no live role that
+ *                 carries the project's class after the kit's (K339).
  * Depends on:     @playwright/test, ./csp, ./screens
  * Source:         new in the kit (K338 to K340; the website's adoption of base blocks, PR 190).
  */
@@ -28,4 +30,27 @@ test('the submit form: Enter in the field runs the action once, an empty require
   await form.getByRole('button', { name: 'Send' }).click();
   await expect(count).toHaveText('2');
   expect(await page.evaluate(() => performance.timeOrigin)).toBe(await reloaded);
+});
+
+test('a static banner has no live role and carries the project’s class (K339)', async ({
+  page,
+}) => {
+  await page.goto('/?screen=blocks');
+  await settled(page);
+  const banner = page.locator('.showcase-banner-own');
+  await expect(banner).toHaveCount(1);
+  await expect(banner).toHaveClass('sk-banner sk-banner--warning showcase-banner-own');
+  await expect(banner).not.toHaveAttribute('role', /./);
+  await expect(page.locator('[data-sk-block="banner"][role]')).toHaveCount(4);
+});
+
+test('the actions of a table row are kit buttons: a plain edit, a danger delete (K340)', async ({
+  page,
+}) => {
+  await page.goto('/?screen=blocks');
+  await settled(page);
+  const row = page.getByTestId('blocks-row-actions');
+  await expect(row.getByRole('button', { name: 'Edit' })).toHaveClass(/\bsk-btn\b(?!--)/);
+  await expect(row.getByRole('button', { name: 'Edit' })).not.toHaveClass(/sk-btn--danger/);
+  await expect(row.getByRole('button', { name: 'Delete' })).toHaveClass(/sk-btn--danger/);
 });

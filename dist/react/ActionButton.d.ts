@@ -7,7 +7,8 @@
  *                 caller's choice). A failure shows as one sentence under the button, an
  *                 `ActionMessage` of tone error, tied to it by `aria-describedby`. `tone` picks the
  *                 kit's button look (`sk-btn`, primary, danger). At least 44 px high, as wide as its
- *                 label. For a form's submit, a project calls `useAction().run` in `onSubmit`.
+ *                 label. `submit` makes it a form's submit button (K338): busy state and error line as above, the
+ *                 form's own checks first, Enter in a field submits; no `onSubmit` of the project is needed.
  * Depends on:     react, ./useAction, ./Messages
  * Source:         seasonal-entertainment client/src/components/BusyButton.jsx (the disabled, busy
  *                 button) and seasonal-cases apps/web/src/lib/useAction.ts (busy and error) at
@@ -21,6 +22,7 @@ export interface ActionButtonProps {
     readonly tone?: ButtonTone;
     readonly busyLabel?: ReactNode;
     readonly disabled?: boolean;
+    readonly submit?: boolean;
     readonly onDone?: () => void;
 }
 export declare const buttonClass: (tone: ButtonTone) => string;

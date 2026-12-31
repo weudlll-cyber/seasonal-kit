@@ -1098,8 +1098,12 @@ sentences are the project's.
   through it: disabled and `aria-busy` while it runs, its label unchanged unless the caller gives a
   `busyLabel`, the failure as an `ActionMessage` under it, tied to the button by `aria-describedby`.
 - **The project gives:** the action (a function that returns a promise), the label, the tone
-  (`plain`, `primary`, `danger`), and `onDone` where something follows a success. For a form's submit,
-  call `useAction().run` in `onSubmit` and put the same `ActionMessage` where the form wants it.
+  (`plain`, `primary`, `danger`), and `onDone` where something follows a success. **Which to use where
+  (K338):** a button that is not in a form: `ActionButton`. The button of a `<form>` that sends it: `ActionButton
+submit` (`type="submit"`, same busy state and error line; Enter in a field presses it after the browser's own
+  checks, `required` and `pattern`, and the page does not reload; the project's `<form>` has no `onSubmit`). Only a
+  form that needs its own `onSubmit` (it reads several things at once, it shows the error elsewhere) calls
+  `useAction().run` there and puts the same `ActionMessage` where the form wants it, with a plain `sk-btn`.
 - **Watch for:** the action must reject, or return a refused ack, when it fails; one that swallows its
   own error shows nothing. The button keeps its label while busy: a swapped word makes the button jump.
 - **Minimum space:** 44 px high, as wide as its label; the message under it wraps and is never under

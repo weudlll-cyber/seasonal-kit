@@ -144,17 +144,17 @@ describe('watchFit', () => {
       ask(root);
       await observed();
       expect(frames).toHaveLength(1);
-      expect(root.hasAttribute('data-sk-fit-pending')).toBe(true);
+      expect(root.hasAttribute('data-sk-fit-pending')).toBe(false); // a check raises no mark (K331)
       flush();
-      // The same reading: no fitting, and the mark is gone.
       expect(same).toHaveBeenCalledTimes(1);
       expect(settled).not.toHaveBeenCalled();
-      expect(root.hasAttribute('data-sk-fit-pending')).toBe(false);
       same.mockReturnValue(false);
       ask(root);
       await observed();
       flush();
+      // The check found a size that moved: it fitted in its frame, and no mark is left behind.
       expect(settled).toHaveBeenCalledTimes(1);
+      expect(root.hasAttribute('data-sk-fit-pending')).toBe(false);
       stop();
     },
   );

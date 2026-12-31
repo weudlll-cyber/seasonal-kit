@@ -18,8 +18,11 @@
  *                 scale against what the last fitting read there (`unchanged`, K320), and a fitting only where it
  *                 differs, so a clock's tick lays the screen out once and fits it never. A size the fitting itself gave
  *                 the parts is no reason to fit again: the sizes are noted as the fitting leaves them. The root carries
- *                 `data-sk-fit-pending` (./refit `FIT_PENDING`, K281) from the call for a fitting or a check until the
+ *                 `data-sk-fit-pending` (./refit `FIT_PENDING`, K281) from the call for a fitting until the
  *                 last one of the chain has run: the one signal that a fit has settled, which the testing tools wait for.
+ *                 A check does not raise it (K331): it runs in the next frame, fits there where a size moved (and then the
+ *                 mark is the fitting's), and the tools look after that rendering; a page whose text changes every few
+ *                 hundred ms was otherwise never at rest.
  *                 `FLOORS` holds the floors and the ceiling: one set for every game (K14).
  *                 tests/fit-floors.test.ts keeps ../css/fit.css equal to it.
  * Source:         seasonal-mini-games apps/web/src/round/useFit.ts at 866df03 (O111: `nextScale`, `settle`, the

@@ -1,4 +1,4 @@
-Final head for the v0.69.1 adoption: not set yet (the last commit of the version sets this line).
+Final head for the v0.69.1 adoption: the commit that changes this line.
 
 # Adoption list for kit v0.69.1
 

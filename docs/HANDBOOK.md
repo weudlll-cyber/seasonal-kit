@@ -1126,7 +1126,13 @@ submit` (`type="submit"`, same busy state and error line; Enter in a field press
   the confirm label (a verb: "Delete", "Change role"), `danger` for what cannot be undone, the action
   (a promise that rejects or returns a refused ack on failure) and `onDone`. `keepLabel` (K333; `ConfirmButton`
   and `ask`) is the word of the button that goes back: "Keep" where none is given, "Cancel", "Keep playing" or
-  "No" where the game's words are those (a block swap never changes a visible word).
+  "No" where the game's words are those (a block swap never changes a visible word). `input` (K341:
+  `{ label, type?: 'text' | 'password', minLength?, maxLength? }`) adds a field the action needs, a reason for the
+  audit log, a password or a code: the confirm button stays locked until it has `minLength` characters (1 where
+  none is given) and `action(input)` receives the text, trimmed (a password as typed). `after` is a second
+  `ConfirmRequest` asked in the same place once the first action worked, in place of closing (a step-up code after
+  the question): its own `input`, `keepLabel`, `danger` and `action` apply, `onDone` runs after the last, and "Keep"
+  at any step closes the whole without it.
 - **Row actions (K340):** the actions of a table row are kit buttons, not links and not a quiet form of
   `ConfirmButton`: **Edit** is the plain `ActionButton`, **Delete** is `ConfirmButton danger` (it asks in the row's
   cell, as everywhere). The kit has no quiet or link look for a button (no token or class of it exists), so none is

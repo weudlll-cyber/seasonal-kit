@@ -54,3 +54,20 @@ test('the actions of a table row are kit buttons: a plain edit, a danger delete 
   await expect(row.getByRole('button', { name: 'Edit' })).not.toHaveClass(/sk-btn--danger/);
   await expect(row.getByRole('button', { name: 'Delete' })).toHaveClass(/sk-btn--danger/);
 });
+
+test('a confirmation with a field stays locked until the field is long enough (K341)', async ({
+  page,
+}) => {
+  await page.goto('/?screen=blocks');
+  await settled(page);
+  const asking = page
+    .getByTestId('blocks-confirm')
+    .getByRole('group', { name: /Suspend this account/ });
+  const confirm = asking.getByRole('button', { name: 'Suspend' });
+  await expect(confirm).toBeDisabled();
+  await expect(asking.getByRole('button', { name: 'Cancel' })).toBeVisible();
+  await asking.getByLabel('Reason (goes into the audit log)').fill('spam');
+  await expect(confirm).toBeDisabled();
+  await asking.getByLabel('Reason (goes into the audit log)').fill('spam again');
+  await expect(confirm).toBeEnabled();
+});

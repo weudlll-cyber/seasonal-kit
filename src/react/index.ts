@@ -72,6 +72,7 @@ export {
   useConfirm,
   type Confirm,
   type ConfirmButtonProps,
+  type ConfirmInput,
   type ConfirmRequest,
 } from './Confirm.js';
 export { BackLink, type BackLinkProps } from './BackLink.js';

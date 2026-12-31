@@ -16,7 +16,10 @@
  *                 caller applies the new one in `action`, and only there) and the focus goes back to what
  *                 held it. On a phone (the kit's phone view) the buttons stand under the question.
  *                 Minimum space: the question line and two 44 px buttons.
- * Depends on:     react, ./ActionButton (the tone's class), ./Messages, ./useAction, ./dockSight
+ *                 `input` adds a field the action needs (a reason, a password, a code: the confirm button stays locked
+ *                 until it is long enough, `action` receives the text) and `after` asks a second question in the same
+ *                 place once the first action worked (K341). The fields, the buttons and their state are ./ConfirmParts.
+ * Depends on:     react, ./ActionButton (the tone's class), ./ConfirmParts, ./useAction, ./dockSight
  * Source:         seasonal-entertainment client/src/components/ConfirmDelete.jsx, seasonal-bingo-royale
  *                 apps/web/src/admin/AdminTestRounds.tsx (`Confirmed`) and seasonal-mini-games
  *                 apps/admin/src/ConfirmDialog.tsx (the typed "ask", `useConfirm`) at origin/master: the
@@ -31,14 +34,21 @@ import {
   type KeyboardEvent,
   type ReactElement,
   type ReactNode,
-  type RefObject,
   type SyntheticEvent,
 } from 'react';
 
 import { buttonClass } from './ActionButton.js';
+import {
+  ConfirmButtons,
+  InputField,
+  TypedField,
+  useConfirmFields,
+  type ConfirmInput,
+} from './ConfirmParts.js';
 import { useViewMarks } from './dockSight.js';
-import { ActionMessage } from './Messages.js';
 import { useAction } from './useAction.js';
+
+export type { ConfirmInput } from './ConfirmParts.js';
 
 export interface ConfirmRequest {
   // The question, one sentence: what happens when it is confirmed.
@@ -49,7 +59,14 @@ export interface ConfirmRequest {
   readonly danger?: boolean;
   // The text to type before the confirm button unlocks.
   readonly typed?: string;
-  readonly action: () => Promise<unknown>;
+  // A field the action needs (a reason for the audit log, a password, a code, K341): the confirm button stays
+  // locked until it has `minLength` characters (1 where none is given), and `action` receives what was typed
+  // (trimmed, a password as typed).
+  readonly input?: ConfirmInput;
+  // A second question asked in the same place once this action worked, in place of closing (a step-up code after
+  // the question; K341). Its own `input`, `danger` and `action` apply; the control closes after the last.
+  readonly after?: ConfirmRequest;
+  readonly action: (input: string) => Promise<unknown>;
 }
 
 interface ConfirmationProps extends ConfirmRequest {
@@ -57,83 +74,15 @@ interface ConfirmationProps extends ConfirmRequest {
   readonly onClose: (done: boolean) => void;
 }
 
-// The typed text of a confirmation that is locked until it is typed.
-function TypedField(p: {
-  readonly typed: string;
-  readonly text: string;
-  readonly onText: (text: string) => void;
-  readonly field: RefObject<HTMLInputElement | null>;
-}): ReactElement {
-  return (
-    <label className="sk-field">
-      <span>Type “{p.typed}” to confirm</span>
-      <input
-        ref={p.field}
-        className="sk-input"
-        value={p.text}
-        autoComplete="off"
-        onChange={(e) => {
-          p.onText(e.target.value);
-        }}
-      />
-    </label>
-  );
-}
-
-// The confirm button and "Keep", and under them the refusal of an action that failed.
-function ConfirmButtons(p: {
-  readonly label: string;
-  readonly keepLabel: string;
-  readonly danger: boolean;
-  readonly locked: boolean;
-  readonly busy: boolean;
-  readonly error: string | null;
-  readonly confirm: RefObject<HTMLButtonElement | null>;
-  readonly onKeep: () => void;
-}): ReactElement {
-  const messageId = useId();
-  return (
-    <>
-      <div className="sk-confirm-buttons">
-        <button
-          ref={p.confirm}
-          type="submit"
-          className={buttonClass(p.danger ? 'danger' : 'primary')}
-          disabled={p.busy || p.locked}
-          aria-busy={p.busy}
-          aria-describedby={p.error === null ? undefined : messageId}
-        >
-          {p.label}
-        </button>
-        <button type="button" className="sk-btn" disabled={p.busy} onClick={p.onKeep}>
-          {p.keepLabel}
-        </button>
-      </div>
-      {p.error === null ? null : (
-        <ActionMessage tone="error" id={messageId}>
-          {p.error}
-        </ActionMessage>
-      )}
-    </>
-  );
-}
-
 function Confirmation(p: ConfirmationProps): ReactElement {
   useViewMarks();
   const { busy, error, run } = useAction();
-  const [text, setText] = useState('');
+  const f = useConfirmFields(p.typed, p.input);
   const questionId = useId();
-  const confirm = useRef<HTMLButtonElement>(null);
-  const field = useRef<HTMLInputElement>(null);
-  // The field first where there is one (a locked button takes no focus), else the confirm button.
-  useEffect(() => {
-    (field.current ?? confirm.current)?.focus();
-  }, []);
-  const unlocked = p.typed === undefined || text === p.typed;
   const submit = (e: SyntheticEvent): void => {
     e.preventDefault();
-    if (!unlocked) return;
-    void run(p.action).then((worked) => {
+    if (!f.unlocked) return;
+    void run(() => p.action(f.value)).then((worked) => {
       if (worked) p.onClose(true);
     });
   };
@@ -156,21 +105,44 @@ function Confirmation(p: ConfirmationProps): ReactElement {
         {p.question}
       </p>
       {p.typed === undefined ? null : (
-        <TypedField typed={p.typed} text={text} onText={setText} field={field} />
+        <TypedField typed={p.typed} text={f.text} onText={f.setText} field={f.typedField} />
+      )}
+      {p.input === undefined ? null : (
+        <InputField input={p.input} text={f.given} onText={f.setGiven} field={f.inputField} />
       )}
       <ConfirmButtons
         label={p.confirmLabel}
         keepLabel={p.keepLabel ?? 'Keep'}
         danger={p.danger === true}
-        locked={!unlocked}
+        locked={!f.unlocked}
         busy={busy}
         error={error}
-        confirm={confirm}
+        confirm={f.confirm}
         onKeep={() => {
           p.onClose(false);
         }}
       />
     </form>
+  );
+}
+
+// The question and, where its request has an `after`, the second one in the same place once the first worked (K341).
+// Each step is its own `Confirmation` (nothing typed carries over); only the last step's success closes the whole.
+function Question(p: ConfirmationProps): ReactElement {
+  const [step, setStep] = useState<{ readonly request: ConfirmRequest; readonly turn: number }>({
+    request: p,
+    turn: 0,
+  });
+  const { after } = step.request;
+  return (
+    <Confirmation
+      key={step.turn}
+      {...step.request}
+      onClose={(done) => {
+        if (done && after !== undefined) setStep({ request: after, turn: step.turn + 1 });
+        else p.onClose(done);
+      }}
+    />
   );
 }
 
@@ -207,7 +179,7 @@ export function ConfirmButton(p: ConfirmButtonProps): ReactElement {
     );
   }
   return (
-    <Confirmation
+    <Question
       {...p}
       onClose={(done) => {
         returning.current = true;
@@ -236,7 +208,7 @@ export function useConfirm(): Confirm {
   }, []);
   const element =
     asked === null ? null : (
-      <Confirmation
+      <Question
         // A new question starts afresh: nothing typed for the one before.
         key={asked.turn}
         {...asked.request}

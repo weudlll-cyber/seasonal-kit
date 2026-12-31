@@ -16,20 +16,27 @@
  *                 caller applies the new one in `action`, and only there) and the focus goes back to what
  *                 held it. On a phone (the kit's phone view) the buttons stand under the question.
  *                 Minimum space: the question line and two 44 px buttons.
- * Depends on:     react, ./ActionButton (the tone's class), ./Messages, ./useAction, ./dockSight
+ *                 `input` adds a field the action needs (a reason, a password, a code: the confirm button stays locked
+ *                 until it is long enough, `action` receives the text) and `after` asks a second question in the same
+ *                 place once the first action worked (K341). The fields, the buttons and their state are ./ConfirmParts.
+ * Depends on:     react, ./ActionButton (the tone's class), ./ConfirmParts, ./useAction, ./dockSight
  * Source:         seasonal-entertainment client/src/components/ConfirmDelete.jsx, seasonal-bingo-royale
  *                 apps/web/src/admin/AdminTestRounds.tsx (`Confirmed`) and seasonal-mini-games
  *                 apps/admin/src/ConfirmDialog.tsx (the typed "ask", `useConfirm`) at origin/master: the
  *                 same question built three times, the last as a window over the page.
  */
 import { type ReactElement, type ReactNode } from 'react';
+import { type ConfirmInput } from './ConfirmParts.js';
+export type { ConfirmInput } from './ConfirmParts.js';
 export interface ConfirmRequest {
     readonly question: ReactNode;
     readonly confirmLabel: string;
     readonly keepLabel?: string;
     readonly danger?: boolean;
     readonly typed?: string;
-    readonly action: () => Promise<unknown>;
+    readonly input?: ConfirmInput;
+    readonly after?: ConfirmRequest;
+    readonly action: (input: string) => Promise<unknown>;
 }
 export interface ConfirmButtonProps extends ConfirmRequest {
     readonly label: ReactNode;

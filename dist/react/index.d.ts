@@ -33,7 +33,7 @@ export { HelpButton, type HelpButtonProps } from './HelpButton.js';
 export { checkHelp, HELP_SECTIONS, type HelpContent, type HelpKey, type HelpSection, } from './helpContent.js';
 export { HelpPanel, type HelpPanelProps } from './HelpPanel.js';
 export { useLoad, type Load } from './useLoad.js';
-export { ConfirmButton, useConfirm, type Confirm, type ConfirmButtonProps, type ConfirmRequest, } from './Confirm.js';
+export { ConfirmButton, useConfirm, type Confirm, type ConfirmButtonProps, type ConfirmInput, type ConfirmRequest, } from './Confirm.js';
 export { BackLink, type BackLinkProps } from './BackLink.js';
 export { DockedScreen, type DockedScreenProps } from './DockedScreen.js';
 export { useDockArrivals, useDockSight, useDockView, type DockSightValue, type DockView, } from './dockSight.js';

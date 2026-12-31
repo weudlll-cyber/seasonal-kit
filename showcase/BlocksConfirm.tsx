@@ -121,6 +121,23 @@ function Asking(): ReactElement {
   );
 }
 
+// The question with a field the action needs and its own word for going back (K333, K341).
+function WithField(): ReactElement {
+  return (
+    <Pressed>
+      <ConfirmButton
+        label="Suspend account"
+        question="Suspend this account until it is lifted?"
+        confirmLabel="Suspend"
+        keepLabel="Cancel"
+        danger
+        input={{ label: 'Reason (goes into the audit log)', minLength: 5 }}
+        action={never}
+      />
+    </Pressed>
+  );
+}
+
 // The actions of a table row (K340): kit buttons, no quiet form of the confirmation. Edit is the plain button, Delete the
 // danger `ConfirmButton`; the table's cell only gives them room.
 function RowActions(): ReactElement {
@@ -156,6 +173,7 @@ export function BlocksConfirm(): ReactElement {
       <h2 id="blocks-confirm">Confirmation</h2>
       <Closed />
       <Asking />
+      <WithField />
       <RowActions />
       <RoleSelect />
     </section>

@@ -69,6 +69,7 @@ function ListForms(p: RankingFormProps): ReactElement {
   const common = {
     rows,
     label: 'Standings',
+    movedLabel: 'Moved up',
     renderRow: (r: Player) => (r.key === own ? 'You' : r.name),
     renderFigure: (r: Player) => String(r.points),
     ...(own === undefined ? {} : { own }),

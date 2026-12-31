@@ -67,6 +67,8 @@ interface Common<R extends RankRowBase> {
   readonly more?: { readonly label: ReactNode; readonly onMore: () => void };
   /** What shows with no rows. */
   readonly empty?: ReactNode;
+  /** The words for a row that `moved` up, read out in its place cell (the block draws the triangle, the project says it). */
+  readonly movedLabel?: string;
   readonly className?: string;
   readonly id?: string;
 }
@@ -114,6 +116,18 @@ function opening(
   return group;
 }
 
+// The place and, for a row that moved up, the project's words for it, read out and not shown (the triangle is drawn by CSS).
+function Place<R extends RankRowBase>(p: { readonly c: Common<R>; readonly row: R }): ReactElement {
+  return (
+    <>
+      {p.row.place}
+      {p.row.moved === true && p.c.movedLabel !== undefined ? (
+        <span className="sk-visually-hidden">{p.c.movedLabel}</span>
+      ) : null}
+    </>
+  );
+}
+
 function Divider(p: { readonly label: string; readonly table: number }): ReactElement {
   return p.table > 0 ? (
     <tr className="sk-rank-divider" role="separator" aria-label={p.label}>
@@ -150,7 +164,9 @@ function ListRows<R extends RankRowBase>(
         return (
           <RowAndDivider key={row.key} group={group} table={0}>
             <li className="sk-rank-row" {...marks(p, row)}>
-              <span className="sk-rank-place">{row.place}</span>
+              <span className="sk-rank-place">
+                <Place c={p} row={row} />
+              </span>
               <span className="sk-rank-body">{p.renderRow(row, i)}</span>
               {p.renderFigure === undefined ? null : (
                 <span className="sk-rank-figure">{p.renderFigure(row, i)}</span>
@@ -193,7 +209,7 @@ function TableRows<R extends RankRowBase>(
           >
             <tr {...marks(p, row)}>
               <th scope="row" className="sk-rank-place">
-                {row.place}
+                <Place c={p} row={row} />
               </th>
               {p.renderCells(row, i).map((cell, c) => (
                 <td key={p.columns[c]?.id ?? c} data-sk-align={p.columns[c]?.align}>

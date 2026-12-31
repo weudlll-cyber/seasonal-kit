@@ -107,6 +107,21 @@ describe('Ranking, the list form', () => {
   });
 });
 
+describe('Ranking, the moved mark (K337)', () => {
+  it('says a row moved up in the project words, read out in its place cell and nowhere else', () => {
+    const { container } = render(
+      <Ranking rows={ROWS} label="Standings" movedLabel="Moved up" renderRow={(r) => r.name} />,
+    );
+    const said = container.querySelectorAll('.sk-visually-hidden');
+    expect(said).toHaveLength(1);
+    expect(said[0]?.textContent).toBe('Moved up');
+    expect(said[0]?.closest('.sk-rank-place')?.closest('[data-sk-moved]')).toBe(rowOf('Cy'));
+    cleanup();
+    const mute = render(<Ranking rows={ROWS} label="Standings" renderRow={(r) => r.name} />);
+    expect(mute.container.querySelector('.sk-visually-hidden')).toBeNull();
+  });
+});
+
 describe('Ranking, the list form: more, empty, split', () => {
   it('has a button after the rows that the project words and answers', () => {
     const onMore = vi.fn();

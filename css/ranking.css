@@ -11,7 +11,7 @@
  *                 for both: no script reads a head). Where the box is narrow (a container query on the block's own width,
  *                 `sk-ranking`, never the window's) the figure goes under the body. Marks: the own row is bold with a bar
  *                 at its start (`--sk-own-shadow`, the hook the held row's plate already reads; where nothing scrolls the
- *                 row takes the same shadow), `out` is the muted text, `moved` is a bar in the success colour, a medal rings
+ *                 row takes the same shadow), `out` is the muted text, `moved` is a small triangle up in the success colour at the place cell (`movedLabel` is its words), a medal rings
  *                 the place in `--sk-medal-1` to `-3` (new tokens, light and dark; a game's own gold is an override of the
  *                 token). No size is measured, no `--fit` is read, no window size is asked, no `!important`.
  *                 Loaded through ./blocks.css.
@@ -119,13 +119,16 @@
   padding: var(--sk-space-1) 0 0.25rem;
 }
 
-/* The own row: bold, with its bar. Held in a scroll box it takes the plate (./scroll-box.css), which reads the same
-   shadow; where the list does not scroll nothing else paints it. */
+/* The own row: bold, with its bar. In any scroll box, the block's own or a `Panel`'s body that holds it, the row's
+   `box-shadow` is the kit's (./scroll-box.css: the plate and, on top, `--sk-own-shadow`, which this block sets): this
+   block paints nothing there. Only where no scroll box encloses the row, nothing else paints the bar. (A rule for
+   `.sk-ranking:not(.sk-scroll-box)` alone also matched a list inside a panel's scroll box and, more specific than the
+   kit's, took the held row's plate away: the rows under it showed in its gap.) */
 .sk-ranking :is(.sk-rank-row, tr)[data-sk-own] {
   font-weight: var(--sk-font-weight-strong);
 }
 
-.sk-ranking:not(.sk-scroll-box) :is(.sk-rank-row, tr)[data-sk-own] {
+.sk-ranking:not(.sk-scroll-box, .sk-scroll-box *) :is(.sk-rank-row, tr)[data-sk-own] {
   box-shadow: var(--sk-own-shadow);
 }
 
@@ -134,9 +137,25 @@
   color: var(--sk-color-text-muted);
 }
 
-/* Moved up: a bar in the success colour at the row's end edge, beside the own row's at its start. */
-.sk-ranking [data-sk-moved] {
-  border-inline-end: 3px solid var(--sk-color-success);
+/* Moved up: a small triangle pointing up, in the success colour, at the start of the place cell (a shape, so it does not
+   rest on the colour alone; the words for a reader of the screen are `movedLabel`, a project's text in the place cell). */
+.sk-ranking [data-sk-moved] > .sk-rank-place {
+  position: relative;
+}
+
+.sk-ranking [data-sk-moved] > .sk-rank-place::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0.15rem;
+  translate: 0 -50%;
+  border-inline: 0.28rem solid transparent;
+  border-block-end: 0.45rem solid var(--sk-color-success);
+}
+
+/* With a ring the place cell is the ring's width, so the triangle stands outside it, at the start of the column. */
+.sk-ranking [data-sk-moved][data-sk-medal] > .sk-rank-place::before {
+  inset-inline-start: -0.5rem;
 }
 
 /* A medal: the place in a ring. */

@@ -62,6 +62,8 @@ interface Common<R extends RankRowBase> {
     };
     /** What shows with no rows. */
     readonly empty?: ReactNode;
+    /** The words for a row that `moved` up, read out in its place cell (the block draws the triangle, the project says it). */
+    readonly movedLabel?: string;
     readonly className?: string;
     readonly id?: string;
 }

@@ -27,6 +27,10 @@ function opening(groups, rows, index) {
         return undefined;
     return group;
 }
+// The place and, for a row that moved up, the project's words for it, read out and not shown (the triangle is drawn by CSS).
+function Place(p) {
+    return (_jsxs(_Fragment, { children: [p.row.place, p.row.moved === true && p.c.movedLabel !== undefined ? (_jsx("span", { className: "sk-visually-hidden", children: p.c.movedLabel })) : null] }));
+}
 function Divider(p) {
     return p.table > 0 ? (_jsx("tr", { className: "sk-rank-divider", role: "separator", "aria-label": p.label, children: _jsx("td", { colSpan: p.table, children: p.label }) })) : (_jsx("li", { className: "sk-rank-divider", children: p.label }));
 }
@@ -36,11 +40,11 @@ function RowAndDivider(p) {
 function ListRows(p) {
     return (_jsx("ol", { className: "sk-rank-list", "aria-label": p.label, children: p.rows.map((row, i) => {
             const group = opening(p.groups, p.rows, i);
-            return (_jsx(RowAndDivider, { group: group, table: 0, children: _jsxs("li", { className: "sk-rank-row", ...marks(p, row), children: [_jsx("span", { className: "sk-rank-place", children: row.place }), _jsx("span", { className: "sk-rank-body", children: p.renderRow(row, i) }), p.renderFigure === undefined ? null : (_jsx("span", { className: "sk-rank-figure", children: p.renderFigure(row, i) }))] }) }, row.key));
+            return (_jsx(RowAndDivider, { group: group, table: 0, children: _jsxs("li", { className: "sk-rank-row", ...marks(p, row), children: [_jsx("span", { className: "sk-rank-place", children: _jsx(Place, { c: p, row: row }) }), _jsx("span", { className: "sk-rank-body", children: p.renderRow(row, i) }), p.renderFigure === undefined ? null : (_jsx("span", { className: "sk-rank-figure", children: p.renderFigure(row, i) }))] }) }, row.key));
         }) }));
 }
 function TableRows(p) {
-    return (_jsxs("table", { className: "sk-rank-table", "aria-label": p.label, children: [_jsx("thead", { children: _jsxs("tr", { children: [_jsx("th", { scope: "col", className: "sk-rank-place", children: p.placeHead }), p.columns.map((c) => (_jsx("th", { scope: "col", "data-sk-align": c.align, children: c.head }, c.id)))] }) }), _jsx("tbody", { children: p.rows.map((row, i) => (_jsx(RowAndDivider, { group: opening(p.groups, p.rows, i), table: p.columns.length + 1, children: _jsxs("tr", { ...marks(p, row), children: [_jsx("th", { scope: "row", className: "sk-rank-place", children: row.place }), p.renderCells(row, i).map((cell, c) => (_jsx("td", { "data-sk-align": p.columns[c]?.align, children: cell }, p.columns[c]?.id ?? c)))] }) }, row.key))) })] }));
+    return (_jsxs("table", { className: "sk-rank-table", "aria-label": p.label, children: [_jsx("thead", { children: _jsxs("tr", { children: [_jsx("th", { scope: "col", className: "sk-rank-place", children: p.placeHead }), p.columns.map((c) => (_jsx("th", { scope: "col", "data-sk-align": c.align, children: c.head }, c.id)))] }) }), _jsx("tbody", { children: p.rows.map((row, i) => (_jsx(RowAndDivider, { group: opening(p.groups, p.rows, i), table: p.columns.length + 1, children: _jsxs("tr", { ...marks(p, row), children: [_jsx("th", { scope: "row", className: "sk-rank-place", children: _jsx(Place, { c: p, row: row }) }), p.renderCells(row, i).map((cell, c) => (_jsx("td", { "data-sk-align": p.columns[c]?.align, children: cell }, p.columns[c]?.id ?? c)))] }) }, row.key))) })] }));
 }
 export function Ranking(p) {
     const stop = useScrollTabStop(undefined, p.label);

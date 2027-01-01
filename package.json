@@ -127,6 +127,7 @@
   "bin": {
     "sk-preview": "./dist/testing/previewCli.js",
     "sk-compare": "./dist/testing/compareCli.js",
+    "sk-review": "./dist/testing/reviewCli.js",
     "sk-gate": "./tools/gate.mjs"
   },
   "files": [

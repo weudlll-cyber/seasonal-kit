@@ -373,6 +373,32 @@ its pictures with `capture` and sets them against each other with `compare`; the
 - **The kit proves it** by taking its own showcase twice into two folders (identical, no difference) and by a
   one-line CSS change that `compare` finds on the screens the map names and on no other.
 
+#### Looking at the differing pictures: the review (since v0.70.2, K379)
+
+A run with hundreds of differing pictures cannot be opened one by one, and "not all pictures opened" is no
+report. `sk-compare takes` therefore also writes a review:
+
+- **Groups.** The differing pictures of one branch are put into groups of the same change: the same screen, the same
+  part of it (the smallest marked part under the changed region: a `data-testid`, `data-sk-part` or
+  `data-sk-block`, which `capture` writes into `take.json` with its box; without marks the region's band, `band:top`,
+  `band:middle`, `band:bottom`, or `whole`) and the same kind of difference (`size`, `tone`, `shift`, `shape`),
+  across every window, theme, root font and mode. A picture that fits no group is a group of one.
+- **Sheets.** Every group has one sheet, `sheets/<id>.png`: the master's and the branch's piece of every picture
+  side by side, cut to the changed region, a bar at the cell's edge (white light, black dark, cyan embedded), in the
+  order `review.md` lists (largest window first). The largest window and the narrowest phone window are also named
+  at full size. The phone windows are part of every group; a group that lacks one says so by its list.
+- **The file.** `review.json` and `review.md` list every group: id, screen, part, kind, count of pictures, sheet, and
+  an empty verdict. The verdict is "the kit's look", "wanted change" or "fault", with one line why
+  (`sk-review set <folder> <id> <verdict> "<why>"`).
+- **The check.** `sk-review check <folder>` fails while a group has no verdict or no line why, for a "fault", and
+  where the review's group count is not the run's (`verdict.json` carries the run's). A report says "pictures
+  reviewed" only when it passes; a workflow job can call it.
+- **How to look.** The review is done by fresh helpers, not by the author: each takes a share of the groups, opens the
+  sheets (and the full-size pictures of a group whose sheet is not enough), and returns a verdict and a line for
+  every group. The author fixes the faults, runs the compare again and carries the earlier verdicts over
+  (`sk-review carry <earlier folder> <folder>`): a group whose pictures did not change keeps its verdict, and only the
+  groups that changed are looked at again.
+
 Minimum space: none; a take has no layout of its own. Checked by `src/testing/capture*.test.ts`,
 `compareTakes*.test.ts` and the browser specs `showcase/capture*.spec.ts`.
 

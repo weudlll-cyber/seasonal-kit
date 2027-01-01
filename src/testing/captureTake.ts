@@ -20,12 +20,23 @@ import { sizeName, type Size, type Theme } from './screens.js';
 
 export type Mode = 'alone' | 'embedded';
 
+// A marked part of a screen and where it is in the picture, in picture pixels (./captureParts).
+export interface Part {
+  readonly name: string;
+  readonly left: number;
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+}
+
 export interface TakeEntry {
   readonly screen: string;
   readonly size: string;
   readonly scheme: Theme;
   readonly mode: Mode;
   readonly file: string;
+  // The marked parts the page had when the picture was taken: the picture review names the part under a change.
+  readonly parts?: readonly Part[];
   // Why the picture cannot be compared, where it cannot.
   readonly notComparable?: string;
 }

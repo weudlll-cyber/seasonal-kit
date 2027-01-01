@@ -34,6 +34,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { instantAfter, prepare, rebuildLayout, TAKE_SEED, } from './captureDeterminism.js';
+import { partsOf } from './captureParts.js';
 import { waitStill } from './captureStill.js';
 import { resize, setRootFont } from './captureWindow.js';
 import { earlierEntries, fileOf, writeTake } from './captureTake.js';
@@ -139,7 +140,7 @@ async function takeOne(page, shot, call) {
         return { ...entry, notComparable: why };
     }
     writeFileSync(within(call.options.out, file), first);
-    return entry;
+    return { ...entry, parts: await partsOf(page) };
 }
 // The screens of the call: all, or the named ones (a name the list lacks is an error).
 function chosen(screens, only) {

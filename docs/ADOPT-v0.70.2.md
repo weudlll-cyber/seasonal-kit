@@ -13,6 +13,8 @@ Nothing is removed from the kit and no export changes its behaviour for a game t
 | Cases      | `standIn: [{ key: 'secret', … }]` for `result.secret` (6); its own sonarjs folders if its gate is slow (5).                                                                  | nothing |
 | Website    | Nothing.                                                                                                                                                                     | nothing |
 
+Every game, in its workflow (7): the picture review (`sk-review check` after the compare, the paragraph in its HOW-TO-CHECK).
+
 ## 1. The emblem's raster differs by take order (Bingo; BACKLOG 373)
 
 **Not reproduced in the kit, for the third time; no code changed for it.** Bingo's arena and spectator screens at 1279 x 663
@@ -77,3 +79,16 @@ The kit adds no code for this until a number from 1 to 6 names something the kit
 ## 6. Screens that show a seed, a commitment or a secret can be recorded (Mini Games, Cases; BACKLOG 377, K376)
 
 **Built:** `ScreenRecorder.standIn` (`src/testing/playRecorder.ts`, `src/testing/recordingStandIn.ts`). A game names the fields: `standIn: [{ key: 'seed', reason: 'the round seed on the verify card' }, { key: 'commitment', reason: '…' }]` for Mini Games, `[{ key: 'secret', reason: 'the result\'s secret' }]` for Cases. Every string and number under that key, wherever it stands in the props and the state, is replaced by a stand-in of the same shape before anything is checked or written: 64 hex characters stay 64 hex characters, so the card lays out as it does live. The stand-in is made from the order the values are met, never from the value; the same value is the same stand-in in every recording of the run. **What a game changes:** adds the `standIn` list to its registration (and takes a key out of `notSecret` if it was put there for this). Every key it does not name is checked as before: a secret under another key is still refused by path, and the run still throws once its reports are written. Proof: `src/testing/recordingStandIn.test.ts` (shape, stability, no value in the file, the refusal of an unnamed key). The bench's own check of a recording on the game's side is unchanged.
+
+## 7. The picture review: a game's workflow (all games; BACKLOG 380, K379)
+
+**Built:** `sk-compare takes` groups the differing pictures and writes `review.json`, `review.md` and `sheets/<id>.png`; the bin `sk-review` has `check`, `set` and `carry` (`src/testing/review*.ts`, `captureParts.ts`). Method: HANDBOOK "Looking at the differing pictures"; numbers and commands: docs/tools/capture-compare.md.
+
+**What a game changes in its workflow:**
+
+1. Take its pictures with the kit's `capture` (a game whose picture job is its own tool, as the website's is, writes a report and not a take: OPEN 380). A screen's parts are found by `data-testid`, `data-sk-part` and `data-sk-block`; a game that marks its own parts with a test id gets them as groups at once.
+2. After `sk-compare takes master=<m> branch=<b> --out <v>`, hand the groups of `<v>/review.md` to fresh helpers (each a share, the sheets opened, the phone windows included), record the verdicts with `sk-review set`, fix each fault at its cause, run the compare again, `sk-review carry <earlier> <v>`, and look again only at the groups without a verdict.
+3. Add `pnpm exec sk-review check <v>` as the last step of the pictures job; a report says "pictures reviewed" only when it passes.
+4. Copy the paragraph of docs/HOW-TO-CHECK.md "Reviewing differing pictures" into the game's HOW-TO-CHECK.md.
+
+**Proof on real runs (read through GitHub):** the website's PR #195 pictures run 53202692654 (902 differing pictures at 1280x630, 1279x663, 412x915 and 390x844, 16 and 32 px) becomes 137 groups by screen and band (34 where the guest and member forms and the numbered states of a screen are counted as one screen; 10 groups of one picture); the kit's block-shots runs 53183209265 against 53213519714 (24 differing of 960 pictures) become 5 groups. The website's report has no marked parts, so its groups are by band; with `capture` they would be by part.

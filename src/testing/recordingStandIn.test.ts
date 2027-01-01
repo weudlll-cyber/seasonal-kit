@@ -50,12 +50,12 @@ describe('fieldStandIns', () => {
 
   it('keeps the shape of digits, letters, case and marks, and the digit count of a number', () => {
     const { replace } = fieldStandIns([{ key: 'code', reason: 'a real code' }]);
-    const out = replace({ code: 'Ab-12_xY', other: 'Ab-12_xY', count: 7, n: { code: 4821 } }) as {
-      code: string;
-      other: string;
-      count: number;
-      n: { code: number };
-    };
+    const out = replace<{ code: string; other: string; count: number; n: { code: number } }>({
+      code: 'Ab-12_xY',
+      other: 'Ab-12_xY',
+      count: 7,
+      n: { code: 4821 },
+    });
     expect(out.code).toMatch(/^[A-Z][a-z]-\d\d_[a-z][A-Z]$/);
     expect(out.other).toBe('Ab-12_xY');
     expect(out.count).toBe(7);

@@ -510,6 +510,22 @@ v0.58.0). `--root <folder>` (or `SK_COMPARE_ROOT`) puts the pictures elsewhere. 
 It deletes the game's comparison folder (and the `-compare` folder when empty) and the clone, and ends non-zero
 naming what is left; a new run deletes only the version folders the tool made (they carry `.sk-compare`). Not yet verified.
 
+## Reviewing differing pictures (K379)
+
+A compare run that differs in hundreds of pictures is reviewed by groups, not by picture. This paragraph is copied
+into each game's HOW-TO-CHECK.md:
+
+> The pictures of a compare run are reviewed by groups (`review.md`, `sheets/`). Fresh helpers do the review, not the
+> author: each takes a share of the groups, opens every sheet (the master's and the branch's piece of each window and
+> theme side by side; the phone windows are in every group) and the full-size pictures it names, and returns for each
+> group one verdict, "the kit's look", "wanted change" or "fault", and one line why. The author records them with
+> `sk-review set`, fixes every fault at its cause, runs the compare again, carries the verdicts of the groups that did
+> not change over with `sk-review carry`, and has only the groups that changed looked at again. `sk-review check <folder>`
+> must pass before a report says "pictures reviewed"; until then the report says how many groups are open.
+
+When: after every compare run with differing pictures. Touches: `review.json` and `review.md` in the run's folder
+only. Output: the groups, their verdicts and the check's line.
+
 ## The ops tests
 
 The ops tests are bash for Linux and run in CI's `ops` job (`.github/workflows/ci.yml`, with shellcheck

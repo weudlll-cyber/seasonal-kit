@@ -16,6 +16,7 @@
  * Source:         new in the kit (K140).
  */
 import { decodePng, encodePng, type Raster } from './png.js';
+import { classify, type Difference, type Region } from './reviewDifference.js';
 
 export const PIXEL_DELTA = 48;
 export const MIN_PIXELS = 16;
@@ -37,6 +38,12 @@ export interface Comparison {
   // How many pixels differ (all of them where the sizes differ).
   readonly pixels: number;
   readonly box: Box | null;
+  // Where the change is, for the review: the box, or where the taller picture goes on past the shorter.
+  readonly region: Region | null;
+  // What kind of change it is (./reviewDifference); null where nothing changed.
+  readonly difference: Difference | null;
+  // The new picture's size.
+  readonly picture: { readonly width: number; readonly height: number };
   // The old and the new side by side, outlined; null where nothing changed.
   readonly sideBySide: Buffer | null;
 }
@@ -118,10 +125,36 @@ export function compareImages(oldPng: Buffer, newPng: Buffer): Comparison {
       changed: true,
       pixels: Math.max(a.width * a.height, b.width * b.height),
       box: null,
+      region: {
+        left: 0,
+        top: Math.max(0, Math.min(a.height, b.height) - 1),
+        right: Math.max(a.width, b.width) - 1,
+        bottom: Math.max(a.height, b.height) - 1,
+      },
+      difference: 'size',
+      picture: { width: b.width, height: b.height },
       sideBySide: sideBySide(a, b, null),
     };
   }
   const { pixels, box } = changedArea(a, b);
-  if (pixels < MIN_PIXELS) return { changed: false, pixels, box: null, sideBySide: null };
-  return { changed: true, pixels, box, sideBySide: sideBySide(a, b, box) };
+  if (pixels < MIN_PIXELS || box === null) {
+    return {
+      changed: false,
+      pixels,
+      box: null,
+      region: null,
+      difference: null,
+      picture: { width: b.width, height: b.height },
+      sideBySide: null,
+    };
+  }
+  return {
+    changed: true,
+    pixels,
+    box,
+    region: box,
+    difference: classify(a, b, box),
+    picture: { width: b.width, height: b.height },
+    sideBySide: sideBySide(a, b, box),
+  };
 }

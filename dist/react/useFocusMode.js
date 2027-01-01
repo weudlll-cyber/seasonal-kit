@@ -11,7 +11,8 @@
  *                 own bar says so, and none else changes (off by default, so a game that uses the focus
  *                 mode with the kit's header keeps its header). The kit does not know a game's own
  *                 header, so it never hides one itself. A count per mark keeps it while any screen holding it
- *                 is shown.
+ *                 is shown. The marks are set in a layout effect (K367), before the first paint of the
+ *                 screen that calls the hook, so a header a game hides with them is never drawn first.
  * Source:         seasonal-mini-games apps/web/src/round/focus.css (`#root:has(.focus-mode)
  *                 .shell-bar`) at 866df03: the same effect, set by the screen instead of found
  *                 by `:has()`; and its `#root:has(.focus-mode) .sk-header { display: none }` at its
@@ -19,7 +20,7 @@
  *                 during a round (a43209a).
  * Spec:           Mini Games DECISIONS O46
  */
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 const FOCUS = 'data-sk-focus';
 const HEADER_HIDDEN = 'data-sk-header-hidden';
 // The screens that hold each mark now, so one unmounting leaves the mark for another.
@@ -35,7 +36,7 @@ function hold(attr) {
     };
 }
 export function useFocusMode(active = true, hideHeader = false) {
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (!active)
             return undefined;
         const releases = [hold(FOCUS), ...(hideHeader ? [hold(HEADER_HIDDEN)] : [])];

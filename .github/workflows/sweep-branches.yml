@@ -1,0 +1,53 @@
+# @file   .github/workflows/sweep-branches.yml
+# @brief  Deletes named remote branches that are done with, and prints what it deleted and what it refused (the release's last step).
+#
+# Responsibility: `workflow_dispatch` only, never on a push. The input `branches` names branches to delete when every commit of
+#                 each is in master; `spent` names picture or spent branches, one `name: reason` per line, that may go although
+#                 commits of them are not in master, and only with a reason. `scripts/sweep-branches.mjs` decides (master, a
+#                 renovate head, the head of an open pull request and a branch not on origin are never deleted) and the run is
+#                 red when it refused a branch it was asked to delete. `dry_run: true` prints the decision and deletes nothing.
+#                 The delete is a workflow because the command guard of a session refuses a branch delete by hand; the
+#                 guard is unchanged (DECISIONS K372). docs/RELEASING.md names this run as the last step of a release.
+# Depends on:     scripts/sweep-branches.mjs, tests/sweep-branches.test.ts, .github/actions/setup
+name: sweep branches
+
+on:
+  workflow_dispatch:
+    inputs:
+      branches:
+        description: 'Branch names (spaces, commas or lines) to delete when every commit of each is in master'
+        required: false
+        default: ''
+      spent:
+        description: 'Picture or spent branches, one "name: reason" per line, to delete although commits are not in master'
+        required: false
+        default: ''
+      dry_run:
+        description: 'true: print the decision, delete nothing'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: sweep-branches
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    name: sweep
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Sweep
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCHES: ${{ inputs.branches }}
+          SPENT: ${{ inputs.spent }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: node scripts/sweep-branches.mjs

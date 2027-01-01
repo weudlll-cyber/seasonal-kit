@@ -7,6 +7,8 @@ applies it.
 
 ## [Unreleased]
 
+- The branch sweep (K372, BACKLOG 371): `.github/workflows/sweep-branches.yml` (`workflow_dispatch` only) deletes named branches that are in master or named as spent with a reason, and prints what it deleted and refused; `scripts/sweep-branches.mjs`, `tests/sweep-branches.test.ts`. Tooling only.
+
 ## [0.70.0] - 2027-01-01
 
 The shared game parts of step 3 (K321): `Panel`, `Ranking`, `Podium`, the head and bars, with the options of the games' step A. Additive: nothing that exists changes, and the fit, the least rows and `ResultFrame` are all still in this version. What each game and the website does to take it is in [docs/ADOPT-v0.70.0.md](docs/ADOPT-v0.70.0.md).

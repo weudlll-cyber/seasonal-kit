@@ -13,7 +13,7 @@
  *                 seen: such a part is marked `data-sk-volatile`, as the HANDBOOK says.
  * Depends on:     @playwright/test (types)
  * Used by:        ./capture
- * Source:         new in the kit (K309), replacing the fixed wait of K270's two pictures a moment apart.
+ * Source:         new in the kit (K309; a page at rest also waits two frames for the raster of its images, K361), replacing the fixed wait of K270's two pictures a moment apart.
  */
 import type { Page } from '@playwright/test';
 export declare function waitStill(page: Page, limitMs: number): Promise<boolean>;

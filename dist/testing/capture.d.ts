@@ -17,6 +17,7 @@ export interface CaptureOptions {
     readonly only?: readonly string[];
     readonly stillMs?: number;
     readonly idleMs?: number;
+    readonly rootFontPx?: number;
 }
 export declare const pictureOf: (page: Page, options?: Parameters<Page["screenshot"]>[0]) => Promise<Buffer>;
 export declare function capture(page: Page, screens: readonly CaptureScreen[], options: CaptureOptions): Promise<TakeEntry[]>;

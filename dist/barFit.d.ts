@@ -8,8 +8,10 @@
  *                 (`calc(var(--sk-visible-height, 100dvh) - var(--sk-bar-bottom, 0px))`). Where the bar's
  *                 parts stand on more than one row it marks the bar `data-sk-compact` (../css/bar.css:
  *                 the buttons show their icons alone, their words still read out) and takes the mark off
- *                 where that helps nothing. It looks again after a resize of the bar or the window and new
- *                 content; the returned function stops it.
+ *                 where that helps nothing. It looks again after a resize of the bar or the window, new
+ *                 content, and when what stands above the bar moves it: the foot is where the parts before the
+ *                 bar end, so the bar's ancestors and the earlier siblings of each (a header that folds) are
+ *                 watched too (K363); the returned function stops it.
  * Depends on:     nothing
  * Used by:        ./react/GameBar
  * Source:         new in the kit.

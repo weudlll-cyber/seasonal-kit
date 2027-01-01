@@ -9,6 +9,9 @@ applies it.
 
 The shared game parts of step 3 (K321), additive: nothing that exists changes.
 
+- `capture` takes `rootFontPx` (K362, BACKLOG 356): a game can take pictures at a 32 px root font; the default stays 16. `src/testing/capture.test.ts`. Additive.
+- A picture waits two frames after an image's decode (K361, BACKLOG 357): the raster at the drawn size and device scale is made after `decode()`. `src/testing/captureStill.test.ts`. Tooling only.
+- `watchBar` looks again when what stands above the bar moves it (K363, BACKLOG 358): a header that folds moves the bar with its size unchanged, and `--sk-bar-bottom` followed only the bar's own resize. `src/barFit.test.ts`.
 - CI run 53094526172: `--sk-banner-gap` is named in `tests/css-vars.test.ts` (K354), and `useApiGet` states its state with no comparison sonarjs reads as always false. No behaviour change.
 - Three reds of CI run 53086968176 closed at their cause: `useApiGet` has no nested ternary (sonarjs), `showcase/blockLooks.spec.ts` has no needless `??` (eslint), `showcase/ranking.spec.ts` reads the place's digits, not the hidden words of the `moved` mark (K337). No behaviour change.
 - The list's foot shadow is light (K360): its ink is 24 % of black or white, not 45 %, which read as a heavy band in the night pictures. `css/scroll-box.css`, `tests/fit-guarantee-css.test.ts`.

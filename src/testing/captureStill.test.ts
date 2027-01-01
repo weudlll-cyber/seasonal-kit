@@ -116,6 +116,28 @@ describe('waitStill and the page images', () => {
     expect(decodes).toBe(1);
   });
 
+  it('waits two frames after the decode, for the raster at the drawn size and device scale (K361)', async () => {
+    document.body.innerHTML = '<img id="r" width="42" height="37" alt="">';
+    const img = document.getElementById('r') as HTMLImageElement;
+    Object.defineProperty(img, 'complete', { get: () => true });
+    let frame = 0;
+    const count = (): void => {
+      frame += 1;
+      requestAnimationFrame(count);
+    };
+    requestAnimationFrame(count);
+    let atDecode = -1;
+    Object.defineProperty(img, 'decode', {
+      value: () => {
+        atDecode = frame;
+        return Promise.resolve();
+      },
+    });
+    expect(await waitStill(page, 2000)).toBe(true);
+    // Answered in the decode's own microtask before K361: no frame came between.
+    expect(frame - atDecode).toBeGreaterThanOrEqual(2);
+  });
+
   it('does not wait for a lazy picture that was not asked for, nor for one that cannot be decoded', async () => {
     document.body.innerHTML = '<img id="l" loading="lazy" alt=""><img id="b" alt="">';
     const lazy = document.getElementById('l') as HTMLImageElement;

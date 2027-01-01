@@ -110,10 +110,10 @@ function gather(spent, names) {
   const prs = JSON.parse(
     out('gh', ['pr', 'list', '--state', 'open', '--limit', '200', '--json', 'headRefName']),
   );
+  /** @type {unknown[]} */
+  const list = Array.isArray(prs) ? prs : [];
   const heads = new Set(
-    Array.isArray(prs)
-      ? prs.map((pr) => String(/** @type {{headRefName: unknown}} */ (pr).headRefName))
-      : [],
+    list.map((pr) => String(/** @type {{headRefName?: unknown}} */ (pr).headRefName)),
   );
   return names.map((branch) => ({
     branch,

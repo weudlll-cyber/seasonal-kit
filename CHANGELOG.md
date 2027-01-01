@@ -9,6 +9,7 @@ applies it.
 
 The shared game parts of step 3 (K321), additive: nothing that exists changes.
 
+- The list's foot shadow is light (K360): its ink is 24 % of black or white, not 45 %, which read as a heavy band in the night pictures. `css/scroll-box.css`, `tests/fit-guarantee-css.test.ts`.
 - The pictures of the blocks on GitHub (K359, BACKLOG 355): `showcase/blockShots.spec.ts` and the workflow `block shots` (a push to `shots/**`), one artifact of every form of the panel, the ranking and the podium. Tooling only.
 - The rule for a game's bench mount (K358, BACKLOG 354): the same frame components as live, in one render, no size in a recording, the picture through `capture`. Docs only.
 - `data-testid` and `title` on `Ranking` and `Podium` (K357, BACKLOG 347, closed). `src/react/ownMarks.test.tsx`. Additive.

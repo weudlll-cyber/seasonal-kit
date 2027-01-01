@@ -261,3 +261,11 @@ describe('the app header grows with the fit (v0.60.1)', () => {
     expect(header + account).not.toMatch(/--sk-header-scale|--sk-fit-header/);
   });
 });
+
+describe('the list’s foot shadow is light (K360)', () => {
+  it('has its ink at 24 %, not the heavy 45 % the night pictures showed', () => {
+    const sheet = css('scroll-box.css');
+    expect(sheet).toMatch(/clamp\(0, calc\(\(0\.6 - l\) \* 100\), 1\) 0 0 \/ 24%/);
+    expect(sheet).not.toContain('0 0 / 45%');
+  });
+});

@@ -72,10 +72,10 @@
      over its shadow too. */
   isolation: isolate;
   /* The shadow's ink is the contrast of the ground the list stands on (`--sk-list-ground`, set by the game where the
-     page's is not it): black on a light ground, white on a dark one, half strong, so it is seen on either. Worked out
+     page's is not it): black on a light ground, white on a dark one, light (24 %, K360: 45 % read as a heavy dark band), so it is seen on either. Worked out
      per box, so a list on its own ground gets its own. */
   --sk-list-shadow-ink: oklch(
-    from var(--sk-list-ground) clamp(0, calc((0.6 - l) * 100), 1) 0 0 / 45%
+    from var(--sk-list-ground) clamp(0, calc((0.6 - l) * 100), 1) 0 0 / 24%
   );
   /* The box's own shadow height, for what is in it (the own row's band): the one inherited name, set by every box from
      its own value, so a list nested in a box takes its own and never the outer one (KF-21). */

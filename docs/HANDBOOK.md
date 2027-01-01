@@ -759,15 +759,13 @@ Owner decision of 2026-12-07, built in v0.58.0, for every game that frames the w
 
 The kit decides every shared switch point in one function (`src/viewMarks.ts`), from the window's size and the computed root font size, in root-font steps (rem): the px value at a 16 px root font divided by 16. It follows a browser's font setting and a root font set on the page (the sweep and sk-compare dispatch `sk-root-font` after setting it), on load, resize and `sk-root-font`, and marks `<html>` while any kit component that has a switch point is mounted (the dock, the game bar and header, the result, the call slot, the ball and the phase strip call `useViewMarks`; `useDockView` is the same for a game's own component). A mark with no value is on, absent is off:
 
-| Mark                                        | On when                                                                                | Rem                |
-| ------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------ |
-| `data-sk-view="desktop"` or `"phone"`       | phone: narrower than the width below, or in portrait (a square too)                    | 56.25 (900 px)     |
-| `data-sk-under-640`, `-600`, `-400`, `-360` | the phone's steps: at most 40, at most 37.5, at most 25, under 22.5 rem wide           | 40, 37.5, 25, 22.5 |
-| `data-sk-two-columns`                       | the result's two columns: from this width, portrait or not                             | 56.25              |
-| `data-sk-signed-in-as`                      | "Signed in as" shown: from this width                                                  | 100 (1600 px)      |
-| `data-sk-low-strip`                         | the low strip and the call slot with it: under this height                             | 47.5 (760 px)      |
-| `data-sk-low-sheet`                         | the phone's open chat shrinks: at most this height                                     | 40 (640 px)        |
-| `data-sk-large-text`                        | the result's first part grows with its content under 50 rem wide: root font over 16 px | root font 16 px    |
+| Mark                                        | On when                                                                      | Rem                |
+| ------------------------------------------- | ---------------------------------------------------------------------------- | ------------------ |
+| `data-sk-view="desktop"` or `"phone"`       | phone: narrower than the width below, or in portrait (a square too)          | 56.25 (900 px)     |
+| `data-sk-under-640`, `-600`, `-400`, `-360` | the phone's steps: at most 40, at most 37.5, at most 25, under 22.5 rem wide | 40, 37.5, 25, 22.5 |
+| `data-sk-signed-in-as`                      | "Signed in as" shown: from this width                                        | 100 (1600 px)      |
+| `data-sk-low-strip`                         | the low strip and the call slot with it: under this height                   | 47.5 (760 px)      |
+| `data-sk-low-sheet`                         | the phone's open chat shrinks: at most this height                           | 40 (640 px)        |
 
 The kit's CSS has no media query on a width, height or orientation: it switches on these marks, with `:where(html[…])` so a rule keeps the specificity the query gave it (tests/switch-marks.test.ts). A game's CSS may read them as a hook for a part's look, `html[data-sk-view="phone"] .x { … }`: no second switch point (K155), so a rule there changes a look, never a size by window. At a 32 px root font a 1280 × 720 window is 40 × 22.5 rem: a phone with the low strip and the low sheet. `foldBelow` and the call slot's and the strip's heights count px at a 16 px root font (`viewWidthPx`, `viewHeightPx`). The fit floor stays 0.6. (The figure's `<svg>` has its own `data-sk-view`, `full` or `bust`; the two are on different elements.)
 

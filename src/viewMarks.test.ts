@@ -44,7 +44,6 @@ describe('readView at a 16 px root font (as v0.58.0)', () => {
     expect([at(601, 'data-sk-under-600'), at(600, 'data-sk-under-600')]).toEqual([false, true]);
     expect([at(401, 'data-sk-under-400'), at(400, 'data-sk-under-400')]).toEqual([false, true]);
     expect([at(360, 'data-sk-under-360'), at(359, 'data-sk-under-360')]).toEqual([false, true]);
-    expect([at(899, 'data-sk-two-columns'), at(900, 'data-sk-two-columns')]).toEqual([false, true]);
     expect([at(1599, 'data-sk-signed-in-as'), at(1600, 'data-sk-signed-in-as')]).toEqual([
       false,
       true,
@@ -69,13 +68,7 @@ describe('readView at a larger root font', () => {
       'data-sk-under-640',
       'data-sk-low-strip',
       'data-sk-low-sheet',
-      'data-sk-large-text',
     ]);
-  });
-
-  it('marks large text from a root font over 16 px, not at 16 or under', () => {
-    const large = (root: number): boolean => on(1280, 720, root).includes('data-sk-large-text');
-    expect([large(15), large(16), large(16.5), large(32)]).toEqual([false, false, true, true]);
   });
 
   it('each point flips at its rem value, at any root font', () => {

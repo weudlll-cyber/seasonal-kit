@@ -1,26 +1,21 @@
 // @vitest-environment jsdom
 /**
  * @file   src/react/frames.test.tsx
- * @brief  The start card and the result frame: their slots in place, the season, the countdown,
- *         the fit, and both keeping the docked chat while one replaces the other.
+ * @brief  The start card: its slots in place, the season, the countdown, the fit, and the docked chat
+ *         staying while the card is replaced by the next page.
  *
  * Responsibility: the start card names its heading, tints by season or not at all, shows the
  *                 icon only with a season, the special and facts only when given, and counts
  *                 down in whole seconds never below 0 as a timer not read out, and listens for web
- *                 fonts (v0.16.0; always since v0.67.0), and the result frame the same when it is
- *                 fitted (v0.18.0). The result frame
- *                 holds headline, lines, proof, reveal, placings and more in their places, marks
- *                 its first part fixed, takes the board layout, and fits only when told. In a
- *                 docked screen the chat stays the same element from the start card to the
- *                 result. Mini Games' intro.test.tsx and result.test.tsx (apps/web/src/round at
- *                 866df03) for the rules the frames keep; the content checks stay there.
+ *                 fonts (v0.16.0; always since v0.67.0). In a docked screen the chat stays the same element from the
+ *                 start card to the next page (the result frame went in step B, K371). Mini Games'
+ *                 intro.test.tsx (apps/web/src/round at 866df03) for the rules the card keeps; the content checks stay there.
  * Depends on:     vitest, jsdom, @testing-library/react
  */
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DockedScreen } from './DockedScreen.js';
-import { ResultFrame } from './ResultFrame.js';
 import { StartCard } from './StartCard.js';
 
 afterEach(() => {
@@ -111,77 +106,8 @@ describe('the start card fitting', () => {
   });
 });
 
-describe('the result frame fitting', () => {
-  it('fits again after web fonts load, once and not again on a new render (always since v0.67.0)', () => {
-    vi.stubGlobal('ResizeObserver', undefined);
-    const fonts = {
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      ready: new Promise(() => {}),
-    };
-    Object.defineProperty(document, 'fonts', { value: fonts, configurable: true });
-    const base = { headline: 'Done', placings: <ol />, fitted: true } as const;
-    const { rerender, unmount } = render(<ResultFrame {...base} signature="a" />);
-    expect(fonts.addEventListener).toHaveBeenCalledTimes(1);
-    rerender(<ResultFrame {...base} signature="a" />);
-    expect(fonts.addEventListener).toHaveBeenCalledTimes(1);
-    unmount();
-    expect(fonts.removeEventListener).toHaveBeenCalledTimes(1);
-    // A frame that is not fitted is never watched.
-    const plain = { ...base, fitted: false };
-    render(<ResultFrame {...plain} signature="b" />);
-    expect(fonts.addEventListener).toHaveBeenCalledTimes(1);
-    Reflect.deleteProperty(document, 'fonts');
-  });
-});
-
-describe('the result frame', () => {
-  it('holds every slot in its place, the first part fixed', () => {
-    render(
-      <ResultFrame
-        headline="Walter found it first"
-        lines={<p>found it 0.4 s before Anna</p>}
-        proof={<details>Fairness proof</details>}
-        reveal={<p>42</p>}
-        placings={<ol aria-label="Top three" />}
-        more={<p>Standings</p>}
-        signature="r1"
-      />,
-    );
-    const result = screen.getByTestId('result');
-    expect(result.dataset['skLayout']).toBe('list');
-    const first = screen.getByTestId('result-first');
-    expect(first.hasAttribute('data-sk-fit-fixed')).toBe(true);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Walter found it first');
-    expect(first.querySelector('.sk-result-proof')?.textContent).toBe('Fairness proof');
-    expect(first.querySelector('.sk-result-reveal')?.textContent).toBe('42');
-    expect(first.querySelector('.sk-result-places ol')).not.toBeNull();
-    expect(result.querySelector('.sk-result-more')?.textContent).toBe('Standings');
-    // Not fitted unless asked: a result that does not fit scrolls as today.
-    expect(result.dataset['skFitScale']).toBeUndefined();
-  });
-
-  it('takes the board layout, fits when asked, and leaves out what is not given', () => {
-    render(
-      <ResultFrame
-        headline="Time is up"
-        reveal={<p>grid</p>}
-        placings={<p>none</p>}
-        layout="board"
-        fitted
-        signature="r2"
-      />,
-    );
-    const result = screen.getByTestId('result');
-    expect(result.dataset['skLayout']).toBe('board');
-    expect(result.dataset['skFitScale']).toBe('1.5');
-    expect(result.querySelector('.sk-result-proof')).toBeNull();
-    expect(result.querySelector('.sk-result-more')).toBeNull();
-  });
-});
-
-describe('both frames in the docked screen', () => {
-  it('keep the same chat from the start card to the result', () => {
+describe('the start card in the docked screen', () => {
+  it('keeps the same chat from the start card to the next page', () => {
     vi.stubGlobal('innerWidth', 1280);
     vi.stubGlobal('innerHeight', 720);
     const dock = (children: React.ReactNode) => (
@@ -193,8 +119,8 @@ describe('both frames in the docked screen', () => {
       dock(<StartCard season="spring" title="Spring" opensIn={3} signature="a" />),
     );
     const chat = screen.getByTestId('chat-dock');
-    rerender(dock(<ResultFrame headline="Done" reveal="7" placings="–" signature="b" />));
+    rerender(dock(<p data-testid="next">Done</p>));
     expect(screen.getByTestId('chat-dock')).toBe(chat);
-    expect(screen.getByTestId('result')).not.toBeNull();
+    expect(screen.getByTestId('next')).not.toBeNull();
   });
 });

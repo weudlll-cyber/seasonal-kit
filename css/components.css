@@ -155,8 +155,7 @@
 
 /* The frameless panel (since v0.55.0, K149): a layout box only, with no border, no surface and no
    shadow, whatever else the panel is (after --inset, so it wins there too). The padding at the
-   sides goes with the frame, as in ResultFrame's frameless (./frames-frameless.css) and Bingo's
-   frameless.css; the padding above and below stays, which keeps the rows apart. */
+   sides goes with the frame, as in Bingo's frameless.css; the padding above and below stays, which keeps the rows apart. */
 .sk-panel--bare {
   padding-inline: 0;
   border: 0;

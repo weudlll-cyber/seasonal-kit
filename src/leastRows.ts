@@ -8,22 +8,24 @@
  *                 heading rows count with what they head, not as lines; a sticky row, the viewer's own, is no row to
  *                 count, and where it is held at the box's edge its room comes on top: three rows of the others and
  *                 the held own row, K261 of 2026-12-26). Fewer rows give the height of those there are.
- *                 `shownEnd(box, rows, selector)` is that reading, where the lines end in the box, and the placings'
- *                 floor (./react/useLeastRows) takes it too. It measures again after a resize, new
+ *                 `shownEnd(box, rows)` is that reading, where the lines end in the box. It measures again after a resize, new
  *                 content, a font and at every scale the fit reads (`renewLeast`, ./fitMeasure: every part of a screen
  *                 in steps that only read or only write, each over all parts (where the boxes are scrolled, all set
  *                 back, all read, all set, the scroll put back), so the screen is laid out three times however many
  *                 lists it has), and puts the part's own `min-height` back when stopped. Nothing else: no strip, no pinned copy, no give-way step.
- * Depends on:     ./fitScroll, ./placingRows (the rows' selector), ./px, ./refit
- * Used by:        ./react/useLeastRows (also the placings' floor), ./react/ScrollBox
+ * Depends on:     ./fitScroll, ./px, ./refit
+ * Used by:        ./react/useLeastRows, ./react/ScrollBox, ./fitMeasure, ./fitSettle
  * Source:         Seasonal Cases packages/ui/src/pending/useLeastRows.ts and Mini Games
  *                 packages/ui/src/useRowsFloor.ts (2026-12-17), reduced.
  */
 import { READING, scrollOf, trackScroll } from './fitScroll.js';
-import { PLACING_ROWS } from './placingRows.js';
 import { px } from './px.js';
 import { styleOver } from './styleOver.js';
 import { afterFit, DRAW_EVENT, FIT_PENDING } from './refit.js';
+
+// What counts as one row of a list (a kit row mark, a list item, a table body row, an ARIA row): the selector a list's least rows reads
+// its rows by.
+const LIST_ROWS = '[data-sk-row], li, tbody tr, [role="row"]';
 
 // The least height in px a part was last given, as a mark: the fit reads it to see whether a list's least grew.
 const LEAST = 'data-sk-least';
@@ -83,12 +85,11 @@ function ownRoom(box: Element, found: readonly HTMLElement[], rects: readonly DO
 /**
  * Where the first `rows` lines of the box's rows end, in px from the top edge of the box's content, with the room of the
  * viewer's own row where it is held (K261, owner decision of 2026-12-26: three rows of the others and the held own row,
- * so four are reserved when there is one). Cards side by side are one line; a head row is no line. The one reading
- * behind a list's least height (`watchLeastRows` here) and the placings' floor (`usePlacingsFloor`). Null without a row
- * laid out. `selector` names the rows (a game's own for the placings).
+ * so four are reserved when there is one). Cards side by side are one line; a head row is no line. The reading behind a
+ * list's least height (`watchLeastRows` here). Null without a row laid out.
  */
-export function shownEnd(box: HTMLElement, rows: number, selector = PLACING_ROWS): number | null {
-  const found = firstLines(box, rows, selector);
+function shownEnd(box: HTMLElement, rows: number): number | null {
+  const found = firstLines(box, rows, LIST_ROWS);
   if (found.length === 0) return null;
   // The reading stops at the first row past the lines wanted, so every row found is in them.
   const rects = found.map((row) => row.getBoundingClientRect());

@@ -22,7 +22,7 @@ const text = (file: string): string =>
   readFileSync(new URL(file, dir), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const tokens = readTokens(text('tokens.css')).light;
 // A property the kit's own code sets at run time (DockedScreen's `--sk-visible-height`, read by
-// dock.css since v0.17.0; the placings' `--sk-places-min` from useLeastRows.ts, since v0.50.1) is
+// dock.css since v0.17.0) is
 // defined too: its name is a string in a component or hook of src/react, or (since v0.60.0, the page's
 // fit `--sk-fit-page` of src/fitPage.ts) in a module of src.
 const codeDirs = [new URL('../src/react/', import.meta.url), new URL('../src/', import.meta.url)];

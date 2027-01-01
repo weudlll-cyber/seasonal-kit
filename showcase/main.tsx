@@ -4,9 +4,8 @@
  *
  * Responsibility: imports every kit stylesheet as a game does, sets `?theme=light|dark` on
  *                 <html> before the first render (without it the early script's rule applies,
- *                 through the toggle), and renders ./Showcase, the result instead of the start
- *                 card with `?screen=result`, or the whole screen `?screen=` names in `SCREENS`:
- *                 ./Fixtures' (`places`, `full-header`, `strip`, `role-header`), ./LargeText's (`bar`,
+ *                 through the toggle), and renders ./Showcase, or the whole screen `?screen=` names in `SCREENS`:
+ *                 ./Fixtures' (`plain-header`, `full-header`, `strip`, `role-header`), ./LargeText's (`bar`,
  *                 `card`, `round`, `panel`), ./SharedScreen (`shared`, `standalone=1`), ./FigureScreen
  *                 (`figures`, the player figure, K153), ./DrawScreen (`draw`, K197) and the plain
  *                 ones of ./ScrollScreen (`scroll-box`), ./PlainScreen (`plain`), ./NamesScreen
@@ -42,7 +41,7 @@ import { BlocksScreen } from './BlocksScreen.js';
 import { FigureScreen } from './FigureScreen.js';
 import { FootScreen } from './FootScreen.js';
 import { GrowthScreen } from './GrowthScreen.js';
-import { FullHeader, LowStrip, Places, RoleHeader } from './Fixtures.js';
+import { FullHeader, LowStrip, PlainHeader, RoleHeader } from './Fixtures.js';
 import { DrawScreen } from './DrawScreen.js';
 import { LARGE_SCREENS } from './LargeText.js';
 import { OTHER_PAGES } from './OtherPages.js';
@@ -94,9 +93,9 @@ const SCREENS: Readonly<Record<string, () => ReactElement>> = {
   'fit-watch': FitWatchScreen,
   bench: BenchScreen,
   'fixture-game': FixtureGame,
+  'plain-header': PlainHeader,
   'full-header': FullHeader,
   strip: LowStrip,
-  places: () => <Places dense={params.get('dense') === '1'} />,
   'role-header': () => <RoleHeader role={params.get('role') ?? 'player'} />,
   shared: () => <SharedScreen website={params.get('standalone') !== '1'} />,
   figures: () => {
@@ -111,7 +110,7 @@ const SCREENS: Readonly<Record<string, () => ReactElement>> = {
 // A whole screen of its own, or the showcase page.
 function page(screen: string | null): ReactElement {
   const Screen = screen === null ? undefined : SCREENS[screen];
-  return Screen === undefined ? <Showcase result={screen === 'result'} /> : <Screen />;
+  return Screen === undefined ? <Showcase /> : <Screen />;
 }
 
 const root = document.getElementById('root');

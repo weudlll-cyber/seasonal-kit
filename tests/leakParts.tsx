@@ -39,7 +39,6 @@ import {
   CrashScreen,
   OriginChatFrame,
   PhaseStrip,
-  ResultFrame,
   ScrollBox,
   SeasonIcon,
   StartCard,
@@ -141,7 +140,6 @@ export const components: [string, () => ReactElement][] = [
     'StartCard (refit after fonts)',
     () => <StartCard {...base} season={null} title="T" opensIn={3} />,
   ],
-  ['ResultFrame (fitted)', () => <ResultFrame {...base} headline="H" placings={<ol />} fitted />],
   [
     'DockedScreen with a chat',
     () => {

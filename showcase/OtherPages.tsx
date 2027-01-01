@@ -53,6 +53,7 @@ function Page(p: {
       markPage
       chat={<WebsiteChatFrame room="demo" path="/embed/chat/" />}
       bar="line"
+      callId={null}
     >
       <main className="showcase-panel" data-sk-game="demo" style={{ display: 'grid', gap: 16 }}>
         <h1 style={{ margin: 0 }}>{p.title}</h1>
@@ -144,7 +145,7 @@ function PageStart(): ReactElement {
 function PagePause(): ReactElement {
   return (
     <Page title="Paused">
-      <Panel label="Paused" look="solid">
+      <Panel label="Paused" look="card">
         <p style={{ margin: 0 }}>The host paused the round.</p>
         {PROSE}
       </Panel>

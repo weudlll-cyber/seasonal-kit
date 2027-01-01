@@ -4,32 +4,28 @@
  *         "Coming soon" notice (v0.50.0, K139).
  *
  * Responsibility: `?screen=test-round`: the host's "Test round" switch (off, then on after a
- *                 click) above a result whose lines carry the TEST badge; `?screen=testers-only`:
+ *                 click) above a panel whose lines carry the TEST badge; `?screen=testers-only`:
  *                 the notice a game shows to whoever may not enter yet. ./large.spec.ts looks at
  *                 both at the sweep's sizes and both fonts, with axe. Never shipped.
  * Source:         new in the kit.
  */
 import { useState, type ReactElement } from 'react';
 
-import { ResultFrame, TestBadge, TestersOnlyNotice, TestRoundSwitch } from '../src/react/index.js';
+import { Panel, TestBadge, TestersOnlyNotice, TestRoundSwitch } from '../src/react/index.js';
 
 function TestRound(): ReactElement {
   const [on, setOn] = useState(false);
   return (
     <main className="showcase-panel" data-sk-game="demo">
       <TestRoundSwitch checked={on} onChange={setOn} />
-      <ResultFrame
-        headline="Maximilian found the main prize first"
-        lines={<TestBadge />}
-        placings={
-          <ol>
-            <li>Maximilian</li>
-            <li>Ana</li>
-            <li>Walter</li>
-          </ol>
-        }
-        signature="test-round"
-      />
+      <Panel title="Maximilian found the main prize first" level={2}>
+        <TestBadge />
+        <ol>
+          <li>Maximilian</li>
+          <li>Ana</li>
+          <li>Walter</li>
+        </ol>
+      </Panel>
     </main>
   );
 }

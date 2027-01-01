@@ -1387,7 +1387,8 @@ docs/ADOPT-v0.70.0.md ("Start here" first; the CHANGELOG `[0.70.0]` has every ch
 **Delivery proof of v0.70.0** (2027-01-01, K171: before the merge, on the branch's last code commit): two scratch
 consumers outside every repository, one with pnpm 12.14.0 and one with npm 11.19.0, both with `ignore-scripts=true`,
 installed `github:weudlll-cyber/seasonal-kit#2f06bcf552dc635138ef2186cf89262b8369ebb6` (the full hash, the last code
-commit; its `package.json` reads 0.70.0; the commits after it change docs only), with react and react-dom 19.3.1,
+commit for what the package ships; its `package.json` reads 0.70.0; the commits after it change docs and
+`scripts/check-release-version.mjs` (typed, git by its full path), which the package does not ship), with react and react-dom 19.3.1,
 `@playwright/test` 1.66.1, typescript 5.9.3, `@types/node` 22.20.8, `@types/react` 19.3.4, `@types/react-dom` 19.3.0 and
 vite 8.4.6 (pnpm: exact; npm: the peer ranges `^19.3.1`, `^1.64.1`, `^8.3.7`, which resolved to the same versions, so
 there was no later patch of a peer to take; no `ERESOLVE`, `npm audit`: 0 vulnerabilities). In both: a strict `tsc`

@@ -22,6 +22,7 @@ import {
   type PodiumPlaced,
   type RankRowBase,
 } from '../src/react/index.js';
+import { applyTheme, resolveTheme } from '../src/theme.js';
 
 interface Player extends RankRowBase {
   readonly name: string;
@@ -47,6 +48,8 @@ function Page(p: {
   readonly title: string;
   readonly children: ReactElement | ReactElement[];
 }): ReactElement {
+  // No header applies the theme here: the page is a whole screen of its own.
+  applyTheme(resolveTheme());
   return (
     <DockedScreen
       otherPage

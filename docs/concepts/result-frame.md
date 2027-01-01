@@ -19,7 +19,7 @@ kit's BACKLOG 12 and the code that would need it.
 
 The line numbers below are those of that tree; ResultFrame and frames.css have changed since (v0.15.0).
 
-`ResultFrame` ([src/react/ResultFrame.tsx](../../src/react/ResultFrame.tsx) lines 57–81) renders
+`ResultFrame` (`src/react/ResultFrame.tsx` (removed in step B) lines 57–81) renders
 one fixed order: a first part (`.sk-result-first`: headline with `lines` and `proof`, then
 `reveal`, then `placings`) and, if `more` is given, a second card `.sk-result-more`. The reveal
 and placings boxes are always rendered, even when empty. A page is the `.sk-result` section; a

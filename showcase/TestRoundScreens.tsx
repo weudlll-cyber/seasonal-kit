@@ -18,7 +18,7 @@ function TestRound(): ReactElement {
   return (
     <main className="showcase-panel" data-sk-game="demo">
       <TestRoundSwitch checked={on} onChange={setOn} />
-      <Panel title="Maximilian found the main prize first" level={2}>
+      <Panel title="Maximilian found the main prize first" level={1}>
         <TestBadge />
         <ol>
           <li>Maximilian</li>

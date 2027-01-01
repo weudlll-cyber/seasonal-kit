@@ -957,29 +957,7 @@ running Vite keeps serving the old pre-bundled kit.
 - **Fit floors:** `useFitScale(signature, self, options)` and `fit.css` with the game's `data-sk-game`; a fit
   takes no game and always fits again once web fonts have loaded (since v0.67.0); a default text floor in `tokens.css` for a game with no `fit.css`
   (K41).
-- **Result frame and start card:** `ResultFrame` (a page, or a `panel`) and `StartCard`
-  (`frames.css`). With no `reveal` the frame has no reveal box and one column; an optional
-  `middle` card sits between the first part and "more" (K42). `dense` makes it one card with the
-  headline on one row, for a low screen (K93); `frameless` (since v0.54.0, K144) leaves out the
-  kit's card around the parts (no border, ground, radius or side padding; heights, K138's
-  first-rows floor and the box measure are as with the frame), for a game that runs without
-  frames. The kit has no frameless `.sk-panel` yet: a game that runs without frames styles its own
-  panels until then. A game still overrides none of the frame's classes. Where the result is narrower than 42 rem on a desktop window (large text; 1024 px at a
-  32 px root font) head, reveal and placings stand in one column and the reveal and the placings
-  each scroll in their own box (K137).
-  **Where the frame may sit (since v0.52.1, K138):** the first part is as high as the box the result
-  scrolls in: the nearest ancestor that scrolls vertically, at any depth, with any landmark between
-  (the docked screen's group, a game's own `<main>`, a padded page box under a bar and above the docked
-  chat). `useResultBox` (inside `ResultFrame`, no game code) measures it and sets `--sk-result-box` on the
-  first part; `--sk-result-top` stays only as the fallback before the measure, without script and in a
-  page that scrolls itself. A game wraps the frame in its own `<main>` freely; it gives the box it
-  wants scrolled (`overflow-y: auto` with a height from its layout, not from its content). K138's
-  floors stay: three real rows, the reveal's 4 rem, the accepted scroll. On a phone the first three
-  placings are wholly in view without scrolling: where the whole reveal would push them out, they stand
-  first and the reveal below them (v0.64.5, K190). A box that stops scrolling stops being a Tab stop (`useScrollTabStop`), and an ancestor that still
-  scrolls with nothing focusable left in it becomes one, unnamed (v0.52.1): the game names it
-  (`aria-label`) where it wants it read. A panel result keeps its
-  content's height and shows its first three placings wholly before it scrolls (K138 covers panels too; the sweep's first-rows check, `floorLines` with `first: true`, finds the rows a game's own bound cuts, `panelCut`; a game floor above 3 stays valid). **A game's own first-rows floor above K138's 3 (Bingo: 7) is the game's choice, and on small screens it means the result scrolls more often**: the more rows that must be whole, the sooner head, reveal and rows no longer fit and the result as a whole scrolls (accepted exactly then, K138).
+- **Start card:** `StartCard` (`frames.css`, fitted on the game screen). The result frame (`ResultFrame`, K42, K93, K137, K138, K144, K190) is gone (step B, K371, preview): a result is a page that scrolls as a whole, built of `Panel`, `Ranking` and `Podium` inside `DockedScreen otherPage` (docs/ADOPT-step-B.md).
 - **Sign-in:** the website sign-in in the client (`websiteSignInHref`, `signInAgain`) and on the
   server (`websiteSignInCheck`, `safeNext`, TOTP, recovery codes, `SessionEnds`).
 - **Failure brake:** `FailureBrake` for the failed tries of a sign-in, in every game (K46); a
@@ -1297,7 +1275,7 @@ Owner decision of 2026-12-30 (K321, step 3 of the rebuild), the first of the gam
 Owner decision of 2026-12-30 (K321, step 3 of the rebuild). Standings, live placings and leaderboards: ranked rows where the viewer finds their own.
 
 - **For:** rows in the server's order, each with the server's `place` (equal places show the same number, `null` none): the block never sorts, ranks or breaks a tie. `own` is the key of the viewer's row; it is marked (bold, a bar at its start) and is one row, never a copy. `form` is `list` (default: place, body, an optional trailing figure) or `table` (`placeHead`, `columns`, `renderCells`; the head stays at the top). `groups` put a labelled divider before a group's first row; `medals` rings the first three places (`--sk-medal-1` to `-3`); a row's `moved` sets the **moved-up mark**, a small triangle pointing up in the success colour at the start of the place cell (a shape, not the colour alone; K337), and `movedLabel` is its words for a reader of the screen ("Moved up", the project's text, in a visually hidden span in the place cell; none without it); a row's `out` sets a dimmed look; `split={2}` sets the rows down two columns where the list is 32 rem wide or more; `more` is a button after the last row; `empty` shows where there are no rows. A figure drops under the name where the list is narrower than 18 rem (a container query, no window size).
-- **Where it stands:** in a fitted frame it is a `ScrollBox` (`leastRows`, default 3): the thin scrollbar, the foot shadow, the own row held at the box edge (and under the head in the table form) and a named Tab stop while it scrolls. With `scroll={false}` it is no box and shows every row, the own row marked at its place: inside a `Panel` (one box scrolls, never two inside one another), a `ResultFrame` or on a plain scrolling page. It reads no `--fit` and measures nothing.
+- **Where it stands:** in a fitted frame it is a `ScrollBox` (`leastRows`, default 3): the thin scrollbar, the foot shadow, the own row held at the box edge (and under the head in the table form) and a named Tab stop while it scrolls. With `scroll={false}` it is no box and shows every row, the own row marked at its place: inside a `Panel` (one box scrolls, never two inside one another) or on a plain scrolling page. It reads no `--fit` and measures nothing.
 - **The project gives:** the rows with their places, `own`, `label` (the list's name), `renderRow` and `renderFigure` (or the columns' heads and cells), the group labels, the `more` label and handler, the `empty` sentence. Every word is the project's.
 - **The options for a swap (K364):** each one's default is the block's own look. A row's `attrs` (`data-*` marks such as a test id, `className` after the kit's classes, `title`, `id`) stand on the row; the kit's own marks stay the kit's. `placeText(row, index)` is the place cell's text ("#4", words for a place that is none; the default is the number); the block still never ranks. `names="ellipsis"` keeps a name on one line that ends in "..." (list form; default: it wraps). `dividerHidden` hides a group's label from a screen reader. A table takes `placeColumn={false}` (no place column; `placeHead` is then not shown) and a column's `className` for the game's width. `more` takes `expanded` (`aria-expanded`), `controls` (`aria-controls`), `className` and `data-testid`. A per-list custom property (a name's least width) is the game's on its own class: the block takes no `style`.
 - **Watch for:** a long name wraps and does not cut (unless `names="ellipsis"`); the list form's place column is 2.5 rem wide, so `placeText` gives a short mark ("#4", "out"), and a word belongs in the table form (`placeColumn`) or in the body; the project does not add its own row copy under the list; a table's columns are equal, a project's own widths are not the kit's.
@@ -1307,7 +1285,7 @@ Owner decision of 2026-12-30 (K321, step 3 of the rebuild). Standings, live plac
 
 ### Podium: `Podium` (K324)
 
-Owner decision of 2026-12-30 (K321, step 3 of the rebuild). The part of a result that says who won: the top three on steps, a row of winners, the prizes. The list of all placings is `Ranking`, the card around any part `Panel`, the composition `ResultFrame` (the podium goes in its `middle` or `placings` slot).
+Owner decision of 2026-12-30 (K321, step 3 of the rebuild). The part of a result that says who won: the top three on steps, a row of winners, the prizes. The list of all placings is `Ranking`, the card around any part `Panel`, the composition is the game's own page (a column of these blocks in `DockedScreen otherPage`).
 
 - **For:** `placed`, up to three `{ key, place, name, figure?, note? }` in the server's order with the server's places: the block never sorts, ranks or breaks a tie, never pads to three, shows no fourth and stands equal places on the same step. `form="steps"` (default) is the podium, the first in the middle on the highest step (the visual order second, first, third is CSS's, the DOM order is the place order); `form="rows"` is a column of rows, and the steps form turns to it by itself where the block is narrower than 24 rem (a container query on its own width, never the window's). `own` marks the viewer's step (`data-sk-viewer`, never the kit's `data-sk-own`, which a scroll box holds at its edge and grounds: a podium in a framed body would take that row treatment; a bar in the accent colour, the figure laughs once, not under reduced motion). `winners` is a row of figures with the name under each and, with `more`, a button after them; `prizes` are plaques (a figure, a label, the holder, a state text) that share the width there is.
 - **Where it stands:** anywhere: no scroll box, no measuring. The step heights are tokens (`--sk-podium-h-1`, `-2`, `-3` at 1, 0.75 and 0.6 of `--sk-podium-base`, which is `--fit` times 4 rem), set on the block so they see the fit root's `--fit`; on a plain page, where there is none, the base is 4 rem. A game restyles them by setting the tokens on the block's class.
@@ -1348,8 +1326,7 @@ space, small captions and thin lines, with no box around its parts.
   as run-on text (the website's bot pages, 2026-12-06). A list that is a component has a class and its own look;
   `.sk-plain-list` keeps no markers. A list a game wants bare without a class of its own takes `role="list"`.
 - **The bare panel (K149):** `class="sk-panel sk-panel--bare"` (also with `--inset`): a layout box with no border,
-  ground, radius, shadow or side padding. `ResultFrame frameless` (K144) takes off the same things, so the result and
-  a bare panel look alike.
+  ground, radius, shadow or side padding. A bare panel is the kit's frameless look.
 - **What stays the game's:** the draw machine, a card's cells, the ball rain, rank moves and medals, the type
   scale beyond the caption, and the game's own colours (Bingo's violet).
 

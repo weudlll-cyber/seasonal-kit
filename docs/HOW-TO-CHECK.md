@@ -132,7 +132,7 @@ nightly run it. Time: under a minute (23 windows, 7 workers). Output: read the l
 `Expected` and `Received`. Verified 2026-12-09. The name `showcase/fitGuarantee` is a filter that takes both files, `fitGuarantee.spec.ts` and `fitGuaranteeFill.spec.ts` (v0.60.2). A debugging spec that prints boxes in the page is the fastest way to
 see why a fit chose a scale: write one in `showcase/`, run it with `--reporter=line`, delete it.
 
-**Least rows and whole items in list boxes** (`src/leastRows.ts`, `src/wholeItems.ts`, `src/placingRows.ts`,
+**Least rows and whole items in list boxes** (`src/leastRows.ts`, `src/wholeItems.ts`,
 `css/scroll-box.css`): `pnpm exec vitest run src/wholeItems.test.ts src/leastRows.test.ts --reporter=dot` and
 the spec `showcase/scroll-box.spec.ts` (about half a minute). A test that moves rows needs a box that scrolls at its
 window (`data-sk-scrolls="true"`; at 1280 x 630 `#even` does not) and an offset that is not one row high, or it
@@ -224,9 +224,8 @@ fit's own tests (screens in `src/react/` read the scale), and `showcase/testing.
 page from a list of `dist/` modules of its own: a new fit module goes on that list. Verified 2026-12-14
 (both were red on GitHub).
 
-**After any change to the dock, the result frame or a scroll box**: the browser files
-`showcase/dockSign`, `resultBox`, `resultColumn`, `scroll-box` and `stopPoints` `.spec.ts`; the result
-guarantees at a 32 px root font fail on a few px that the unit tests cannot see. Do not run Vitest and
+**After any change to the dock, an other page or a scroll box**: the browser files
+`showcase/dockSign`, `otherPage`, `scroll-box` and `stopPoints` `.spec.ts`; the guarantees at a 32 px root font fail on a few px that the unit tests cannot see. Do not run Vitest and
 Playwright at the same time here: Vitest's workers time out. Verified 2026-12-14.
 
 **What a painted frame shows** is read in a `ResizeObserver` made anew in each frame's callback

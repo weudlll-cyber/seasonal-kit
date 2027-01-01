@@ -1,5 +1,7 @@
 # The result frame: three games, two wishes, one shape
 
+> **Historical (step B, K371, preview):** the result frame this page is about was removed; a result is now a page that scrolls as a whole (docs/ADOPT-step-B.md). The page stays as the record of K42 and K47.
+
 An investigation for BACKLOG 12 (a middle part, Mini Games T417) and 17 (a one-column layout, or
 two cards only with a reveal, Bingo), decided together (DECISIONS K42). Nothing in the kit
 changes with this page; it recommends, and the owner decides.

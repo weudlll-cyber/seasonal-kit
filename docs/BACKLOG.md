@@ -12,6 +12,7 @@ freeze" waits for the owner like any other wish.
 Each item keeps its number for good, so the lists are bullets with the number in bold: a
 numbered Markdown list would be renumbered by the formatter once an item closes.
 
+- **372. TypeScript 7 cannot be taken: typescript-eslint refuses it** (renovate PR 153, CI run 53193199316): `pnpm lint` stops before it checks a file with "typescript-eslint does not support TS 7.0" (typescript-eslint 8.77.0; the message points to running it on the TS 6 API side by side, and to typescript-eslint issue 10940 for TS 7.1 and later). The second job that fails, the sonarjs gate, stops the same way. Done when: a typescript-eslint release supports the TypeScript 7 line (then PR 153 is rebased and read again), or the owner decides to run the lint on a side-by-side TS 6 API; not merged tonight (owner order of 2027-01-01).
 - **5. Adopt the kit in the games:** Mini Games first, then Bingo Royale, then Seasonal Party,
   each in its own PR with the owner's approval, following the CHANGELOG's migration notes. Done
   when: each game pins a kit tag and has removed its own copies of the moved parts. The plan per
@@ -126,7 +127,7 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 
 ## Part two — closed
 
-- **371. The branch sweep is a workflow** (K372): `sweep-branches.yml` with `scripts/sweep-branches.mjs`. Done when: it ran once on the spent branches of 2027-01-01 and docs/RELEASING.md names it as the release's last step (closed by the PR that adds it).
+- **371. The branch sweep is a workflow** (K372): `sweep-branches.yml` with `scripts/sweep-branches.mjs`. Closed by PR 244 (the workflow, RELEASING.md step 8) and its run 53193271611 on 2027-01-01 (six spent branches deleted; a second run, 53207122392, took `docs/adopt-v0.68.0` after the owner closed its PR 231, and `shots/2027-01-02-step-b-2`).
 - **362. v0.69.1 was tagged with `package.json` at 0.69.0** (the website's deployment check reads that field): closed by K368: RELEASING.md names the bump as step 1, `tests/release-version.test.ts` fails a pull request whose `package.json`, CHANGELOG and TAGS.md name different versions, and `scripts/check-release-version.mjs` fails between `git tag` and the push. The tag v0.69.1 stays; v0.70.0 is the first whose `package.json` agrees.
 - **360. Lists with a held own row: rows cut through their text, a grey block beside the row, a heavy shadow, a heading broken in a word, a ▲ against its place** (the kit planner's look of 2027-01-01): closed by K365: the rows above a foot-held row are whole or drawn out (`data-sk-own-cut`), the foot shadow stops at the rows' edge (`--sk-scrollbar`) and is a 12 % eased fade, a panel's heading breaks between words only, the ▲ has a gap. `showcase/ownRowsWhole.spec.ts`, `src/react/ownCut.test.ts`.
 - **359. The games' step A needs were not met by the blocks** (Bingo 15, Cases 12, Mini Games 30 needs): closed by K364 as far as they are the kit's (26 built, 8 already met); 23 stay with the game, named with their reasons in docs/ADOPT-v0.70.0.md "The step A needs". Questions 4 to 6 there are answered (2027-01-01): the narrow steps form stays in the game, `useFocusMode` sets its marks in a layout effect (K367), no `Dialog` block.

@@ -75,7 +75,7 @@ export async function floorLines(
 ): Promise<string[]> {
   // The kit's result frame must not scroll where its first part fits the screen (K138).
   const rows = floors.find((f) => f.first === true)?.selector ?? PLACING_ROWS;
-  const lines: string[] = await resultLines(page, rows);
+  const lines = await resultLines(page, rows);
   for (const floor of floors.filter((f) => holds(f, at))) {
     // A top-n floor counts after the result's own scroller has brought the rows into the window
     // (since v0.50.1, K138); the scroll is put back for the checks that follow.

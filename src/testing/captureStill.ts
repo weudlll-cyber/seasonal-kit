@@ -13,14 +13,32 @@
  *                 seen: such a part is marked `data-sk-volatile`, as the HANDBOOK says.
  * Depends on:     @playwright/test (types)
  * Used by:        ./capture
- * Source:         new in the kit (K309), replacing the fixed wait of K270's two pictures a moment apart.
+ * Source:         new in the kit (K309; a page at rest also waits two frames for the raster of its images, K361), replacing the fixed wait of K270's two pictures a moment apart.
  */
 import type { Page } from '@playwright/test';
 
 // Frames in a row that read the same: the layout, then its paint, then a frame to see that nothing came after.
 const STILL_FRAMES = 3;
 
-export function waitStill(page: Page, limitMs: number): Promise<boolean> {
+// Decoded is not rastered: `decode()` answers for the image's own size, and the raster at the size it is drawn at,
+// on the window's device scale, is made by the frames after it (an emblem at 1.5 was taken from an earlier raster,
+// K361). Two frames are waited for, the second one drawn. Run in the page.
+const twoFrames = (): Promise<void> =>
+  new Promise((done) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        done();
+      });
+    });
+  });
+
+export async function waitStill(page: Page, limitMs: number): Promise<boolean> {
+  if (!(await resting(page, limitMs))) return false;
+  await page.evaluate(twoFrames);
+  return true;
+}
+
+function resting(page: Page, limitMs: number): Promise<boolean> {
   return page.evaluate(
     ({ frames, limit }) =>
       new Promise<boolean>((resolve) => {

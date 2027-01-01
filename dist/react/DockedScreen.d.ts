@@ -28,6 +28,8 @@
  *                 wrapper (`sk-docked-content`), the layer over the box and nothing measured (K263).
  *                 The room it reckons (edges, box model, height seen) is ../dockRoom's, as the
  *                 sheet's least height (../sheetLeast) has it.
+ *                 With `markPage` (since v0.70.0, K325) it also marks its page: `sk-docked-page` on `#root` (`true`) or on
+ *                 the nearest ancestor a selector names, while mounted (./useDockedPage), which every game did itself before.
  * Source:         seasonal-mini-games apps/web/src/match/DockedMatch.tsx and docked.css at 866df03
  *                 (`useVisibleHeight` set the app's #root height; here a custom property the
  *                 game's root reads).
@@ -36,6 +38,7 @@ import { type ReactElement, type ReactNode } from 'react';
 import { type ChatDockProps } from './ChatDock.js';
 export type DockedScreenProps = {
     readonly children: ReactNode;
+    readonly markPage?: boolean | string;
 } & ((Omit<ChatDockProps, 'phone'> & {
     readonly withoutChat?: false;
 }) | {

@@ -5,9 +5,9 @@
  * Responsibility: on `?screen=reach` (./ReachScreen.tsx), three kit scroll boxes with a dense list of 24 px links at 24 px text, the
  *                 viewer's own row held at the foot with 3 px to it, the rows 6 px apart. Where the row before it is cut by the box
  *                 and lies wholly under the plate, `probe` finds no `smallTargets` for the own link or for it (Bingo's report on
- *                 v0.68.0: 44 findings, all on the own link, for a row a tap never reaches). Where a row ends 3 px above the own
- *                 link, outside the plate, and where the own row holds two links 2 px apart, it still finds both: no allowance,
- *                 no lower size. The boxes are the kit's own, the plate and the mark `data-sk-own-held` the kit's.
+ *                 v0.68.0: 44 findings, all on the own link, for a row a tap never reaches). A row that ends 3 px above the own
+ *                 link lies in the band since K365: it is drawn out (`data-sk-own-cut`) and no neighbour. Where the own row holds
+ *                 two links 2 px apart, it still finds both: no allowance, no lower size. The boxes are the kit's own, the plate and the mark `data-sk-own-held` the kit's.
  * Depends on:     @playwright/test, ../src/testing
  * Source:         new in the kit (K318).
  */
@@ -56,14 +56,13 @@ test('a row cut by the box and wholly under the plate is no neighbour of the own
   expect(await found(page, 'reach-covered')).toEqual([]);
 });
 
-test('a row that ends 3 px above the own link, outside the plate, is still a neighbour', async ({
+test('a row that ends 3 px above the own link lies in the band, is drawn out and is no neighbour (K365)', async ({
   page,
 }) => {
   await open(page);
-  const names = await found(page, 'reach-near');
-  // The link of the row above and the own link, each too near the other.
-  expect(names).toHaveLength(2);
-  expect(names.join()).toContain('80x30');
+  // The row before the own row is not seen and a pointer goes through it (`data-sk-own-cut`): the own link has no neighbour.
+  expect(await page.locator('#reach-near [data-sk-own-cut]').count()).toBeGreaterThan(0);
+  expect(await found(page, 'reach-near')).toEqual([]);
 });
 
 test('two links of the own row 2 px apart are still too close', async ({ page }) => {

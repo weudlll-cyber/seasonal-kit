@@ -20,7 +20,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseRecording, RECORDING_VERSION, standIns } from './recording.js';
+import { parseRecording, RECORDING_VERSION, standIns, } from './recording.js';
 const safe = (text) => text.replace(/[^A-Za-z0-9._-]/g, '_');
 export function createRecorder(folder, registration) {
     const table = standIns();
@@ -33,7 +33,7 @@ export function createRecorder(folder, registration) {
             return;
         const content = table.replace({ props: seen.props, state: seen.state ?? {} });
         try {
-            const recording = parseRecording({ version: RECORDING_VERSION, screen: name, ...content }, `${name} in ${window}`);
+            const recording = parseRecording({ version: RECORDING_VERSION, screen: name, ...content }, `${name} in ${window}`, registration.notSecret);
             const hash = createHash('sha256')
                 .update(JSON.stringify(recording))
                 .digest('hex')

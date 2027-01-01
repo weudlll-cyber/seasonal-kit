@@ -13,10 +13,19 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { CALL_SLOT, callSlot, clampStrip } from './callSlot.js';
-import { dockStripHeight } from './dockStrip.js';
+import { DOCK_STRIP, dockStripHeight } from './dockStrip.js';
 
 afterEach(() => {
   document.documentElement.style.removeProperty('--sk-dock-strip-height');
+});
+
+describe('DOCK_STRIP', () => {
+  it('names the limits of the strip: the bounds `clampStrip` keeps and the stylesheet clamps to', () => {
+    expect(DOCK_STRIP).toEqual({ least: 100, full: 190 });
+    expect([DOCK_STRIP.least - 1, DOCK_STRIP.full + 1].map(clampStrip)).toEqual([100, 190]);
+    expect(DOCK_STRIP.least).toBe(CALL_SLOT.lowHeight);
+    expect(DOCK_STRIP.full).toBe(CALL_SLOT.height);
+  });
 });
 
 describe('clampStrip', () => {

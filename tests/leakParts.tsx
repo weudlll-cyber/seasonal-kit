@@ -32,6 +32,9 @@ import {
   HelpButton,
   HelpPanel,
   LoadState,
+  Panel,
+  Podium,
+  Ranking,
   CrashBoundary,
   CrashScreen,
   OriginChatFrame,
@@ -50,6 +53,7 @@ import {
   sentenceOf,
   useAction,
   useApiGet,
+  useApiGetRetry,
   useConfirm,
   useCountdown,
   useDisclosure,
@@ -182,6 +186,30 @@ export const components: [string, () => ReactElement][] = [
     ),
   ],
   ['LoadState', () => <LoadState status="loading" />],
+  [
+    'Podium',
+    () => <Podium label="Winners" placed={[{ key: 'a', place: 1, name: 'Ada' }]} own="a" />,
+  ],
+  [
+    'Ranking',
+    () => (
+      <Ranking
+        rows={[{ key: 'a', place: 1 }]}
+        own="a"
+        label="Standings"
+        renderRow={() => 'x'}
+        more={{ label: 'More', onMore: () => undefined }}
+      />
+    ),
+  ],
+  [
+    'Panel',
+    () => (
+      <Panel title="Standings" level={2} aside="3" foot="x" leastRows={3}>
+        x
+      </Panel>
+    ),
+  ],
   ['CrashScreen', () => <CrashScreen foot="build 1" />],
   [
     'CrashBoundary',
@@ -235,6 +263,7 @@ export const hooks: [string, () => unknown][] = [
   ['useTheme', () => useTheme()],
   ['useCountdown', () => useCountdown(Date.now() + 5_000, 0)],
   ['useApiGet', () => useApiGet(() => new Promise(() => undefined), '/x')],
+  ['useApiGetRetry', () => useApiGetRetry(() => new Promise(() => undefined), '/x')],
   ['useAction', () => useAction()],
   ['useConfirm', () => useConfirm()],
   ['useLoad', () => useLoad(() => new Promise(() => undefined))],

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "screen": "block-panel",
+  "props": {
+    "form": "inset",
+    "rows": 40,
+    "own": 9
+  },
+  "state": {}
+}

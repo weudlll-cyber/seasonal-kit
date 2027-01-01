@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "screen": "block-ranking",
+  "props": {
+    "form": "table",
+    "rows": 30,
+    "own": 9
+  },
+  "state": {}
+}

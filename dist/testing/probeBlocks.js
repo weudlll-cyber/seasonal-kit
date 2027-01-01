@@ -12,6 +12,12 @@ function blockLeast(name) {
         'help-button': { height: 44, width: 44, fills: '' },
         'help-panel': { height: 44, width: 44, fills: 'both' },
         'crash-screen': { height: 44, width: 44, fills: 'both' },
+        // A head line of 14 px text (19) and three lines of the body (3 x 19.6, 58) are 77; the part's padding comes on top.
+        panel: { height: 77, width: 0, fills: '' },
+        // One row of the plain list (2.25rem, 36 px); a list keeps its least rows by its own script.
+        ranking: { height: 36, width: 0, fills: '' },
+        // One row of the rows form (36 px); the steps form is higher, never lower.
+        podium: { height: 36, width: 0, fills: '' },
     };
     return table[name] ?? null;
 }

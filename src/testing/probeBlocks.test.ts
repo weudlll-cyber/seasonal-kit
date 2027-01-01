@@ -70,6 +70,13 @@ describe('shortBlocks', () => {
     );
   });
 
+  it('names a panel under a head line and three lines of body, with the box it got (K322)', () => {
+    expect(found('<section data-sk-block="panel" data-box="0 0 300 120"></section>')).toEqual([]);
+    expect(found('<section data-sk-block="panel" data-box="0 0 300 60"></section>')[0]).toContain(
+      'panel 300x60, least 0x77',
+    );
+  });
+
   it('names a banner narrower than its row and one that fills it passes', () => {
     const row = (width: number): string =>
       `<section data-box="0 0 600 100"><div data-sk-block="banner" data-box="0 0 ${String(width)} 44"></div></section>`;

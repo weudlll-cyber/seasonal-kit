@@ -70,3 +70,25 @@ describe('css/blocks.css', () => {
     expect(read('../css/components.css')).toContain("@import './blocks.css';");
   });
 });
+
+describe('css/blocks.css, banner and one-line confirmation', () => {
+  it('keeps a gap under a banner that has a line after it, and none under the last one (K354)', () => {
+    const gap = rules.find((r) => r.selectors.includes('.sk-banner:not(:last-child)'));
+    expect(gap?.body).toMatch(/margin-block-end:\s*var\(--sk-banner-gap,\s*var\(--sk-space-2\)\)/);
+    // The banner itself sets no margin at its foot: the gap belongs to the rule above only.
+    const own = rules.find((r) => r.selectors.includes('.sk-banner'));
+    expect(own?.body).not.toMatch(/margin/);
+  });
+
+  it('keeps the one-line confirmation on one line, also on a phone, where the phone rule stands before it (K355)', () => {
+    const body = (selector: string): string =>
+      rules.find((r) => r.selectors.includes(selector))?.body ?? '';
+    expect(body('.sk-confirm--inline')).toMatch(/display:\s*flex/);
+    expect(body('.sk-confirm--inline .sk-confirm-question')).toMatch(/white-space:\s*nowrap/);
+    expect(body('.sk-confirm--inline .sk-confirm-buttons')).toMatch(/flex-wrap:\s*nowrap/);
+    // Same weight as the phone's grid, so the later rule wins: the inline form must come after it.
+    expect(css.indexOf('.sk-confirm--inline {')).toBeGreaterThan(
+      css.indexOf("html[data-sk-view='phone']) .sk-confirm {"),
+    );
+  });
+});

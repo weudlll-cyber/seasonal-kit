@@ -24,12 +24,19 @@
  *                 px, never more than half its shorter side): the plate's four corner shadows are the row's shape
  *                 shrunk by it, which has no rounding left, and cover the square corners of the row plus its gap that
  *                 the ring of a rounded row leaves bare (K303, KF-27). CSS cannot read a radius.
+ *                 Since K365 it also marks the rows that a row held at the foot leaves cut (`data-sk-own-cut`: the previous
+ *                 siblings that cross the line of its top less the band, or lie under it, down to the first that is whole;
+ *                 the stylesheet draws them out, so only whole rows stand above the row and the band covers no text) and
+ *                 gives the box the width of its scrollbar (`--sk-scrollbar`, which the foot shadow's right edge leaves
+ *                 free: the rows stop at the client edge, and the shadow stood as a grey block in the strip beside the row).
  *                 One watcher per box, whoever asks (./ScrollBox, ./useScrollTabStop): it is counted and goes with the
  *                 last of them.
  * Used by:       ./ScrollBox, ./useScrollTabStop
  * Source:        new in the kit (K292).
  */
 const MARK = 'data-sk-own-held';
+const CUT = 'data-sk-own-cut';
+const SCROLLBAR = '--sk-scrollbar';
 // What a rectangle's rounding may differ by (css px) between "at the edge" and "held there".
 const SLACK = 0.5;
 // A css length in px, from a custom property's computed text ("3px"), else 0.
@@ -123,17 +130,54 @@ function setCorner(row, held) {
     if (row.style.getPropertyValue('--sk-own-corner') !== corner)
         row.style.setProperty('--sk-own-corner', corner);
 }
+// The rows above a row held at the foot that a row is not shown whole for (K365): its previous siblings, nearest first,
+// down to the first that lies wholly above `line` (the held row's top less the band's height). A row that crosses the
+// line, lies in the band or lies under the held row is one of them; those above the first whole one are shown whole.
+function rowsAbove(row, line) {
+    const cut = [];
+    for (let el = row.previousElementSibling; el instanceof HTMLElement; el = el.previousElementSibling) {
+        const rect = el.getBoundingClientRect();
+        if (rect.height === 0)
+            continue;
+        if (rect.bottom <= line)
+            break;
+        cut.push(el);
+    }
+    return cut;
+}
+// Marks the rows above a held row as cut (`data-sk-own-cut`, css/scroll-box.css draws them out) and takes the mark off
+// every row of `box` that is not one of them any more: above a row held at the foot only whole rows are seen, where
+// the list's rows scroll under it, and no text lies under the band or cut by the row's top edge (K365).
+function markCut(box, cut) {
+    for (const el of cut)
+        if (!el.hasAttribute(CUT))
+            el.setAttribute(CUT, '');
+    for (const el of box.querySelectorAll(`[${CUT}]`))
+        if (!cut.has(el) && el.closest('.sk-scroll-box') === box)
+            el.removeAttribute(CUT);
+}
+// The scrollbar's width in css px, as `--sk-scrollbar` on the box: the rows stop at the box's client edge, and the foot
+// shadow (css/scroll-box.css) stops there with them, not under the scrollbar where, beside a held row, it stood as a
+// grey block of its own (K365). CSS cannot read it, and a box without the scrollbar sets 0.
+function setScrollbar(box) {
+    const width = `${String(Math.max(0, box.offsetWidth - box.clientWidth - 2 * box.clientLeft))}px`;
+    if (box.style.getPropertyValue(SCROLLBAR) !== width)
+        box.style.setProperty(SCROLLBAR, width);
+}
 // Marks or releases every own row of `box` (the rows of a box nested in it belong to that box). The mark's value says
 // which edge the row is held at, so the band over the rows above (held at the foot only) needs no scroll-state query
 // (Firefox has none).
 export function markOwnHeld(box) {
     const scroller = scrollerOf(box);
     const place = placeOf(scroller, box);
+    const cut = new Set();
     for (const row of box.querySelectorAll('[data-sk-own]')) {
         if (row.closest('.sk-scroll-box') !== box)
             continue;
-        const reach = (px(getComputedStyle(row).getPropertyValue('--sk-own-gap')) + SLACK) * place.scale;
-        const edge = edgeOf(row.getBoundingClientRect(), { ...place, reach });
+        const style = getComputedStyle(row);
+        const reach = (px(style.getPropertyValue('--sk-own-gap')) + SLACK) * place.scale;
+        const rect = row.getBoundingClientRect();
+        const edge = edgeOf(rect, { ...place, reach });
         if (scroller !== box)
             forceNumbers(row, edge);
         setCorner(row, edge !== null);
@@ -141,7 +185,14 @@ export function markOwnHeld(box) {
             row.removeAttribute(MARK);
         else if (row.getAttribute(MARK) !== edge)
             row.setAttribute(MARK, edge);
+        if (edge === 'foot') {
+            const band = px(style.getPropertyValue('--sk-own-band')) * place.scale;
+            for (const above of rowsAbove(row, rect.top - band))
+                cut.add(above);
+        }
     }
+    markCut(box, cut);
+    setScrollbar(box);
 }
 const watchers = new WeakMap();
 function start(box) {
@@ -176,6 +227,8 @@ function start(box) {
             forceNumbers(row, null);
             setCorner(row, false);
         }
+        markCut(box, new Set());
+        box.style.removeProperty(SCROLLBAR);
     };
 }
 // Watches one box until the returned function is called; a box watched twice is watched once.

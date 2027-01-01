@@ -82,6 +82,42 @@ describe('parseRecording', () => {
   });
 });
 
+describe('parseRecording with keys that are no secret', () => {
+  it('lets a game name a key that is no secret, with a reason, and only that key (K353)', () => {
+    const hash = 'abcdefghijklmnopqrstuvwxyz0123456789ABCD';
+    const props = { result: { secret: 'open', commitment: hash }, other: { token: 1, hash } };
+    const notSecret = [
+      { key: 'secret', reason: 'the name of a game mode, not a credential' },
+      { key: 'commitment', reason: 'a public hash the players see' },
+    ];
+    // Without the allowlist: both are refused; with it: only what it does not name is.
+    expect(() => parseRecording({ ...good, props })).toThrow('props.result.secret');
+    let message = '';
+    try {
+      parseRecording({ ...good, props }, 'r', notSecret);
+    } catch (error) {
+      message = (error as Error).message;
+    }
+    expect(message).not.toContain('props.result');
+    expect(message).toContain('props.other.token');
+    expect(message).toContain('props.other.hash');
+    const fine = { result: props.result };
+    expect(parseRecording({ ...good, props: fine }, 'r', notSecret).props).toEqual(fine);
+  });
+
+  it('exempts a named key’s own name and string only, not what is inside it', () => {
+    const notSecret = [{ key: 'secret', reason: 'a mode name' }];
+    expect(() =>
+      parseRecording({ ...good, props: { secret: { password: 'x' } } }, 'r', notSecret),
+    ).toThrow('props.secret.password');
+  });
+
+  it('refuses a named key without a reason or a name', () => {
+    expect(() => parseRecording(good, 'r', [{ key: 'secret', reason: ' ' }])).toThrow('a reason');
+    expect(() => parseRecording(good, 'r', [{ key: '', reason: 'x' }])).toThrow('a reason');
+  });
+});
+
 describe('the checked-in recordings', () => {
   it('parse, and hold the numbers of the live screens', () => {
     expect(parseRecording(recordingFile('held-list'), 'held-list').props).toEqual({

@@ -90,35 +90,38 @@ Every rule that lets a part shrink or grow (a fit, a floor, a strip, a dock, a c
 states the point where it stops: big enough to read as itself, or not shown. A rule without a
 stop point is a defect of the rule. A game states it for each of its own parts; the kit's rules:
 
-| Part                                                             | Shrinks or grows            | Stops at                                                                                                                                           |
-| ---------------------------------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Screen fit (`--fit`, `src/fit.ts`)                               | down and up                 | 0.6 to 1.5; at 0.6 and still over, the screen scrolls as a whole (K168)                                                                            |
-| Scaled text (`--sk-fit-font-size-*`, `css/fit.css`)              | with the fit                | never under 14 px (display 24 px), never past the next larger size                                                                                 |
-| Rows, badges, targets (`css/fit.css`, badges `css/tokens.css`)   | floors                      | rows 22 px, badges 14 px, touch targets 44 px (24 px in a dense list)                                                                              |
-| Game bar, phase strip, app header (`--sk-bar-scale`)             | up only                     | 1 to 1.5                                                                                                                                           |
-| App header's steps and items (`useHeaderFold`)                   | give way                    | step badges: all, the first, none (still read out), then the Menu; the brand never under its longest word                                          |
-| Phone game bar and back link (`css/bar.css`, `shell.css`)        | words give way              | the words are not shown (still read out); the buttons stay 44 px                                                                                   |
-| Phase strip's parts (`css/bar.css`)                              | wrap                        | a part never under its own words; a second row                                                                                                     |
-| Docked chat strip (`--sk-dock-strip-height`, K159)               | a game's choice             | 100 to 190 px                                                                                                                                      |
-| Call slot (`src/callSlot.ts`)                                    | fixed forms                 | 338 x 190, 267 x 100, a 48 px column or bar, 16:9 on a phone; hidden without a call                                                                |
-| Phone's open chat on a short window (`css/dock.css`)             | shrinks                     | its head, a gap and one line of a message                                                                                                          |
-| "More below" (`css/scroll-box.css`, K170, overlay since v0.67.0) | drawn over the box's edge   | the words whole on their fade over the last 1.375rem, or not drawn (bottom edge out of view, or no anchor positioning)                             |
-| A list box (`src/leastRows.ts`, K213)                            | rows past the least rows    | the least rows (a result's three placings) always whole; below them whatever fits, a half row under the sign allowed                               |
-| Result's placings and reveal (K138)                              | the reveal gives way first  | header and 3 rows whole; the reveal at least 4rem; then the result scrolls                                                                         |
-| Result headline (`css/frames.css`)                               | shrinks with the fit        | 14 px; always whole, as many lines as its words take                                                                                               |
-| Start card (`css/frames-start.css`)                              | with the fit and the window | icon at least 2.5rem, title at least 16 px                                                                                                         |
-| A box that scrolls (`css/scroll-box.css`)                        | the game's layout           | one row and its "More below" strip (44 px), where the box has no `min-height` of its own (or 0)                                                    |
-| Glossy ball (`css/ball.css`)                                     | with the fit                | 1.5rem (24 px), the phone's small ball                                                                                                             |
-| Phone's open chat on a tall window (`css/dock.css`)              | shrinks above a keyboard    | its head, a gap and one line of a message                                                                                                          |
-| Closed chat bar's newest line (`css/dock.css`)                   | ellipsis                    | 6em, or 60 % of the bar where that is less                                                                                                         |
-| Action button (`ActionButton`, K263)                             | with its label              | 44 px high, as wide as its label; its message under it wraps, never under 14 px                                                                    |
-| Confirmation (`ConfirmButton`, `useConfirm`, K263)               | the question wraps          | the question line and two 44 px buttons; on a phone the buttons under the question                                                                 |
-| Messages (`FieldMessage`, `ActionMessage`, K263)                 | wrap                        | one line of the small text (never under 14 px); a longer sentence takes more lines                                                                 |
-| Banner (`Banner`, K263)                                          | with its place              | the full width of its place and 44 px high; the sentence wraps before the buttons                                                                  |
-| Load state (`LoadState`, K263)                                   | wraps                       | one line; 44 px high with its retry button                                                                                                         |
-| Crash screen (`CrashScreen`, `CrashBoundary`, K299)              | the window; grows past it   | the window high (100dvh) and wide, the heading, the sentence and one 44 px Reload button; taller than the window at a large font, the page scrolls |
-| Help button (`HelpButton`, K263)                                 | fixed                       | 44 x 44 px, in one place: the header's controls before the theme toggle, the game bar's last button                                                |
-| Help panel (`HelpPanel`, K263)                                   | fills the overlay layer     | at least the docked screen's play area (the whole screen above the strip on a phone); its body scrolls inside                                      |
+| Part                                                             | Shrinks or grows                 | Stops at                                                                                                                                                                                        |
+| ---------------------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Screen fit (`--fit`, `src/fit.ts`)                               | down and up                      | 0.6 to 1.5; at 0.6 and still over, the screen scrolls as a whole (K168)                                                                                                                         |
+| Scaled text (`--sk-fit-font-size-*`, `css/fit.css`)              | with the fit                     | never under 14 px (display 24 px), never past the next larger size                                                                                                                              |
+| Rows, badges, targets (`css/fit.css`, badges `css/tokens.css`)   | floors                           | rows 22 px, badges 14 px, touch targets 44 px (24 px in a dense list)                                                                                                                           |
+| Game bar, phase strip, app header (`--sk-bar-scale`)             | up only                          | 1 to 1.5                                                                                                                                                                                        |
+| App header's steps and items (`useHeaderFold`)                   | give way                         | step badges: all, the first, none (still read out), then the Menu; the brand never under its longest word                                                                                       |
+| Phone game bar and back link (`css/bar.css`, `shell.css`)        | words give way                   | the words are not shown (still read out); the buttons stay 44 px                                                                                                                                |
+| Phase strip's parts (`css/bar.css`)                              | wrap                             | a part never under its own words; a second row                                                                                                                                                  |
+| Docked chat strip (`--sk-dock-strip-height`, K159)               | a game's choice                  | 100 to 190 px                                                                                                                                                                                   |
+| Call slot (`src/callSlot.ts`)                                    | fixed forms                      | 338 x 190, 267 x 100, a 48 px column or bar, 16:9 on a phone; hidden without a call                                                                                                             |
+| Phone's open chat on a short window (`css/dock.css`)             | shrinks                          | its head, a gap and one line of a message                                                                                                                                                       |
+| "More below" (`css/scroll-box.css`, K170, overlay since v0.67.0) | drawn over the box's edge        | the words whole on their fade over the last 1.375rem, or not drawn (bottom edge out of view, or no anchor positioning)                                                                          |
+| A list box (`src/leastRows.ts`, K213)                            | rows past the least rows         | the least rows (a result's three placings) always whole; below them whatever fits, a half row under the sign allowed                                                                            |
+| Result's placings and reveal (K138)                              | the reveal gives way first       | header and 3 rows whole; the reveal at least 4rem; then the result scrolls                                                                                                                      |
+| Result headline (`css/frames.css`)                               | shrinks with the fit             | 14 px; always whole, as many lines as its words take                                                                                                                                            |
+| Start card (`css/frames-start.css`)                              | with the fit and the window      | icon at least 2.5rem, title at least 16 px                                                                                                                                                      |
+| A box that scrolls (`css/scroll-box.css`)                        | the game's layout                | one row and its "More below" strip (44 px), where the box has no `min-height` of its own (or 0)                                                                                                 |
+| Glossy ball (`css/ball.css`)                                     | with the fit                     | 1.5rem (24 px), the phone's small ball                                                                                                                                                          |
+| Phone's open chat on a tall window (`css/dock.css`)              | shrinks above a keyboard         | its head, a gap and one line of a message                                                                                                                                                       |
+| Closed chat bar's newest line (`css/dock.css`)                   | ellipsis                         | 6em, or 60 % of the bar where that is less                                                                                                                                                      |
+| Action button (`ActionButton`, K263)                             | with its label                   | 44 px high, as wide as its label; its message under it wraps, never under 14 px                                                                                                                 |
+| Confirmation (`ConfirmButton`, `useConfirm`, K263)               | the question wraps               | the question line and two 44 px buttons; on a phone the buttons under the question                                                                                                              |
+| Messages (`FieldMessage`, `ActionMessage`, K263)                 | wrap                             | one line of the small text (never under 14 px); a longer sentence takes more lines                                                                                                              |
+| Banner (`Banner`, K263)                                          | with its place                   | the full width of its place and 44 px high; the sentence wraps before the buttons                                                                                                               |
+| Load state (`LoadState`, K263)                                   | wraps                            | one line; 44 px high with its retry button                                                                                                                                                      |
+| Crash screen (`CrashScreen`, `CrashBoundary`, K299)              | the window; grows past it        | the window high (100dvh) and wide, the heading, the sentence and one 44 px Reload button; taller than the window at a large font, the page scrolls                                              |
+| Help button (`HelpButton`, K263)                                 | fixed                            | 44 x 44 px, in one place: the header's controls before the theme toggle, the game bar's last button                                                                                             |
+| Help panel (`HelpPanel`, K263)                                   | fills the overlay layer          | at least the docked screen's play area (the whole screen above the strip on a phone); its body scrolls inside                                                                                   |
+| Panel (`Panel`, K322)                                            | with its slot; its body scrolls  | the head line and three lines of body (a list: its least rows), a foot held; a slot lower than that makes the panel overflow it, never the foot lie over the body                               |
+| Ranking (`Ranking`, K323)                                        | with its slot; it scrolls inside | its least rows (3, or the project's) and, in the table form, the head line; one row is 36 px; with `scroll={false}` every row, in the page's own scroll                                         |
+| Podium (`Podium`, K324)                                          | with its content                 | the steps form: three steps with the longest name wrapped whole, the first as high as 4 rem times `--fit` (4 rem on a plain page); below 24 rem of its own width the rows form, 3 rows of 36 px |
 
 The figure's size is the game's own number, so the game states its stop.
 
@@ -412,12 +415,26 @@ match leaves a recording of each of its screens that the bench can draw later.
   (a secret or an address is refused by path, never printed, and nothing of it is written; the run then throws once its
   reports are written) and writes `recordings/<screen>@<window>-<hash>.json` into the run's folder
   (`playOutFolder`), next to the pictures, one file for each content of a screen in a window. `play.yml` uploads the whole
-  folder, so the recordings go with the pictures. A game that registers no screens records nothing.
+  folder, so the recordings go with the pictures. A game that registers no screens records nothing. A key of the game's
+  own that the check takes for a secret by its name or its value but that is none (a `secret` that names a game mode, a
+  `commitment` that is a public hash) is named in the registration, `notSecret: [{ key, reason }]` (K353): the exact key
+  and a reason that says why, both required; only that key's own name and the string it holds are passed, what is inside
+  it and every other key are checked as before.
 - **The game's mounts.** The kit cannot import game code, so the bench draws a game's screen through one function the game
   exports for it: a `ScreenMount`, `(recording) => <the screen element>`, one for each screen name it records
   (`{ result: (r) => <Result {...r.props} /> }`, the type is exported from `@seasonal/kit/testing`). The game's bench page
   reads a recording, `parseRecording`s it, and mounts `mounts[recording.screen]` with the page's window and pixel ratio, as
   `showcase/bench/BenchScreen.tsx` does for the kit's own.
+- **A game's mount draws into the frame live has (K358).** Two games' benches drew a screen differently from live
+  (Cases: the stage 271.8 px high at first and 323.8 after, `--sk-bar-bottom` 161 for 109, a spot 5 px off; Bingo: the
+  emblem at 1279 x 663 at 1.5) because the bench mounted the screen before its frame had its sizes. The sizes of a bar
+  and a dock are measured by the kit's machinery in the page, never read from a recording, so the rule is the game's
+  mount: (1) the bench page mounts the same frame components live mounts (the bar, the dock, the fitted box), never a
+  stand-in box with fixed sizes, and the screen inside them in the same render, so no second render adds the bar after the
+  screen has measured; (2) a recording holds the screen's props and stores and no size; (3) a picture is taken through
+  `capture` (`settle` waits for the fit's mark `data-sk-fit-pending` to leave, and for a late start). A difference that
+  remains between live and bench at one window after this is a kit finding: send both pictures and the two
+  `--sk-bar-bottom` values, so the kit can write a spec that fails before its fix (OPEN 358).
 - **A game adopts it** with a few lines it copies (the fixture game's, `showcase/bench/fixtureRecorder.ts`):
 
   ```ts
@@ -499,6 +516,10 @@ the website runs the same, `seasonal-entertainment` `e6792a1`).
 4. **Before any production release:** everything, including the last night's sweep of the release commit, the
    before/after images ([tools/sk-compare.md](tools/sk-compare.md)) and ZAP (`scan.yml`).
 
+**The bench rule** (owner decision of 2027-01-01, K366). A change to a screen's look is proven with the bench against
+the baseline (the screen bench, "The screen bench"). The played match, the sweep and the browser runs (`browsers.yml`)
+run **once at the end of a rebuild**, or when the flow, the server or the content of a recording changes; never per piece.
+
 **The CI jobs and their time limits** (owner decision of 2026-12-30, K306). A job's `timeout-minutes` is a guard
 against a hung job, about twice the job's measured time. **A job that comes near its limit is split, not re-run and not
 given a higher limit:** a re-run only hides a job that has grown past its guard, and a higher limit makes the guard
@@ -544,7 +565,7 @@ data. Coverage stays at 95 % of lines, branches and functions. Mutation testing 
 ```yaml
 jobs:
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.69.0
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.70.0
     # with: not-docs: '^docs/rules/.*$'  # Markdown under docs/ that the app or a test reads
   verify: # and every other full job
     needs: changes
@@ -680,7 +701,7 @@ high, and 100 to 190 px below): any value from 100 to 190 px, set on `:root` or 
 screen, so a game sets it **per screen** (Bingo: the result page alone). Unset it is 190 px, and in a window
 under 760 px high 100 px, as before. The call slot
 and the result's floor follow the real strip height, which `dockStripHeight(windowHeight, element)` answers in a script
-(`element`: the parent that holds the property, the page by default).
+(`element`: the parent that holds the property, the page by default). The strip's two limits are named values (K328): `DOCK_STRIP.least` (100 px) and `DOCK_STRIP.full` (190 px), exported from `@seasonal/kit`, the numbers the stylesheet clamps to; a game that plans its screen around the strip reads them there and does not type 100 or 190 again.
 This is one of the two choices the kit offers a game (K155): no game-own number.
 
 #### Choosing the strip height before a plan (since v0.58.0, stated in v0.63.0)
@@ -820,7 +841,7 @@ The games also allow squash and rebase merges (the kit allows merge commits only
 | The website sends HSTS for every route of the host, the game's routes included. A game leaves HSTS to the website in a website install and sets no `add_header` of its own in an nginx route file, or the server's HSTS is lost in that location (website `docs/DEPLOYMENT.md`, "HSTS for the whole host", master `046ec70`).                                                                                                           | the website's `deploy/test/games.test.sh` (real nginx and Caddy with a game's route file) and `server/test/securityHeaders.test.js`; the game's route file in review  |
 | A server never fetches a URL it was handed without its guarded fetch: https only, public addresses only, no redirects, a timeout and a size limit. The kit's `guardedFetch` is that fetch (K62); the season feed reader takes it, or the game's own.                                                                                                                                                                                    | `src/server/guardedFetch.test.ts`, `guardedAddress.test.ts`; the game's fetch tests                                                                                   |
 | Two-factor sign-in with TOTP and recovery codes stored as HMAC-SHA-256 with the server's key (K20); plain SHA-256 codes no longer verify (owner decision of 2026-12-25).                                                                                                                                                                                                                                                                | `src/server/totp.test.ts`, `recoveryCodes.test.ts`                                                                                                                    |
-| A return path stays on the site (`safeNext`); the chat frame is sandboxed (K17) and sends `strict-origin`; a frame from another origin is for local development on a loopback host only (`OriginChatFrame`).                                                                                                                                                                                                                            | `src/server/guards.test.ts`, `src/react/dock.test.tsx`, `casesRequests.test.tsx`                                                                                      |
+| A return path stays on the site (`safeNext`); the chat frame is sandboxed (K17) and sends `strict-origin`; a frame from another origin is for local development on a loopback host only (`OriginChatFrame`).                                                                                                                                                                                                                            | `src/server/guards.test.ts`, `src/react/dock.test.tsx`, `dockRequests.test.tsx`                                                                                       |
 | A Content Security Policy and framing headers on every page (`frame-ancestors`: the website only). The kit's `securityHeaderSet` is that policy as data (K63); a game hands it to `securityHeadersHook` and sets no HSTS of its own.                                                                                                                                                                                                    | each game's security pass ([security-pass.md](security-pass.md) is the kit's)                                                                                         |
 | Dependencies are scanned and pinned exactly; actions are pinned to a full SHA, every job has a time limit and the least permissions; Renovate updates them in reviewed PRs, never automerged.                                                                                                                                                                                                                                           | CI `osv-scanner`, `analyze` (CodeQL); `sha_pinning_required` (K24); `tests/renovate.test.ts`, `tests/workflows.test.ts`                                               |
 | Before a minor or major release, a security pass with a fresh, independent reviewer.                                                                                                                                                                                                                                                                                                                                                    | [RELEASING.md](RELEASING.md) step 2; [security-pass.md](security-pass.md)                                                                                             |
@@ -913,6 +934,9 @@ running Vite keeps serving the old pre-bundled kit.
   (`bar.css`); `back` puts the back link first (K39); the `prefs` icon; `presses` for a button
   that only sends a press (`applaud`); a panel button may name its panel with `controls`
   (`aria-controls`, K58).
+- **Room for the season pill in the game bar (K327):** the class `sk-bar-lead` on the pill a game hands `GameBar` as `lead` makes it a row 36 px high on a desktop and `--sk-hit-target` (44 px) on a phone, level with the bar's buttons; `sk-bar-lead-icon` on its picture is 1.6 rem square. The pill's look (colours, the season) is the game's; a lead without the class is as it was.
+- **The header is hidden while a screen runs its own bar (K326):** `useFocusMode(true, true)` sets `data-sk-header-hidden` on <html> as well as `data-sk-focus`, and the kit's own header (`sk-header`, css/header.css) is not drawn (nor is its scroll padding kept). Off by default (`useFocusMode()` hides nothing): a game that uses the focus mode with the kit's header keeps it. A game's own header is still its own rule on `html[data-sk-focus]`.
+- **The docked page marks itself (K325):** `<DockedScreen markPage>` puts `sk-docked-page` on `#root` while it is mounted (`markPage="<selector>"`: on the nearest ancestor that matches, for a page whose root is another element), taken off after and only if the screen put it there; every game did this itself. Off by default: a screen that did not mark its page is not given a sized one by an upgrade; a page that is sometimes not the sized one (a host's frame) says `markPage={false}` there. The game deletes its own copy when it switches.
 - **Dock and chat:** `DockedScreen`, `ChatDock`, `WebsiteChatFrame` (`dock.css`); `withoutChat`
   for a screen with no dock (it still follows the keyboard); `useDockSight` for a game's own
   frame in the dock; `onUnread` for the bar's count. On a phone the open sheet is never taller than the
@@ -1016,7 +1040,8 @@ running Vite keeps serving the old pre-bundled kit.
 - **Open-rounds publisher:** `openRoundsPage` behind the game's `GET /api/public/open-rounds`.
 - **Season feed:** `seasonFeedReader` with `guardedFetch({ allowedHosts })` or the game's own (K62).
 - **API calls** (K70): `createApiClient` with `ApiError` as the one error shape, and `useApiGet` for a
-  screen's answer; the game keeps its rule for a lost session and its error sentences. A request
+  screen's answer (`useApiGetRetry(api, path)` gives `{ state, retry }`: `retry()` asks the same path again and
+  shows `loading` meanwhile, K352); the game keeps its rule for a lost session and its error sentences. A request
   that needs a second sending (a two-factor step-up) uses its `retry` (K100), no wrapper. A call ends after
   10 s without an answer as `NO_ANSWER` (`timeoutMs` on the client or one call: a long upload sets its own).
 - **Countdowns** (K69): `useCountdown` (or `StartCard`'s `opensAt`) with the offset `clockOffset`
@@ -1088,12 +1113,20 @@ sentences are the project's.
   nothing. A refused ack (`{ ok: false, error }`) and an `ApiError` become one plain sentence: the
   server's own, else its reason, else "the server answered 500"; status 0 is "the server did not
   answer"; any other failure is "something went wrong" (a library's message is never shown).
-  `sentenceOf(error)` is the same sentence for a project's own code. `ActionButton` runs an action
+  `sentenceOf(error)` is the same sentence for a project's own code. A project's own words
+  (K347): `useAction(words)`, `sentenceOf(error, words)` and `<ActionButton words={…}>` take
+  `{ failed, noAnswer, refused, answered(status) }`, each one optional, in the place of "something went
+  wrong", "the server did not answer", "the server refused it" and "the server answered 500"; the
+  server's own sentence still comes first. `ActionButton` runs an action
   through it: disabled and `aria-busy` while it runs, its label unchanged unless the caller gives a
   `busyLabel`, the failure as an `ActionMessage` under it, tied to the button by `aria-describedby`.
 - **The project gives:** the action (a function that returns a promise), the label, the tone
-  (`plain`, `primary`, `danger`), and `onDone` where something follows a success. For a form's submit,
-  call `useAction().run` in `onSubmit` and put the same `ActionMessage` where the form wants it.
+  (`plain`, `primary`, `danger`), and `onDone` where something follows a success. **Which to use where
+  (K338):** a button that is not in a form: `ActionButton`. The button of a `<form>` that sends it: `ActionButton
+submit` (`type="submit"`, same busy state and error line; Enter in a field presses it after the browser's own
+  checks, `required` and `pattern`, and the page does not reload; the project's `<form>` has no `onSubmit`). Only a
+  form that needs its own `onSubmit` (it reads several things at once, it shows the error elsewhere) calls
+  `useAction().run` there and puts the same `ActionMessage` where the form wants it, with a plain `sk-btn`.
 - **Watch for:** the action must reject, or return a refused ack, when it fails; one that swallows its
   own error shows nothing. The button keeps its label while busy: a swapped word makes the button jump.
 - **Minimum space:** 44 px high, as wide as its label; the message under it wraps and is never under
@@ -1112,11 +1145,26 @@ sentences are the project's.
   `keepLabel?`, `danger?`, `typed?`, `action`) from the control's `onChange`, put `element` beside the control, and apply
   the new value only inside `action`. The control, controlled by the project, keeps its old value until
   then; on close the focus returns to what held it.
+- **In a bar (K355):** `inline` puts the plain question on one line: the question takes the room the two buttons
+  leave and is cut with "…" (its whole text is the tooltip where it is a string), the buttons keep their size and
+  stay on the line, also on a phone; a refusal takes its own row under them. The second question of `after` keeps
+  it. Not for `typed` or `input`, which need their rows. **The game's marks (K356):** `data-testid`, `title` and
+  `className` stand on the button before the question and on the form after it, the class behind the kit's.
 - **The project gives:** the label (`ConfirmButton`), the question as one sentence that says what happens,
   the confirm label (a verb: "Delete", "Change role"), `danger` for what cannot be undone, the action
   (a promise that rejects or returns a refused ack on failure) and `onDone`. `keepLabel` (K333; `ConfirmButton`
   and `ask`) is the word of the button that goes back: "Keep" where none is given, "Cancel", "Keep playing" or
-  "No" where the game's words are those (a block swap never changes a visible word).
+  "No" where the game's words are those (a block swap never changes a visible word). `input` (K341:
+  `{ label, type?: 'text' | 'password', minLength?, maxLength? }`) adds a field the action needs, a reason for the
+  audit log, a password or a code: the confirm button stays locked until it has `minLength` characters (1 where
+  none is given) and `action(input)` receives the text, trimmed (a password as typed). `after` is a second
+  `ConfirmRequest` asked in the same place once the first action worked, in place of closing (a step-up code after
+  the question): its own `input`, `keepLabel`, `danger` and `action` apply, `onDone` runs after the last, and "Keep"
+  at any step closes the whole without it.
+- **Row actions (K340):** the actions of a table row are kit buttons, not links and not a quiet form of
+  `ConfirmButton`: **Edit** is the plain `ActionButton`, **Delete** is `ConfirmButton danger` (it asks in the row's
+  cell, as everywhere). The kit has no quiet or link look for a button (no token or class of it exists), so none is
+  added for tables; a project that wants its rows quieter sets the table's own spacing, not the button's look.
 - **Watch for:** the question is the project's sentence, not "Are you sure?". `danger` goes on the
   confirm button; the first button turns danger as well, so the red is seen before and after. One
   `useConfirm` asks one question at a time; a second `ask` replaces the first. Put `element` right
@@ -1127,15 +1175,25 @@ sentences are the project's.
 
 ### Messages: `FieldMessage`, `ActionMessage`, `Banner` (K263)
 
+- **The banner's gap (K354):** a `Banner` that has a line after it in its place keeps one `--sk-space-2` from it; the
+  last one adds none. A game sets another gap, or `0`, with `--sk-banner-gap` on the banner's `className`, not with a
+  margin of its own.
+- **The game's own marks (K350):** `ActionButton` (on the button), `ActionMessage`, `FieldMessage`, `Banner` and
+  `LoadState` take `data-testid`, `title` and `className` on their outer element; the class comes after the kit's and
+  never replaces them. `Panel` takes every `section` attribute; `Confirm` too (K356, see "Confirmation"); `Ranking` and
+  `Podium` take the same three (K357).
 - **For:** every sentence the page tells after something happened. One look for all (`sk-message`,
   `sk-banner`), from the kit's tokens in light and dark, text never under 14 px. `FieldMessage` is the
   error under one input: give it an `id` and write that `id` in the input's `aria-describedby`; it is
-  announced when it appears. `ActionMessage` follows an action: `tone="error"` is announced at once
+  announced when it appears, or not at all with `announce={false}` (a line that is there from the start, K349).
+  `ActionMessage` follows an action: `tone="error"` is announced at once
   (`role="alert"`), `done` and `info` when the reader is free (`role="status"`); `ActionButton` and
   `ConfirmButton` already show their refusal in it. `Banner` is page-wide, tone `info`, `warning` or
   `error`, with at most one action button (`action={{ label, run }}`, run through `ActionButton`, so it is
   busy and shows its refusal) and a close button where `onClose` is given. A warning and an error also
-  read out "Warning: " and "Error: " first, so the colour is never the only sign.
+  read out "Warning: " and "Error: " first, so the colour is never the only sign. **A banner that is not news
+  (K339):** `announce={false}` is the static form, with no live role (a notice that stands on the page from the
+  start, a state in a form); `className` adds the project's own class after the kit's (a place, a margin).
 - **The project gives:** the sentence, the tone, the `id` for a field, the banner's action and what
   closes it. The banner holds no timer and asks no server: the project decides when it shows (a version
   check, a session that ended) and drops it on `onClose`.
@@ -1150,11 +1208,17 @@ sentences are the project's.
 - **For:** the places where a list or a page has nothing to show yet. `LoadState` has four states:
   `loading` (busy; "Loading…", or with `skeleton` one skeleton row that is read out as "Loading…"),
   `empty` and `unavailable` (the caller's sentence; empty is "nothing here yet", unavailable is "not offered
-  here"), and `failed` (the error sentence and "Try again", which calls `onRetry`). `useLoad(fetcher, key?)`
+  here"), and `failed` (the error sentence and "Try again", which calls `onRetry`). A project's own words
+  (K347): `loading` takes its sentence as `children` ("Loading the match…", read out also with
+  `skeleton`), `failed` takes `retryLabel` for the button. `useLoad(fetcher, key?)`
   loads on mount, when `key` changes and on `retry()`, and gives `{ kind: 'loading' | 'ready' | 'failed' }`
   with `value` or the failure `error` as one plain sentence. It never swallows a failure (a rejection, a
   throw, a rejection that is no error), drops a late answer of an earlier key and shows loading again, not
-  the old value, while a retry runs.
+  the old value, while a retry runs. A third argument of options (K351): `keepLast` keeps the last answer as
+  `ready` with `refreshing: true` while the next one is asked for (the first load is still `loading`);
+  `set(value)` (on every kind) puts an edited copy in place of the answer until the next load, which wins;
+  `onMissing` turns a 404, and only a 404, into a ready value; `words` are the game's own failure sentences
+  (K347).
 - **The project gives:** the fetcher and the sentences for empty, unavailable and failed. A project that
   asks by path and needs the whole `ApiError` keeps `useApiGet`.
 - **Watch for:** `empty` is the project's test of its own value (`value.length === 0`); the block does not
@@ -1217,6 +1281,43 @@ Owner decision of 2026-12-25. Every game explains itself in one place, in one lo
   when it adopts (step 4).
 - **Minimum space:** the button 44 px; the panel at least the play area (the sweep finds a panel smaller
   than the area it stands over), on a phone the whole area above the strip.
+
+### Panel: `Panel` (K322)
+
+Owner decision of 2026-12-30 (K321, step 3 of the rebuild), the first of the game parts. A titled section of a screen: the card a lobby, a side column, a recap or a settings screen is made of.
+
+- **For:** a heading, a body and an optional foot on the kit's panel surface. `level` (1 to 6) is required: the page's outline decides, the kit never picks it. `label` names a panel that shows no heading (and the body while it scrolls, where the title is not a string). `aside` is one small thing at the heading's end (a count, a toggle). `look` is `card` (default), `inset` (the second ground) or `plain` (no frame, no ground: the frameless screen); `tone` is a season (`spring` to `winter`), the colour of the frame, the game gives the season and not a colour. `foot` is held at the panel's foot and never scrolls away. `leastRows` is passed to the body, which is a `ScrollBox` (the foot shadow, the thin scrollbar and the viewer's own row held at its edge are the kit's): a list in the body keeps that many rows in sight.
+- **Where it stands:** in a fitted frame or on a plain page. Where the slot the page gives it is lower than its content the body scrolls inside the panel, is a Tab stop and a `role="region"` named by `label` or the title while it scrolls (`useScrollTabStop`). Where there is no slot (a plain page, no fit) the body is as high as its content and nothing scrolls. The panel reads no `--fit`, measures nothing and needs no height: the slot is the parent's (a grid cell, or a flex child with `min-height: 0`).
+- **The project gives:** the title text, the body, the foot's buttons (`ActionButton`, `sk-btn`), `leastRows` where the body is a list, the season. Every sentence is the project's: the panel has no word of its own.
+- **The options for a swap (K364):** each one's default is the block's own look, so a game that takes the block changes none of its words. `aria-label` names the section where that is not its heading; `titleId` is the heading's id; `titleLook="plain"` takes the caption's small, capital, muted look off the heading (the game gives it its own); `level` may be 1; `scroll={false}` makes the body a plain block that never scrolls and is no Tab stop (a named region as high as its content: where the slot is too low the content overflows, it does not scroll); `ref` is React 19's own prop and gives the section; `id`, `role`, `data-testid` and every other `section` attribute pass through.
+- **Watch for:** the heading breaks between words only (K365): a word wider than the panel stands over the panel's padding, so a project keeps its headings short; the panel does not lay out the screen (columns and the gaps between panels are the page's), is no dialog (no focus trap, no Escape: a layer is `dockedLayer()`'s) and does not fold open and shut (a disclosure is another part). The body needs no scroll box of the project's own; a list in it needs none either. A ranking inside a panel is `Ranking` with `scroll={false}`, so two boxes never scroll inside one another (K323).
+- **Minimum space:** the head line, three lines of body or the list's least rows, and the foot (the buttons 44 px); the sweep's `shortBlocks` finds a panel lower than 77 px. A slot lower than the least makes the panel overflow the slot (its rows never lie under the foot): the fit counts a panel as a part with its least rows.
+- **Proof:** `src/react/Panel.test.tsx`, the blocks screen (`?screen=blocks`, every form, light and dark), `showcase/panel.spec.ts` (a plain page and a fitted frame, the own row held, axe) and, for each recording `showcase/recordings/panel-*.json`, `showcase/blockSix.spec.ts`: the six scales, a fitted frame and a plain page, root fonts of 16 and 32 px, no probe finding.
+
+### Ranking: `Ranking` (K323)
+
+Owner decision of 2026-12-30 (K321, step 3 of the rebuild). Standings, live placings and leaderboards: ranked rows where the viewer finds their own.
+
+- **For:** rows in the server's order, each with the server's `place` (equal places show the same number, `null` none): the block never sorts, ranks or breaks a tie. `own` is the key of the viewer's row; it is marked (bold, a bar at its start) and is one row, never a copy. `form` is `list` (default: place, body, an optional trailing figure) or `table` (`placeHead`, `columns`, `renderCells`; the head stays at the top). `groups` put a labelled divider before a group's first row; `medals` rings the first three places (`--sk-medal-1` to `-3`); a row's `moved` sets the **moved-up mark**, a small triangle pointing up in the success colour at the start of the place cell (a shape, not the colour alone; K337), and `movedLabel` is its words for a reader of the screen ("Moved up", the project's text, in a visually hidden span in the place cell; none without it); a row's `out` sets a dimmed look; `split={2}` sets the rows down two columns where the list is 32 rem wide or more; `more` is a button after the last row; `empty` shows where there are no rows. A figure drops under the name where the list is narrower than 18 rem (a container query, no window size).
+- **Where it stands:** in a fitted frame it is a `ScrollBox` (`leastRows`, default 3): the thin scrollbar, the foot shadow, the own row held at the box edge (and under the head in the table form) and a named Tab stop while it scrolls. With `scroll={false}` it is no box and shows every row, the own row marked at its place: inside a `Panel` (one box scrolls, never two inside one another), a `ResultFrame` or on a plain scrolling page. It reads no `--fit` and measures nothing.
+- **The project gives:** the rows with their places, `own`, `label` (the list's name), `renderRow` and `renderFigure` (or the columns' heads and cells), the group labels, the `more` label and handler, the `empty` sentence. Every word is the project's.
+- **The options for a swap (K364):** each one's default is the block's own look. A row's `attrs` (`data-*` marks such as a test id, `className` after the kit's classes, `title`, `id`) stand on the row; the kit's own marks stay the kit's. `placeText(row, index)` is the place cell's text ("#4", words for a place that is none; the default is the number); the block still never ranks. `names="ellipsis"` keeps a name on one line that ends in "..." (list form; default: it wraps). `dividerHidden` hides a group's label from a screen reader. A table takes `placeColumn={false}` (no place column; `placeHead` is then not shown) and a column's `className` for the game's width. `more` takes `expanded` (`aria-expanded`), `controls` (`aria-controls`), `className` and `data-testid`. A per-list custom property (a name's least width) is the game's on its own class: the block takes no `style`.
+- **Watch for:** a long name wraps and does not cut (unless `names="ellipsis"`); the list form's place column is 2.5 rem wide, so `placeText` gives a short mark ("#4", "out"), and a word belongs in the table form (`placeColumn`) or in the body; the project does not add its own row copy under the list; a table's columns are equal, a project's own widths are not the kit's.
+- **The held own row (K365):** while the own row is held at the foot of a list that scrolls, only whole rows stand above it: the kit draws out (`opacity: 0`, `data-sk-own-cut`) the previous rows that cross the line of its top less the shadow's band or lie under it, so the band lies over bare ground and covers no text; held at the head, a row cut by the box's edge is normal. The foot shadow is 12 % ink, eased out, and as wide as the rows (`--sk-scrollbar`, set on the box by `ScrollBox`: a game's own box with the class and no `ScrollBox` keeps the old shadow, as wide as the box). A game builds none of this, and a game's own hiding of the row above its held row is deleted when it takes the block.
+- **Minimum space:** the least rows (3 × 36 px) and, in the table form, the head line (2.25 rem); the sweep's `shortBlocks` finds a ranking lower than 36 px.
+- **Proof:** `src/react/Ranking.test.tsx`, the blocks screen (every form, light and dark), `showcase/ranking.spec.ts` (a fitted frame and a plain page, the own row held, the table head held, equal places, axe) and, for each recording `showcase/recordings/ranking-*.json`, `showcase/blockSix.spec.ts`.
+
+### Podium: `Podium` (K324)
+
+Owner decision of 2026-12-30 (K321, step 3 of the rebuild). The part of a result that says who won: the top three on steps, a row of winners, the prizes. The list of all placings is `Ranking`, the card around any part `Panel`, the composition `ResultFrame` (the podium goes in its `middle` or `placings` slot).
+
+- **For:** `placed`, up to three `{ key, place, name, figure?, note? }` in the server's order with the server's places: the block never sorts, ranks or breaks a tie, never pads to three, shows no fourth and stands equal places on the same step. `form="steps"` (default) is the podium, the first in the middle on the highest step (the visual order second, first, third is CSS's, the DOM order is the place order); `form="rows"` is a column of rows, and the steps form turns to it by itself where the block is narrower than 24 rem (a container query on its own width, never the window's). `own` marks the viewer's step (`data-sk-viewer`, never the kit's `data-sk-own`, which a scroll box holds at its edge and grounds: a podium in a framed body would take that row treatment; a bar in the accent colour, the figure laughs once, not under reduced motion). `winners` is a row of figures with the name under each and, with `more`, a button after them; `prizes` are plaques (a figure, a label, the holder, a state text) that share the width there is.
+- **Where it stands:** anywhere: no scroll box, no measuring. The step heights are tokens (`--sk-podium-h-1`, `-2`, `-3` at 1, 0.75 and 0.6 of `--sk-podium-base`, which is `--fit` times 4 rem), set on the block so they see the fit root's `--fit`; on a plain page, where there is none, the base is 4 rem. A game restyles them by setting the tokens on the block's class.
+- **The project gives:** the places and names, the figure (its art: the block draws none), the note, the `label` (the list's name), the `more` label and handler, the prize and state words. Every word is the project's.
+- **The options for a swap (K364):** each one's default is the block's own look. A step's, winner's and prize's `attrs` (as `Ranking`'s row: `data-*`, `className`, `title`, `id`); a placed player's `tone` (a season: in the steps form the step's block is in that season's colour with the kit's on-season text; the rows form is unchanged); a `name` that is markup (a kept first ten characters, a tooltip); `cheer={false}` (the viewer's figure does not laugh); the winners' `more` with `expanded`, `controls`, `className`, `data-testid`. The step heights are the game's: set `--sk-podium-h-1`, `-2`, `-3` (or `--sk-podium-base` for all three) on the class it gives the block; the kit's tokens have no specificity (`:where`), so no selector has to win.
+- **Watch for:** a name wraps and is not cut; the block has no headline, proof or next button (the frame's); the winners' overlay "+N more" is a `Ranking` in a `Panel` through `dockedLayer()` the project opens, not part of the block; no confetti or ceremony.
+- **Minimum space:** the rows form, three rows of 36 px; the steps form is always higher. The sweep's `shortBlocks` finds a podium lower than 36 px.
+- **Proof:** `src/react/Podium.test.tsx`, the blocks screen (every form, light and dark), `showcase/podium.spec.ts` (the order of the steps, ties, no padding, rows where narrow, the heights with and without a fit, axe) and, for each recording `showcase/recordings/podium-*.json`, `showcase/blockSix.spec.ts`.
 
 ## The frameless look (since v0.55.0, K146 to K149)
 

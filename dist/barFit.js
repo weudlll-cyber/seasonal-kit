@@ -8,8 +8,10 @@
  *                 (`calc(var(--sk-visible-height, 100dvh) - var(--sk-bar-bottom, 0px))`). Where the bar's
  *                 parts stand on more than one row it marks the bar `data-sk-compact` (../css/bar.css:
  *                 the buttons show their icons alone, their words still read out) and takes the mark off
- *                 where that helps nothing. It looks again after a resize of the bar or the window and new
- *                 content; the returned function stops it.
+ *                 where that helps nothing. It looks again after a resize of the bar or the window, new
+ *                 content, and when what stands above the bar moves it: the foot is where the parts before the
+ *                 bar end, so the bar's ancestors and the earlier siblings of each (a header that folds) are
+ *                 watched too (K363); the returned function stops it.
  * Depends on:     nothing
  * Used by:        ./react/GameBar
  * Source:         new in the kit.
@@ -36,20 +38,39 @@ function give(bar) {
     const bottom = Math.max(0, Math.ceil(bar.getBoundingClientRect().bottom + window.scrollY));
     document.documentElement.style.setProperty(BOTTOM, `${String(bottom)}px`);
 }
+// What the bar's place depends on: the bar, its ancestors and the siblings before each of them.
+function above(bar) {
+    const found = [];
+    for (let node = bar; node !== null; node = node.parentElement) {
+        found.push(node);
+        for (let s = node.previousElementSibling; s !== null; s = s.previousElementSibling) {
+            found.push(s);
+        }
+    }
+    return found;
+}
 export function watchBar(bar) {
     let frame = 0;
-    const now = () => {
-        frame = 0;
-        give(bar);
-    };
     const later = () => {
         if (frame === 0)
             frame = requestAnimationFrame(now);
     };
-    now();
     const sized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(later);
-    sized?.observe(bar);
     const content = new MutationObserver(later);
+    // Watched again at each look, so a part that came above the bar later is watched from then on (K363).
+    const watchAbove = () => {
+        for (const element of above(bar)) {
+            sized?.observe(element);
+            if (element !== bar)
+                content.observe(element, { childList: true });
+        }
+    };
+    function now() {
+        frame = 0;
+        give(bar);
+        watchAbove();
+    }
+    now();
     content.observe(bar, { childList: true, subtree: true, characterData: true });
     window.addEventListener('resize', later);
     return () => {

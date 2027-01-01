@@ -25,7 +25,7 @@ export { chatEmbedUrl, connectChat, } from './chatEmbed.js';
 export { chatBarText, createChatArrivals, } from './chatArrivals.js';
 export { callEmbedUrl, connectCall, connectSharedCall, sharedCallEmbedUrl, } from './callView.js';
 export { CALL_SLOT, callSlot, } from './callSlot.js';
-export { dockStripHeight } from './dockStrip.js';
+export { DOCK_STRIP, dockStripHeight } from './dockStrip.js';
 export { clockText } from './clock.js';
 export { FIGURE_BEARDS, FIGURE_BODIES, FIGURE_BOTTOMS, FIGURE_CLOTHING, FIGURE_EXPRESSIONS, FIGURE_GLASSES, FIGURE_HAIR_COLOURS, FIGURE_HAIRS, FIGURE_HEADS, FIGURE_HEADWEAR, FIGURE_ITEMS, FIGURE_PATTERNS, FIGURE_SKINS, FIGURE_WHEELCHAIRS, } from './figureCatalogue.js';
 export { figureCode, parseFigure } from './figureCode.js';

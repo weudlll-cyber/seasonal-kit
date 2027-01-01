@@ -3,9 +3,9 @@
 #
 # Responsibility: Mini Games' pre-commit hook (seasonal-mini-games lefthook.yml at 93ed780,
 #                 Prettier only), stricter: ESLint, stylelint, the unit tests of the staged sources and gitleaks
-#                 on the staged files as well. Prettier writes first, and re-stages what it rewrote; then four
-#                 checks run side by side, each on what is staged and none on the rest of the tree, so a commit
-#                 costs the slowest of them, not their sum. The full checks (`pnpm verify`, the typecheck of
+#                 on the staged files as well. Prettier writes first, and re-stages what it rewrote; then three
+#                 checks run side by side and the unit tests run alone after them (K348), each on what is staged and
+#                 none on the rest of the tree. The full checks (`pnpm verify`, the typecheck of
 #                 the whole project, every test, the showcase) stay in CI. Installed by hand
 #                 (`pnpm exec lefthook install`, CONTRIBUTING.md), because no install script runs here.
 pre-commit:
@@ -31,11 +31,14 @@ pre-commit:
             # New findings only, as the pull request's gate has it (scripts/stylelint-staged.mjs).
             glob: '*.css'
             run: node scripts/stylelint-staged.mjs
-          - name: unit tests of the staged sources
-            glob: '*.{ts,tsx}'
-            # Only the test files that import a staged file (or that are staged); no coverage run. The timeout is
-            # the CI's order of magnitude: the checks beside it load a machine that a test file also runs on.
-            run: pnpm exec vitest related --run --coverage.enabled=false --passWithNoTests --testTimeout=60000 {staged_files}
           - name: gitleaks
             # The image CI uses, pinned by digest, over the staged changes; Docker must be running.
             run: sh scripts/gitleaks-staged.sh
+    - name: unit tests of the staged sources
+      glob: '*.{ts,tsx}'
+      # Alone, after the group (K348): beside the lint and the docker scan, three workers starting on a loaded PC did
+      # not answer within vitest's start limit of 60 s either (the same fault as K345, seen again on 2027-01-01 in
+      # four commits of the night). Only the test files that import a staged file (or that are staged); no coverage
+      # run. One worker: a second one starting beside the first (each loads jsdom, 30 to 60 s on a loaded PC) is the one that did not answer, with two and with three workers; vitest starts one per core (docs/HOW-TO-CHECK.md "Limits and
+      # restarts").
+      run: pnpm exec vitest related --run --coverage.enabled=false --passWithNoTests --testTimeout=60000 --maxWorkers=1 {staged_files}

@@ -41,7 +41,9 @@ const setByCode = codeDirs.flatMap((dir) =>
 // The own row's top offset (`--sk-own-top`, scroll-box.css, K261) is set by a game whose table holds a head at the top.
 // The shadow a game gives its own row instead of a `box-shadow` of its own (`--sk-own-shadow`, K292): the kit
 // composes it with the plate that hides the row's neighbours, so a game's bar stays while the row is held.
+// The gap after a banner that has a line after it (`--sk-banner-gap`, blocks.css, K354), read with a fallback to a token.
 const setByGames = [
+  '--sk-banner-gap',
   '--sk-dock-strip-height',
   '--sk-list-shadow-height',
   '--sk-own-top',

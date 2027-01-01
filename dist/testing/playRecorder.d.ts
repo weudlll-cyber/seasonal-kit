@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { type Json } from './recording.js';
+import { type Json, type NotSecret } from './recording.js';
 /** What a screen needs to render: the props it is given and what the stores it reads hold. */
 export interface RecordedScreen {
     readonly props: {
@@ -16,6 +16,8 @@ export interface ScreenRecorder {
     readonly screens: Readonly<Record<string, ScreenReader>>;
     /** The real names of the people the page shows now, in a fixed order: each becomes "Player N". */
     readonly names?: (page: Page) => Promise<readonly string[]>;
+    /** Keys of the game's own that look like a secret but are none, each with its reason (K353). */
+    readonly notSecret?: readonly NotSecret[];
 }
 export interface Recorder {
     /** Records the screens `page` shows now, for a viewer in `window`. */

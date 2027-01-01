@@ -10,16 +10,15 @@
  *                 strip stays outside it and a press on its Close button and then on Escape close it and
  *                 give the focus back; its text box has no foot shadow while a list's box has (K271). A probe that
  *                 is fed a block under its minimum proves the check is not blind.
- * Depends on:     @playwright/test, @axe-core/playwright, ../src/testing, ./screens
+ * Depends on:     @playwright/test, ../src/testing, ./screens
  * Source:         new in the kit (K263).
  */
-import { AxeBuilder } from '@axe-core/playwright';
 import { writeFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 
 import { probe } from '../src/testing/index.js';
 import { expect, test } from './csp.js';
-import { SCREENS, settled, THEMES } from './screens.js';
+import { SCREENS, seriousAxe, settled, THEMES } from './screens.js';
 
 const SIZES = [
   { name: '1280x630', width: 1280, height: 630 },
@@ -59,14 +58,7 @@ for (const size of SIZES) {
       expect(seen.hScroll).toBe(false);
       expect(seen.smallTargets).toEqual([]);
       expect(seen.textSizes).toEqual([]);
-      const axe = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
-        .analyze();
-      expect(
-        axe.violations
-          .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-          .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
-      ).toEqual([]);
+      expect(await seriousAxe(page)).toEqual([]);
       const least = await smallest(page);
       writeFileSync(`${SCREENS}blocks-${size.name}-${theme}.json`, JSON.stringify(least, null, 2));
     });

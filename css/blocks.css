@@ -7,11 +7,16 @@
  *                 LoadState, in the kit's tokens only (light and dark follow the theme). Every
  *                 control is `sk-btn` (./components.css, 44 px). Text is never under the floor
  *                 (`--sk-floor-text`, 14 px). Loaded through ./components.css, so a game that takes
- *                 the components has the blocks. Pieces 2 to 4 add their rules here.
+ *                 the components has the blocks. The game parts of step 3 have a sheet each, taken in here:
+ *                 ./panel.css (Panel, K322), ./ranking.css (Ranking, K323), ./podium.css (Podium, K324).
  * Source:         new in the kit; the look of the website's `form-message` and `site-banner`
  *                 (seasonal-entertainment, client/src/components/FormField.jsx and
  *                 client/src/app/SiteBanner.css at origin/master) in the kit's tokens.
  */
+
+@import './panel.css';
+@import './ranking.css';
+@import './podium.css';
 
 /* A button and the line under it that tells why it failed: as wide as the button, the line wraps. */
 .sk-action {
@@ -82,6 +87,25 @@
   display: grid;
 }
 
+/* The one-line form for a bar (`inline`, K355): the question takes what the buttons leave and is cut with an ellipsis,
+   the buttons keep their size and stay on the line, also on a phone; a refusal still takes its own row under them.
+   After the phone rule, so the phone's grid does not put the buttons under it. */
+.sk-confirm--inline {
+  display: flex;
+}
+
+.sk-confirm--inline .sk-confirm-question {
+  flex: 1 1 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sk-confirm--inline .sk-confirm-buttons {
+  flex: none;
+  flex-wrap: nowrap;
+}
+
 /* The page-wide banner (./Banner): as wide as its place, one wrapping row of the sentence, its button and
    the close button, 44 px high at the least. The tone is the ground and a thick edge at the start (kit
    tokens only, so light and dark follow the theme); the words say the rest. One class per tone, nothing
@@ -98,6 +122,13 @@
   border-inline-start: 6px solid var(--sk-color-border-strong);
   background: var(--sk-color-surface-2);
   color: var(--sk-color-text);
+}
+
+/* The gap to the line that follows (K354): a banner that has something after it in its place keeps one space of
+   the kit's from it, and one that is last in its place adds none. A game sets another gap, or none, with
+   `--sk-banner-gap` on the banner (its `className`), not with a margin that has to win against this rule. */
+.sk-banner:not(:last-child) {
+  margin-block-end: var(--sk-banner-gap, var(--sk-space-2));
 }
 
 .sk-banner--info {

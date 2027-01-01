@@ -1,0 +1,104 @@
+/**
+ * @file   css/panel.css
+ * @brief  The Panel block's looks: a head, a body that scrolls inside the panel, a foot (K322).
+ *
+ * Responsibility: classes for ../src/react/Panel on top of the kit's panel surface (`sk-panel`, `--inset`,
+ *                 `--bare` in ./components.css). A grid of three rows, the head and the foot at their own height and
+ *                 the body taking the rest; each part stands in its row by `grid-row`, so a panel with no head or no
+ *                 foot has no empty row and no gap. Where the slot is as high as the content, or there is no slot (a
+ *                 plain page), the body is as high as its content and nothing scrolls; where the slot is lower the
+ *                 body is the kit's scroll box (./scroll-box.css). The body is never lower than three lines of text
+ *                 (a list gives its own least rows, ../src/react/useLeastRows). Season tones read the kit's season
+ *                 colours. No size is measured, no `--fit` is read, no window size is asked, no `!important`.
+ *                 Loaded through ./blocks.css.
+ * Source:         new in the kit (K322).
+ */
+
+.sk-panel-block {
+  display: grid;
+  /* `1fr`, not `minmax(0, 1fr)`: the body's row is never lower than the body's least height (three lines, or a list's least
+     rows), so a slot lower than that makes the panel overflow its slot, never the foot lie over the body. */
+  grid-template-rows: auto 1fr auto;
+  min-height: 0;
+  /* The ground the body's rows stand on, a flat colour near the card's (the card is translucent, and the plate of a held own
+     row would let the rows under it show through): the foot shadow and the plate take their ink from it. */
+  --sk-list-ground: var(--sk-color-surface);
+}
+
+.sk-panel-block[data-sk-look='inset'] {
+  --sk-list-ground: var(--sk-color-surface-2);
+}
+
+.sk-panel-block[data-sk-look='plain'] {
+  --sk-list-ground: var(--sk-color-background);
+}
+
+.sk-panel-block[data-sk-tone='spring'] {
+  border-color: var(--sk-color-spring);
+}
+
+.sk-panel-block[data-sk-tone='summer'] {
+  border-color: var(--sk-color-summer);
+}
+
+.sk-panel-block[data-sk-tone='autumn'] {
+  border-color: var(--sk-color-autumn);
+}
+
+.sk-panel-block[data-sk-tone='winter'] {
+  border-color: var(--sk-color-winter);
+}
+
+.sk-panel-head {
+  grid-row: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--sk-space-2);
+  margin-bottom: var(--sk-space-1);
+}
+
+/* The caption's look (small, bold, capitals, muted) without the caption's margins: the head sets the spacing. The heading
+   breaks between words only (K365): its least width is its longest word (`min-content`, and the wrap of the words is
+   the text's own), so a word never breaks in the middle (`anywhere` made "HEADING" "HEADIN / G" at a 32 px root font);
+   a word wider than the panel stands over the panel's own padding, which is empty, and the aside wraps below it. */
+.sk-panel-title {
+  flex: 1 1 8rem;
+  min-width: min-content;
+  margin: 0;
+  color: var(--sk-color-text-muted);
+  font-size: max(var(--sk-floor-text), var(--sk-font-size-small));
+  font-weight: var(--sk-font-weight-strong);
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  overflow-wrap: normal;
+}
+
+/* `titleLook="plain"` (K364): the heading keeps its place in the head, and the game gives it its own look. */
+.sk-panel-title[data-sk-title-look='plain'] {
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.sk-panel-aside {
+  flex: none;
+  max-width: 100%;
+}
+
+.sk-panel-body {
+  grid-row: 2;
+  min-height: calc(3 * 1.4em);
+}
+
+.sk-panel-foot {
+  grid-row: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sk-space-1);
+  margin-top: var(--sk-space-2);
+}

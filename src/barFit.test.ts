@@ -114,6 +114,45 @@ describe('watchBar with a ResizeObserver', () => {
     );
     const bar = barOf(() => [0, 0, 0]);
     watchBar(bar)();
-    expect(watched).toEqual([bar]);
+    expect(watched).toContain(bar);
+  });
+
+  it('looks again when the header above the bar moves it, the bar itself unchanged (K363)', () => {
+    let callback: () => void = () => undefined;
+    const watched = new Set<Element>();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(run: () => void) {
+          callback = run;
+        }
+        observe(element: Element): void {
+          watched.add(element);
+        }
+        disconnect(): void {}
+      },
+    );
+    vi.stubGlobal('requestAnimationFrame', (run: () => void) => {
+      run();
+      return 0;
+    });
+    const bar = barOf(() => [0, 0, 0]);
+    const header = document.createElement('div');
+    document.body.prepend(header);
+    let top = 4;
+    bar.getBoundingClientRect = () => new DOMRect(0, top, 100, 52);
+    const stop = watchBar(bar);
+    expect(foot()).toBe('56px');
+    expect(watched.has(header)).toBe(true);
+    // The header above grows: the bar keeps its own size and moves down.
+    top = 109;
+    callback();
+    expect(foot()).toBe('161px');
+    // A part that comes above the bar later is watched from the next look.
+    const late = document.createElement('div');
+    document.body.prepend(late);
+    callback();
+    expect(watched.has(late)).toBe(true);
+    stop();
   });
 });

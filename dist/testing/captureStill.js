@@ -1,6 +1,22 @@
 // Frames in a row that read the same: the layout, then its paint, then a frame to see that nothing came after.
 const STILL_FRAMES = 3;
-export function waitStill(page, limitMs) {
+// Decoded is not rastered: `decode()` answers for the image's own size, and the raster at the size it is drawn at,
+// on the window's device scale, is made by the frames after it (an emblem at 1.5 was taken from an earlier raster,
+// K361). Two frames are waited for, the second one drawn. Run in the page.
+const twoFrames = () => new Promise((done) => {
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            done();
+        });
+    });
+});
+export async function waitStill(page, limitMs) {
+    if (!(await resting(page, limitMs)))
+        return false;
+    await page.evaluate(twoFrames);
+    return true;
+}
+function resting(page, limitMs) {
     return page.evaluate(({ frames, limit }) => new Promise((resolve) => {
         // One string for what a person sees of the page, without the parts marked volatile and without the parts
         // that run an animation (the picture is taken with animations disabled, which puts them at their start).

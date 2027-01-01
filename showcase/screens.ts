@@ -6,11 +6,13 @@
  *                 brief (three desktops, two phones), both themes, and showcase/screens/, which
  *                 is git-ignored and emptied before every run. `settled` waits until the web
  *                 fonts are in and the headers have been measured again with them (K79), so a
- *                 spec counts and measures the page as it stays.
+ *                 spec counts and measures the page as it stays. `seriousAxe` is the one axe reading
+ *                 of the blocks' specs (serious and critical findings, as lines).
  * Source:         new in the kit.
  */
 import { fileURLToPath } from 'node:url';
 
+import { AxeBuilder } from '@axe-core/playwright';
 import { expect, type JSHandle, type Page } from '@playwright/test';
 
 export const SCREENS = fileURLToPath(new URL('screens/', import.meta.url));
@@ -37,6 +39,16 @@ export async function settled(page: Page): Promise<void> {
       });
     });
   });
+}
+
+// What axe finds as serious or critical under WCAG 2.2 AA, one line each ("rule: targets"); `within`
+// limits it to one part of the page. An empty list is the proof the blocks' specs ask for.
+export async function seriousAxe(page: Page, within?: string): Promise<string[]> {
+  const builder = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']);
+  const found = await (within === undefined ? builder : builder.include(within)).analyze();
+  return found.violations
+    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+    .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
 }
 
 // The text floor in px as the page resolves it (`--sk-floor-text`, which follows the reader's root

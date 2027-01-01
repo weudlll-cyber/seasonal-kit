@@ -51,6 +51,7 @@ const dark = (): Buffer =>
 function stand(shots: Buffer[]) {
   const said: string[] = [];
   const sent: object[] = [];
+  const evaluated: unknown[] = [];
   const page = {
     setViewportSize: (s: { width: number; height: number }) => {
       said.push(`size ${String(s.width)}x${String(s.height)}`);
@@ -79,7 +80,10 @@ function stand(shots: Buffer[]) {
           },
         }),
     }),
-    evaluate: () => Promise.resolve(),
+    evaluate: (_: unknown, arg: unknown) => {
+      evaluated.push(arg);
+      return Promise.resolve();
+    },
     locator: (selector: string) => ({
       first: () => ({
         evaluate: () => {
@@ -90,7 +94,7 @@ function stand(shots: Buffer[]) {
     }),
     screenshot: () => Promise.resolve(shots.shift() ?? white()),
   };
-  return { page: page as unknown as Page, said, sent };
+  return { page: page as unknown as Page, said, sent, evaluated };
 }
 
 const folders: string[] = [];
@@ -112,6 +116,23 @@ const screen = (more: Partial<SweepScreen> = {}): SweepScreen => ({
 
 const small = { width: 300, height: 200 };
 const scaled = { width: 300, height: 200, scale: 1.5 };
+
+describe('capture and the root font', () => {
+  it('sets the root font to 16 px before each picture, or to the px the call gives (K362)', async () => {
+    const plain = stand([]);
+    await capture(plain.page, [screen()], { out: out(), sizes: [small], schemes: ['light'] });
+    expect(plain.evaluated).toContainEqual(expect.objectContaining({ size: 16 }));
+    const large = stand([]);
+    await capture(large.page, [screen()], {
+      out: out(),
+      sizes: [small],
+      schemes: ['light'],
+      rootFontPx: 32,
+    });
+    expect(large.evaluated).toContainEqual(expect.objectContaining({ size: 32 }));
+    expect(large.evaluated).not.toContainEqual(expect.objectContaining({ size: 16 }));
+  });
+});
 
 describe('capture', () => {
   it('takes a screen at a size in both schemes by default, in files named for them', async () => {

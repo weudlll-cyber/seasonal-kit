@@ -12,7 +12,7 @@
  *                 screen with `advanceClockMs` moves it once after it opened), `Math.random` is seeded
  *                 (`seed`), `fixtures(page)` answers outside data before the screen opens, the colour scheme
  *                 is given to the browser (`emulateMedia`) and set on the page as a person does (`applyTheme`),
- *                 the root font is 16 px and says so to the page (`sk-root-font`), an element marked
+ *                 the root font is 16 px (`rootFontPx`, K362) and says so to the page (`sk-root-font`), an element marked
  *                 `data-sk-volatile` is painted over, the page's requests have ended and what moves has come to
  *                 rest before a picture, the page's layout is built again from nothing (scroll and focus kept, so a
  *                 first paint that differs from a full layout cannot differ between takes), and each picture is taken
@@ -25,7 +25,7 @@
  *                 screens: the ones ./captureMap `screensFor` names for the files a branch changed.
  *                 A second call into one folder adds to it; a screen name given twice is refused.
  *                 Under `sk-compare` the first picture also checks whose server this is (./serverBuild).
- * Depends on:     ./captureDeterminism, ./captureStill, ./captureTake, ./compareFolder, ./compareIdle, ./compareImages,
+ * Depends on:     ./captureDeterminism, ./captureStill, ./captureTake, ./captureWindow, ./compareFolder, ./compareIdle, ./compareImages,
  *                 ./screens, ./serverBuild, ./sweep (types), ./sweepMotion, ./sweepShare; node:fs;
  *                 @playwright/test (types)
  * Source:         the take loop, the window's pixel ratio and the waits of the former `compareCapture.ts`
@@ -33,9 +33,9 @@
  *                 are new (test tools, step 2).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { ROOT_FONT_EVENT } from '../refit.js';
 import { instantAfter, prepare, rebuildLayout, TAKE_SEED, } from './captureDeterminism.js';
 import { waitStill } from './captureStill.js';
+import { resize, setRootFont } from './captureWindow.js';
 import { earlierEntries, fileOf, writeTake } from './captureTake.js';
 import { within } from './compareFolder.js';
 import { watchNetwork } from './compareIdle.js';
@@ -53,37 +53,16 @@ export const TAKE_SIZES = [
     { width: 1279, height: 663, scale: 1.5 },
 ];
 const SCHEMES = ['light', 'dark'];
+const ROOT_FONT_PX = 16;
 const STILL_MS = 1100;
 // The colour an element marked `data-sk-volatile` is painted over with, the same in every take.
 const MASK_COLOUR = '#ff00ff';
-// The CDP session that holds a page's pixel ratio: an emulation ends with the session that set it.
-const sessions = new WeakMap();
-// The window's size at its pixel ratio. Playwright's `setViewportSize` puts the context's ratio back, so a
-// ratio of 1.5 is set after it, by the protocol (Chromium); a size at 1 needs nothing.
-async function resize(page, size, height = size.height) {
-    await page.setViewportSize({ width: size.width, height });
-    const scale = size.scale ?? 1;
-    const held = sessions.get(page);
-    if (scale === 1 && held === undefined)
-        return;
-    const session = held ?? page.context().newCDPSession(page);
-    sessions.set(page, session);
-    await (await session).send('Emulation.setDeviceMetricsOverride', {
-        width: size.width,
-        height,
-        deviceScaleFactor: scale,
-        mobile: false,
-    });
-}
 // The one screenshot of the testing entry's tools: the caret hidden, the rest as the caller says.
 export const pictureOf = (page, options = {}) => page.screenshot({ caret: 'hide', ...options });
-async function settle(page, shot, quiet) {
+async function settle(page, shot, call, quiet) {
     const { screen, size, scheme } = shot;
-    // As the sweep does: the page's own size logic hears that the root font is 16 px.
-    await page.evaluate((event) => {
-        document.documentElement.style.fontSize = '16px';
-        document.dispatchEvent(new CustomEvent(event, { detail: { fontSize: 16 } }));
-    }, ROOT_FONT_EVENT);
+    // As the sweep does: the page's own size logic hears what the root font is (16 px unless the call says so, K362).
+    await setRootFont(page, call.options.rootFontPx ?? ROOT_FONT_PX);
     await applyTheme(page, scheme);
     // A pixel off the height and back: parts that measure on a resize measure again.
     await resize(page, size, size.height - 1);
@@ -100,7 +79,8 @@ async function settle(page, shot, quiet) {
     await rebuildLayout(page);
     await motionEnded(page, screen.intendedMotion ?? []);
 }
-async function look(page, shot, { options }) {
+async function look(page, shot, call) {
+    const { options } = call;
     const { screen, size, scheme, mode } = shot;
     await prepare(page, { seed: options.seed ?? TAKE_SEED, fixtures: options.fixtures, scheme });
     await resize(page, size);
@@ -111,7 +91,7 @@ async function look(page, shot, { options }) {
         if (screen.advanceClockMs !== undefined) {
             await page.clock.setFixedTime(instantAfter(screen.advanceClockMs));
         }
-        await settle(page, shot, () => network.quiet(options.idleMs));
+        await settle(page, shot, call, () => network.quiet(options.idleMs));
     }
     finally {
         network.stop();

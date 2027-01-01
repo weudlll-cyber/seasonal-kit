@@ -23,7 +23,13 @@ import { join } from 'node:path';
 
 import type { Page } from '@playwright/test';
 
-import { parseRecording, RECORDING_VERSION, standIns, type Json } from './recording.js';
+import {
+  parseRecording,
+  RECORDING_VERSION,
+  standIns,
+  type Json,
+  type NotSecret,
+} from './recording.js';
 
 /** What a screen needs to render: the props it is given and what the stores it reads hold. */
 export interface RecordedScreen {
@@ -39,6 +45,8 @@ export interface ScreenRecorder {
   readonly screens: Readonly<Record<string, ScreenReader>>;
   /** The real names of the people the page shows now, in a fixed order: each becomes "Player N". */
   readonly names?: (page: Page) => Promise<readonly string[]>;
+  /** Keys of the game's own that look like a secret but are none, each with its reason (K353). */
+  readonly notSecret?: readonly NotSecret[];
 }
 
 export interface Recorder {
@@ -66,6 +74,7 @@ export function createRecorder(folder: string, registration: ScreenRecorder): Re
       const recording = parseRecording(
         { version: RECORDING_VERSION, screen: name, ...content },
         `${name} in ${window}`,
+        registration.notSecret,
       );
       const hash = createHash('sha256')
         .update(JSON.stringify(recording))

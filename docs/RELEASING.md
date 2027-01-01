@@ -21,7 +21,9 @@ run `pnpm audit --audit-level high`, over all dependencies, development ones inc
 it reports in the same push. It is not a hook: the pre-commit hook stays fast and offline.
 
 1. On the branch that finishes the version:
-   - set `package.json` `"version"` to `X.Y.Z`;
+   - **set `package.json` `"version"` to `X.Y.Z` first** (v0.69.1 was tagged with it still at 0.69.0, K368;
+     `tests/release-version.test.ts` fails the pull request while `package.json`, the CHANGELOG's latest
+     `## [x.y.z]` and the last line of [TAGS.md](TAGS.md) name different versions);
    - turn the CHANGELOG's "Unreleased" into `## [X.Y.Z] - YYYY-MM-DD`, with its compare link;
    - run `pnpm build` and commit `dist/` (CI fails if it differs from the source);
    - update `docs/BACKLOG.md` and `docs/OPEN.md`;
@@ -45,8 +47,12 @@ it reports in the same push. It is not a hook: the pre-commit hook stays fast an
    ```sh
    git fetch origin
    git tag -a vX.Y.Z <merge-commit> -m "vX.Y.Z: <one line>"
+   node scripts/check-release-version.mjs vX.Y.Z   # fails if package.json at the tag is not X.Y.Z (K368)
    git push origin vX.Y.Z
    ```
+
+   If the check fails, delete the local tag (`git tag -d vX.Y.Z`) and fix the bump in a pull request before tagging;
+   a tag that is pushed is never moved.
 
    The tag's line in [TAGS.md](TAGS.md) is written in the release's own pull request (since
    v0.56.0, owner decision 2026-12-07: no second pull request only for it), its commit given as

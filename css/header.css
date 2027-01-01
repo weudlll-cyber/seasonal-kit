@@ -63,13 +63,19 @@
 
 /* Sticky from 640 px: on a phone the bar would take a large part of the screen. Keyboard focus
    and in-page jumps stop below it (WCAG 2.4.11). */
-html:has(.sk-header):where(:not([data-sk-under-640])) {
+html:has(.sk-header):where(:not([data-sk-under-640], [data-sk-header-hidden])) {
   scroll-padding-top: 5.5rem;
 }
 
 :where(html:not([data-sk-under-640])) .sk-header {
   position: sticky;
   top: 0;
+}
+
+/* Not drawn while a screen that runs its own bar says so (`useFocusMode(true, true)`, K326): no header, so no
+   scroll padding for one either (above). */
+html[data-sk-header-hidden] .sk-header {
+  display: none;
 }
 
 /* No `order` anywhere: what is shown follows the DOM, so the tab order is the visual order

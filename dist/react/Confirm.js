@@ -1,4 +1,4 @@
-import { jsxs as _jsxs, jsx as _jsx, Fragment as _Fragment } from "react/jsx-runtime";
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 /**
  * @file   src/react/Confirm.tsx
  * @brief  The confirmation in the page, not in a browser dialog: `ConfirmButton` and `useConfirm` (K263).
@@ -17,7 +17,10 @@ import { jsxs as _jsxs, jsx as _jsx, Fragment as _Fragment } from "react/jsx-run
  *                 caller applies the new one in `action`, and only there) and the focus goes back to what
  *                 held it. On a phone (the kit's phone view) the buttons stand under the question.
  *                 Minimum space: the question line and two 44 px buttons.
- * Depends on:     react, ./ActionButton (the tone's class), ./Messages, ./useAction, ./dockSight
+ *                 `input` adds a field the action needs (a reason, a password, a code: the confirm button stays locked
+ *                 until it is long enough, `action` receives the text) and `after` asks a second question in the same
+ *                 place once the first action worked (K341). The fields, the buttons and their state are ./ConfirmParts.
+ * Depends on:     react, ./ActionButton (the tone's class), ./ConfirmParts, ./useAction, ./dockSight
  * Source:         seasonal-entertainment client/src/components/ConfirmDelete.jsx, seasonal-bingo-royale
  *                 apps/web/src/admin/AdminTestRounds.tsx (`Confirmed`) and seasonal-mini-games
  *                 apps/admin/src/ConfirmDialog.tsx (the typed "ask", `useConfirm`) at origin/master: the
@@ -25,37 +28,25 @@ import { jsxs as _jsxs, jsx as _jsx, Fragment as _Fragment } from "react/jsx-run
  */
 import { useCallback, useEffect, useId, useRef, useState, } from 'react';
 import { buttonClass } from './ActionButton.js';
+import { ConfirmButtons, InputField, TypedField, useConfirmFields, } from './ConfirmParts.js';
 import { useViewMarks } from './dockSight.js';
-import { ActionMessage } from './Messages.js';
 import { useAction } from './useAction.js';
-// The typed text of a confirmation that is locked until it is typed.
-function TypedField(p) {
-    return (_jsxs("label", { className: "sk-field", children: [_jsxs("span", { children: ["Type \u201C", p.typed, "\u201D to confirm"] }), _jsx("input", { ref: p.field, className: "sk-input", value: p.text, autoComplete: "off", onChange: (e) => {
-                    p.onText(e.target.value);
-                } })] }));
-}
-// The confirm button and "Keep", and under them the refusal of an action that failed.
-function ConfirmButtons(p) {
-    const messageId = useId();
-    return (_jsxs(_Fragment, { children: [_jsxs("div", { className: "sk-confirm-buttons", children: [_jsx("button", { ref: p.confirm, type: "submit", className: buttonClass(p.danger ? 'danger' : 'primary'), disabled: p.busy || p.locked, "aria-busy": p.busy, "aria-describedby": p.error === null ? undefined : messageId, children: p.label }), _jsx("button", { type: "button", className: "sk-btn", disabled: p.busy, onClick: p.onKeep, children: p.keepLabel })] }), p.error === null ? null : (_jsx(ActionMessage, { tone: "error", id: messageId, children: p.error }))] }));
-}
+// The attributes of the game's own marks, for the button and for the form.
+const marksOf = (p, base) => ({
+    className: [base, p.className].filter(Boolean).join(' '),
+    'data-testid': p['data-testid'],
+    title: p.title,
+});
 function Confirmation(p) {
     useViewMarks();
     const { busy, error, run } = useAction();
-    const [text, setText] = useState('');
+    const f = useConfirmFields(p.typed, p.input);
     const questionId = useId();
-    const confirm = useRef(null);
-    const field = useRef(null);
-    // The field first where there is one (a locked button takes no focus), else the confirm button.
-    useEffect(() => {
-        (field.current ?? confirm.current)?.focus();
-    }, []);
-    const unlocked = p.typed === undefined || text === p.typed;
     const submit = (e) => {
         e.preventDefault();
-        if (!unlocked)
+        if (!f.unlocked)
             return;
-        void run(p.action).then((worked) => {
+        void run(() => p.action(f.value)).then((worked) => {
             if (worked)
                 p.onClose(true);
         });
@@ -67,9 +58,24 @@ function Confirmation(p) {
         e.stopPropagation();
         p.onClose(false);
     };
-    return (_jsxs("form", { className: "sk-confirm", role: "group", "aria-labelledby": questionId, "data-sk-block": "confirm", onSubmit: submit, onKeyDown: escape, children: [_jsx("p", { id: questionId, className: "sk-confirm-question", children: p.question }), p.typed === undefined ? null : (_jsx(TypedField, { typed: p.typed, text: text, onText: setText, field: field })), _jsx(ConfirmButtons, { label: p.confirmLabel, keepLabel: p.keepLabel ?? 'Keep', danger: p.danger === true, locked: !unlocked, busy: busy, error: error, confirm: confirm, onKeep: () => {
+    return (_jsxs("form", { ...marksOf(p, p.inline === true ? 'sk-confirm sk-confirm--inline' : 'sk-confirm'), role: "group", "aria-labelledby": questionId, "data-sk-block": "confirm", onSubmit: submit, onKeyDown: escape, children: [_jsx("p", { id: questionId, className: "sk-confirm-question", title: p.inline === true && typeof p.question === 'string' ? p.question : undefined, children: p.question }), p.typed === undefined ? null : (_jsx(TypedField, { typed: p.typed, text: f.text, onText: f.setText, field: f.typedField })), p.input === undefined ? null : (_jsx(InputField, { input: p.input, text: f.given, onText: f.setGiven, field: f.inputField })), _jsx(ConfirmButtons, { label: p.confirmLabel, keepLabel: p.keepLabel ?? 'Keep', danger: p.danger === true, locked: !f.unlocked, busy: busy, error: error, confirm: f.confirm, onKeep: () => {
                     p.onClose(false);
                 } })] }));
+}
+// The question and, where its request has an `after`, the second one in the same place once the first worked (K341).
+// Each step is its own `Confirmation` (nothing typed carries over); only the last step's success closes the whole.
+function Question(p) {
+    const [step, setStep] = useState({
+        request: p,
+        turn: 0,
+    });
+    const { after } = step.request;
+    return (_jsx(Confirmation, { ...step.request, "data-testid": p['data-testid'], className: p.className, title: p.title, inline: p.inline, onClose: (done) => {
+            if (done && after !== undefined)
+                setStep({ request: after, turn: step.turn + 1 });
+            else
+                p.onClose(done);
+        } }, step.turn));
 }
 export function ConfirmButton(p) {
     const [asking, setAsking] = useState(false);
@@ -83,11 +89,11 @@ export function ConfirmButton(p) {
         trigger.current?.focus();
     }, [asking]);
     if (!asking) {
-        return (_jsx("button", { ref: trigger, type: "button", className: buttonClass(p.danger === true ? 'danger' : 'plain'), "data-sk-block": "confirm", onClick: () => {
+        return (_jsx("button", { ref: trigger, type: "button", ...marksOf(p, buttonClass(p.danger === true ? 'danger' : 'plain')), "data-sk-block": "confirm", onClick: () => {
                 setAsking(true);
             }, children: p.label }));
     }
-    return (_jsx(Confirmation, { ...p, onClose: (done) => {
+    return (_jsx(Question, { ...p, onClose: (done) => {
             returning.current = true;
             setAsking(false);
             if (done)
@@ -101,7 +107,7 @@ export function useConfirm() {
         from.current = document.activeElement;
         setAsked((was) => ({ request, turn: (was?.turn ?? 0) + 1 }));
     }, []);
-    const element = asked === null ? null : (_jsx(Confirmation
+    const element = asked === null ? null : (_jsx(Question
     // A new question starts afresh: nothing typed for the one before.
     , { ...asked.request, onClose: () => {
             setAsked(null);

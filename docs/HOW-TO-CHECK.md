@@ -382,6 +382,32 @@ to start forks worker`; run with `--maxWorkers=3 --testTimeout=30000`), ESLint o
 (lint the changed folder), a commit's pre-commit hook can pass 300 s (give the call 10 minutes), and a browser
 spec that counts on wall time can fail. Verified 2026-12-13.
 
+## Limits and restarts (state of 2027-01-01, K345)
+
+Counted for 2026-12-25 to 2026-12-31. **On GitHub:** 137 runs of the kit ended red or cancelled; none of their
+jobs hit a time limit (no "exceeded the maximum execution time", no step timeout). The red ones were findings
+(a red `verify`, an osv-scanner alert, a gate); 34 runs were cancelled, 32 of them by the next push to the same
+branch (the concurrency group), 2 `Browsers` runs by hand. **On this PC** (the session logs of the week; each case
+shows two or three times in a log, the counts are cases):
+
+| What ran                                                            | Limit                  | Normally alone | Loaded PC        | Cases | What was done                                                                                                                                                                                                                                          |
+| ------------------------------------------------------------------- | ---------------------- | -------------- | ---------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The pre-commit hook's `vitest related`, a worker starting           | 60 s (vitest's own)    | 2 to 5 s       | 26 to 46 s each  | ~25   | Fifteen starting together was the load (K345); then three beside the lint and the docker scan still hit it twice, so the tests run alone after them with one worker (`lefthook.yml`, K348). The commit was started again each time (about 20 restarts) |
+| A unit test without a limit of its own                              | 5 s (vitest default)   | 1 to 4 s       | 5.4 to 14 s      | ~10   | `tests/inline-style.test.ts` 20 s, `tests/gate-bin.test.ts` usage test 30 s                                                                                                                                                                            |
+| `tests/quality-gates.test.ts`, the config with the sonarjs block    | 60 s                   | 20 to 30 s     | 70 s             | 3     | 150 s                                                                                                                                                                                                                                                  |
+| `tests/gate-bin.test.ts`, sonarjs on head and base of a scratch app | 180 s                  | 2 to 4 min     | 4 min and more   | 2     | Runs where `CI` is set (GitHub) only: a run over 5 minutes is GitHub's                                                                                                                                                                                 |
+| A tool call (Bash) that ran past its 10 minutes                     | 600 s                  | –              | –                | ~12   | Each was a heavy run that belongs on GitHub (the whole `tests/` folder, the GitHub scan of 137 runs, a sonarjs run): moved there, below                                                                                                                |
+| `sk-gate sonarjs` on a game's whole tree (Mini Games)               | 20 min, now 10 min     | 1 min (CI)     | 7 to 15 min      | 3     | Not fixed in v0.69.1: next/v0.70.0, run on GitHub                                                                                                                                                                                                      |
+| The page at rest: `data-sk-fit-pending` read until it goes          | the spec's 5 s to 10 s | 0.3 s          | never (40 reads) | 1     | A fault of the page, not a limit: Mini Games' result at 1280 x 720, `src/leastRows.ts:99-103`, fixed by K342                                                                                                                                           |
+
+**Where a run goes.** Locally only what changed: the eslint, prettier and unit tests of the touched files
+(`pnpm exec vitest related <files>`), the typecheck. Everything that takes more than 5 minutes there is
+GitHub's: the whole `tests/` folder and the coverage (`verify`), the picture sets and the sweep (`Sweep`,
+`Browsers` by `gh workflow run Browsers --ref <branch>`), the played matches (`Play proof`), the whole-repo gates (the
+`gate` jobs of `CI`), and a search for a cause over another repository (a workflow on a checkout of that repository,
+read only). Never two heavy commands at once in one window: a commit hook and a second run together took 15 minutes
+where the hook alone takes 3.
+
 ## On GitHub
 
 **Waiting for the pull request's checks**
@@ -402,6 +428,31 @@ Verified 2026-12-08 (run 48176383301). Find the run id with:
     gh run list --branch master --limit 3
 
 When: after every merge, to see CI and CodeQL on the merge commit. Verified 2026-12-09.
+
+**A gate of a game, reproduced on GitHub** (K346)
+
+    git switch -c probe/<name>          # from the branch that holds the runner
+    (write .github/gate-probe.json: repository, head, base, gate, heap)
+    git push origin probe/<name>
+
+When: a game's gate fails and the reason is not clear; never a local run over the game's whole tree. The push
+starts `gate probe` (`.github/workflows/gate-probe.yml`): it checks out the game's head and base (read only), installs
+as the game's CI does and runs the kit's `tools/gate.mjs`; the run's summary has the exit, the time, the largest memory
+of one process and the runner's last output. Delete the branch afterwards. Not yet verified.
+
+**The pictures of the blocks, taken on GitHub** (K359)
+
+    git push origin next/v0.70.0:refs/heads/shots/<name>     # starts `block shots`
+    gh run download <run id> -R weudlll-cyber/seasonal-kit -n block-shots -D logs/shots-<name>
+
+When: after a change that can alter a block's look, in place of a local picture run (several minutes, the PC's limits).
+The push starts `block shots` (`.github/workflows/block-shots.yml`): `showcase/blockShots.spec.ts` takes every form of the
+panel, the ranking and the podium, on a fitted frame and a plain page, and the screens of the head and the bars, at
+1280 x 630 and 1279 x 663 at 1.5 and at 412 x 915 at 2.625, light and dark, at a root font of 16 and of 32 px
+(`rootFontPx`, K362), and writes one montage of each block at each window (`montage-<block>-<window>.png`, with
+`.html`) beside the pictures (`<block>/16px`, `<block>/32px`). One job for each block, then one job that joins them as the
+artifact `block-shots`, kept for three days. The author opens every montage and every picture at full size. Delete the
+`shots/` branch afterwards.
 
 **Reading only the failing part of a red run**
 

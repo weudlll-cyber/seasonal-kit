@@ -23,10 +23,18 @@ import type { ColumnProps, HeldProps } from './benchDefaults.js';
 type Props = Recording['props'];
 
 // One number of a recording's props.
-function num(props: Props, key: string): number {
+export function num(props: Props, key: string): number {
   const value = props[key];
   if (typeof value !== 'number') throw new Error(`props.${key} is not a number`);
   return value;
+}
+
+// One text of a recording's props, which is one of `allowed`.
+export function oneOf<T extends string>(props: Props, key: string, allowed: readonly T[]): T {
+  const value = props[key];
+  const found = allowed.find((a) => a === value);
+  if (found === undefined) throw new Error(`props.${key} is not one of ${allowed.join(', ')}`);
+  return found;
 }
 
 export const heldOf = (p: Props): HeldProps => ({

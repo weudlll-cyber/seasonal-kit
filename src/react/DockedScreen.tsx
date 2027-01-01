@@ -28,6 +28,8 @@
  *                 wrapper (`sk-docked-content`), the layer over the box and nothing measured (K263).
  *                 The room it reckons (edges, box model, height seen) is ../dockRoom's, as the
  *                 sheet's least height (../sheetLeast) has it.
+ *                 With `markPage` (since v0.70.0, K325) it also marks its page: `sk-docked-page` on `#root` (`true`) or on
+ *                 the nearest ancestor a selector names, while mounted (./useDockedPage), which every game did itself before.
  * Source:         seasonal-mini-games apps/web/src/match/DockedMatch.tsx and docked.css at 866df03
  *                 (`useVisibleHeight` set the app's #root height; here a custom property the
  *                 game's root reads).
@@ -47,6 +49,7 @@ import { DOCK_NEED, DOCKED_MAIN, edges, outside, seenHeight, VISIBLE_HEIGHT } fr
 import { px } from '../px.js';
 import { DOCKED_LAYER } from './dockedLayer.js';
 import { useDockView } from './dockSight.js';
+import { useDockedPage } from './useDockedPage.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
 
 // On a phone, the visible viewport's height on <html>: when the on-screen keyboard takes part
@@ -159,7 +162,13 @@ function useDockNeed(screen: RefObject<HTMLDivElement | null>, withChat: boolean
 // With the dock's props, or `withoutChat` alone (since v0.12.0): the screen then has no strip
 // and no sheet, and still follows the on-screen keyboard. `withoutChat` unset or false is the
 // docked layout as before, so no game changes until it names it.
-export type DockedScreenProps = { readonly children: ReactNode } & (
+// `markPage` (K325): the screen puts `sk-docked-page` on its page's root while it is mounted (./useDockedPage; `true` is
+// `#root`, a selector string the nearest ancestor matching it), so a game need not; off by default, so no page is sized
+// that was not before.
+export type DockedScreenProps = {
+  readonly children: ReactNode;
+  readonly markPage?: boolean | string;
+} & (
   (Omit<ChatDockProps, 'phone'> & { readonly withoutChat?: false }) | { readonly withoutChat: true }
 );
 
@@ -171,6 +180,7 @@ export function DockedScreen(p: DockedScreenProps): ReactElement {
   const main = useRef<HTMLDivElement>(null);
   useScrollTabStop(main);
   const screen = useRef<HTMLDivElement>(null);
+  useDockedPage(screen, p.markPage ?? false);
   useDockNeed(screen, p.withoutChat !== true);
   // Narrowed here: what is left is the dock's own props (and `withoutChat`, which it ignores).
   const dock = p.withoutChat === true ? null : <ChatDock {...p} phone={view === 'phone'} />;

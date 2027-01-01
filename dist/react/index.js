@@ -12,6 +12,7 @@
  *                 icons, the ball, the player figure (`Figure`, K153), the step badges, the round's
  *                 focus mode: the game bar, its panels, full screen and the phase strip, the link back
  *                 to the shared call, the test-round marks, `useApiGet` and `useCountdown`;
+ *                 the shared game parts of step 3 (`Panel`, K322; `Ranking`, K323; `Podium`, K324);
  *                 and the shared app header (K21). The development sign-in is its own entry
  *                 (`@seasonal/kit/react/dev`, ./dev), so a production bundle never holds it. React
  *                 is an optional peer dependency, so games without React never load
@@ -24,6 +25,9 @@ export { Banner } from './Banner.js';
 export { ActionMessage, FieldMessage, } from './Messages.js';
 export { sentenceOf, useAction } from './useAction.js';
 export { LoadState } from './LoadState.js';
+export { Panel } from './Panel.js';
+export { Podium, } from './Podium.js';
+export { Ranking, } from './Ranking.js';
 export { CrashBoundary, CrashScreen, } from './CrashScreen.js';
 export { HelpButton } from './HelpButton.js';
 export { checkHelp, HELP_SECTIONS, } from './helpContent.js';
@@ -39,7 +43,7 @@ export { useFocusMode } from './useFocusMode.js';
 export { useFullscreen } from './useFullscreen.js';
 export { BackToCall } from './SharedCall.js';
 export { StepBadges } from './StepBadges.js';
-export { useApiGet } from './useApiGet.js';
+export { useApiGet, useApiGetRetry } from './useApiGet.js';
 export { useCountdown } from './useCountdown.js';
 export { usePanels } from './usePanels.js';
 export { ResultFrame } from './ResultFrame.js';

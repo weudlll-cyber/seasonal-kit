@@ -137,6 +137,22 @@ describe('what is refused', () => {
     expect(said).not.toContain(value);
   });
 
+  it('writes a screen whose key the game named as no secret, and still refuses the others (K353)', async () => {
+    const shown = (): Record<string, RecordedScreen> => ({
+      round: { props: { secretMode: 'duel' }, state: { password: 'x' } },
+      lobby: { props: { secretMode: 'duel' } },
+    });
+    const recorder = createRecorder(folder, {
+      ...game(shown),
+      notSecret: [{ key: 'secretMode', reason: 'the name of a game mode' }],
+    });
+    await recorder.visit(page, 'w');
+    expect(files().map((f) => f.split('@')[0])).toEqual(['lobby']);
+    expect(() => {
+      recorder.assertClean();
+    }).toThrow('round in w: state.password');
+  });
+
   it('is clean where nothing was refused', async () => {
     const recorder = createRecorder(
       folder,

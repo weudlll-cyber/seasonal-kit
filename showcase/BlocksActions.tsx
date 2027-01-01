@@ -8,13 +8,37 @@
  *                 on mount (./BlocksPressed), so the picture shows what a person would see. Never shipped.
  * Source:         new in the kit.
  */
-import type { ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 
 import { ActionButton } from '../src/react/index.js';
 import { ApiError } from '../src/apiClient.js';
 import { Pressed } from './BlocksPressed.js';
 
 const never = (): Promise<unknown> => new Promise(() => undefined);
+
+// The submit form (K338): a field and the kit's button as the form's submit; Enter in the field presses it.
+function SubmitForm(): ReactElement {
+  const [sent, setSent] = useState(0);
+  return (
+    <form className="showcase-row" data-testid="blocks-submit-form">
+      <label className="sk-field">
+        <span>Name</span>
+        <input className="sk-input" name="name" required autoComplete="off" />
+      </label>
+      <ActionButton
+        submit
+        tone="primary"
+        action={() => {
+          setSent((n) => n + 1);
+          return Promise.resolve();
+        }}
+      >
+        Send
+      </ActionButton>
+      <output data-testid="blocks-submit-count">{sent}</output>
+    </form>
+  );
+}
 
 export function BlocksActions(): ReactElement {
   return (
@@ -62,6 +86,7 @@ export function BlocksActions(): ReactElement {
           </ActionButton>
         </Pressed>
       </div>
+      <SubmitForm />
     </section>
   );
 }

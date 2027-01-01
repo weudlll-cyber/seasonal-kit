@@ -56,7 +56,10 @@ import { newFindings } from './newFindings.mjs';
 
 /** @typedef {import('./newFindings.mjs').Finding} Finding */
 /** @typedef {import('./gateSettings.mjs').Settings} Settings */
-/** @typedef {{ run: (dir: string, settings: Settings) => Promise<string>, keys: (raw: string, dir: string) => Finding[] }} Gate */
+/** @typedef {{ run: (dir: string, settings: Settings) => Promise<{ raw: string, detail: string }>, keys: (raw: string, dir: string) => Finding[] }} Gate */
+
+// The end of a tool's stderr that is kept to say why it could not run (characters).
+const STDERR_KEPT = 1500;
 
 /**
  * A JSON file read as the shape its caller names (a tool's package.json, a config).
@@ -95,21 +98,33 @@ function binOf(root, pkg, command = pkg) {
  * @param {[string, string]} command the package and its bin name
  * @param {string[]} args
  * @param {Record<string, string>} [extraEnv]
- * @returns {Promise<string>} what the tool wrote to stdout
+ * @returns {Promise<{ out: string, detail: string }>} what the tool wrote to stdout, and how it ended (its exit code or
+ *          the signal that stopped it, and the end of what it wrote to stderr): what a report that is not there is
+ *          explained by (K346; "could not run in .base-checkout: " with nothing after it named no cause)
  */
 function tool({ dir, root }, [pkg, name], args, extraEnv = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [binOf(root, pkg, name), ...args], {
       cwd: dir,
       env: { ...process.env, ...extraEnv },
-      stdio: ['ignore', 'pipe', 'ignore'],
+      stdio: ['ignore', 'pipe', 'pipe'],
     });
     /** @type {Buffer[]} */
     const out = [];
+    let err = '';
     child.stdout.on('data', (/** @type {Buffer} */ chunk) => out.push(chunk));
+    // Only the end of stderr is kept: a tool that writes a lot of warnings must not fill the memory it may be short of.
+    child.stderr.on('data', (/** @type {Buffer} */ chunk) => {
+      err = `${err}${chunk.toString('utf8')}`.slice(-STDERR_KEPT);
+    });
     child.on('error', reject);
-    child.on('close', () => {
-      resolve(Buffer.concat(out).toString('utf8'));
+    child.on('close', (code, signal) => {
+      const ended = signal === null ? `exit code ${String(code)}` : `stopped by ${signal}`;
+      const said = err.trim();
+      resolve({
+        out: Buffer.concat(out).toString('utf8'),
+        detail: said === '' ? ended : `${ended}, stderr: ${said}`,
+      });
     });
   });
 }
@@ -157,28 +172,34 @@ export function invocation(name, s) {
 async function stylelintRaw(/** @type {string} */ dir, /** @type {Settings} */ s) {
   const out = join(tmpdir(), `stylelint-${randomUUID()}.json`);
   const { command, args } = invocation('stylelint', s);
-  await tool({ dir, root: s.root }, command, [...args, '--output-file', out]);
+  const { detail } = await tool({ dir, root: s.root }, command, [...args, '--output-file', out]);
   try {
-    return readFileSync(out, 'utf8');
+    return { raw: readIfThere(out), detail };
   } finally {
     rmSync(out, { force: true });
   }
 }
 
+// A report file as text, or nothing where the tool wrote none (it could not run: the gate says why).
+const readIfThere = (/** @type {string} */ file) =>
+  existsSync(file) ? readFileSync(file, 'utf8') : '';
+
 // jscpd writes its JSON report to the folder its config names.
 async function jscpdRaw(/** @type {string} */ dir, /** @type {Settings} */ s) {
   const { command, args } = invocation('jscpd', s);
-  await tool({ dir, root: s.root }, command, args);
+  const { detail } = await tool({ dir, root: s.root }, command, args);
   /** @type {{ output?: string }} */
   const config = readJson(join(dir, s.configs.jscpd));
-  return readFileSync(join(dir, config.output ?? '.jscpd-report', 'jscpd-report.json'), 'utf8');
+  const report = join(dir, config.output ?? '.jscpd-report', 'jscpd-report.json');
+  return { raw: readIfThere(report), detail };
 }
 
 /** The tool's stdout as the gate's report. */
 const plain =
-  (/** @type {string} */ name) => (/** @type {string} */ dir, /** @type {Settings} */ s) => {
+  (/** @type {string} */ name) => async (/** @type {string} */ dir, /** @type {Settings} */ s) => {
     const { command, args, env } = invocation(name, s);
-    return tool({ dir, root: s.root }, command, args, env);
+    const { out, detail } = await tool({ dir, root: s.root }, command, args, env);
+    return { raw: out, detail };
   };
 
 /** @type {Record<string, Gate>} */
@@ -201,11 +222,13 @@ export async function runGate(name, dir, settings) {
   const gate = GATES[name];
   if (gate === undefined)
     throw new Error(`No gate named "${name}" (${Object.keys(GATES).join(', ')})`);
-  const raw = await gate.run(dir, settings ?? readSettings(process.cwd()));
+  const { raw, detail } = await gate.run(dir, settings ?? readSettings(process.cwd()));
   try {
     return gate.keys(raw, dir);
   } catch (error) {
-    throw new Error(`${name} could not run in ${dir}: ${raw.slice(0, 400)}`, { cause: error });
+    // What the tool wrote, else how it ended (K346): a tool that ran out of memory writes nothing to stdout.
+    const said = raw.trim() === '' ? detail : `${raw.slice(0, 400)} (${detail})`;
+    throw new Error(`${name} could not run in ${dir}: ${said}`, { cause: error });
   }
 }
 

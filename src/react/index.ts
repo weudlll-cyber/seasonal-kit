@@ -12,6 +12,7 @@
  *                 icons, the ball, the player figure (`Figure`, K153), the step badges, the round's
  *                 focus mode: the game bar, its panels, full screen and the phase strip, the link back
  *                 to the shared call, the test-round marks, `useApiGet` and `useCountdown`;
+ *                 the shared game parts of step 3 (`Panel`, K322; `Ranking`, K323; `Podium`, K324);
  *                 and the shared app header (K21). The development sign-in is its own entry
  *                 (`@seasonal/kit/react/dev`, ./dev), so a production bundle never holds it. React
  *                 is an optional peer dependency, so games without React never load
@@ -33,8 +34,25 @@ export {
   type ActionTone,
   type FieldMessageProps,
 } from './Messages.js';
-export { sentenceOf, useAction, type Action } from './useAction.js';
+export { sentenceOf, useAction, type Action, type ActionWords } from './useAction.js';
 export { LoadState, type LoadStateProps } from './LoadState.js';
+export { Panel, type PanelProps, type PanelTone } from './Panel.js';
+export type { MoreButton, OwnAttrs } from './ownAttrs.js';
+export {
+  Podium,
+  type PodiumPlaced,
+  type PodiumPrize,
+  type PodiumProps,
+  type PodiumWinner,
+} from './Podium.js';
+export {
+  Ranking,
+  type RankColumn,
+  type RankGroup,
+  type RankMore,
+  type RankingProps,
+  type RankRowBase,
+} from './Ranking.js';
 export {
   CrashBoundary,
   CrashScreen,
@@ -50,12 +68,13 @@ export {
   type HelpSection,
 } from './helpContent.js';
 export { HelpPanel, type HelpPanelProps } from './HelpPanel.js';
-export { useLoad, type Load } from './useLoad.js';
+export { useLoad, type Load, type LoadOptions } from './useLoad.js';
 export {
   ConfirmButton,
   useConfirm,
   type Confirm,
   type ConfirmButtonProps,
+  type ConfirmInput,
   type ConfirmRequest,
 } from './Confirm.js';
 export { BackLink, type BackLinkProps } from './BackLink.js';
@@ -82,7 +101,7 @@ export { useFocusMode } from './useFocusMode.js';
 export { useFullscreen, type Fullscreen } from './useFullscreen.js';
 export { BackToCall, type BackToCallProps } from './SharedCall.js';
 export { StepBadges, type StepBadgesProps } from './StepBadges.js';
-export { useApiGet, type Loaded } from './useApiGet.js';
+export { useApiGet, useApiGetRetry, type Loaded } from './useApiGet.js';
 export { useCountdown } from './useCountdown.js';
 export { usePanels, type Panels } from './usePanels.js';
 export { ResultFrame, type ResultFrameProps } from './ResultFrame.js';

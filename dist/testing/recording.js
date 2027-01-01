@@ -11,7 +11,8 @@
  *                 `token`, `cookie`..., an e-mail address, an address with a password in it, a long token-like string).
  *                 A refusal names the path of the value, never the value. A recording holds the props of the screen and
  *                 the state of the stores it reads, nothing else; a player is a stand-in ("Player 1"), never a real
- *                 name (`standIns` replaces names in what a game recorder writes; this file checks what it can).
+ *                 name (`standIns` replaces names in what a game recorder writes; this file checks what it can). A
+ *                 game may name a key of its own that is no secret (`NotSecret`: the exact key and a reason, K353).
  * Depends on:     nothing
  * Used by:        ./playRecorder.ts, ../../showcase/bench, tests/bench-recording.test.ts
  * Source:         new in the kit (K308, the screen bench; moved here from showcase/bench for K319).
@@ -26,8 +27,8 @@ const URL_PASSWORD = /:\/\/[^\s/:@]+:[^\s/@]+@/;
 // Thirty-two or more characters of a token's alphabet with no space: a key, a hash, a session id.
 const LONG_TOKEN = /^[A-Za-z0-9+/_=-]{32,}$/;
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
-/** The paths of everything in `value` that is not JSON or looks like a secret. */
-function problems(value, path) {
+/** The paths of everything in `value` that is not JSON or looks like a secret, but for the keys named `open`. */
+function problems(value, path, open) {
     if (value === null || typeof value === 'boolean')
         return [];
     if (typeof value === 'number')
@@ -38,14 +39,27 @@ function problems(value, path) {
             : [];
     }
     if (Array.isArray(value))
-        return value.flatMap((item, i) => problems(item, `${path}[${String(i)}]`));
+        return value.flatMap((item, i) => problems(item, `${path}[${String(i)}]`, open));
     if (isObject(value)) {
-        return Object.entries(value).flatMap(([key, item]) => [
-            ...(SECRET_KEY.test(key) ? [`${path}.${key}: the name says it holds a secret`] : []),
-            ...problems(item, `${path}.${key}`),
-        ]);
+        return Object.entries(value).flatMap(([key, item]) => {
+            const named = open.has(key);
+            return [
+                ...(SECRET_KEY.test(key) && !named
+                    ? [`${path}.${key}: the name says it holds a secret`]
+                    : []),
+                ...(named && typeof item === 'string' ? [] : problems(item, `${path}.${key}`, open)),
+            ];
+        });
     }
     return [`${path}: not JSON`];
+}
+// The keys a game named as no secret; each needs a reason, and a key is named once.
+function openKeys(notSecret, name) {
+    for (const { key, reason } of notSecret) {
+        if (key === '' || reason.trim() === '')
+            throw new Error(`${name}: a key that is no secret needs its name and a reason`);
+    }
+    return new Set(notSecret.map((entry) => entry.key));
 }
 // What is wrong with the keys of a recording, or nothing: a version it does not read, a key too many or too few.
 function keyProblem(raw) {
@@ -62,7 +76,8 @@ function keyProblem(raw) {
  * A recording read from parsed JSON, or an error that names what is wrong and where.
  * @throws Error
  */
-export function parseRecording(raw, name = 'recording') {
+export function parseRecording(raw, name = 'recording', notSecret = []) {
+    const open = openKeys(notSecret, name);
     if (!isObject(raw))
         throw new Error(`${name}: not an object`);
     const keys = keyProblem(raw);
@@ -73,7 +88,7 @@ export function parseRecording(raw, name = 'recording') {
         throw new Error(`${name}: screen is not a name`);
     if (!isObject(props) || !isObject(state))
         throw new Error(`${name}: props and state are objects`);
-    const found = [...problems(props, 'props'), ...problems(state, 'state')];
+    const found = [...problems(props, 'props', open), ...problems(state, 'state', open)];
     if (found.length > 0)
         throw new Error(`${name}: ${found.join('; ')}`);
     return {

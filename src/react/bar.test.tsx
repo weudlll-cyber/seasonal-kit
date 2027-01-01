@@ -184,6 +184,25 @@ describe('full screen', () => {
 });
 
 describe('the focus mode', () => {
+  it('marks the header as hidden only where asked, and keeps each mark by its own count', () => {
+    const root = document.documentElement;
+    const plain = renderHook(() => {
+      useFocusMode();
+    });
+    expect(root.hasAttribute('data-sk-header-hidden')).toBe(false);
+    const bare = renderHook(() => {
+      useFocusMode(true, true);
+    });
+    expect(root.hasAttribute('data-sk-header-hidden')).toBe(true);
+    plain.unmount();
+    expect(root.hasAttribute('data-sk-focus')).toBe(true);
+    bare.unmount();
+    expect([
+      root.hasAttribute('data-sk-focus'),
+      root.hasAttribute('data-sk-header-hidden'),
+    ]).toEqual([false, false]);
+  });
+
   it('marks <html> while any screen holds it, and not when inactive', () => {
     const root = document.documentElement;
     const a = renderHook(() => {

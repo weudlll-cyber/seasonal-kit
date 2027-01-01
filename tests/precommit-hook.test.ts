@@ -21,6 +21,7 @@ import { foldersOf, programPath } from '../scripts/stylelint-staged.mjs';
 
 const hook = readFileSync('lefthook.yml', 'utf8');
 const group = hook.slice(hook.indexOf('- group:'));
+const unitTests = hook.slice(hook.indexOf('- name: unit tests of the staged sources'));
 
 describe('lefthook.yml', () => {
   it('formats first, re-stages what Prettier rewrote, and only then checks', () => {
@@ -30,17 +31,27 @@ describe('lefthook.yml', () => {
     expect(hook.slice(format, hook.indexOf('- group:'))).toContain('stage_fixed: true');
   });
 
-  it('runs lint, stylelint, the related unit tests and gitleaks side by side', () => {
+  it('runs lint, stylelint and gitleaks side by side, and the related unit tests alone after them (K348)', () => {
     expect(group).toContain('parallel: true');
-    for (const name of ['lint', 'stylelint', 'unit tests of the staged sources', 'gitleaks'])
+    for (const name of ['lint', 'stylelint', 'gitleaks'])
       expect(group, name).toContain(`- name: ${name}`);
+    // The tests are a job of their own, after the group's last job: not started beside the lint.
+    expect(hook.indexOf('- name: unit tests of the staged sources')).toBeGreaterThan(
+      hook.indexOf('- name: gitleaks'),
+    );
+    // Same indent as the group's own line: a job of the list, not of the group.
+    expect(hook).toMatch(/\n {4}- group:[\s\S]*\n {4}- name: unit tests of the staged sources/);
   });
 
   it('gives eslint and the unit tests the staged files, and no check walks the whole tree', () => {
     expect(group).toContain('eslint --max-warnings 0 --no-warn-ignored {staged_files}');
-    expect(group).toContain('vitest related --run');
-    expect(group).toContain('{staged_files}');
+    expect(unitTests).toContain('vitest related --run');
+    expect(unitTests).toContain('{staged_files}');
     expect(hook).not.toMatch(/eslint \.|vitest run|tsc |playwright/);
+  });
+
+  it("starts one test worker, not one per core (K345, K348: workers starting together hit vitest's start limit)", () => {
+    expect(unitTests).toMatch(/vitest related .*--maxWorkers=1 /);
   });
 });
 

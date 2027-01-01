@@ -1,1 +1,1 @@
-export declare function useFocusMode(active?: boolean): void;
+export declare function useFocusMode(active?: boolean, hideHeader?: boolean): void;

@@ -34,6 +34,51 @@ describe('FieldMessage', () => {
     expect(screen.getByLabelText('Name').getAttribute('aria-describedby')).toBe(message.id);
     expect(message.className).toContain('sk-message--error');
   });
+
+  it('is not announced with announce={false}, and the input is still described by it (K349)', () => {
+    render(
+      <>
+        <input aria-label="Name" aria-describedby="name-problem" />
+        <FieldMessage id="name-problem" announce={false}>
+          Use at least 3 letters.
+        </FieldMessage>
+      </>,
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
+    const message = document.getElementById('name-problem');
+    expect(message?.hasAttribute('role')).toBe(false);
+    expect(message?.textContent).toBe('Use at least 3 letters.');
+    expect(screen.getByLabelText('Name').getAttribute('aria-describedby')).toBe('name-problem');
+  });
+});
+
+describe('the game’s own marks (K350)', () => {
+  it('puts a test id and a title on the element and a class after the kit’s, on each message', () => {
+    const own = { 'data-testid': 'mine', title: 'Hint', className: 'game-line' };
+    const view = render(
+      <FieldMessage id="a" {...own}>
+        Field
+      </FieldMessage>,
+    );
+    const check = (tone: string): void => {
+      const el = screen.getByTestId('mine');
+      expect(el.getAttribute('title')).toBe('Hint');
+      expect(el.className).toBe(`${tone} game-line`);
+    };
+    check('sk-message sk-message--error');
+    view.rerender(
+      <ActionMessage tone="done" {...own}>
+        Saved
+      </ActionMessage>,
+    );
+    check('sk-message sk-message--done');
+    view.rerender(
+      <Banner tone="info" {...own}>
+        News
+      </Banner>,
+    );
+    check('sk-banner sk-banner--info');
+  });
 });
 
 describe('ActionMessage', () => {
@@ -62,6 +107,20 @@ describe('Banner', () => {
     rerender(<Banner tone="error">This part could not be loaded.</Banner>);
     expect(screen.getByRole('alert').textContent).toBe('Error: This part could not be loaded.');
     expect(screen.getByRole('alert').className).toContain('sk-banner--error');
+  });
+
+  it('has no live role where it is static, and takes the project’s class after the kit’s (K339)', () => {
+    const { container } = render(
+      <Banner tone="error" announce={false} className="my-place">
+        Your plan has ended.
+      </Banner>,
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
+    const banner = container.querySelector('[data-sk-block="banner"]');
+    expect(banner?.getAttribute('role')).toBeNull();
+    expect(banner?.className).toBe('sk-banner sk-banner--error my-place');
+    expect(banner?.textContent).toBe('Error: Your plan has ended.');
   });
 
   it('shows a button and a close button only where the caller gives them', () => {

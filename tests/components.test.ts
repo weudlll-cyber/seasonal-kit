@@ -33,7 +33,10 @@ const bodiesOf = (selector: string): string =>
 
 describe('the base components', () => {
   it('styles nothing a game has not given a kit class', () => {
-    const bare = rules.flatMap((r) => r.selectors).filter((s) => !s.startsWith('.sk-'));
+    // A registered property (`@property --sk-…`, K370) is a declaration of a kit token, not a style on an element.
+    const bare = rules
+      .flatMap((r) => r.selectors)
+      .filter((s) => !s.startsWith('.sk-') && !s.startsWith('@property --sk-'));
     expect(bare).toEqual([]);
   });
 

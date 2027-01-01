@@ -184,6 +184,6 @@ describe('the bare panel (K149)', () => {
     const framed = rule(components, '.sk-panel');
     expect(framed).toContain('border: 1px solid var(--sk-color-border);');
     expect(framed).toContain('border-radius: var(--sk-radius-card);');
-    expect(framed).toContain('background: var(--sk-color-card);');
+    expect(framed).toContain('background: var(--sk-panel-ground, var(--sk-color-card));');
   });
 });

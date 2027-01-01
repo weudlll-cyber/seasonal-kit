@@ -1401,3 +1401,22 @@ ran: it renders a `Panel` holding a `Ranking` and a `Podium` to static markup an
 `pnpm audit --audit-level high`: no known vulnerabilities. Both consumers were deleted afterwards. On Windows. Found on
 the way, no kit fault: `/testing` exports `capture`'s options under the name `TakeOptions` (`CaptureOptions` is the old
 compare capture's); the consumer's first draft used the wrong one and the compiler said so.
+
+## v0.70.1 for the games (2027-01-01, K370)
+
+A patch number for a set of additive options (before 1.0.0 a game sees no change unless it passes one): `Panel` takes
+`look="solid"`, `band`, `wash` and the token `--sk-panel-ground`, and a head with only an `aside` puts it at the head's end. Every
+default is the panel of v0.70.0; nothing is removed or renamed. The website's work list is docs/ADOPT-v0.70.1.md, complete on its
+own. A release that can alter a screen is proven in the games (K171): this one alters none by default, so no game played a
+match; the pictures of every form are the kit's own (picture runs 53167127351 and 53183209265).
+
+**Delivery proof of v0.70.1** (2027-01-01, K171: before the merge, on the branch's last code commit): two scratch consumers
+outside every repository, one with pnpm 12.14.0 and one with npm 11.19.0, both with `ignore-scripts=true`, installed
+`github:weudlll-cyber/seasonal-kit#a8f0e953e1635576e219303ae6a945593427fc1f` (its `package.json` reads 0.70.1; the commits
+after it change docs only), with react and react-dom 19.3.1, `@playwright/test` 1.66.1, typescript 5.9.3, `@types/node`
+22.20.8, `@types/react` 19.3.4, `@types/react-dom` 19.3.0 and vite 8.4.6 (pnpm: exact; npm: the peer ranges, which resolved
+to the same versions; no `ERESOLVE`, `npm audit`: 0 vulnerabilities). In both: a strict `tsc` typecheck (`skipLibCheck: false`,
+`NodeNext`, `exactOptionalPropertyTypes`, `jsx: react-jsx`) of a file that imports `Panel` from `/react` and passes `look="solid"`,
+`band`, `wash`, a style with `--sk-panel-ground` and an aside-only head passed, and the compiled file ran: it renders the five
+panels to static markup and finds `data-sk-look="solid"`, the band, the wash, `data-sk-clip`, the ground token and the aside.
+In the kit, `pnpm audit --audit-level high`: no known vulnerabilities. Both consumers were deleted afterwards. On Windows.

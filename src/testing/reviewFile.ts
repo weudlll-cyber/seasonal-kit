@@ -18,13 +18,15 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 import { within } from './compareFolder.js';
-import type { Result, Take } from './compareTakes.js';
+import type { Result, Take } from './compareTypes.js';
 import { decodePng, encodePng, type Raster } from './png.js';
 import { groupResults, windowOf, type Group, type Member } from './reviewGroups.js';
 import { sheetPages } from './reviewSheet.js';
 
 export const VERDICTS = ["the kit's look", 'wanted change', 'fault'] as const;
 export type ReviewVerdict = (typeof VERDICTS)[number];
+// The three words as a line of text, for a sentence that names them.
+export const VERDICT_WORDS = VERDICTS.map((v) => `"${v}"`).join(', ');
 
 export interface ReviewGroup {
   readonly id: string;
@@ -88,18 +90,19 @@ function drawSheets(g: Group, base: Take, take: Take, out: string): string[] {
   });
   mkdirSync(within(out, 'sheets'), { recursive: true });
   return sheetPages(pairs).map((raster, i) => {
-    const path = `sheets/${g.id}${i === 0 ? '' : `-${String(i + 1)}`}.png`;
+    const page = i === 0 ? '' : `-${String(i + 1)}`;
+    const path = `sheets/${g.id}${page}.png`;
     writeFileSync(within(out, path), encodePng(raster));
     return path;
   });
 }
 
-export function reviewText(review: Review): string {
+function reviewText(review: Review): string {
   const lines = [
     `# Picture review: ${String(review.groups.length)} groups against ${review.base}`,
     '',
     'A group is the same change on one screen part, across windows, themes and root fonts. Give each group a verdict',
-    `(${VERDICTS.map((v) => `"${v}"`).join(', ')}) and one line why: \`sk-review set <folder> <id> <verdict> "<why>"\`.`,
+    `(${VERDICT_WORDS}) and one line why: \`sk-review set <folder> <id> <verdict> "<why>"\`.`,
     '',
     '| id | screen | part | kind | pictures | sheet | verdict | why |',
     '| --- | --- | --- | --- | ---: | --- | --- | --- |',

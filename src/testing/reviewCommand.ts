@@ -12,13 +12,13 @@
  * Source:         new in the kit (picture review, K379).
  */
 import { carryVerdicts, checkReview, setVerdict } from './reviewCheck.js';
-import { VERDICTS } from './reviewFile.js';
+import { VERDICT_WORDS } from './reviewFile.js';
 
-export const reviewUsage = `usage: sk-review check <folder>
+const reviewUsage = `usage: sk-review check <folder>
        sk-review set <folder> <group id> <verdict> "<one line why>"
        sk-review carry <earlier folder> <folder>
   <folder>   the compare run's folder (review.json, review.md, sheets/)
-  <verdict>  ${VERDICTS.map((v) => `"${v}"`).join(', ')} (or kit, wanted, fault)`;
+  <verdict>  ${VERDICT_WORDS} (or kit, wanted, fault)`;
 
 type Say = (line: string) => void;
 

@@ -26,52 +26,9 @@ import { within } from './compareFolder.js';
 import { compareImages } from './compareImages.js';
 import { placeOf, partUnder } from './reviewGroups.js';
 import { writeReview } from './reviewFile.js';
-import type { Difference, Region } from './reviewDifference.js';
+import type { Kind, Night, Result, Take, Verdict } from './compareTypes.js';
 
-export interface Take {
-  readonly label: string;
-  readonly dir: string;
-}
-
-type Kind = 'changed' | 'unchanged' | 'notComparable';
-
-// One picture of one take against the same picture of the base.
-export interface Result {
-  readonly take: string;
-  readonly screen: string;
-  readonly size: string;
-  readonly scheme: string;
-  readonly mode: string;
-  readonly kind: Kind;
-  // For a changed picture: how many pixels differ, the box round them ("412x96" or "sizes differ") and
-  // the side-by-side image's path under the verdict's folder.
-  readonly pixels?: number;
-  readonly area?: string;
-  readonly image?: string;
-  // For the picture review: where the change is, its kind, the marked part under it and the group it is in.
-  readonly region?: Region;
-  readonly difference?: Difference;
-  readonly part?: string;
-  readonly group?: string;
-  // For a picture that cannot be compared.
-  readonly reason?: string;
-}
-
-export interface Night {
-  readonly new: readonly string[];
-  readonly gone: readonly string[];
-  readonly stayed: readonly string[];
-}
-
-export interface Verdict {
-  readonly base: string;
-  readonly takes: readonly string[];
-  readonly results: readonly Result[];
-  // The picture review's group count for this run (./reviewFile): `sk-review check` holds the review to it.
-  readonly review?: { readonly groups: number };
-  // Against the night before, where there was one.
-  readonly night?: Night;
-}
+export type { Night, Result, Take, Verdict } from './compareTypes.js';
 
 // A result as the verdict and the night comparison name it: the take, then the picture.
 const nameOf = (r: Pick<Result, 'take' | 'screen' | 'size' | 'scheme' | 'mode'>): string =>

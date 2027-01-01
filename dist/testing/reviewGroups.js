@@ -19,8 +19,13 @@ export function partUnder(parts, region, picture) {
         .sort((a, b) => overlap(b, region) - overlap(a, region) || area(a) - area(b))[0];
     if (near !== undefined)
         return near.name;
-    const middle = (region.top + region.bottom) / 2 / picture.height;
-    return `band:${middle < 1 / 3 ? 'top' : middle < 2 / 3 ? 'middle' : 'bottom'}`;
+    return `band:${bandOf((region.top + region.bottom) / 2 / picture.height)}`;
+}
+// The third of the picture a height (0 to 1) is in.
+function bandOf(height) {
+    if (height < 1 / 3)
+        return 'top';
+    return height < 2 / 3 ? 'middle' : 'bottom';
 }
 const words = (text) => text
     .toLowerCase()
@@ -73,9 +78,11 @@ export function groupResults(results) {
     const taken = new Set();
     return sorted.map((g) => {
         const base = words(`${g.screen} ${g.part} ${g.difference}`);
-        let id = base;
-        for (let n = 2; taken.has(id); n += 1)
+        let [id, n] = [base, 2];
+        while (taken.has(id)) {
             id = `${base}-${String(n)}`;
+            n += 1;
+        }
         taken.add(id);
         return { ...g, id, members: [...g.members].sort(byWindow) };
     });

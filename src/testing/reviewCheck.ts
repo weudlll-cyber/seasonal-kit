@@ -18,9 +18,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 
 import { within } from './compareFolder.js';
-import { readVerdict, type Verdict } from './compareTakes.js';
+import { readVerdict } from './compareTakes.js';
+import type { Verdict } from './compareTypes.js';
 import {
   saveReview,
+  VERDICT_WORDS,
   VERDICTS,
   type Review,
   type ReviewGroup,
@@ -46,7 +48,7 @@ export function setVerdict(dir: string, id: string, word: string, why: string): 
   const review = readReview(dir);
   const verdict = canon(word);
   if (verdict === undefined) {
-    throw new Error(`"${word}" is not a verdict: ${VERDICTS.map((v) => `"${v}"`).join(', ')}`);
+    throw new Error(`"${word}" is not a verdict: ${VERDICT_WORDS}`);
   }
   if (why.trim() === '') throw new Error('a verdict needs one line why');
   if (!review.groups.some((g) => g.id === id)) throw new Error(`no group "${id}" in ${dir}`);

@@ -16,7 +16,7 @@
  * Source:         new in the kit (picture review, K379).
  */
 import type { Part } from './captureTake.js';
-import type { Result } from './compareTakes.js';
+import type { Result } from './compareTypes.js';
 import type { Difference, Region } from './reviewDifference.js';
 
 export interface Picture {
@@ -74,8 +74,13 @@ export function partUnder(
     .filter((p) => overlap(p, region) > 0)
     .sort((a, b) => overlap(b, region) - overlap(a, region) || area(a) - area(b))[0];
   if (near !== undefined) return near.name;
-  const middle = (region.top + region.bottom) / 2 / picture.height;
-  return `band:${middle < 1 / 3 ? 'top' : middle < 2 / 3 ? 'middle' : 'bottom'}`;
+  return `band:${bandOf((region.top + region.bottom) / 2 / picture.height)}`;
+}
+
+// The third of the picture a height (0 to 1) is in.
+function bandOf(height: number): string {
+  if (height < 1 / 3) return 'top';
+  return height < 2 / 3 ? 'middle' : 'bottom';
 }
 
 const words = (text: string): string =>
@@ -138,8 +143,11 @@ export function groupResults(results: readonly Result[]): Group[] {
   const taken = new Set<string>();
   return sorted.map((g) => {
     const base = words(`${g.screen} ${g.part} ${g.difference}`);
-    let id = base;
-    for (let n = 2; taken.has(id); n += 1) id = `${base}-${String(n)}`;
+    let [id, n] = [base, 2];
+    while (taken.has(id)) {
+      id = `${base}-${String(n)}`;
+      n += 1;
+    }
     taken.add(id);
     return { ...g, id, members: [...g.members].sort(byWindow) };
   });

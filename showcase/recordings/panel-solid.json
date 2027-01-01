@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "screen": "block-panel",
+  "props": {
+    "form": "solid",
+    "rows": 3,
+    "own": 0
+  },
+  "state": {}
+}

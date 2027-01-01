@@ -11,22 +11,30 @@
  *                 (a list gives its own least rows, ../src/react/useLeastRows). Season tones read the kit's season
  *                 colours. No size is measured, no `--fit` is read, no window size is asked, no `!important`.
  *                 Loaded through ./blocks.css.
- * Source:         new in the kit (K322).
+ *                 The options of K370, each one off unless asked: `look="solid"` (an opaque ground), `band` (a strip
+ *                 from edge to edge above the head), `wash` (a picture behind everything the panel holds) and the token
+ *                 `--sk-panel-ground` (components.css). A band or a wash makes the panel clip (`data-sk-clip`).
+ * Source:         new in the kit (K322, K370).
  */
 
 .sk-panel-block {
   display: grid;
   /* `1fr`, not `minmax(0, 1fr)`: the body's row is never lower than the body's least height (three lines, or a list's least
      rows), so a slot lower than that makes the panel overflow its slot, never the foot lie over the body. */
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto auto 1fr auto;
   min-height: 0;
   /* The ground the body's rows stand on, a flat colour near the card's (the card is translucent, and the plate of a held own
      row would let the rows under it show through): the foot shadow and the plate take their ink from it. */
-  --sk-list-ground: var(--sk-color-surface);
+  --sk-list-ground: var(--sk-panel-ground, var(--sk-color-surface));
 }
 
 .sk-panel-block[data-sk-look='inset'] {
-  --sk-list-ground: var(--sk-color-surface-2);
+  --sk-list-ground: var(--sk-panel-ground, var(--sk-color-surface-2));
+}
+
+/* `look="solid"` (K370): the card with an opaque ground (the card is translucent), for a panel that lies over other content. */
+.sk-panel-block[data-sk-look='solid'] {
+  background: var(--sk-panel-ground, var(--sk-color-surface));
 }
 
 .sk-panel-block[data-sk-look='plain'] {
@@ -50,7 +58,7 @@
 }
 
 .sk-panel-head {
-  grid-row: 1;
+  grid-row: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -90,15 +98,43 @@
   max-width: 100%;
 }
 
+/* A head with an aside and no heading (K370): the aside is the only item of its line, and the line's `space-between` would put
+   it at the start; it stands at the head's end, where it stands beside a heading. */
+.sk-panel-head > .sk-panel-aside:only-child {
+  margin-inline-start: auto;
+}
+
 .sk-panel-body {
-  grid-row: 2;
+  grid-row: 3;
   min-height: calc(3 * 1.4em);
 }
 
 .sk-panel-foot {
-  grid-row: 3;
+  grid-row: 4;
   display: flex;
   flex-wrap: wrap;
   gap: var(--sk-space-1);
   margin-top: var(--sk-space-2);
+}
+
+/* A band or a wash (K370): the panel clips what they draw at its rounded edge and is the box the wash lies in. `isolation` keeps the
+   wash's `z-index: -1` inside the panel, over the panel's own ground and under its words. */
+.sk-panel-block[data-sk-clip] {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+
+/* The band lies over the panel's padding at the top and at both sides, so it reaches the frame; the head follows it at the
+   padding's own gap. */
+.sk-panel-band {
+  grid-row: 1;
+  margin: calc(-1 * var(--sk-panel-pad)) calc(-1 * var(--sk-panel-pad-x)) var(--sk-panel-pad);
+}
+
+.sk-panel-wash {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
 }

@@ -20,7 +20,13 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  *                 content) and a `ref` on the section (React 19's own `ref` prop); `data-testid`, `id`, `role` and every
  *                 other `section` attribute pass through.
  * Depends on:     react, ./ScrollBox, ./useScrollTabStop, ../../css/panel.css (through ../../css/blocks.css)
- * Source:         new in the kit (K322); docs/HANDBOOK.md "Panel"; the surface is `sk-panel` of css/components.css.
+ *                 The options the website's Panel inventory asks for (K370, each one's default is the block's own):
+ *                 `look="solid"` (an opaque ground, for a panel that lies over other content), `band` (a strip from edge
+ *                 to edge above the head, clipped at the frame), `wash` (a picture or colour behind everything the panel
+ *                 holds, clipped at the frame, hidden from readers) and the token `--sk-panel-ground` (components.css)
+ *                 for a ground of the project's own. A panel with no title and an `aside` is the place of a "more" link,
+ *                 named by `label`.
+ * Source:         new in the kit (K322, K370); docs/HANDBOOK.md "Panel"; the surface is `sk-panel` of css/components.css.
  */
 import { createElement, useId, } from 'react';
 import { ScrollBox } from './ScrollBox.js';
@@ -28,6 +34,7 @@ import { useScrollTabStop } from './useScrollTabStop.js';
 const LOOKS = {
     card: 'sk-panel',
     inset: 'sk-panel sk-panel--inset',
+    solid: 'sk-panel',
     plain: 'sk-panel sk-panel--bare',
 };
 // The section's name: its own `aria-label`, else its heading, else the label where there is no heading.
@@ -44,11 +51,18 @@ function Head(p) {
         return null;
     return (_jsxs("header", { className: "sk-panel-head", children: [heading, p.aside === undefined ? null : _jsx("div", { className: "sk-panel-aside", children: p.aside })] }));
 }
+// The body: the kit's scroll box (a Tab stop named by the label while it scrolls), or a plain box that never scrolls.
+function Body(p) {
+    const stop = useScrollTabStop(undefined, p.label);
+    if (!p.scroll)
+        return _jsx("div", { className: "sk-panel-body", children: p.children });
+    const least = p.leastRows === undefined ? {} : { leastRows: p.leastRows };
+    return (_jsx(ScrollBox, { className: "sk-panel-body", boxRef: stop, ...least, children: p.children }));
+}
 export function Panel(p) {
-    const { title, level, label, aside, foot, look = 'card', tone, leastRows, className, children, 'aria-label': ariaLabel, titleId: givenId, titleLook = 'caption', scroll = true, ...rest } = p;
+    const { title, level, label, aside, foot, look = 'card', tone, band, wash, leastRows, className, children, 'aria-label': ariaLabel, titleId: givenId, titleLook = 'caption', scroll = true, ...rest } = p;
     const madeId = useId();
     const titleId = givenId ?? madeId;
-    const stop = useScrollTabStop(undefined, label ?? (typeof title === 'string' ? title : undefined));
-    const least = leastRows === undefined ? {} : { leastRows };
-    return (_jsxs("section", { ...rest, className: [LOOKS[look], 'sk-panel-block', className].filter(Boolean).join(' '), "data-sk-block": "panel", "data-sk-look": look, "data-sk-tone": tone, ...nameOf({ ariaLabel, hasTitle: title !== undefined, label, titleId }), children: [_jsx(Head, { title: title, level: level, titleId: titleId, titleLook: titleLook, aside: aside }), scroll ? (_jsx(ScrollBox, { className: "sk-panel-body", boxRef: stop, ...least, children: children })) : (_jsx("div", { className: "sk-panel-body", children: children })), foot === undefined ? null : _jsx("footer", { className: "sk-panel-foot", children: foot })] }));
+    const clips = band !== undefined || wash !== undefined;
+    return (_jsxs("section", { ...rest, className: [LOOKS[look], 'sk-panel-block', className].filter(Boolean).join(' '), "data-sk-block": "panel", "data-sk-look": look, "data-sk-tone": tone, "data-sk-clip": clips ? '' : undefined, ...nameOf({ ariaLabel, hasTitle: title !== undefined, label, titleId }), children: [wash === undefined ? null : (_jsx("div", { className: "sk-panel-wash", "aria-hidden": "true", children: wash })), band === undefined ? null : _jsx("div", { className: "sk-panel-band", children: band }), _jsx(Head, { title: title, level: level, titleId: titleId, titleLook: titleLook, aside: aside }), _jsx(Body, { scroll: scroll, label: label ?? (typeof title === 'string' ? title : undefined), leastRows: leastRows, children: children }), foot === undefined ? null : _jsx("footer", { className: "sk-panel-foot", children: foot })] }));
 }

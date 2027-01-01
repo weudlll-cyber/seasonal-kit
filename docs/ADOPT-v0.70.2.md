@@ -4,6 +4,15 @@ What each game and the website does to take this version, per finding of the gam
 `[Unreleased]`. A finding that the kit could not close says so here, with what was tried and what the game measures next.
 Nothing is removed from the kit and no export changes its behaviour for a game that does nothing.
 
+## Per game, in short
+
+| Game       | Changes                                                                                                                                                                      | Deletes |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Bingo      | Nothing for 2, 3 and 4 (the four Panel findings, the compact recap's row pitch and the Podium's seasons are gone on this version). For 1: the six measurements of section 1. | nothing |
+| Mini Games | `"sonarjs": ["apps", "packages", "scripts", "tools"]` in `sk-gate.json` and the sonarjs job back in its CI (5); `standIn` for its seed and commitment (6).                   | nothing |
+| Cases      | `standIn: [{ key: 'secret', … }]` for `result.secret` (6); its own sonarjs folders if its gate is slow (5).                                                                  | nothing |
+| Website    | Nothing.                                                                                                                                                                     | nothing |
+
 ## 1. The emblem's raster differs by take order (Bingo; BACKLOG 373)
 
 **Not reproduced in the kit, for the third time; no code changed for it.** Bingo's arena and spectator screens at 1279 x 663

@@ -7,7 +7,7 @@
  *                 once (`role="alert"`), a done or info line when the reader is free
  *                 (`role="status"`). `FieldMessage` is the error under one input: the input names it
  *                 in `aria-describedby` (its `id` is the caller's), and it is announced when it
- *                 appears. One look for all (../../css/blocks.css, `sk-message`), from kit tokens,
+ *                 appears, unless the caller gives `announce={false}` (K349). One look for all (../../css/blocks.css, `sk-message`), from kit tokens,
  *                 text never under 14 px. The words are the project's.
  * Depends on:     react
  * Source:         seasonal-entertainment client/src/components/FormField.jsx (`FormMessage`) and
@@ -26,5 +26,6 @@ export declare function ActionMessage(p: ActionMessageProps): ReactElement;
 export interface FieldMessageProps {
     readonly id: string;
     readonly children: ReactNode;
+    readonly announce?: boolean;
 }
 export declare function FieldMessage(p: FieldMessageProps): ReactElement;

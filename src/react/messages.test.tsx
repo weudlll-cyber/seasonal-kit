@@ -34,6 +34,22 @@ describe('FieldMessage', () => {
     expect(screen.getByLabelText('Name').getAttribute('aria-describedby')).toBe(message.id);
     expect(message.className).toContain('sk-message--error');
   });
+
+  it('is not announced with announce={false}, and the input is still described by it (K349)', () => {
+    render(
+      <>
+        <input aria-label="Name" aria-describedby="name-problem" />
+        <FieldMessage id="name-problem" announce={false}>
+          Use at least 3 letters.
+        </FieldMessage>
+      </>,
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
+    const message = document.getElementById('name-problem');
+    expect(message?.hasAttribute('role')).toBe(false);
+    expect(message?.textContent).toBe('Use at least 3 letters.');
+    expect(screen.getByLabelText('Name').getAttribute('aria-describedby')).toBe('name-problem');
+  });
 });
 
 describe('ActionMessage', () => {

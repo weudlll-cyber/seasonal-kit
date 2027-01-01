@@ -1154,7 +1154,8 @@ submit` (`type="submit"`, same busy state and error line; Enter in a field press
 - **For:** every sentence the page tells after something happened. One look for all (`sk-message`,
   `sk-banner`), from the kit's tokens in light and dark, text never under 14 px. `FieldMessage` is the
   error under one input: give it an `id` and write that `id` in the input's `aria-describedby`; it is
-  announced when it appears. `ActionMessage` follows an action: `tone="error"` is announced at once
+  announced when it appears, or not at all with `announce={false}` (a line that is there from the start, K349).
+  `ActionMessage` follows an action: `tone="error"` is announced at once
   (`role="alert"`), `done` and `info` when the reader is free (`role="status"`); `ActionButton` and
   `ConfirmButton` already show their refusal in it. `Banner` is page-wide, tone `info`, `warning` or
   `error`, with at most one action button (`action={{ label, run }}`, run through `ActionButton`, so it is

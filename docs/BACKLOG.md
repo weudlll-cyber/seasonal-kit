@@ -128,6 +128,8 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 
 ## Part two — closed
 
+- **378. The sonarjs gate ran out of 4 GB in Mini Games on v0.70.0** (its CI run 53162657122 after 2 min 53 s; its files pattern is the kit's default): closed by K377: the cause is the whole-tree typed lint (`eslint .`), not the pattern; `sk-gate.json` takes `sonarjs: [folders]` and the runner lints only those. Same findings, half the time and 57 % of the memory on Mini Games' head (runs 53211738588, 53213125113). `tools/gate.mjs`, `tools/gateSettings.mjs`, `tests/gate-settings.test.ts`, `.github/workflows/gate-probe.yml` (input `targets`), `docs/tools/quality-gates.md`.
+
 - **377. The recorder refused the screens that show a seed, a commitment or a result's secret** (Mini Games' verify and proof cards, Cases' `result.secret`): closed by K376: a game names the fields (`standIn: [{ key, reason }]`) and their values are replaced by stand-ins of the same shape, stable for the run; every other key is checked as before. `src/testing/recordingStandIn.ts`, `src/testing/playRecorder.ts`; `src/testing/recordingStandIn.test.ts`; HANDBOOK "The game recorder".
 
 - **376. A Podium's season showed in the steps form only** (Bingo on v0.70.0: the rows form at the phone width shows no season colours, `css/podium.css:118-119`, though the needs table built them): closed by K375: the tone rule stands outside the container query and the place is a chip in the season's colour in the rows form. `css/podium.css`; showcase form `podium-options-rows` (`showcase/BlocksPodium.tsx`, `showcase/recordings/podium-options-rows.json`); `showcase/podium.spec.ts` and `tests/game-options-css.test.ts`, failing before (ground `rgba(0, 0, 0, 0)` at 390 px).

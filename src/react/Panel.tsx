@@ -138,6 +138,7 @@ export function Panel(p: PanelProps): ReactElement {
     undefined,
     label ?? (typeof title === 'string' ? title : undefined),
   );
+  const least = leastRows === undefined ? {} : { leastRows };
   return (
     <section
       {...rest}
@@ -149,11 +150,7 @@ export function Panel(p: PanelProps): ReactElement {
     >
       <Head title={title} level={level} titleId={titleId} titleLook={titleLook} aside={aside} />
       {scroll ? (
-        <ScrollBox
-          className="sk-panel-body"
-          boxRef={stop}
-          {...(leastRows === undefined ? {} : { leastRows })}
-        >
+        <ScrollBox className="sk-panel-body" boxRef={stop} {...least}>
           {children}
         </ScrollBox>
       ) : (

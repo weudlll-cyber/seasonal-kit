@@ -107,11 +107,12 @@ afterAll(() => {
 });
 
 describe('sk-gate started as the package command', () => {
+  // One `pnpm exec` of the bin: 2 to 4 s alone, 7 to 14 s on a loaded PC, so not under the 5 s of a unit test (K345).
   it('says how it is called and exits 2 with nothing to run', () => {
     const done = pnpm(project, ['exec', 'sk-gate']);
     expect(done.out).toContain('usage: sk-gate <');
     expect(done.status).toBe(2);
-  });
+  }, 30_000);
 
   it(
     'goes red on a finding that is new against the base, and names it',
@@ -136,8 +137,12 @@ describe('sk-gate started as the package command', () => {
   );
 });
 
+// A lint of the whole sonarjs rule set on head and base: 2 to 4 minutes alone, more than 4 on a loaded PC, so it runs
+// where CI is set (GitHub), not in a commit hook or a local run (K345: a run over 5 minutes is GitHub's).
+const onGitHub = process.env['CI'] !== undefined;
+
 describe('the base checkout of a game that keeps the sonarjs block as a file of its own', () => {
-  it(
+  it.skipIf(!onGitHub)(
     'gets that file too, so its lint runs on the base as on the head',
     () => {
       // The game's lint config imports the template's block, as the template's own header tells it to.

@@ -42,6 +42,10 @@ describe('lefthook.yml', () => {
     expect(group).toContain('{staged_files}');
     expect(hook).not.toMatch(/eslint \.|vitest run|tsc |playwright/);
   });
+
+  it("starts three test workers at most, not one per core (K345: fifteen starting together hit vitest's start limit)", () => {
+    expect(group).toMatch(/vitest related .*--maxWorkers=3 /);
+  });
 });
 
 describe('the lint of the hook', () => {

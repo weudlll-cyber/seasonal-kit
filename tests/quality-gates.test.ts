@@ -135,8 +135,9 @@ describe('the sonarjs block of eslint.config.js', () => {
     return config.default.flatMap((block) => Object.keys(block.plugins ?? {}));
   };
 
-  // Loading the config loads the whole typescript-eslint stack: slower than a unit test's default.
-  const LOAD = 60_000;
+  // Loading the config loads the whole typescript-eslint stack: slower than a unit test's default. 20 to 30 s alone, 70 s
+  // on a loaded PC (it failed at 60 s twice), so 150 s, twice the loaded time (K345).
+  const LOAD = 150_000;
 
   it(
     'is not there in a plain lint, so `pnpm lint --max-warnings 0` runs what it ran before',

@@ -25,11 +25,12 @@ const files = (dir: string, match: RegExp): string[] =>
 const REFUSED = /setAttribute\(\s*['"`]style['"`]|<style[\s>]|\sstyle=["'$]/;
 
 describe("what a page with style-src 'self' refuses", () => {
+  // Reads every file of src/: 1 s alone, 5 to 6 s on a loaded PC, so not under the 5 s of a unit test (K345).
   it('is written nowhere in the shipped source', () => {
     const sources = files('src', /\.tsx?$/).filter((f) => !/\.test\.tsx?$/.test(f));
     expect(sources.length).toBeGreaterThan(50);
     expect(sources.filter((f) => REFUSED.test(readFileSync(at(f), 'utf8')))).toEqual([]);
-  });
+  }, 20_000);
 
   it('is what the pattern finds', () => {
     for (const bad of ["el.setAttribute('style', x)", '<style>a{}', '<main style="x">'])

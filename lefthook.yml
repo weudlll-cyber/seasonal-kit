@@ -34,8 +34,11 @@ pre-commit:
           - name: unit tests of the staged sources
             glob: '*.{ts,tsx}'
             # Only the test files that import a staged file (or that are staged); no coverage run. The timeout is
-            # the CI's order of magnitude: the checks beside it load a machine that a test file also runs on.
-            run: pnpm exec vitest related --run --coverage.enabled=false --passWithNoTests --testTimeout=60000 {staged_files}
+            # the CI's order of magnitude: the checks beside it load a machine that a test file also runs on. Three
+            # workers at most (K345): vitest starts one worker per core, each loads jsdom, and on a loaded PC the
+            # fifteen starting together did not answer within vitest's start limit of 60 s (docs/HOW-TO-CHECK.md
+            # "Limits and restarts"); three start in a few seconds each and the files run one after another.
+            run: pnpm exec vitest related --run --coverage.enabled=false --passWithNoTests --testTimeout=60000 --maxWorkers=3 {staged_files}
           - name: gitleaks
             # The image CI uses, pinned by digest, over the staged changes; Docker must be running.
             run: sh scripts/gitleaks-staged.sh

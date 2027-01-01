@@ -9,6 +9,7 @@ applies it.
 
 The shared game parts of step 3 (K321), additive: nothing that exists changes.
 
+- CI run 53094526172: `--sk-banner-gap` is named in `tests/css-vars.test.ts` (K354), and `useApiGet` states its state with no comparison sonarjs reads as always false. No behaviour change.
 - Three reds of CI run 53086968176 closed at their cause: `useApiGet` has no nested ternary (sonarjs), `showcase/blockLooks.spec.ts` has no needless `??` (eslint), `showcase/ranking.spec.ts` reads the place's digits, not the hidden words of the `moved` mark (K337). No behaviour change.
 - The list's foot shadow is light (K360): its ink is 24 % of black or white, not 45 %, which read as a heavy band in the night pictures. `css/scroll-box.css`, `tests/fit-guarantee-css.test.ts`.
 - The pictures of the blocks on GitHub (K359, BACKLOG 355): `showcase/blockShots.spec.ts` and the workflow `block shots` (a push to `shots/**`), one artifact of every form of the panel, the ranking and the podium. Tooling only.

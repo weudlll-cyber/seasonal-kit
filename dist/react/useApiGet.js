@@ -50,7 +50,10 @@ export function useApiGetRetry(api, path) {
     const retry = useCallback(() => {
         setTurn((was) => was + 1);
     }, []);
-    const fresh = answered?.path === path ? answered.state : { kind: 'loading' };
-    const state = path === null ? { kind: 'idle' } : fresh;
+    let state = { kind: 'loading' };
+    if (path === null)
+        state = { kind: 'idle' };
+    else if (answered?.path === path)
+        state = answered.state;
     return { state, retry };
 }

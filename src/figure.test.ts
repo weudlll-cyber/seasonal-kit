@@ -31,7 +31,7 @@ import {
 import { figureCode, parseFigure } from './figureCode.js';
 import { randomFigure } from './figureRandom.js';
 import { pick } from './figureDraw.js';
-import { figureSvg } from './figureSvg.js';
+import { figureSvg, type FigurePose, type FigureView } from './figureSvg.js';
 
 const BASE = randomFigure('base');
 const SEEDS = Array.from({ length: 300 }, (_, i) => `seed-${String(i)}`);
@@ -172,7 +172,7 @@ describe('figureSvg', () => {
   });
 });
 
-describe('figureSvg: hair, rim and hostile input', () => {
+describe('figureSvg: hair and rim', () => {
   it('a headscarf or turban hides all hair, a cap only what is above the head', () => {
     // Pink hair (9) on long hair (6): its colour shows exactly where the hair is drawn.
     const hair = { ...BASE, hair: 6, hairColour: 9, beard: 0, headwearColour: 0 };
@@ -195,18 +195,28 @@ describe('figureSvg: hair, rim and hostile input', () => {
     expect(svg).toMatch(/<filter id="sk-fig-1[0-9a-z]{18}-rim"/);
     expect(svg).toContain('flood-color="#f4f1ea"');
   });
+});
 
+describe('figureSvg: hostile input', () => {
   it('a table miss throws instead of drawing something else', () => {
     expect(() => pick([], 0)).toThrow(RangeError);
   });
 
   it('throws for hostile options instead of writing them', () => {
-    const hostile = '"><script>x</script>' as never;
-    expect(() => figureSvg(BASE, { view: hostile })).toThrow(RangeError);
-    expect(() => figureSvg(BASE, { view: 'toString' as never })).toThrow(RangeError);
-    expect(() => figureSvg(BASE, { view: 'full', expression: hostile })).toThrow(RangeError);
-    expect(() => figureSvg(BASE, { view: 'full', pose: hostile })).toThrow(RangeError);
-    expect(() => figureSvg({ ...BASE, item: hostile }, { view: 'full' })).toThrow(RangeError);
+    const hostile = '"><script>x</script>';
+    expect(() => figureSvg(BASE, { view: hostile as unknown as FigureView })).toThrow(RangeError);
+    expect(() => figureSvg(BASE, { view: 'toString' as unknown as FigureView })).toThrow(
+      RangeError,
+    );
+    expect(() =>
+      figureSvg(BASE, { view: 'full', expression: hostile as unknown as FigureExpression }),
+    ).toThrow(RangeError);
+    expect(() => figureSvg(BASE, { view: 'full', pose: hostile as unknown as FigurePose })).toThrow(
+      RangeError,
+    );
+    expect(() =>
+      figureSvg({ ...BASE, item: hostile as unknown as FigureSpec['item'] }, { view: 'full' }),
+    ).toThrow(RangeError);
     expect(figureSvg(BASE, { view: 'full', pose: 'default' })).toBe(
       figureSvg(BASE, { view: 'full' }),
     );
@@ -221,9 +231,9 @@ describe('figureSvg: hair, rim and hostile input', () => {
     const spec = { ...BASE };
     Object.defineProperty(spec, 'skin', { get: turning(0, { toString: () => '"/><x y="' }) });
     expect(figureSvg(spec, { view: 'full' })).not.toContain('<x');
-    const view = { toString: turning('full', '"><x y="') } as never;
-    expect(() => figureSvg(BASE, { view })).toThrow(RangeError);
-    expect(() => figureSvg(null as never, { view: 'full' })).toThrow(RangeError);
+    const view = { toString: turning('full', '"><x y="') };
+    expect(() => figureSvg(BASE, { view: view as unknown as FigureView })).toThrow(RangeError);
+    expect(() => figureSvg(null as unknown as FigureSpec, { view: 'full' })).toThrow(RangeError);
   });
 });
 

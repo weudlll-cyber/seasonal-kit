@@ -12,6 +12,7 @@
  * Depends on:     vitest, jsdom, @testing-library/react
  */
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import type { KeyboardEvent } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BackLink } from './BackLink.js';
@@ -144,7 +145,9 @@ describe('the disclosure', () => {
     const button = document.createElement('button');
     document.body.append(button);
     result.current.button.current = button;
-    const escape = { key: 'Escape', stopPropagation: vi.fn() } as never;
+    const key = (name: string): KeyboardEvent =>
+      ({ key: name, stopPropagation: vi.fn() }) as unknown as KeyboardEvent;
+    const escape = key('Escape');
     act(() => {
       result.current.onKeyDown(escape);
     });
@@ -154,7 +157,7 @@ describe('the disclosure', () => {
     });
     expect(result.current.open).toBe(true);
     act(() => {
-      result.current.onKeyDown({ key: 'a', stopPropagation: vi.fn() } as never);
+      result.current.onKeyDown(key('a'));
     });
     expect(result.current.open).toBe(true);
     act(() => {

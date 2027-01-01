@@ -1,0 +1,125 @@
+# @file   .github/workflows/gate-probe.yml
+# @brief  One `sk-gate` run of this branch's runner on a scratch checkout of a game's commit, report only (K346).
+#
+# Responsibility: a gate that fails in a game's CI ("sonarjs could not run in ...") is reproduced here and not on a
+#                 person's PC: the game's head and its base are checked out beside the kit (read only, a public
+#                 repository, no token kept), the game's dependencies are installed as its own CI installs them, and
+#                 the kit's `tools/gate.mjs` runs the gate with `--root` the game's head and `--base` its base. The run's
+#                 summary has the exit code, the time, the largest memory one process of the run used, and the end of what
+#                 the runner printed: the tool's own error, not an empty reason. The inputs are the fields of a manual
+#                 run, or, on a push to a branch `probe/...`, the file `.github/gate-probe.json` of that branch (a
+#                 workflow that is not yet on the default branch cannot be started by hand). Never a check of a change:
+#                 no pull request or schedule trigger, and the job ends green whatever the gate said. Nothing is written
+#                 to the game's repository, and the checkouts go with the runner.
+# Depends on:     tools/gate.mjs (this branch), the game's package.json ("packageManager"), .nvmrc, pnpm-lock.yaml and sk-gate.json
+# Source:         new in the kit (K346), from Mini Games' sonarjs gate with an empty reason (run 53022672218).
+name: gate probe
+
+on:
+  push:
+    branches: ['probe/**']
+  workflow_dispatch:
+    inputs:
+      repository:
+        description: 'The game, owner/name (a public repository)'
+        required: true
+        default: 'weudlll-cyber/seasonal-mini-games'
+      head:
+        description: 'The game commit the gate judges (full SHA)'
+        required: true
+      base:
+        description: 'The base commit it is judged against (full SHA)'
+        required: true
+      gate:
+        description: 'knip, jscpd, depcruise, sonarjs or stylelint'
+        required: true
+        default: 'sonarjs'
+      heap:
+        description: 'Node heap size in MB for the tools; empty leaves Node its default'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+# bash with pipefail: a gate that fails is not hidden by the `tee` after it.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: kit
+          persist-credentials: false
+      # The inputs of a manual run, else the file of the branch; each is checked for what it may be.
+      - name: The inputs are what they say
+        id: in
+        env:
+          EVENT: ${{ github.event_name }}
+          I_REPOSITORY: ${{ inputs.repository }}
+          I_HEAD: ${{ inputs.head }}
+          I_BASE: ${{ inputs.base }}
+          I_GATE: ${{ inputs.gate }}
+          I_HEAP: ${{ inputs.heap }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ]; then
+            repository=$I_REPOSITORY head=$I_HEAD base=$I_BASE gate=$I_GATE heap=$I_HEAP
+          else
+            f=kit/.github/gate-probe.json
+            repository=$(jq -r '.repository' "$f") head=$(jq -r '.head' "$f") base=$(jq -r '.base' "$f")
+            gate=$(jq -r '.gate' "$f") heap=$(jq -r '.heap // ""' "$f")
+          fi
+          [[ "$repository" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || { echo "::error::repository"; exit 1; }
+          [[ "$head" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::head is not a full SHA"; exit 1; }
+          [[ "$base" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::base is not a full SHA"; exit 1; }
+          [[ "$gate" =~ ^(knip|jscpd|depcruise|sonarjs|stylelint)$ ]] || { echo "::error::gate"; exit 1; }
+          [[ "$heap" =~ ^[0-9]*$ ]] || { echo "::error::heap"; exit 1; }
+          { echo "repository=$repository"; echo "head=$head"; echo "base=$base"; echo "gate=$gate"; echo "heap=$heap"; } >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ steps.in.outputs.repository }}
+          ref: ${{ steps.in.outputs.head }}
+          path: head
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ steps.in.outputs.repository }}
+          ref: ${{ steps.in.outputs.base }}
+          path: base
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: head/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: head/.nvmrc
+          package-manager-cache: false
+      # As the game's own CI installs: frozen lockfile, no install script.
+      - name: Install the game's dependencies
+        working-directory: head
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: The gate, with the kit's runner
+        env:
+          GATE: ${{ steps.in.outputs.gate }}
+          HEAP: ${{ steps.in.outputs.heap }}
+        run: |
+          if [ -n "$HEAP" ]; then export NODE_OPTIONS="--max-old-space-size=$HEAP"; fi
+          start=$(date +%s)
+          set +e
+          /usr/bin/time -v node kit/tools/gate.mjs "$GATE" --root head --base base 2>&1 | tee "$RUNNER_TEMP/gate.txt"
+          code=${PIPESTATUS[0]}
+          set -e
+          seconds=$(( $(date +%s) - start ))
+          {
+            echo "## sk-gate $GATE on the game's head (exit $code, ${seconds} s, heap ${HEAP:-default})"
+            echo '```'
+            grep -E 'Maximum resident set size|Exit status' "$RUNNER_TEMP/gate.txt" || true
+            echo '---'
+            grep -vE '^\s+(Command being timed|User time|System time|Percent of CPU|Elapsed|Average|Maximum resident|Major|Minor|Voluntary|Involuntary|Swaps|File system|Socket|Signals|Page size|Exit status)' "$RUNNER_TEMP/gate.txt" | tail -c 6000
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

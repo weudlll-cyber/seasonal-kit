@@ -429,6 +429,17 @@ Verified 2026-12-08 (run 48176383301). Find the run id with:
 
 When: after every merge, to see CI and CodeQL on the merge commit. Verified 2026-12-09.
 
+**A gate of a game, reproduced on GitHub** (K346)
+
+    git switch -c probe/<name>          # from the branch that holds the runner
+    (write .github/gate-probe.json: repository, head, base, gate, heap)
+    git push origin probe/<name>
+
+When: a game's gate fails and the reason is not clear; never a local run over the game's whole tree. The push
+starts `gate probe` (`.github/workflows/gate-probe.yml`): it checks out the game's head and base (read only), installs
+as the game's CI does and runs the kit's `tools/gate.mjs`; the run's summary has the exit, the time, the largest memory
+of one process and the runner's last output. Delete the branch afterwards. Not yet verified.
+
 **Reading only the failing part of a red run**
 
     gh run view <run id> --log-failed > logs/run-<run id>.log

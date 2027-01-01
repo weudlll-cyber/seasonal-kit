@@ -16,7 +16,7 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError, basePathOf, createApiClient, type Api } from '../apiClient.js';
-import { useApiGet } from './useApiGet.js';
+import { useApiGet, useApiGetRetry } from './useApiGet.js';
 
 afterEach(cleanup);
 
@@ -229,5 +229,31 @@ describe('useApiGet', () => {
     await waitFor(() => {
       expect(result.current).toEqual({ kind: 'ready', value: 'C' });
     });
+  });
+});
+
+describe('useApiGetRetry (K352)', () => {
+  it('asks for the same path again, shows loading meanwhile, and keeps one retry', async () => {
+    const h = held();
+    const { result } = renderHook(() => useApiGetRetry<string>(h.api, '/a'));
+    const retry = result.current.retry;
+    act(() => h.waiting.get('/a')?.no(new ApiError(500, 'ERROR')));
+    await waitFor(() => {
+      expect(result.current.state.kind).toBe('failed');
+    });
+    act(() => {
+      result.current.retry();
+    });
+    expect(result.current.state).toEqual({ kind: 'loading' });
+    act(() => h.waiting.get('/a')?.ok('again'));
+    await waitFor(() => {
+      expect(result.current.state).toEqual({ kind: 'ready', value: 'again' });
+    });
+    expect(result.current.retry).toBe(retry);
+  });
+
+  it('is idle without a path', () => {
+    const { result } = renderHook(() => useApiGetRetry(held().api, null));
+    expect(result.current.state).toEqual({ kind: 'idle' });
   });
 });

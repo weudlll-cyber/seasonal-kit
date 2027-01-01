@@ -9,6 +9,7 @@ applies it.
 
 The shared game parts of step 3 (K321), additive: nothing that exists changes.
 
+- `useApiGetRetry(api, path)` (K352, BACKLOG 349): `useApiGet` with `{ state, retry }`; `retry()` asks the same path again. `src/react/apiClient.test.tsx`. Additive; `useApiGet` is unchanged.
 - `useLoad(fetcher, key, { keepLast, onMissing, words })` and `set(value)` (K351, BACKLOG 348): the last answer kept while the next is asked for (`ready` with `refreshing`), an edited copy held until the next load, a 404 read as a value, the game's own failure sentence. `src/react/loadOptions.test.tsx`. Additive.
 - `data-testid`, `className` and `title` on `ActionButton`, `ActionMessage`, `FieldMessage`, `Banner` and `LoadState` (K350, BACKLOG 347): the game's test id and title and a class after the kit's. The other blocks follow (OPEN 347). Additive.
 - `FieldMessage announce={false}` (K349, BACKLOG 346): the line under a field without the alert role; the input still names it. `src/react/messages.test.tsx`. Additive.

@@ -1022,7 +1022,8 @@ running Vite keeps serving the old pre-bundled kit.
 - **Open-rounds publisher:** `openRoundsPage` behind the game's `GET /api/public/open-rounds`.
 - **Season feed:** `seasonFeedReader` with `guardedFetch({ allowedHosts })` or the game's own (K62).
 - **API calls** (K70): `createApiClient` with `ApiError` as the one error shape, and `useApiGet` for a
-  screen's answer; the game keeps its rule for a lost session and its error sentences. A request
+  screen's answer (`useApiGetRetry(api, path)` gives `{ state, retry }`: `retry()` asks the same path again and
+  shows `loading` meanwhile, K352); the game keeps its rule for a lost session and its error sentences. A request
   that needs a second sending (a two-factor step-up) uses its `retry` (K100), no wrapper. A call ends after
   10 s without an answer as `NO_ANSWER` (`timeoutMs` on the client or one call: a long upload sets its own).
 - **Countdowns** (K69): `useCountdown` (or `StartCard`'s `opensAt`) with the offset `clockOffset`

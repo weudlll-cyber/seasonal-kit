@@ -23,10 +23,12 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { keyOf, readTake } from './captureTake.js';
 import { within } from './compareFolder.js';
 import { compareImages } from './compareImages.js';
+import { placeOf, partUnder } from './reviewGroups.js';
+import { writeReview } from './reviewFile.js';
 // A result as the verdict and the night comparison name it: the take, then the picture.
 const nameOf = (r) => `${r.take}: ${r.screen} @ ${r.size} ${r.scheme}${r.mode === 'embedded' ? ' embedded' : ''}`;
 // The part of a changed picture's result: its count, its area and its side-by-side image, written.
-function changedPart(sides, file, result) {
+function changedPart(sides, file, result, parts) {
     const image = `changed/${sides.take.label}/${file}`;
     mkdirSync(within(sides.out, 'changed', sides.take.label), { recursive: true });
     writeFileSync(within(sides.out, image), result.sideBySide ?? Buffer.alloc(0));
@@ -34,7 +36,16 @@ function changedPart(sides, file, result) {
     const area = box === null
         ? 'sizes differ'
         : `${String(box.right - box.left + 1)}x${String(box.bottom - box.top + 1)}`;
-    return { pixels: result.pixels, area, image };
+    const region = result.region ?? { left: 0, top: 0, right: 0, bottom: 0 };
+    const part = partUnder(parts, region, result.picture);
+    return {
+        pixels: result.pixels,
+        area,
+        image,
+        region,
+        difference: result.difference ?? 'shape',
+        part,
+    };
 }
 // One picture of a take, set against the base's.
 function resultOf(sides, now, before) {
@@ -61,7 +72,7 @@ function resultOf(sides, now, before) {
     const result = compareImages(a, b);
     if (!result.changed)
         return { ...id, kind: 'unchanged' };
-    return { ...id, kind: 'changed', ...changedPart(sides, now.file, result) };
+    return { ...id, kind: 'changed', ...changedPart(sides, now.file, result, now.parts) };
 }
 export function compareNights(before, now) {
     const changed = (v) => new Set(v.results.filter((r) => r.kind === 'changed').map(nameOf));
@@ -130,7 +141,17 @@ export function compareTakes(takes, out, before) {
             ...missingFromTake(take, base, now, was),
         ];
     });
-    const plain = { base: base.label, takes: others.map((t) => t.label), results };
+    const { review, groupOf } = writeReview(takes, results, out);
+    const grouped = results.map((r) => {
+        const group = groupOf.get(placeOf(r));
+        return r.kind === 'changed' && group !== undefined ? { ...r, group } : r;
+    });
+    const plain = {
+        base: base.label,
+        takes: others.map((t) => t.label),
+        results: grouped,
+        review: { groups: review.groups.length },
+    };
     const verdict = before === undefined ? plain : { ...plain, night: compareNights(before, plain) };
     writeFileSync(within(out, 'verdict.json'), JSON.stringify(verdict, null, 2));
     writeFileSync(within(out, 'verdict.md'), verdictText(verdict));

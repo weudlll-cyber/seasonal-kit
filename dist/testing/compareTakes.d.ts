@@ -1,9 +1,10 @@
+import type { Difference, Region } from './reviewDifference.js';
 export interface Take {
     readonly label: string;
     readonly dir: string;
 }
 type Kind = 'changed' | 'unchanged' | 'notComparable';
-interface Result {
+export interface Result {
     readonly take: string;
     readonly screen: string;
     readonly size: string;
@@ -13,6 +14,10 @@ interface Result {
     readonly pixels?: number;
     readonly area?: string;
     readonly image?: string;
+    readonly region?: Region;
+    readonly difference?: Difference;
+    readonly part?: string;
+    readonly group?: string;
     readonly reason?: string;
 }
 export interface Night {
@@ -24,6 +29,9 @@ export interface Verdict {
     readonly base: string;
     readonly takes: readonly string[];
     readonly results: readonly Result[];
+    readonly review?: {
+        readonly groups: number;
+    };
     readonly night?: Night;
 }
 export declare function compareNights(before: Verdict, now: Verdict): Night;

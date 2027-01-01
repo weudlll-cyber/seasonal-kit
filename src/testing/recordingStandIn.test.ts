@@ -50,12 +50,12 @@ describe('fieldStandIns', () => {
 
   it('keeps the shape of digits, letters, case and marks, and the digit count of a number', () => {
     const { replace } = fieldStandIns([{ key: 'code', reason: 'a real code' }]);
-    const out = replace({ code: 'Ab-12_xY', other: 'Ab-12_xY', count: 7, n: { code: 4821 } }) as {
-      code: string;
-      other: string;
-      count: number;
-      n: { code: number };
-    };
+    const out = replace<{ code: string; other: string; count: number; n: { code: number } }>({
+      code: 'Ab-12_xY',
+      other: 'Ab-12_xY',
+      count: 7,
+      n: { code: 4821 },
+    });
     expect(out.code).toMatch(/^[A-Z][a-z]-\d\d_[a-z][A-Z]$/);
     expect(out.other).toBe('Ab-12_xY');
     expect(out.count).toBe(7);
@@ -86,7 +86,7 @@ describe('the recorder with named fields', () => {
     rmSync(folder, { recursive: true, force: true });
   });
   const page = {} as Page;
-  const game = (props: Record<string, never>, standIn = fields): ScreenRecorder => ({
+  const game = (props: Record<string, string>, standIn = fields): ScreenRecorder => ({
     screens: { verify: () => Promise.resolve({ props }) },
     standIn,
   });
@@ -96,7 +96,7 @@ describe('the recorder with named fields', () => {
       .join('');
 
   it('writes a screen that shows a seed and a hash with stand-ins, no real value, and is clean', async () => {
-    const props = { seed: SEED, commitment: OTHER } as never;
+    const props = { seed: SEED, commitment: OTHER };
     const recorder = createRecorder(folder, {
       ...game(props, [...fields, { key: 'commitment', reason: 'the round commitment' }]),
     });
@@ -112,7 +112,7 @@ describe('the recorder with named fields', () => {
   });
 
   it('still refuses a secret under a key it was not told of, by path and without its value', async () => {
-    const recorder = createRecorder(folder, game({ seed: SEED, token: OTHER } as never));
+    const recorder = createRecorder(folder, game({ seed: SEED, token: OTHER }));
     await recorder.visit(page, 'w');
     expect(existsSync(join(folder, 'recordings'))).toBe(false);
     expect(() => {

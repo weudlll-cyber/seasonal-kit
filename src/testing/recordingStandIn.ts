@@ -41,7 +41,7 @@ function digits(key: string, order: number, length: number): string {
 function shaped(text: string, key: string, order: number): string {
   const hex = digits(key, order, text.length);
   // A run of digits stays decimal (it is hex too, and a number must stay a number).
-  if (/^[0-9]+$/.test(text))
+  if (/^\d+$/.test(text))
     return Array.from(hex)
       .map((c) => String(Number.parseInt(c, 16) % 10))
       .join('');
@@ -51,7 +51,7 @@ function shaped(text: string, key: string, order: number): string {
   return Array.from(text)
     .map((char, i) => {
       const n = Number.parseInt(hex[i] ?? '0', 16);
-      if (/[0-9]/.test(char)) return String(n % 10);
+      if (/\d/.test(char)) return String(n % 10);
       if (/\p{Ll}/u.test(char)) return letters[n + (i % 10)] ?? 'a';
       if (/\p{Lu}/u.test(char)) return (letters[n + (i % 10)] ?? 'a').toUpperCase();
       return char;
@@ -68,6 +68,10 @@ export function keysOf(fields: readonly StandInField[], name = 'recorder'): Read
   return new Set(fields.map((field) => field.key));
 }
 
+// A container of a recording: its slots, by name for an object and by index for an array.
+type Slots = Record<string, Json>;
+const isSlots = (item: Json): item is Slots => typeof item === 'object' && item !== null;
+
 export function fieldStandIns(fields: readonly StandInField[]): {
   readonly replace: <T extends Json>(value: T) => T;
 } {
@@ -82,29 +86,37 @@ export function fieldStandIns(fields: readonly StandInField[]): {
     table.set(value, table.size + 1);
     return table.size;
   };
-  // Below a named key every string and number is a stand-in; elsewhere the walk only looks for the named keys.
-  const inside = (key: string, item: Json): Json => {
-    if (typeof item === 'string') return shaped(item, key, orderOf(key, item));
-    if (typeof item === 'number') {
-      const text = String(Math.abs(Math.trunc(item)));
-      return Number(shaped(text, key, orderOf(key, text)).replace(/^0(?=\d)/, '1'));
+  // Below a named key every string and number is a stand-in, in place; a boolean or null stays.
+  const replaceBelow = (slots: Slots, key: string): void => {
+    for (const [name, item] of Object.entries(slots)) {
+      if (typeof item === 'string') {
+        slots[name] = shaped(item, key, orderOf(key, item));
+      } else if (typeof item === 'number') {
+        const text = String(Math.abs(Math.trunc(item)));
+        slots[name] = Number(shaped(text, key, orderOf(key, text)).replace(/^0(?=\d)/, '1'));
+      } else if (isSlots(item)) {
+        replaceBelow(item, key);
+      }
     }
-    if (Array.isArray(item)) return item.map((one: Json) => inside(key, one));
-    if (typeof item === 'object' && item !== null)
-      return Object.fromEntries(
-        Object.entries(item).map(([name, one]) => [name, inside(key, one)]),
-      );
-    return item;
   };
-  const walk = (item: Json): Json => {
-    if (Array.isArray(item)) return item.map(walk);
-    if (typeof item !== 'object' || item === null) return item;
-    return Object.fromEntries(
-      Object.entries(item).map(([name, one]) => [
-        name,
-        keys.has(name) ? inside(name, one) : walk(one),
-      ]),
-    );
+  // Elsewhere the walk only looks for the named keys; a named key's value is wrapped so a plain string or
+  // number under it is replaced the same way as one inside an object.
+  const walk = (slots: Slots): void => {
+    for (const [name, item] of Object.entries(slots)) {
+      if (keys.has(name)) {
+        const wrapped: Slots = { value: item };
+        replaceBelow(wrapped, name);
+        slots[name] = wrapped['value'] ?? null;
+      } else if (isSlots(item)) {
+        walk(item);
+      }
+    }
   };
-  return { replace: <T extends Json>(value: T): T => walk(value) as T };
+  return {
+    replace: <T extends Json>(value: T): T => {
+      const copy = structuredClone(value);
+      if (isSlots(copy)) walk(copy);
+      return copy;
+    },
+  };
 }

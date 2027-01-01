@@ -33,7 +33,7 @@ function digits(key, order, length) {
 function shaped(text, key, order) {
     const hex = digits(key, order, text.length);
     // A run of digits stays decimal (it is hex too, and a number must stay a number).
-    if (/^[0-9]+$/.test(text))
+    if (/^\d+$/.test(text))
         return Array.from(hex)
             .map((c) => String(Number.parseInt(c, 16) % 10))
             .join('');
@@ -45,7 +45,7 @@ function shaped(text, key, order) {
     return Array.from(text)
         .map((char, i) => {
         const n = Number.parseInt(hex[i] ?? '0', 16);
-        if (/[0-9]/.test(char))
+        if (/\d/.test(char))
             return String(n % 10);
         if (/\p{Ll}/u.test(char))
             return letters[n + (i % 10)] ?? 'a';
@@ -63,6 +63,7 @@ export function keysOf(fields, name = 'recorder') {
     }
     return new Set(fields.map((field) => field.key));
 }
+const isSlots = (item) => typeof item === 'object' && item !== null;
 export function fieldStandIns(fields) {
     const keys = keysOf(fields);
     // One table for each key: the value met, the order it was met in.
@@ -76,29 +77,41 @@ export function fieldStandIns(fields) {
         table.set(value, table.size + 1);
         return table.size;
     };
-    // Below a named key every string and number is a stand-in; elsewhere the walk only looks for the named keys.
-    const inside = (key, item) => {
-        if (typeof item === 'string')
-            return shaped(item, key, orderOf(key, item));
-        if (typeof item === 'number') {
-            const text = String(Math.abs(Math.trunc(item)));
-            return Number(shaped(text, key, orderOf(key, text)).replace(/^0(?=\d)/, '1'));
+    // Below a named key every string and number is a stand-in, in place; a boolean or null stays.
+    const replaceBelow = (slots, key) => {
+        for (const [name, item] of Object.entries(slots)) {
+            if (typeof item === 'string') {
+                slots[name] = shaped(item, key, orderOf(key, item));
+            }
+            else if (typeof item === 'number') {
+                const text = String(Math.abs(Math.trunc(item)));
+                slots[name] = Number(shaped(text, key, orderOf(key, text)).replace(/^0(?=\d)/, '1'));
+            }
+            else if (isSlots(item)) {
+                replaceBelow(item, key);
+            }
         }
-        if (Array.isArray(item))
-            return item.map((one) => inside(key, one));
-        if (typeof item === 'object' && item !== null)
-            return Object.fromEntries(Object.entries(item).map(([name, one]) => [name, inside(key, one)]));
-        return item;
     };
-    const walk = (item) => {
-        if (Array.isArray(item))
-            return item.map(walk);
-        if (typeof item !== 'object' || item === null)
-            return item;
-        return Object.fromEntries(Object.entries(item).map(([name, one]) => [
-            name,
-            keys.has(name) ? inside(name, one) : walk(one),
-        ]));
+    // Elsewhere the walk only looks for the named keys; a named key's value is wrapped so a plain string or
+    // number under it is replaced the same way as one inside an object.
+    const walk = (slots) => {
+        for (const [name, item] of Object.entries(slots)) {
+            if (keys.has(name)) {
+                const wrapped = { value: item };
+                replaceBelow(wrapped, name);
+                slots[name] = wrapped['value'] ?? null;
+            }
+            else if (isSlots(item)) {
+                walk(item);
+            }
+        }
     };
-    return { replace: (value) => walk(value) };
+    return {
+        replace: (value) => {
+            const copy = structuredClone(value);
+            if (isSlots(copy))
+                walk(copy);
+            return copy;
+        },
+    };
 }

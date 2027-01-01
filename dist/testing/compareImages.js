@@ -16,6 +16,7 @@
  * Source:         new in the kit (K140).
  */
 import { decodePng, encodePng } from './png.js';
+import { classify } from './reviewDifference.js';
 export const PIXEL_DELTA = 48;
 export const MIN_PIXELS = 16;
 const OUTLINE_PX = 3;
@@ -101,11 +102,36 @@ export function compareImages(oldPng, newPng) {
             changed: true,
             pixels: Math.max(a.width * a.height, b.width * b.height),
             box: null,
+            region: {
+                left: 0,
+                top: Math.max(0, Math.min(a.height, b.height) - 1),
+                right: Math.max(a.width, b.width) - 1,
+                bottom: Math.max(a.height, b.height) - 1,
+            },
+            difference: 'size',
+            picture: { width: b.width, height: b.height },
             sideBySide: sideBySide(a, b, null),
         };
     }
     const { pixels, box } = changedArea(a, b);
-    if (pixels < MIN_PIXELS)
-        return { changed: false, pixels, box: null, sideBySide: null };
-    return { changed: true, pixels, box, sideBySide: sideBySide(a, b, box) };
+    if (pixels < MIN_PIXELS || box === null) {
+        return {
+            changed: false,
+            pixels,
+            box: null,
+            region: null,
+            difference: null,
+            picture: { width: b.width, height: b.height },
+            sideBySide: null,
+        };
+    }
+    return {
+        changed: true,
+        pixels,
+        box,
+        region: box,
+        difference: classify(a, b, box),
+        picture: { width: b.width, height: b.height },
+        sideBySide: sideBySide(a, b, box),
+    };
 }

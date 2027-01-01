@@ -84,6 +84,7 @@ export {
   type Recording,
   type ScreenMount,
 } from './recording.js';
+export type { StandInField } from './recordingStandIn.js';
 export { findPrivacyGaps } from './privacyData.js';
 export { checkServerBuild, headCommit, type Expected as ExpectedBuild } from './serverBuild.js';
 export {

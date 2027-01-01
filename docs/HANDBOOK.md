@@ -419,7 +419,13 @@ match leaves a recording of each of its screens that the bench can draw later.
   own that the check takes for a secret by its name or its value but that is none (a `secret` that names a game mode, a
   `commitment` that is a public hash) is named in the registration, `notSecret: [{ key, reason }]` (K353): the exact key
   and a reason that says why, both required; only that key's own name and the string it holds are passed, what is inside
-  it and every other key are checked as before.
+  it and every other key are checked as before. A field that is real and secret but that a screen shows (a seed and a commitment
+  hash on a verify or proof card, a result's `secret`) is named as `standIn: [{ key, reason }]` (K376): every string and number
+  under that exact key, wherever it stands, is replaced before anything is checked or written by a stand-in of the same
+  shape (the same length; hex stays hex in its case; digits, letters and their case stay; a number keeps its digit count),
+  made from the order the values are met and the key, never from the value; the same value is the same stand-in in every
+  recording of the run. So the screen can be recorded and drawn by the bench, and the written file holds no real value. Every
+  key that is not named is checked as before, and a secret under it is still refused by path.
 - **The game's mounts.** The kit cannot import game code, so the bench draws a game's screen through one function the game
   exports for it: a `ScreenMount`, `(recording) => <the screen element>`, one for each screen name it records
   (`{ result: (r) => <Result {...r.props} /> }`, the type is exported from `@seasonal/kit/testing`). The game's bench page

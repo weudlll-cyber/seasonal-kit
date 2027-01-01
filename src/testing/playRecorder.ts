@@ -13,8 +13,9 @@
  *                 a secret or an address is refused by path, never printed, and nothing of it is written) and writes
  *                 `recordings/<screen>@<window>-<hash>.json` next to the pictures, once for each content of a screen
  *                 in a window (the hash is of the content, so a screen seen again unchanged is one file). A refusal is
- *                 kept and `assertClean()` throws it when the match is over.
- * Depends on:     ./recording; node:crypto, node:fs, node:path; @playwright/test (types)
+ *                 kept and `assertClean()` throws it when the match is over. A game may also name fields whose values
+ *                 are real (`standIn`, K376): they are replaced by stand-ins of the same shape (./recordingStandIn) first.
+ * Depends on:     ./recording, ./recordingStandIn; node:crypto, node:fs, node:path; @playwright/test (types)
  * Source:         new in the kit (K319); the format is the bench's (K308).
  */
 import { createHash } from 'node:crypto';
@@ -30,6 +31,7 @@ import {
   type Json,
   type NotSecret,
 } from './recording.js';
+import { fieldStandIns, keysOf, type StandInField } from './recordingStandIn.js';
 
 /** What a screen needs to render: the props it is given and what the stores it reads hold. */
 export interface RecordedScreen {
@@ -47,6 +49,12 @@ export interface ScreenRecorder {
   readonly names?: (page: Page) => Promise<readonly string[]>;
   /** Keys of the game's own that look like a secret but are none, each with its reason (K353). */
   readonly notSecret?: readonly NotSecret[];
+  /**
+   * Keys of the game's own whose values are real and secret (a seed, a commitment, a result's secret), each with its reason
+   * (K376): every value under such a key is replaced by a stand-in of the same shape before anything is checked or
+   * written, so the screen that shows it can be recorded. Every other key is checked as before.
+   */
+  readonly standIn?: readonly StandInField[];
 }
 
 export interface Recorder {
@@ -62,6 +70,12 @@ const safe = (text: string): string => text.replace(/[^A-Za-z0-9._-]/g, '_');
 
 export function createRecorder(folder: string, registration: ScreenRecorder): Recorder {
   const table = standIns();
+  const fields = fieldStandIns(registration.standIn ?? []);
+  // What a named field holds is a stand-in by the time it is checked: its name and value are open, as a key of K353.
+  const replaced: readonly NotSecret[] = [...keysOf(registration.standIn ?? [])].map((key) => ({
+    key,
+    reason: 'replaced by a stand-in',
+  }));
   const files = new Set<string>();
   const refused: string[] = [];
 
@@ -69,12 +83,12 @@ export function createRecorder(folder: string, registration: ScreenRecorder): Re
     const read = registration.screens[name];
     const seen = read === undefined ? undefined : await read(page);
     if (seen === undefined) return;
-    const content = table.replace({ props: seen.props, state: seen.state ?? {} });
+    const content = fields.replace(table.replace({ props: seen.props, state: seen.state ?? {} }));
     try {
       const recording = parseRecording(
         { version: RECORDING_VERSION, screen: name, ...content },
         `${name} in ${window}`,
-        registration.notSecret,
+        [...(registration.notSecret ?? []), ...replaced],
       );
       const hash = createHash('sha256')
         .update(JSON.stringify(recording))

@@ -13,17 +13,25 @@
  *                 a secret or an address is refused by path, never printed, and nothing of it is written) and writes
  *                 `recordings/<screen>@<window>-<hash>.json` next to the pictures, once for each content of a screen
  *                 in a window (the hash is of the content, so a screen seen again unchanged is one file). A refusal is
- *                 kept and `assertClean()` throws it when the match is over.
- * Depends on:     ./recording; node:crypto, node:fs, node:path; @playwright/test (types)
+ *                 kept and `assertClean()` throws it when the match is over. A game may also name fields whose values
+ *                 are real (`standIn`, K376): they are replaced by stand-ins of the same shape (./recordingStandIn) first.
+ * Depends on:     ./recording, ./recordingStandIn; node:crypto, node:fs, node:path; @playwright/test (types)
  * Source:         new in the kit (K319); the format is the bench's (K308).
  */
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseRecording, RECORDING_VERSION, standIns, } from './recording.js';
+import { fieldStandIns, keysOf } from './recordingStandIn.js';
 const safe = (text) => text.replace(/[^A-Za-z0-9._-]/g, '_');
 export function createRecorder(folder, registration) {
     const table = standIns();
+    const fields = fieldStandIns(registration.standIn ?? []);
+    // What a named field holds is a stand-in by the time it is checked: its name and value are open, as a key of K353.
+    const replaced = [...keysOf(registration.standIn ?? [])].map((key) => ({
+        key,
+        reason: 'replaced by a stand-in',
+    }));
     const files = new Set();
     const refused = [];
     async function readScreen(page, name, window) {
@@ -31,9 +39,9 @@ export function createRecorder(folder, registration) {
         const seen = read === undefined ? undefined : await read(page);
         if (seen === undefined)
             return;
-        const content = table.replace({ props: seen.props, state: seen.state ?? {} });
+        const content = fields.replace(table.replace({ props: seen.props, state: seen.state ?? {} }));
         try {
-            const recording = parseRecording({ version: RECORDING_VERSION, screen: name, ...content }, `${name} in ${window}`, registration.notSecret);
+            const recording = parseRecording({ version: RECORDING_VERSION, screen: name, ...content }, `${name} in ${window}`, [...(registration.notSecret ?? []), ...replaced]);
             const hash = createHash('sha256')
                 .update(JSON.stringify(recording))
                 .digest('hex')

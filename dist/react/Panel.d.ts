@@ -13,17 +13,22 @@
  *                 panel measures nothing, writes no scale and reads no `--fit`. The heading `level` is the project's:
  *                 the kit never picks it, so a page cannot get a wrong outline silently. A panel with no visible title
  *                 gives `label`, its name. The words are the project's: the panel has none of its own.
+ *                 The options a game takes so that a swap changes none of its words or looks (K364, each one's default
+ *                 is the block's own): `aria-label` (a name that is not the heading's), `titleId`, `titleLook="plain"`,
+ *                 level 1, `scroll={false}` (the body never scrolls and is no Tab stop: a named region as high as its
+ *                 content) and a `ref` on the section (React 19's own `ref` prop); `data-testid`, `id`, `role` and every
+ *                 other `section` attribute pass through.
  * Depends on:     react, ./ScrollBox, ./useScrollTabStop, ../../css/panel.css (through ../../css/blocks.css)
  * Source:         new in the kit (K322); docs/HANDBOOK.md "Panel"; the surface is `sk-panel` of css/components.css.
  */
-import { type ComponentPropsWithoutRef, type ReactElement, type ReactNode } from 'react';
+import { type ComponentPropsWithRef, type ReactElement, type ReactNode } from 'react';
 /** The four seasons a panel's frame may take its colour from (the kit's season tokens). */
 export type PanelTone = 'spring' | 'summer' | 'autumn' | 'winter';
 type Named = {
     /** The heading's text. */
     readonly title: ReactNode;
-    /** The heading's level: 2 to 6, the page's outline decides, so there is no default. */
-    readonly level: 2 | 3 | 4 | 5 | 6;
+    /** The heading's level: 1 to 6, the page's outline decides, so there is no default. */
+    readonly level: 1 | 2 | 3 | 4 | 5 | 6;
     /** The body's name while it scrolls; the title where it is a string and none is given. */
     readonly label?: string;
 } | {
@@ -32,7 +37,15 @@ type Named = {
     /** The panel's name where no heading is shown. */
     readonly label: string;
 };
-export type PanelProps = Named & Omit<ComponentPropsWithoutRef<'section'>, 'title' | 'aria-label' | 'aria-labelledby'> & {
+export type PanelProps = Named & Omit<ComponentPropsWithRef<'section'>, 'title' | 'aria-label' | 'aria-labelledby'> & {
+    /** The section's name where it is not its heading: a titled panel is named by its heading unless this says otherwise (K364). */
+    readonly 'aria-label'?: string;
+    /** The heading's id, for a game that points at it (default: one the block makes). */
+    readonly titleId?: string;
+    /** `plain`: the heading keeps the caption's place but none of its small, capital, muted look (default `caption`). */
+    readonly titleLook?: 'caption' | 'plain';
+    /** `false`: the body never scrolls and is no Tab stop; a named region that is as high as its content (default: the scroll box). */
+    readonly scroll?: boolean;
     /** One small thing at the heading's end (a count, a toggle). One slot. */
     readonly aside?: ReactNode;
     /** Buttons or one line, held at the panel's foot and never scrolled away. */

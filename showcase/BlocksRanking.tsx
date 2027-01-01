@@ -29,6 +29,7 @@ export const RANKING_FORMS = [
   'empty',
   'split',
   'unscrolled',
+  'options',
 ] as const;
 type RankingFormName = (typeof RANKING_FORMS)[number];
 
@@ -62,6 +63,51 @@ function players(rows: number, ties: boolean): Player[] {
 }
 
 const keyOf = (own: number): string | undefined => (own > 0 ? `p${String(own - 1)}` : undefined);
+
+// The options a game takes for a swap (K364): its own place text ("#4", words for no place), its own row marks, names cut with an
+// ellipsis, a group label hidden from a screen reader, a button that says whether it shows or hides the rest, and a table with
+// no place column.
+function OptionsForm(p: { readonly rows: number; readonly own: string | undefined }): ReactElement {
+  const rows = players(p.rows, true).map((r, i) => ({
+    ...r,
+    place: i === 5 ? null : r.place,
+    attrs: { 'data-testid': `standing-${r.key}`, className: 'game-row' },
+  }));
+  return (
+    <div style={{ display: 'grid', gap: 8, minHeight: 0 }}>
+      <Ranking
+        rows={rows}
+        label="Standings"
+        id="rk-options"
+        names="ellipsis"
+        dividerHidden
+        groups={[{ label: 'Still in', keys: rows.slice(0, 4).map((r) => r.key) }]}
+        placeText={(r) => (r.place === null ? 'not placed' : `#${String(r.place)}`)}
+        renderRow={(r) => r.name}
+        renderFigure={(r) => String(r.points)}
+        more={{
+          label: 'All placings (20)',
+          onMore: () => undefined,
+          expanded: false,
+          controls: 'rk-all',
+        }}
+        {...(p.own === undefined ? {} : { own: p.own })}
+      />
+      <Ranking
+        form="table"
+        rows={rows.slice(0, 3)}
+        label="Round standings"
+        placeColumn={false}
+        scroll={false}
+        columns={[
+          { id: 'name', head: 'Player', className: 'game-col-name' },
+          { id: 'points', head: 'Points', align: 'end' },
+        ]}
+        renderCells={(r) => [r.name, r.points]}
+      />
+    </div>
+  );
+}
 
 function ListForms(p: RankingFormProps): ReactElement {
   const own = keyOf(p.own);
@@ -100,6 +146,8 @@ function ListForms(p: RankingFormProps): ReactElement {
           <Ranking {...common} scroll={false} split={2} />
         </Panel>
       );
+    case 'options':
+      return <OptionsForm rows={p.rows} own={own} />;
     case 'unscrolled':
       return (
         <Panel title="Standings" level={2} id="rk-unscrolled">

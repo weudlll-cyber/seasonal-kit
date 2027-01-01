@@ -447,9 +447,12 @@ of one process and the runner's last output. Delete the branch afterwards. Not y
 
 When: after a change that can alter a block's look, in place of a local picture run (several minutes, the PC's limits).
 The push starts `block shots` (`.github/workflows/block-shots.yml`): `showcase/blockShots.spec.ts` takes every form of the
-panel, the ranking and the podium, on a fitted frame and a plain page, at 1280 x 630 at 1.5 and at 390 x 844, light and
-dark; the folder is one artifact kept for a day. The author opens the pictures at full size. Delete the `shots/` branch
-afterwards. Not yet verified.
+panel, the ranking and the podium, on a fitted frame and a plain page, and the screens of the head and the bars, at
+1280 x 630 and 1279 x 663 at 1.5 and at 412 x 915 at 2.625, light and dark, at a root font of 16 and of 32 px
+(`rootFontPx`, K362), and writes one montage of each block at each window (`montage-<block>-<window>.png`, with
+`.html`) beside the pictures (`<block>/16px`, `<block>/32px`). One job for each block, then one job that joins them as the
+artifact `block-shots`, kept for three days. The author opens every montage and every picture at full size. Delete the
+`shots/` branch afterwards.
 
 **Reading only the failing part of a red run**
 

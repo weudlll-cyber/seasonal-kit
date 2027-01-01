@@ -13,13 +13,18 @@
  *                 panel measures nothing, writes no scale and reads no `--fit`. The heading `level` is the project's:
  *                 the kit never picks it, so a page cannot get a wrong outline silently. A panel with no visible title
  *                 gives `label`, its name. The words are the project's: the panel has none of its own.
+ *                 The options a game takes so that a swap changes none of its words or looks (K364, each one's default
+ *                 is the block's own): `aria-label` (a name that is not the heading's), `titleId`, `titleLook="plain"`,
+ *                 level 1, `scroll={false}` (the body never scrolls and is no Tab stop: a named region as high as its
+ *                 content) and a `ref` on the section (React 19's own `ref` prop); `data-testid`, `id`, `role` and every
+ *                 other `section` attribute pass through.
  * Depends on:     react, ./ScrollBox, ./useScrollTabStop, ../../css/panel.css (through ../../css/blocks.css)
  * Source:         new in the kit (K322); docs/HANDBOOK.md "Panel"; the surface is `sk-panel` of css/components.css.
  */
 import {
   createElement,
   useId,
-  type ComponentPropsWithoutRef,
+  type ComponentPropsWithRef,
   type ReactElement,
   type ReactNode,
 } from 'react';
@@ -34,8 +39,8 @@ type Named =
   | {
       /** The heading's text. */
       readonly title: ReactNode;
-      /** The heading's level: 2 to 6, the page's outline decides, so there is no default. */
-      readonly level: 2 | 3 | 4 | 5 | 6;
+      /** The heading's level: 1 to 6, the page's outline decides, so there is no default. */
+      readonly level: 1 | 2 | 3 | 4 | 5 | 6;
       /** The body's name while it scrolls; the title where it is a string and none is given. */
       readonly label?: string;
     }
@@ -47,7 +52,15 @@ type Named =
     };
 
 export type PanelProps = Named &
-  Omit<ComponentPropsWithoutRef<'section'>, 'title' | 'aria-label' | 'aria-labelledby'> & {
+  Omit<ComponentPropsWithRef<'section'>, 'title' | 'aria-label' | 'aria-labelledby'> & {
+    /** The section's name where it is not its heading: a titled panel is named by its heading unless this says otherwise (K364). */
+    readonly 'aria-label'?: string;
+    /** The heading's id, for a game that points at it (default: one the block makes). */
+    readonly titleId?: string;
+    /** `plain`: the heading keeps the caption's place but none of its small, capital, muted look (default `caption`). */
+    readonly titleLook?: 'caption' | 'plain';
+    /** `false`: the body never scrolls and is no Tab stop; a named region that is as high as its content (default: the scroll box). */
+    readonly scroll?: boolean;
     /** One small thing at the heading's end (a count, a toggle). One slot. */
     readonly aside?: ReactNode;
     /** Buttons or one line, held at the panel's foot and never scrolled away. */
@@ -66,6 +79,41 @@ const LOOKS = {
   plain: 'sk-panel sk-panel--bare',
 } as const;
 
+// The section's name: its own `aria-label`, else its heading, else the label where there is no heading.
+function nameOf(p: {
+  readonly ariaLabel: string | undefined;
+  readonly hasTitle: boolean;
+  readonly label: string | undefined;
+  readonly titleId: string;
+}): Record<string, string | undefined> {
+  if (p.ariaLabel !== undefined) return { 'aria-label': p.ariaLabel };
+  return p.hasTitle ? { 'aria-labelledby': p.titleId } : { 'aria-label': p.label };
+}
+
+function Head(p: {
+  readonly title: ReactNode;
+  readonly level: number | undefined;
+  readonly titleId: string;
+  readonly titleLook: 'caption' | 'plain';
+  readonly aside: ReactNode;
+}): ReactElement | null {
+  const heading =
+    p.title === undefined
+      ? null
+      : createElement(
+          `h${String(p.level)}`,
+          { className: 'sk-panel-title', id: p.titleId, 'data-sk-title-look': p.titleLook },
+          p.title,
+        );
+  if (heading === null && p.aside === undefined) return null;
+  return (
+    <header className="sk-panel-head">
+      {heading}
+      {p.aside === undefined ? null : <div className="sk-panel-aside">{p.aside}</div>}
+    </header>
+  );
+}
+
 export function Panel(p: PanelProps): ReactElement {
   const {
     title,
@@ -78,15 +126,18 @@ export function Panel(p: PanelProps): ReactElement {
     leastRows,
     className,
     children,
+    'aria-label': ariaLabel,
+    titleId: givenId,
+    titleLook = 'caption',
+    scroll = true,
     ...rest
   } = p;
-  const titleId = useId();
-  const named = label ?? (typeof title === 'string' ? title : undefined);
-  const stop = useScrollTabStop(undefined, named);
-  const heading =
-    title === undefined
-      ? null
-      : createElement(`h${String(level)}`, { className: 'sk-panel-title', id: titleId }, title);
+  const madeId = useId();
+  const titleId = givenId ?? madeId;
+  const stop = useScrollTabStop(
+    undefined,
+    label ?? (typeof title === 'string' ? title : undefined),
+  );
   return (
     <section
       {...rest}
@@ -94,21 +145,20 @@ export function Panel(p: PanelProps): ReactElement {
       data-sk-block="panel"
       data-sk-look={look}
       data-sk-tone={tone}
-      {...(title === undefined ? { 'aria-label': label } : { 'aria-labelledby': titleId })}
+      {...nameOf({ ariaLabel, hasTitle: title !== undefined, label, titleId })}
     >
-      {heading === null && aside === undefined ? null : (
-        <header className="sk-panel-head">
-          {heading}
-          {aside === undefined ? null : <div className="sk-panel-aside">{aside}</div>}
-        </header>
+      <Head title={title} level={level} titleId={titleId} titleLook={titleLook} aside={aside} />
+      {scroll ? (
+        <ScrollBox
+          className="sk-panel-body"
+          boxRef={stop}
+          {...(leastRows === undefined ? {} : { leastRows })}
+        >
+          {children}
+        </ScrollBox>
+      ) : (
+        <div className="sk-panel-body">{children}</div>
       )}
-      <ScrollBox
-        className="sk-panel-body"
-        boxRef={stop}
-        {...(leastRows === undefined ? {} : { leastRows })}
-      >
-        {children}
-      </ScrollBox>
       {foot === undefined ? null : <footer className="sk-panel-foot">{foot}</footer>}
     </section>
   );

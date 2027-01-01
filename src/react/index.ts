@@ -37,6 +37,7 @@ export {
 export { sentenceOf, useAction, type Action, type ActionWords } from './useAction.js';
 export { LoadState, type LoadStateProps } from './LoadState.js';
 export { Panel, type PanelProps, type PanelTone } from './Panel.js';
+export type { MoreButton, OwnAttrs } from './ownAttrs.js';
 export {
   Podium,
   type PodiumPlaced,
@@ -48,6 +49,7 @@ export {
   Ranking,
   type RankColumn,
   type RankGroup,
+  type RankMore,
   type RankingProps,
   type RankRowBase,
 } from './Ranking.js';

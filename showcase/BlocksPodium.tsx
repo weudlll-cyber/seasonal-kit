@@ -31,6 +31,7 @@ export const PODIUM_FORMS = [
   'winners',
   'prizes',
   'framed',
+  'options',
 ] as const;
 type PodiumFormName = (typeof PODIUM_FORMS)[number];
 
@@ -104,6 +105,31 @@ function PrizesForm(p: PodiumFormProps): ReactElement {
   );
 }
 
+// The options a game takes for a swap (K364): a season for each step, the game's own marks, a name that is markup, the
+// viewer's cheer off, and a button that says whether it shows or hides the rest.
+function OptionsForm(): ReactElement {
+  const tones = ['autumn', 'winter', 'spring'] as const;
+  return (
+    <Podium
+      label="Winners"
+      own="a"
+      cheer={false}
+      data-testid="podium-options"
+      placed={PLACED.map((one, i) => ({
+        ...one,
+        name: <strong>{one.name}</strong>,
+        tone: tones[i] ?? 'winter',
+        attrs: { 'data-testid': `recap-top-${String(i + 1)}`, className: 'game-step' },
+      }))}
+      winners={{
+        label: 'All winners',
+        items: [{ key: 'w', name: 'Wu', figure: FIGURE(1), attrs: { 'data-testid': 'winner-w' } }],
+        more: { label: '+3 more', onMore: () => undefined, expanded: false, controls: 'rest' },
+      }}
+    />
+  );
+}
+
 export function PodiumForm(p: PodiumFormProps): ReactElement {
   switch (p.form) {
     case 'tie':
@@ -128,6 +154,8 @@ export function PodiumForm(p: PodiumFormProps): ReactElement {
       return <WinnersForm {...p} />;
     case 'prizes':
       return <PrizesForm {...p} />;
+    case 'options':
+      return <OptionsForm />;
     case 'framed':
       return (
         <Panel title="Result" level={2}>

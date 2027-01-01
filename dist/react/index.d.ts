@@ -26,8 +26,9 @@ export { ActionMessage, FieldMessage, type ActionMessageProps, type ActionTone, 
 export { sentenceOf, useAction, type Action, type ActionWords } from './useAction.js';
 export { LoadState, type LoadStateProps } from './LoadState.js';
 export { Panel, type PanelProps, type PanelTone } from './Panel.js';
+export type { MoreButton, OwnAttrs } from './ownAttrs.js';
 export { Podium, type PodiumPlaced, type PodiumPrize, type PodiumProps, type PodiumWinner, } from './Podium.js';
-export { Ranking, type RankColumn, type RankGroup, type RankingProps, type RankRowBase, } from './Ranking.js';
+export { Ranking, type RankColumn, type RankGroup, type RankMore, type RankingProps, type RankRowBase, } from './Ranking.js';
 export { CrashBoundary, CrashScreen, type CrashBoundaryProps, type CrashScreenProps, } from './CrashScreen.js';
 export { HelpButton, type HelpButtonProps } from './HelpButton.js';
 export { checkHelp, HELP_SECTIONS, type HelpContent, type HelpKey, type HelpSection, } from './helpContent.js';

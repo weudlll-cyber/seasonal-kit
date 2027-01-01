@@ -4,7 +4,9 @@
 # Responsibility: a run of the picture set is several minutes and belongs to GitHub, not to the owner's PC
 #                 (docs/HOW-TO-CHECK.md "Limits and restarts"). A push to a branch `shots/**` (or a manual start once
 #                 this file is on the default branch) builds nothing new: it runs `showcase/blockShots.spec.ts` in
-#                 Chromium with `SK_SHOTS` naming a folder, and uploads that folder as one artifact for a day. Nothing is
+#                 Chromium with `SK_SHOTS` naming a folder, one job for each of the panel, the ranking, the podium and the
+#                 head and bars (K364), and a last job joins their folders, pictures and montages, as the one artifact
+#                 `block-shots` (three days; the jobs' own artifacts live one day). Nothing is
 #                 committed or published; the pictures are downloaded and opened by the person who asked for them.
 #                 No required check, no secret, read-only token.
 # Depends on:     showcase/blockShots.spec.ts, .github/actions/setup, .github/actions/playwright-cache
@@ -25,8 +27,13 @@ concurrency:
 
 jobs:
   shots:
+    name: shots ${{ matrix.block }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        block: [panel, ranking, podium, head-and-bars]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,11 +59,32 @@ jobs:
       - name: The pictures
         env:
           SK_SHOTS: ${{ runner.temp }}/block-shots
+          SK_SHOT_BLOCK: ${{ matrix.block }}
         run: pnpm exec playwright test showcase/blockShots.spec.ts --project=chromium
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: block-shots
+          name: block-shots-${{ matrix.block }}
           path: ${{ runner.temp }}/block-shots/
           retention-days: 1
           if-no-files-found: warn
+
+  # The four blocks' pictures and montages as one artifact, the one a person downloads.
+  collect:
+    name: shots (one artifact)
+    needs: shots
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: block-shots-*
+          path: block-shots
+          merge-multiple: true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: block-shots
+          path: block-shots/
+          retention-days: 3
+          if-no-files-found: error

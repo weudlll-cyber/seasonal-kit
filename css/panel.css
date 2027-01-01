@@ -73,6 +73,15 @@
   overflow-wrap: anywhere;
 }
 
+/* `titleLook="plain"` (K364): the heading keeps its place in the head, and the game gives it its own look. */
+.sk-panel-title[data-sk-title-look='plain'] {
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
 .sk-panel-aside {
   flex: none;
   max-width: 100%;

@@ -16,216 +16,24 @@
  *                 the rows the fit keeps whole) and a named Tab stop while it scrolls; with `scroll={false}` it is no
  *                 scroll box at all and shows every row (inside a `Panel`, a `ResultFrame`, or on a plain scrolling page). It
  *                 measures nothing and reads no `--fit`. The words are the project's: the block has none.
- * Depends on:     react, ./ScrollBox, ./LoadState, ./useScrollTabStop, ../../css/ranking.css (through ../../css/blocks.css)
- * Source:         new in the kit (K323); docs/HANDBOOK.md "Ranking".
+ *                 The options a game takes so that a swap changes none of its words or looks (K364, each one's default
+ *                 is the block's own): a row's `attrs` (its test id, data marks, class), `placeText` (the place cell's
+ *                 text, as "#4"), a table's `placeColumn={false}` and a column's `className`, `names="ellipsis"`,
+ *                 `dividerHidden`, and the `more` button's `expanded`, `controls`, `className`, `data-testid`.
+ * Depends on:     react, ./ScrollBox, ./LoadState, ./useScrollTabStop, ./rankingParts, ./rankingTypes,
+ *                 ../../css/ranking.css (through ../../css/blocks.css)
+ * Source:         new in the kit (K323); docs/HANDBOOK.md "Ranking". The options: K364.
  */
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactElement } from 'react';
 
 import { LoadState } from './LoadState.js';
+import { moreProps } from './ownAttrs.js';
+import { ListRows, TableRows } from './rankingParts.js';
+import type { RankingProps, RankRowBase } from './rankingTypes.js';
 import { ScrollBox } from './ScrollBox.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
 
-/** What every row has: a key and the server's place (`null`: not placed). */
-export interface RankRowBase {
-  readonly key: string;
-  readonly place: number | null;
-  /** The row moved up (the project decides; the block only draws the mark). */
-  readonly moved?: boolean;
-  /** The row is out (dimmed). */
-  readonly out?: boolean;
-}
-
-/** One column of the table form. */
-export interface RankColumn {
-  readonly id: string;
-  readonly head: ReactNode;
-  readonly align?: 'start' | 'end' | 'center';
-}
-
-/** A labelled divider before the first row of a group (rows keep the order they were given in). */
-export interface RankGroup {
-  readonly label: string;
-  readonly keys: readonly string[];
-}
-
-interface Common<R extends RankRowBase> {
-  readonly rows: readonly R[];
-  /** The key of the viewer's row. */
-  readonly own?: string;
-  /** The list's name (read by a screen reader). */
-  readonly label: string;
-  readonly groups?: readonly RankGroup[];
-  /** Ring the place of the first three places. */
-  readonly medals?: boolean;
-  /** The rows the fit keeps whole (default 3). */
-  readonly leastRows?: number;
-  /** `false`: no scroll box, every row shown. */
-  readonly scroll?: boolean;
-  /** `2`: the rows down two columns where the list is wide enough. */
-  readonly split?: 1 | 2;
-  /** A button after the last row. */
-  readonly more?: { readonly label: ReactNode; readonly onMore: () => void };
-  /** What shows with no rows. */
-  readonly empty?: ReactNode;
-  /** The words for a row that `moved` up, read out in its place cell (the block draws the triangle, the project says it). */
-  readonly movedLabel?: string;
-  readonly className?: string;
-  readonly id?: string;
-  /** The game's own test id and hover title, on the list's outer element (K357). */
-  readonly 'data-testid'?: string;
-  readonly title?: string;
-}
-
-export type RankingProps<R extends RankRowBase> = Common<R> &
-  (
-    | {
-        readonly form?: 'list';
-        readonly renderRow: (row: R, index: number) => ReactNode;
-        readonly renderFigure?: (row: R, index: number) => ReactNode;
-      }
-    | {
-        readonly form: 'table';
-        /** The place column's head. */
-        readonly placeHead: ReactNode;
-        readonly columns: readonly RankColumn[];
-        /** One cell per column. */
-        readonly renderCells: (row: R, index: number) => readonly ReactNode[];
-      }
-  );
-
-// The marks of a row, as the data attributes the stylesheet and the scroll box read.
-function marks<R extends RankRowBase>(p: Common<R>, row: R): Record<string, string | number> {
-  const out: Record<string, string | number> = { 'data-sk-row': '' };
-  if (row.place !== null) out['data-sk-place'] = row.place;
-  if (p.own === row.key) out['data-sk-own'] = '';
-  if (row.out === true) out['data-sk-out'] = '';
-  if (row.moved === true) out['data-sk-moved'] = '';
-  const medal = row.place;
-  if (p.medals === true && medal !== null && medal >= 1 && medal <= 3) out['data-sk-medal'] = medal;
-  return out;
-}
-
-// The group a row opens, if it is the first of its group.
-function opening(
-  groups: readonly RankGroup[] | undefined,
-  rows: readonly RankRowBase[],
-  index: number,
-): RankGroup | undefined {
-  const row = rows[index];
-  const group = groups?.find((g) => row !== undefined && g.keys.includes(row.key));
-  const before = rows[index - 1];
-  if (group === undefined || (before !== undefined && group.keys.includes(before.key)))
-    return undefined;
-  return group;
-}
-
-// The place and, for a row that moved up, the project's words for it, read out and not shown (the triangle is drawn by CSS).
-function Place<R extends RankRowBase>(p: { readonly c: Common<R>; readonly row: R }): ReactElement {
-  return (
-    <>
-      {p.row.place}
-      {p.row.moved === true && p.c.movedLabel !== undefined ? (
-        <span className="sk-visually-hidden">{p.c.movedLabel}</span>
-      ) : null}
-    </>
-  );
-}
-
-function Divider(p: { readonly label: string; readonly table: number }): ReactElement {
-  return p.table > 0 ? (
-    <tr className="sk-rank-divider" role="separator" aria-label={p.label}>
-      <td colSpan={p.table}>{p.label}</td>
-    </tr>
-  ) : (
-    <li className="sk-rank-divider">{p.label}</li>
-  );
-}
-
-function RowAndDivider(p: {
-  readonly group: RankGroup | undefined;
-  readonly table: number;
-  readonly children: ReactNode;
-}): ReactElement {
-  return (
-    <>
-      {p.group === undefined ? null : <Divider label={p.group.label} table={p.table} />}
-      {p.children}
-    </>
-  );
-}
-
-function ListRows<R extends RankRowBase>(
-  p: Common<R> & {
-    readonly renderRow: (row: R, index: number) => ReactNode;
-    readonly renderFigure: ((row: R, index: number) => ReactNode) | undefined;
-  },
-): ReactElement {
-  return (
-    <ol className="sk-rank-list" aria-label={p.label}>
-      {p.rows.map((row, i) => {
-        const group = opening(p.groups, p.rows, i);
-        return (
-          <RowAndDivider key={row.key} group={group} table={0}>
-            <li className="sk-rank-row" {...marks(p, row)}>
-              <span className="sk-rank-place">
-                <Place c={p} row={row} />
-              </span>
-              <span className="sk-rank-body">{p.renderRow(row, i)}</span>
-              {p.renderFigure === undefined ? null : (
-                <span className="sk-rank-figure">{p.renderFigure(row, i)}</span>
-              )}
-            </li>
-          </RowAndDivider>
-        );
-      })}
-    </ol>
-  );
-}
-
-function TableRows<R extends RankRowBase>(
-  p: Common<R> & {
-    readonly placeHead: ReactNode;
-    readonly columns: readonly RankColumn[];
-    readonly renderCells: (row: R, index: number) => readonly ReactNode[];
-  },
-): ReactElement {
-  return (
-    <table className="sk-rank-table" aria-label={p.label}>
-      <thead>
-        <tr>
-          <th scope="col" className="sk-rank-place">
-            {p.placeHead}
-          </th>
-          {p.columns.map((c) => (
-            <th key={c.id} scope="col" data-sk-align={c.align}>
-              {c.head}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {p.rows.map((row, i) => (
-          <RowAndDivider
-            key={row.key}
-            group={opening(p.groups, p.rows, i)}
-            table={p.columns.length + 1}
-          >
-            <tr {...marks(p, row)}>
-              <th scope="row" className="sk-rank-place">
-                <Place c={p} row={row} />
-              </th>
-              {p.renderCells(row, i).map((cell, c) => (
-                <td key={p.columns[c]?.id ?? c} data-sk-align={p.columns[c]?.align}>
-                  {cell}
-                </td>
-              ))}
-            </tr>
-          </RowAndDivider>
-        ))}
-      </tbody>
-    </table>
-  );
-}
+export type { RankColumn, RankGroup, RankMore, RankingProps, RankRowBase } from './rankingTypes.js';
 
 export function Ranking<R extends RankRowBase>(p: RankingProps<R>): ReactElement {
   const stop = useScrollTabStop(undefined, p.label);
@@ -234,13 +42,15 @@ export function Ranking<R extends RankRowBase>(p: RankingProps<R>): ReactElement
   }
   const scroll = p.scroll !== false;
   const table = p.form === 'table';
-  const inner = table ? <TableRows {...p} /> : <ListRows {...p} renderFigure={p.renderFigure} />;
+  const inner = table ? (
+    <TableRows {...p} placeHead={p.placeHead} placeColumn={p.placeColumn !== false} />
+  ) : (
+    <ListRows {...p} renderFigure={p.renderFigure} />
+  );
   const more =
     p.more === undefined ? null : (
       <div className="sk-rank-more">
-        <button type="button" className="sk-btn" onClick={p.more.onMore}>
-          {p.more.label}
-        </button>
+        <button {...moreProps(p.more)}>{p.more.label}</button>
       </div>
     );
   const shared = {
@@ -250,6 +60,7 @@ export function Ranking<R extends RankRowBase>(p: RankingProps<R>): ReactElement
     'data-sk-block': 'ranking',
     'data-sk-form': table ? 'table' : 'list',
     'data-sk-split': p.split === 2 ? '2' : undefined,
+    'data-sk-names': p.names === 'ellipsis' ? 'ellipsis' : undefined,
   };
   const className = ['sk-ranking', p.className].filter(Boolean).join(' ');
   return scroll ? (

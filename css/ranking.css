@@ -72,6 +72,14 @@
   overflow-wrap: anywhere;
 }
 
+/* `names="ellipsis"` (K364): a name is never broken inside a word; where the column is cut it ends in "...". */
+.sk-ranking[data-sk-names='ellipsis'] .sk-rank-body {
+  overflow: hidden;
+  overflow-wrap: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .sk-rank-figure {
   grid-area: figure;
   font-variant-numeric: tabular-nums;

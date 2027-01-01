@@ -33,11 +33,16 @@
 }
 
 /* The tokens are set on the block, below the fit's root: a var() is resolved where it is defined, so on :root it would never see --fit. */
-.sk-podium-block {
+/* `:where` gives the tokens no specificity of their own, so a game's class on the block sets the step heights (K364:
+   `--sk-podium-h-1` to `-3`, or `--sk-podium-base` for all three) without a selector that has to win against a rule. */
+:where(.sk-podium-block) {
   --sk-podium-base: calc(var(--fit, 1) * 4rem);
   --sk-podium-h-1: var(--sk-podium-base);
   --sk-podium-h-2: calc(var(--sk-podium-base) * 0.75);
   --sk-podium-h-3: calc(var(--sk-podium-base) * 0.6);
+}
+
+.sk-podium-block {
   container: sk-podium / inline-size;
   display: grid;
   gap: var(--sk-space-2);
@@ -105,6 +110,29 @@
   animation: sk-podium-cheer 0.7s ease-out 1;
 }
 
+/* `cheer={false}` (K364): the viewer's figure does not laugh. */
+.sk-podium-block[data-sk-cheer='off'] .sk-podium-step[data-sk-viewer] .sk-podium-figure {
+  animation: none;
+}
+
+/* A step's season (K364, `tone` of a placed player): its colour is the step's block in the steps form, the text on it the
+   kit's on-season colour; the rows form is unchanged. */
+.sk-podium-step[data-sk-tone='spring'] {
+  --sk-podium-tone: var(--sk-color-spring);
+}
+
+.sk-podium-step[data-sk-tone='summer'] {
+  --sk-podium-tone: var(--sk-color-summer);
+}
+
+.sk-podium-step[data-sk-tone='autumn'] {
+  --sk-podium-tone: var(--sk-color-autumn);
+}
+
+.sk-podium-step[data-sk-tone='winter'] {
+  --sk-podium-tone: var(--sk-color-winter);
+}
+
 /* The steps: the first in the middle on the highest step, the visual order second, first, third. */
 @container sk-podium (min-width: 24rem) {
   .sk-podium[data-sk-form='steps'] {
@@ -162,6 +190,11 @@
 
   .sk-podium[data-sk-form='steps'] .sk-podium-step[data-sk-viewer] .sk-podium-base {
     box-shadow: inset 0 -0.25rem 0 var(--sk-color-accent);
+  }
+
+  .sk-podium[data-sk-form='steps'] .sk-podium-step[data-sk-tone] .sk-podium-base {
+    background: var(--sk-podium-tone);
+    color: var(--sk-color-on-season);
   }
 }
 

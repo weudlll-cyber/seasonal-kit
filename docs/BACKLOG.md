@@ -122,6 +122,7 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 
 ## Part two — closed
 
+- **359. The games' step A needs were not met by the blocks** (Bingo 15, Cases 12, Mini Games 30 needs): closed by K364 as far as they are the kit's (26 built, 8 already met); 23 stay with the game, named with their reasons in docs/ADOPT-v0.70.0.md "The step A needs". Open: questions 4 to 6 there.
 - **358. `--sk-bar-bottom` did not follow a header that moves the bar** (Cases: live 109 px, bench 161 px): closed by K363: `watchBar` observes what stands above the bar. `src/barFit.ts`, `src/barFit.test.ts`.
 - **357. A picture could be taken before an image's raster at device scale** (Bingo's arena emblem, 1555 px at 1279 x 663 at 1.5): closed by K361: two frames after the decode. `src/testing/captureStill.ts`.
 - **356. `capture` fixed the root font at 16 px** (task of 2027-01-01, piece b): closed by K362: `rootFontPx`. `src/testing/capture.ts`.

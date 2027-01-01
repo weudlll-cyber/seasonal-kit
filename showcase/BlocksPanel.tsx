@@ -25,6 +25,7 @@ export const PANEL_FORMS = [
   'tone',
   'untitled',
   'narrow',
+  'options',
 ] as const;
 type PanelFormName = (typeof PANEL_FORMS)[number];
 
@@ -94,6 +95,23 @@ function ListForm(p: PanelFormProps): ReactElement {
   );
 }
 
+// The options a game takes for a swap (K364): its own name, heading id and look, level 1, a body that never scrolls.
+function OptionsPanel(): ReactElement {
+  return (
+    <Panel
+      title="Top of the round"
+      level={1}
+      aria-label="Round recap"
+      titleId="panel-options-title"
+      titleLook="plain"
+      scroll={false}
+      data-testid="panel-options"
+    >
+      <Prose />
+    </Panel>
+  );
+}
+
 // The forms whose body is running text.
 function TextForm(p: { readonly form: Exclude<PanelFormName, 'inset' | 'list'> }): ReactElement {
   switch (p.form) {
@@ -128,6 +146,8 @@ function TextForm(p: { readonly form: Exclude<PanelFormName, 'inset' | 'list'> }
           </Panel>
         </div>
       );
+    case 'options':
+      return <OptionsPanel />;
     case 'card':
       return (
         <Panel

@@ -425,6 +425,16 @@ match leaves a recording of each of its screens that the bench can draw later.
   (`{ result: (r) => <Result {...r.props} /> }`, the type is exported from `@seasonal/kit/testing`). The game's bench page
   reads a recording, `parseRecording`s it, and mounts `mounts[recording.screen]` with the page's window and pixel ratio, as
   `showcase/bench/BenchScreen.tsx` does for the kit's own.
+- **A game's mount draws into the frame live has (K358).** Two games' benches drew a screen differently from live
+  (Cases: the stage 271.8 px high at first and 323.8 after, `--sk-bar-bottom` 161 for 109, a spot 5 px off; Bingo: the
+  emblem at 1279 x 663 at 1.5) because the bench mounted the screen before its frame had its sizes. The sizes of a bar
+  and a dock are measured by the kit's machinery in the page, never read from a recording, so the rule is the game's
+  mount: (1) the bench page mounts the same frame components live mounts (the bar, the dock, the fitted box), never a
+  stand-in box with fixed sizes, and the screen inside them in the same render, so no second render adds the bar after the
+  screen has measured; (2) a recording holds the screen's props and stores and no size; (3) a picture is taken through
+  `capture` (`settle` waits for the fit's mark `data-sk-fit-pending` to leave, and for a late start). A difference that
+  remains between live and bench at one window after this is a kit finding: send both pictures and the two
+  `--sk-bar-bottom` values, so the kit can write a spec that fails before its fix (OPEN 358).
 - **A game adopts it** with a few lines it copies (the fixture game's, `showcase/bench/fixtureRecorder.ts`):
 
   ```ts

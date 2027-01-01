@@ -400,9 +400,19 @@ Panel: 26 files in the kit list, 3,623 lines whole-file today (list said 3,644).
 - Bingo's `FinalPlacement.tsx` already uses the kit's `ResultFrame`; its own `WidePlacement` copy is gone.
 - The website's Panel share is about 90 lines of CSS, not 430; several candidates are not panels (`AccountCard`, `Disclosure`, `AccountPage` sections, `admin.css`), and the home boxes need a design decision (an absolutely placed "more" link, no heading level) before `Panel` fits.
 
-## A game's own sentence (K347)
+## The games' wishes (K347 to K358)
 
-Bingo and Mini Games: `useAction(words)`, `sentenceOf(error, words)` and `<ActionButton words>` take `{ failed, noAnswer, refused, answered }`; `<LoadState status="loading">Loading the match…</LoadState>` and `retryLabel` on `failed`. Delete the game's own copy of these sentences in the same change.
+Each is additive; a game switches and deletes its own copy in the same change.
+
+- **Own sentences (K347), Bingo and Mini Games:** `useAction(words)`, `sentenceOf(error, words)` and `<ActionButton words>` take `{ failed, noAnswer, refused, answered }`; `<LoadState status="loading">Loading the match…</LoadState>` and `retryLabel` on `failed`.
+- **`FieldMessage announce={false}` (K349):** a field's line that is there from the start, with no alert role.
+- **Own marks (K350, K356, K357):** `data-testid`, `className` (after the kit's) and `title` on `ActionButton`, `ActionMessage`, `FieldMessage`, `Banner`, `LoadState`, the confirmation, `Ranking` and `Podium`.
+- **`useLoad` options (K351), Cases KF-B:** `useLoad(fetcher, key, { keepLast, onMissing, words })` and `set(value)`; `ready` carries `refreshing`. A 404 as a value: `onMissing: () => emptyBoard`.
+- **`useApiGetRetry` (K352):** `{ state, retry }` for the path's answer; `useApiGet` is unchanged.
+- **`notSecret` (K353), Cases and Mini Games:** the recorder's registration names `[{ key: 'secret', reason: '…' }]` for `result.secret`, `roundId`, `commitment`, `secretMode` where the key is no secret.
+- **Banner gap (K354), Bingo:** a banner with a line after it keeps `--sk-space-2`; set `--sk-banner-gap` on the banner's class for another, and delete the game's own margin.
+- **One-line confirmation (K355), Cases:** `inline` on `ConfirmButton` and `ask` in a bar; delete the bar's own inline confirmation.
+- **Bench mount (K358), Cases and Bingo:** the rule in HANDBOOK "The screen bench": the same frame components as live, in one render, no size in a recording.
 
 ## What stays with the projects
 

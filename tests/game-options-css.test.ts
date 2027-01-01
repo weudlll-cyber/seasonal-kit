@@ -90,10 +90,8 @@ describe('the game options in the stylesheets (K364)', () => {
   it('paints a step’s block in its season, the text on it the kit’s on-season colour', () => {
     const css = sheet('podium.css');
     expect(rule(css, ".sk-podium-step[data-sk-tone='autumn']")).toContain('var(--sk-color-autumn)');
-    const block = rule(
-      css,
-      "  .sk-podium[data-sk-form='steps'] .sk-podium-step[data-sk-tone] .sk-podium-base",
-    );
+    // In the rows form as well as the steps (K375): the rule stands outside the container query.
+    const block = rule(css, '.sk-podium-step[data-sk-tone] .sk-podium-base');
     expect(block).toContain('var(--sk-podium-tone)');
     expect(block).toContain('var(--sk-color-on-season)');
   });

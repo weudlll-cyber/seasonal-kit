@@ -133,6 +133,15 @@
   --sk-podium-tone: var(--sk-color-winter);
 }
 
+/* In the rows form (below 24 rem of the block's own width, or form="rows") the place is a chip in the season's colour with
+   the kit's on-season text, so a `tone` shows there as well (K375); the steps form (below) paints the whole step's block. */
+.sk-podium-step[data-sk-tone] .sk-podium-base {
+  padding-inline: var(--sk-space-1);
+  border-radius: var(--sk-radius-pill);
+  background: var(--sk-podium-tone);
+  color: var(--sk-color-on-season);
+}
+
 /* The steps: the first in the middle on the highest step, the visual order second, first, third. */
 @container sk-podium (min-width: 24rem) {
   .sk-podium[data-sk-form='steps'] {
@@ -193,8 +202,8 @@
   }
 
   .sk-podium[data-sk-form='steps'] .sk-podium-step[data-sk-tone] .sk-podium-base {
-    background: var(--sk-podium-tone);
-    color: var(--sk-color-on-season);
+    padding-inline: 0;
+    border-radius: 0;
   }
 }
 

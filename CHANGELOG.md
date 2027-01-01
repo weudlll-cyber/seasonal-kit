@@ -7,6 +7,7 @@ applies it.
 
 ## [Unreleased]
 
+- A `Podium` placed player's `tone` (a season) shows in the rows form too: at the phone width, where the steps turn to rows, and with `form="rows"`, the place is a chip in the season's colour with the kit's on-season text (BACKLOG 376, K375). The steps form is unchanged.
 - A `Ranking` or `Podium` row may go below 36 px where a game sets `--sk-list-row-height` from its fit (Bingo's compact recap, 31 px), never below the 24 px target floor: the rows hold `max(--sk-min-target, --sk-list-row-height)` and the sweep's `shortBlocks` asks a ranking or a podium for 24 px, not 36 (BACKLOG 375, K374).
 - The sweep's minimum for a `Panel` that draws no head (no title and no aside): its three lines of body, 58 px, not 77 (the head line it does not have); Bingo's four findings on v0.70.0 (BACKLOG 374, K373). A panel with a head is judged as before. `src/testing/probeBlocks.ts`.
 

@@ -45,6 +45,7 @@ import { GrowthScreen } from './GrowthScreen.js';
 import { FullHeader, LowStrip, Places, RoleHeader } from './Fixtures.js';
 import { DrawScreen } from './DrawScreen.js';
 import { LARGE_SCREENS } from './LargeText.js';
+import { OTHER_PAGES } from './OtherPages.js';
 import { NamesScreen } from './NamesScreen.js';
 import { PlainScreen } from './PlainScreen.js';
 import { ScrollScreen } from './ScrollScreen.js';
@@ -104,6 +105,7 @@ const SCREENS: Readonly<Record<string, () => ReactElement>> = {
     return <FigureScreen />;
   },
   ...LARGE_SCREENS,
+  ...OTHER_PAGES,
 };
 
 // A whole screen of its own, or the showcase page.

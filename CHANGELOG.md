@@ -7,6 +7,8 @@ applies it.
 
 ## [Unreleased]
 
+- Step B, a preview on `proto/step-b` (K371, BACKLOG 370; not for release): `DockedScreen otherPage` makes a page that is not the game screen scroll as a whole: its box is as high as its content (`data-sk-page="other"`, `css/page.css`), its page root is marked `sk-other-page` (`markPage`), a `ScrollBox` or `Panel` inside is a plain box (no scroll box, no least rows, no held own row: `src/react/pageKind.ts`), and the chat strip is held at the window's foot. The game screen is unchanged. Showcase screens `page-result`, `page-lobby`, `page-start`, `page-pause`; `showcase/otherPage.spec.ts`.
+
 ## [0.70.0] - 2027-01-01
 
 The shared game parts of step 3 (K321): `Panel`, `Ranking`, `Podium`, the head and bars, with the options of the games' step A. Additive: nothing that exists changes, and the fit, the least rows and `ResultFrame` are all still in this version. What each game and the website does to take it is in [docs/ADOPT-v0.70.0.md](docs/ADOPT-v0.70.0.md).

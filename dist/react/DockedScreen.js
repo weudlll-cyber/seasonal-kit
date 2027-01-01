@@ -31,6 +31,10 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  *                 sheet's least height (../sheetLeast) has it.
  *                 With `markPage` (since v0.70.0, K325) it also marks its page: `sk-docked-page` on `#root` (`true`) or on
  *                 the nearest ancestor a selector names, while mounted (./useDockedPage), which every game did itself before.
+ *                 With `otherPage` (step B, K371) the screen is a page that scrolls as a whole: its box is as high as its content
+ *                 (`data-sk-page="other"`, ../../css/page.css), its content is no scroll box, no list inside it scrolls and no
+ *                 own row is held (./pageKind), the chat strip stays in reach at the window's foot, and `markPage` marks its
+ *                 page `sk-other-page` instead of `sk-docked-page`. The game screen (no `otherPage`) is as before.
  * Source:         seasonal-mini-games apps/web/src/match/DockedMatch.tsx and docked.css at 866df03
  *                 (`useVisibleHeight` set the app's #root height; here a custom property the
  *                 game's root reads).
@@ -41,6 +45,7 @@ import { DOCK_NEED, DOCKED_MAIN, edges, outside, seenHeight, VISIBLE_HEIGHT } fr
 import { px } from '../px.js';
 import { DOCKED_LAYER } from './dockedLayer.js';
 import { useDockView } from './dockSight.js';
+import { OtherPage } from './pageKind.js';
 import { useDockedPage } from './useDockedPage.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
 // On a phone, the visible viewport's height on <html>: when the on-screen keyboard takes part
@@ -160,9 +165,10 @@ export function DockedScreen(p) {
     const main = useRef(null);
     useScrollTabStop(main);
     const screen = useRef(null);
-    useDockedPage(screen, p.markPage ?? false);
+    useDockedPage(screen, p.markPage ?? false, p.otherPage === true);
     useDockNeed(screen, p.withoutChat !== true);
+    const other = p.otherPage === true;
     // Narrowed here: what is left is the dock's own props (and `withoutChat`, which it ignores).
     const dock = p.withoutChat === true ? null : _jsx(ChatDock, { ...p, phone: view === 'phone' });
-    return (_jsxs("div", { ref: screen, className: "sk-docked", "data-sk-view": view, "data-testid": "docked-screen", children: [_jsxs("div", { className: "sk-docked-content", children: [_jsx("div", { ref: main, className: "sk-docked-main sk-scroll-box", role: "group", "aria-labelledby": name, children: p.children }), _jsx("div", { className: DOCKED_LAYER })] }), _jsx("span", { id: name, hidden: true, children: "Game screen" }), dock] }));
+    return (_jsx(OtherPage, { value: other, children: _jsxs("div", { ref: screen, className: "sk-docked", "data-sk-view": view, "data-sk-page": other ? 'other' : undefined, "data-testid": "docked-screen", children: [_jsxs("div", { className: "sk-docked-content", children: [_jsx("div", { ref: main, className: other ? 'sk-docked-main' : 'sk-docked-main sk-scroll-box', role: "group", "aria-labelledby": name, children: p.children }), _jsx("div", { className: DOCKED_LAYER })] }), _jsx("span", { id: name, hidden: true, children: other ? 'Page' : 'Game screen' }), dock] }) }));
 }

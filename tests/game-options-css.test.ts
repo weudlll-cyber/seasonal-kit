@@ -78,6 +78,15 @@ describe('the game options in the stylesheets (K364)', () => {
     expect(body).toMatch(/overflow-wrap:\s*normal/);
   });
 
+  it('lets a game set a lower row height on a fitted screen, never below the 24 px target floor (K374)', () => {
+    const floor = 'max(var(--sk-min-target, 24px), var(--sk-list-row-height, 2.25rem))';
+    expect(rule(sheet('ranking.css'), '.sk-rank-row')).toContain(`min-height: ${floor};`);
+    expect(rule(sheet('ranking.css'), '.sk-rank-table th,\n.sk-rank-table td')).toContain(
+      `height: ${floor};`,
+    );
+    expect(rule(sheet('podium.css'), '.sk-podium-step')).toContain(`min-height: ${floor};`);
+  });
+
   it('paints a step’s block in its season, the text on it the kit’s on-season colour', () => {
     const css = sheet('podium.css');
     expect(rule(css, ".sk-podium-step[data-sk-tone='autumn']")).toContain('var(--sk-color-autumn)');

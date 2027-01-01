@@ -36,10 +36,10 @@ function blockLeast(name: string): { height: number; width: number; fills: strin
     panel: { height: 77, width: 0, fills: '' },
     // A panel that shows no head (no title and no aside: its `label` names it) has no head line: the three lines of the body.
     'panel-headless': { height: 58, width: 0, fills: '' },
-    // One row of the plain list (2.25rem, 36 px); a list keeps its least rows by its own script.
-    ranking: { height: 36, width: 0, fills: '' },
-    // One row of the rows form (36 px); the steps form is higher, never lower.
-    podium: { height: 36, width: 0, fills: '' },
+    // One row at the least pitch: a fitted game screen may set a lower row height than the list's 36 px, never below the 24 px target floor (K374).
+    ranking: { height: 24, width: 0, fills: '' },
+    // One row of the rows form at the least pitch (24 px, as the ranking); the steps form is higher, never lower.
+    podium: { height: 24, width: 0, fills: '' },
   };
   return table[name] ?? null;
 }

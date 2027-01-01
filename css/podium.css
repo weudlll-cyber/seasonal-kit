@@ -70,7 +70,7 @@
   /* The figure and the name are two cells of the row: a gap between them (the steps form has one column, so it has none). */
   column-gap: var(--sk-space-1);
   place-items: center start;
-  min-height: var(--sk-list-row-height, 2.25rem);
+  min-height: max(var(--sk-min-target, 24px), var(--sk-list-row-height, 2.25rem));
   border-bottom: 1px solid var(--sk-list-divider, var(--sk-color-border));
 }
 

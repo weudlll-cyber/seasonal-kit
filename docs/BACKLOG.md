@@ -128,6 +128,8 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 
 ## Part two — closed
 
+- **375. A Ranking row at a fitted screen's pitch was a Sweep finding** (Bingo on v0.70.0, PR 162: its compact recap sets `--sk-list-row-height` from the fit, `widePanels.css:171-173`; the ranking measured 31 px against the check's 36: one new finding): closed by K374: 36 px is the normal pitch, the game may set a lower one on a fitted screen, and the rows hold the 24 px target floor. `css/ranking.css`, `css/podium.css`, `src/testing/probeBlocks.ts` (24 px for a ranking and a podium); `src/testing/probeBlocks.test.ts` and `tests/game-options-css.test.ts`, failing before (`ranking 300x31, least 0x36`).
+
 - **374. The sweep asked an untitled Panel for the head line it does not draw** (Bingo on v0.70.0, PR 162: four new Sweep findings, `panel 300x66, least 0x77`; the panel with no title and no aside is 66 px by `css/panel.css`, its own design): closed by K373: the design is right (a head line is part of a panel's least only where the panel draws a head) and the check was wrong. `shortBlocks` (`src/testing/probeBlocks.ts`) asks a panel with no `.sk-panel-head` for its three lines of body (58 px), one with a head still 77; `src/testing/probeBlocks.test.ts`, failing before.
 
 - **371. The branch sweep is a workflow** (K372): `sweep-branches.yml` with `scripts/sweep-branches.mjs`. Closed by PR 244 (the workflow, RELEASING.md step 8) and its run 53193271611 on 2027-01-01 (six spent branches deleted; a second run, 53207122392, took `docs/adopt-v0.68.0` after the owner closed its PR 231, and `shots/2027-01-02-step-b-2`).

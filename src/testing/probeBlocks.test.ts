@@ -120,6 +120,22 @@ describe('shortBlocks: a panel', () => {
   });
 });
 
+describe('shortBlocks: a ranking and a podium', () => {
+  const list = (name: string, height: number): string =>
+    `<ol data-sk-block="${name}" data-box="0 0 300 ${String(height)}"></ol>`;
+
+  // Bingo's compact recap sets a fit-driven row height: 31 px. The dense pitch is 24 px (K117), so that is allowed (K374).
+  it.each(['ranking', 'podium'])(
+    'lets a %s row go to a fitted screen pitch, never below the 24 px target floor (K374)',
+    (name) => {
+      expect(found(list(name, 36))).toEqual([]);
+      expect(found(list(name, 31))).toEqual([]);
+      expect(found(list(name, 24))).toEqual([]);
+      expect(found(list(name, 20))[0]).toContain(`${name} 300x20, least 0x24`);
+    },
+  );
+});
+
 describe('blockLeast', () => {
   it('holds the minimum of every block the kit draws, and only blocks it draws', () => {
     const dir = resolve('src/react') + sep;

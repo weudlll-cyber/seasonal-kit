@@ -7,8 +7,11 @@ applies it.
 
 ## [Unreleased]
 
-The shared game parts of step 3 (K321), additive: nothing that exists changes.
+## [0.70.0] - 2027-01-01
 
+The shared game parts of step 3 (K321): `Panel`, `Ranking`, `Podium`, the head and bars, with the options of the games' step A. Additive: nothing that exists changes, and the fit, the least rows and `ResultFrame` are all still in this version. What each game and the website does to take it is in [docs/ADOPT-v0.70.0.md](docs/ADOPT-v0.70.0.md).
+
+- The release check of the tag against `package.json` (K368; v0.69.1 was tagged with `package.json` at 0.69.0): `scripts/check-release-version.mjs vX.Y.Z` fails when the tagged commit's `version` differs, docs/RELEASING.md runs it between `git tag` and the push, and `tests/release-version.test.ts` makes every pull request fail when `package.json`, the latest `[x.y.z]` of this file and the last line of docs/TAGS.md do not name the same version. Tooling only. `package.json` reads 0.70.0.
 - The games' step A needs (K364, BACKLOG 359), additive, each option's default is today's block: `Ranking` rows and `Podium` steps, winners and prizes take `attrs` (test id, data marks, class, title); `Ranking` takes `placeText`, `placeColumn={false}`, a column's `className`, `names="ellipsis"`, `dividerHidden` and the `more` button's `expanded`, `controls`, `className`, `data-testid`; `Podium` takes `tone` per step, a `name` that is markup, `cheer={false}` and the same `more`, and its step heights are set by a game's class (`:where` tokens); `Panel` takes `aria-label`, `titleId`, `titleLook="plain"`, `level` 1, `scroll={false}` and a `ref`. Types `OwnAttrs`, `MoreButton`, `RankMore` exported. `src/react/gameOptions.test.tsx`, `tests/game-options-css.test.ts`, the `options` form of each block on `?screen=blocks`. The picture set (`block shots`) takes the head and bars, three windows and two root fonts, with montages (K364).
 - Lists with a held own row (K365, BACKLOG 360): above a row held at the foot only whole rows are seen (`data-sk-own-cut`, drawn out by `opacity: 0` and `pointer-events: none`, set by `markOwnHeld`); the foot shadow stops at the rows' edge, not under the scrollbar (`--sk-scrollbar`), and is a 12 % eased fade, not a 24 % straight one; a panel's heading breaks between words only; the ▲ of a row that moved up is one centred group with its place. `showcase/ownRowsWhole.spec.ts`, `src/react/ownCut.test.ts`. A look change, no API.
 - `useFocusMode` sets its marks in a layout effect (K367, BACKLOG 361): before the first paint, so a header a game hides with them is never drawn first. No API change.
@@ -4846,7 +4849,9 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.69.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.70.0...HEAD
+[0.70.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.69.1...v0.70.0
+[0.69.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.69.0...v0.69.1
 [0.69.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.68.0...v0.69.0
 [0.68.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.67.6...v0.68.0
 [0.67.6]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.67.5...v0.67.6

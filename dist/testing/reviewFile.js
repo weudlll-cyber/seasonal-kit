@@ -21,6 +21,8 @@ import { decodePng, encodePng } from './png.js';
 import { groupResults, windowOf } from './reviewGroups.js';
 import { sheetPages } from './reviewSheet.js';
 export const VERDICTS = ["the kit's look", 'wanted change', 'fault'];
+// The three words as a line of text, for a sentence that names them.
+export const VERDICT_WORDS = VERDICTS.map((v) => `"${v}"`).join(', ');
 const PHONE_MAX = 480;
 const signatureOf = (g) => createHash('sha256')
     .update(JSON.stringify([
@@ -55,17 +57,18 @@ function drawSheets(g, base, take, out) {
     });
     mkdirSync(within(out, 'sheets'), { recursive: true });
     return sheetPages(pairs).map((raster, i) => {
-        const path = `sheets/${g.id}${i === 0 ? '' : `-${String(i + 1)}`}.png`;
+        const page = i === 0 ? '' : `-${String(i + 1)}`;
+        const path = `sheets/${g.id}${page}.png`;
         writeFileSync(within(out, path), encodePng(raster));
         return path;
     });
 }
-export function reviewText(review) {
+function reviewText(review) {
     const lines = [
         `# Picture review: ${String(review.groups.length)} groups against ${review.base}`,
         '',
         'A group is the same change on one screen part, across windows, themes and root fonts. Give each group a verdict',
-        `(${VERDICTS.map((v) => `"${v}"`).join(', ')}) and one line why: \`sk-review set <folder> <id> <verdict> "<why>"\`.`,
+        `(${VERDICT_WORDS}) and one line why: \`sk-review set <folder> <id> <verdict> "<why>"\`.`,
         '',
         '| id | screen | part | kind | pictures | sheet | verdict | why |',
         '| --- | --- | --- | --- | ---: | --- | --- | --- |',

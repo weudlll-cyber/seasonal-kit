@@ -16,7 +16,7 @@
  * Source:         new in the kit (picture review, K379).
  */
 import type { Part } from './captureTake.js';
-import type { Result } from './compareTakes.js';
+import type { Result } from './compareTypes.js';
 import type { Difference, Region } from './reviewDifference.js';
 export interface Picture {
     readonly width: number;

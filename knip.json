@@ -10,6 +10,7 @@
     "src/vite.ts",
     "src/testing/previewCli.ts",
     "src/testing/compareCli.ts",
+    "src/testing/reviewCli.ts",
     "scripts/*.mjs",
     "tools/*.mjs",
     ".claude/hooks/*.mjs",

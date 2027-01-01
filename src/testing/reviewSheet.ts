@@ -48,29 +48,36 @@ function crop(r: Raster, region: Region): Raster {
   return { width, height, data };
 }
 
+// The mean colour of the square of `factor` pixels whose corner is (x, y) in the picture, cut to the picture.
+function meanOf(r: Raster, x: number, y: number, factor: number): number[] {
+  const sum = [0, 0, 0, 0];
+  let n = 0;
+  for (let py = y; py < Math.min(y + factor, r.height); py += 1) {
+    for (let px = x; px < Math.min(x + factor, r.width); px += 1) {
+      for (let c = 0; c < 4; c += 1)
+        sum[c] = (sum[c] ?? 0) + (r.data[(py * r.width + px) * 4 + c] ?? 0);
+      n += 1;
+    }
+  }
+  return sum.map((s) => Math.round(s / n));
+}
+
 // The picture reduced by a whole factor, each new pixel the mean of its square.
 function reduce(r: Raster, factor: number): Raster {
   if (factor <= 1) return r;
   const [width, height] = [Math.ceil(r.width / factor), Math.ceil(r.height / factor)];
   const data = new Uint8Array(width * height * 4);
   for (let y = 0; y < height; y += 1) {
-    for (let x = 0; x < width; x += 1) {
-      const sum = [0, 0, 0, 0];
-      let n = 0;
-      for (let dy = 0; dy < factor && y * factor + dy < r.height; dy += 1) {
-        for (let dx = 0; dx < factor && x * factor + dx < r.width; dx += 1) {
-          const at = ((y * factor + dy) * r.width + x * factor + dx) * 4;
-          for (let c = 0; c < 4; c += 1) sum[c] = (sum[c] ?? 0) + (r.data[at + c] ?? 0);
-          n += 1;
-        }
-      }
-      data.set(
-        sum.map((s) => Math.round(s / n)),
-        (y * width + x) * 4,
-      );
-    }
+    for (let x = 0; x < width; x += 1)
+      data.set(meanOf(r, x * factor, y * factor, factor), (y * width + x) * 4);
   }
   return { width, height, data };
+}
+
+// The colour of a cell's bar: cyan for an embedded picture, black for the dark scheme, white for the light.
+function barColour(pair: Pair): readonly number[] {
+  if (pair.mode === 'embedded') return [0, 220, 220, 255];
+  return pair.scheme === 'dark' ? [0, 0, 0, 255] : [255, 255, 255, 255];
 }
 
 function blit(into: Raster, from: Raster, left: number, top: number): void {
@@ -97,14 +104,7 @@ function cell(pair: Pair): Raster {
   const out: Raster = { width, height, data: new Uint8Array(width * height * 4) };
   fill(out, BACKDROP);
   const bar: Raster = { width: BAR, height, data: new Uint8Array(BAR * height * 4) };
-  fill(
-    bar,
-    pair.mode === 'embedded'
-      ? [0, 220, 220, 255]
-      : pair.scheme === 'dark'
-        ? [0, 0, 0, 255]
-        : [255, 255, 255, 255],
-  );
+  fill(bar, barColour(pair));
   blit(out, bar, 0, 0);
   blit(out, x, BAR, 0);
   blit(out, y, BAR + x.width + GAP, 0);

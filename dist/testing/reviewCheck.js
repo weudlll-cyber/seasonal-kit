@@ -18,7 +18,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { within } from './compareFolder.js';
 import { readVerdict } from './compareTakes.js';
-import { saveReview, VERDICTS, } from './reviewFile.js';
+import { saveReview, VERDICT_WORDS, VERDICTS, } from './reviewFile.js';
 const SHORT = {
     kit: "the kit's look",
     wanted: 'wanted change',
@@ -35,7 +35,7 @@ export function setVerdict(dir, id, word, why) {
     const review = readReview(dir);
     const verdict = canon(word);
     if (verdict === undefined) {
-        throw new Error(`"${word}" is not a verdict: ${VERDICTS.map((v) => `"${v}"`).join(', ')}`);
+        throw new Error(`"${word}" is not a verdict: ${VERDICT_WORDS}`);
     }
     if (why.trim() === '')
         throw new Error('a verdict needs one line why');

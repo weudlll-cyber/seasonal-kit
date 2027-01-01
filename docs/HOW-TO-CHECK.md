@@ -440,6 +440,17 @@ starts `gate probe` (`.github/workflows/gate-probe.yml`): it checks out the game
 as the game's CI does and runs the kit's `tools/gate.mjs`; the run's summary has the exit, the time, the largest memory
 of one process and the runner's last output. Delete the branch afterwards. Not yet verified.
 
+**The pictures of the blocks, taken on GitHub** (K359)
+
+    git push origin next/v0.70.0:refs/heads/shots/<name>     # starts `block shots`
+    gh run download <run id> -R weudlll-cyber/seasonal-kit -n block-shots -D logs/shots-<name>
+
+When: after a change that can alter a block's look, in place of a local picture run (several minutes, the PC's limits).
+The push starts `block shots` (`.github/workflows/block-shots.yml`): `showcase/blockShots.spec.ts` takes every form of the
+panel, the ranking and the podium, on a fitted frame and a plain page, at 1280 x 630 at 1.5 and at 390 x 844, light and
+dark; the folder is one artifact kept for a day. The author opens the pictures at full size. Delete the `shots/` branch
+afterwards. Not yet verified.
+
 **Reading only the failing part of a red run**
 
     gh run view <run id> --log-failed > logs/run-<run id>.log

@@ -1,0 +1,62 @@
+# @file   .github/workflows/block-shots.yml
+# @brief  The pictures of every form of the game blocks, taken on GitHub for a person to open (K359).
+#
+# Responsibility: a run of the picture set is several minutes and belongs to GitHub, not to the owner's PC
+#                 (docs/HOW-TO-CHECK.md "Limits and restarts"). A push to a branch `shots/**` (or a manual start once
+#                 this file is on the default branch) builds nothing new: it runs `showcase/blockShots.spec.ts` in
+#                 Chromium with `SK_SHOTS` naming a folder, and uploads that folder as one artifact for a day. Nothing is
+#                 committed or published; the pictures are downloaded and opened by the person who asked for them.
+#                 No required check, no secret, read-only token.
+# Depends on:     showcase/blockShots.spec.ts, .github/actions/setup, .github/actions/playwright-cache
+# Source:         the shape of browsers.yml and of play.yml's upload of pictures.
+name: block shots
+
+on:
+  push:
+    branches: ['shots/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: block-shots-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          cache: 'false'
+      - id: browsers
+        uses: ./.github/actions/playwright-cache
+        with:
+          browser: chromium
+      - name: Playwright browser (Chromium)
+        # A hung install fails by itself, in 3 minutes, and names itself (K312).
+        timeout-minutes: 3
+        env:
+          HIT: ${{ steps.browsers.outputs.hit }}
+        run: |
+          if [ "$HIT" = true ]; then
+            pnpm exec playwright install-deps chromium
+          else
+            pnpm exec playwright install --with-deps chromium
+          fi
+      - name: The pictures
+        env:
+          SK_SHOTS: ${{ runner.temp }}/block-shots
+        run: pnpm exec playwright test showcase/blockShots.spec.ts --project=chromium
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: block-shots
+          path: ${{ runner.temp }}/block-shots/
+          retention-days: 1
+          if-no-files-found: warn

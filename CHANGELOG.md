@@ -7,6 +7,10 @@ applies it.
 
 ## [Unreleased]
 
+## [0.70.1] - 2027-01-01
+
+Options of `Panel` for the website's Step A inventory (K370, docs/ADOPT-v0.70.1.md), additive: each option's default is the panel of v0.70.0, so a game that takes none sees no change. The release also holds the typed-lint measurement (K369, docs only).
+
 - `Panel` options for the website's inventory (K370, docs/ADOPT-v0.70.1.md), each one's default is today's panel: `look="solid"` (an opaque ground), `band` (a strip from edge to edge above the head), `wash` (a layer behind everything the panel holds; both clip at the frame), the token `--sk-panel-ground` (one panel's own ground, not inherited), and a lone `aside` of a title-less panel stands at the head's end. The padding is named once (`--sk-panel-pad`, `--sk-panel-pad-x`), the panel's grid has a row for the band. `src/react/Panel.test.tsx`, `tests/game-options-css.test.ts`, `showcase/panelOptions.spec.ts`. Additive.
 - The pre-commit hook keeps the syntax lint; the typed lint was measured at 24 to 29 s and stays in CI (K369, BACKLOG 363). Docs only.
 
@@ -4852,7 +4856,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.70.0...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.70.1...HEAD
+[0.70.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.70.0...v0.70.1
 [0.70.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.69.1...v0.70.0
 [0.69.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.69.0...v0.69.1
 [0.69.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.68.0...v0.69.0

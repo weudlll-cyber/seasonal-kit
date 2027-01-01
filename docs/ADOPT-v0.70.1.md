@@ -1,11 +1,65 @@
-# Adoption list for kit v0.70.1 (not released)
+# Adoption list for kit v0.70.1
 
-Written on branch `next/v0.70.1`, 2027-01-01 night (K370). v0.70.1 adds options to the `Panel` block and changes
-nothing else a game has taken: every option's default is the Panel of v0.70.0. A game that takes none of them
-changes nothing.
+Released 2027-01-01 (K370). v0.70.1 adds options to the `Panel` block and changes nothing else a game has taken: every
+option's default is the Panel of v0.70.0, so a game that takes none of them sees no change. The tag is `v0.70.1`, a
+merge commit of `master`; the code it ships is the release branch's last code commit named under "Final head" below.
+This page is complete for the website to work from alone: what to take, the code to write for each option, what to
+delete, what to check.
 
-The source is the website's Step A inventory, `docs/PANEL-INVENTORY-v0.70.0.md` on the website's pull request
-#192 (read through GitHub, read only): ten needs the Panel did not meet, each with a file and line.
+The source is the website's Step A inventory, `docs/PANEL-INVENTORY-v0.70.0.md` on the website's pull request #192
+(read through GitHub, read only): ten needs the Panel did not meet, each with a file and line.
+
+## Start here
+
+1. Move `@seasonal/kit` to `v0.70.1` in a pull request of its own (`pnpm add github:weudlll-cyber/seasonal-kit#v0.70.1`).
+   The version changes no existing export, class, token or keyframe; `ResultFrame`, the fit and every other part are as in
+   v0.70.0.
+2. Per box that needs an option, pass it (below) and delete the box's own rule for the same thing in the same change.
+3. A box that needs nothing new (needs 2, 5 and 10, and 1 in part) is already a `Panel` of v0.70.0: swap it as
+   docs/ADOPT-v0.70.0.md says.
+
+**Visible first** (each is a decision; anything else in a picture is a fault): a panel that takes an option below looks as
+the option says, and nothing else on a screen changes. The panel's grid has one row more (the band's, empty and 0 px high
+without a band), so the head, body and foot keep their place. A panel with only an `aside` (no `title`) puts the aside at the
+head's end (it was at the start).
+
+## The options, in code
+
+```tsx
+// Need 7: an opaque card, for a panel that lies over other content (a dialog's card; the dialog itself stays the site's).
+<Panel title="Confirm" level={2} look="solid" foot={<button className="sk-btn">Close</button>}>…</Panel>
+
+// Need 6: a strip from edge to edge above the head, clipped at the rounded frame. It brings its own text alternative.
+<Panel title="Games" level={2} band={<img src={autumn} alt="Autumn" style={{ display: 'block', width: '100%' }} />}>…</Panel>
+
+// Need 4: a picture or colour behind everything the panel holds; hidden from readers, takes no pointer.
+<Panel title="Up next" level={2} wash={<div style={{ height: '100%', background: 'var(--my-wash)' }} />}>…</Panel>
+
+// Need 3: the panel's own ground, a colour from the site's tokens, set on the panel (a class or a style), never as a
+// `background` rule: the held-row plate and the foot shadow follow it, and a panel inside keeps its own ground.
+<Panel title="Community" level={2} style={{ '--sk-panel-ground': 'var(--my-night-blue)' }}>…</Panel>
+
+// Need 1 (the link): no title, an aside, a label; the link stands at the head's end. Make it a `sk-btn` so it is a 44 px target.
+<Panel label="Next game" aside={<a className="sk-btn" href="/games">More</a>}>…</Panel>
+```
+
+A `band` or a `wash` makes the panel clip (`data-sk-clip`: `overflow: clip`, `isolation: isolate`). Where the panel's padding
+is changed by the site, it sets `--sk-panel-pad` and `--sk-panel-pad-x` (named once in css/components.css), so the band and the
+wash still reach the edge.
+
+## What the website deletes
+
+- Its own surface rules for the boxes that take `look="solid"`, `--sk-panel-ground`, `band` or `wash` (`homeBottomRow.css`,
+  `LandingPage.css`, `GamesPage.css`, `base.css`, as the table names them), in the same change; nothing old stays beside it.
+- The `h2`/`p` margin rule of need 2 once the box is a Panel.
+- Stays the site's: the overlay position of the "more" link (need 1), the dialog's focus trap and layer (need 7), the form's
+  rules (8), the rows' folding (9), the grid around the cards (5, 10).
+
+## What to check
+
+The kit's showcase has each form: `?screen=bench&recording=panel-solid|panel-band|panel-wash|panel-ground|panel-more` with
+`&frame=plain`, at 1280 x 630 and 1279 x 663 (ratio 1.5) and 412 x 915 (2.625), at a 16 and a 32 px root font, light and dark
+(`showcase/panelOptions.spec.ts`). A site proves its own box against the same windows.
 
 ## The ten needs
 
@@ -25,13 +79,6 @@ The source is the website's Step A inventory, `docs/PANEL-INVENTORY-v0.70.0.md` 
 Built: 4 options (3 `--sk-panel-ground`, 4 `wash`, 6 `band`, 7 `solid`) and one rule the need 1 showed (the lone
 aside at the head's end). Met with nothing built: 1 (in part), 2, 5, 10. The site's own, with the reason: 8, 9 and
 the overlay position of 1.
-
-## What a game does
-
-1. Take v0.70.1 (`pnpm add github:…#v0.70.1` once it is tagged; nothing is tagged at night).
-2. A game that wants an option passes it; a game that does not changes nothing.
-3. A site that takes need 3 names its colour as a token of its own and sets `--sk-panel-ground` on the panel
-   (class or style); it writes no background rule for the panel.
 
 ## What did not change
 

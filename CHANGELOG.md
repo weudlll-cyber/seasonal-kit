@@ -9,6 +9,7 @@ applies it.
 
 The shared game parts of step 3 (K321), additive: nothing that exists changes.
 
+- A banner with a line after it keeps a gap (K354, BACKLOG 351): `margin-block-end: var(--sk-banner-gap, var(--sk-space-2))` on `.sk-banner:not(:last-child)`; a game sets `--sk-banner-gap` for another. `tests/blocks-css.test.ts`.
 - The recorder takes `notSecret: [{ key, reason }]` (K353, BACKLOG 350): a key of the game's own that the secret check would refuse by name or value, named exactly and with a reason; `parseRecording` takes the same as its third argument, `NotSecret` is exported. `tests/bench-recording.test.ts`, `src/testing/playRecorder.test.ts`. Additive.
 - `useApiGetRetry(api, path)` (K352, BACKLOG 349): `useApiGet` with `{ state, retry }`; `retry()` asks the same path again. `src/react/apiClient.test.tsx`. Additive; `useApiGet` is unchanged.
 - `useLoad(fetcher, key, { keepLast, onMissing, words })` and `set(value)` (K351, BACKLOG 348): the last answer kept while the next is asked for (`ready` with `refreshing`), an edited copy held until the next load, a 404 read as a value, the game's own failure sentence. `src/react/loadOptions.test.tsx`. Additive.

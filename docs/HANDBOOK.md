@@ -1156,6 +1156,9 @@ submit` (`type="submit"`, same busy state and error line; Enter in a field press
 
 ### Messages: `FieldMessage`, `ActionMessage`, `Banner` (K263)
 
+- **The banner's gap (K354):** a `Banner` that has a line after it in its place keeps one `--sk-space-2` from it; the
+  last one adds none. A game sets another gap, or `0`, with `--sk-banner-gap` on the banner's `className`, not with a
+  margin of its own.
 - **The game's own marks (K350):** `ActionButton` (on the button), `ActionMessage`, `FieldMessage`, `Banner` and
   `LoadState` take `data-testid`, `title` and `className` on their outer element; the class comes after the kit's and
   never replaces them. `Panel` takes every `section` attribute. `Confirm`, `Ranking` and `Podium` do not yet (OPEN 347).

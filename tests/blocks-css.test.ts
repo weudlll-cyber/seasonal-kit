@@ -66,6 +66,14 @@ describe('css/blocks.css', () => {
     expect(grown.map((r) => r.selectors)).toEqual([]);
   });
 
+  it('keeps a gap under a banner that has a line after it, and none under the last one (K354)', () => {
+    const gap = rules.find((r) => r.selectors.includes('.sk-banner:not(:last-child)'));
+    expect(gap?.body).toMatch(/margin-block-end:\s*var\(--sk-banner-gap,\s*var\(--sk-space-2\)\)/);
+    // The banner itself sets no margin at its foot: the gap belongs to the rule above only.
+    const own = rules.find((r) => r.selectors.includes('.sk-banner'));
+    expect(own?.body).not.toMatch(/margin/);
+  });
+
   it('is taken in by components.css', () => {
     expect(read('../css/components.css')).toContain("@import './blocks.css';");
   });

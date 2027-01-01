@@ -105,6 +105,13 @@
   color: var(--sk-color-text);
 }
 
+/* The gap to the line that follows (K354): a banner that has something after it in its place keeps one space of
+   the kit's from it, and one that is last in its place adds none. A game sets another gap, or none, with
+   `--sk-banner-gap` on the banner (its `className`), not with a margin that has to win against this rule. */
+.sk-banner:not(:last-child) {
+  margin-block-end: var(--sk-banner-gap, var(--sk-space-2));
+}
+
 .sk-banner--info {
   border-inline-start-color: var(--sk-color-accent);
 }

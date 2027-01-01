@@ -4,10 +4,10 @@
  *
  * Responsibility: `readSettings(root, file)` gives the settings of one run: the project's root (the tools start from its
  *                 `node_modules`), where the five config files are (`configs`: knip, jscpd, depcruise, eslint,
- *                 stylelint), the files they import that the base checkout needs too (`copy`, K330), the folders dependency-cruiser walks (`depcruise`) and the globs stylelint reads
- *                 (`stylelint`). What a project does not name is the default below. They come from the small file
+ *                 stylelint), the files they import that the base checkout needs too (`copy`, K330), the folders dependency-cruiser walks (`depcruise`), the folders ESLint lints for sonarjs (`sonarjs`, K377)
+ *                 and the globs stylelint reads (`stylelint`). What a project does not name is the default below. They come from the small file
  *                 `sk-gate.json` in the root (or the file `--config` names), which a template in
- *                 docs/templates/sk-gate.json starts; a key that is not one of the four, or a value of the wrong
+ *                 docs/templates/sk-gate.json starts; a key that is not one of the five, or a value of the wrong
  *                 shape, is refused with the key's name, so a typo does not silently run the defaults.
  *                 `parseArgs(args)` reads the command line: `<gate>|stock`, `--base <dir>`, `--out <dir>`,
  *                 `--root <dir>` (default: where it is called from) and `--config <file>`.
@@ -19,7 +19,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 /** @typedef {'knip' | 'jscpd' | 'depcruise' | 'eslint' | 'stylelint'} ConfigKey */
-/** @typedef {{ root: string, configs: Record<ConfigKey, string>, copy: string[], depcruise: string[], stylelint: string[] }} Settings */
+/** @typedef {{ root: string, configs: Record<ConfigKey, string>, copy: string[], depcruise: string[], sonarjs: string[], stylelint: string[] }} Settings */
 
 export const SETTINGS_FILE = 'sk-gate.json';
 
@@ -38,6 +38,9 @@ export const DEFAULT_CONFIGS = {
 const DEFAULT_COPY = ['eslint-sonarjs.config.js'];
 
 const DEFAULT_DEPCRUISE = ['src'];
+// The whole project, as before; a project that has other code than what the gate judges (tests, end-to-end, tools) names the
+// folders it judges, so ESLint does not load the type checker for the rest (K377).
+const DEFAULT_SONARJS = ['.'];
 const DEFAULT_STYLELINT = ['**/*.css'];
 
 /**
@@ -96,7 +99,7 @@ function readGiven(path, required) {
     throw new Error(`${SETTINGS_FILE} is an object`);
   }
   const given = /** @type {Record<string, unknown>} */ (parsed);
-  const known = ['configs', 'copy', 'depcruise', 'stylelint'];
+  const known = ['configs', 'copy', 'depcruise', 'sonarjs', 'stylelint'];
   for (const key of Object.keys(given)) {
     if (!known.includes(key)) {
       throw new Error(`${SETTINGS_FILE}: "${key}" is not one of ${known.join(', ')}`);
@@ -125,6 +128,7 @@ export function readSettings(root, file) {
       given['depcruise'] === undefined
         ? DEFAULT_DEPCRUISE
         : listOf(given['depcruise'], 'depcruise'),
+    sonarjs: given['sonarjs'] === undefined ? DEFAULT_SONARJS : listOf(given['sonarjs'], 'sonarjs'),
     stylelint:
       given['stylelint'] === undefined
         ? DEFAULT_STYLELINT

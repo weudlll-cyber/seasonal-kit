@@ -10,27 +10,23 @@
  *                 `...sonarjsGate` at the end of the exported list. Tests and specs are left out: they nest
  *                 `describe`s and repeat their setup on purpose.
  * A game changes: `files` to where its source is.
- * Depends on:     eslint-plugin-sonarjs and typescript-eslint (devDependencies, pinned exactly)
+ * Depends on:     eslint-plugin-sonarjs (devDependency, pinned exactly)
  * Source:         seasonal-kit docs/templates/eslint-sonarjs.config.js (v0.69.0), the block of the kit's own eslint.config.js
  */
 import sonarjs from 'eslint-plugin-sonarjs';
-import tseslint from 'typescript-eslint';
-
-// What the gate judges. Its own rules read one file's syntax; the type checker is not needed, and the game's typed rules
-// (`strictTypeChecked`, `projectService`) would load the whole TypeScript project to produce findings the gate throws away.
-const FILES = [
-  'apps/**/src/**/*.{ts,tsx}',
-  'packages/**/src/**/*.{ts,tsx}',
-  'scripts/**/*.mjs',
-  'tools/**/*.mjs',
-];
-const IGNORES = ['**/*.test.*', '**/*.spec.*', '**/dist/**'];
 
 export const sonarjsGate =
   process.env['SK_SONARJS'] === '1'
     ? [
-        // Before the sonarjs rules: the typed rules are off and the project service is not started for these files (K377).
-        { ...tseslint.configs.disableTypeChecked, files: FILES, ignores: IGNORES },
-        { ...sonarjs.configs.recommended, files: FILES, ignores: IGNORES },
+        {
+          ...sonarjs.configs.recommended,
+          files: [
+            'apps/**/src/**/*.{ts,tsx}',
+            'packages/**/src/**/*.{ts,tsx}',
+            'scripts/**/*.mjs',
+            'tools/**/*.mjs',
+          ],
+          ignores: ['**/*.test.*', '**/*.spec.*', '**/dist/**'],
+        },
       ]
     : [];

@@ -13,7 +13,7 @@
  *                 - the order of the sample pages: the result shows the winners above the full standings, the lobby the
  *                   settings above the players (owner's choice of 2027-01-01);
  *                 - the last line is reached by scrolling the window to its end: it stands fully in the window, above the chat's strip.
- * Depends on:     @playwright/test, ./csp, ./screens (`settled`), ../src/testing/captureWindow (`setRootFont`)
+ * Depends on:     @playwright/test, ./csp, ./screens (`settled`), ./threeWindows, ../src/testing/captureWindow (`setRootFont`)
  * Source:         new in the kit (K371): the decision of 2026-12-30 (pages other than the game screen scroll as a whole).
  */
 import type { Page } from '@playwright/test';
@@ -21,14 +21,8 @@ import type { Page } from '@playwright/test';
 import { setRootFont } from '../src/testing/captureWindow.js';
 import { expect, test } from './csp.js';
 import { settled } from './screens.js';
+import { FONTS, THEMES, WINDOWS } from './threeWindows.js';
 
-const WINDOWS = [
-  { name: '1280x630', width: 1280, height: 630, scale: 1.5 },
-  { name: '1279x663', width: 1279, height: 663, scale: 1.5 },
-  { name: '412x915', width: 412, height: 915, scale: 2.625 },
-] as const;
-const FONTS = [16, 32] as const;
-const THEMES = ['light', 'dark'] as const;
 const PAGES = ['page-result', 'page-lobby', 'page-start', 'page-pause'] as const;
 
 interface Read {

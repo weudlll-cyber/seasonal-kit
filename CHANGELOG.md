@@ -13,6 +13,7 @@ Options of `Panel` for the website's Step A inventory (K370, docs/ADOPT-v0.70.1.
 
 - `Panel` options for the website's inventory (K370, docs/ADOPT-v0.70.1.md), each one's default is today's panel: `look="solid"` (an opaque ground), `band` (a strip from edge to edge above the head), `wash` (a layer behind everything the panel holds; both clip at the frame), the token `--sk-panel-ground` (one panel's own ground, not inherited), and a lone `aside` of a title-less panel stands at the head's end. The padding is named once (`--sk-panel-pad`, `--sk-panel-pad-x`), the panel's grid has a row for the band. `src/react/Panel.test.tsx`, `tests/game-options-css.test.ts`, `showcase/panelOptions.spec.ts`. Additive.
 - The pre-commit hook keeps the syntax lint; the typed lint was measured at 24 to 29 s and stays in CI (K369, BACKLOG 363). Docs only.
+- The branch sweep (K372, BACKLOG 371): `.github/workflows/sweep-branches.yml` (`workflow_dispatch` only) deletes named branches that are in master or named as spent with a reason, and prints what it deleted and refused; `scripts/sweep-branches.mjs`, `tests/sweep-branches.test.ts`. Tooling only.
 
 ## [0.70.0] - 2027-01-01
 

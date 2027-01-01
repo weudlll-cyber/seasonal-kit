@@ -11,7 +11,8 @@
  *                 `token`, `cookie`..., an e-mail address, an address with a password in it, a long token-like string).
  *                 A refusal names the path of the value, never the value. A recording holds the props of the screen and
  *                 the state of the stores it reads, nothing else; a player is a stand-in ("Player 1"), never a real
- *                 name (`standIns` replaces names in what a game recorder writes; this file checks what it can).
+ *                 name (`standIns` replaces names in what a game recorder writes; this file checks what it can). A
+ *                 game may name a key of its own that is no secret (`NotSecret`: the exact key and a reason, K353).
  * Depends on:     nothing
  * Used by:        ./playRecorder.ts, ../../showcase/bench, tests/bench-recording.test.ts
  * Source:         new in the kit (K308, the screen bench; moved here from showcase/bench for K319).
@@ -35,10 +36,19 @@ export interface Recording {
     };
 }
 /**
+ * A key of a game's own that the checks would take for a secret by its name or its value but that is none (K353): a
+ * `secret` that is the name of a game mode, a `commitment` that is a public hash. The reason is required and is kept
+ * with the game's registration; the key is exact (not a pattern) and exempts only its own name and a string it holds.
+ */
+export interface NotSecret {
+    readonly key: string;
+    readonly reason: string;
+}
+/**
  * A recording read from parsed JSON, or an error that names what is wrong and where.
  * @throws Error
  */
-export declare function parseRecording(raw: unknown, name?: string): Recording;
+export declare function parseRecording(raw: unknown, name?: string, notSecret?: readonly NotSecret[]): Recording;
 /**
  * What a game exports so the bench can draw one of its screens: the recording in, the element out. The kit cannot import
  * game code, so the game gives one such function for each screen name it records (`{ 'result': (r) => <Result {...r.props} /> }`).

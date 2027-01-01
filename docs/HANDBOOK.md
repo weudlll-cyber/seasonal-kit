@@ -415,7 +415,11 @@ match leaves a recording of each of its screens that the bench can draw later.
   (a secret or an address is refused by path, never printed, and nothing of it is written; the run then throws once its
   reports are written) and writes `recordings/<screen>@<window>-<hash>.json` into the run's folder
   (`playOutFolder`), next to the pictures, one file for each content of a screen in a window. `play.yml` uploads the whole
-  folder, so the recordings go with the pictures. A game that registers no screens records nothing.
+  folder, so the recordings go with the pictures. A game that registers no screens records nothing. A key of the game's
+  own that the check takes for a secret by its name or its value but that is none (a `secret` that names a game mode, a
+  `commitment` that is a public hash) is named in the registration, `notSecret: [{ key, reason }]` (K353): the exact key
+  and a reason that says why, both required; only that key's own name and the string it holds are passed, what is inside
+  it and every other key are checked as before.
 - **The game's mounts.** The kit cannot import game code, so the bench draws a game's screen through one function the game
   exports for it: a `ScreenMount`, `(recording) => <the screen element>`, one for each screen name it records
   (`{ result: (r) => <Result {...r.props} /> }`, the type is exported from `@seasonal/kit/testing`). The game's bench page

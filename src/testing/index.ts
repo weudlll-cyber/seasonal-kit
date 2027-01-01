@@ -80,6 +80,7 @@ export {
   parseRecording,
   RECORDING_VERSION,
   type Json,
+  type NotSecret,
   type Recording,
   type ScreenMount,
 } from './recording.js';

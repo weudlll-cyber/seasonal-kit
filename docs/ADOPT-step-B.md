@@ -26,6 +26,8 @@ fit code that only those pages needed is gone. The game screen (the running game
 4. the chat strip is held at the foot of the window (`position: sticky`), so it stays in reach while the page
    scrolls.
 
+**A wide table on an other page** (Mini Games' match-over standings and leaderboard at 390 x 844 and a 32 px root font: `Pts`/`Points` cut, the page wider than the window). The page never scrolls sideways, whatever a table's columns need. A `Ranking` in the table form on an other page is a box of its own width with `overflow-x: auto` (`css/page.css`): a table that fits shows as it is, a wider one scrolls sideways inside its box, which is then a Tab stop (`useScrollTabStop`, on the plain box too). The Panel's body is never wider than the Panel (`min-width: 0`, `css/panel.css`), so the table's width no longer widens the panel and the page. A game changes nothing for this except what it already does: `Ranking form="table" scroll={false}` on the page (or inside a `Panel`), no own wrapper with `overflow-x` and no `min-width: 0` of its own to make it fit. A game that would rather have no sideways box at the phone's width shows the list form there (`form` is the game's choice, from its own reading of the width), a table is not turned into a list by the kit. The sample is `page-board` (`showcase/OtherPages.tsx`), its spec `a wide table stays in the page` (`showcase/otherPage.spec.ts`: 390 x 844 and 412 x 915, at 16 and 32 px).
+
 A page has one scroller: the window. Where a list is long, it is long on the page and the reader scrolls to it;
 the last line is reachable above the chat strip.
 

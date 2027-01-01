@@ -68,7 +68,7 @@ const HEAD_AND_BARS: CaptureScreen[] = [
 
 // The pages that are not the game screen (step B, K371): a normal page that scrolls as a whole.
 // Each is taken at the top and scrolled to its last line, so the window's foot above the chat strip is seen too.
-const PAGES: CaptureScreen[] = ['result', 'lobby', 'start', 'pause'].flatMap((name) => [
+const PAGES: CaptureScreen[] = ['result', 'lobby', 'start', 'pause', 'board'].flatMap((name) => [
   screen(`page-${name}`, `/?screen=page-${name}`),
   {
     ...screen(`page-${name}-end`, `/?screen=page-${name}`),

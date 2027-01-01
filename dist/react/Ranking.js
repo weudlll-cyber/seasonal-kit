@@ -23,5 +23,7 @@ export function Ranking(p) {
         'data-sk-names': p.names === 'ellipsis' ? 'ellipsis' : undefined,
     };
     const className = ['sk-ranking', p.className].filter(Boolean).join(' ');
-    return scroll ? (_jsxs(ScrollBox, { ...shared, className: className, boxRef: stop, leastRows: p.leastRows ?? 3, children: [inner, more] })) : (_jsxs("div", { ...shared, className: className, children: [inner, more] }));
+    return scroll ? (_jsxs(ScrollBox, { ...shared, className: className, boxRef: stop, leastRows: p.leastRows ?? 3, children: [inner, more] })) : (
+    // A plain box is a Tab stop only while it scrolls: on an other page (css/page.css) a wide table scrolls inside it.
+    _jsxs("div", { ...shared, className: className, ref: stop, children: [inner, more] }));
 }

@@ -2,7 +2,7 @@
  * @file   showcase/OtherPages.tsx
  * @brief  The pages that are not the game screen, as normal pages that scroll as a whole (step B prototype, K371).
  *
- * Responsibility: `?screen=page-result`, `page-lobby`, `page-start` and `page-pause`: a result (a headline, the winners, the
+ * Responsibility: `?screen=page-result`, `page-lobby`, `page-start`, `page-pause` and `page-board` (a table wider than the page): a result (a headline, the winners, the
  *                 reveal, the full standings with the viewer's row), a lobby (the settings, then the players; the owner's
  *                 order of 2027-01-01), a start page (the round's
  *                 facts, the players waiting) and a pause page, each one `DockedScreen otherPage markPage` with the chat's strip
@@ -124,6 +124,41 @@ function PageLobby(): ReactElement {
   );
 }
 
+// A leaderboard of six columns: at a phone's width and a large root font its columns are wider than the page.
+const BOARD_COLUMNS = [
+  { id: 'name', head: 'Player' },
+  { id: 'rounds', head: 'Rounds', align: 'end' as const },
+  { id: 'wins', head: 'Wins', align: 'end' as const },
+  { id: 'streak', head: 'Streak', align: 'end' as const },
+  { id: 'points', head: 'Points', align: 'end' as const },
+];
+
+function PageBoard(): ReactElement {
+  const rows = players(12);
+  return (
+    <Page title="Board">
+      <Panel title="All time" level={2}>
+        <Ranking
+          form="table"
+          rows={rows}
+          label="Leaderboard"
+          own="p6"
+          scroll={false}
+          columns={BOARD_COLUMNS}
+          renderCells={(r, i) => [
+            r.name,
+            String(40 - i),
+            String(30 - i),
+            String(9 - (i % 5)),
+            String(r.points),
+          ]}
+        />
+      </Panel>
+      <Last text="The last line of the leaderboard." />
+    </Page>
+  );
+}
+
 function PageStart(): ReactElement {
   return (
     <Page title="Winter round">
@@ -167,4 +202,5 @@ export const OTHER_PAGES: Readonly<Record<string, () => ReactElement>> = {
   'page-lobby': PageLobby,
   'page-start': PageStart,
   'page-pause': PagePause,
+  'page-board': PageBoard,
 };

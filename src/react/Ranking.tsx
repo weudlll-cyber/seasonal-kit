@@ -69,7 +69,8 @@ export function Ranking<R extends RankRowBase>(p: RankingProps<R>): ReactElement
       {more}
     </ScrollBox>
   ) : (
-    <div {...shared} className={className}>
+    // A plain box is a Tab stop only while it scrolls: on an other page (css/page.css) a wide table scrolls inside it.
+    <div {...shared} className={className} ref={stop}>
       {inner}
       {more}
     </div>

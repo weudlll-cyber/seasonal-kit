@@ -2,8 +2,9 @@
  * @file   showcase/OtherPages.tsx
  * @brief  The pages that are not the game screen, as normal pages that scroll as a whole (step B prototype, K371).
  *
- * Responsibility: `?screen=page-result`, `page-lobby`, `page-start` and `page-pause`: a result (a headline, the reveal, a
- *                 ranking with the viewer's row, the winners), a lobby (the players, the settings), a start page (the round's
+ * Responsibility: `?screen=page-result`, `page-lobby`, `page-start` and `page-pause`: a result (a headline, the winners, the
+ *                 reveal, the full standings with the viewer's row), a lobby (the settings, then the players; the owner's
+ *                 order of 2027-01-01), a start page (the round's
  *                 facts, the players waiting) and a pause page, each one `DockedScreen otherPage markPage` with the chat's strip
  *                 under it. Each is built of the kit's blocks (`Panel`, `Ranking`, `Podium`) in a column; none is fitted, none
  *                 holds a row, and the window scrolls. The last line of each carries `data-testid="last-line"`. Never shipped.
@@ -82,6 +83,9 @@ function PageResult(): ReactElement {
   const rows = players(24);
   return (
     <Page title="Walter found it first">
+      <Panel title="Winners" level={2}>
+        <Podium label="Winners" placed={PLACED} own="c" />
+      </Panel>
       <Panel title="The reveal" level={2}>
         {PROSE}
       </Panel>
@@ -94,9 +98,6 @@ function PageResult(): ReactElement {
           renderFigure={(r) => String(r.points)}
         />
       </Panel>
-      <Panel title="Winners" level={2}>
-        <Podium label="Winners" placed={PLACED} own="c" />
-      </Panel>
       <Last text="The last line of the result." />
     </Page>
   );
@@ -106,6 +107,9 @@ function PageLobby(): ReactElement {
   const rows = players(30);
   return (
     <Page title="Lobby">
+      <Panel title="Settings" level={2} look="inset">
+        {PROSE}
+      </Panel>
       <Panel title="Players" level={2} aside={<span>{rows.length}</span>}>
         <Ranking
           rows={rows}
@@ -114,9 +118,6 @@ function PageLobby(): ReactElement {
           placeColumn={false}
           renderRow={(r) => r.name}
         />
-      </Panel>
-      <Panel title="Settings" level={2} look="inset">
-        {PROSE}
       </Panel>
       <Last text="The last line of the lobby." />
     </Page>

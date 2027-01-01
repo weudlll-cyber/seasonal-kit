@@ -10,6 +10,8 @@
  *                   and none is a kit scroll box;
  *                 - no row is held: no row is `position: sticky` and none is marked held or cut;
  *                 - nothing is cut off: no text box lies outside its own box's right edge and no part is wider than the window;
+ *                 - the order of the sample pages: the result shows the winners above the full standings, the lobby the
+ *                   settings above the players (owner's choice of 2027-01-01);
  *                 - the last line is reached by scrolling the window to its end: it stands fully in the window, above the chat's strip.
  * Depends on:     @playwright/test, ./csp, ./screens (`settled`), ../src/testing/captureWindow (`setRootFont`)
  * Source:         new in the kit (K371): the decision of 2026-12-30 (pages other than the game screen scroll as a whole).
@@ -86,7 +88,27 @@ function ends(page: Page): Promise<{ bottom: number; top: number; viewport: numb
   });
 }
 
+// The order the owner chose on 2027-01-01: the winners before the full standings, the settings before the players.
+const ORDER = [
+  { name: 'page-result', first: 'Winners', then: 'Final standings' },
+  { name: 'page-lobby', first: 'Settings', then: 'Players' },
+] as const;
+
 test.describe('a page that is not the game screen', () => {
+  for (const o of ORDER) {
+    test(`${o.name} shows ${o.first} above ${o.then}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 630 });
+      await page.goto(`/?screen=${o.name}&theme=dark`);
+      await page.locator('[data-testid="last-line"]').waitFor();
+      await settled(page);
+      const top = (title: string): Promise<number> =>
+        page
+          .getByRole('heading', { name: title, exact: true })
+          .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+      expect(await top(o.first)).toBeLessThan(await top(o.then));
+    });
+  }
+
   for (const w of WINDOWS) {
     for (const font of FONTS) {
       for (const theme of THEMES) {

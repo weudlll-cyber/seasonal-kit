@@ -80,6 +80,11 @@ Built: 4 options (3 `--sk-panel-ground`, 4 `wash`, 6 `band`, 7 `solid`) and one 
 aside at the head's end). Met with nothing built: 1 (in part), 2, 5, 10. The site's own, with the reason: 8, 9 and
 the overlay position of 1.
 
+## Final head
+
+The release branch's last code commit is `a8f0e953e1635576e219303ae6a945593427fc1f` (`package.json` 0.70.1); the delivery proof in docs/DELIVERY.md
+ran on it, and the commits after it change docs only. The tag `v0.70.1` is on the merge commit of pull request #242.
+
 ## What did not change
 
 `Ranking`, `Podium`, `ScrollBox`, the held row, the fit, `ResultFrame` and every other export are as v0.70.0. The

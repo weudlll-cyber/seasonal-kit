@@ -7,6 +7,8 @@ applies it.
 
 ## [Unreleased]
 
+- The emblem's raster by take order (Bingo, third report; BACKLOG 373): measured in the kit and not reproduced (72 takes of three image formats, take order, scale change, time after a resize: one picture each); what Bingo measures next is in docs/ADOPT-v0.70.2.md. Docs only.
+
 ## [0.70.1] - 2027-01-01
 
 Options of `Panel` for the website's Step A inventory (K370, docs/ADOPT-v0.70.1.md), additive: each option's default is the panel of v0.70.0, so a game that takes none sees no change. The release also holds the typed-lint measurement (K369, docs only).

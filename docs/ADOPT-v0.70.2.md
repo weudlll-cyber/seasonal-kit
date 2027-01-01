@@ -1,0 +1,48 @@
+# Adoption list for kit v0.70.2 (draft, PR 245; not released)
+
+What each game and the website does to take this version, per finding of the games' step A. Read it with the CHANGELOG
+`[Unreleased]`. A finding that the kit could not close says so here, with what was tried and what the game measures next.
+Nothing is removed from the kit and no export changes its behaviour for a game that does nothing.
+
+## 1. The emblem's raster differs by take order (Bingo; BACKLOG 373)
+
+**Not reproduced in the kit, for the third time; no code changed for it.** Bingo's arena and spectator screens at 1279 x 663
+at 1.5 differ between the bench and the live take by the same 1555 px inside the emblem's box (32,15)-(78,55), largest channel
+difference 33, with equal box, image size and fit scale, after K361 (two frames after the decode).
+
+**What was tried here** (a scratch spec on the kit's own fitted header, `?screen=fitted`, at 1279 x 663, device scale 1.5,
+the emblem an image of 420 x 374 drawn at `calc(var(--sk-bar-scale) * 42px)`, which is 61.734 x 54.969 px there; the spec was
+deleted, the numbers are the proof):
+
+- the picture taken by the kit's own path (`waitStill`, then `page.screenshot` with `animations: 'disabled'`), cropped to the
+  emblem's box: a fresh browser context twice (control): **0 px** apart;
+- take order, as Bingo's: another screen first in the same page (its emblem drawn), then the screen: **0 px** apart from the
+  fresh take; a second take on the same page: **0 px**;
+- the scale changing under the image: a round trip through another window size (1024 x 500) and back, before the take:
+  **0 px**; the emblem inserted by the page before its first paint, so that `--sk-bar-scale` is applied after the image is
+  already there: **0 px**;
+- the image's format and decode mode: webp, jpeg and png, `decoding` auto, async and sync, the image put in late or before the
+  first paint, four fresh contexts each (72 takes): **one picture per format**, no variance at all;
+- time after the box was resized (Chromium has drawn a resized image at low quality for a moment before): the picture at
+  0, 250, 350, 600 and 1500 ms after a window resize: **one picture**, at every delay.
+
+So with a raster emblem under the kit's own header, the bench path draws it the same in every order and at every moment tried.
+What is left is something the kit's showcase does not have and Bingo's screen does.
+
+**What Bingo measures next** (on the failing pair of pictures, nothing to build first; the answer is a Kit finding with the
+numbers, or the fault is Bingo's):
+
+1. The two pictures' emblem crop at 1:1 (no scaling in the viewer): is the difference a shift by part of a pixel (an edge
+   moved) or a different smoothing (the same edges, softer)? A shift means the box's position is not equal to three decimals:
+   print `getBoundingClientRect()` of the `img` (left, top, width, height, without rounding) in both takes.
+2. `currentSrc`, `naturalWidth`, `naturalHeight`, `devicePixelRatio`, and `getComputedStyle(img)`: `imageRendering`, `filter`,
+   `opacity`, `transform`, `willChange`, `objectFit`, and the same `opacity`, `transform`, `filter` and `willChange` of every
+   ancestor up to `body`.
+3. `document.getAnimations()` at the moment of the take, with each target: an ancestor in an entry animation (a fade or a
+   scale) is painted on its own layer, and `animations: 'disabled'` ends it only for the take.
+4. Whether the bench serves the image through a route with another `content-type`, `content-encoding` or a `srcset` than the
+   live server: the same bytes at the same size are needed.
+5. Whether both runs raster the same way (`--disable-gpu`, the headless mode and the browser build are equal in both runs).
+6. The control: the same take twice in fresh contexts (must be 0 px), then bench after live and live after bench.
+
+The kit adds no code for this until a number from 1 to 6 names something the kit does.

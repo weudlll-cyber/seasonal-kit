@@ -139,24 +139,35 @@
   cursor: not-allowed;
 }
 
+/* The ground a project gives one panel (K370): set `--sk-panel-ground` on the panel (an own class or a style) to a colour from the
+   project's tokens. Registered so that it is not inherited: a panel inside that panel keeps its own ground. */
+@property --sk-panel-ground {
+  syntax: '*';
+  inherits: false;
+}
+
 .sk-panel {
   box-sizing: border-box;
   min-width: 0;
-  /* As the button's sides: the padding gives way before the content (since v0.36.0). */
-  padding: min(var(--sk-space-3), 7.5vw);
+  /* As the button's sides: the padding gives way before the content (since v0.36.0). The two are named so that a band
+     or a wash laid over the padding (css/panel.css, K370) reaches exactly the panel's edge, whatever the padding is. */
+  --sk-panel-pad: min(var(--sk-space-3), 7.5vw);
+  --sk-panel-pad-x: var(--sk-panel-pad);
+  padding: var(--sk-panel-pad) var(--sk-panel-pad-x);
   border: 1px solid var(--sk-color-border);
   border-radius: var(--sk-radius-card);
-  background: var(--sk-color-card);
+  background: var(--sk-panel-ground, var(--sk-color-card));
 }
 
 .sk-panel--inset {
-  background: var(--sk-color-surface-2);
+  background: var(--sk-panel-ground, var(--sk-color-surface-2));
 }
 
 /* The frameless panel (since v0.55.0, K149): a layout box only, with no border, no surface and no
    shadow, whatever else the panel is (after --inset, so it wins there too). The padding at the
    sides goes with the frame, as in Bingo's frameless.css; the padding above and below stays, which keeps the rows apart. */
 .sk-panel--bare {
+  --sk-panel-pad-x: 0;
   padding-inline: 0;
   border: 0;
   border-radius: 0;

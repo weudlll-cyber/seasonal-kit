@@ -7,7 +7,8 @@
  * Responsibility: reads the workflow files and the local actions' action.yml under .github as text:
  *                 - a top-level `permissions:` block, and no job asking for `write` beyond
  *                   `security-events` (CodeQL's results), except the release image's two
- *                   workflows, which write packages and take the signing identity (K109);
+ *                   workflows, which write packages and take the signing identity (K109), and
+ *                   the branch sweep, whose one job writes contents to delete branches (K372);
  *                 - the release image is signed without a key, only on a tag (K109);
  *                 - `timeout-minutes` on every job that runs steps, so a hung step cannot hold a
  *                   runner for the default six hours;
@@ -39,6 +40,8 @@ const actions = readdirSync(new URL('actions/', root)).map((d) => `actions/${d}/
 // The release image's workflow and its proof push and sign, and delete the test image (K109).
 const RELEASES = ['release-image.yml', 'release-image-test.yml', 'release-image-dry-test.yml'];
 const RELEASE_WRITES = ['packages', 'id-token'];
+// The branch sweep deletes branches, so its one job writes repository contents (K372).
+const SWEEPS = ['sweep-branches.yml'];
 
 // The text of each job under `jobs:`, by name.
 function jobsOf(text: string): [string, string][] {
@@ -55,7 +58,11 @@ describe.each(workflows)('workflow %s', (file) => {
   it('has top-level permissions, and no write beyond the analysis results', () => {
     expect(text).toMatch(/^permissions:\s*\n\s+contents: read/m);
     const writes = [...text.matchAll(/^\s+([\w-]+): write/gm)].map((m) => m[1]);
-    const allowed = ['security-events', ...(RELEASES.includes(file) ? RELEASE_WRITES : [])];
+    const allowed = [
+      'security-events',
+      ...(RELEASES.includes(file) ? RELEASE_WRITES : []),
+      ...(SWEEPS.includes(file) ? ['contents'] : []),
+    ];
     expect(writes.filter((w) => !allowed.includes(w ?? ''))).toEqual([]);
   });
 

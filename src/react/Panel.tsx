@@ -19,7 +19,13 @@
  *                 content) and a `ref` on the section (React 19's own `ref` prop); `data-testid`, `id`, `role` and every
  *                 other `section` attribute pass through.
  * Depends on:     react, ./ScrollBox, ./useScrollTabStop, ../../css/panel.css (through ../../css/blocks.css)
- * Source:         new in the kit (K322); docs/HANDBOOK.md "Panel"; the surface is `sk-panel` of css/components.css.
+ *                 The options the website's Panel inventory asks for (K370, each one's default is the block's own):
+ *                 `look="solid"` (an opaque ground, for a panel that lies over other content), `band` (a strip from edge
+ *                 to edge above the head, clipped at the frame), `wash` (a picture or colour behind everything the panel
+ *                 holds, clipped at the frame, hidden from readers) and the token `--sk-panel-ground` (components.css)
+ *                 for a ground of the project's own. A panel with no title and an `aside` is the place of a "more" link,
+ *                 named by `label`.
+ * Source:         new in the kit (K322, K370); docs/HANDBOOK.md "Panel"; the surface is `sk-panel` of css/components.css.
  */
 import {
   createElement,
@@ -65,8 +71,12 @@ export type PanelProps = Named &
     readonly aside?: ReactNode;
     /** Buttons or one line, held at the panel's foot and never scrolled away. */
     readonly foot?: ReactNode;
-    /** `card` (default), `inset` (the second ground) or `plain` (no frame, no ground). */
-    readonly look?: 'card' | 'inset' | 'plain';
+    /** `card` (default), `inset` (the second ground), `solid` (the card with an opaque ground) or `plain` (no frame, no ground). */
+    readonly look?: 'card' | 'inset' | 'solid' | 'plain';
+    /** A strip from edge to edge above the head (an image, a colour), clipped at the frame. Decorative: it brings its own text alternative. */
+    readonly band?: ReactNode;
+    /** A picture or colour behind everything the panel holds, clipped at the frame and hidden from readers. */
+    readonly wash?: ReactNode;
     /** A season's colour on the frame. */
     readonly tone?: PanelTone;
     /** The rows the body keeps in sight when it is a list (./useLeastRows). */
@@ -76,6 +86,7 @@ export type PanelProps = Named &
 const LOOKS = {
   card: 'sk-panel',
   inset: 'sk-panel sk-panel--inset',
+  solid: 'sk-panel',
   plain: 'sk-panel sk-panel--bare',
 } as const;
 
@@ -114,6 +125,23 @@ function Head(p: {
   );
 }
 
+// The body: the kit's scroll box (a Tab stop named by the label while it scrolls), or a plain box that never scrolls.
+function Body(p: {
+  readonly scroll: boolean;
+  readonly label: string | undefined;
+  readonly leastRows: number | undefined;
+  readonly children: ReactNode;
+}): ReactElement {
+  const stop = useScrollTabStop(undefined, p.label);
+  if (!p.scroll) return <div className="sk-panel-body">{p.children}</div>;
+  const least = p.leastRows === undefined ? {} : { leastRows: p.leastRows };
+  return (
+    <ScrollBox className="sk-panel-body" boxRef={stop} {...least}>
+      {p.children}
+    </ScrollBox>
+  );
+}
+
 export function Panel(p: PanelProps): ReactElement {
   const {
     title,
@@ -123,6 +151,8 @@ export function Panel(p: PanelProps): ReactElement {
     foot,
     look = 'card',
     tone,
+    band,
+    wash,
     leastRows,
     className,
     children,
@@ -134,11 +164,7 @@ export function Panel(p: PanelProps): ReactElement {
   } = p;
   const madeId = useId();
   const titleId = givenId ?? madeId;
-  const stop = useScrollTabStop(
-    undefined,
-    label ?? (typeof title === 'string' ? title : undefined),
-  );
-  const least = leastRows === undefined ? {} : { leastRows };
+  const clips = band !== undefined || wash !== undefined;
   return (
     <section
       {...rest}
@@ -146,16 +172,23 @@ export function Panel(p: PanelProps): ReactElement {
       data-sk-block="panel"
       data-sk-look={look}
       data-sk-tone={tone}
+      data-sk-clip={clips ? '' : undefined}
       {...nameOf({ ariaLabel, hasTitle: title !== undefined, label, titleId })}
     >
-      <Head title={title} level={level} titleId={titleId} titleLook={titleLook} aside={aside} />
-      {scroll ? (
-        <ScrollBox className="sk-panel-body" boxRef={stop} {...least}>
-          {children}
-        </ScrollBox>
-      ) : (
-        <div className="sk-panel-body">{children}</div>
+      {wash === undefined ? null : (
+        <div className="sk-panel-wash" aria-hidden="true">
+          {wash}
+        </div>
       )}
+      {band === undefined ? null : <div className="sk-panel-band">{band}</div>}
+      <Head title={title} level={level} titleId={titleId} titleLook={titleLook} aside={aside} />
+      <Body
+        scroll={scroll}
+        label={label ?? (typeof title === 'string' ? title : undefined)}
+        leastRows={leastRows}
+      >
+        {children}
+      </Body>
       {foot === undefined ? null : <footer className="sk-panel-foot">{foot}</footer>}
     </section>
   );

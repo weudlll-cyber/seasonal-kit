@@ -67,7 +67,8 @@ it reports in the same push. It is not a hook: the pre-commit hook stays fast an
    gh release create vX.Y.Z --verify-tag --title "vX.Y.Z" --notes "<one line>"      <folder>/seasonal-kit-ops-vX.Y.Z.tar.gz <folder>/seasonal-kit-ops-vX.Y.Z.tar.gz.sha256
    ```
 
-8. Check CI and CodeQL on the merge commit (`gh run list -R weudlll-cyber/seasonal-kit --branch
+8. **Sweep the branches** (K372): run the workflow `sweep branches` (`gh workflow run sweep-branches.yml -f branches="<names>" -f spent="<name: reason>"`, first with `-f dry_run=true`) for the release's branches that are in master and for picture or spent branches with their reason; it deletes none that is `master`, a renovate head or an open pull request's head, and prints what it deleted and refused.
+9. Check CI and CodeQL on the merge commit (`gh run list -R weudlll-cyber/seasonal-kit --branch
 master`). Check that `git ls-remote origin` lists only `master` and the tags (and, during an
    unattended night, its sheet branch until the sheet's PR merges).
 

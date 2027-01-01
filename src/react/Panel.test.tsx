@@ -10,7 +10,9 @@
  *                 string, `label` first, and `leastRows` reaches the box; the panel needs no `--fit`, no height and
  *                 no scroll box of its own to render; no word of the kit's own appears.
  * Depends on:     vitest, jsdom, @testing-library/react
- * Source:         new in the kit (K322).
+ *                 The options of K370: the solid look, a band above the head and a wash behind the panel (both clip the panel
+ *                 and are off by default; the wash is hidden from readers), and a panel with no title and an aside.
+ * Source:         new in the kit (K322, K370).
  */
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -111,7 +113,7 @@ describe('Panel, its words and attributes', () => {
 
 describe('Panel, its looks and its body', () => {
   it('is the card by default, and takes the inset and the plain look', () => {
-    const look = (v: 'card' | 'inset' | 'plain' | undefined): HTMLElement => {
+    const look = (v: 'card' | 'inset' | 'solid' | 'plain' | undefined): HTMLElement => {
       cleanup();
       render(
         <Panel title="A" level={2} data-testid="p" {...(v === undefined ? {} : { look: v })}>
@@ -166,5 +168,79 @@ describe('Panel, its looks and its body', () => {
     );
     expect(vi.mocked(useScrollTabStop)).toHaveBeenLastCalledWith(undefined, undefined);
     expect(vi.mocked(useLeastRows)).toHaveBeenLastCalledWith(undefined);
+  });
+});
+
+describe('Panel, the options of the website inventory (K370)', () => {
+  it('takes the solid look: the card’s class, its own mark, and no clip', () => {
+    render(
+      <Panel title="A" level={2} look="solid" data-testid="p">
+        B
+      </Panel>,
+    );
+    const section = screen.getByTestId('p');
+    expect(section.className).toBe('sk-panel sk-panel-block');
+    expect(section.getAttribute('data-sk-look')).toBe('solid');
+    expect(section.hasAttribute('data-sk-clip')).toBe(false);
+  });
+
+  it('puts a band before the head and a wash first, clips the panel, and hides the wash from readers', () => {
+    const { container } = render(
+      <Panel
+        title="A"
+        level={2}
+        band={<img alt="Spring" src="x.png" />}
+        wash={<i data-testid="w" />}
+        data-testid="p"
+      >
+        B
+      </Panel>,
+    );
+    const section = screen.getByTestId('p');
+    expect(section.hasAttribute('data-sk-clip')).toBe(true);
+    const kids = [...section.children].map((c) => c.className);
+    expect(kids).toEqual([
+      'sk-panel-wash',
+      'sk-panel-band',
+      'sk-panel-head',
+      'sk-scroll-box sk-panel-body',
+    ]);
+    expect(container.querySelector('.sk-panel-wash')?.getAttribute('aria-hidden')).toBe('true');
+    expect(within(section).getByRole('img', { name: 'Spring' })).toBeTruthy();
+  });
+});
+
+describe('Panel, the clip of a band or a wash and the head of a link (K370)', () => {
+  it('clips for a band alone and for a wash alone, and draws neither where none is given', () => {
+    const one = (extra: { band?: string; wash?: string }): HTMLElement => {
+      cleanup();
+      render(
+        <Panel title="A" level={2} data-testid="p" {...extra}>
+          B
+        </Panel>,
+      );
+      return screen.getByTestId('p');
+    };
+    expect(one({ band: 'b' }).hasAttribute('data-sk-clip')).toBe(true);
+    expect(one({ wash: 'w' }).hasAttribute('data-sk-clip')).toBe(true);
+    const none = one({});
+    expect(none.hasAttribute('data-sk-clip')).toBe(false);
+    expect(none.querySelector('.sk-panel-band, .sk-panel-wash')).toBeNull();
+  });
+
+  it('is a head with only an aside, named by its label, for a link that has no heading', () => {
+    const { container } = render(
+      <Panel label="Next game" aside={<a href="/games">More</a>} data-testid="p">
+        B
+      </Panel>,
+    );
+    const section = screen.getByTestId('p');
+    expect(section.getAttribute('aria-label')).toBe('Next game');
+    expect(container.querySelector('h1, h2, h3, h4, h5, h6')).toBeNull();
+    expect(
+      within(container.querySelector('.sk-panel-head') as HTMLElement).getByRole('link', {
+        name: 'More',
+      }),
+    ).toBeTruthy();
   });
 });

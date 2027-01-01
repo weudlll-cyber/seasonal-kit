@@ -29,5 +29,7 @@ export interface BannerProps {
     readonly onClose?: () => void;
     readonly announce?: boolean;
     readonly className?: string;
+    readonly 'data-testid'?: string;
+    readonly title?: string;
 }
 export declare function Banner(p: BannerProps): ReactElement;

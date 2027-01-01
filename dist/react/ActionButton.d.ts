@@ -26,6 +26,9 @@ export interface ActionButtonProps {
     readonly submit?: boolean;
     readonly onDone?: () => void;
     readonly words?: ActionWords;
+    readonly 'data-testid'?: string;
+    readonly className?: string;
+    readonly title?: string;
 }
 export declare const buttonClass: (tone: ButtonTone) => string;
 export declare function ActionButton(p: ActionButtonProps): ReactElement;

@@ -36,5 +36,5 @@ export function ActionButton(p) {
                 p.onDone?.();
         });
     };
-    return (_jsxs("div", { className: "sk-action", "data-sk-block": "action-button", children: [_jsx("button", { type: p.submit === true ? 'submit' : 'button', className: buttonClass(p.tone ?? 'plain'), disabled: busy || p.disabled === true, "aria-busy": busy, "aria-describedby": error === null ? undefined : messageId, onClick: click, children: busy && p.busyLabel !== undefined ? p.busyLabel : p.children }), error === null ? null : (_jsx(ActionMessage, { tone: "error", id: messageId, children: error }))] }));
+    return (_jsxs("div", { className: "sk-action", "data-sk-block": "action-button", children: [_jsx("button", { type: p.submit === true ? 'submit' : 'button', className: [buttonClass(p.tone ?? 'plain'), p.className].filter(Boolean).join(' '), "data-testid": p['data-testid'], title: p.title, disabled: busy || p.disabled === true, "aria-busy": busy, "aria-describedby": error === null ? undefined : messageId, onClick: click, children: busy && p.busyLabel !== undefined ? p.busyLabel : p.children }), error === null ? null : (_jsx(ActionMessage, { tone: "error", id: messageId, children: error }))] }));
 }

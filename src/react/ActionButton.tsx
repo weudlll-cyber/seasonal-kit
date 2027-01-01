@@ -36,6 +36,10 @@ export interface ActionButtonProps {
   readonly onDone?: () => void;
   // The game's own sentences for a failure with no sentence of the server's (K347).
   readonly words?: ActionWords;
+  // The game's own marks, on the button itself (K350): a test id, a class after the kit's, a hover title.
+  readonly 'data-testid'?: string;
+  readonly className?: string;
+  readonly title?: string;
 }
 
 // The kit's button classes for a tone.
@@ -60,7 +64,9 @@ export function ActionButton(p: ActionButtonProps): ReactElement {
     <div className="sk-action" data-sk-block="action-button">
       <button
         type={p.submit === true ? 'submit' : 'button'}
-        className={buttonClass(p.tone ?? 'plain')}
+        className={[buttonClass(p.tone ?? 'plain'), p.className].filter(Boolean).join(' ')}
+        data-testid={p['data-testid']}
+        title={p.title}
         disabled={busy || p.disabled === true}
         aria-busy={busy}
         aria-describedby={error === null ? undefined : messageId}

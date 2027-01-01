@@ -140,6 +140,29 @@ describe('LoadState', () => {
     expect(document.querySelector('.sk-load-skeleton')?.getAttribute('aria-hidden')).toBe('true');
   });
 
+  it('puts the game’s test id, title and class on the block in every state (K350)', () => {
+    const own = { 'data-testid': 'mine', title: 'Hint', className: 'game-load' };
+    const view = render(<LoadState status="loading" {...own} />);
+    const check = (base: string): void => {
+      const el = screen.getByTestId('mine');
+      expect(el.getAttribute('title')).toBe('Hint');
+      expect(el.className).toBe(`${base} game-load`);
+    };
+    check('sk-load-state');
+    view.rerender(
+      <LoadState status="failed" onRetry={vi.fn()} {...own}>
+        Failed
+      </LoadState>,
+    );
+    check('sk-load-state sk-load-state--failed');
+    view.rerender(
+      <LoadState status="empty" {...own}>
+        Nothing
+      </LoadState>,
+    );
+    check('sk-load-state');
+  });
+
   it('takes the game’s own sentence for loading and its own words for the retry button (K347)', () => {
     const view = render(<LoadState status="loading">Loading the match…</LoadState>);
     expect(screen.getByRole('status').textContent).toBe('Loading the match…');

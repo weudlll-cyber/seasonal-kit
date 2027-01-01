@@ -9,6 +9,7 @@ applies it.
 
 The shared game parts of step 3 (K321), additive: nothing that exists changes.
 
+- `data-testid`, `className` and `title` on `ActionButton`, `ActionMessage`, `FieldMessage`, `Banner` and `LoadState` (K350, BACKLOG 347): the game's test id and title and a class after the kit's. The other blocks follow (OPEN 347). Additive.
 - `FieldMessage announce={false}` (K349, BACKLOG 346): the line under a field without the alert role; the input still names it. `src/react/messages.test.tsx`. Additive.
 - The commit hook runs the unit tests of the staged files alone after lint, stylelint and gitleaks, with one worker (K348, BACKLOG 345): beside them even three workers, and alone two, did not all start within vitest's fixed 60 s on a loaded PC. Tooling only.
 - A game's own sentence (K347, BACKLOG 344): `useAction(words)`, `sentenceOf(error, words)` and `ActionButton words` take `{ failed, noAnswer, refused, answered(status) }` in place of the kit's plain sentences (the server's own sentence still comes first); `LoadState` loading takes its sentence as `children`, failed takes `retryLabel`. Type `ActionWords` exported. `src/react/action.test.tsx`, `src/react/load.test.tsx`. Additive.

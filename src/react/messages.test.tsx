@@ -52,6 +52,35 @@ describe('FieldMessage', () => {
   });
 });
 
+describe('the game’s own marks (K350)', () => {
+  it('puts a test id and a title on the element and a class after the kit’s, on each message', () => {
+    const own = { 'data-testid': 'mine', title: 'Hint', className: 'game-line' };
+    const view = render(
+      <FieldMessage id="a" {...own}>
+        Field
+      </FieldMessage>,
+    );
+    const check = (tone: string): void => {
+      const el = screen.getByTestId('mine');
+      expect(el.getAttribute('title')).toBe('Hint');
+      expect(el.className).toBe(`${tone} game-line`);
+    };
+    check('sk-message sk-message--error');
+    view.rerender(
+      <ActionMessage tone="done" {...own}>
+        Saved
+      </ActionMessage>,
+    );
+    check('sk-message sk-message--done');
+    view.rerender(
+      <Banner tone="info" {...own}>
+        News
+      </Banner>,
+    );
+    check('sk-banner sk-banner--info');
+  });
+});
+
 describe('ActionMessage', () => {
   it('is an alert for an error and a status for done and info', () => {
     render(

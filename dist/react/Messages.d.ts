@@ -21,11 +21,17 @@ export interface ActionMessageProps {
     readonly tone: ActionTone;
     readonly children: ReactNode;
     readonly id?: string;
+    readonly 'data-testid'?: string;
+    readonly className?: string;
+    readonly title?: string;
 }
 export declare function ActionMessage(p: ActionMessageProps): ReactElement;
 export interface FieldMessageProps {
     readonly id: string;
     readonly children: ReactNode;
     readonly announce?: boolean;
+    readonly 'data-testid'?: string;
+    readonly className?: string;
+    readonly title?: string;
 }
 export declare function FieldMessage(p: FieldMessageProps): ReactElement;

@@ -144,6 +144,24 @@ describe('ActionButton results', () => {
   });
 });
 
+describe('ActionButton marks (K350)', () => {
+  it('puts the game’s test id, title and class on the button itself', () => {
+    render(
+      <ActionButton
+        action={() => Promise.resolve()}
+        data-testid="save"
+        title="Save the match"
+        className="game-save"
+      >
+        Save
+      </ActionButton>,
+    );
+    expect(button().getAttribute('data-testid')).toBe('save');
+    expect(button().getAttribute('title')).toBe('Save the match');
+    expect(button().className).toBe('sk-btn game-save');
+  });
+});
+
 describe('sentenceOf', () => {
   it('prefers the server sentence, then its reason, then the status', () => {
     expect(sentenceOf(new ApiError(400, 'BAD', null, { error: 'too short' }))).toBe('too short');

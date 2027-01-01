@@ -22,28 +22,46 @@
  */
 import type { ReactElement, ReactNode } from 'react';
 
-export type LoadStateProps =
-  | {
-      readonly status: 'loading';
-      readonly skeleton?: boolean;
-      // The game's own sentence ("Loading the match…"); without it "Loading…".
-      readonly children?: ReactNode;
-    }
-  | { readonly status: 'empty' | 'unavailable'; readonly children: ReactNode }
-  | {
-      readonly status: 'failed';
-      readonly children: ReactNode;
-      readonly onRetry: () => void;
-      // The retry button's words; without them "Try again".
-      readonly retryLabel?: string;
-    };
+// The game's own marks, on the block's outer element (K350): a test id, a class after the kit's, a hover title.
+interface LoadMarks {
+  readonly 'data-testid'?: string;
+  readonly className?: string;
+  readonly title?: string;
+}
+
+const marks = (
+  p: LoadMarks,
+  base: string,
+): { className: string; 'data-testid'?: string | undefined; title?: string | undefined } => ({
+  className: [base, p.className].filter(Boolean).join(' '),
+  'data-testid': p['data-testid'],
+  title: p.title,
+});
+
+export type LoadStateProps = LoadMarks &
+  (
+    | {
+        readonly status: 'loading';
+        readonly skeleton?: boolean;
+        // The game's own sentence ("Loading the match…"); without it "Loading…".
+        readonly children?: ReactNode;
+      }
+    | { readonly status: 'empty' | 'unavailable'; readonly children: ReactNode }
+    | {
+        readonly status: 'failed';
+        readonly children: ReactNode;
+        readonly onRetry: () => void;
+        // The retry button's words; without them "Try again".
+        readonly retryLabel?: string;
+      }
+  );
 
 export function LoadState(p: LoadStateProps): ReactElement {
   if (p.status === 'loading') {
     const loading = p.children ?? 'Loading…';
     return (
       <div
-        className="sk-load-state"
+        {...marks(p, 'sk-load-state')}
         role="status"
         aria-busy="true"
         data-sk-block="load-state"
@@ -63,7 +81,7 @@ export function LoadState(p: LoadStateProps): ReactElement {
   if (p.status === 'failed') {
     return (
       <div
-        className="sk-load-state sk-load-state--failed"
+        {...marks(p, 'sk-load-state sk-load-state--failed')}
         role="alert"
         data-sk-block="load-state"
         data-sk-state="failed"
@@ -76,7 +94,7 @@ export function LoadState(p: LoadStateProps): ReactElement {
     );
   }
   return (
-    <p className="sk-load-state" data-sk-block="load-state" data-sk-state={p.status}>
+    <p {...marks(p, 'sk-load-state')} data-sk-block="load-state" data-sk-state={p.status}>
       {p.children}
     </p>
   );

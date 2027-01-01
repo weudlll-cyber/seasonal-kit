@@ -21,7 +21,12 @@
  *                 loading and retry) at origin/master: the same four states written by hand in each.
  */
 import type { ReactElement, ReactNode } from 'react';
-export type LoadStateProps = {
+interface LoadMarks {
+    readonly 'data-testid'?: string;
+    readonly className?: string;
+    readonly title?: string;
+}
+export type LoadStateProps = LoadMarks & ({
     readonly status: 'loading';
     readonly skeleton?: boolean;
     readonly children?: ReactNode;
@@ -33,5 +38,6 @@ export type LoadStateProps = {
     readonly children: ReactNode;
     readonly onRetry: () => void;
     readonly retryLabel?: string;
-};
+});
 export declare function LoadState(p: LoadStateProps): ReactElement;
+export {};

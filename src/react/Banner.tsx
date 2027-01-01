@@ -36,6 +36,9 @@ export interface BannerProps {
   readonly announce?: boolean;
   // A class of the project's own, after the kit's (a place, a margin); the tone and the look stay the kit's.
   readonly className?: string;
+  // The project's own test id and hover title, on the banner itself (K350).
+  readonly 'data-testid'?: string;
+  readonly title?: string;
 }
 
 // What a screen reader hears before the sentence, where the colour is no sign for it.
@@ -57,6 +60,8 @@ export function Banner(p: BannerProps): ReactElement {
     <div
       className={['sk-banner', `sk-banner--${p.tone}`, p.className].filter(Boolean).join(' ')}
       role={roleOf(p)}
+      data-testid={p['data-testid']}
+      title={p.title}
       data-sk-block="banner"
     >
       <p className="sk-banner-text">

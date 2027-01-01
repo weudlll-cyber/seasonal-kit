@@ -23,13 +23,19 @@ export interface ActionMessageProps {
   readonly tone: ActionTone;
   readonly children: ReactNode;
   readonly id?: string;
+  // The game's own marks (K350): a test id, a class after the kit's, a hover title.
+  readonly 'data-testid'?: string;
+  readonly className?: string;
+  readonly title?: string;
 }
 
 export function ActionMessage(p: ActionMessageProps): ReactElement {
   return (
     <p
       id={p.id}
-      className={`sk-message sk-message--${p.tone}`}
+      data-testid={p['data-testid']}
+      title={p.title}
+      className={['sk-message', `sk-message--${p.tone}`, p.className].filter(Boolean).join(' ')}
       role={p.tone === 'error' ? 'alert' : 'status'}
       data-sk-block="action-message"
     >
@@ -45,13 +51,19 @@ export interface FieldMessageProps {
   // false: the line is there from the start (a hint that is already true, a form shown with its faults) and
   // is not announced; the input still names it in `aria-describedby`. Default true (K349).
   readonly announce?: boolean;
+  // The game's own marks (K350): a test id, a class after the kit's, a hover title.
+  readonly 'data-testid'?: string;
+  readonly className?: string;
+  readonly title?: string;
 }
 
 export function FieldMessage(p: FieldMessageProps): ReactElement {
   return (
     <p
       id={p.id}
-      className="sk-message sk-message--error"
+      data-testid={p['data-testid']}
+      title={p.title}
+      className={['sk-message', 'sk-message--error', p.className].filter(Boolean).join(' ')}
       role={p.announce === false ? undefined : 'alert'}
       data-sk-block="field-message"
     >

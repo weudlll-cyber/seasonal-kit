@@ -57,6 +57,8 @@ export function Ranking(p) {
     const more = p.more === undefined ? null : (_jsx("div", { className: "sk-rank-more", children: _jsx("button", { type: "button", className: "sk-btn", onClick: p.more.onMore, children: p.more.label }) }));
     const shared = {
         id: p.id,
+        'data-testid': p['data-testid'],
+        title: p.title,
         'data-sk-block': 'ranking',
         'data-sk-form': table ? 'table' : 'list',
         'data-sk-split': p.split === 2 ? '2' : undefined,

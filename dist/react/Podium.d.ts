@@ -60,5 +60,8 @@ export interface PodiumProps {
     };
     readonly className?: string;
     readonly id?: string;
+    /** The game's own test id and hover title, on the podium's outer element (K357). */
+    readonly 'data-testid'?: string;
+    readonly title?: string;
 }
 export declare function Podium(p: PodiumProps): ReactElement;

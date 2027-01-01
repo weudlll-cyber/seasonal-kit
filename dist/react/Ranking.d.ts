@@ -66,6 +66,9 @@ interface Common<R extends RankRowBase> {
     readonly movedLabel?: string;
     readonly className?: string;
     readonly id?: string;
+    /** The game's own test id and hover title, on the list's outer element (K357). */
+    readonly 'data-testid'?: string;
+    readonly title?: string;
 }
 export type RankingProps<R extends RankRowBase> = Common<R> & ({
     readonly form?: 'list';

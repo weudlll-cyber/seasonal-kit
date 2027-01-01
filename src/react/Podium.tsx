@@ -58,6 +58,9 @@ export interface PodiumProps {
   readonly prizes?: { readonly label: string; readonly items: readonly PodiumPrize[] };
   readonly className?: string;
   readonly id?: string;
+  /** The game's own test id and hover title, on the podium's outer element (K357). */
+  readonly 'data-testid'?: string;
+  readonly title?: string;
 }
 
 const PLACES = 3;
@@ -142,6 +145,8 @@ export function Podium(p: PodiumProps): ReactElement {
     <div
       className={['sk-podium-block', p.className].filter(Boolean).join(' ')}
       data-sk-block="podium"
+      data-testid={p['data-testid']}
+      title={p.title}
       {...(p.id === undefined ? {} : { id: p.id })}
     >
       <Steps placed={p.placed} own={p.own} label={p.label} form={p.form} />

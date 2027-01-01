@@ -71,6 +71,9 @@ interface Common<R extends RankRowBase> {
   readonly movedLabel?: string;
   readonly className?: string;
   readonly id?: string;
+  /** The game's own test id and hover title, on the list's outer element (K357). */
+  readonly 'data-testid'?: string;
+  readonly title?: string;
 }
 
 export type RankingProps<R extends RankRowBase> = Common<R> &
@@ -242,6 +245,8 @@ export function Ranking<R extends RankRowBase>(p: RankingProps<R>): ReactElement
     );
   const shared = {
     id: p.id,
+    'data-testid': p['data-testid'],
+    title: p.title,
     'data-sk-block': 'ranking',
     'data-sk-form': table ? 'table' : 'list',
     'data-sk-split': p.split === 2 ? '2' : undefined,

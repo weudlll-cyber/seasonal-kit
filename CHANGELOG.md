@@ -9,6 +9,7 @@ applies it.
 
 The shared game parts of step 3 (K321), additive: nothing that exists changes.
 
+- `data-testid` and `title` on `Ranking` and `Podium` (K357, BACKLOG 347, closed). `src/react/ownMarks.test.tsx`. Additive.
 - `ConfirmButton` and `ask` take `inline` (K355, BACKLOG 352): the plain question on one line for a bar, cut with an ellipsis, the buttons on the line also on a phone. `data-testid`, `className` and `title` on the confirmation's button and form (K356, BACKLOG 353). `src/react/confirmMarks.test.tsx`, `tests/blocks-css.test.ts`. Additive.
 - A banner with a line after it keeps a gap (K354, BACKLOG 351): `margin-block-end: var(--sk-banner-gap, var(--sk-space-2))` on `.sk-banner:not(:last-child)`; a game sets `--sk-banner-gap` for another. `tests/blocks-css.test.ts`.
 - The recorder takes `notSecret: [{ key, reason }]` (K353, BACKLOG 350): a key of the game's own that the secret check would refuse by name or value, named exactly and with a reason; `parseRecording` takes the same as its third argument, `NotSecret` is exported. `tests/bench-recording.test.ts`, `src/testing/playRecorder.test.ts`. Additive.

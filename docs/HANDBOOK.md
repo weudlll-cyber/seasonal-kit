@@ -1166,8 +1166,8 @@ submit` (`type="submit"`, same busy state and error line; Enter in a field press
   margin of its own.
 - **The game's own marks (K350):** `ActionButton` (on the button), `ActionMessage`, `FieldMessage`, `Banner` and
   `LoadState` take `data-testid`, `title` and `className` on their outer element; the class comes after the kit's and
-  never replaces them. `Panel` takes every `section` attribute; `Confirm` too (K356, see "Confirmation"). `Ranking` and
-  `Podium` take `className` and not yet a test id or a title (OPEN 347).
+  never replaces them. `Panel` takes every `section` attribute; `Confirm` too (K356, see "Confirmation"); `Ranking` and
+  `Podium` take the same three (K357).
 - **For:** every sentence the page tells after something happened. One look for all (`sk-message`,
   `sk-banner`), from the kit's tokens in light and dark, text never under 14 px. `FieldMessage` is the
   error under one input: give it an `id` and write that `id` in the input's `aria-describedby`; it is

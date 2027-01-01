@@ -1131,6 +1131,11 @@ submit` (`type="submit"`, same busy state and error line; Enter in a field press
   `keepLabel?`, `danger?`, `typed?`, `action`) from the control's `onChange`, put `element` beside the control, and apply
   the new value only inside `action`. The control, controlled by the project, keeps its old value until
   then; on close the focus returns to what held it.
+- **In a bar (K355):** `inline` puts the plain question on one line: the question takes the room the two buttons
+  leave and is cut with "…" (its whole text is the tooltip where it is a string), the buttons keep their size and
+  stay on the line, also on a phone; a refusal takes its own row under them. The second question of `after` keeps
+  it. Not for `typed` or `input`, which need their rows. **The game's marks (K356):** `data-testid`, `title` and
+  `className` stand on the button before the question and on the form after it, the class behind the kit's.
 - **The project gives:** the label (`ConfirmButton`), the question as one sentence that says what happens,
   the confirm label (a verb: "Delete", "Change role"), `danger` for what cannot be undone, the action
   (a promise that rejects or returns a refused ack on failure) and `onDone`. `keepLabel` (K333; `ConfirmButton`
@@ -1161,7 +1166,8 @@ submit` (`type="submit"`, same busy state and error line; Enter in a field press
   margin of its own.
 - **The game's own marks (K350):** `ActionButton` (on the button), `ActionMessage`, `FieldMessage`, `Banner` and
   `LoadState` take `data-testid`, `title` and `className` on their outer element; the class comes after the kit's and
-  never replaces them. `Panel` takes every `section` attribute. `Confirm`, `Ranking` and `Podium` do not yet (OPEN 347).
+  never replaces them. `Panel` takes every `section` attribute; `Confirm` too (K356, see "Confirmation"). `Ranking` and
+  `Podium` take `className` and not yet a test id or a title (OPEN 347).
 - **For:** every sentence the page tells after something happened. One look for all (`sk-message`,
   `sk-banner`), from the kit's tokens in light and dark, text never under 14 px. `FieldMessage` is the
   error under one input: give it an `id` and write that `id` in the input's `aria-describedby`; it is

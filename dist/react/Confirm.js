@@ -31,6 +31,12 @@ import { buttonClass } from './ActionButton.js';
 import { ConfirmButtons, InputField, TypedField, useConfirmFields, } from './ConfirmParts.js';
 import { useViewMarks } from './dockSight.js';
 import { useAction } from './useAction.js';
+// The attributes of the game's own marks, for the button and for the form.
+const marksOf = (p, base) => ({
+    className: [base, p.className].filter(Boolean).join(' '),
+    'data-testid': p['data-testid'],
+    title: p.title,
+});
 function Confirmation(p) {
     useViewMarks();
     const { busy, error, run } = useAction();
@@ -52,7 +58,7 @@ function Confirmation(p) {
         e.stopPropagation();
         p.onClose(false);
     };
-    return (_jsxs("form", { className: "sk-confirm", role: "group", "aria-labelledby": questionId, "data-sk-block": "confirm", onSubmit: submit, onKeyDown: escape, children: [_jsx("p", { id: questionId, className: "sk-confirm-question", children: p.question }), p.typed === undefined ? null : (_jsx(TypedField, { typed: p.typed, text: f.text, onText: f.setText, field: f.typedField })), p.input === undefined ? null : (_jsx(InputField, { input: p.input, text: f.given, onText: f.setGiven, field: f.inputField })), _jsx(ConfirmButtons, { label: p.confirmLabel, keepLabel: p.keepLabel ?? 'Keep', danger: p.danger === true, locked: !f.unlocked, busy: busy, error: error, confirm: f.confirm, onKeep: () => {
+    return (_jsxs("form", { ...marksOf(p, p.inline === true ? 'sk-confirm sk-confirm--inline' : 'sk-confirm'), role: "group", "aria-labelledby": questionId, "data-sk-block": "confirm", onSubmit: submit, onKeyDown: escape, children: [_jsx("p", { id: questionId, className: "sk-confirm-question", title: p.inline === true && typeof p.question === 'string' ? p.question : undefined, children: p.question }), p.typed === undefined ? null : (_jsx(TypedField, { typed: p.typed, text: f.text, onText: f.setText, field: f.typedField })), p.input === undefined ? null : (_jsx(InputField, { input: p.input, text: f.given, onText: f.setGiven, field: f.inputField })), _jsx(ConfirmButtons, { label: p.confirmLabel, keepLabel: p.keepLabel ?? 'Keep', danger: p.danger === true, locked: !f.unlocked, busy: busy, error: error, confirm: f.confirm, onKeep: () => {
                     p.onClose(false);
                 } })] }));
 }
@@ -64,7 +70,7 @@ function Question(p) {
         turn: 0,
     });
     const { after } = step.request;
-    return (_jsx(Confirmation, { ...step.request, onClose: (done) => {
+    return (_jsx(Confirmation, { ...step.request, "data-testid": p['data-testid'], className: p.className, title: p.title, inline: p.inline, onClose: (done) => {
             if (done && after !== undefined)
                 setStep({ request: after, turn: step.turn + 1 });
             else
@@ -83,7 +89,7 @@ export function ConfirmButton(p) {
         trigger.current?.focus();
     }, [asking]);
     if (!asking) {
-        return (_jsx("button", { ref: trigger, type: "button", className: buttonClass(p.danger === true ? 'danger' : 'plain'), "data-sk-block": "confirm", onClick: () => {
+        return (_jsx("button", { ref: trigger, type: "button", ...marksOf(p, buttonClass(p.danger === true ? 'danger' : 'plain')), "data-sk-block": "confirm", onClick: () => {
                 setAsking(true);
             }, children: p.label }));
     }

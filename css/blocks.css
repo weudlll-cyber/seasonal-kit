@@ -87,6 +87,25 @@
   display: grid;
 }
 
+/* The one-line form for a bar (`inline`, K355): the question takes what the buttons leave and is cut with an ellipsis,
+   the buttons keep their size and stay on the line, also on a phone; a refusal still takes its own row under them.
+   After the phone rule, so the phone's grid does not put the buttons under it. */
+.sk-confirm--inline {
+  display: flex;
+}
+
+.sk-confirm--inline .sk-confirm-question {
+  flex: 1 1 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sk-confirm--inline .sk-confirm-buttons {
+  flex: none;
+  flex-wrap: nowrap;
+}
+
 /* The page-wide banner (./Banner): as wide as its place, one wrapping row of the sentence, its button and
    the close button, 44 px high at the least. The tone is the ground and a thick edge at the start (kit
    tokens only, so light and dark follow the theme); the words say the rest. One class per tone, nothing

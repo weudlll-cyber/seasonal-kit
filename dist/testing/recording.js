@@ -44,7 +44,9 @@ function problems(value, path, open) {
         return Object.entries(value).flatMap(([key, item]) => {
             const named = open.has(key);
             return [
-                ...(SECRET_KEY.test(key) && !named ? [`${path}.${key}: the name says it holds a secret`] : []),
+                ...(SECRET_KEY.test(key) && !named
+                    ? [`${path}.${key}: the name says it holds a secret`]
+                    : []),
                 ...(named && typeof item === 'string' ? [] : problems(item, `${path}.${key}`, open)),
             ];
         });

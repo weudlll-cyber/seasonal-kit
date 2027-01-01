@@ -67,7 +67,25 @@ export interface ConfirmRequest {
   // the question; K341). Its own `input`, `danger` and `action` apply; the control closes after the last.
   readonly after?: ConfirmRequest;
   readonly action: (input: string) => Promise<unknown>;
+  // The question on one line, for a bar (K355): the question takes the room the buttons leave and is cut with "…" where
+  // it does not fit (its full text is the tooltip where it is a string); a refusal still takes a row under it. For the
+  // plain question; with `typed` or `input` the form needs its rows and `inline` is not used.
+  readonly inline?: boolean | undefined;
+  // The game's own marks (K356): on the button before the question and on the question's form, a class after the kit's.
+  readonly 'data-testid'?: string | undefined;
+  readonly className?: string | undefined;
+  readonly title?: string | undefined;
 }
+
+// The attributes of the game's own marks, for the button and for the form.
+const marksOf = (
+  p: Pick<ConfirmRequest, 'data-testid' | 'className' | 'title'>,
+  base: string,
+): { className: string; 'data-testid'?: string | undefined; title?: string | undefined } => ({
+  className: [base, p.className].filter(Boolean).join(' '),
+  'data-testid': p['data-testid'],
+  title: p.title,
+});
 
 interface ConfirmationProps extends ConfirmRequest {
   // Called when the question closes; `done` says the action worked.
@@ -94,14 +112,18 @@ function Confirmation(p: ConfirmationProps): ReactElement {
   };
   return (
     <form
-      className="sk-confirm"
+      {...marksOf(p, p.inline === true ? 'sk-confirm sk-confirm--inline' : 'sk-confirm')}
       role="group"
       aria-labelledby={questionId}
       data-sk-block="confirm"
       onSubmit={submit}
       onKeyDown={escape}
     >
-      <p id={questionId} className="sk-confirm-question">
+      <p
+        id={questionId}
+        className="sk-confirm-question"
+        title={p.inline === true && typeof p.question === 'string' ? p.question : undefined}
+      >
         {p.question}
       </p>
       {p.typed === undefined ? null : (
@@ -138,6 +160,11 @@ function Question(p: ConfirmationProps): ReactElement {
     <Confirmation
       key={step.turn}
       {...step.request}
+      // The game's marks and the one-line form belong to the place, so the second question keeps them.
+      data-testid={p['data-testid']}
+      className={p.className}
+      title={p.title}
+      inline={p.inline}
       onClose={(done) => {
         if (done && after !== undefined) setStep({ request: after, turn: step.turn + 1 });
         else p.onClose(done);
@@ -168,7 +195,7 @@ export function ConfirmButton(p: ConfirmButtonProps): ReactElement {
       <button
         ref={trigger}
         type="button"
-        className={buttonClass(p.danger === true ? 'danger' : 'plain')}
+        {...marksOf(p, buttonClass(p.danger === true ? 'danger' : 'plain'))}
         data-sk-block="confirm"
         onClick={() => {
           setAsking(true);

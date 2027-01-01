@@ -37,6 +37,10 @@ export interface ConfirmRequest {
     readonly input?: ConfirmInput;
     readonly after?: ConfirmRequest;
     readonly action: (input: string) => Promise<unknown>;
+    readonly inline?: boolean | undefined;
+    readonly 'data-testid'?: string | undefined;
+    readonly className?: string | undefined;
+    readonly title?: string | undefined;
 }
 export interface ConfirmButtonProps extends ConfirmRequest {
     readonly label: ReactNode;

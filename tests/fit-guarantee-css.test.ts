@@ -113,6 +113,12 @@ describe('the list’s foot and the viewer’s own row (K261)', () => {
 });
 
 describe('the own row’s hold (K261, K276)', () => {
+  it('draws a row above the foot-held row out and lets a pointer through it (K365)', () => {
+    expect(css('scroll-box.css')).toContain(
+      '.sk-scroll-box [data-sk-own-cut] { opacity: 0; pointer-events: none; }',
+    );
+  });
+
   it('holds the own row a gap inside the box’s edge only while it is scrolled out, and paints its corners and that gap on the ground', () => {
     const sheet = css('scroll-box.css');
     // The gap is scaled by how far the box is scrolled from the row's own place (K276): 0 at its place.

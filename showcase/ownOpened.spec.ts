@@ -159,16 +159,28 @@ async function expectReachKept(
     same(nearRight, farRight),
     `right of the row at scroll ${String(at.scroll)}: ${nearRight.join(',')} against ${farRight.join(',')}`,
   ).toBe(true);
-  // Up or down: the neighbour on the far side of the gap, where it reaches past the plate's reach, shows red there.
-  const near = at.edge === 'bottom' ? held.above : held.below;
-  const probe = at.edge === 'bottom' ? held.top - reach - 1.5 : held.bottom + reach + 1.5;
-  if (near.top < probe - 1 && near.bottom > probe + 1) {
-    const [px] = (await pixels(page, [[dev(x), dev(probe)]])) as [number[]];
-    expect(
-      px[0] !== undefined && px[0] > 200 && (px[1] ?? 255) < 80,
-      `${at.edge === 'bottom' ? 'above' : 'below'} the plate's reach at scroll ${String(at.scroll)}: ${px.join(',')}, the neighbour row's red`,
-    ).toBe(true);
-  }
+  await expectNeighbour(page, held, at, { x: dev(x), reach, dev });
+}
+
+// Up or down: the neighbour on the far side of the gap, where it reaches past the plate's reach, shows red there. Above a
+// row held at the foot a row that reaches into the band is drawn out instead, whole or none (K365): marked, and no red.
+async function expectNeighbour(
+  page: Page,
+  held: Held,
+  at: { edge: 'top' | 'bottom'; scale: number; scroll: number },
+  probing: { x: number; reach: number; dev: (v: number) => number },
+): Promise<void> {
+  const foot = at.edge === 'bottom';
+  const near = foot ? held.above : held.below;
+  const probe = foot ? held.top - probing.reach - 1.5 : held.bottom + probing.reach + 1.5;
+  if (near.top >= probe - 1 || near.bottom <= probe + 1) return;
+  if (foot) await expect(page.locator('#opened-4')).toHaveAttribute('data-sk-own-cut', '');
+  const [px] = (await pixels(page, [[probing.x, probing.dev(probe)]])) as [number[]];
+  const red = px[0] !== undefined && px[0] > 200 && (px[1] ?? 255) < 80;
+  expect(
+    red,
+    `${foot ? 'above' : 'below'} the plate's reach at scroll ${String(at.scroll)}: ${px.join(',')}`,
+  ).toBe(!foot);
 }
 
 for (const radius of RADII)

@@ -345,9 +345,11 @@ html[data-sk-view='phone']
 
 /* Above a row held at the foot only whole rows are seen (K365): the kit marks the rows whose place lies under the band or
    under the held row (src/react/ownHeld.ts), and they are drawn out, not taken out (the list keeps its height and its
-   rows, and the reader keeps the row). The band is then over bare ground and covers no text. */
+   rows, and the reader keeps the row). The band is then over bare ground and covers no text. A pointer goes through
+   the drawn-out row (it is not seen, so a tap on it is a tap on nothing); a key still reaches it and scrolls it into view. */
 .sk-scroll-box [data-sk-own-cut] {
   opacity: 0;
+  pointer-events: none;
 }
 
 @container not scroll-state(stuck: bottom) {

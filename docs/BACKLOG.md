@@ -30,6 +30,8 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
   `master` has its own `ChatDock` around the kit's frame. The chat frame's link (9a) and the
   dock's arrivals and `DockedScreen` (9b) are closed (part two).
 
+- **340. A list's least height alternated by a pixel and the fit never came to rest** (Mini Games, Guess The Number's result at 1280 x 720 after a bot's guess, Journey 42 on PR #129; measured on a3aa3ef: `data-sk-least` 105 and 106, the box 91.81 and 92.81, written 130 to 174 times in 10 s): `leastOf` read the part's chrome from two whole numbers. Closed in the kit by K342 (`src/leastRows.ts`, `src/leastRows.test.ts`); open until Mini Games sees its page at rest on v0.69.1 (OPEN 340). When it is, it moves to part two.
+
 - **14. Framing a host chat from another https origin** (Mini Games T412). Deferred (decided
   2026-11-23): not built, and not planned for a release until the owner takes it up. Today
   `OriginChatFrame` is local development only (K32). Done when: the owner takes it up, and the
@@ -618,3 +620,4 @@ numbered Markdown list would be renumbered by the formatter once an item closes.
 - **332. `data-sk-fit-pending` never rested on a page whose text keeps changing** (Mini Games, Guess The Number result at 1280 x 720 once a bot has guessed; Journey 42): since K320 a content change asks for a check, but the check set the mark. Closed by K331 (`src/fit.ts` `pace`): only a fitting raises it; `showcase/fitCheckMark.spec.ts`.
 - **333. A picture could be taken before the page's images were drawn** (Bingo's bench proof, the emblem of the wide arena: 1555 px, largest channel difference 33, one run in three): closed as far as the kit can see by K332: `waitStill` waits for loaded and decoded images. The difference itself was not reproduced here; open for Bingo to take the proof again (OPEN 333).
 - **334. The confirmation's second button said "Keep" and nothing else** (three games with their own words "Cancel", "Keep playing", "No" kept an own confirmation; owner decision of 2026-12-31): closed by K333: `keepLabel` on `ConfirmRequest`, default "Keep". `src/react/confirm.test.tsx`, HANDBOOK "Confirmation", docs/ADOPT-v0.69.0.md.
+- **341. A play test named the branch it ran on, and `verify` was red on `master`** (CI run 53027915751 on the merge commit of v0.69.0, `src/testing/play.test.ts:385`; green on every branch): closed by K343: the test files the history under a name that is not the checkout's own. `src/testing/play.test.ts`.

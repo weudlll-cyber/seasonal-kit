@@ -31,10 +31,15 @@ afterEach(() => {
 });
 
 // A part 44 px around a box (200 high, at 40) puts its rows at the given tops, each 30 px high.
-function place(part: HTMLElement, box: HTMLElement, tops: readonly number[]): void {
-  Object.defineProperty(part, 'offsetHeight', { get: () => 244 });
-  Object.defineProperty(box, 'offsetHeight', { get: () => 200 });
-  box.getBoundingClientRect = () => new DOMRect(0, 40, 100, 200);
+function place(
+  part: HTMLElement,
+  box: HTMLElement,
+  tops: readonly number[],
+  heights: readonly [number, number] = [244, 200],
+): void {
+  // The layout's own heights, fractions kept (what a browser rounds them to as `offsetHeight` is not read).
+  part.getBoundingClientRect = () => new DOMRect(0, 0, 100, heights[0]);
+  box.getBoundingClientRect = () => new DOMRect(0, 40, 100, heights[1]);
   box.querySelectorAll('li').forEach((row, i) => {
     row.getBoundingClientRect = () => new DOMRect(0, 40 + (tops[i] ?? 0), 100, 30);
   });
@@ -59,6 +64,22 @@ describe('watchLeastRows', () => {
     stop();
     expect(part.style.minHeight).toBe('0px');
     expect(part.hasAttribute('data-sk-least')).toBe(false);
+  });
+});
+
+describe('watchLeastRows, a part whose own height falls between two pixels (K342)', () => {
+  // Panels in one row are stretched to one height, so a part is read at the height of the part beside it: the same
+  // list, 13.19 px of chrome, at heights a pixel apart and at a fraction (104.6, 105, 106) with the box its remainder.
+  const least = (height: number): string => {
+    const { part, box } = panelOf([0, 0, 34, 34]);
+    place(part, box, [0, 0, 34, 34], [height, height - 13.19]);
+    watchLeastRows(part, 2);
+    return part.getAttribute('data-sk-least') ?? '';
+  };
+
+  it('reads one least height at every height the part is stretched to (the chrome in fractions, one rounding)', () => {
+    // 13.19 of chrome and 64 of rows is 77.19, 78 px.
+    expect([least(104.6), least(105), least(105.8), least(106)]).toEqual(['78', '78', '78', '78']);
   });
 });
 

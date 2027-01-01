@@ -35,6 +35,7 @@ export type { PlayDeclared } from './playProbe.js';
 export type { RecordedScreen, ScreenReader, ScreenRecorder } from './playRecorder.js';
 export { PLAY_DAY, PLAY_NIGHT, type PlayWindow } from './playWindows.js';
 export { parseRecording, RECORDING_VERSION, type Json, type NotSecret, type Recording, type ScreenMount, } from './recording.js';
+export type { StandInField } from './recordingStandIn.js';
 export { findPrivacyGaps } from './privacyData.js';
 export { checkServerBuild, headCommit, type Expected as ExpectedBuild } from './serverBuild.js';
 export { probe, type IntendedOverlap, type IntendedPart, type Probe, type ProbeDeclarations, } from './probe.js';

@@ -11,7 +11,7 @@
  *                 settings, and the template's config files are the ones the settings name.
  * Source:         new in the kit (K300).
  */
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -38,6 +38,7 @@ describe('readSettings', () => {
       configs: DEFAULT_CONFIGS,
       copy: ['eslint-sonarjs.config.js'],
       depcruise: ['src'],
+      sonarjs: ['.'],
       stylelint: ['**/*.css'],
     });
   });
@@ -68,7 +69,9 @@ describe('readSettings', () => {
     expect(readSettings(dir, other).stylelint).toEqual(['web/**/*.css']);
     expect(() => readSettings(dir, join(dir, 'missing.json'))).toThrow(/No settings file/);
   });
+});
 
+describe('readSettings: what it refuses', () => {
   it.each([[[]], [null], ['depcruise']])('refuses a file that is not an object: %j', (file) => {
     expect(() => readSettings(project(JSON.stringify(file)))).toThrow('sk-gate.json is an object');
   });
@@ -77,6 +80,7 @@ describe('readSettings', () => {
     [{ lint: [] }, '"lint" is not one of'],
     [{ depcruise: 'src' }, '"depcruise" is a list of strings'],
     [{ depcruise: [] }, '"depcruise" is a list of strings'],
+    [{ sonarjs: 'src' }, '"sonarjs" is a list of strings'],
     [{ stylelint: ['a.css', 3] }, '"stylelint" is a list of strings'],
     [{ stylelint: [''] }, '"stylelint" is a list of strings'],
     [{ configs: [] }, '"configs" is an object'],
@@ -111,6 +115,34 @@ describe('parseArgs', () => {
     [['knip', 'base']],
   ])('refuses %j', (args) => {
     expect(() => parseArgs(args)).toThrow(/Unknown or incomplete option/);
+  });
+});
+
+// K377: the type checker is loaded only for what the gate judges, so the folders it judges are the project's to name.
+describe('the folders sonarjs lints', () => {
+  const s = readSettings(project(), undefined);
+  const custom = { ...s, sonarjs: ['a', 'b'] };
+  const folders = (args: string[]): string[] => args.slice(2, -2);
+
+  it('are the whole tree by default and what the file names otherwise', () => {
+    expect(s.sonarjs).toEqual(['.']);
+    const named = readSettings(project(JSON.stringify({ sonarjs: ['apps', 'scripts'] })));
+    expect(named.sonarjs).toEqual(['apps', 'scripts']);
+  });
+
+  it('go to eslint as its files, the folders the tree has only', () => {
+    expect(invocation('sonarjs', s).args).toEqual([
+      '--config',
+      'eslint.config.js',
+      '.',
+      '-f',
+      'json',
+    ]);
+    expect(folders(invocation('sonarjs', custom).args)).toEqual(['a', 'b']);
+    const tree = project();
+    mkdirSync(join(tree, 'b'));
+    expect(folders(invocation('sonarjs', custom, tree).args)).toEqual(['b']);
+    expect(folders(invocation('sonarjs', custom, project()).args)).toEqual(['.']);
   });
 });
 

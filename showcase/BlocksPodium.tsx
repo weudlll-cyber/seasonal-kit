@@ -32,6 +32,7 @@ export const PODIUM_FORMS = [
   'prizes',
   'framed',
   'options',
+  'options-rows',
 ] as const;
 type PodiumFormName = (typeof PODIUM_FORMS)[number];
 
@@ -107,13 +108,14 @@ function PrizesForm(p: PodiumFormProps): ReactElement {
 
 // The options a game takes for a swap (K364): a season for each step, the game's own marks, a name that is markup, the
 // viewer's cheer off, and a button that says whether it shows or hides the rest.
-function OptionsForm(): ReactElement {
+function OptionsForm({ form }: { readonly form: 'steps' | 'rows' }): ReactElement {
   const tones = ['autumn', 'winter', 'spring'] as const;
   return (
     <Podium
       label="Winners"
       own="a"
       cheer={false}
+      form={form}
       data-testid="podium-options"
       placed={PLACED.map((one, i) => ({
         ...one,
@@ -130,7 +132,15 @@ function OptionsForm(): ReactElement {
   );
 }
 
+// The two forms of the options screen: the steps (rows below 24 rem) and the rows forced (K375).
+const OPTION_FORMS: Readonly<Partial<Record<PodiumFormName, 'steps' | 'rows'>>> = {
+  options: 'steps',
+  'options-rows': 'rows',
+};
+
 export function PodiumForm(p: PodiumFormProps): ReactElement {
+  const options = OPTION_FORMS[p.form];
+  if (options !== undefined) return <OptionsForm form={options} />;
   switch (p.form) {
     case 'tie':
       return <Podium label="Winners" placed={TIE} own="a" />;
@@ -154,8 +164,6 @@ export function PodiumForm(p: PodiumFormProps): ReactElement {
       return <WinnersForm {...p} />;
     case 'prizes':
       return <PrizesForm {...p} />;
-    case 'options':
-      return <OptionsForm />;
     case 'framed':
       return (
         <Panel title="Result" level={2}>

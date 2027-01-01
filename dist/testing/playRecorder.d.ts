@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { type Json, type NotSecret } from './recording.js';
+import { type StandInField } from './recordingStandIn.js';
 /** What a screen needs to render: the props it is given and what the stores it reads hold. */
 export interface RecordedScreen {
     readonly props: {
@@ -18,6 +19,12 @@ export interface ScreenRecorder {
     readonly names?: (page: Page) => Promise<readonly string[]>;
     /** Keys of the game's own that look like a secret but are none, each with its reason (K353). */
     readonly notSecret?: readonly NotSecret[];
+    /**
+     * Keys of the game's own whose values are real and secret (a seed, a commitment, a result's secret), each with its reason
+     * (K376): every value under such a key is replaced by a stand-in of the same shape before anything is checked or
+     * written, so the screen that shows it can be recorded. Every other key is checked as before.
+     */
+    readonly standIn?: readonly StandInField[];
 }
 export interface Recorder {
     /** Records the screens `page` shows now, for a viewer in `window`. */

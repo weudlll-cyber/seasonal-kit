@@ -157,7 +157,15 @@ function NeedForm(p: { readonly form: 'solid' | 'band' | 'more' }): ReactElement
       );
     case 'more':
       return (
-        <Panel label="Next game" aside={<a href="#more">More</a>} data-testid="panel-more">
+        <Panel
+          label="Next game"
+          aside={
+            <a className="sk-btn" href="#more">
+              More
+            </a>
+          }
+          data-testid="panel-more"
+        >
           <Prose />
         </Panel>
       );

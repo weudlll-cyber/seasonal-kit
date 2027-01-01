@@ -516,6 +516,10 @@ the website runs the same, `seasonal-entertainment` `e6792a1`).
 4. **Before any production release:** everything, including the last night's sweep of the release commit, the
    before/after images ([tools/sk-compare.md](tools/sk-compare.md)) and ZAP (`scan.yml`).
 
+**The bench rule** (owner decision of 2027-01-01, K366). A change to a screen's look is proven with the bench against
+the baseline (the screen bench, "The screen bench"). The played match, the sweep and the browser runs (`browsers.yml`)
+run **once at the end of a rebuild**, or when the flow, the server or the content of a recording changes; never per piece.
+
 **The CI jobs and their time limits** (owner decision of 2026-12-30, K306). A job's `timeout-minutes` is a guard
 against a hung job, about twice the job's measured time. **A job that comes near its limit is split, not re-run and not
 given a higher limit:** a re-run only hides a job that has grown past its guard, and a higher limit makes the guard

@@ -38,6 +38,10 @@ on:
         description: 'Node heap size in MB for the tools; empty leaves Node its default'
         required: false
         default: ''
+      overlay:
+        description: "kit: the kit's sonarjs template is copied over the checkouts' own before the run (scratch only); empty: the game's own"
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -66,20 +70,22 @@ jobs:
           I_BASE: ${{ inputs.base }}
           I_GATE: ${{ inputs.gate }}
           I_HEAP: ${{ inputs.heap }}
+          I_OVERLAY: ${{ inputs.overlay }}
         run: |
           if [ "$EVENT" = workflow_dispatch ]; then
-            repository=$I_REPOSITORY head=$I_HEAD base=$I_BASE gate=$I_GATE heap=$I_HEAP
+            repository=$I_REPOSITORY head=$I_HEAD base=$I_BASE gate=$I_GATE heap=$I_HEAP overlay=$I_OVERLAY
           else
             f=kit/.github/gate-probe.json
             repository=$(jq -r '.repository' "$f") head=$(jq -r '.head' "$f") base=$(jq -r '.base' "$f")
-            gate=$(jq -r '.gate' "$f") heap=$(jq -r '.heap // ""' "$f")
+            gate=$(jq -r '.gate' "$f") heap=$(jq -r '.heap // ""' "$f") overlay=$(jq -r '.overlay // ""' "$f")
           fi
           [[ "$repository" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || { echo "::error::repository"; exit 1; }
           [[ "$head" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::head is not a full SHA"; exit 1; }
           [[ "$base" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::base is not a full SHA"; exit 1; }
           [[ "$gate" =~ ^(knip|jscpd|depcruise|sonarjs|stylelint)$ ]] || { echo "::error::gate"; exit 1; }
           [[ "$heap" =~ ^[0-9]*$ ]] || { echo "::error::heap"; exit 1; }
-          { echo "repository=$repository"; echo "head=$head"; echo "base=$base"; echo "gate=$gate"; echo "heap=$heap"; } >> "$GITHUB_OUTPUT"
+          [[ "$overlay" =~ ^(kit)?$ ]] || { echo "::error::overlay"; exit 1; }
+          { echo "repository=$repository"; echo "head=$head"; echo "base=$base"; echo "gate=$gate"; echo "heap=$heap"; echo "overlay=$overlay"; } >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ steps.in.outputs.repository }}
@@ -103,6 +109,12 @@ jobs:
       - name: Install the game's dependencies
         working-directory: head
         run: pnpm install --frozen-lockfile --ignore-scripts
+      # Scratch only (the checkouts go with the runner): the kit's template in place of the game's own sonarjs block.
+      - name: The kit's sonarjs template over the checkouts
+        if: steps.in.outputs.overlay == 'kit'
+        run: |
+          cp kit/docs/templates/eslint-sonarjs.config.js head/eslint-sonarjs.config.js
+          cp kit/docs/templates/eslint-sonarjs.config.js base/eslint-sonarjs.config.js
       - name: The gate, with the kit's runner
         env:
           GATE: ${{ steps.in.outputs.gate }}

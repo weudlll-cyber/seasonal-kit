@@ -136,6 +136,7 @@ function Docked(): ReactElement {
       <h2 id="docked-title">Docked screen</h2>
       <div className="showcase-box">
         <DockedScreen
+          otherPage
           // The stub's folder with its slash, so Vite's preview serves its index.html.
           chat={<WebsiteChatFrame room="demo" path="/embed/chat/" />}
           bar="line"
@@ -153,7 +154,6 @@ function Docked(): ReactElement {
             }
             facts={['Shared number between 1 and 100', 'Cooldown 3 s between guesses']}
             opensIn={4}
-            signature="showcase"
           />
         </DockedScreen>
       </div>

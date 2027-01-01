@@ -31,6 +31,25 @@
   overflow-x: auto;
 }
 
+/* A panel on an other page is flat (K378, the owner's rule of 2027-01-01): a heading and its body on the page's own ground, with no
+   card frame, no ground, no radius and no shadow, whatever its `look` (the look is for the card on the game screen). Its side padding goes
+   with the frame and the page's gap keeps the parts apart, so the page is laid out compactly. A season (`tone`) is the one line
+   above it, in that season's colour (./panel.css sets the colour of the border). */
+.sk-docked[data-sk-page='other'] .sk-panel-block {
+  --sk-panel-pad-x: 0;
+  --sk-list-ground: var(--sk-color-background);
+  padding: 0;
+  border-width: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.sk-docked[data-sk-page='other'] .sk-panel-block[data-sk-tone] {
+  padding-top: var(--sk-space-1);
+  border-top-width: 3px;
+}
+
 /* The strip or the bar under the page: held at the window's foot over the page's own ground, so the page's last line is
    reached by scrolling the window to its end and is never under the dock. */
 .sk-docked[data-sk-page='other'] > .sk-chat-dock {

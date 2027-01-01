@@ -4,8 +4,8 @@
  *
  * Responsibility: `?screen=page-result`, `page-lobby`, `page-start`, `page-pause` and `page-board` (a table wider than the page): a result (a headline, the winners, the
  *                 reveal, the full standings with the viewer's row), a lobby (the settings, then the players; the owner's
- *                 order of 2027-01-01), a start page (the round's
- *                 facts, the players waiting) and a pause page, each one `DockedScreen otherPage markPage` with the chat's strip
+ *                 order of 2027-01-01), a start page (the kit's `StartCard`, the
+ *                 players waiting) and a pause page, each one `DockedScreen otherPage markPage` with the chat's strip
  *                 under it. Each is built of the kit's blocks (`Panel`, `Ranking`, `Podium`) in a column; none is fitted, none
  *                 holds a row, and the window scrolls. The last line of each carries `data-testid="last-line"`. Never shipped.
  * Depends on:     react, ../src/react/index
@@ -19,6 +19,7 @@ import {
   Panel,
   Podium,
   Ranking,
+  StartCard,
   WebsiteChatFrame,
   type PodiumPlaced,
   type RankRowBase,
@@ -46,7 +47,8 @@ const PLACED: readonly PodiumPlaced[] = [
 ];
 
 function Page(p: {
-  readonly title: string;
+  // The page's `h1`; a page whose first part has its own (the start card) gives none.
+  readonly title?: string;
   readonly children: ReactElement | ReactElement[];
 }): ReactElement {
   // No header applies the theme here: the page is a whole screen of its own.
@@ -60,7 +62,7 @@ function Page(p: {
       callId={null}
     >
       <main className="showcase-panel" data-sk-game="demo" style={{ display: 'grid', gap: 16 }}>
-        <h1 style={{ margin: 0 }}>{p.title}</h1>
+        {p.title === undefined ? null : <h1 style={{ margin: 0 }}>{p.title}</h1>}
         {p.children}
       </main>
     </DockedScreen>
@@ -159,21 +161,25 @@ function PageBoard(): ReactElement {
   );
 }
 
+// The start page: the kit's `StartCard` (the round's season, its facts and the time left), then the players waiting.
 function PageStart(): ReactElement {
   return (
-    <Page title="Winter round">
-      <Panel title="Snowfall" level={2} tone="winter">
-        {PROSE}
-      </Panel>
-      <Panel title="Facts" level={2}>
-        <ul style={{ margin: 0 }}>
-          <li>Shared number between 1 and 100</li>
-          <li>Cooldown 3 s between guesses</li>
-          <li>Opens in 4 s</li>
-        </ul>
-        {PROSE}
-      </Panel>
-      <Panel title="Waiting" level={2} look="inset">
+    <Page>
+      <StartCard
+        season="winter"
+        title="Winter round"
+        icon={<span className="sk-season-icon" data-sk-season="winter" />}
+        badge={<span className="showcase-pill">Halving round</span>}
+        special={
+          <>
+            <h2>Snowfall</h2>
+            <p>Every guess counts twice.</p>
+          </>
+        }
+        facts={['Shared number between 1 and 100', 'Cooldown 3 s between guesses']}
+        opensIn={4}
+      />
+      <Panel title="Waiting" level={2}>
         <Ranking rows={players(14)} label="Waiting" placeColumn={false} renderRow={(r) => r.name} />
       </Panel>
       <Last text="The last line of the start page." />

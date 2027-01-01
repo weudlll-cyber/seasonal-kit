@@ -136,10 +136,7 @@ export const components: [string, () => ReactElement][] = [
   ['ThemeToggle', () => <ThemeToggle />],
   ['GameBar', () => <Bar />],
   ['PhaseStrip', () => <PhaseStrip parts={[]} at={null} label="Phases" />],
-  [
-    'StartCard (refit after fonts)',
-    () => <StartCard {...base} season={null} title="T" opensIn={3} />,
-  ],
+  ['StartCard', () => <StartCard {...base} season={null} title="T" opensIn={3} />],
   [
     'DockedScreen with a chat',
     () => {

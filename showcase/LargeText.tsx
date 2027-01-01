@@ -26,11 +26,16 @@ import {
 } from '../src/react/index.js';
 import { TEST_ROUND_SCREENS } from './TestRoundScreens.js';
 
-function Docked(p: { readonly children: ReactNode; readonly call?: number }): ReactElement {
+function Docked(p: {
+  readonly children: ReactNode;
+  readonly call?: number;
+  readonly page?: boolean;
+}): ReactElement {
   return (
     <div className="showcase-screen" data-sk-game="demo">
       <div className="showcase-fill">
         <DockedScreen
+          otherPage={p.page === true}
           chat={<WebsiteChatFrame room="demo" path="/embed/chat/" />}
           bar="line"
           callId={p.call ?? null}
@@ -68,7 +73,7 @@ function BarScreen(): ReactElement {
 
 function Card(): ReactElement {
   return (
-    <Docked>
+    <Docked page>
       <StartCard
         season="winter"
         title="Winter"
@@ -82,7 +87,6 @@ function Card(): ReactElement {
         }
         facts={['Shared number between 1 and 100', 'Cooldown 3 s between guesses']}
         opensIn={4}
-        signature="large"
       />
     </Docked>
   );

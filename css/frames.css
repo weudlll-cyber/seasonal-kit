@@ -15,9 +15,3 @@
 /* The list foot's shadow and the own row's hold for the boxes a game screen has, and with them the thin scrollbar those boxes show
    only when needed (./scroll-box.css, which imports ./scrollbars.css; since v0.53.0, K141). */
 @import './scroll-box.css';
-
-/* Inside the docked screen: the start card fills the height above the chat. */
-.sk-docked-main > .sk-start-card {
-  flex: 1;
-  min-height: 0;
-}

@@ -37,6 +37,17 @@ describe('css/page.css', () => {
     expect(body).toContain('var(--sk-color-background)');
   });
 
+  it('draws a panel flat, whatever its look, and keeps a season as the one line above it (K378)', () => {
+    const flat = rule(page, ".sk-docked[data-sk-page='other'] .sk-panel-block");
+    expect(flat).toMatch(/border-width:\s*0/);
+    expect(flat).toMatch(/border-radius:\s*0/);
+    expect(flat).toMatch(/background:\s*none/);
+    expect(flat).toMatch(/box-shadow:\s*none/);
+    expect(flat).toMatch(/padding:\s*0;/);
+    const tone = rule(page, ".sk-docked[data-sk-page='other'] .sk-panel-block[data-sk-tone]");
+    expect(tone).toMatch(/border-top-width:\s*3px/);
+  });
+
   it('forces nothing, reads no scale and asks for no window size', () => {
     expect(page).not.toContain('!important');
     expect(page).not.toContain('--fit');

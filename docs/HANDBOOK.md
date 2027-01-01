@@ -610,11 +610,43 @@ exists. The kit's own sheet is [HOW-TO-CHECK.md](HOW-TO-CHECK.md).
 5. Nothing is written into another repository from a check; scratch clones go in a temp folder and are deleted
    afterwards. Screenshots are never committed; each run deletes the last.
 
+### The game screen fits; every other page scrolls (since v0.71.0, K378)
+
+**The rule (owner decision of 2027-01-01).** The game screen, the running game itself, works without scrolling: it is
+fitted (the next section). **Every other page** (the result, the lobby, the start page, a pause, a leaderboard, any page
+that is not the game) may scroll when it has to, and **does not scroll where its content fits the window**. Such a page is
+laid out compactly: it has the height of its content and the window scrolls as a whole; no fit shrinks it, and no scroll
+box sits inside it. A page has one scroller, the window.
+
+- **The switch:** `<DockedScreen otherPage markPage chat={…}>` (`css/page.css`, `src/react/pageKind.ts`). The screen and
+  its content are as high as their content; the page's root carries `sk-other-page` in place of `sk-docked-page`; a
+  `ScrollBox` or `Panel` inside is a plain box (no least rows, no held own row, no foot shadow, no Tab stop of its
+  own); the chat strip is held at the window's foot (`position: sticky`), so the page's last line is reached above it.
+- **Panels on these pages are flat** (`css/page.css`): no card frame, no ground, no radius, no shadow, whatever the
+  panel's `look`; the side padding goes with the frame and the page's gap keeps the parts apart. A season (`tone`) is the
+  one line above the panel, in that season's colour. So the page is a column of headings and their content.
+- **The order on a result page:** the headline (the page's `h1`), the winners (a `Podium`), the reveal (a `Panel`), then the
+  full standings (a `Ranking`). **In a lobby:** the settings (a `Panel`), then the list of players (a `Ranking`).
+- **The start page** is `StartCard` on an other page: flat, not fitted, no scroll box of its own (the `signature` prop is
+  gone), then what the game adds below it (the players waiting).
+- **A wide table** (a leaderboard at a phone's width and a large root font) never makes the page scroll sideways: a
+  `Ranking` in the table form scrolls inside its own box, which is then a Tab stop; the Panel's body is never wider than
+  the Panel. The game passes `scroll={false}` and has no own wrapper for this.
+- **What a game deletes:** every `ResultFrame` and its overrides (`.sk-result*`, `--sk-result-*`, `--sk-places-min`, the
+  frame's data attributes), the marks `data-sk-two-columns` and `data-sk-large-text`, the sweep's `rowsMeasure`,
+  `partFacts` and `resultLines`, and its specs of the result frame's boxes. Step by step, per page: docs/ADOPT-v0.71.0.md.
+- **Proof, for every page screen:** `showcase/otherPage.spec.ts` opens it at 1280 x 630 and 1279 x 663 at 1.5 and at the
+  phones 412 x 915 at 2.625 and 390 x 844 at 3, at a 16 and a 32 px root font, in light and dark, and asserts: where
+  the content does not fit the window the page scrolls as a whole and its last line is reachable above the chat strip; where it
+  fits (a window of 4000 px) the page does not scroll at all; nothing is held, framed, cut, wider than the window or a scroll
+  box of its own. A game's page takes the same check in its sweep. **Phone windows belong to every piece of work and
+  every proof on such a page.**
+
 ### A screen meant to fit (K127)
 
-A screen meant to fit (a round, a result, a lobby with a few entries) shows everything in one view with no
+A screen meant to fit (the game screen: a round with its board and its players) shows everything in one view with no
 scrollbar in every desktop window from 1024x600 up, including 1280x630 and 1279x663 at 1.5. Panels show their
-content whole.
+content whole. (A result, a lobby and a start page are not such screens since v0.71.0: see the section above.)
 
 1. Use the kit's fit (`useFitScale`, `fit.css`). Its scale goes from 0.6 to 1.5; text never goes under 14 px;
    touch targets stay 44 px (24 px in a dense list).
@@ -963,7 +995,7 @@ running Vite keeps serving the old pre-bundled kit.
 - **Fit floors:** `useFitScale(signature, self, options)` and `fit.css` with the game's `data-sk-game`; a fit
   takes no game and always fits again once web fonts have loaded (since v0.67.0); a default text floor in `tokens.css` for a game with no `fit.css`
   (K41).
-- **Start card:** `StartCard` (`frames.css`, fitted on the game screen). The result frame (`ResultFrame`, K42, K93, K137, K138, K144, K190) is gone (step B, K371, preview): a result is a page that scrolls as a whole, built of `Panel`, `Ranking` and `Podium` inside `DockedScreen otherPage` (docs/ADOPT-step-B.md).
+- **Start card:** `StartCard` (`frames-start.css`): the start page, flat and not fitted, inside `DockedScreen otherPage` (K378). The result frame (`ResultFrame`, K42, K93, K137, K138, K144, K190) is gone (K371, K378): a result is a page that scrolls as a whole, built of `Panel`, `Ranking` and `Podium` inside `DockedScreen otherPage` (docs/ADOPT-v0.71.0.md).
 - **Sign-in:** the website sign-in in the client (`websiteSignInHref`, `signInAgain`) and on the
   server (`websiteSignInCheck`, `safeNext`, TOTP, recovery codes, `SessionEnds`).
 - **Failure brake:** `FailureBrake` for the failed tries of a sign-in, in every game (K46); a
@@ -1282,7 +1314,7 @@ Owner decision of 2026-12-30 (K321, step 3 of the rebuild), the first of the gam
 Owner decision of 2026-12-30 (K321, step 3 of the rebuild). Standings, live placings and leaderboards: ranked rows where the viewer finds their own.
 
 - **For:** rows in the server's order, each with the server's `place` (equal places show the same number, `null` none): the block never sorts, ranks or breaks a tie. `own` is the key of the viewer's row; it is marked (bold, a bar at its start) and is one row, never a copy. `form` is `list` (default: place, body, an optional trailing figure) or `table` (`placeHead`, `columns`, `renderCells`; the head stays at the top). `groups` put a labelled divider before a group's first row; `medals` rings the first three places (`--sk-medal-1` to `-3`); a row's `moved` sets the **moved-up mark**, a small triangle pointing up in the success colour at the start of the place cell (a shape, not the colour alone; K337), and `movedLabel` is its words for a reader of the screen ("Moved up", the project's text, in a visually hidden span in the place cell; none without it); a row's `out` sets a dimmed look; `split={2}` sets the rows down two columns where the list is 32 rem wide or more; `more` is a button after the last row; `empty` shows where there are no rows. A figure drops under the name where the list is narrower than 18 rem (a container query, no window size).
-- **Where it stands:** in a fitted frame it is a `ScrollBox` (`leastRows`, default 3): the thin scrollbar, the foot shadow, the own row held at the box edge (and under the head in the table form) and a named Tab stop while it scrolls. With `scroll={false}` it is no box and shows every row, the own row marked at its place: inside a `Panel` (one box scrolls, never two inside one another) or on a plain scrolling page. On an other page (step B, docs/ADOPT-step-B.md) a table wider than the page scrolls sideways inside the block's own box, a Tab stop while it does; the page never does. It reads no `--fit` and measures nothing.
+- **Where it stands:** in a fitted frame it is a `ScrollBox` (`leastRows`, default 3): the thin scrollbar, the foot shadow, the own row held at the box edge (and under the head in the table form) and a named Tab stop while it scrolls. With `scroll={false}` it is no box and shows every row, the own row marked at its place: inside a `Panel` (one box scrolls, never two inside one another) or on a plain scrolling page. On an other page (step B, docs/ADOPT-v0.71.0.md) a table wider than the page scrolls sideways inside the block's own box, a Tab stop while it does; the page never does. It reads no `--fit` and measures nothing.
 - **The project gives:** the rows with their places, `own`, `label` (the list's name), `renderRow` and `renderFigure` (or the columns' heads and cells), the group labels, the `more` label and handler, the `empty` sentence. Every word is the project's.
 - **The options for a swap (K364):** each one's default is the block's own look. A row's `attrs` (`data-*` marks such as a test id, `className` after the kit's classes, `title`, `id`) stand on the row; the kit's own marks stay the kit's. `placeText(row, index)` is the place cell's text ("#4", words for a place that is none; the default is the number); the block still never ranks. `names="ellipsis"` keeps a name on one line that ends in "..." (list form; default: it wraps). `dividerHidden` hides a group's label from a screen reader. A table takes `placeColumn={false}` (no place column; `placeHead` is then not shown) and a column's `className` for the game's width. `more` takes `expanded` (`aria-expanded`), `controls` (`aria-controls`), `className` and `data-testid`. A per-list custom property (a name's least width) is the game's on its own class: the block takes no `style`.
 - **Watch for:** a long name wraps and does not cut (unless `names="ellipsis"`); the list form's place column is 2.5 rem wide, so `placeText` gives a short mark ("#4", "out"), and a word belongs in the table form (`placeColumn`) or in the body; the project does not add its own row copy under the list; a table's columns are equal, a project's own widths are not the kit's.

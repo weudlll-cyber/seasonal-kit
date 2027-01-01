@@ -202,8 +202,8 @@ main {
 
 /* A game's own transition on the sizes that follow the scale (padding, gap, text size, a width and a height): the fit
    reads every scale at once, so it must not see them on their way (K286). */
-#growth-top .sk-start-card,
-#growth-top .sk-start-card * {
+#growth-top .fit-card,
+#growth-top .fit-card * {
   transition:
     padding 0.15s,
     gap 0.15s,
@@ -212,13 +212,13 @@ main {
     height 0.15s;
 }
 
-#growth-top > .sk-start-card:not([data-sk-fit-floor]) {
+#growth-top > .fit-card:not([data-sk-fit-floor]) {
   flex: 1 1 auto;
   min-height: 0;
   contain: size;
 }
 
-#growth-top > .sk-start-card[data-sk-fit-floor] {
+#growth-top > .fit-card[data-sk-fit-floor] {
   flex: 1 0 auto;
   min-height: min-content;
 }

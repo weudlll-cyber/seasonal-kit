@@ -32,7 +32,7 @@ const read = async (page: import('@playwright/test').Page): Promise<Seen> => {
     Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))),
   );
   return page.evaluate(() => {
-    const card = document.querySelector('.sk-start-card') as HTMLElement;
+    const card = document.querySelector('.fit-card') as HTMLElement;
     return {
       scale: card.dataset['skFitScale'] ?? null,
       over: card.scrollHeight - card.clientHeight,

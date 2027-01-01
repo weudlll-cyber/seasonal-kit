@@ -36,6 +36,7 @@ interface Read {
   readonly held: number;
   readonly sticky: string[];
   readonly wide: string[];
+  readonly framed: string[];
   readonly past: boolean;
 }
 
@@ -59,6 +60,22 @@ function read(page: Page): Promise<Read> {
       .filter((el) => el.closest('.sk-chat-dock') === null && el.getBoundingClientRect().width > 1)
       .filter((el) => el.getBoundingClientRect().right > window.innerWidth + 1)
       .map((el) => el.className || el.tagName);
+    // A panel on an other page is flat (K378): no frame at its sides or foot, no ground, no radius, no shadow. A season's rule
+    // above it (the top border) is the one line it may have.
+    const framed = [...document.querySelectorAll<HTMLElement>('.sk-panel-block')]
+      .filter((el) => {
+        const s = getComputedStyle(el);
+        const side = ['left', 'right', 'bottom'].some(
+          (k) => Number.parseFloat(s.getPropertyValue(`border-${k}-width`)) > 0,
+        );
+        return (
+          side ||
+          s.backgroundColor !== 'rgba(0, 0, 0, 0)' ||
+          Number.parseFloat(s.borderTopLeftRadius) > 0 ||
+          s.boxShadow !== 'none'
+        );
+      })
+      .map((el) => el.getAttribute('aria-label') ?? el.querySelector('h2')?.textContent ?? 'panel');
     return {
       pageHigher: document.documentElement.scrollHeight > window.innerHeight + 1,
       marked: document.getElementById('root')?.classList.contains('sk-other-page') ?? false,
@@ -67,13 +84,16 @@ function read(page: Page): Promise<Read> {
       held: document.querySelectorAll('[data-sk-own-held], [data-sk-own-cut]').length,
       sticky,
       wide,
+      framed,
       past: document.documentElement.scrollWidth > window.innerWidth + 1,
     };
   });
 }
 
 // The last line's box after the window is scrolled to its end, and the strip's top.
-function ends(page: Page): Promise<{ bottom: number; top: number; viewport: number }> {
+function ends(
+  page: Page,
+): Promise<{ bottom: number; top: number; viewport: number; scrolled: number }> {
   return page.evaluate(async () => {
     window.scrollTo(0, document.documentElement.scrollHeight);
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
@@ -81,7 +101,12 @@ function ends(page: Page): Promise<{ bottom: number; top: number; viewport: numb
       document.querySelector('[data-testid="last-line"]') as HTMLElement
     ).getBoundingClientRect();
     const dock = document.querySelector('.sk-chat-dock')?.getBoundingClientRect();
-    return { bottom: last.bottom, top: last.top, viewport: dock?.top ?? window.innerHeight };
+    return {
+      bottom: last.bottom,
+      top: last.top,
+      viewport: dock?.top ?? window.innerHeight,
+      scrolled: window.scrollY,
+    };
   });
 }
 
@@ -170,23 +195,45 @@ test.describe('a page that is not the game screen', () => {
             await setRootFont(page, font);
             await settled(page);
             const r = await read(page);
-            // The pause page is short: a tall window shows it whole, and it is then not higher than the window.
+            // Where the content does not fit the window the page scrolls as a whole and its last line is reachable; where it
+            // fits, the page does not scroll at all (K378). Either way, nothing is held, framed, cut or wider than the window.
             expect(r, name).toEqual({
-              pageHigher: name === 'page-pause' ? r.pageHigher : true,
+              pageHigher: r.pageHigher,
               marked: true,
               scrollers: [],
               boxes: 0,
               held: 0,
               sticky: [],
               wide: [],
+              framed: [],
               past: false,
             });
             const end = await ends(page);
+            expect(end.scrolled > 0, `${name} scrolls only where it is higher`).toBe(r.pageHigher);
             expect(end.top, name).toBeGreaterThanOrEqual(0);
             expect(end.bottom, name).toBeLessThanOrEqual(end.viewport + 1);
           }
         });
       }
     }
+  }
+});
+
+// Where the content fits, the page does not scroll (K378, owner's rule of 2027-01-01): a window tall enough for each page, at both fonts.
+test.describe('a page whose content fits the window', () => {
+  for (const font of FONTS) {
+    test(`does not scroll in a tall window at ${String(font)} px`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 4000 });
+      for (const name of PAGES) {
+        await page.goto(`/?screen=${name}&theme=light`);
+        await page.locator('[data-testid="last-line"]').waitFor();
+        await setRootFont(page, font);
+        await settled(page);
+        expect((await read(page)).pageHigher, name).toBe(false);
+        const end = await ends(page);
+        expect(end.scrolled, name).toBe(0);
+        expect(end.bottom, name).toBeLessThanOrEqual(end.viewport + 1);
+      }
+    });
   }
 });

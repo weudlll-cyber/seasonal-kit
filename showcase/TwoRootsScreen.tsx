@@ -2,7 +2,7 @@
  * @file   showcase/TwoRootsScreen.tsx
  * @brief  Two fitted roots on one page, as a game builds its start screen (v0.68.0, K293, KF-19, KF-22): `?screen=two-roots`.
  *
- * Responsibility: a docked screen with no chat whose page is a grid of three parts: the kit's StartCard (it fits itself,
+ * Responsibility: a docked screen with no chat whose page is a grid of three parts: a fitted card (`FitCard`: it fits itself,
  *                 in a column of the game's own) over a lobby list, and beside them a registration board, a second fitted
  *                 root of the game's own (`useFitScale` on the section, `self`, with a list in a ScrollBox of its own that is
  *                 a Tab stop, named, with its least rows). The card and the board stand in one grid whose rows both
@@ -18,11 +18,11 @@ import { useState, type ReactElement } from 'react';
 import {
   DockedScreen,
   ScrollBox,
-  StartCard,
   useFitScale,
   useLeastRows,
   useScrollTabStop,
 } from '../src/react/index.js';
+import { FitCard } from './FitCard.js';
 import './twoRoots.css';
 
 const CASES = 30;
@@ -40,7 +40,7 @@ function Card({ taken }: { readonly taken: number }): ReactElement {
   const params = new URLSearchParams(window.location.search);
   const extra = Number(params.get('extra') ?? '0');
   return (
-    <StartCard
+    <FitCard
       season="autumn"
       title="The next show"
       icon={params.get('icon') === '0' ? undefined : <Emblem />}

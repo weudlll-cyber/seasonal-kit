@@ -6,9 +6,8 @@
  * Responsibility: on ./LargeText's screens, at the sweep's window sizes (`SWEEP_SIZES`, K128)
  *                 with a 16 and a 32 px root font:
  *                 - the game bar holds all its controls and facts, whole, above what follows it;
- *                 - the start card hides nothing: what does not fit can be scrolled to, by
- *                   keyboard too, and no text in a fitted root is under 14 px times the root
- *                   font / 16 (since v0.42.0);
+ *                 - the start card, a page (K378), hides nothing: it has the height of its content, the window scrolls to
+ *                   what does not fit, and the card holds no scroll of its own;
  *                 - a long panel headline shows whole where the text is large;
  *                 - with the chat sheet open on a small phone no control lies partly under it;
  *                 - a panel's buttons keep their words inside, and the page does not scroll
@@ -102,28 +101,10 @@ for (const [width, height] of SIZES) {
 
     test(`the start card hides nothing: ${at}`, async ({ page }) => {
       await openAt(page, 'card', [width, height], font);
-      // The box makes itself a Tab stop in a ResizeObserver callback (`useScrollTabStop`), after the
-      // fit has settled its size: how many frames that takes is not fixed (it failed in CI twice
-      // with two frames), so the rule is waited for, not a count of frames: a box that scrolls is a
-      // Tab stop, one that does not adds none.
-      await expect
-        .poll(async () => {
-          const now = await card(page);
-          return now.tabStop === now.hidden > 1;
-        })
-        .toBe(true);
       const seen = await card(page);
       report(`card ${at}`, seen);
-      expect([seen.above, seen.unreachable]).toEqual([0, 0]);
-      // The floor follows the reader's root font.
-      const smallest = await page.evaluate(() =>
-        Math.min(
-          ...[...document.querySelectorAll('[data-sk-fit-scale] *')]
-            .filter((el) => [...el.childNodes].some((n) => n.nodeType === 3))
-            .map((el) => Number.parseFloat(getComputedStyle(el).fontSize)),
-        ),
-      );
-      expect(smallest).toBeGreaterThanOrEqual((await floorPx(page)) - 0.5);
+      // Nothing above the card's top, nothing hidden in it, no Tab stop of its own: the page holds what is below.
+      expect([seen.above, seen.hidden, seen.tabStop]).toEqual([0, 0, false]);
     });
 
     test(`the panel and the headline keep their words: ${at}`, async ({ page }) => {

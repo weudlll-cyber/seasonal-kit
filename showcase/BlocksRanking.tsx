@@ -82,7 +82,7 @@ function OptionsForm(p: { readonly rows: number; readonly own: string | undefine
         names="ellipsis"
         dividerHidden
         groups={[{ label: 'Still in', keys: rows.slice(0, 4).map((r) => r.key) }]}
-        placeText={(r) => (r.place === null ? 'not placed' : `#${String(r.place)}`)}
+        placeText={(r) => (r.place === null ? 'out' : `#${String(r.place)}`)}
         renderRow={(r) => r.name}
         renderFigure={(r) => String(r.points)}
         more={{

@@ -139,4 +139,23 @@ describe('LoadState', () => {
     expect(screen.getByRole('status').textContent).toBe('Loading…');
     expect(document.querySelector('.sk-load-skeleton')?.getAttribute('aria-hidden')).toBe('true');
   });
+
+  it('takes the game’s own sentence for loading and its own words for the retry button (K347)', () => {
+    const view = render(<LoadState status="loading">Loading the match…</LoadState>);
+    expect(screen.getByRole('status').textContent).toBe('Loading the match…');
+    view.rerender(
+      <LoadState status="loading" skeleton>
+        Loading the match…
+      </LoadState>,
+    );
+    expect(screen.getByRole('status').textContent).toBe('Loading the match…');
+    const retry = vi.fn();
+    view.rerender(
+      <LoadState status="failed" onRetry={retry} retryLabel="Ask again">
+        The match did not load.
+      </LoadState>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Ask again' }));
+    expect(retry).toHaveBeenCalledTimes(1);
+  });
 });

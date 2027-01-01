@@ -154,4 +154,39 @@ describe('sentenceOf', () => {
   it('never shows the message of a foreign error', () => {
     expect(sentenceOf(new Error('ECONNRESET at 10.0.0.1'))).toBe('something went wrong');
   });
+
+  it('puts the game’s own sentence in the place of the kit’s, and the server’s sentence first (K347)', () => {
+    const words = {
+      failed: 'The match could not be saved.',
+      noAnswer: 'No connection to the match.',
+      answered: (status: number) => `The match said ${String(status)}.`,
+    };
+    expect(sentenceOf(new Error('x'), words)).toBe('The match could not be saved.');
+    expect(sentenceOf(new ApiError(0, 'NO_ANSWER'), words)).toBe('No connection to the match.');
+    expect(sentenceOf(new ApiError(500, 'ERROR'), words)).toBe('The match said 500.');
+    expect(sentenceOf(new ApiError(400, 'BAD', null, { error: 'too short' }), words)).toBe(
+      'too short',
+    );
+    // A sentence left out keeps the kit's.
+    expect(sentenceOf(new ApiError(500, 'ERROR'), { failed: 'x' })).toBe('the server answered 500');
+  });
+
+  it('shows the game’s sentence under the button, for a throw and for a refused ack (K347)', async () => {
+    const words = { failed: 'The match could not be saved.', refused: 'The match said no.' };
+    const view = render(
+      <ActionButton action={() => Promise.reject(new Error('x'))} words={words}>
+        Save
+      </ActionButton>,
+    );
+    fireEvent.click(button());
+    expect((await screen.findByRole('alert')).textContent).toBe('The match could not be saved.');
+    view.unmount();
+    render(
+      <ActionButton action={() => Promise.resolve({ ok: false })} words={words}>
+        Save
+      </ActionButton>,
+    );
+    fireEvent.click(button());
+    expect((await screen.findByRole('alert')).textContent).toBe('The match said no.');
+  });
 });

@@ -11,7 +11,8 @@
  *                   not for this account);
  *                 - `failed`: the error sentence (an alert) and "Try again", which calls the caller's
  *                   `onRetry`.
- *                 The sentences are the project's; the block adds only "Loading…" and "Try again".
+ *                 The sentences are the project's; the block adds only "Loading…" and "Try again", and a
+ *                 project may give both its own words (`children` of a loading state, `retryLabel`, K347).
  *                 Pairs with ./useLoad, whose `kind` and `error` and `retry` fit it, and which a project
  *                 may leave for its own data hook. At least one line high, 44 px with its retry button.
  * Depends on:     react
@@ -23,6 +24,7 @@ import type { ReactElement, ReactNode } from 'react';
 export type LoadStateProps = {
     readonly status: 'loading';
     readonly skeleton?: boolean;
+    readonly children?: ReactNode;
 } | {
     readonly status: 'empty' | 'unavailable';
     readonly children: ReactNode;
@@ -30,5 +32,6 @@ export type LoadStateProps = {
     readonly status: 'failed';
     readonly children: ReactNode;
     readonly onRetry: () => void;
+    readonly retryLabel?: string;
 };
 export declare function LoadState(p: LoadStateProps): ReactElement;

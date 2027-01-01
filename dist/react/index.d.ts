@@ -23,7 +23,7 @@ export { AppHeader, type AppHeaderProps, type HeaderAccount, type HeaderLink, } 
 export { ActionButton, type ActionButtonProps, type ButtonTone } from './ActionButton.js';
 export { Banner, type BannerProps, type BannerTone } from './Banner.js';
 export { ActionMessage, FieldMessage, type ActionMessageProps, type ActionTone, type FieldMessageProps, } from './Messages.js';
-export { sentenceOf, useAction, type Action } from './useAction.js';
+export { sentenceOf, useAction, type Action, type ActionWords } from './useAction.js';
 export { LoadState, type LoadStateProps } from './LoadState.js';
 export { Panel, type PanelProps, type PanelTone } from './Panel.js';
 export { Podium, type PodiumPlaced, type PodiumPrize, type PodiumProps, type PodiumWinner, } from './Podium.js';

@@ -9,6 +9,8 @@ applies it.
 
 The shared game parts of step 3 (K321), additive: nothing that exists changes.
 
+- The commit hook runs the unit tests of the staged files alone after lint, stylelint and gitleaks, with one worker (K348, BACKLOG 345): beside them even three workers, and alone two, did not all start within vitest's fixed 60 s on a loaded PC. Tooling only.
+- A game's own sentence (K347, BACKLOG 344): `useAction(words)`, `sentenceOf(error, words)` and `ActionButton words` take `{ failed, noAnswer, refused, answered(status) }` in place of the kit's plain sentences (the server's own sentence still comes first); `LoadState` loading takes its sentence as `children`, failed takes `retryLabel`. Type `ActionWords` exported. `src/react/action.test.tsx`, `src/react/load.test.tsx`. Additive.
 - `sk-gate` says why a tool could not run (K346, BACKLOG 343; Mini Games' sonarjs gate, "could not run in ...: " with an empty reason): the end of the tool's stderr and its exit code or signal are in the message, also where jscpd or stylelint wrote no report file. `tests/gate-reason.test.ts`. The new workflow `.github/workflows/gate-probe.yml` runs one gate with this runner on a checkout of a game's head and base and reports the exit, the time and the largest memory in its summary.
 - Limits and restarts (K345, BACKLOG 342): the commit hook starts three test workers at most instead of one per core (fifteen starting together hit vitest's start limit of 60 s on a loaded PC and the commit had to be started again); four tests got a limit at about twice their loaded time; the sonarjs run of `tests/gate-bin.test.ts` runs on GitHub only; docs/HOW-TO-CHECK.md has the week's table and the rule of where a run goes. Tooling and tests only.
 

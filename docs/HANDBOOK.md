@@ -1094,7 +1094,11 @@ sentences are the project's.
   nothing. A refused ack (`{ ok: false, error }`) and an `ApiError` become one plain sentence: the
   server's own, else its reason, else "the server answered 500"; status 0 is "the server did not
   answer"; any other failure is "something went wrong" (a library's message is never shown).
-  `sentenceOf(error)` is the same sentence for a project's own code. `ActionButton` runs an action
+  `sentenceOf(error)` is the same sentence for a project's own code. A project's own words
+  (K347): `useAction(words)`, `sentenceOf(error, words)` and `<ActionButton words={…}>` take
+  `{ failed, noAnswer, refused, answered(status) }`, each one optional, in the place of "something went
+  wrong", "the server did not answer", "the server refused it" and "the server answered 500"; the
+  server's own sentence still comes first. `ActionButton` runs an action
   through it: disabled and `aria-busy` while it runs, its label unchanged unless the caller gives a
   `busyLabel`, the failure as an `ActionMessage` under it, tied to the button by `aria-describedby`.
 - **The project gives:** the action (a function that returns a promise), the label, the tone
@@ -1172,7 +1176,9 @@ submit` (`type="submit"`, same busy state and error line; Enter in a field press
 - **For:** the places where a list or a page has nothing to show yet. `LoadState` has four states:
   `loading` (busy; "Loading…", or with `skeleton` one skeleton row that is read out as "Loading…"),
   `empty` and `unavailable` (the caller's sentence; empty is "nothing here yet", unavailable is "not offered
-  here"), and `failed` (the error sentence and "Try again", which calls `onRetry`). `useLoad(fetcher, key?)`
+  here"), and `failed` (the error sentence and "Try again", which calls `onRetry`). A project's own words
+  (K347): `loading` takes its sentence as `children` ("Loading the match…", read out also with
+  `skeleton`), `failed` takes `retryLabel` for the button. `useLoad(fetcher, key?)`
   loads on mount, when `key` changes and on `retry()`, and gives `{ kind: 'loading' | 'ready' | 'failed' }`
   with `value` or the failure `error` as one plain sentence. It never swallows a failure (a rejection, a
   throw, a rejection that is no error), drops a late answer of an earlier key and shows loading again, not

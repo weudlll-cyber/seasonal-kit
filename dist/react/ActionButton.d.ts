@@ -15,6 +15,7 @@
  *                 origin/master.
  */
 import { type ReactElement, type ReactNode } from 'react';
+import { type ActionWords } from './useAction.js';
 export type ButtonTone = 'plain' | 'primary' | 'danger';
 export interface ActionButtonProps {
     readonly action: () => Promise<unknown>;
@@ -24,6 +25,7 @@ export interface ActionButtonProps {
     readonly disabled?: boolean;
     readonly submit?: boolean;
     readonly onDone?: () => void;
+    readonly words?: ActionWords;
 }
 export declare const buttonClass: (tone: ButtonTone) => string;
 export declare function ActionButton(p: ActionButtonProps): ReactElement;

@@ -17,7 +17,7 @@
 import { useId, type MouseEvent, type ReactElement, type ReactNode } from 'react';
 
 import { ActionMessage } from './Messages.js';
-import { useAction } from './useAction.js';
+import { type ActionWords, useAction } from './useAction.js';
 
 export type ButtonTone = 'plain' | 'primary' | 'danger';
 
@@ -34,6 +34,8 @@ export interface ActionButtonProps {
   readonly submit?: boolean;
   // Runs once the action worked.
   readonly onDone?: () => void;
+  // The game's own sentences for a failure with no sentence of the server's (K347).
+  readonly words?: ActionWords;
 }
 
 // The kit's button classes for a tone.
@@ -41,7 +43,7 @@ export const buttonClass = (tone: ButtonTone): string =>
   tone === 'plain' ? 'sk-btn' : `sk-btn sk-btn--${tone}`;
 
 export function ActionButton(p: ActionButtonProps): ReactElement {
-  const { busy, error, run } = useAction();
+  const { busy, error, run } = useAction(p.words);
   const messageId = useId();
   const click = (e: MouseEvent<HTMLButtonElement>): void => {
     if (p.submit === true) {

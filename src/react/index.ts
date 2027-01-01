@@ -34,7 +34,7 @@ export {
   type ActionTone,
   type FieldMessageProps,
 } from './Messages.js';
-export { sentenceOf, useAction, type Action } from './useAction.js';
+export { sentenceOf, useAction, type Action, type ActionWords } from './useAction.js';
 export { LoadState, type LoadStateProps } from './LoadState.js';
 export { Panel, type PanelProps, type PanelTone } from './Panel.js';
 export {

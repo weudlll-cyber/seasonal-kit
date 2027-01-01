@@ -21,7 +21,7 @@ import { useAction } from './useAction.js';
 // The kit's button classes for a tone.
 export const buttonClass = (tone) => tone === 'plain' ? 'sk-btn' : `sk-btn sk-btn--${tone}`;
 export function ActionButton(p) {
-    const { busy, error, run } = useAction();
+    const { busy, error, run } = useAction(p.words);
     const messageId = useId();
     const click = (e) => {
         if (p.submit === true) {

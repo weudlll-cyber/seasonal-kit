@@ -400,6 +400,10 @@ Panel: 26 files in the kit list, 3,623 lines whole-file today (list said 3,644).
 - Bingo's `FinalPlacement.tsx` already uses the kit's `ResultFrame`; its own `WidePlacement` copy is gone.
 - The website's Panel share is about 90 lines of CSS, not 430; several candidates are not panels (`AccountCard`, `Disclosure`, `AccountPage` sections, `admin.css`), and the home boxes need a design decision (an absolutely placed "more" link, no heading level) before `Panel` fits.
 
+## A game's own sentence (K347)
+
+Bingo and Mini Games: `useAction(words)`, `sentenceOf(error, words)` and `<ActionButton words>` take `{ failed, noAnswer, refused, answered }`; `<LoadState status="loading">Loading the match…</LoadState>` and `retryLabel` on `failed`. Delete the game's own copy of these sentences in the same change.
+
 ## What stays with the projects
 
 Every word, number, figure and timing: the rules sentences, prize names and winners, the stage engine, ceremony, confetti and emblem art in Cases, each game's reveal object, the recap's timing in Bingo, the `ResultFrame` composition. The parts have no sentence of their own.

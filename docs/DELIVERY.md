@@ -1356,3 +1356,47 @@ version-1 recording and refuses one with a key named `password` by its path and 
 runs it: `pnpm exec sk-gate` in the pnpm consumer and `tools/gate.mjs` of the npm one print the usage and exit 2 (before
 K329 the bin printed nothing). In the kit, `pnpm audit --audit-level high`: no known vulnerabilities. Both consumers were
 deleted afterwards. On Windows.
+
+## v0.70.0 for the games (2027-01-01, K321 to K368)
+
+A minor version (before 1.0.0, CHANGELOG names each break; none here, everything is additive). The shared game parts of
+step 3: `Panel`, `Ranking` and `Podium`, the head and bars, with the options of the games' step A, and the release check of
+the tag against `package.json`. What each project does to take it, per project and with the files named, is in
+docs/ADOPT-v0.70.0.md ("Start here" first; the CHANGELOG `[0.70.0]` has every change). The fit, a list's least rows and
+`ResultFrame` are all still in this version.
+
+**Visible first** (each is a decision; anything else in a picture is a fault):
+
+- Above a row held at the foot of a list only whole rows are seen (K365); the list's foot shadow is a 12 % eased fade that
+  stops at the rows' edge, not under the scrollbar; a panel's heading breaks between words only; the ▲ of a row that moved
+  up is one centred group with its place. Nothing else on a screen changes: the blocks are parts a game chooses to use, and
+  a game that adopts none sees none of them.
+
+**What each game changes** (names; the full list with files is docs/ADOPT-v0.70.0.md):
+
+- **Every game:** takes the version in a pull request of its own and, block by block, swaps its own standings, panel and
+  podium build for the kit's block with the options its table row names, deleting its own build in the same change; a
+  game that hid the row above its own held row deletes that build (OPEN 362); a game that takes pictures at a large root
+  font passes `rootFontPx` to `capture` (K362).
+- **Mini Games:** `useFocusMode(true, true)` now sets its marks before the first paint (K367); it deletes the CSS that hid
+  its header until then. Its narrow podium steps and its dialog stay in the game.
+- **Every project:** a change to a screen's look is proven with the bench against the baseline (K366).
+- **Found taking it:** the tag v0.69.1 has `package.json` at 0.69.0; v0.70.0 is the first tag whose `package.json`
+  agrees, and `scripts/check-release-version.mjs` checks it between `git tag` and the push (K368).
+
+**Delivery proof of v0.70.0** (2027-01-01, K171: before the merge, on the branch's last code commit): two scratch
+consumers outside every repository, one with pnpm 12.14.0 and one with npm 11.19.0, both with `ignore-scripts=true`,
+installed `github:weudlll-cyber/seasonal-kit#2f06bcf552dc635138ef2186cf89262b8369ebb6` (the full hash, the last code
+commit; its `package.json` reads 0.70.0; the commits after it change docs only), with react and react-dom 19.3.1,
+`@playwright/test` 1.66.1, typescript 5.9.3, `@types/node` 22.20.8, `@types/react` 19.3.4, `@types/react-dom` 19.3.0 and
+vite 8.4.6 (pnpm: exact; npm: the peer ranges `^19.3.1`, `^1.64.1`, `^8.3.7`, which resolved to the same versions, so
+there was no later patch of a peer to take; no `ERESOLVE`, `npm audit`: 0 vulnerabilities). In both: a strict `tsc`
+typecheck (`skipLibCheck: false`, `NodeNext`, `exactOptionalPropertyTypes`, `jsx: react-jsx`) of a file that imports what
+the version holds (`DOCK_STRIP` from the root; `Panel` with `titleLook`, `aria-label`, `Ranking` with `own`, `names`,
+`dividerHidden`, `placeText`, `more` and `scroll`, `Podium` with `cheer`, `tone` and step `attrs`, `useFocusMode` and
+`RankRowBase` from `/react`; `capture` and `TakeOptions` with `rootFontPx` from `/testing`) passed, and the compiled file
+ran: it renders a `Panel` holding a `Ranking` and a `Podium` to static markup and finds the game's own test ids
+(`row-a`, `step-a`), the place text "#1" and "out", `DOCK_STRIP` at 100 and 190, and the root font option. In the kit,
+`pnpm audit --audit-level high`: no known vulnerabilities. Both consumers were deleted afterwards. On Windows. Found on
+the way, no kit fault: `/testing` exports `capture`'s options under the name `TakeOptions` (`CaptureOptions` is the old
+compare capture's); the consumer's first draft used the wrong one and the compiler said so.

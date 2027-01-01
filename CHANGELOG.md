@@ -7,6 +7,8 @@ applies it.
 
 ## [Unreleased]
 
+- The sweep's minimum for a `Panel` that draws no head (no title and no aside): its three lines of body, 58 px, not 77 (the head line it does not have); Bingo's four findings on v0.70.0 (BACKLOG 374, K373). A panel with a head is judged as before. `src/testing/probeBlocks.ts`.
+
 - The emblem's raster by take order (Bingo, third report; BACKLOG 373): measured in the kit and not reproduced (72 takes of three image formats, take order, scale change, time after a resize: one picture each); what Bingo measures next is in docs/ADOPT-v0.70.2.md. Docs only.
 
 ## [0.70.1] - 2027-01-01

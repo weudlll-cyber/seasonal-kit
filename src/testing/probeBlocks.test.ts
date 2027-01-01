@@ -70,13 +70,6 @@ describe('shortBlocks', () => {
     );
   });
 
-  it('names a panel under a head line and three lines of body, with the box it got (K322)', () => {
-    expect(found('<section data-sk-block="panel" data-box="0 0 300 120"></section>')).toEqual([]);
-    expect(found('<section data-sk-block="panel" data-box="0 0 300 60"></section>')[0]).toContain(
-      'panel 300x60, least 0x77',
-    );
-  });
-
   it('names a banner narrower than its row and one that fills it passes', () => {
     const row = (width: number): string =>
       `<section data-box="0 0 600 100"><div data-sk-block="banner" data-box="0 0 ${String(width)} 44"></div></section>`;
@@ -106,6 +99,24 @@ describe('shortBlocks', () => {
     expect(found('<div data-sk-block="help-panel" data-box="0 0 500 800"></div>')[0]).toContain(
       '(the place is 1000x800)',
     );
+  });
+});
+
+describe('shortBlocks: a panel', () => {
+  const panel = (box: string, head: boolean): string =>
+    `<section data-sk-block="panel" data-box="${box}">${head ? '<header class="sk-panel-head"></header>' : ''}</section>`;
+
+  it('names a panel under a head line and three lines of body, with the box it got (K322)', () => {
+    expect(found(panel('0 0 300 120', true))).toEqual([]);
+    expect(found(panel('0 0 300 60', true))[0]).toContain('panel 300x60, least 0x77');
+  });
+
+  // Bingo's finding on v0.70.0: an untitled panel is 66 px, and the check asked 77, the head line it does not draw.
+  it('asks a panel that draws no head only for its three lines of body (K370, BACKLOG 374)', () => {
+    expect(found(panel('0 0 300 66', false))).toEqual([]);
+    expect(found(panel('0 0 300 40', false))[0]).toContain('panel 300x40, least 0x58');
+    // The same box with a head is short.
+    expect(found(panel('0 0 300 66', true))[0]).toContain('panel 300x66, least 0x77');
   });
 });
 

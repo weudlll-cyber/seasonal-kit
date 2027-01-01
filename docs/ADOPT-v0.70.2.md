@@ -46,3 +46,7 @@ numbers, or the fault is Bingo's):
 6. The control: the same take twice in fresh contexts (must be 0 px), then bench after live and live after bench.
 
 The kit adds no code for this until a number from 1 to 6 names something the kit does.
+
+## 2. A Panel without a heading (Bingo; BACKLOG 374, K373)
+
+**Decided by the design: the panel is right, the check was wrong.** A panel with no title and no aside draws no head, so it has no head line; its least is the three lines of its body. The kit's own check (`shortBlocks`, `src/testing/probeBlocks.ts`) asked 77 px (head line and three lines) of every panel and now asks 58 px of a panel with no `.sk-panel-head`, 77 px of one with a head. Bingo's four findings (`panel 300x66, least 0x77`) are gone on this version with no change in Bingo's code. A panel squeezed under its three lines is still a finding. Proof: `src/testing/probeBlocks.test.ts`, which fails on v0.70.1.

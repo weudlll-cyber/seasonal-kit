@@ -34,6 +34,8 @@ function blockLeast(name: string): { height: number; width: number; fills: strin
     'crash-screen': { height: 44, width: 44, fills: 'both' },
     // A head line of 14 px text (19) and three lines of the body (3 x 19.6, 58) are 77; the part's padding comes on top.
     panel: { height: 77, width: 0, fills: '' },
+    // A panel that shows no head (no title and no aside: its `label` names it) has no head line: the three lines of the body.
+    'panel-headless': { height: 58, width: 0, fills: '' },
     // One row of the plain list (2.25rem, 36 px); a list keeps its least rows by its own script.
     ranking: { height: 36, width: 0, fills: '' },
     // One row of the rows form (36 px); the steps form is higher, never lower.
@@ -75,7 +77,9 @@ function* shortBlocks(b: Base): Steps<string[]> {
   for (const el of document.body.querySelectorAll('[data-sk-block]')) {
     yield;
     const name = el.getAttribute('data-sk-block') ?? '';
-    const least = blockLeast(name);
+    // The head line is part of a panel's least only where the panel draws a head (./Panel: a title or an aside).
+    const headless = name === 'panel' && el.querySelector(':scope > .sk-panel-head') === null;
+    const least = blockLeast(headless ? 'panel-headless' : name);
     if (!b.shown(el)) continue;
     if (least === null) {
       found.push(b.marked(el, `${name}: a block with no minimum space in the kit`));

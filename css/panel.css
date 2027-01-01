@@ -59,10 +59,13 @@
   margin-bottom: var(--sk-space-1);
 }
 
-/* The caption's look (small, bold, capitals, muted) without the caption's margins: the head sets the spacing. */
+/* The caption's look (small, bold, capitals, muted) without the caption's margins: the head sets the spacing. The heading
+   breaks between words only (K365): its least width is its longest word (`min-content`, and the wrap of the words is
+   the text's own), so a word never breaks in the middle (`anywhere` made "HEADING" "HEADIN / G" at a 32 px root font);
+   a word wider than the panel stands over the panel's own padding, which is empty, and the aside wraps below it. */
 .sk-panel-title {
   flex: 1 1 8rem;
-  min-width: 0;
+  min-width: min-content;
   margin: 0;
   color: var(--sk-color-text-muted);
   font-size: max(var(--sk-floor-text), var(--sk-font-size-small));
@@ -70,7 +73,7 @@
   letter-spacing: 0.1em;
   line-height: 1.2;
   text-transform: uppercase;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
 }
 
 /* `titleLook="plain"` (K364): the heading keeps its place in the head, and the game gives it its own look. */

@@ -59,10 +59,10 @@ describe('the list’s foot and the viewer’s own row (K261)', () => {
       "@property --sk-list-shadow-height { syntax: '<length>'; inherits: false; initial-value: 22px; }",
     );
     expect(box).toContain(':where(.sk-scroll-box)::after {');
-    // Out of the flow, so a flex or grid box's row gap is not added to its scroll height (K275).
-    // Absolute, never fixed (K294): a scrolling ancestor clips it, so it never lies over the dock or the bar.
+    // Out of the flow (K275), absolute and never fixed (K294): a scrolling ancestor clips it, so it never lies over the bar.
+    // Its right edge is the box's less its scrollbar (`--sk-scrollbar`, ownHeld.ts), as the rows' is (K365).
     expect(box).toContain(
-      'position: absolute; position-anchor: auto; inset: auto anchor(right) anchor(bottom) anchor(left);',
+      'position: absolute; position-anchor: auto; inset: auto calc(anchor(right) + var(--sk-scrollbar, 0px)) anchor(bottom) anchor(left);',
     );
     expect(box).not.toContain('position: fixed');
     // Cut to its own rectangle: its filtered layer showed one or two device pixels below the box (K304, KF-28).
@@ -262,10 +262,10 @@ describe('the app header grows with the fit (v0.60.1)', () => {
   });
 });
 
-describe('the list’s foot shadow is light (K360)', () => {
-  it('has its ink at 24 %, not the heavy 45 % the night pictures showed', () => {
+describe('the list’s foot shadow is light (K360, K365)', () => {
+  it('has its ink at 12 %, not the 24 % that read as a solid grey band nor the 45 % before it', () => {
     const sheet = css('scroll-box.css');
-    expect(sheet).toMatch(/clamp\(0, calc\(\(0\.6 - l\) \* 100\), 1\) 0 0 \/ 24%/);
-    expect(sheet).not.toContain('0 0 / 45%');
+    expect(sheet).toMatch(/clamp\(0, calc\(\(0\.6 - l\) \* 100\), 1\) 0 0 \/ 12%/);
+    expect(sheet).not.toMatch(/0 0 \/ (24|45)%/);
   });
 });

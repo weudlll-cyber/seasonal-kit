@@ -21,7 +21,9 @@
  *                 ground too: rows scroll under it and never show through. A table whose own head is held at the
  *                 top sets `--sk-own-top` on its rows to the head's height, so the row held at the top stands below
  *                 the head and does not cover it. A game builds no copy of
- *                 it; the row in the list is the one row. A half row at the box's edge is normal.
+ *                 it; the row in the list is the one row. A half row at the box's edge is normal, except above a row held at
+ *                 the foot: there only whole rows are seen (`data-sk-own-cut`, K365), so the band covers no text. The shadow
+ *                 stops where the rows do, not under the scrollbar (`--sk-scrollbar`, set by src/react/ownHeld.ts).
  *                 `.sk-list-area` is a flex column that gives the box `.sk-list-rest`, the list that ends the area,
  *                 what is left of it, to scroll in.
  * Source:        seasonal-bingo-royale apps/web/src/scrollHint.css at 829864a (the class), reduced.
@@ -75,7 +77,17 @@
      page's is not it): black on a light ground, white on a dark one, light (24 %, K360: 45 % read as a heavy dark band), so it is seen on either. Worked out
      per box, so a list on its own ground gets its own. */
   --sk-list-shadow-ink: oklch(
-    from var(--sk-list-ground) clamp(0, calc((0.6 - l) * 100), 1) 0 0 / 24%
+    from var(--sk-list-ground) clamp(0, calc((0.6 - l) * 100), 1) 0 0 / 12%
+  );
+  /* The fade, foot up: the full ink at the foot, easing out to nothing at the top (a straight line to nothing read as a
+     band with a dark edge, K365). The own row's band is the same. */
+  --sk-list-shadow-fade: linear-gradient(
+    to top,
+    var(--sk-list-shadow-ink),
+    color-mix(in oklab, var(--sk-list-shadow-ink) 55%, transparent) 15%,
+    color-mix(in oklab, var(--sk-list-shadow-ink) 25%, transparent) 40%,
+    color-mix(in oklab, var(--sk-list-shadow-ink) 8%, transparent) 70%,
+    transparent
   );
   /* The box's own shadow height, for what is in it (the own row's band): the one inherited name, set by every box from
      its own value, so a list nested in a box takes its own and never the outer one (KF-21). */
@@ -119,13 +131,13 @@
   content: '';
   position: absolute;
   position-anchor: auto;
-  inset: auto anchor(right) anchor(bottom) anchor(left);
+  inset: auto calc(anchor(right) + var(--sk-scrollbar, 0px)) anchor(bottom) anchor(left);
   z-index: 1;
   --sk-list-shadow-height: inherit;
   height: var(--sk-list-shadow-height);
   border-radius: inherit;
   clip-path: inset(0);
-  background: linear-gradient(to top, var(--sk-list-shadow-ink), transparent);
+  background: var(--sk-list-shadow-fade);
   opacity: 0;
   pointer-events: none;
   animation: sk-foot-shadow linear both;
@@ -326,9 +338,16 @@ html[data-sk-view='phone']
   position: absolute;
   inset: auto 0 100%;
   height: var(--sk-own-band);
-  background: linear-gradient(to top, var(--sk-list-shadow-ink), transparent);
+  background: var(--sk-list-shadow-fade);
   opacity: var(--sk-own-held-foot);
   pointer-events: none;
+}
+
+/* Above a row held at the foot only whole rows are seen (K365): the kit marks the rows whose place lies under the band or
+   under the held row (src/react/ownHeld.ts), and they are drawn out, not taken out (the list keeps its height and its
+   rows, and the reader keeps the row). The band is then over bare ground and covers no text. */
+.sk-scroll-box [data-sk-own-cut] {
+  opacity: 0;
 }
 
 @container not scroll-state(stuck: bottom) {

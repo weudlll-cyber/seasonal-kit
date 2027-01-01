@@ -24,6 +24,11 @@
  *                 px, never more than half its shorter side): the plate's four corner shadows are the row's shape
  *                 shrunk by it, which has no rounding left, and cover the square corners of the row plus its gap that
  *                 the ring of a rounded row leaves bare (K303, KF-27). CSS cannot read a radius.
+ *                 Since K365 it also marks the rows that a row held at the foot leaves cut (`data-sk-own-cut`: the previous
+ *                 siblings that cross the line of its top less the band, or lie under it, down to the first that is whole;
+ *                 the stylesheet draws them out, so only whole rows stand above the row and the band covers no text) and
+ *                 gives the box the width of its scrollbar (`--sk-scrollbar`, which the foot shadow's right edge leaves
+ *                 free: the rows stop at the client edge, and the shadow stood as a grey block in the strip beside the row).
  *                 One watcher per box, whoever asks (./ScrollBox, ./useScrollTabStop): it is counted and goes with the
  *                 last of them.
  * Used by:       ./ScrollBox, ./useScrollTabStop

@@ -93,6 +93,9 @@
     grid-template-areas:
       'place body'
       '. figure';
+    /* Two lines in one row: air above and below them, so the figure does not stand on the divider (at a 32 px root font the rows ran together). */
+    row-gap: 0.125rem;
+    padding-block: 0.4rem;
   }
 
   .sk-rank-figure {
@@ -149,21 +152,28 @@
    rest on the colour alone; the words for a reader of the screen are `movedLabel`, a project's text in the place cell). */
 .sk-ranking [data-sk-moved] > .sk-rank-place {
   position: relative;
+  /* The triangle and the place are one centred group with a gap of 0.3rem between them (K365: it stood at a fixed
+     distance from the column's start, against the place's own first character whatever its width, "#4" at 32 px). A
+     medal's ring (below, the same specificity, later) is a grid and keeps the triangle outside it. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
 }
 
 .sk-ranking [data-sk-moved] > .sk-rank-place::before {
   content: '';
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 0.15rem;
-  translate: 0 -50%;
+  flex: none;
   border-inline: 0.28rem solid transparent;
   border-block-end: 0.45rem solid var(--sk-color-success);
 }
 
 /* With a ring the place cell is the ring's width, so the triangle stands outside it, at the start of the column. */
 .sk-ranking [data-sk-moved][data-sk-medal] > .sk-rank-place::before {
+  position: absolute;
+  inset-block-start: 50%;
   inset-inline-start: -0.5rem;
+  translate: 0 -50%;
 }
 
 /* A medal: the place in a ring. */

@@ -66,7 +66,7 @@ export {
   type HelpSection,
 } from './helpContent.js';
 export { HelpPanel, type HelpPanelProps } from './HelpPanel.js';
-export { useLoad, type Load } from './useLoad.js';
+export { useLoad, type Load, type LoadOptions } from './useLoad.js';
 export {
   ConfirmButton,
   useConfirm,

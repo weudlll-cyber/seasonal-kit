@@ -1186,7 +1186,11 @@ submit` (`type="submit"`, same busy state and error line; Enter in a field press
   loads on mount, when `key` changes and on `retry()`, and gives `{ kind: 'loading' | 'ready' | 'failed' }`
   with `value` or the failure `error` as one plain sentence. It never swallows a failure (a rejection, a
   throw, a rejection that is no error), drops a late answer of an earlier key and shows loading again, not
-  the old value, while a retry runs.
+  the old value, while a retry runs. A third argument of options (K351): `keepLast` keeps the last answer as
+  `ready` with `refreshing: true` while the next one is asked for (the first load is still `loading`);
+  `set(value)` (on every kind) puts an edited copy in place of the answer until the next load, which wins;
+  `onMissing` turns a 404, and only a 404, into a ready value; `words` are the game's own failure sentences
+  (K347).
 - **The project gives:** the fetcher and the sentences for empty, unavailable and failed. A project that
   asks by path and needs the whole `ApiError` keeps `useApiGet`.
 - **Watch for:** `empty` is the project's test of its own value (`value.length === 0`); the block does not

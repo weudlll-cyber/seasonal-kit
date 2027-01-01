@@ -9,7 +9,10 @@
  *                 never swallowed: a rejected fetcher, a fetcher that throws at once and a non-error
  *                 rejection all end as `failed`. An answer belongs to the call that asked: a late answer
  *                 of an earlier key or an earlier try is dropped, and a new key or try shows `loading`
- *                 again, never the old value. The fetcher is read fresh each time, so an inline function is
+ *                 again, never the old value, unless the caller gives `keepLast` (K351): then the last
+ *                 answer stays as `ready` with `refreshing: true` until the next one comes. `set(value)` puts an
+ *                 edited copy in place of the answer until the next load; `onMissing` turns a 404 into a ready
+ *                 value; `words` are the game's own sentences (./useAction). The fetcher is read fresh each time, so an inline function is
  *                 fine. `retry` keeps its identity. What each kind looks like is ./LoadState's.
  *                 For a request by path with the whole `ApiError` (and no retry) see ./useApiGet.
  * Depends on:     react, ./useAction
@@ -17,20 +20,34 @@
  *                 "Try again" of seasonal-cases apps/web (its boards) at origin/master.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ApiError } from '../apiClient.js';
 import { sentenceOf } from './useAction.js';
-export function useLoad(fetcher, key = '') {
+// A rejection is a failure with a sentence, or, for a 404 where the caller named a value for it, an answer.
+function rejectedAs(error, { onMissing, words }) {
+    return onMissing !== undefined && error instanceof ApiError && error.status === 404
+        ? { kind: 'ready', value: onMissing() }
+        : { kind: 'failed', error: sentenceOf(error, words) };
+}
+export function useLoad(fetcher, key = '', options = {}) {
     const [turn, setTurn] = useState(0);
     const [answered, setAnswered] = useState(null);
+    const [edited, setEdited] = useState(null);
     const latest = useRef(fetcher);
+    const opts = useRef(options);
+    const last = useRef(null);
     useEffect(() => {
         latest.current = fetcher;
+        opts.current = options;
     });
     const id = `${key}|${String(turn)}`;
     useEffect(() => {
         let current = true;
         const settle = (state) => {
-            if (current)
-                setAnswered({ id, state });
+            if (!current)
+                return;
+            if (state.kind === 'ready')
+                last.current = { value: state.value };
+            setAnswered({ id, state });
         };
         // `new Promise` runs the fetcher at once and turns a throw into a rejection.
         new Promise((resolve) => {
@@ -38,7 +55,7 @@ export function useLoad(fetcher, key = '') {
         }).then((value) => {
             settle({ kind: 'ready', value });
         }, (error) => {
-            settle({ kind: 'failed', error: sentenceOf(error) });
+            settle(rejectedAs(error, opts.current));
         });
         return () => {
             current = false;
@@ -47,5 +64,30 @@ export function useLoad(fetcher, key = '') {
     const retry = useCallback(() => {
         setTurn((was) => was + 1);
     }, []);
-    return answered?.id === id ? { ...answered.state, retry } : { kind: 'loading', retry };
+    const set = useCallback((value) => {
+        // The edited copy is also what `keepLast` shows while the next answer is asked for.
+        last.current = { value };
+        setEdited({ id, value });
+    }, [id]);
+    const now = answered?.id === id ? answered.state : null;
+    const held = edited?.id === id ? edited : null;
+    return shown({ now, held, last: options.keepLast === true ? last.current : null }, { retry, set });
+}
+// What the caller sees: the settled answer of this call (an edited copy in place of a ready one, held until the next
+// call asks again), else the last answer if `keepLast` gave one, else loading.
+function shown(seen, hands) {
+    const { now, held, last } = seen;
+    if (now === null) {
+        return last === null
+            ? { kind: 'loading', ...hands }
+            : { kind: 'ready', value: last.value, refreshing: true, ...hands };
+    }
+    if (now.kind === 'failed')
+        return { ...now, ...hands };
+    return {
+        kind: 'ready',
+        value: held === null ? now.value : held.value,
+        refreshing: false,
+        ...hands,
+    };
 }

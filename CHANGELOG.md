@@ -9,6 +9,7 @@ applies it.
 
 The shared game parts of step 3 (K321), additive: nothing that exists changes.
 
+- `useLoad(fetcher, key, { keepLast, onMissing, words })` and `set(value)` (K351, BACKLOG 348): the last answer kept while the next is asked for (`ready` with `refreshing`), an edited copy held until the next load, a 404 read as a value, the game's own failure sentence. `src/react/loadOptions.test.tsx`. Additive.
 - `data-testid`, `className` and `title` on `ActionButton`, `ActionMessage`, `FieldMessage`, `Banner` and `LoadState` (K350, BACKLOG 347): the game's test id and title and a class after the kit's. The other blocks follow (OPEN 347). Additive.
 - `FieldMessage announce={false}` (K349, BACKLOG 346): the line under a field without the alert role; the input still names it. `src/react/messages.test.tsx`. Additive.
 - The commit hook runs the unit tests of the staged files alone after lint, stylelint and gitleaks, with one worker (K348, BACKLOG 345): beside them even three workers, and alone two, did not all start within vitest's fixed 60 s on a loaded PC. Tooling only.

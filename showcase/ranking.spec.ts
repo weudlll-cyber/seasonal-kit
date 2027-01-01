@@ -80,7 +80,9 @@ test('equal places show the same number', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 630 });
   await page.goto(`${BENCH}ranking-ties&frame=plain`);
   await settled(page);
-  const places = await page.locator('.sk-rank-place').allTextContents();
+  // The place cell may carry the hidden words of a `moved` mark (K337); the number is the digits.
+  const texts = await page.locator('.sk-rank-place').allTextContents();
+  const places = texts.map((text) => text.replaceAll(/\D/gu, ''));
   expect(places.slice(0, 6)).toEqual(['1', '1', '3', '4', '4', '6']);
 });
 

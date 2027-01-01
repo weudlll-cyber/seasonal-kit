@@ -70,7 +70,7 @@ for (const width of [1280, 390, 320]) {
       const broken = await page.evaluate(() => {
         const out: string[] = [];
         for (const cell of document.querySelectorAll('.sk-rank-table :is(th, td)')) {
-          const text = (cell.textContent ?? '').trim();
+          const text = cell.textContent.trim();
           if (text === '' || /\s/u.test(text)) continue;
           const range = document.createRange();
           range.selectNodeContents(cell);

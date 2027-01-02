@@ -147,7 +147,7 @@ describe('the floors under a larger root font', () => {
     ]);
     // Every scaled size starts with a floor variable, and each such floor holds.
     expect(firsts).toHaveLength(scaled.length);
-    expect(scaled.length).toBeGreaterThan(0);
+    // The start card no longer fits (K378): the kit holds no fitted text, and a fitted text added later is held to the floor.
     for (const floor of firsts) expect(floor).toBeGreaterThanOrEqual((OWNER.text * root) / 16);
   });
 });

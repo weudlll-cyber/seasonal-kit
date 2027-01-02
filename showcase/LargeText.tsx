@@ -16,14 +16,8 @@
  */
 import type { ReactElement, ReactNode } from 'react';
 
-import {
-  DockedScreen,
-  GameBar,
-  Panel,
-  StartCard,
-  usePanels,
-  WebsiteChatFrame,
-} from '../src/react/index.js';
+import { DockedScreen, GameBar, Panel, usePanels, WebsiteChatFrame } from '../src/react/index.js';
+import { WinterCard } from './WinterCard.js';
 import { TEST_ROUND_SCREENS } from './TestRoundScreens.js';
 
 function Docked(p: {
@@ -74,20 +68,7 @@ function BarScreen(): ReactElement {
 function Card(): ReactElement {
   return (
     <Docked page>
-      <StartCard
-        season="winter"
-        title="Winter"
-        icon={<span className="sk-season-icon" data-sk-season="winter" />}
-        badge={<span className="showcase-pill">Halving round</span>}
-        special={
-          <>
-            <h2>Snowfall</h2>
-            <p>Every guess counts twice.</p>
-          </>
-        }
-        facts={['Shared number between 1 and 100', 'Cooldown 3 s between guesses']}
-        opensIn={4}
-      />
+      <WinterCard title="Winter" />
     </Docked>
   );
 }

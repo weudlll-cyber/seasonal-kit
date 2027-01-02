@@ -21,13 +21,13 @@ import {
   DockedScreen,
   GameBar,
   PhaseStrip,
-  StartCard,
   ThemeToggle,
   usePanels,
   WebsiteChatFrame,
   type BarAction,
   type Panels,
 } from '../src/react/index.js';
+import { FitCard } from './FitCard.js';
 import { Headers } from './Headers.js';
 import { StepLists } from './StepLists.js';
 
@@ -136,13 +136,13 @@ function Docked(): ReactElement {
       <h2 id="docked-title">Docked screen</h2>
       <div className="showcase-box">
         <DockedScreen
-          otherPage
           // The stub's folder with its slash, so Vite's preview serves its index.html.
           chat={<WebsiteChatFrame room="demo" path="/embed/chat/" />}
           bar="line"
           callId={7}
         >
-          <StartCard
+          <FitCard
+            signature="showcase"
             season="winter"
             title="Winter"
             badge={<span className="showcase-pill">Halving round</span>}

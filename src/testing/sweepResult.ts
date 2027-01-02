@@ -152,7 +152,7 @@ export function partFacts(): PartFacts | null {
   };
   // The nearest box that scrolls the part, else the page: its room, and the part's top in it.
   const place = (): { room: number; top: number; page: boolean } => {
-    let scroller: HTMLElement | null = first.parentElement;
+    let scroller = first.parentElement;
     while (scroller !== null && !/auto|scroll/.test(getComputedStyle(scroller).overflowY)) {
       scroller = scroller.parentElement;
     }

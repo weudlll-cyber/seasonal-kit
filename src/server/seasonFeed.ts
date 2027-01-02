@@ -106,7 +106,7 @@ export function parseSeasonFeed(value: unknown): SeasonFeed | null {
 // a reason to refuse the season (a game needs the season more than the flag).
 function testersOnlyOf(v: unknown): Record<string, boolean> | null {
   if (!isRecord(v)) return null;
-  const flags: Record<string, boolean> = Object.create(null) as Record<string, boolean>;
+  const flags = Object.create(null) as Record<string, boolean>;
   for (const [slug, on] of Object.entries(v)) if (typeof on === 'boolean') flags[slug] = on;
   return flags;
 }

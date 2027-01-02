@@ -36,7 +36,6 @@ import {
   MARKER,
   within,
   withRoot,
-  type Places,
 } from './compareFolder.js';
 import { gameConfigFor } from '../../tests/compareKit.js';
 
@@ -54,7 +53,7 @@ vi.mock('node:fs', async (original) => {
 });
 
 let base = '';
-let places: Places = defaultPlaces();
+let places = defaultPlaces();
 
 beforeEach(() => {
   base = mkdtempSync(join(tmpdir(), 'sk-compare-test-'));

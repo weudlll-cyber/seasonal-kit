@@ -83,7 +83,7 @@ function StepHeaders(): ReactElement {
 
 // The two headers of the full-window screens (./Fixtures.tsx, v0.33.0): signed out, and Bingo's
 // full bar with a member's three step badges, which give way before it folds.
-export const PLAIN_HEADER: AppHeaderProps = base;
+export const PLAIN_HEADER = base;
 
 export const FULL_HEADER: AppHeaderProps = {
   ...base,

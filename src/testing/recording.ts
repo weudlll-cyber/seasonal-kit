@@ -164,7 +164,7 @@ export function standIns(): {
       const swap = (name: string): string => given.get(name) ?? name;
       // One walk for every shape: a string is swapped, a container is rebuilt from its swapped parts, the rest stays.
       const walk = (item: Json): Json => {
-        let result: Json = item;
+        let result = item;
         if (typeof item === 'string') result = item.replace(pattern, swap);
         else if (Array.isArray(item)) result = item.map(walk);
         else if (typeof item === 'object' && item !== null)

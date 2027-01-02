@@ -28,7 +28,7 @@ import { placeOf, partUnder } from './reviewGroups.js';
 import { writeReview } from './reviewFile.js';
 import type { Kind, Night, Result, Take, Verdict } from './compareTypes.js';
 
-export type { Night, Result, Take, Verdict } from './compareTypes.js';
+export type { Night, Take, Verdict } from './compareTypes.js';
 
 // A result as the verdict and the night comparison name it: the take, then the picture.
 const nameOf = (r: Pick<Result, 'take' | 'screen' | 'size' | 'scheme' | 'mode'>): string =>

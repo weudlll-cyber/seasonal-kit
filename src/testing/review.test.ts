@@ -82,6 +82,13 @@ describe('partUnder', () => {
       partUnder(parts.slice(1), { left: 150, top: 150, right: 390, bottom: 250 }, picture),
     ).toBe('rank');
   });
+  it('takes the smaller of two parts the region overlaps alike', () => {
+    const two: Part[] = [
+      { name: 'big', left: 0, top: 0, right: 399, bottom: 99 },
+      { name: 'small', left: 0, top: 0, right: 199, bottom: 99 },
+    ];
+    expect(partUnder(two, { left: 100, top: 50, right: 199, bottom: 150 }, picture)).toBe('small');
+  });
   it('is the band of the region where the page has no marks, and whole where it covers most of it', () => {
     const small = { left: 5, top: 5, right: 40, bottom: 20 };
     expect(partUnder(undefined, small, picture)).toBe('band:top');
@@ -251,6 +258,7 @@ describe('sk-review', () => {
     expect(runReview(['check', out], say)).toBe(0);
     expect(runReview(['carry', out, out], say)).toBe(0);
     expect(runReview(['check'], say)).toBe(2);
+    expect(runReview(['set', out], say)).toBe(2);
     expect(runReview(['check', join(root, 'none')], say)).toBe(2);
     expect(lines.join('\n')).toContain('usage: sk-review check');
   });

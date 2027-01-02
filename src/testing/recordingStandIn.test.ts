@@ -47,6 +47,23 @@ describe('fieldStandIns', () => {
     // The first value met is the same stand-in whatever it was: nothing of the value is in it.
     expect(one).toEqual(two);
   });
+});
+
+describe('fieldStandIns below a named key', () => {
+  it('replaces what an object or an array under a named key holds, and leaves a boolean', () => {
+    const { replace } = fieldStandIns([{ key: 'code', reason: 'a real code' }]);
+    const out = replace({
+      code: { list: ['ab12', 7, true], deep: { word: 'cd' } },
+      keep: ['ab12'],
+    });
+    expect(out.keep).toEqual(['ab12']);
+    const inside = out.code as { list: [string, number, boolean]; deep: { word: string } };
+    expect(inside.list[0]).toMatch(/^[a-f0-9]{4}$/);
+    expect(inside.list[0]).not.toBe('ab12');
+    expect(typeof inside.list[1]).toBe('number');
+    expect(inside.list[2]).toBe(true);
+    expect(inside.deep.word).not.toBe('cd');
+  });
 
   it('keeps the shape of digits, letters, case and marks, and the digit count of a number', () => {
     const { replace } = fieldStandIns([{ key: 'code', reason: 'a real code' }]);

@@ -22,7 +22,7 @@ import { writeTake } from './captureTake.js';
 import { compareTakes } from './compareTakes.js';
 import type { Result } from './compareTypes.js';
 import { encodePng, type Raster } from './png.js';
-import { carryVerdicts, checkReview, readReview } from './reviewCheck.js';
+import { carryVerdicts, checkReview, readReview, setVerdict } from './reviewCheck.js';
 import { groupResults } from './reviewGroups.js';
 import { sheetPages, type Pair } from './reviewSheet.js';
 
@@ -170,6 +170,56 @@ describe('the check: the edges', () => {
     ];
     expect(carryVerdicts(a, b)).toBe(1);
     expect(carryVerdicts(a, c)).toBe(0);
+  });
+});
+
+describe('a group of more than a page', () => {
+  it('draws a second sheet page and names it with a number', () => {
+    const sizes = Array.from({ length: 13 }, (_, i) => `${String(1300 + i)}x700`);
+    const take = (label: string, grey: number): { label: string; dir: string } => {
+      const dir = join(root, label);
+      const entries = sizes.flatMap((size) =>
+        (['light', 'dark'] as const).map((scheme) => ({
+          screen: 's',
+          size,
+          scheme,
+          mode: 'alone' as const,
+          file: `s-${size}-${scheme}.png`,
+        })),
+      );
+      writeTake(dir, entries);
+      for (const e of entries) writeFileSync(join(dir, e.file), encodePng(plain(20, 20, grey)));
+      return { label, dir };
+    };
+    const out = join(root, 'out');
+    compareTakes([take('m', 255), take('b', 0)], out);
+    const [g] = readReview(out).groups;
+    expect(g?.count).toBe(26);
+    expect(g?.sheets).toEqual([`sheets/${g?.id ?? ''}.png`, `sheets/${g?.id ?? ''}-2.png`]);
+  });
+});
+
+describe("the check without the run's own count", () => {
+  it('counts the groups the results name, and sets the verdict of one of two groups only', () => {
+    const dir = folder(
+      [{ group: 'a' }, { group: 'b' }],
+      [group({ verdict: '' }), group({ id: 'b' })],
+      2,
+    );
+    writeFileSync(
+      join(dir, 'verdict.json'),
+      JSON.stringify({
+        base: 'm',
+        takes: ['a'],
+        results: [changed({ group: 'a' }), changed({ group: 'b' })],
+      }),
+    );
+    setVerdict(dir, 'a', 'kit', 'the kit look');
+    expect(readReview(dir).groups.map((g) => g.verdict)).toEqual([
+      "the kit's look",
+      'wanted change',
+    ]);
+    expect(checkReview(dir)).toEqual([]);
   });
 });
 

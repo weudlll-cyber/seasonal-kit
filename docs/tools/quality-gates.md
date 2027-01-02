@@ -123,12 +123,15 @@ with the key's name) are what the runner cannot know:
 | `configs`   | `knip.json`, `.jscpd.json`, `.dependency-cruiser.cjs`, `eslint.config.js`, `stylelint.config.js` | where each of the five rule files is, by gate name (`knip`, `jscpd`, `depcruise`, `eslint`, `stylelint`) |
 | `copy`      | `["eslint-sonarjs.config.js"]`                                                                   | files the rule files import: copied over the base checkout where they exist (K330)                       |
 | `depcruise` | `["src"]`                                                                                        | the folders dependency-cruiser walks                                                                     |
+| `sonarjs`   | `["."]`                                                                                          | the folders ESLint lints for sonarjs (K377): name the ones the sonarjs block judges                      |
 | `stylelint` | `["**/*.css"]`                                                                                   | the globs stylelint reads                                                                                |
 
 **`copy` (K330).** A game that starts from the templates has `eslint.config.js` import `./eslint-sonarjs.config.js`. The
 base checkout got the five `configs` files only, so its lint stopped at the missing import ("sonarjs could not run in
 .base-checkout", Cases). The files of `copy` are copied over the base as well, wherever they exist; a game that put the
 sonarjs block into its `eslint.config.js` has no such file and needs nothing.
+
+**`sonarjs` (K377).** The gate keeps only the `sonarjs/` findings, but it runs the game's whole `eslint.config.js`, and with `strictTypeChecked` and `projectService` ESLint builds the type information of every file it is given. A game that lints `.` pays that for its tests, end-to-end specs and tools too, which the sonarjs block never judges. Naming the folders the block's `files` cover (the template: `apps`, `packages`, `scripts`, `tools`) lints only those: the same findings for half the time and memory. A folder that is not in one of the two trees (a change adds or removes one) is left out of that tree's run; none of them there lints the whole tree, as before. Measured on Mini Games' `chore/kit-0.70.0` (head `3ef57add`, base `adc83cf8`) in the kit's gate-probe workflow, Node heap 4096 MB: the whole tree (`eslint .`, the default until now) 1 min 51 s, 4.33 GB resident, 52 findings on the head, 50 on the base, 3 new (run 53211738588); only `apps packages scripts tools`, the folders its sonarjs block judges: 52 s, 2.47 GB, the same 52, 50 and 3 (run 53213125113). One more run, with the typed rules switched off for the judged files, took 1 min 5 s and 4.0 GB and lost 12 findings that need type information (40 on the head, run 53212464046): not taken.
 
 **The time.** The head and the base are run **side by side** (K330), so a gate that lints the whole project with type
 information (sonarjs: 433 s of one run on a loaded Windows PC, 65 findings) takes as long as its slower side and not the

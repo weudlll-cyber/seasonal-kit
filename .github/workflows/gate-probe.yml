@@ -38,6 +38,10 @@ on:
         description: 'Node heap size in MB for the tools; empty leaves Node its default'
         required: false
         default: ''
+      targets:
+        description: 'Folders sonarjs lints, separated by spaces, written as sonarjs into the scratch head checkout sk-gate.json; empty keeps the settings of the game'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -66,20 +70,22 @@ jobs:
           I_BASE: ${{ inputs.base }}
           I_GATE: ${{ inputs.gate }}
           I_HEAP: ${{ inputs.heap }}
+          I_TARGETS: ${{ inputs.targets }}
         run: |
           if [ "$EVENT" = workflow_dispatch ]; then
-            repository=$I_REPOSITORY head=$I_HEAD base=$I_BASE gate=$I_GATE heap=$I_HEAP
+            repository=$I_REPOSITORY head=$I_HEAD base=$I_BASE gate=$I_GATE heap=$I_HEAP targets="$I_TARGETS"
           else
             f=kit/.github/gate-probe.json
             repository=$(jq -r '.repository' "$f") head=$(jq -r '.head' "$f") base=$(jq -r '.base' "$f")
-            gate=$(jq -r '.gate' "$f") heap=$(jq -r '.heap // ""' "$f")
+            gate=$(jq -r '.gate' "$f") heap=$(jq -r '.heap // ""' "$f") targets="$(jq -r '.targets // ""' "$f")"
           fi
           [[ "$repository" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || { echo "::error::repository"; exit 1; }
           [[ "$head" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::head is not a full SHA"; exit 1; }
           [[ "$base" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::base is not a full SHA"; exit 1; }
           [[ "$gate" =~ ^(knip|jscpd|depcruise|sonarjs|stylelint)$ ]] || { echo "::error::gate"; exit 1; }
           [[ "$heap" =~ ^[0-9]*$ ]] || { echo "::error::heap"; exit 1; }
-          { echo "repository=$repository"; echo "head=$head"; echo "base=$base"; echo "gate=$gate"; echo "heap=$heap"; } >> "$GITHUB_OUTPUT"
+          [[ "$targets" =~ ^([A-Za-z0-9._/-]+( [A-Za-z0-9._/-]+)*)?$ ]] || { echo "::error::targets"; exit 1; }
+          { echo "repository=$repository"; echo "head=$head"; echo "base=$base"; echo "gate=$gate"; echo "heap=$heap"; echo "targets=$targets"; } >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ steps.in.outputs.repository }}
@@ -103,6 +109,16 @@ jobs:
       - name: Install the game's dependencies
         working-directory: head
         run: pnpm install --frozen-lockfile --ignore-scripts
+      # Scratch only (the checkout goes with the runner): the folders the gate lints, as a game names them in its sk-gate.json.
+      - name: The folders sonarjs lints
+        if: steps.in.outputs.targets != ''
+        env:
+          TARGETS: ${{ steps.in.outputs.targets }}
+        run: |
+          f=head/sk-gate.json
+          [ -f "$f" ] || echo '{}' > "$f"
+          jq --arg t "$TARGETS" '.sonarjs = ($t | split(" "))' "$f" > "$RUNNER_TEMP/sk-gate.json"
+          cp "$RUNNER_TEMP/sk-gate.json" "$f"
       - name: The gate, with the kit's runner
         env:
           GATE: ${{ steps.in.outputs.gate }}

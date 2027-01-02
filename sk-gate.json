@@ -7,5 +7,6 @@
     "stylelint": "stylelint.config.js"
   },
   "depcruise": ["src"],
+  "sonarjs": ["src", "scripts", "tools", "showcase", "browser"],
   "stylelint": ["css/**/*.css", "showcase/**/*.css"]
 }

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "screen": "block-podium",
+  "props": {
+    "form": "options-rows",
+    "rows": 0,
+    "own": 0
+  },
+  "state": {}
+}

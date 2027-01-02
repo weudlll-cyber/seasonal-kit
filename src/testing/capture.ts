@@ -43,6 +43,7 @@ import {
   TAKE_SEED,
   type Fixtures,
 } from './captureDeterminism.js';
+import { partsOf } from './captureParts.js';
 import { waitStill } from './captureStill.js';
 import { resize, setRootFont } from './captureWindow.js';
 import { earlierEntries, fileOf, writeTake, type Mode, type TakeEntry } from './captureTake.js';
@@ -211,7 +212,7 @@ async function takeOne(page: Page, shot: Shot, call: Call): Promise<TakeEntry> {
     return { ...entry, notComparable: why };
   }
   writeFileSync(within(call.options.out, file), first);
-  return entry;
+  return { ...entry, parts: await partsOf(page) };
 }
 
 // The screens of the call: all, or the named ones (a name the list lacks is an error).

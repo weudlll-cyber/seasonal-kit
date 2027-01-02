@@ -24,44 +24,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { keyOf, readTake, type TakeEntry } from './captureTake.js';
 import { within } from './compareFolder.js';
 import { compareImages } from './compareImages.js';
+import { placeOf, partUnder } from './reviewGroups.js';
+import { writeReview } from './reviewFile.js';
+import type { Kind, Night, Result, Take, Verdict } from './compareTypes.js';
 
-export interface Take {
-  readonly label: string;
-  readonly dir: string;
-}
-
-type Kind = 'changed' | 'unchanged' | 'notComparable';
-
-// One picture of one take against the same picture of the base.
-interface Result {
-  readonly take: string;
-  readonly screen: string;
-  readonly size: string;
-  readonly scheme: string;
-  readonly mode: string;
-  readonly kind: Kind;
-  // For a changed picture: how many pixels differ, the box round them ("412x96" or "sizes differ") and
-  // the side-by-side image's path under the verdict's folder.
-  readonly pixels?: number;
-  readonly area?: string;
-  readonly image?: string;
-  // For a picture that cannot be compared.
-  readonly reason?: string;
-}
-
-export interface Night {
-  readonly new: readonly string[];
-  readonly gone: readonly string[];
-  readonly stayed: readonly string[];
-}
-
-export interface Verdict {
-  readonly base: string;
-  readonly takes: readonly string[];
-  readonly results: readonly Result[];
-  // Against the night before, where there was one.
-  readonly night?: Night;
-}
+export type { Night, Take, Verdict } from './compareTypes.js';
 
 // A result as the verdict and the night comparison name it: the take, then the picture.
 const nameOf = (r: Pick<Result, 'take' | 'screen' | 'size' | 'scheme' | 'mode'>): string =>
@@ -79,7 +46,8 @@ function changedPart(
   sides: Sides,
   file: string,
   result: ReturnType<typeof compareImages>,
-): Pick<Result, 'pixels' | 'area' | 'image'> {
+  parts: TakeEntry['parts'],
+): Pick<Result, 'pixels' | 'area' | 'image' | 'region' | 'difference' | 'part'> {
   const image = `changed/${sides.take.label}/${file}`;
   mkdirSync(within(sides.out, 'changed', sides.take.label), { recursive: true });
   writeFileSync(within(sides.out, image), result.sideBySide ?? Buffer.alloc(0));
@@ -88,7 +56,16 @@ function changedPart(
     box === null
       ? 'sizes differ'
       : `${String(box.right - box.left + 1)}x${String(box.bottom - box.top + 1)}`;
-  return { pixels: result.pixels, area, image };
+  const region = result.region ?? { left: 0, top: 0, right: 0, bottom: 0 };
+  const part = partUnder(parts, region, result.picture);
+  return {
+    pixels: result.pixels,
+    area,
+    image,
+    region,
+    difference: result.difference ?? 'shape',
+    part,
+  };
 }
 
 // One picture of a take, set against the base's.
@@ -115,7 +92,7 @@ function resultOf(sides: Sides, now: TakeEntry, before: TakeEntry | undefined): 
   if (a.equals(b)) return { ...id, kind: 'unchanged' };
   const result = compareImages(a, b);
   if (!result.changed) return { ...id, kind: 'unchanged' };
-  return { ...id, kind: 'changed', ...changedPart(sides, now.file, result) };
+  return { ...id, kind: 'changed', ...changedPart(sides, now.file, result, now.parts) };
 }
 
 export function compareNights(before: Verdict, now: Verdict): Night {
@@ -221,7 +198,17 @@ export function compareTakes(takes: readonly Take[], out: string, before?: Verdi
       ...missingFromTake(take, base, now, was),
     ];
   });
-  const plain: Verdict = { base: base.label, takes: others.map((t) => t.label), results };
+  const { review, groupOf } = writeReview(takes, results, out);
+  const grouped = results.map((r): Result => {
+    const group = groupOf.get(placeOf(r));
+    return r.kind === 'changed' && group !== undefined ? { ...r, group } : r;
+  });
+  const plain: Verdict = {
+    base: base.label,
+    takes: others.map((t) => t.label),
+    results: grouped,
+    review: { groups: review.groups.length },
+  };
   const verdict = before === undefined ? plain : { ...plain, night: compareNights(before, plain) };
   writeFileSync(within(out, 'verdict.json'), JSON.stringify(verdict, null, 2));
   writeFileSync(within(out, 'verdict.md'), verdictText(verdict));

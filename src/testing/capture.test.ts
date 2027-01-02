@@ -48,6 +48,8 @@ const dark = (): Buffer =>
   encodePng({ width: 40, height: 40, data: new Uint8Array(40 * 40 * 4).fill(0) });
 
 // A page that records what it is told, and answers `shots` one after the other.
+const PART = { name: 'ranking', left: 0, top: 0, right: 9, bottom: 9 };
+
 function stand(shots: Buffer[]) {
   const said: string[] = [];
   const sent: object[] = [];
@@ -80,7 +82,9 @@ function stand(shots: Buffer[]) {
           },
         }),
     }),
-    evaluate: (_: unknown, arg: unknown) => {
+    evaluate: (run: unknown, arg: unknown) => {
+      // The marked parts of the page (./captureParts): one, so a take carries them.
+      if (String(run).includes('data-sk-part')) return Promise.resolve([PART]);
       evaluated.push(arg);
       return Promise.resolve();
     },
@@ -118,6 +122,16 @@ const small = { width: 300, height: 200 };
 const scaled = { width: 300, height: 200, scale: 1.5 };
 
 describe('capture and the root font', () => {
+  it('writes the marked parts of the page into the entry of a picture (picture review)', async () => {
+    const one = stand([]);
+    const entries = await capture(one.page, [screen()], {
+      out: out(),
+      sizes: [small],
+      schemes: ['light'],
+    });
+    expect(entries[0]?.parts).toEqual([PART]);
+  });
+
   it('sets the root font to 16 px before each picture, or to the px the call gives (K362)', async () => {
     const plain = stand([]);
     await capture(plain.page, [screen()], { out: out(), sizes: [small], schemes: ['light'] });

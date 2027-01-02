@@ -1,6 +1,6 @@
 {
   "name": "@seasonal/kit",
-  "version": "0.70.1",
+  "version": "0.70.2",
   "description": "Shared shell, UI and platform parts of the Seasonal games.",
   "private": true,
   "license": "AGPL-3.0-or-later",
@@ -127,6 +127,7 @@
   "bin": {
     "sk-preview": "./dist/testing/previewCli.js",
     "sk-compare": "./dist/testing/compareCli.js",
+    "sk-review": "./dist/testing/reviewCli.js",
     "sk-gate": "./tools/gate.mjs"
   },
   "files": [

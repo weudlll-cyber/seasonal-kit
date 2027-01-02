@@ -102,6 +102,27 @@ only: never counted as changed).
   before, not now) and **STAYED** (both), the words of the played match's findings (`sk-play`). A night that was
   left out has no verdict to read and is refused.
 
+### The review of the differing pictures (since v0.70.2, K379)
+
+`compare takes` also groups what differs and writes `review.json`, `review.md` and `sheets/<id>.png` under `--out`;
+`verdict.json` carries `review.groups` and every changed result its `group`. The method is in
+[HANDBOOK.md](../HANDBOOK.md) "Looking at the differing pictures"; the numbers are the tool's:
+
+- **The part.** `capture` writes `parts` into each entry of `take.json`: every element with `data-testid`,
+  `data-sk-part` or `data-sk-block`, its name (`<testid>`, `part:<v>`, `block:<v>`) and its box in picture pixels
+  (at most 300, the largest). The part of a change is the smallest part that holds the changed region, else the
+  part it overlaps most, else `band:top|middle|bottom` (the region's centre in thirds of the picture), and `whole`
+  where the region covers 60 % of the picture. A take made before v0.70.2 has no parts: its groups are by band.
+- **The kind** (`src/testing/reviewDifference.ts`): `size` (the pictures differ in size), `tone` (no channel
+  differs by 110 or more), `shift` (90 % of up to 1500 edge points of the region are found again, moved by up to
+  64 px along one axis), else `shape`.
+- **The group** is branch, screen, part and kind; its id is those words, so a later run names the same change the same way.
+- **The sheet** is the master's and the branch's piece of each member, cut to the region with 24 px of room, reduced
+  by a whole factor where larger than 900 x 700, 24 cells to a page (`<id>-2.png`, ...).
+- **The commands** (`sk-review`): `check <folder>` (exit 1 while a group has no verdict or line why, is a fault, or
+  the group count is not the run's), `set <folder> <id> <verdict> "<why>"`, `carry <earlier> <folder>` (a verdict
+  goes over to a group with the same id and the same `signature`, that is the same pictures).
+
 ## How a project uses them
 
 1. Put the project's screens in one list (`SweepScreen`s, with `openEmbedded` where there is a framed form) and

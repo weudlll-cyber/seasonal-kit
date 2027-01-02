@@ -1420,3 +1420,24 @@ to the same versions; no `ERESOLVE`, `npm audit`: 0 vulnerabilities). In both: a
 `band`, `wash`, a style with `--sk-panel-ground` and an aside-only head passed, and the compiled file ran: it renders the five
 panels to static markup and finds `data-sk-look="solid"`, the band, the wash, `data-sk-clip`, the ground token and the aside.
 In the kit, `pnpm audit --audit-level high`: no known vulnerabilities. Both consumers were deleted afterwards. On Windows.
+
+## v0.70.2 for the games (2027-01-02, K373 to K379)
+
+The picture review (`sk-compare takes` groups, `sk-review`), the sonarjs gate's `sonarjs` folders, the recorder's `standIn`, the
+Podium rows form's season chip, the Ranking row pitch and the headless Panel's least. Nothing is removed or renamed; what each
+game does is docs/ADOPT-v0.70.2.md. A release that can alter a screen is proven in the games (K171): this one alters a screen
+only by the podium's season chip in the rows form and by a compact ranking row (36 px down to the game's own row height, never
+below 24 px), both of which a game asks for by a prop or a token, so no game played a match for it; the pictures are the kit's own
+(block pictures, runs 53213519714, 53217875550 and 53219818425; the review's proof runs are in the same ADOPT file).
+
+**Delivery proof of v0.70.2** (2027-01-02, K171: before the merge, on the branch's last code commit): two scratch consumers
+outside every repository, one with pnpm 12.14.0 and one with npm 11.19.0, both with `ignore-scripts=true`, installed
+`github:weudlll-cyber/seasonal-kit#26a3c8b9773b5419568bd3404905443ae1d50ff3` (its `package.json` still reads 0.70.1; the release
+commit after it changes the version and docs only), with react and react-dom 19.3.1, `@playwright/test` 1.66.1, typescript 5.9.3,
+`@types/node` 22.20.8, `@types/react` 19.3.4, `@types/react-dom` 19.3.0 and vite 8.4.6 (pnpm: exact; npm: the peer ranges, which
+resolved to the same versions; no `ERESOLVE`, `npm audit`: 0 vulnerabilities). In both: a strict `tsc` typecheck
+(`skipLibCheck: false`, `NodeNext`, `exactOptionalPropertyTypes`, `jsx: react-jsx`) of a file that imports `Podium` from `/react`
+and `ScreenRecorder` and `StandInField` from `/testing` and sets `standIn` passed, and the compiled file ran: it renders a
+`Podium` in the rows form to static markup and finds `data-sk-form="rows"` and `data-sk-tone="winter"`. In the kit,
+`pnpm audit --audit-level high`: no known vulnerabilities. Both consumers were deleted afterwards. On Windows. Not proven this
+way, because it is a bin and not an import: `sk-review`, whose tests and two real runs are in the ADOPT file.

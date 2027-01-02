@@ -7,6 +7,19 @@ applies it.
 
 ## [Unreleased]
 
+## [0.70.2] - 2027-01-02
+
+Six findings of the games' step A and the picture review (docs/ADOPT-v0.70.2.md). Each change below is additive or a check that was too strict; a game that does nothing sees no change except the podium's season chip and the compact ranking row.
+
+- The picture review (K379, BACKLOG 380): `sk-compare takes` puts the differing pictures into groups of the same change (screen, marked part, kind of difference: size, tone, shift, shape) across windows, themes and root fonts, draws one sheet for each group and writes `review.json` and `review.md`; the new bin `sk-review` sets a group's verdict (`the kit's look`, `wanted change`, `fault`, with one line why), carries verdicts over to groups whose pictures did not change, and `sk-review check` fails while a group has none, for a fault, or where the group count is not the run's. `capture` writes the marked parts (`data-testid`, `data-sk-part`, `data-sk-block`) into `take.json` (`TakeEntry.parts`). Result and verdict carry `region`, `difference`, `part`, `group`, `review` as optional fields.
+- `sk-gate.json` takes `sonarjs: [folders]` (default `["."]`): the sonarjs gate lints only the folders its block judges, and not the whole tree with the game's typed rules. On Mini Games' branch: the same 52 findings in 52 s and 2.5 GB instead of 1 min 51 s and 4.3 GB (BACKLOG 378, K377). A game names `["apps", "packages", "scripts", "tools"]` (the template's) or its own folders. The gate-probe workflow takes a `targets` input to measure this on a game's commit.
+- The game recorder (`ScreenRecorder`) takes `standIn: [{ key, reason }]` (type `StandInField`): every value under such a key is replaced, before the secret check, by a stand-in of the same shape (length, hex, case, digits), stable for the run and not made from the value, so a screen that shows a seed, a commitment hash or a result's `secret` can be recorded; every other key is checked as before (BACKLOG 377, K376).
+- A `Podium` placed player's `tone` (a season) shows in the rows form too: at the phone width, where the steps turn to rows, and with `form="rows"`, the place is a chip in the season's colour with the kit's on-season text (BACKLOG 376, K375). The steps form is unchanged.
+- A `Ranking` or `Podium` row may go below 36 px where a game sets `--sk-list-row-height` from its fit (Bingo's compact recap, 31 px), never below the 24 px target floor: the rows hold `max(--sk-min-target, --sk-list-row-height)` and the sweep's `shortBlocks` asks a ranking or a podium for 24 px, not 36 (BACKLOG 375, K374).
+- The sweep's minimum for a `Panel` that draws no head (no title and no aside): its three lines of body, 58 px, not 77 (the head line it does not have); Bingo's four findings on v0.70.0 (BACKLOG 374, K373). A panel with a head is judged as before. `src/testing/probeBlocks.ts`.
+
+- The emblem's raster by take order (Bingo, third report; BACKLOG 373): measured in the kit and not reproduced (72 takes of three image formats, take order, scale change, time after a resize: one picture each); what Bingo measures next is in docs/ADOPT-v0.70.2.md. Docs only.
+
 ## [0.70.1] - 2027-01-01
 
 Options of `Panel` for the website's Step A inventory (K370, docs/ADOPT-v0.70.1.md), additive: each option's default is the panel of v0.70.0, so a game that takes none sees no change. The release also holds the typed-lint measurement (K369, docs only).
@@ -4857,7 +4870,8 @@ The game side of the website integration, framework-free (React wrappers: docs/B
 - The delivery probe: the four season colours (`css/tokens.css`) and the theme resolution
   (`resolveTheme`), with `dist/` committed ([docs/DELIVERY.md](docs/DELIVERY.md)).
 
-[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.70.1...HEAD
+[Unreleased]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.70.2...HEAD
+[0.70.2]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.70.1...v0.70.2
 [0.70.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.70.0...v0.70.1
 [0.70.0]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.69.1...v0.70.0
 [0.69.1]: https://github.com/weudlll-cyber/seasonal-kit/compare/v0.69.0...v0.69.1

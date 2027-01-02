@@ -70,13 +70,6 @@ describe('shortBlocks', () => {
     );
   });
 
-  it('names a panel under a head line and three lines of body, with the box it got (K322)', () => {
-    expect(found('<section data-sk-block="panel" data-box="0 0 300 120"></section>')).toEqual([]);
-    expect(found('<section data-sk-block="panel" data-box="0 0 300 60"></section>')[0]).toContain(
-      'panel 300x60, least 0x77',
-    );
-  });
-
   it('names a banner narrower than its row and one that fills it passes', () => {
     const row = (width: number): string =>
       `<section data-box="0 0 600 100"><div data-sk-block="banner" data-box="0 0 ${String(width)} 44"></div></section>`;
@@ -107,6 +100,40 @@ describe('shortBlocks', () => {
       '(the place is 1000x800)',
     );
   });
+});
+
+describe('shortBlocks: a panel', () => {
+  const panel = (box: string, head: boolean): string =>
+    `<section data-sk-block="panel" data-box="${box}">${head ? '<header class="sk-panel-head"></header>' : ''}</section>`;
+
+  it('names a panel under a head line and three lines of body, with the box it got (K322)', () => {
+    expect(found(panel('0 0 300 120', true))).toEqual([]);
+    expect(found(panel('0 0 300 60', true))[0]).toContain('panel 300x60, least 0x77');
+  });
+
+  // Bingo's finding on v0.70.0: an untitled panel is 66 px, and the check asked 77, the head line it does not draw.
+  it('asks a panel that draws no head only for its three lines of body (K370, BACKLOG 374)', () => {
+    expect(found(panel('0 0 300 66', false))).toEqual([]);
+    expect(found(panel('0 0 300 40', false))[0]).toContain('panel 300x40, least 0x58');
+    // The same box with a head is short.
+    expect(found(panel('0 0 300 66', true))[0]).toContain('panel 300x66, least 0x77');
+  });
+});
+
+describe('shortBlocks: a ranking and a podium', () => {
+  const list = (name: string, height: number): string =>
+    `<ol data-sk-block="${name}" data-box="0 0 300 ${String(height)}"></ol>`;
+
+  // Bingo's compact recap sets a fit-driven row height: 31 px. The dense pitch is 24 px (K117), so that is allowed (K374).
+  it.each(['ranking', 'podium'])(
+    'lets a %s row go to a fitted screen pitch, never below the 24 px target floor (K374)',
+    (name) => {
+      expect(found(list(name, 36))).toEqual([]);
+      expect(found(list(name, 31))).toEqual([]);
+      expect(found(list(name, 24))).toEqual([]);
+      expect(found(list(name, 20))[0]).toContain(`${name} 300x20, least 0x24`);
+    },
+  );
 });
 
 describe('blockLeast', () => {

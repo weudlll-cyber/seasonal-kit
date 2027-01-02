@@ -129,14 +129,23 @@ function tool({ dir, root }, [pkg, name], args, extraEnv = {}) {
   });
 }
 
+// The folders of the list that are in `dir` (all of them where no tree is given); none there: the whole tree, as by default.
+function foldersIn(/** @type {string[]} */ folders, /** @type {string | undefined} */ dir) {
+  if (dir === undefined) return folders;
+  const there = folders.filter((folder) => existsSync(join(dir, folder)));
+  return there.length === 0 ? ['.'] : there;
+}
+
 /**
  * What each tool is called with: its command, its arguments by the project's settings, its environment. One place, so a
  * setting changes one argument and a test can read them.
  * @param {string} name
  * @param {Settings} s
+ * @param {string} [dir] the tree it runs in: the sonarjs folders that are not in it are left out (a folder a change adds or
+ *        removes is not in both trees; ESLint refuses a folder that is not there)
  * @returns {{ command: [string, string], args: string[], env?: Record<string, string> }}
  */
-export function invocation(name, s) {
+export function invocation(name, s, dir) {
   const c = s.configs;
   switch (name) {
     case 'knip':
@@ -154,7 +163,7 @@ export function invocation(name, s) {
     case 'sonarjs':
       return {
         command: ['eslint', 'eslint'],
-        args: ['--config', c.eslint, '.', '-f', 'json'],
+        args: ['--config', c.eslint, ...foldersIn(s.sonarjs, dir), '-f', 'json'],
         env: { SK_SONARJS: '1' },
       };
     case 'stylelint':
@@ -197,7 +206,7 @@ async function jscpdRaw(/** @type {string} */ dir, /** @type {Settings} */ s) {
 /** The tool's stdout as the gate's report. */
 const plain =
   (/** @type {string} */ name) => async (/** @type {string} */ dir, /** @type {Settings} */ s) => {
-    const { command, args, env } = invocation(name, s);
+    const { command, args, env } = invocation(name, s, dir);
     const { out, detail } = await tool({ dir, root: s.root }, command, args, env);
     return { raw: out, detail };
   };

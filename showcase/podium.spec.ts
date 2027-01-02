@@ -87,6 +87,47 @@ test('a narrow column and the forced rows form are a column of rows', async ({ p
   }
 });
 
+// The season of a placed player shows in the rows form too (K375): the place is a chip in that season's colour with the
+// kit's on-season text. The needs table gave Bingo a season per place; at the phone width the steps turn to rows.
+test('a season shows in the rows form, at the phone width and forced (K375)', async ({ page }) => {
+  for (const [width, form] of [
+    [390, 'options'],
+    [360, 'options'],
+    [1280, 'options-rows'],
+  ] as const) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(`${BENCH}podium-${form}&frame=plain`);
+    await settled(page);
+    const read = await page.evaluate(() => {
+      const paint = (name: string): string => {
+        const probe = document.createElement('i');
+        probe.style.background = `var(--sk-color-${name})`;
+        document.body.append(probe);
+        const value = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return value;
+      };
+      return [...document.querySelectorAll('.sk-podium-step')].map((step) => {
+        const base = getComputedStyle(step.querySelector('.sk-podium-base') as Element);
+        return {
+          tone: step.getAttribute('data-sk-tone') ?? '',
+          ground: base.backgroundColor,
+          want: paint(step.getAttribute('data-sk-tone') ?? 'none'),
+          ink: base.color,
+          inkWant: paint('on-season'),
+          rows: getComputedStyle(step).display === 'grid' && base.order === '-1',
+        };
+      });
+    });
+    expect(read.length, `${form} ${String(width)}`).toBe(3);
+    for (const one of read) {
+      expect(one.rows, `${form} ${String(width)} is the rows form`).toBe(true);
+      expect(one.ground, `${one.tone} at ${String(width)}`).toBe(one.want);
+      expect(one.ink, `${one.tone} text at ${String(width)}`).toBe(one.inkWant);
+    }
+  }
+});
+
 test('in a fitted frame the steps are as high as the fit scales them', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 630 });
   await page.goto(`${BENCH}podium-steps&frame=fitted`);

@@ -165,7 +165,7 @@ function isMeant(meant: readonly Meant[], control: Element, other: Element): boo
 // game declared apart.
 function overlapOf(b: Base, control: Element, meant: readonly Meant[]): Element | null {
   const mine = b.seenBox(control);
-  let node: Element = control;
+  let node = control;
   while (node !== document.body && node.parentElement !== null && inFlow(node)) {
     const found = [...node.parentElement.children].find(
       (other) =>

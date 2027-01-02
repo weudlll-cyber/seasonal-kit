@@ -5,7 +5,7 @@
  * Responsibility: for every `panel-*`, `ranking-*` and `podium-*` recording the bench draws (`?screen=bench&recording=`) on a
  *                 fitted frame and on a plain page, and for the screens of the head and the bars, `capture` (test tools, K270)
  *                 takes a picture at the owner's two desktop windows (1280 x 630 and 1279 x 663 at a ratio of 1.5) and at a
- *                 phone (412 x 915 at 2.625), in light and in dark, at a root font of 16 and of 32 px (`rootFontPx`, K362), into
+ *                 phones (412 x 915 at 2.625 and 390 x 844 at 3), in light and in dark, at a root font of 16 and of 32 px (`rootFontPx`, K362), into
  *                 the folder the variable names (`<block>/16px`, `<block>/32px`). Then one montage of each block at each window
  *                 (./blockMontage) is written beside them. `SK_SHOT_BLOCK` names one block where a run is shared between
  *                 jobs. Without `SK_SHOTS` the spec is skipped: it proves nothing, it makes pictures, and a set of them is a
@@ -36,6 +36,7 @@ const WINDOWS: readonly Size[] = [
   { width: 1280, height: 630, scale: 1.5 },
   { width: 1279, height: 663, scale: 1.5 },
   { width: 412, height: 915, scale: 2.625 },
+  { width: 390, height: 844, scale: 3 },
 ];
 
 const folder = join(dirname(fileURLToPath(import.meta.url)), 'recordings');
@@ -66,11 +67,22 @@ const HEAD_AND_BARS: CaptureScreen[] = [
   screen('bars-dock-foot', '/?screen=dock-foot'),
 ];
 
+// The pages that are not the game screen (step B, K371): a normal page that scrolls as a whole.
+// Each is taken at the top and scrolled to its last line, so the window's foot above the chat strip is seen too.
+const PAGES: CaptureScreen[] = ['result', 'lobby', 'start', 'pause', 'board'].flatMap((name) => [
+  screen(`page-${name}`, `/?screen=page-${name}`),
+  {
+    ...screen(`page-${name}-end`, `/?screen=page-${name}`),
+    scrollTo: '[data-testid="last-line"]',
+  },
+]);
+
 const BLOCKS: Readonly<Record<string, () => CaptureScreen[]>> = {
   panel: () => formsOf('panel'),
   ranking: () => formsOf('ranking'),
   podium: () => formsOf('podium'),
   'head-and-bars': () => HEAD_AND_BARS,
+  pages: () => PAGES,
 };
 
 for (const [block, screensOf] of Object.entries(BLOCKS)) {

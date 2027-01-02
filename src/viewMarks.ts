@@ -28,16 +28,10 @@
  *                 - `data-sk-under-640`, `-600`, `-400`, `-360`: the phone's width steps, at most
  *                   40, at most 37.5, at most 25, under 22.5 rem wide (css/shell.css, header.css,
  *                   ball.css, bar.css);
- *                 - `data-sk-two-columns`: from 56.25 rem wide, portrait or not (the result's two
- *                   columns, css/frames.css);
  *                 - `data-sk-signed-in-as`: from 100 rem wide ("Signed in as", css/header-account.css);
  *                 - `data-sk-low-strip`: under 47.5 rem high (the low strip and the call slot with it,
  *                   css/dock.css, css/call.css);
- *                 - `data-sk-low-sheet`: at most 40 rem high (the phone's open chat, css/dock.css);
- *                 - `data-sk-large-text`: the root font is over 16 px, the reader's setting or a root
- *                   font set on the page (the result's first part grows with its content in a place
- *                   narrower than 50 rem, css/frames.css; it stands for what were two px minimums, 340
- *                   and 801 px, that kept that rule from applying at 100 %).
+ *                 - `data-sk-low-sheet`: at most 40 rem high (the phone's open chat, css/dock.css).
  *                 Since v0.60.0 a change of the root font size by the browser's setting, which fires
  *                 neither, is heard too, through a 1 rem gauge box a ResizeObserver watches (K168), so
  *                 the fit (./fit `watchFit`) fits again without a resize.
@@ -91,11 +85,9 @@ export function readView(width: number, height: number, rootPx: number): ViewRea
       'data-sk-under-600': w <= SWITCH_REM.step600,
       'data-sk-under-400': w <= SWITCH_REM.step400,
       'data-sk-under-360': w < SWITCH_REM.step360,
-      'data-sk-two-columns': w >= SWITCH_REM.phoneWidth,
       'data-sk-signed-in-as': w >= SWITCH_REM.signedInAs,
       'data-sk-low-strip': h < SWITCH_REM.lowStrip,
       'data-sk-low-sheet': h <= SWITCH_REM.lowSheet,
-      'data-sk-large-text': rootPx > NORMAL_ROOT_PX,
     },
   };
 }

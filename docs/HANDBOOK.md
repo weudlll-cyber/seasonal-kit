@@ -636,11 +636,43 @@ exists. The kit's own sheet is [HOW-TO-CHECK.md](HOW-TO-CHECK.md).
 5. Nothing is written into another repository from a check; scratch clones go in a temp folder and are deleted
    afterwards. Screenshots are never committed; each run deletes the last.
 
+### The game screen fits; every other page scrolls (since v0.71.0, K378)
+
+**The rule (owner decision of 2027-01-01).** The game screen, the running game itself, works without scrolling: it is
+fitted (the next section). **Every other page** (the result, the lobby, the start page, a pause, a leaderboard, any page
+that is not the game) may scroll when it has to, and **does not scroll where its content fits the window**. Such a page is
+laid out compactly: it has the height of its content and the window scrolls as a whole; no fit shrinks it, and no scroll
+box sits inside it. A page has one scroller, the window.
+
+- **The switch:** `<DockedScreen otherPage markPage chat={…}>` (`css/page.css`, `src/react/pageKind.ts`). The screen and
+  its content are as high as their content; the page's root carries `sk-other-page` in place of `sk-docked-page`; a
+  `ScrollBox` or `Panel` inside is a plain box (no least rows, no held own row, no foot shadow, no Tab stop of its
+  own); the chat strip is held at the window's foot (`position: sticky`), so the page's last line is reached above it.
+- **Panels on these pages are flat** (`css/page.css`): no card frame, no ground, no radius, no shadow, whatever the
+  panel's `look`; the side padding goes with the frame and the page's gap keeps the parts apart. A season (`tone`) is the
+  one line above the panel, in that season's colour. So the page is a column of headings and their content.
+- **The order on a result page:** the headline (the page's `h1`), the winners (a `Podium`), the reveal (a `Panel`), then the
+  full standings (a `Ranking`). **In a lobby:** the settings (a `Panel`), then the list of players (a `Ranking`).
+- **The start page** is `StartCard` on an other page: flat, not fitted, no scroll box of its own (the `signature` prop is
+  gone), then what the game adds below it (the players waiting).
+- **A wide table** (a leaderboard at a phone's width and a large root font) never makes the page scroll sideways: a
+  `Ranking` in the table form scrolls inside its own box, which is then a Tab stop; the Panel's body is never wider than
+  the Panel. The game passes `scroll={false}` and has no own wrapper for this.
+- **What a game deletes:** every `ResultFrame` and its overrides (`.sk-result*`, `--sk-result-*`, `--sk-places-min`, the
+  frame's data attributes), the marks `data-sk-two-columns` and `data-sk-large-text`, the sweep's `rowsMeasure`,
+  `partFacts` and `resultLines`, and its specs of the result frame's boxes. Step by step, per page: docs/ADOPT-v0.71.0.md.
+- **Proof, for every page screen:** `showcase/otherPage.spec.ts` opens it at 1280 x 630 and 1279 x 663 at 1.5 and at the
+  phones 412 x 915 at 2.625 and 390 x 844 at 3, at a 16 and a 32 px root font, in light and dark, and asserts: where
+  the content does not fit the window the page scrolls as a whole and its last line is reachable above the chat strip; where it
+  fits (a window of 4000 px) the page does not scroll at all; nothing is held, framed, cut, wider than the window or a scroll
+  box of its own. A game's page takes the same check in its sweep. **Phone windows belong to every piece of work and
+  every proof on such a page.**
+
 ### A screen meant to fit (K127)
 
-A screen meant to fit (a round, a result, a lobby with a few entries) shows everything in one view with no
+A screen meant to fit (the game screen: a round with its board and its players) shows everything in one view with no
 scrollbar in every desktop window from 1024x600 up, including 1280x630 and 1279x663 at 1.5. Panels show their
-content whole.
+content whole. (A result, a lobby and a start page are not such screens since v0.71.0: see the section above.)
 
 1. Use the kit's fit (`useFitScale`, `fit.css`). Its scale goes from 0.6 to 1.5; text never goes under 14 px;
    touch targets stay 44 px (24 px in a dense list).
@@ -791,15 +823,13 @@ Owner decision of 2026-12-07, built in v0.58.0, for every game that frames the w
 
 The kit decides every shared switch point in one function (`src/viewMarks.ts`), from the window's size and the computed root font size, in root-font steps (rem): the px value at a 16 px root font divided by 16. It follows a browser's font setting and a root font set on the page (the sweep and sk-compare dispatch `sk-root-font` after setting it), on load, resize and `sk-root-font`, and marks `<html>` while any kit component that has a switch point is mounted (the dock, the game bar and header, the result, the call slot, the ball and the phase strip call `useViewMarks`; `useDockView` is the same for a game's own component). A mark with no value is on, absent is off:
 
-| Mark                                        | On when                                                                                | Rem                |
-| ------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------ |
-| `data-sk-view="desktop"` or `"phone"`       | phone: narrower than the width below, or in portrait (a square too)                    | 56.25 (900 px)     |
-| `data-sk-under-640`, `-600`, `-400`, `-360` | the phone's steps: at most 40, at most 37.5, at most 25, under 22.5 rem wide           | 40, 37.5, 25, 22.5 |
-| `data-sk-two-columns`                       | the result's two columns: from this width, portrait or not                             | 56.25              |
-| `data-sk-signed-in-as`                      | "Signed in as" shown: from this width                                                  | 100 (1600 px)      |
-| `data-sk-low-strip`                         | the low strip and the call slot with it: under this height                             | 47.5 (760 px)      |
-| `data-sk-low-sheet`                         | the phone's open chat shrinks: at most this height                                     | 40 (640 px)        |
-| `data-sk-large-text`                        | the result's first part grows with its content under 50 rem wide: root font over 16 px | root font 16 px    |
+| Mark                                        | On when                                                                      | Rem                |
+| ------------------------------------------- | ---------------------------------------------------------------------------- | ------------------ |
+| `data-sk-view="desktop"` or `"phone"`       | phone: narrower than the width below, or in portrait (a square too)          | 56.25 (900 px)     |
+| `data-sk-under-640`, `-600`, `-400`, `-360` | the phone's steps: at most 40, at most 37.5, at most 25, under 22.5 rem wide | 40, 37.5, 25, 22.5 |
+| `data-sk-signed-in-as`                      | "Signed in as" shown: from this width                                        | 100 (1600 px)      |
+| `data-sk-low-strip`                         | the low strip and the call slot with it: under this height                   | 47.5 (760 px)      |
+| `data-sk-low-sheet`                         | the phone's open chat shrinks: at most this height                           | 40 (640 px)        |
 
 The kit's CSS has no media query on a width, height or orientation: it switches on these marks, with `:where(html[…])` so a rule keeps the specificity the query gave it (tests/switch-marks.test.ts). A game's CSS may read them as a hook for a part's look, `html[data-sk-view="phone"] .x { … }`: no second switch point (K155), so a rule there changes a look, never a size by window. At a 32 px root font a 1280 × 720 window is 40 × 22.5 rem: a phone with the low strip and the low sheet. `foldBelow` and the call slot's and the strip's heights count px at a 16 px root font (`viewWidthPx`, `viewHeightPx`). The fit floor stays 0.6. (The figure's `<svg>` has its own `data-sk-view`, `full` or `bust`; the two are on different elements.)
 
@@ -991,29 +1021,7 @@ running Vite keeps serving the old pre-bundled kit.
 - **Fit floors:** `useFitScale(signature, self, options)` and `fit.css` with the game's `data-sk-game`; a fit
   takes no game and always fits again once web fonts have loaded (since v0.67.0); a default text floor in `tokens.css` for a game with no `fit.css`
   (K41).
-- **Result frame and start card:** `ResultFrame` (a page, or a `panel`) and `StartCard`
-  (`frames.css`). With no `reveal` the frame has no reveal box and one column; an optional
-  `middle` card sits between the first part and "more" (K42). `dense` makes it one card with the
-  headline on one row, for a low screen (K93); `frameless` (since v0.54.0, K144) leaves out the
-  kit's card around the parts (no border, ground, radius or side padding; heights, K138's
-  first-rows floor and the box measure are as with the frame), for a game that runs without
-  frames. The kit has no frameless `.sk-panel` yet: a game that runs without frames styles its own
-  panels until then. A game still overrides none of the frame's classes. Where the result is narrower than 42 rem on a desktop window (large text; 1024 px at a
-  32 px root font) head, reveal and placings stand in one column and the reveal and the placings
-  each scroll in their own box (K137).
-  **Where the frame may sit (since v0.52.1, K138):** the first part is as high as the box the result
-  scrolls in: the nearest ancestor that scrolls vertically, at any depth, with any landmark between
-  (the docked screen's group, a game's own `<main>`, a padded page box under a bar and above the docked
-  chat). `useResultBox` (inside `ResultFrame`, no game code) measures it and sets `--sk-result-box` on the
-  first part; `--sk-result-top` stays only as the fallback before the measure, without script and in a
-  page that scrolls itself. A game wraps the frame in its own `<main>` freely; it gives the box it
-  wants scrolled (`overflow-y: auto` with a height from its layout, not from its content). K138's
-  floors stay: three real rows, the reveal's 4 rem, the accepted scroll. On a phone the first three
-  placings are wholly in view without scrolling: where the whole reveal would push them out, they stand
-  first and the reveal below them (v0.64.5, K190). A box that stops scrolling stops being a Tab stop (`useScrollTabStop`), and an ancestor that still
-  scrolls with nothing focusable left in it becomes one, unnamed (v0.52.1): the game names it
-  (`aria-label`) where it wants it read. A panel result keeps its
-  content's height and shows its first three placings wholly before it scrolls (K138 covers panels too; the sweep's first-rows check, `floorLines` with `first: true`, finds the rows a game's own bound cuts, `panelCut`; a game floor above 3 stays valid). **A game's own first-rows floor above K138's 3 (Bingo: 7) is the game's choice, and on small screens it means the result scrolls more often**: the more rows that must be whole, the sooner head, reveal and rows no longer fit and the result as a whole scrolls (accepted exactly then, K138).
+- **Start card:** `StartCard` (`frames-start.css`): the start page, flat and not fitted, inside `DockedScreen otherPage` (K378). The result frame (`ResultFrame`, K42, K93, K137, K138, K144, K190) is gone (K371, K378): a result is a page that scrolls as a whole, built of `Panel`, `Ranking` and `Podium` inside `DockedScreen otherPage` (docs/ADOPT-v0.71.0.md).
 - **Sign-in:** the website sign-in in the client (`websiteSignInHref`, `signInAgain`) and on the
   server (`websiteSignInCheck`, `safeNext`, TOTP, recovery codes, `SessionEnds`).
 - **Failure brake:** `FailureBrake` for the failed tries of a sign-in, in every game (K46); a
@@ -1332,7 +1340,7 @@ Owner decision of 2026-12-30 (K321, step 3 of the rebuild), the first of the gam
 Owner decision of 2026-12-30 (K321, step 3 of the rebuild). Standings, live placings and leaderboards: ranked rows where the viewer finds their own.
 
 - **For:** rows in the server's order, each with the server's `place` (equal places show the same number, `null` none): the block never sorts, ranks or breaks a tie. `own` is the key of the viewer's row; it is marked (bold, a bar at its start) and is one row, never a copy. `form` is `list` (default: place, body, an optional trailing figure) or `table` (`placeHead`, `columns`, `renderCells`; the head stays at the top). `groups` put a labelled divider before a group's first row; `medals` rings the first three places (`--sk-medal-1` to `-3`); a row's `moved` sets the **moved-up mark**, a small triangle pointing up in the success colour at the start of the place cell (a shape, not the colour alone; K337), and `movedLabel` is its words for a reader of the screen ("Moved up", the project's text, in a visually hidden span in the place cell; none without it); a row's `out` sets a dimmed look; `split={2}` sets the rows down two columns where the list is 32 rem wide or more; `more` is a button after the last row; `empty` shows where there are no rows. A figure drops under the name where the list is narrower than 18 rem (a container query, no window size).
-- **Where it stands:** in a fitted frame it is a `ScrollBox` (`leastRows`, default 3): the thin scrollbar, the foot shadow, the own row held at the box edge (and under the head in the table form) and a named Tab stop while it scrolls. With `scroll={false}` it is no box and shows every row, the own row marked at its place: inside a `Panel` (one box scrolls, never two inside one another), a `ResultFrame` or on a plain scrolling page. It reads no `--fit` and measures nothing.
+- **Where it stands:** in a fitted frame it is a `ScrollBox` (`leastRows`, default 3): the thin scrollbar, the foot shadow, the own row held at the box edge (and under the head in the table form) and a named Tab stop while it scrolls. With `scroll={false}` it is no box and shows every row, the own row marked at its place: inside a `Panel` (one box scrolls, never two inside one another) or on a plain scrolling page. On an other page (step B, docs/ADOPT-v0.71.0.md) a table wider than the page scrolls sideways inside the block's own box, a Tab stop while it does; the page never does. It reads no `--fit` and measures nothing.
 - **The project gives:** the rows with their places, `own`, `label` (the list's name), `renderRow` and `renderFigure` (or the columns' heads and cells), the group labels, the `more` label and handler, the `empty` sentence. Every word is the project's.
 - **The options for a swap (K364):** each one's default is the block's own look. A row's `attrs` (`data-*` marks such as a test id, `className` after the kit's classes, `title`, `id`) stand on the row; the kit's own marks stay the kit's. `placeText(row, index)` is the place cell's text ("#4", words for a place that is none; the default is the number); the block still never ranks. `names="ellipsis"` keeps a name on one line that ends in "..." (list form; default: it wraps). `dividerHidden` hides a group's label from a screen reader. A table takes `placeColumn={false}` (no place column; `placeHead` is then not shown) and a column's `className` for the game's width. `more` takes `expanded` (`aria-expanded`), `controls` (`aria-controls`), `className` and `data-testid`. A per-list custom property (a name's least width) is the game's on its own class: the block takes no `style`.
 - **Watch for:** a long name wraps and does not cut (unless `names="ellipsis"`); the list form's place column is 2.5 rem wide, so `placeText` gives a short mark ("#4", "out"), and a word belongs in the table form (`placeColumn`) or in the body; the project does not add its own row copy under the list; a table's columns are equal, a project's own widths are not the kit's.
@@ -1342,7 +1350,7 @@ Owner decision of 2026-12-30 (K321, step 3 of the rebuild). Standings, live plac
 
 ### Podium: `Podium` (K324)
 
-Owner decision of 2026-12-30 (K321, step 3 of the rebuild). The part of a result that says who won: the top three on steps, a row of winners, the prizes. The list of all placings is `Ranking`, the card around any part `Panel`, the composition `ResultFrame` (the podium goes in its `middle` or `placings` slot).
+Owner decision of 2026-12-30 (K321, step 3 of the rebuild). The part of a result that says who won: the top three on steps, a row of winners, the prizes. The list of all placings is `Ranking`, the card around any part `Panel`, the composition is the game's own page (a column of these blocks in `DockedScreen otherPage`).
 
 - **For:** `placed`, up to three `{ key, place, name, figure?, note? }` in the server's order with the server's places: the block never sorts, ranks or breaks a tie, never pads to three, shows no fourth and stands equal places on the same step. `form="steps"` (default) is the podium, the first in the middle on the highest step (the visual order second, first, third is CSS's, the DOM order is the place order); `form="rows"` is a column of rows, and the steps form turns to it by itself where the block is narrower than 24 rem (a container query on its own width, never the window's). `own` marks the viewer's step (`data-sk-viewer`, never the kit's `data-sk-own`, which a scroll box holds at its edge and grounds: a podium in a framed body would take that row treatment; a bar in the accent colour, the figure laughs once, not under reduced motion). `winners` is a row of figures with the name under each and, with `more`, a button after them; `prizes` are plaques (a figure, a label, the holder, a state text) that share the width there is.
 - **Where it stands:** anywhere: no scroll box, no measuring. The step heights are tokens (`--sk-podium-h-1`, `-2`, `-3` at 1, 0.75 and 0.6 of `--sk-podium-base`, which is `--fit` times 4 rem), set on the block so they see the fit root's `--fit`; on a plain page, where there is none, the base is 4 rem. A game restyles them by setting the tokens on the block's class.
@@ -1383,8 +1391,7 @@ space, small captions and thin lines, with no box around its parts.
   as run-on text (the website's bot pages, 2026-12-06). A list that is a component has a class and its own look;
   `.sk-plain-list` keeps no markers. A list a game wants bare without a class of its own takes `role="list"`.
 - **The bare panel (K149):** `class="sk-panel sk-panel--bare"` (also with `--inset`): a layout box with no border,
-  ground, radius, shadow or side padding. `ResultFrame frameless` (K144) takes off the same things, so the result and
-  a bare panel look alike.
+  ground, radius, shadow or side padding. A bare panel is the kit's frameless look.
 - **What stays the game's:** the draw machine, a card's cells, the ball rain, rank moves and medals, the type
   scale beyond the caption, and the game's own colours (Bingo's violet).
 

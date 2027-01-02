@@ -39,7 +39,6 @@ import {
   CrashScreen,
   OriginChatFrame,
   PhaseStrip,
-  ResultFrame,
   ScrollBox,
   SeasonIcon,
   StartCard,
@@ -137,11 +136,7 @@ export const components: [string, () => ReactElement][] = [
   ['ThemeToggle', () => <ThemeToggle />],
   ['GameBar', () => <Bar />],
   ['PhaseStrip', () => <PhaseStrip parts={[]} at={null} label="Phases" />],
-  [
-    'StartCard (refit after fonts)',
-    () => <StartCard {...base} season={null} title="T" opensIn={3} />,
-  ],
-  ['ResultFrame (fitted)', () => <ResultFrame {...base} headline="H" placings={<ol />} fitted />],
+  ['StartCard', () => <StartCard {...base} season={null} title="T" opensIn={3} />],
   [
     'DockedScreen with a chat',
     () => {

@@ -5,8 +5,7 @@
  * Responsibility: `px(value)` reads a computed length (`'12.5px'`, an attribute's text) as a number, and 0 for
  *                 anything that is none (`''`, `'auto'`, `'normal'`). It was copied in six parts before.
  *                 `runsOver(content, box)` is whether a box's content is over it by more than a pixel of rounding.
- * Used by:        ./fitMeasure, ./leastRows, ./sheetLeast, ./react/resultFloors, ./react/useResultBox,
- *                 ./react/useLongWords and ./react/useScrollTabStop (`runsOver`)
+ * Used by:        ./fitMeasure, ./leastRows, ./sheetLeast and ./react/useScrollTabStop (`runsOver`)
  * Source:         new in the kit (the copies were Cases' and Mini Games' own helpers).
  */
 export declare const px: (value: string) => number;

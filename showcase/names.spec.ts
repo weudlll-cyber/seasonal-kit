@@ -72,7 +72,7 @@ async function seen(page: Page, part: string, player: string): Promise<number> {
 // What each part of the screen shows of the name; the header's chip is in the menu where folded.
 async function partsOf(page: Page, player: string, phone: boolean) {
   const parts: Record<string, number> = {
-    headline: await seen(page, '.sk-result-head h1', player),
+    headline: await seen(page, '.sk-panel-head h2', player),
     row: await seen(page, '.sk-plain-list li', player),
   };
   if (phone) parts['bar'] = await seen(page, '.sk-chat-bar', player);
@@ -91,7 +91,7 @@ for (const look of LOOKS) {
     await page.goto('/?screen=names&theme=light&who=wide&sentence=long');
     await page.addStyleTag({ content: `html { font-size: ${String(look.font)}px }` });
     await settled(page);
-    expect(await seen(page, '.sk-result-head h1', WIDE_PLAYER)).toBeGreaterThanOrEqual(10);
+    expect(await seen(page, '.sk-panel-head h2', WIDE_PLAYER)).toBeGreaterThanOrEqual(10);
   });
 }
 

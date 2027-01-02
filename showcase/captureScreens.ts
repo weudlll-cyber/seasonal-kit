@@ -3,7 +3,7 @@
  * @brief  The showcase's screens for `capture`, and the map from source files to the screens that show them.
  *
  * Responsibility: `SHOWCASE_SCREENS` is the set of pictures the author opens before a merge and a release:
- *                 the start card and the result in the dock (`/`, `/?screen=result`), the frameless parts,
+ *                 the start card in the dock and the result page (`/`, `/?screen=page-result`), the frameless parts,
  *                 the figures, the block screens, the low strip and the full header, at the five viewports of
  *                 the owner's brief (`SHOWCASE_SIZES`, ./screens), in both colour schemes; the shared screen is
  *                 also taken embedded in the website's frame. `SCREEN_MAP` says which source files only some
@@ -39,7 +39,7 @@ export const screen = (name: string, url: string): CaptureScreen => ({ name, ope
 
 export const SHOWCASE_SCREENS: readonly CaptureScreen[] = [
   screen('start', '/'),
-  screen('result', '/?screen=result'),
+  screen('page-result', '/?screen=page-result'),
   screen('plain', '/?screen=plain'),
   screen('figures', '/?screen=figures'),
   // The help panel takes focus on mount and the page scrolls to it; where it stops depends on how far the layout

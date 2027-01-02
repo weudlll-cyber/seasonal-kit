@@ -1,7 +1,6 @@
-// The kit's parts whose size is their own: the start card's title, the result frame's headline
-// and the game bar's count (its badge floor).
+// The kit's parts whose size is their own: the start card's title and the game bar's count (its badge floor).
 function kitSizes() {
-    return '.sk-start-head h1, .sk-result-head > :is(h1, h2, h3, h4, h5, h6):first-child, .sk-bar-badge';
+    return '.sk-start-head h1, .sk-bar-badge';
 }
 // The size in px of each CSS size inside its element (a floor is an expression, `max(14px, 0.875rem)`).
 // All the spans of a call are put in before the first is read (since v0.61.0): one style pass for the

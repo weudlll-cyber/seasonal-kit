@@ -14,7 +14,7 @@
  *                 list is wide, `more` is a button after the last row, `empty` is what shows with no rows (./LoadState).
  *                 The list is a `ScrollBox` (the foot shadow, the thin scrollbar, the own row held; `leastRows`, default 3,
  *                 the rows the fit keeps whole) and a named Tab stop while it scrolls; with `scroll={false}` it is no
- *                 scroll box at all and shows every row (inside a `Panel`, a `ResultFrame`, or on a plain scrolling page). It
+ *                 scroll box at all and shows every row (inside a `Panel`, or on a plain scrolling page). It
  *                 measures nothing and reads no `--fit`. The words are the project's: the block has none.
  *                 The options a game takes so that a swap changes none of its words or looks (K364, each one's default
  *                 is the block's own): a row's `attrs` (its test id, data marks, class), `placeText` (the place cell's
@@ -69,7 +69,8 @@ export function Ranking<R extends RankRowBase>(p: RankingProps<R>): ReactElement
       {more}
     </ScrollBox>
   ) : (
-    <div {...shared} className={className}>
+    // A plain box is a Tab stop only while it scrolls: on an other page (css/page.css) a wide table scrolls inside it.
+    <div {...shared} className={className} ref={stop}>
       {inner}
       {more}
     </div>

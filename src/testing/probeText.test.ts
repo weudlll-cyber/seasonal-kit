@@ -112,7 +112,6 @@ describe('offScaleText', () => {
   it('leaves out the kit’s own sizes, what is not seen, empty boxes and SVG text', () => {
     const left = [
       '<div class="sk-start-head"><h1 data-px="60">Title</h1></div>',
-      '<div class="sk-result-head"><h2 data-px="22"><span data-px="22">Won</span></h2></div>',
       '<span class="sk-bar-badge" data-px="12">3</span>',
       text('9', 'hidden'),
       '<div data-px="9"></div>',

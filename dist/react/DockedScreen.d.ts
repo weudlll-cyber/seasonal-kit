@@ -30,6 +30,10 @@
  *                 sheet's least height (../sheetLeast) has it.
  *                 With `markPage` (since v0.70.0, K325) it also marks its page: `sk-docked-page` on `#root` (`true`) or on
  *                 the nearest ancestor a selector names, while mounted (./useDockedPage), which every game did itself before.
+ *                 With `otherPage` (step B, K371) the screen is a page that scrolls as a whole: its box is as high as its content
+ *                 (`data-sk-page="other"`, ../../css/page.css), its content is no scroll box, no list inside it scrolls and no
+ *                 own row is held (./pageKind), the chat strip stays in reach at the window's foot, and `markPage` marks its
+ *                 page `sk-other-page` instead of `sk-docked-page`. The game screen (no `otherPage`) is as before.
  * Source:         seasonal-mini-games apps/web/src/match/DockedMatch.tsx and docked.css at 866df03
  *                 (`useVisibleHeight` set the app's #root height; here a custom property the
  *                 game's root reads).
@@ -39,6 +43,8 @@ import { type ChatDockProps } from './ChatDock.js';
 export type DockedScreenProps = {
     readonly children: ReactNode;
     readonly markPage?: boolean | string;
+    /** A page that scrolls as a whole, not the game screen (step B, K371); off by default. */
+    readonly otherPage?: boolean;
 } & ((Omit<ChatDockProps, 'phone'> & {
     readonly withoutChat?: false;
 }) | {

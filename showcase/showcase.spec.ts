@@ -3,7 +3,7 @@
  * @brief  The showcase in every viewport and theme: a screenshot each, and no serious or
  *         critical axe violation; the app header's folded menu and dev menu opened on phones.
  *
- * Responsibility: for 5 viewports × 2 themes × 2 docked screens (the start card, the result),
+ * Responsibility: for 5 viewports × 2 themes × 2 docked screens (the start card, the result page),
  *                 the page loads with that theme on <html>, a full-page screenshot lands in
  *                 showcase/screens/<screen>-<viewport>-<theme>.png (git-ignored, the previous
  *                 run's deleted by ./global-setup.ts), and axe with the WCAG 2.0–2.2 A and AA
@@ -99,7 +99,7 @@ for (const viewport of VIEWPORTS) {
     for (const shown of SCREENS_SHOWN) {
       test(`${shown} at ${viewport.name} in ${theme}`, async ({ page }) => {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
-        await page.goto(`/?theme=${theme}${shown === 'result' ? '&screen=result' : ''}`);
+        await page.goto(`/?theme=${theme}${shown === 'start' ? '' : `&screen=${shown}`}`);
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
         const phone = viewport.width < 900;
         await expect(page.getByTestId('chat-dock')).toHaveAttribute(

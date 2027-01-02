@@ -106,6 +106,9 @@
 
 .sk-panel-body {
   grid-row: 3;
+  /* Never wider than the panel: as a grid item the body's least width was its content's, so a table wider than the window
+     (a box of its own scrolls it, css/page.css) made the panel, and with it the page, as wide as the table. */
+  min-width: 0;
   min-height: calc(3 * 1.4em);
 }
 

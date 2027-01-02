@@ -149,7 +149,6 @@ describe('the counting sees the parts that listen', () => {
   it.each([
     ['DockedScreen with a chat', 'visualViewport:resize'],
     ['AppHeader (folding)', 'window:resize'],
-    ['StartCard (refit after fonts)', 'fonts:loadingdone'],
     ['useFullscreen', 'document:fullscreenchange'],
   ])('%s adds %s', (name, expected) => {
     const make = components.find(([n]) => n === name)?.[1];

@@ -29,7 +29,7 @@ const PARTS = [
 
 describe('the start card', () => {
   it('marks its countdown, counted by the game', () => {
-    render(<StartCard season="spring" title="Spring" opensIn={9} signature="a" />);
+    render(<StartCard season="spring" title="Spring" opensIn={9} />);
     expect(screen.getByTestId('countdown').hasAttribute('data-sk-volatile')).toBe(true);
   });
 
@@ -39,7 +39,6 @@ describe('the start card', () => {
         season="spring"
         title="Spring"
         opensAt={{ at: Date.now() + 90_000, offsetMs: 0 }}
-        signature="b"
       />,
     );
     expect(screen.getByTestId('countdown').hasAttribute('data-sk-volatile')).toBe(true);
@@ -47,7 +46,7 @@ describe('the start card', () => {
 
   it('marks nothing else of the card', () => {
     const { container } = render(
-      <StartCard season="spring" title="Spring" facts={['12 cases']} opensIn={9} signature="c" />,
+      <StartCard season="spring" title="Spring" facts={['12 cases']} opensIn={9} />,
     );
     expect(container.querySelectorAll('[data-sk-volatile]')).toHaveLength(1);
   });

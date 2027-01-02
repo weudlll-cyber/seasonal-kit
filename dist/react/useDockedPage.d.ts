@@ -11,6 +11,7 @@
  *                 in place until it deletes it) is not undone by an unmount. A screen asks for it, so none that did not mark
  *                 its page before is given a sized one by an upgrade, and a page that is sometimes not the sized one (a
  *                 host's frame, where it stays as high as its content) passes `false` there. It reads no size.
+ *                 An other page (step B, K371) is marked `sk-other-page` instead: the page is not sized, it scrolls as a whole.
  * Depends on:     react
  * Used by:        ./DockedScreen.tsx
  * Source:         Mini Games apps/web/src/shell/useDockedPage.ts:17-26, Bingo apps/web/src/shell/DockedChat.tsx:47-56 and
@@ -18,4 +19,4 @@
  *                 2026-12-25 row "Bingo 10-18; MG S10-12"); new in the kit (K325).
  */
 import { type RefObject } from 'react';
-export declare function useDockedPage(screen: RefObject<Element | null>, mark: boolean | string): void;
+export declare function useDockedPage(screen: RefObject<Element | null>, mark: boolean | string, other?: boolean): void;

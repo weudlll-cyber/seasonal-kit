@@ -32,7 +32,8 @@ import './sweep.css';
 import type { ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { AppHeader, DockedScreen, GameBar, StartCard, usePanels } from '../../src/react/index.js';
+import { AppHeader, DockedScreen, GameBar, usePanels } from '../../src/react/index.js';
+import { FitCard } from '../FitCard.js';
 import { FittedScreen } from './Fitted.js';
 import { FittedGridScreen } from './FittedGrid.js';
 
@@ -83,7 +84,7 @@ function BarScreen(): ReactElement {
         ]}
         panels={panels}
       />
-      <StartCard
+      <FitCard
         season="winter"
         title="Winter"
         facts={['Guess the number', '12 players']}

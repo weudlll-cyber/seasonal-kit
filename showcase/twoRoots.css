@@ -26,13 +26,13 @@
 }
 
 /* The card takes what the page leaves it, and never sets the row's least height (until its floor). */
-.tworoots .start-top > .sk-start-card:not([data-sk-fit-floor]) {
+.tworoots .start-top > .fit-card:not([data-sk-fit-floor]) {
   flex: 1 1 auto;
   min-height: 0;
   contain: size;
 }
 
-.tworoots .start-top > .sk-start-card[data-sk-fit-floor] {
+.tworoots .start-top > .fit-card[data-sk-fit-floor] {
   flex: 1 0 auto;
   min-height: min-content;
 }

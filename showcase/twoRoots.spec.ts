@@ -111,7 +111,7 @@ test('a new window size and new content in either root settle again, and the car
   await page.waitForTimeout(1500);
   const cardFits = (): Promise<boolean> =>
     page.evaluate(() => {
-      const card = document.querySelector('section.sk-start-card') as HTMLElement;
+      const card = document.querySelector('.fit-card') as HTMLElement;
       return card.scrollHeight <= card.clientHeight;
     });
   expect(await cardFits(), 'the card holds its content').toBe(true);
@@ -147,7 +147,7 @@ test.describe('the start card at 1280 x 630, device scale 1.5', () => {
     await page.goto('/?screen=two-roots&joins=7');
     await page.waitForTimeout(2000);
     const over = await page.evaluate(() => {
-      const card = document.querySelector('section.sk-start-card') as HTMLElement;
+      const card = document.querySelector('.fit-card') as HTMLElement;
       return card.scrollHeight - card.clientHeight;
     });
     expect(over, 'the card’s content is not over its box').toBeLessThanOrEqual(0);

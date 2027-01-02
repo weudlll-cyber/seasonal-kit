@@ -1,0 +1,85 @@
+/**
+ * @file   showcase/fitCard.css
+ * @brief  The fitted card of the fit's fixtures (./FitCard.tsx): the start card's former look, its sizes following `--fit`.
+ *
+ * Responsibility: the box is the fit's root: it fills its space, scrolls only where even the smallest scale does not fit,
+ *                 is framed and tinted in the season's colour, and the kit's start card inside it (flat on a page) takes its
+ *                 sizes from `--fit` and the fitted text sizes (`--sk-fit-font-size-*`) down to the floors (css/fit.css), as the
+ *                 start card did until step B. Never shipped.
+ * Source:         css/frames-start.css before K378 (the start card's fitted look), moved here with the fit's fixtures.
+ */
+.fit-card {
+  --sk-season: var(--sk-color-border-strong);
+  box-sizing: border-box;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  padding: calc(var(--fit, 1) * var(--sk-space-3)) var(--sk-space-3);
+  border: 3px solid var(--sk-season);
+  border-radius: var(--sk-radius-card);
+  background: color-mix(in srgb, var(--sk-season) 16%, var(--sk-color-surface));
+}
+
+.fit-card:focus-visible {
+  outline: 2px solid var(--sk-focus-ring);
+  outline-offset: -8px;
+}
+
+.fit-card[data-sk-season='spring'] {
+  --sk-season: var(--sk-color-spring);
+}
+
+.fit-card[data-sk-season='summer'] {
+  --sk-season: var(--sk-color-summer);
+}
+
+.fit-card[data-sk-season='autumn'] {
+  --sk-season: var(--sk-color-autumn);
+}
+
+.fit-card[data-sk-season='winter'] {
+  --sk-season: var(--sk-color-winter);
+}
+
+.fit-card .sk-start-card {
+  padding-top: 0;
+  border-top: 0;
+  gap: calc(var(--fit, 1) * clamp(0.5rem, 2.5vmin, 1.5rem));
+}
+
+.fit-card .sk-start-head {
+  gap: calc(var(--fit, 1) * var(--sk-space-1));
+}
+
+.fit-card .sk-start-icon {
+  width: max(2.5rem, calc(var(--fit, 1) * clamp(4rem, 14vmin, 7.5rem)));
+  height: max(2.5rem, calc(var(--fit, 1) * clamp(4rem, 14vmin, 7.5rem)));
+  padding: calc(var(--fit, 1) * 0.6rem);
+}
+
+.fit-card .sk-start-head h1 {
+  font-size: max(
+    var(--sk-floor-display),
+    min(calc(var(--fit, 1) * var(--sk-start-title)), var(--sk-start-title))
+  );
+}
+
+.fit-card .sk-start-special h2 {
+  font-size: max(16px, var(--sk-fit-font-size-title, var(--sk-font-size-title)));
+}
+
+.fit-card .sk-start-special p,
+.fit-card .sk-start-count {
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
+}
+
+.fit-card .sk-start-facts {
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
+}
+
+.fit-card .sk-start-count strong {
+  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
+}

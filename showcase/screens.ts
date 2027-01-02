@@ -13,7 +13,7 @@
 import { fileURLToPath } from 'node:url';
 
 import { AxeBuilder } from '@axe-core/playwright';
-import { expect, type JSHandle, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 export const SCREENS = fileURLToPath(new URL('screens/', import.meta.url));
 
@@ -99,25 +99,9 @@ export async function openFitted(page: Page, screen = 'fitted', font?: number): 
   await settledFit(page);
 }
 
-// The nearest ancestor of the first element `selector` names that scrolls (overflow-y auto or
-// scroll), as a handle; null where only the page does. A spec passes it on to `page.evaluate`.
-export function scrollerOf(page: Page, selector: string): Promise<JSHandle<HTMLElement | null>> {
-  return page.evaluateHandle((sel) => {
-    let box = document.querySelector<HTMLElement>(sel)?.parentElement ?? null;
-    while (
-      box !== null &&
-      box !== document.body &&
-      !/auto|scroll/.test(getComputedStyle(box).overflowY)
-    ) {
-      box = box.parentElement;
-    }
-    return box === document.body ? null : box;
-  }, selector);
-}
-
 // `SK_MEASURE=1`: the specs print what they measured, for a before and after (never in a normal
-// run). A spec that has to do work only for the print asks `measuring()` first.
-export const measuring = (): boolean => process.env['SK_MEASURE'] === '1';
+// run).
+const measuring = (): boolean => process.env['SK_MEASURE'] === '1';
 
 export function report(what: string, seen: unknown): void {
   if (!measuring()) return;
@@ -143,5 +127,5 @@ export async function steady<T>(page: Page, read: () => Promise<T>): Promise<T> 
   return last;
 }
 
-// The start card in the dock, then the result in it.
-export const SCREENS_SHOWN = ['start', 'result'] as const;
+// The start card in the dock, then the result page (a normal page, K371).
+export const SCREENS_SHOWN = ['start', 'page-result'] as const;

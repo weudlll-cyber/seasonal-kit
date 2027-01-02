@@ -204,9 +204,7 @@ It runs on the game's stand-in and its test database like its other browser test
   are pins and are not rows. A box with sticky rows is taken out of the browser's scroll anchoring
   (`overflow-anchor: none`), so a head that grows with the scroll position (a pinned own row) cannot set it jumping;
   new rows above the reader's place move the list there (accepted 2026-12-13, K174; BACKLOG 168).
-- **A scrollbar shows only when it is needed** (v0.53.0, K141): in `.sk-scroll-box`, the result's reveal
-  box (`.sk-result-reveal`) and its placings box (`.sk-result-places`; these two are CSS boxes of
-  `ResultFrame`, not ScrollBoxes) the scrollbar is thin and transparent until the pointer is over the
+- **A scrollbar shows only when it is needed** (v0.53.0, K141): in `.sk-scroll-box` the scrollbar is thin and transparent until the pointer is over the
   box, it has keyboard focus inside or it is being scrolled (`data-sk-scrolling`, set for 700 ms
   after each scroll by the scroll listener of `useScrollTabStop`, `markScrolling` in `src/react/scrollingMark.ts`); on a touch
   device nothing changes. It comes with `@seasonal/kit/scroll-box.css` and `frames.css`, no new

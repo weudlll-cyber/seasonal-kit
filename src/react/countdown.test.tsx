@@ -109,13 +109,7 @@ describe('useCountdown', () => {
 describe('the start card with opensAt', () => {
   it('counts by itself: nothing until measured, and over opensIn', () => {
     const card = (offsetMs: number | null) => (
-      <StartCard
-        season={null}
-        title="T"
-        signature="s"
-        opensIn={99}
-        opensAt={{ at: 105_000, offsetMs }}
-      />
+      <StartCard season={null} title="T" opensIn={99} opensAt={{ at: 105_000, offsetMs }} />
     );
     const { rerender } = render(card(null));
     expect(screen.queryByTestId('countdown')).toBeNull();

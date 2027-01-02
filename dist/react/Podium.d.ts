@@ -3,7 +3,7 @@
  * @brief  The winners of a result: up to three placed players on steps or rows, a row of winners, the prizes (K324).
  *
  * Responsibility: the part of a result that says who won (the list of all placings is `Ranking`, the card around it
- *                 `Panel`, the composition `ResultFrame`). `placed` are up to three `{ key, place, name, figure?, note? }`
+ *                 `Panel`). `placed` are up to three `{ key, place, name, figure?, note? }`
  *                 in the server's order, with the server's places: the block never sorts, ranks or breaks a tie, never
  *                 pads to three and shows no fourth; equal places stand on the same step. `form="steps"` (default) is the
  *                 podium, first in the middle on the highest step, where the block is 24 rem wide or more (a container

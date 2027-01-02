@@ -6,10 +6,9 @@
  * Responsibility: on ./LargeText's screens, at the sweep's window sizes (`SWEEP_SIZES`, K128)
  *                 with a 16 and a 32 px root font:
  *                 - the game bar holds all its controls and facts, whole, above what follows it;
- *                 - the start card hides nothing: what does not fit can be scrolled to, by
- *                   keyboard too, and no text in a fitted root is under 14 px times the root
- *                   font / 16 (since v0.42.0);
- *                 - a long result headline shows whole where the text is large;
+ *                 - the start card, a page (K378), hides nothing: it has the height of its content, the window scrolls to
+ *                   what does not fit, and the card holds no scroll of its own;
+ *                 - a long panel headline shows whole where the text is large;
  *                 - with the chat sheet open on a small phone no control lies partly under it;
  *                 - a panel's buttons keep their words inside, and the page does not scroll
  *                   sideways;
@@ -102,28 +101,10 @@ for (const [width, height] of SIZES) {
 
     test(`the start card hides nothing: ${at}`, async ({ page }) => {
       await openAt(page, 'card', [width, height], font);
-      // The box makes itself a Tab stop in a ResizeObserver callback (`useScrollTabStop`), after the
-      // fit has settled its size: how many frames that takes is not fixed (it failed in CI twice
-      // with two frames), so the rule is waited for, not a count of frames: a box that scrolls is a
-      // Tab stop, one that does not adds none.
-      await expect
-        .poll(async () => {
-          const now = await card(page);
-          return now.tabStop === now.hidden > 1;
-        })
-        .toBe(true);
       const seen = await card(page);
       report(`card ${at}`, seen);
-      expect([seen.above, seen.unreachable]).toEqual([0, 0]);
-      // The floor follows the reader's root font.
-      const smallest = await page.evaluate(() =>
-        Math.min(
-          ...[...document.querySelectorAll('[data-sk-fit-scale] *')]
-            .filter((el) => [...el.childNodes].some((n) => n.nodeType === 3))
-            .map((el) => Number.parseFloat(getComputedStyle(el).fontSize)),
-        ),
-      );
-      expect(smallest).toBeGreaterThanOrEqual((await floorPx(page)) - 0.5);
+      // Nothing above the card's top, nothing hidden in it, no Tab stop of its own: the page holds what is below.
+      expect([seen.above, seen.hidden, seen.tabStop]).toEqual([0, 0, false]);
     });
 
     test(`the panel and the headline keep their words: ${at}`, async ({ page }) => {
@@ -131,7 +112,7 @@ for (const [width, height] of SIZES) {
       const seen = await page.evaluate(() => {
         const panel = document.querySelector('.sk-panel')?.getBoundingClientRect();
         const buttons = [...document.querySelectorAll<HTMLElement>('.sk-panel .sk-btn')];
-        const head = document.querySelector<HTMLElement>('.sk-result-head h2');
+        const head = document.querySelector<HTMLElement>('.sk-panel-head h2');
         return {
           cutButtons: buttons.filter(
             (b) =>
@@ -148,47 +129,6 @@ for (const [width, height] of SIZES) {
       expect(seen.headlineCut).toBeLessThanOrEqual(1);
     });
   }
-}
-
-// The result's first part: one screen high at normal text, as its content needs at large text in a
-// narrow place (BACKLOG 73), where Mini Games had a rule of its own.
-const firstPart = (page: Page) =>
-  page.getByTestId('result-first').evaluate((el) => ({
-    cut: Math.max(0, el.scrollHeight - el.clientHeight),
-    // The CSS height (the content box's: the part has padding and a border).
-    height: Number.parseFloat(getComputedStyle(el).height),
-    window: window.innerHeight,
-    // What `--sk-result-top` comes to (the game's own value, 4.5 rem by default), measured on a box.
-    top: (() => {
-      const probe = document.createElement('div');
-      probe.style.cssText = 'position:absolute;visibility:hidden;height:var(--sk-result-top)';
-      document.body.append(probe);
-      const high = probe.getBoundingClientRect().height;
-      probe.remove();
-      return high;
-    })(),
-  }));
-
-for (const [width, height] of SIZES) {
-  test(`a board result's first part keeps one screen at 100 %: ${String(width)}x${String(height)}`, async ({
-    page,
-  }) => {
-    await openAt(page, 'board-result', [width, height], 16);
-    const seen = await firstPart(page);
-    report(`board16 ${String(width)}x${String(height)}`, seen);
-    // Nothing changed where the text is not large: the part is the window less the bar (`--sk-result-top`).
-    expect(Math.abs(seen.height - (seen.window - seen.top))).toBeLessThanOrEqual(1);
-  });
-
-  test(`a board result's first part grows with its content at 200 %: ${String(width)}x${String(height)}`, async ({
-    page,
-  }) => {
-    await openAt(page, 'board-result', [width, height], 32);
-    const seen = await firstPart(page);
-    report(`board32 ${String(width)}x${String(height)}`, seen);
-    // Where the window is wide even for 200 % text (1920 px), the part keeps its screen as before.
-    if (width <= 1600) expect(seen.cut).toBe(0);
-  });
 }
 
 for (const [width, height] of SIZES.filter(([w]) => w < 600)) {

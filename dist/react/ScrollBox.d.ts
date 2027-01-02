@@ -9,7 +9,9 @@
  *                 `useScrollTabStop` and a name from its caller (WCAG 2.1.1, axe `scrollable-region-focusable`),
  *                 as `.sk-docked-main` does. With `leastRows` it is at least as high as that many lines of rows
  *                 (./useLeastRows). The box marks the own row that is held at its edge (./ownHeld, since v0.68.0).
- * Depends on:     react, ./useLeastRows, ./ownHeld, ../../css/scroll-box.css (a game imports it)
+ *                 Inside a screen that is an other page (`DockedScreen otherPage`, ./pageKind, step B, K371) it is a plain box: no
+ *                 `sk-scroll-box` class, no least rows, no held own row, so nothing scrolls inside the page that scrolls as a whole.
+ * Depends on:     react, ./useLeastRows, ./ownHeld, ./pageKind, ../../css/scroll-box.css (a game imports it)
  * Source:         seasonal-bingo-royale apps/web/src/components/ScrollBox.tsx at 829864a, reduced.
  */
 import { type ComponentPropsWithoutRef, type ReactElement, type Ref } from 'react';

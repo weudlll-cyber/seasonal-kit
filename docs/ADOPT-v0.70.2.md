@@ -1,7 +1,10 @@
-# Adoption list for kit v0.70.2 (draft, PR 245; not released)
+# Adoption list for kit v0.70.2 (PR 245, released 2027-01-02)
+
+Final head of the branch: the last code commit is `26a3c8b9` (CI run 53225810984, Browsers run 53227133437, both green); the
+release commit after it changes the version, the CHANGELOG, TAGS.md, DELIVERY.md and this file only.
 
 What each game and the website does to take this version, per finding of the games' step A. Read it with the CHANGELOG
-`[Unreleased]`. A finding that the kit could not close says so here, with what was tried and what the game measures next.
+`[0.70.2]`. A finding that the kit could not close says so here, with what was tried and what the game measures next.
 Nothing is removed from the kit and no export changes its behaviour for a game that does nothing.
 
 ## Per game, in short

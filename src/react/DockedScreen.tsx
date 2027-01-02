@@ -30,6 +30,10 @@
  *                 sheet's least height (../sheetLeast) has it.
  *                 With `markPage` (since v0.70.0, K325) it also marks its page: `sk-docked-page` on `#root` (`true`) or on
  *                 the nearest ancestor a selector names, while mounted (./useDockedPage), which every game did itself before.
+ *                 With `otherPage` (step B, K371) the screen is a page that scrolls as a whole: its box is as high as its content
+ *                 (`data-sk-page="other"`, ../../css/page.css), its content is no scroll box, no list inside it scrolls and no
+ *                 own row is held (./pageKind), the chat strip stays in reach at the window's foot, and `markPage` marks its
+ *                 page `sk-other-page` instead of `sk-docked-page`. The game screen (no `otherPage`) is as before.
  * Source:         seasonal-mini-games apps/web/src/match/DockedMatch.tsx and docked.css at 866df03
  *                 (`useVisibleHeight` set the app's #root height; here a custom property the
  *                 game's root reads).
@@ -49,6 +53,7 @@ import { DOCK_NEED, DOCKED_MAIN, edges, outside, seenHeight, VISIBLE_HEIGHT } fr
 import { px } from '../px.js';
 import { DOCKED_LAYER } from './dockedLayer.js';
 import { useDockView } from './dockSight.js';
+import { OtherPage } from './pageKind.js';
 import { useDockedPage } from './useDockedPage.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
 
@@ -168,6 +173,8 @@ function useDockNeed(screen: RefObject<HTMLDivElement | null>, withChat: boolean
 export type DockedScreenProps = {
   readonly children: ReactNode;
   readonly markPage?: boolean | string;
+  /** A page that scrolls as a whole, not the game screen (step B, K371); off by default. */
+  readonly otherPage?: boolean;
 } & (
   (Omit<ChatDockProps, 'phone'> & { readonly withoutChat?: false }) | { readonly withoutChat: true }
 );
@@ -180,33 +187,42 @@ export function DockedScreen(p: DockedScreenProps): ReactElement {
   const main = useRef<HTMLDivElement>(null);
   useScrollTabStop(main);
   const screen = useRef<HTMLDivElement>(null);
-  useDockedPage(screen, p.markPage ?? false);
+  useDockedPage(screen, p.markPage ?? false, p.otherPage === true);
   useDockNeed(screen, p.withoutChat !== true);
+  const other = p.otherPage === true;
   // Narrowed here: what is left is the dock's own props (and `withoutChat`, which it ignores).
   const dock = p.withoutChat === true ? null : <ChatDock {...p} phone={view === 'phone'} />;
   return (
-    <div ref={screen} className="sk-docked" data-sk-view={view} data-testid="docked-screen">
-      {/* When it scrolls the keyboard must reach it (axe scrollable-region-focusable): the
+    <OtherPage value={other}>
+      <div
+        ref={screen}
+        className="sk-docked"
+        data-sk-view={view}
+        data-sk-page={other ? 'other' : undefined}
+        data-testid="docked-screen"
+      >
+        {/* When it scrolls the keyboard must reach it (axe scrollable-region-focusable): the
             hook gives it the stop then; a name needs a role, and a group is no landmark around
             the game's own `main` (axe landmark-main-is-top-level, since v0.36.0). */}
-      <div className="sk-docked-content">
-        <div
-          ref={main}
-          className="sk-docked-main sk-scroll-box"
-          role="group"
-          aria-labelledby={name}
-        >
-          {p.children}
-        </div>
-        {/* The layer over the content, in the same place by CSS alone (K263): a part that lies
+        <div className="sk-docked-content">
+          <div
+            ref={main}
+            className={other ? 'sk-docked-main' : 'sk-docked-main sk-scroll-box'}
+            role="group"
+            aria-labelledby={name}
+          >
+            {p.children}
+          </div>
+          {/* The layer over the content, in the same place by CSS alone (K263): a part that lies
             over the play area (the help) is portalled into it; the dock stays outside. Empty, it is nothing. */}
-        <div className={DOCKED_LAYER} />
+          <div className={DOCKED_LAYER} />
+        </div>
+        {/* Hidden: a name's source may be, and nothing of it is read or drawn on its own. */}
+        <span id={name} hidden>
+          {other ? 'Page' : 'Game screen'}
+        </span>
+        {dock}
       </div>
-      {/* Hidden: a name's source may be, and nothing of it is read or drawn on its own. */}
-      <span id={name} hidden>
-        Game screen
-      </span>
-      {dock}
-    </div>
+    </OtherPage>
   );
 }

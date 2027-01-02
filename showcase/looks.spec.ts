@@ -3,10 +3,6 @@
  * @brief  Bingo's measurements of v0.22.0 and its header looks, proved in the kit.
  *
  * Responsibility: on ./Fixtures' whole screens, in the browser's layout:
- *                 - at the six desktop sizes Bingo named, the dense result shows more rows whole
- *                   above the chat strip than the frame without it;
- *                 - the result's headline keeps its own line height under a game's tighter one,
- *                   so the two-line clamp cuts no descender;
  *                 - the full header stays one row at 1280x720 with fewer badges in the bar, all
  *                   three still in the chip's name; narrowing it, the badges go from all to one to
  *                   none before it folds, and the folded menu shows all three;
@@ -23,66 +19,12 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './csp.js';
 import { report, settled } from './screens.js';
 
-const SIZES = [
-  [1280, 720],
-  [1366, 768],
-  [1536, 768],
-  [1440, 900],
-  [1900, 860],
-  [1920, 1080],
-] as const;
 const NAMES = ['Diamond holder', 'Golden farmer', 'Early investor'];
 
 async function open(page: Page, width: number, height: number, query: string): Promise<void> {
   await page.setViewportSize({ width, height });
   await page.goto(`/?theme=light&${query}`);
   await settled(page);
-}
-
-// The ranked rows that show: ending inside the placings box and the game's area above the chat strip
-// (a row the box clips is not shown).
-function rowsWhole(page: Page): Promise<number> {
-  return page.locator('.sk-docked-main').evaluate((main) => {
-    const box = main.querySelector('.sk-result-places') as HTMLElement;
-    const foot = box.getBoundingClientRect().top + box.clientTop + box.clientHeight;
-    const bottom = Math.min(main.getBoundingClientRect().bottom, foot);
-    return [...main.querySelectorAll('.showcase-places li')].filter(
-      (li) => li.getBoundingClientRect().bottom <= bottom + 0.5,
-    ).length;
-  });
-}
-
-for (const [width, height] of SIZES) {
-  test(`the dense result shows more places at ${String(width)}x${String(height)}`, async ({
-    page,
-  }) => {
-    await open(page, width, height, 'screen=places');
-    const plain = await rowsWhole(page);
-    await open(page, width, height, 'screen=places&dense=1');
-    const dense = await rowsWhole(page);
-    // The headline and its line share a row.
-    const title = await page.locator('.sk-result-head h2').boundingBox();
-    const line = await page.locator('.sk-result-head p').boundingBox();
-    expect(line?.y).toBeLessThan((title?.y ?? 0) + (title?.height ?? 0));
-    expect(plain).toBeGreaterThan(0);
-    expect(dense).toBeGreaterThan(plain);
-  });
-}
-
-for (const query of ['screen=places', 'screen=places&dense=1']) {
-  test(`a game's tight headings clip no descender: ${query}`, async ({ page }) => {
-    await open(page, 1280, 720, query);
-    await page.addStyleTag({ content: 'h2 { line-height: 1.15; }' });
-    const headline = await page.locator('.sk-result-head h2').evaluate((h) => {
-      const style = getComputedStyle(h);
-      return {
-        ratio: parseFloat(style.lineHeight) / parseFloat(style.fontSize),
-        cut: h.scrollHeight - h.clientHeight,
-      };
-    });
-    expect(headline.ratio).toBeCloseTo(1.3, 2);
-    expect(headline.cut).toBeLessThanOrEqual(0);
-  });
 }
 
 // How the full header stands: folded or how many badges the bar shows, and its rows.
@@ -129,7 +71,7 @@ test('narrowing, the badges go before the bar folds, and the menu shows all', as
 
 for (const font of [16, 32]) {
   test(`the chat bar's text follows a ${String(font)} px root font`, async ({ page }) => {
-    await open(page, 390, 844, 'screen=places');
+    await open(page, 390, 844, 'screen=strip');
     await page.addStyleTag({ content: `html { font-size: ${String(font)}px; }` });
     const size = await page
       .locator('.sk-chat-bar')
@@ -176,7 +118,7 @@ for (const theme of ['light', 'dark']) {
 
   test(`"Sign in" is the solid button when signed out, ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width: 1536, height: 768 });
-    await page.goto(`/?theme=${theme}&screen=places`);
+    await page.goto(`/?theme=${theme}&screen=plain-header`);
     await settled(page);
     const signIn = await styleOf(page, '[data-testid="sign-in"]');
     expect(signIn.background).toBe(signIn.solid);

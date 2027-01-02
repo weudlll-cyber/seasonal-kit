@@ -8,7 +8,7 @@
  *                 `usePinFit`) and the scroll box with its Tab stop (`ScrollBox`, `useScrollTabStop`),
  *                 the back link, the docked screen and its chat with the website's and an origin's chat
  *                 frame, the hooks a game's own chat room reports arrivals with and reads the dock's
- *                 sight from, the frames a game fills (the start card and the result), the season
+ *                 sight from, the frame a game fills (the start card), the season
  *                 icons, the ball, the player figure (`Figure`, K153), the step badges, the round's
  *                 focus mode: the game bar, its panels, full screen and the phase strip, the link back
  *                 to the shared call, the test-round marks, `useApiGet` and `useCountdown`;
@@ -104,7 +104,6 @@ export { StepBadges, type StepBadgesProps } from './StepBadges.js';
 export { useApiGet, useApiGetRetry, type Loaded } from './useApiGet.js';
 export { useCountdown } from './useCountdown.js';
 export { usePanels, type Panels } from './usePanels.js';
-export { ResultFrame, type ResultFrameProps } from './ResultFrame.js';
 export { SeasonIcon, type SeasonIconProps } from './SeasonIcon.js';
 export { Ball, type BallFace, type BallProps, type BallSize, type BallTone } from './Ball.js';
 export { Figure, type FigureProps } from './Figure.js';

@@ -40,6 +40,9 @@
 
 @import './dock-sheet.css';
 
+/* An other page scrolls as a whole (step B, K371). */
+@import './page.css';
+
 /* The strip's height: 190 px, or what a game sets as `--sk-dock-strip-height` (px, on `:root` or any
    parent of the docked screen, so a game sets it per screen), kept between 100 and 190 px (K159,
    v0.58.0). */

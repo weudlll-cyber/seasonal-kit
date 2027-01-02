@@ -11,6 +11,7 @@
  *                 in place until it deletes it) is not undone by an unmount. A screen asks for it, so none that did not mark
  *                 its page before is given a sized one by an upgrade, and a page that is sometimes not the sized one (a
  *                 host's frame, where it stays as high as its content) passes `false` there. It reads no size.
+ *                 An other page (step B, K371) is marked `sk-other-page` instead: the page is not sized, it scrolls as a whole.
  * Depends on:     react
  * Used by:        ./DockedScreen.tsx
  * Source:         Mini Games apps/web/src/shell/useDockedPage.ts:17-26, Bingo apps/web/src/shell/DockedChat.tsx:47-56 and
@@ -20,16 +21,22 @@
 import { useLayoutEffect, type RefObject } from 'react';
 
 const DOCKED_PAGE = 'sk-docked-page';
+const OTHER_PAGE = 'sk-other-page';
 
-export function useDockedPage(screen: RefObject<Element | null>, mark: boolean | string): void {
+export function useDockedPage(
+  screen: RefObject<Element | null>,
+  mark: boolean | string,
+  other = false,
+): void {
+  const mine = other ? OTHER_PAGE : DOCKED_PAGE;
   useLayoutEffect(() => {
     if (mark === false) return undefined;
     const root =
       mark === true ? document.getElementById('root') : (screen.current?.closest(mark) ?? null);
-    if (root === null || root.classList.contains(DOCKED_PAGE)) return undefined;
-    root.classList.add(DOCKED_PAGE);
+    if (root === null || root.classList.contains(mine)) return undefined;
+    root.classList.add(mine);
     return () => {
-      root.classList.remove(DOCKED_PAGE);
+      root.classList.remove(mine);
     };
-  }, [screen, mark]);
+  }, [screen, mark, mine]);
 }

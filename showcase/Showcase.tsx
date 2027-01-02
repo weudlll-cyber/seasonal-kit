@@ -9,10 +9,8 @@
  *                 - the shell: back link, theme toggle;
  *                 - the app header: signed out, website mode, dev tools (./Headers);
  *                 - the game bar: with the phase strip;
- *                 - the docked screen: the start card or the result (`?screen=result`), the
- *                   website's chat frame (a stub page here) and the call slot with a call id;
- *                 - the result frame as it stands alone, without a reveal and with a middle card
- *                   (since v0.15.0).
+ *                 - the docked screen: the start card, the
+ *                   website's chat frame (a stub page here) and the call slot with a call id.
  *                 Everything shows what a game would pass, with sample words.
  * Source:         new in the kit.
  */
@@ -23,7 +21,6 @@ import {
   DockedScreen,
   GameBar,
   PhaseStrip,
-  ResultFrame,
   StartCard,
   ThemeToggle,
   usePanels,
@@ -133,69 +130,7 @@ function Bar(): ReactElement {
   );
 }
 
-function Result(p: { readonly fitted: boolean }): ReactElement {
-  return (
-    <ResultFrame
-      headline="Walter found it first — after 9 guesses"
-      lines={<p>found it 0.4 s before Anna</p>}
-      proof={
-        <details>
-          <summary>Fairness proof</summary>
-          <p>The seed is revealed after the round.</p>
-        </details>
-      }
-      reveal={<p className="showcase-reveal">The number was 42.</p>}
-      placings={
-        <ol aria-label="Top three">
-          <li>Walter</li>
-          <li>Anna</li>
-          <li>Kai</li>
-        </ol>
-      }
-      more={<p>Standings follow here.</p>}
-      fitted={p.fitted}
-      signature="showcase"
-    />
-  );
-}
-
-// Two more states of the result (since v0.15.0): no reveal (Bingo's podium), and a middle card
-// (Mini Games' "Closest to winning") between the first part and "more".
-function ResultStates(): ReactElement {
-  return (
-    <>
-      <div data-testid="result-no-reveal">
-        <ResultFrame
-          panel={{ level: 3 }}
-          headline="Final placement"
-          lines={<p>You finished #2 of 8</p>}
-          placings={
-            <ol aria-label="Podium">
-              <li>Walter</li>
-              <li>Anna</li>
-              <li>Kai</li>
-            </ol>
-          }
-          more={<p>Places 4 and on follow here.</p>}
-          signature="no-reveal"
-        />
-      </div>
-      <div data-testid="result-with-middle">
-        <ResultFrame
-          panel={{ level: 3 }}
-          headline="Walter found it first"
-          reveal={<p className="showcase-reveal">The number was 42.</p>}
-          placings={<p>Walter, Anna, Kai</p>}
-          middle={<p>Closest to winning: 41, 43, 40.</p>}
-          more={<p>Standings follow here.</p>}
-          signature="with-middle"
-        />
-      </div>
-    </>
-  );
-}
-
-function Docked(p: { readonly result: boolean }): ReactElement {
+function Docked(): ReactElement {
   return (
     <section aria-labelledby="docked-title" className="showcase-section showcase-docked">
       <h2 id="docked-title">Docked screen</h2>
@@ -206,31 +141,27 @@ function Docked(p: { readonly result: boolean }): ReactElement {
           bar="line"
           callId={7}
         >
-          {p.result ? (
-            <Result fitted />
-          ) : (
-            <StartCard
-              season="winter"
-              title="Winter"
-              badge={<span className="showcase-pill">Halving round</span>}
-              special={
-                <>
-                  <h2>Snowfall</h2>
-                  <p>Every guess counts twice.</p>
-                </>
-              }
-              facts={['Shared number between 1 and 100', 'Cooldown 3 s between guesses']}
-              opensIn={4}
-              signature="showcase"
-            />
-          )}
+          <StartCard
+            season="winter"
+            title="Winter"
+            badge={<span className="showcase-pill">Halving round</span>}
+            special={
+              <>
+                <h2>Snowfall</h2>
+                <p>Every guess counts twice.</p>
+              </>
+            }
+            facts={['Shared number between 1 and 100', 'Cooldown 3 s between guesses']}
+            opensIn={4}
+            signature="showcase"
+          />
         </DockedScreen>
       </div>
     </section>
   );
 }
 
-export function Showcase(p: { readonly result: boolean }): ReactElement {
+export function Showcase(): ReactElement {
   return (
     <div data-sk-game="demo">
       <header className="showcase-head">
@@ -242,12 +173,7 @@ export function Showcase(p: { readonly result: boolean }): ReactElement {
         <Headers />
         <StepLists />
         <Bar />
-        <Docked result={p.result} />
-        <section aria-labelledby="result-title" className="showcase-section">
-          <h2 id="result-title">Result frame</h2>
-          <Result fitted={false} />
-          <ResultStates />
-        </section>
+        <Docked />
       </main>
     </div>
   );

@@ -10,7 +10,7 @@
  */
 import { useEffect, type ReactElement } from 'react';
 
-import { AppHeader, DockedScreen, ResultFrame, useDockArrivals } from '../src/react/index.js';
+import { AppHeader, DockedScreen, Panel, useDockArrivals } from '../src/react/index.js';
 
 // Exactly 30 characters, wide letters among them.
 export const LONG_PLAYER = 'Maximiliane-Wilhelmine Oberman';
@@ -51,19 +51,14 @@ export function NamesScreen(): ReactElement {
         closeKey="names"
       />
       <DockedScreen chat={<OwnChat name={who} />} bar="line" callId={null}>
-        <ResultFrame
-          headline={`${sentence} ${who}`}
-          placings={
-            <ul className="sk-plain-list">
-              <li>
-                <span>{who}</span>
-                <span>12</span>
-              </li>
-            </ul>
-          }
-          fitted
-          signature="names"
-        />
+        <Panel title={`${sentence} ${who}`} level={2}>
+          <ul className="sk-plain-list">
+            <li>
+              <span>{who}</span>
+              <span>12</span>
+            </li>
+          </ul>
+        </Panel>
       </DockedScreen>
     </div>
   );

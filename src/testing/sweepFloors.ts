@@ -12,7 +12,7 @@
  *                 one look's findings; `uncheckedFloors` names the floors no look of the sweep
  *                 would ever check, which would pass for ever; `leftOut` says that a floor's sizes
  *                 are all missing from the looks, which a narrowed walk may do (since v0.43.0).
- * Depends on:     ../placingRows (the placings' selector), ./sweepResult (the page's rows and their scroll),
+ * Depends on:     ./sweepScroll (the page's rows and their scroll),
  *                 ./screens (types); @playwright/test (types)
  * Source:         new in the kit (K116), from Mini Games' guess list of 26 rows, which a
  *                 large-text rule cut to 8 unseen by the sweep (its CI run 45913237237), and
@@ -20,8 +20,7 @@
  */
 import type { Page } from '@playwright/test';
 
-import { PLACING_ROWS } from '../placingRows.js';
-import { restoreScroll, resultLines, scrollToRows } from './sweepResult.js';
+import { restoreScroll, scrollToRows } from './sweepScroll.js';
 import type { Size } from './screens.js';
 
 export interface VisibleFloor {
@@ -73,11 +72,9 @@ export async function floorLines(
   floors: readonly VisibleFloor[],
   at: At,
 ): Promise<string[]> {
-  // The kit's result frame must not scroll where its first part fits the screen (K138).
-  const rows = floors.find((f) => f.first === true)?.selector ?? PLACING_ROWS;
-  const lines = await resultLines(page, rows);
+  const lines: string[] = [];
   for (const floor of floors.filter((f) => holds(f, at))) {
-    // A top-n floor counts after the result's own scroller has brought the rows into the window
+    // A top-n floor counts after the list's own scroller has brought the rows into the window
     // (since v0.50.1, K138); the scroll is put back for the checks that follow.
     if (floor.first === true) {
       await page.evaluate(scrollToRows, { selector: floor.selector, least: floor.least });

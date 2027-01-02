@@ -1,0 +1,41 @@
+/**
+ * @file   css/page.css
+ * @brief  An other page: a page that is not the game screen scrolls as a whole (step B, K371).
+ *
+ * Responsibility: `DockedScreen otherPage` marks its box `data-sk-page="other"` and its page's root `sk-other-page`. Such a screen
+ *                 is as high as its content, and the window scrolls: the content's box has no scroll of its own (it is not a
+ *                 `sk-scroll-box`: ../src/react/DockedScreen, and a `ScrollBox` inside is a plain box: ../src/react/pageKind),
+ *                 nothing is held, and nothing is fitted to a height. The chat's strip or bar stays at the window's foot while
+ *                 the page scrolls (`position: sticky`), so the page's last line ends above it: the page has the room of the
+ *                 dock under its content, as the game screen has. The game screen is as it was (./dock.css).
+ *                 No `!important`, no size of the window, no `--fit`.
+ * Source:         new in the kit (K371, the prototype of step B).
+ */
+
+.sk-docked[data-sk-page='other'] {
+  height: auto;
+  min-height: 0;
+}
+
+.sk-docked[data-sk-page='other'] > .sk-docked-content,
+.sk-docked[data-sk-page='other'] .sk-docked-main {
+  flex: none;
+  overflow: visible;
+}
+
+/* A table wider than the page (its columns at a phone's width and a large root font) scrolls sideways inside its own box:
+   the page never does. The box of a fitted screen does this by being a scroll box (./scroll-box.css); here the Ranking is
+   a plain box, so the one rule is made here, for the block and nothing else (a `Panel` holds no sideways scroll of its own).
+   The box is as high as its rows, so only the sideways axis ever scrolls; `useScrollTabStop` makes it a Tab stop then. */
+.sk-docked[data-sk-page='other'] .sk-ranking {
+  overflow-x: auto;
+}
+
+/* The strip or the bar under the page: held at the window's foot over the page's own ground, so the page's last line is
+   reached by scrolling the window to its end and is never under the dock. */
+.sk-docked[data-sk-page='other'] > .sk-chat-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  background: var(--sk-color-background);
+}

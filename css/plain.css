@@ -18,7 +18,7 @@
  *                   `--sk-list-row-gap`) or, with `--dense`, the dense one (rows 24 px high, 2 px
  *                   apart). A name is never broken inside a word: it moves to the next line as a
  *                   whole. It lies in a `ScrollBox` as it is (the fade below it is the box's).
- *                 With `.sk-panel--bare` (./components.css) and `ResultFrame frameless` these make a
+ *                 With `.sk-panel--bare` (./components.css) these make a
  *                 screen of space, captions and thin lines.
  * Source:         seasonal-bingo-royale apps/web/src/typeScale.css (the caption: 14 px, bold, uppercase,
  *                 0.1em, muted), apps/web/src/frameless.css and apps/web/src/game/arenaLook.css

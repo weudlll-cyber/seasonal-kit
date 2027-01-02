@@ -14,7 +14,7 @@
  *                 - a panel with no title and an aside has no heading, its link stands in the head at the panel's end and the
  *                   section is named by its label;
  *                 - each panel is no wider than the window, and nothing in it is wider than the panel.
- * Depends on:     @playwright/test, ./csp, ./screens (`settled`), ../src/testing/captureWindow (`setRootFont`)
+ * Depends on:     @playwright/test, ./csp, ./screens (`settled`), ./threeWindows, ../src/testing/captureWindow (`setRootFont`)
  * Source:         new in the kit (K370): the website's Panel inventory (PR 192, needs 1 to 8).
  */
 import type { Page } from '@playwright/test';
@@ -22,14 +22,8 @@ import type { Page } from '@playwright/test';
 import { setRootFont } from '../src/testing/captureWindow.js';
 import { expect, test } from './csp.js';
 import { settled } from './screens.js';
+import { FONTS, THEMES, WINDOWS } from './threeWindows.js';
 
-const WINDOWS = [
-  { name: '1280x630', width: 1280, height: 630, scale: 1.5 },
-  { name: '1279x663', width: 1279, height: 663, scale: 1.5 },
-  { name: '412x915', width: 412, height: 915, scale: 2.625 },
-] as const;
-const FONTS = [16, 32] as const;
-const THEMES = ['light', 'dark'] as const;
 const FORMS = ['solid', 'band', 'wash', 'ground', 'more'] as const;
 type Form = (typeof FORMS)[number];
 

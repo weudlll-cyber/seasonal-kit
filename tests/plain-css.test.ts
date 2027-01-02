@@ -6,8 +6,7 @@
  * Responsibility: reads css/ball.css, css/plain.css and css/components.css as text: the ball's label
  *                 is 4.5:1 on all four seasons and the accent in both themes, the sizes are the
  *                 tokens the owner named, nothing moves; the caption's muted text is 4.5:1 on the
- *                 page and the surface; the plain list has no box per row and never breaks a name;
- *                 the bare panel takes off the same things as `ResultFrame frameless`.
+ *                 page and the surface; the plain list has no box per row and never breaks a name.
  * Source:         new in the kit.
  */
 import { readFileSync } from 'node:fs';
@@ -23,7 +22,6 @@ const tokens = readTokens(readFileSync(new URL('../css/tokens.css', import.meta.
 const ball = read('ball.css');
 const plain = read('plain.css');
 const components = read('components.css');
-const frameless = read('frames-frameless.css');
 
 // The declarations of the first rule whose selector is exactly `selector`.
 function rule(css: string, selector: string): string {
@@ -172,12 +170,6 @@ describe('the bare panel (K149)', () => {
     expect(components.indexOf('.sk-panel--bare {')).toBeGreaterThan(
       components.indexOf('.sk-panel--inset {'),
     );
-  });
-
-  it('looks as ResultFrame frameless does: the same border, radius, ground and side padding', () => {
-    const result = take(frameless);
-    const bare = take(rule(components, '.sk-panel--bare'));
-    for (const line of result) expect(bare).toContain(line);
   });
 
   it('leaves the framed panel as it was: its own rule keeps the border, ground and radius', () => {

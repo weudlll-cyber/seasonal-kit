@@ -174,6 +174,16 @@ function PageStart(): ReactElement {
   );
 }
 
+// The start card alone, as a start page whose content is the card (K380): what a game that shows only the card on its start page holds.
+function PageStartCard(): ReactElement {
+  return (
+    <Page>
+      <WinterCard title="Winter round" />
+      <Last text="The last line of the start card." />
+    </Page>
+  );
+}
+
 function PagePause(): ReactElement {
   return (
     <Page title="Paused">
@@ -194,6 +204,7 @@ export const OTHER_PAGES: Readonly<Record<string, () => ReactElement>> = {
   'page-result': PageResult,
   'page-lobby': PageLobby,
   'page-start': PageStart,
+  'page-start-card': PageStartCard,
   'page-pause': PagePause,
   'page-board': PageBoard,
 };

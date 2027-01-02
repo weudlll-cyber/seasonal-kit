@@ -34,8 +34,12 @@ A page has one scroller: the window. Where a list is long, it is long on the pag
 
 **`StartCard` (K378).** It loses its fit: `useFitScale`, the scroll Tab stop, the listener for web fonts and the `signature`
 prop are gone, and `css/frames-start.css` reads no `--fit`. It is flat: a rule in the round's season above it and the ring
-of its icon, no frame and no tint; the sizes are those it had at a fit of 1 (the title still follows the width, kept under 8 %
-of the window's height). **A game changes:** puts `StartCard` on an `otherPage` screen, removes the `signature` prop, and
+of its icon, no frame and no tint; it is compact (K380): never wider than the page (its box and its title, which wraps a long word, at a root font of 32 px too) and only as high as its
+content needs. The title is the width's size, 1.25rem and 4 % of the width, at most 3.5rem and 7 % of the window's height, never under the display floor
+(it was 3rem to 5.5rem, 96 px at a 32 px root font, wider than a 390 px window); the icon is 2.5 to 4rem; the special's heading and the countdown's
+number are the lead size, not the title's (they were 42 px). Measured on the showcase's card (an icon, a badge, a special, two facts, a countdown):
+452 px high at 1280 x 630 before, 310 px after, at most half the window at every phone and desktop window (spec
+`showcase/startPage.spec.ts`). **A game changes:** puts `StartCard` on an `otherPage` screen, removes the `signature` prop, and
 deletes its own fit wrapper, `contain: size` or `flex: 1` rules for the card. A fitted page of the game's own that wants the old
 look and fit has the recipe in `showcase/FitCard.tsx` and `showcase/fitCard.css` (the fit's fixture).
 
